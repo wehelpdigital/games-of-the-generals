@@ -54,7 +54,7 @@ static func button(text: String, kind := "Primary", action := Callable(), height
 	if action.is_valid():
 		b.pressed.connect(action)
 	b.resized.connect(func() -> void: b.pivot_offset = b.size * 0.5)
-	b.mouse_entered.connect(func() -> void: _bounce(b, 1.0 if b.disabled else 1.05))
+	b.mouse_entered.connect(func() -> void: _bounce(b, 1.0 if b.disabled else hover_scale(b)))
 	b.mouse_exited.connect(func() -> void: _bounce(b, 1.0))
 	return b
 
@@ -236,6 +236,33 @@ static func _bounce(control: Control, to: float) -> void:
 		return
 	control.create_tween().tween_property(control, "scale", Vector2.ONE * to, 0.12) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## How much a hovered control (scaled around its centre) may grow: up to `grow`, at most about
+## 8 px a side for wide buttons, and never past the edge of a scroll box, a clipped panel or the
+## window, where it would be cut off. 1.0 when it has no room (the lighter hover colour still shows).
+static func hover_scale(control: Control, grow := 1.05) -> float:
+	if not control.is_inside_tree():
+		return 1.0
+	var xf := control.get_global_transform()
+	var unscaled := xf.get_scale() / Vector2(maxf(control.scale.x, 0.01), maxf(control.scale.y, 0.01))
+	var half := control.size * 0.5 * unscaled
+	if half.x < 1.0 or half.y < 1.0:
+		return 1.0
+	var center := xf * (control.size * 0.5)
+	var room := minf(grow, 1.0 + 8.0 / maxf(half.x, half.y))
+	var limits: Array[Rect2] = [control.get_viewport_rect()]
+	var node := control.get_parent()
+	while node is CanvasItem:
+		var clipper := node as Control
+		if clipper != null and (clipper.clip_contents or clipper.clip_children != CanvasItem.CLIP_CHILDREN_DISABLED):
+			limits.append(clipper.get_global_rect())
+		node = node.get_parent()
+	for r: Rect2 in limits:
+		room = minf(room, minf(center.x - r.position.x, r.end.x - center.x) / half.x)
+		room = minf(room, minf(center.y - r.position.y, r.end.y - center.y) / half.y)
+	# The bounce overshoots its target by about a tenth of the way.
+	return maxf(1.0, 1.0 + (room - 1.0) / 1.1)
 
 
 # --- Theme ------------------------------------------------------------------------------------

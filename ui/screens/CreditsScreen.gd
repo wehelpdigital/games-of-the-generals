@@ -24,7 +24,9 @@ const SECTIONS := [
 			+ "Juhani Junkala (SubspaceAudio), all CC0. Other sounds were made for the game.",
 	]],
 	["Fonts", [
-		"Lilita One and Fredoka, and the interface theme fonts, from Google Fonts under the SIL Open Font Licence.",
+		"Lilita One and Fredoka, from Google Fonts under the SIL Open Font Licence 1.1.",
+		"Interface theme fonts: Alfa Slab One, Barlow, Bitter, Black Ops One, Cinzel, Exo 2, Kaushan Script, Lora, "
+			+ "Manrope, Orbitron and Pixelify Sans, from Google Fonts under the SIL Open Font Licence 1.1.",
 	]],
 	["Data", [
 		"Philippine regions, provinces and towns from the PSA's Philippine Standard Geographic Code, "

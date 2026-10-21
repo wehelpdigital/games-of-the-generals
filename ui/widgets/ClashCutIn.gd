@@ -6,12 +6,19 @@ extends Control
 ## The one exception follows from the rules: when both pieces fall they were the same rank, so the
 ## "?" flips to match. The post-game recap passes reveal = true to show both ranks.
 ##
-##     await cut_in.play({attacker: {side, rank}, defender: {side, rank}, outcome, viewer, reveal})
+##     await cut_in.play({attacker: {side, rank}, defender: {side, rank}, outcome, viewer, reveal, style})
 ## Click/tap skips. Emits `finished` either way.
+##
+## When one piece wins, the clip is the winner's Battle Clip (ClipStyles): `style` if given, else
+## whatever `style_resolver` says that side has equipped. The classic clip (and every tie) is the
+## plain lunge; the others hand the middle of the clip to a ClipDirector act.
 
 signal finished
 
 const BADGE_MAX := 196.0
+
+## side -> ClipStyles slug the side has equipped. Set by the game screen, which knows both loadouts.
+static var style_resolver: Callable
 
 var BADGE := BADGE_MAX  # Badge size for this clip: smaller on phone-width screens.
 const TEAM_COLORS := {Ranks.WHITE: AppTheme.BLUE, Ranks.BLACK: AppTheme.PINK}
@@ -28,6 +35,12 @@ var _flash: ColorRect
 var _burst: CPUParticles2D
 var _playing := false
 var _tweens: Array[Tween] = []
+var _director: ClipDirector  # The running Battle Clip act (kept alive while its tweens run).
+
+## Where Battle Clip acts draw (props, words, particles), above the badges.
+var stage: Control:
+	get:
+		return _stage
 
 
 func _ready() -> void:
@@ -85,6 +98,7 @@ func play(data: Dictionary) -> void:
 	var attacker: Dictionary = data["attacker"]
 	var defender: Dictionary = data["defender"]
 	var outcome: String = data.get("outcome", "both")
+	var style := _style_for(data, outcome)
 
 	var att_rank := _visible_rank(attacker, viewer, reveal)
 	var def_rank := _visible_rank(defender, viewer, reveal)
@@ -129,6 +143,18 @@ func play(data: Dictionary) -> void:
 	t.parallel().tween_property(_right, "position", right_home, 0.3).set_delay(0.08).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_property(_vs, "scale", Vector2.ONE * 1.25, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_property(_vs, "scale", Vector2.ONE, 0.1)
+	if style != ClipStyles.CLASSIC:
+		# A Battle Clip: the winner's act, then the X, WINS! and caption, about 2.2 s in all.
+		t.tween_callback(_run_style.bind(style, outcome))
+		t.tween_property(_vs, "modulate:a", 0.0, 0.1)
+		t.tween_interval(ClipDirector.LENGTH - 0.18)
+		t.tween_callback(_resolve.bind(outcome, attacker, defender, viewer, reveal, center, view))
+		t.tween_interval(0.5)
+		t.tween_property(self, "modulate:a", 0.0, 0.15)
+		t.tween_callback(_stop)
+		_run_speed_lines()
+		await finished
+		return
 	t.tween_interval(0.18)
 	# Impact: the fighters lunge together, the screen flashes and shakes.
 	t.tween_property(_left, "position:x", left_home.x + gap * 0.55, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -143,6 +169,31 @@ func play(data: Dictionary) -> void:
 	t.tween_callback(_stop)
 	_run_speed_lines()
 	await finished  # Emitted by _stop(), whether the clip ends or is skipped.
+
+
+## The Battle Clip for this clash: classic for ties, else the winner's style.
+func _style_for(data: Dictionary, outcome: String) -> String:
+	if outcome != "attacker" and outcome != "defender":
+		return ClipStyles.CLASSIC
+	var style := str(data.get("style", ""))
+	if style == "" and style_resolver.is_valid():
+		var winner: Dictionary = data["attacker"] if outcome == "attacker" else data["defender"]
+		style = str(style_resolver.call(str(winner.get("side", ""))))
+	return style if ClipStyles.has(style) else ClipStyles.CLASSIC
+
+
+func _run_style(style: String, outcome: String) -> void:
+	var winner := _left if outcome == "attacker" else _right
+	var loser := _right if outcome == "attacker" else _left
+	_director = ClipDirector.new(self, style, winner, loser)
+	_director.run()
+
+
+## Plays Battle Clip `slug` on a sample clash: your Colonel beats a hidden enemy piece.
+static func demo(ui: UIRoot, slug: String) -> void:
+	if ui:
+		ui.play_clash({"attacker": {"side": Ranks.WHITE, "rank": "COL"}, "defender": {"side": Ranks.BLACK, "rank": ""},
+			"outcome": "attacker", "viewer": Ranks.WHITE, "reveal": false, "style": slug})
 
 
 func _visible_rank(piece: Dictionary, viewer: String, reveal: bool) -> String:
@@ -178,15 +229,29 @@ func _fighter(piece: Dictionary, rank: String, viewer: String) -> Control:
 
 
 func _impact(center: Vector2) -> void:
-	_flash.color.a = 0.85
-	var t := _tween()
-	t.tween_property(_flash, "color:a", 0.0, 0.22)
+	flash(0.85)
 	_burst.position = center
 	_burst.restart()
-	var shake := _tween()
+	shake(1.0)
+
+
+## A full-screen flash fading out (used by the impact and by Battle Clip acts).
+func flash(strength: float, color := Color.WHITE) -> void:
+	_flash.color = Color(color, strength)
+	var t := _tween()
+	t.tween_property(_flash, "color:a", 0.0, 0.22)
+
+
+func shake(strength: float) -> void:
+	var t := _tween()
 	for i in 6:
-		shake.tween_property(_stage, "position", Vector2(randf_range(-14, 14), randf_range(-10, 10)), 0.035)
-	shake.tween_property(_stage, "position", Vector2.ZERO, 0.05)
+		t.tween_property(_stage, "position", Vector2(randf_range(-14, 14), randf_range(-10, 10)) * strength, 0.035)
+	t.tween_property(_stage, "position", Vector2.ZERO, 0.05)
+
+
+## A tween that dies with the clip (a tap skips everything at once).
+func clip_tween() -> Tween:
+	return _tween()
 
 
 func _resolve(outcome: String, attacker: Dictionary, defender: Dictionary, viewer: String, reveal: bool,
@@ -211,11 +276,19 @@ func _resolve(outcome: String, attacker: Dictionary, defender: Dictionary, viewe
 		x.pivot_offset = x.size * 0.5
 		x.scale = Vector2.ONE * 2.0
 		x.modulate.a = 0.0
-		badge.add_child(x)
+		# A Battle Clip already did something to the badge (or sent it away): stamp where it stood.
+		var acted := loser.has_meta("home")
+		if acted:
+			x.position = loser.get_meta("home")
+			_stage.add_child(x)
+		else:
+			badge.add_child(x)
 		var t := _tween()
 		t.tween_interval(0.2 if outcome == "both" and not reveal else 0.0)
 		t.tween_property(x, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		t.parallel().tween_property(x, "modulate:a", 1.0, 0.1)
+		if acted:
+			continue
 		t.tween_property(badge, "modulate", Color(1, 0.55, 0.55, 0.55), 0.3)
 		t.parallel().tween_property(badge, "rotation", deg_to_rad(randf_range(-18, 18)), 0.3)
 		t.parallel().tween_property(badge, "scale", Vector2.ONE * 0.86, 0.3)
@@ -307,6 +380,8 @@ func _stop() -> void:
 		if t.is_valid():
 			t.kill()
 	_tweens.clear()
+	_director = null
+	_clear_stage()
 	visible = false
 	modulate.a = 1.0
 	_stage.position = Vector2.ZERO

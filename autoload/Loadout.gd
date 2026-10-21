@@ -24,6 +24,7 @@ const DEFAULTS := {
 	"kill": "classic",
 	"shape": "shape_classic",
 	"ambience": "none",
+	"clip": "clip_classic",
 }
 const RARITY_PRICES := {"common": 300, "rare": 900, "epic": 1800, "legendary": 3000}
 const FLAG_DIR := "user://flags"

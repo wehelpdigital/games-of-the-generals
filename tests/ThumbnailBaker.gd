@@ -15,6 +15,7 @@ const FRAME := Vector2i(320, 160)
 const RENDER := Vector2i(1024, 512)
 const FEATURED := Vector2i(960, 480)  ## Featured Boards: a bigger picture of the whole board.
 const FEATURED_RENDER := Vector2i(1920, 960)
+const CLIP_RENDER := Vector2i(640, 320)  ## Battle Clips: a smaller canvas so the badges fill it.
 const STILL_QUALITY := 0.86
 const CLIP_QUALITY := 0.8
 
@@ -27,6 +28,7 @@ var _count := 0
 var _seasonal := false  # --seasonal: only the holiday collections' items.
 var _missing := false  # --missing: only items without a picture yet.
 var _featured := false  # --featured: the Featured Boards' pictures.
+var _clip_layer: CanvasLayer  # Battle Clips: the VS cut-in drawn over the board.
 
 
 func _ready() -> void:
@@ -103,8 +105,9 @@ func _bake(category: String, slug: String) -> void:
 		"kill":
 			pieces = [{"id": "hero", "side": Ranks.WHITE, "x": 3, "y": 4, "rank": "G5"},
 				{"id": "foe", "side": Ranks.BLACK, "x": 4, "y": 4, "rank": null}]
-		"ambience":
+		"ambience", "clip":
 			pieces = _row()
+	_view.size = CLIP_RENDER if category == "clip" else RENDER
 	if look.has(category):
 		look[category] = slug
 	_game.set_showcase(CosmeticCatalog.dress_with_pair(look, category, slug), Loadout.complete({}))
@@ -145,6 +148,8 @@ func _bake(category: String, slug: String) -> void:
 					var land: Vector3 = child.target_local
 					_aim(land + Vector3(0.0, 3.4, 2.1), land + Vector3(0.0, 0.2, -0.1), 27.0)
 			times = [0.45, 0.72, 0.92, 1.12, 1.28, 1.48, 1.72, 2.02]
+		"clip":
+			times = _start_clip(slug)
 	var frames: Array[Image] = []
 	var began := Time.get_ticks_msec() / 1000.0
 	for i in ShopThumbs.FRAMES:
@@ -163,9 +168,27 @@ func _bake(category: String, slug: String) -> void:
 	for i in frames.size():
 		strip.blit_rect(frames[i], Rect2i(Vector2i.ZERO, FRAME), Vector2i(i * FRAME.x, 0))
 	_save(strip, category, slug)
+	if _clip_layer:
+		_clip_layer.queue_free()
+		_clip_layer = null
 	while _game.board.is_animating():
 		await get_tree().process_frame
 	await _wait(0.4)
+
+
+## Battle Clips: the VS cut-in itself over the board, playing `slug` (your Colonel beats a hidden
+## piece). Returns when to grab each frame: the face-off, the act, the hit on frame
+## ShopThumbs.POSTER["clip"], then the X. The act starts 0.62 s in and lands its blow 0.5 s later.
+func _start_clip(slug: String) -> Array[float]:
+	_clip_layer = CanvasLayer.new()
+	_view.add_child(_clip_layer)
+	var cut_in := ClashCutIn.new()
+	_clip_layer.add_child(cut_in)
+	cut_in.play({"attacker": {"side": Ranks.WHITE, "rank": "COL"}, "defender": {"side": Ranks.BLACK, "rank": ""},
+		"outcome": "attacker", "viewer": Ranks.WHITE, "reveal": false, "style": slug})
+	if slug == ClipStyles.CLASSIC:
+		return [0.45, 0.7, 0.82, 0.86, 0.92, 1.05, 1.25, 1.6]
+	return [0.5, 0.82, 0.96, 1.06, 1.16, 1.3, 1.5, 1.75]
 
 
 ## A Featured Board: the whole look on your side with a full army, seen from behind your half so

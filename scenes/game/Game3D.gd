@@ -32,6 +32,7 @@ func _ready() -> void:
 	GameSession.turn_changed.connect(_refresh_mode)
 	GameSession.game_over.connect(_on_game_over)
 	Loadout.changed.connect(_on_loadout_changed)
+	ClashCutIn.style_resolver = clip_for_side  # Battle clips play the winner's equipped style.
 	show_attract()
 	if OS.has_feature("web"):
 		_warm_up()
@@ -64,6 +65,8 @@ func refresh_cosmetics() -> void:
 	_apply_side(Ranks.opponent(board.my_side), theirs)
 	_apply_toppers(board.my_side, mine, true)
 	_apply_toppers(Ranks.opponent(board.my_side), theirs, false)
+	for look: Dictionary in [mine, theirs]:
+		Audio.warm(ClipStyles.sound_of(str(look["clip"])))  # Loaded now rather than mid-clip.
 
 
 ## Title-screen showcase for guests (FeatureShowcase): dresses the player's side in `mine`
@@ -141,7 +144,7 @@ func preview_effect(category: String) -> void:
 const PREVIEW_SHOTS := {
 	"arena": "wide", "board": "wide", "ambience": "sky", "territory": "half", "glow": "half",
 	"chip": "close", "shape": "close", "icons": "close", "aura": "close", "topper": "toppers",
-	"trail": "half", "kill": "half", "taunt": "half",
+	"trail": "half", "kill": "half", "taunt": "half", "clip": "half",
 }
 
 
@@ -171,6 +174,13 @@ func preview_look(look: Dictionary) -> void:
 func end_preview() -> void:
 	set_showcase({})
 	rig.attract = true
+
+
+## The Battle Clip `side` has equipped: the player's own, or the opponent's from their loadout.
+func clip_for_side(side: String) -> String:
+	var mine := side == board.my_side
+	var look := Loadout.complete((_showcase if not _showcase.is_empty() else Loadout.items) if mine else _opponent_loadout)
+	return str(look.get("clip", ClipStyles.CLASSIC))
 
 
 ## Throws a taunt from `from_side` at the other half of the board (shop preview or in-match).

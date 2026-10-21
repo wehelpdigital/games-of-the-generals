@@ -10,7 +10,7 @@ extends Screen
 ## "Try on" (from the shop) shows an item you don't own yet, without equipping it, or a Featured
 ## Board's whole look ("try_look") with Buy the set and Wear what I own.
 
-const ORDER := ["arena", "board", "territory", "chip", "shape", "icons", "aura", "glow", "trail", "kill", "ambience", "topper", "taunt"]
+const ORDER := ["arena", "board", "territory", "chip", "shape", "icons", "aura", "glow", "trail", "kill", "clip", "ambience", "topper", "taunt"]
 ## Beside the side panel, close shots step back so more of the board shows (wide shots already fit).
 const DESKTOP_ZOOM_OUT := {"close": 1.6, "half": 1.3, "toppers": 1.35}
 const PANEL_WIDTH := 390.0
@@ -333,7 +333,9 @@ func _pick(category: String, slug: String) -> void:
 		_:
 			_end_try()
 			Loadout.equip(category, slug)
-			if category in ["trail", "kill"]:
+			if category == "clip":
+				ClashCutIn.demo(ui, slug)
+			elif category in ["trail", "kill"]:
 				await get_tree().create_timer(0.35).timeout
 				if visible:
 					ui.game.preview_effect(category)
@@ -465,10 +467,13 @@ func _try_on(category: String, slug: String) -> void:
 	AppTheme.pop_in(_try_bar)
 	if category in ["aura", "glow", "topper"]:
 		Audio.play_item(category, slug)
-	if category in ["trail", "kill"]:
+	if category in ["trail", "kill", "clip"]:
 		await get_tree().create_timer(0.5).timeout
 		if visible and not _trying.is_empty():
-			ui.game.preview_effect(category)
+			if category == "clip":
+				ClashCutIn.demo(ui, slug)
+			else:
+				ui.game.preview_effect(category)
 			if category == "trail":
 				Audio.play_item("trail", slug)
 

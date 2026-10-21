@@ -1209,12 +1209,13 @@ func _refresh_preview_actions() -> void:
 		_preview_actions.add_child(back)
 		return
 	_preview_actions.add_child(_action(_preview_category, _preview_slug, 42))
-	if _preview_category in ["trail", "kill", "taunt"]:
+	if _preview_category in ["trail", "kill", "taunt", "clip"]:
 		_preview_actions.add_child(AppTheme.button("Replay", "Accent", _play_preview_effect, 42))
 	_preview_actions.add_child(AppTheme.button("Back to shop", "Ghost", _close_preview, 42))
 
 
-## Effects that only show during play get a demo: a move (trail), a knockout (kill), a throw (taunt).
+## Effects that only show during play get a demo: a move (trail), a knockout (kill), a throw
+## (taunt), a sample clash played with the Battle Clip (clip).
 func _play_preview_effect() -> void:
 	var slug := _preview_slug
 	match _preview_category:
@@ -1226,6 +1227,10 @@ func _play_preview_effect() -> void:
 					Audio.play_item("trail", slug)
 		"taunt":
 			ui.game.throw_taunt(Ranks.BLACK, slug)
+		"clip":
+			await get_tree().create_timer(0.3).timeout
+			if _preview_bar.visible and _preview_slug == slug:
+				ClashCutIn.demo(ui, slug)
 
 
 func _step_preview(direction: int) -> void:

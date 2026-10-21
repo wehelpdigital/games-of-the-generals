@@ -1136,6 +1136,7 @@ const KEYWORDS := {
 const DEFAULTS := {
 	"kill": "kill_generic",
 	"taunt": "taunt_generic",
+	"clip": "clash_hit",
 	"trail": "trail_whoosh",
 	"ambience": "amb_breeze",
 	"aura": "aura_shimmer",

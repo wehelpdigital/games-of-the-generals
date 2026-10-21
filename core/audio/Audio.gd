@@ -95,6 +95,13 @@ func play(sound: String, volume_db := 0.0, pitch := 1.0) -> void:
 	player.play()
 
 
+## Loads a sound ahead of time, so its first play doesn't stall a frame (Battle Clips warm the
+## equipped clips' hits when a match loads).
+func warm(sound: String) -> void:
+	if SoundIndex.SFX.has(sound):
+		_stream(SoundIndex.SFX[sound])
+
+
 ## The sound a shop item plays (kill effects, taunts, trails, equipping...). Ambience starts its
 ## loop on the preview bed for a few seconds.
 func play_item(category: String, slug: String, volume_db := 0.0) -> void:
@@ -113,6 +120,8 @@ static func item_sound(category: String, slug: String) -> String:
 		return listed[slug]
 	if slug == "" or slug == "none":
 		return ""
+	if category == "clip" and ClipStyles.has(slug):
+		return ClipStyles.sound_of(slug)  # Each Battle Clip names its own hit sound.
 	var text := ("%s %s" % [slug, str(CosmeticCatalog.info(category, slug).get("name", ""))]).to_lower()
 	for rule: Array in SoundIndex.KEYWORDS.get(category, []):
 		if text.contains(str(rule[0])):

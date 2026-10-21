@@ -347,9 +347,16 @@ static func page(owner: Control, title: String, back: Callable, max_width := 780
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# A little room inside the scroll box, so hovered buttons can grow without being cut off at its edges.
+	var room := MarginContainer.new()
+	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in ["left", "right", "top", "bottom"]:
+		room.add_theme_constant_override("margin_" + side, 6)
+	scroll.add_child(room)
 	var body := AppTheme.vbox(14)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(body)
+	room.add_child(body)
 	column.add_child(scroll)
 	return {"frame": frame, "card": card, "head": head, "title": title_label, "body": body, "scroll": scroll,
 		"max_width": max_width}

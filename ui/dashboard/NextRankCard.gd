@@ -24,9 +24,9 @@ func refresh() -> void:
 	ProfileUi.clear(_box)
 	var progress := Profile.xp_progress()
 	var head := AppTheme.hbox(8)
-	head.add_child(ProfileUi.eyebrow("Next rank" if not progress["maxed"] else "Top rank", _accent.darkened(0.15)))
+	head.add_child(ProfileUi.eyebrow("Next level" if not progress["maxed"] else "Top level", _accent.darkened(0.15)))
 	head.add_child(AppTheme.spacer())
-	head.add_child(ProfileUi.small_button("All ranks", "Ghost", func() -> void: ui.show_screen("ranks"), 36))
+	head.add_child(ProfileUi.small_button("All levels", "Ghost", func() -> void: ui.show_screen("ranks"), 36))
 	_box.add_child(head)
 
 	if progress["maxed"]:

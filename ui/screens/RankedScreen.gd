@@ -43,7 +43,7 @@ func _ready() -> void:
 	header.add_child(swords)
 	header.add_child(AppTheme.label("Ranked Match", "HeadingLabel"))
 	box.add_child(header)
-	_blurb = AppTheme.label("Face players of your own rank. Win to earn XP and climb; losses cost XP.", "MutedLabel")
+	_blurb = AppTheme.label("Face players of your own level. Win to earn XP and climb; losses cost XP.", "MutedLabel")
 	_blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_blurb)
 
@@ -54,7 +54,7 @@ func _ready() -> void:
 	rank_line.add_child(_insignia)
 	var rank_info := AppTheme.vbox(2)
 	rank_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rank_info.add_child(AppTheme.label("YOUR RANK", "MutedLabel", 14))
+	rank_info.add_child(AppTheme.label("YOUR LEVEL", "MutedLabel", 14))
 	_rank_name = AppTheme.label("Private", "", 28)
 	_rank_name.add_theme_font_override("font", AppTheme.heading_font())
 	rank_info.add_child(_rank_name)
@@ -89,7 +89,7 @@ func _ready() -> void:
 	_search_box.add_child(_clock)
 	var window_row := AppTheme.hbox()
 	window_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_window = AppTheme.pill("MATCHING YOUR RANK", AppTheme.BLUE, Color.WHITE, 15)
+	_window = AppTheme.pill("MATCHING YOUR LEVEL", AppTheme.BLUE, Color.WHITE, 15)
 	window_row.add_child(_window)
 	_search_box.add_child(window_row)
 	_search_box.add_child(AppTheme.button("Cancel", "Ghost", _cancel_search, 50))
@@ -149,7 +149,7 @@ func _show_rank() -> void:
 func _start_search() -> void:
 	GameOptions.ask(ui, {
 		"title": "Ranked Match",
-		"subtitle": "You'll face someone of your rank who picked the same powerup rules.",
+		"subtitle": "You'll face someone of your level who picked the same powerup rules.",
 		"confirm": "Find ranked match",
 	}, _queue)
 

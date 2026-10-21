@@ -1,13 +1,13 @@
 extends Screen
-## The rank ladder: all thirteen ranks from Private to General of the Army with their insignia,
-## the XP each needs and the tasks that unlock it. The player's own rank is highlighted.
+## The levels: all thirteen from Private to General of the Army with their insignia,
+## the XP each needs and the tasks that unlock it. The player's own level is highlighted.
 
 var _page: Dictionary
 var _body: VBoxContainer
 
 
 func _ready() -> void:
-	_page = ProfileUi.page(self, "Rank Ladder", _back, 760)
+	_page = ProfileUi.page(self, "Levels", _back, 760)
 	_body = _page["body"]
 	get_viewport().size_changed.connect(_layout)
 
@@ -36,7 +36,7 @@ func _back() -> void:
 func _render() -> void:
 	ProfileUi.clear(_body)
 	_body.add_child(ProfileUi.wrap("Win online matches for XP (+40, ranked +60). Losses cost XP (-15, ranked -25). "
-		+ "A promotion needs the XP and every task. After two weeks without a match your XP slowly fades, "
+		+ "Each level up needs the XP and every task. After two weeks without a match your XP slowly fades, "
 		+ "so keep battling!", 16, AppTheme.MUTED))
 	var mine := Profile.tier() if ApiManager.is_logged_in() else -1
 	var xp := int(Profile.data.get("xp", 0))
@@ -67,7 +67,7 @@ func _tier_row(t: int, mine: int, xp: int) -> PanelContainer:
 	name_label.add_theme_font_override("font", AppTheme.heading_font())
 	words.add_child(name_label)
 	var needed := Profile.tier_xp(t)
-	words.add_child(AppTheme.label("Starting rank" if t == 0 else "%s XP" % ProfileUi.grouped(needed), "", 16, PlayerRanks.color_of(t).darkened(0.35)))
+	words.add_child(AppTheme.label("Starting level" if t == 0 else "%s XP" % ProfileUi.grouped(needed), "", 16, PlayerRanks.color_of(t).darkened(0.35)))
 	var tasks := Profile.tier_tasks(t)
 	if not tasks.is_empty():
 		var lines: Array[String] = []

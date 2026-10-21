@@ -65,14 +65,14 @@ func _render() -> void:
 	var bar := XpBar.new(28)
 	who.add_child(bar)
 	if progress["maxed"]:
-		bar.set_progress(1, 1, "%s XP - MAX RANK" % ProfileUi.grouped(progress["xp"]))
+		bar.set_progress(1, 1, "%s XP - MAX LEVEL" % ProfileUi.grouped(progress["xp"]))
 	else:
 		bar.set_progress(float(progress["xp"]) - float(progress["from"]), float(progress["to"]) - float(progress["from"]),
 			"%s / %s XP" % [ProfileUi.grouped(progress["xp"]), ProfileUi.grouped(progress["to"])])
 	var buttons := HFlowContainer.new()
 	buttons.add_theme_constant_override("h_separation", 8)
 	buttons.add_theme_constant_override("v_separation", 8)
-	buttons.add_child(ProfileUi.small_button("Rank ladder", "Accent", func() -> void: ui.show_screen("ranks"), 42))
+	buttons.add_child(ProfileUi.small_button("All levels", "Accent", func() -> void: ui.show_screen("ranks"), 42))
 	if ui.has_screen("achievements"):
 		buttons.add_child(ProfileUi.small_button("Achievements & titles", "Secondary", func() -> void: ui.show_screen("achievements"), 42))
 	buttons.add_child(ProfileUi.small_button("Share & earn XP", "Primary", func() -> void: ShareSheet.open(ui), 42))
@@ -114,7 +114,7 @@ func _hometown_card() -> PanelContainer:
 	words.add_child(ProfileUi.eyebrow("Hometown"))
 	var place := Profile.location_text(true)
 	if place == "":
-		words.add_child(ProfileUi.wrap("Not set yet. Set it to compete on your town and province leaderboards!", 17))
+		words.add_child(ProfileUi.wrap("Not set yet. Set it to compete on your town and province rankings!", 17))
 	else:
 		var text := AppTheme.label(place, "", 20)
 		text.add_theme_font_override("font", AppTheme.heading_font())

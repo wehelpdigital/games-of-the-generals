@@ -286,8 +286,8 @@ func _fill_tiles() -> void:
 		["My Board", "board", AppTheme.PINK, "my_board"],
 		["Shop", "cart", AppTheme.GOLD, "shop"],
 		["My Hand", "bolt", AppTheme.PURPLE, "powerups"],
-		["Next Rank", "ranks", AppTheme.BRONZE, "ranks"],
-		["Leaderboards", "trophy", AppTheme.BLUE, "leaderboard"],
+		["Next Level", "ranks", AppTheme.BRONZE, "ranks"],
+		["Rankings", "trophy", AppTheme.BLUE, "leaderboard"],
 		["Friends", "users", AppTheme.PINK, "friends"],
 		["Guild", "shield", AppTheme.MINT, "guilds"],
 		["Awards", "crown", AppTheme.PURPLE, "achievements"],
@@ -329,7 +329,7 @@ func _fill_play() -> void:
 	head.add_child(greeting)
 	_play_box.add_child(head)
 	if ui.has_screen("ranked"):
-		_play_box.add_child(ProfileUi.play_button("Ranked Match", "Your rank only - win +60 XP",
+		_play_box.add_child(ProfileUi.play_button("Ranked Match", "Your level only - win +60 XP",
 			_theme["accent"], func() -> void: ui.show_screen("ranked"), 74 if _portrait else 62, "swords"))
 	var row := ProfileUi.flex(10)  # Side by side, or stacked (phones, and the narrow left column).
 	_play_row = row
@@ -562,7 +562,7 @@ func _refresh_profile() -> void:
 		_rank_label.text += "  -  " + title
 	var progress := Profile.xp_progress()
 	if progress["maxed"]:
-		_xp_bar.set_progress(1, 1, "%s XP - MAX RANK" % ProfileUi.grouped(progress["xp"]))
+		_xp_bar.set_progress(1, 1, "%s XP - MAX LEVEL" % ProfileUi.grouped(progress["xp"]))
 	else:
 		_xp_bar.set_progress(float(progress["xp"]) - float(progress["from"]), float(progress["to"]) - float(progress["from"]),
 			"%s / %s XP" % [ProfileUi.grouped(progress["xp"]), ProfileUi.grouped(progress["to"])])
@@ -648,14 +648,14 @@ func _confirm_logout() -> void:
 		ui.toast("Logged out. See you soon!"))
 
 
-## Full-screen "PROMOTED!" moment with confetti and a share prompt.
+## Full-screen "LEVEL UP!" moment with confetti and a share prompt.
 func _celebrate(tier: int) -> void:
 	Profile.pending_promotion = -1
 	var card := AppTheme.card()
 	var box := AppTheme.vbox(12)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	card.add_child(box)
-	var title := AppTheme.label("PROMOTED!", "TitleLabel", 42 if ProfileUi.narrow else 58)
+	var title := AppTheme.label("LEVEL UP!", "TitleLabel", 42 if ProfileUi.narrow else 58)
 	title.add_theme_color_override("font_color", AppTheme.YELLOW)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
@@ -666,7 +666,7 @@ func _celebrate(tier: int) -> void:
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(line)
-	box.add_child(ProfileUi.note("Brag about it - sharing also counts toward your next rank."))
+	box.add_child(ProfileUi.note("Brag about it - sharing also counts toward your next level."))
 	var row := AppTheme.hbox(10)
 	var share := AppTheme.button("Share it!", "Secondary", func() -> void: ShareSheet.open(ui), 54)
 	var ok := AppTheme.button("Awesome!", "Primary", func() -> void: ui.close_dialog(), 54)

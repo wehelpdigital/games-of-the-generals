@@ -38,7 +38,7 @@ func _ready() -> void:
 	column.add_child(AppTheme.button("Play vs AI", "Primary", func() -> void: ui.show_screen("ai_setup"), 64))
 	column.add_child(AppTheme.button("Play Online", "Secondary", func() -> void: ui.require_login("lobby"), 64))
 	var row := AppTheme.hbox(12)
-	var ranks := AppTheme.button("Leaderboard", "Accent", func() -> void: ui.show_screen("leaderboard"))
+	var ranks := AppTheme.button("Rankings", "Accent", func() -> void: ui.show_screen("leaderboard"))
 	_second = AppTheme.button("Shop", "Success", _on_second)
 	ranks.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_second.size_flags_horizontal = Control.SIZE_EXPAND_FILL

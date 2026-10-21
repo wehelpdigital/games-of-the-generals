@@ -1,5 +1,5 @@
 extends Screen
-## Leaderboards: the global rating board, "Near me" (top 5 in your city, top 30 in your province,
+## Rankings: the global rating board, "Near me" (top 5 in your city, top 30 in your province,
 ## top 50 in your region, top 100 in your country, with your own position at each level), a full
 ## board per location level, and the guild rankings. All time or this month.
 
@@ -25,7 +25,7 @@ var _ticket := 0
 
 
 func _ready() -> void:
-	_page = ProfileUi.page(self, "Leaderboards", func() -> void: ui.home(), 800)
+	_page = ProfileUi.page(self, "Rankings", func() -> void: ui.home(), 800)
 	var body: VBoxContainer = _page["body"]
 	_tabs = ProfileUi.tabs(body, TABS, _switch)
 	_period_row = HFlowContainer.new()
@@ -138,7 +138,7 @@ func _load_near(ticket: int) -> void:
 		_content.add_child(card)
 		cards.append([card, spec, place])
 	if cards.is_empty():
-		_content.add_child(ProfileUi.note("We couldn't find local boards for your hometown yet."))
+		_content.add_child(ProfileUi.note("We couldn't find local rankings for your hometown yet."))
 	for item: Array in cards:
 		var spec: Array = item[1]
 		var res := await Profile.location_leaderboard(spec[0], str(item[2]["code"]), _period, 1, int(spec[1]))
@@ -187,7 +187,7 @@ func _fill_near_card(card: PanelContainer, res: Dictionary, top: int) -> void:
 	var rows: VBoxContainer = card.find_child("Rows", true, false)
 	ProfileUi.clear(rows)
 	if not res.ok:
-		rows.add_child(ProfileUi.note(res.error if res.error != "" else "Couldn't load this board.", 15))
+		rows.add_child(ProfileUi.note(res.error if res.error != "" else "Couldn't load these rankings.", 15))
 		return
 	var entries: Array = res.data.get("data", [])
 	if entries.is_empty():
@@ -220,7 +220,7 @@ func _load_level(level: String, page: int, ticket: int) -> void:
 	var place := Profile.place(level)
 	if place.is_empty() or str(place.get("code", "")) == "":
 		ProfileUi.clear(_content)
-		_content.add_child(ProfileUi.note("Your hometown has no %s board. Try another tab." % level))
+		_content.add_child(ProfileUi.note("Your hometown has no %s rankings. Try another tab." % level))
 		return
 	var res := await Profile.location_leaderboard(level, str(place["code"]), _period, page, PER_PAGE)
 	if not _current(ticket, res):
@@ -325,7 +325,7 @@ func _current(ticket: int, res: Dictionary) -> bool:
 		return false
 	ProfileUi.clear(_content)
 	if not res.ok:
-		_content.add_child(ProfileUi.note(res.error if res.error != "" else "Couldn't load the leaderboard."))
+		_content.add_child(ProfileUi.note(res.error if res.error != "" else "Couldn't load the rankings."))
 		return false
 	return true
 

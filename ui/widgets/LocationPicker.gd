@@ -58,7 +58,7 @@ func _ready() -> void:
 	head.add_child(TileIcon.new("pin", Vector2(38, 38)))
 	head.add_child(ProfileUi.heading("Your hometown", 30))
 	box.add_child(head)
-	box.add_child(ProfileUi.wrap("Climb the local leaderboards: top of your town, your province and beyond.", 16, AppTheme.MUTED))
+	box.add_child(ProfileUi.wrap("Climb the local rankings: top of your town, your province and beyond.", 16, AppTheme.MUTED))
 	_crumbs = HFlowContainer.new()
 	_crumbs.add_theme_constant_override("h_separation", 6)
 	_crumbs.add_theme_constant_override("v_separation", 6)

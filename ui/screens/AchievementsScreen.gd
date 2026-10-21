@@ -92,7 +92,7 @@ func _title_card(board: Dictionary) -> PanelContainer:
 	head.add_theme_font_override("font", AppTheme.heading_font())
 	text.add_child(head)
 	var titles: Array = board.get("titles", [])
-	var note := "Shown next to your name in chat, leaderboards and matches." if not titles.is_empty() \
+	var note := "Shown next to your name in chat, rankings and matches." if not titles.is_empty() \
 		else "Unlock achievements marked with a title to wear one."
 	text.add_child(ProfileUi.wrap(note, 14, AppTheme.MUTED))
 	row.add_child(text)

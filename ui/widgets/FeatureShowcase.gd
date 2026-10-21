@@ -20,7 +20,7 @@ const SLIDES := [
 		"dress": ["icons", "territory"], "pic": ["icons", "knights"]},
 	{"title": "Powerups", "text": "Spy Card, Smoke Screen, Freeze, Mine Field: 23 tricks to turn a battle.",
 		"dress": []},
-	{"title": "Ranks & Hometown Boards", "text": "Rise from Private to General of the Army and top your town's leaderboard.",
+	{"title": "Levels & Hometown Rankings", "text": "Level up from Private to General of the Army and top your town's rankings.",
 		"dress": []},
 	{"title": "Guilds, Chat & Voice", "text": "Squad up in a guild, chat, throw taunts and talk live in voice chat.",
 		"dress": []},

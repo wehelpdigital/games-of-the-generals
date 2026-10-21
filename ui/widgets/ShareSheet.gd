@@ -26,7 +26,7 @@ func _ready() -> void:
 	head.add_child(TileIcon.new("share", Vector2(40, 40)))
 	head.add_child(ProfileUi.heading("Share & earn XP", 30))
 	box.add_child(head)
-	box.add_child(ProfileUi.wrap("Bring your friends to the battlefield. Sharing counts for rank tasks and gives bonus XP once a day.", 17, AppTheme.MUTED))
+	box.add_child(ProfileUi.wrap("Bring your friends to the battlefield. Sharing counts for level tasks and gives bonus XP once a day.", 17, AppTheme.MUTED))
 	var quote := AppTheme.card("Row")
 	quote.add_child(ProfileUi.wrap(Share.message(Profile.data), 18))
 	box.add_child(quote)

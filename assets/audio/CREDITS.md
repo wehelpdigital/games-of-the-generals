@@ -193,34 +193,57 @@ Source files mixed into each sound (none = fully synthesized).
 | ready | x/k_interface/Audio/confirmation_003.ogg |
 | setup_shuffle | x/k_casino/Audio/card-shuffle.ogg |
 | shoutout | x/junkala/j512/General Sounds/Fanfares/sfx_sounds_fanfare1.wav |
+| taunt_anvil_drop | none (synthesized) |
 | taunt_banana_peel | none (synthesized) |
 | taunt_beach_ball | none (synthesized) |
+| taunt_bee_swarm | none (synthesized) |
+| taunt_bird_drop | none (synthesized) |
 | taunt_candy_corn | none (synthesized) |
 | taunt_cannonball | x/junkala/j512/Explosions/Short/sfx_exp_short_hard6.wav |
 | taunt_confetti_cannon | none (synthesized) |
 | taunt_cream_pie | none (synthesized) |
+| taunt_drone_drop | none (synthesized) |
+| taunt_duck_shower | none (synthesized) |
 | taunt_egg | none (synthesized) |
+| taunt_egg_dozen | none (synthesized) |
+| taunt_fish_slap | none (synthesized) |
+| taunt_flash_flood | none (synthesized) |
+| taunt_foghorn | none (synthesized) |
 | taunt_fruitcake | none (synthesized) |
 | taunt_generic | none (synthesized) |
 | taunt_glitter_bomb | none (synthesized) |
+| taunt_gum_splat | none (synthesized) |
 | taunt_honk | none (synthesized) |
+| taunt_ink_pot | none (synthesized) |
+| taunt_jelly_wobble | none (synthesized) |
 | taunt_kiss | none (synthesized) |
+| taunt_lightning_zap | x/k_digital/Audio/zap1.ogg |
 | taunt_love_letter | x/k_rpg/Audio/bookFlip1.ogg |
+| taunt_mega_missile | x/junkala/j512/Explosions/Short/sfx_exp_short_hard6.wav |
 | taunt_mud_ball | none (synthesized) |
 | taunt_paint_bomb | none (synthesized) |
 | taunt_palayok | x/k_impact/Audio/impactPlate_heavy_002.ogg |
+| taunt_paper_airplane | none (synthesized) |
+| taunt_piano_drop | none (synthesized) |
 | taunt_poop | none (synthesized) |
+| taunt_popcorn_pop | none (synthesized) |
 | taunt_pumpkin_pie | none (synthesized) |
 | taunt_red_envelope | x/junkala/j512/General Sounds/Coins/sfx_coin_cluster4.wav, x/k_rpg/Audio/bookFlip2.ogg |
 | taunt_rotten_tomato | none (synthesized) |
 | taunt_rubber_chicken | none (synthesized) |
 | taunt_slime | x/k_scifi/Audio/slime_001.ogg |
+| taunt_slime_bucket | x/k_scifi/Audio/slime_001.ogg |
 | taunt_smoke_bomb | none (synthesized) |
 | taunt_snowball | none (synthesized) |
+| taunt_spitball | none (synthesized) |
 | taunt_stink_cloud | none (synthesized) |
+| taunt_tiny_tornado | none (synthesized) |
+| taunt_tomato_volley | none (synthesized) |
 | taunt_torotot | none (synthesized) |
+| taunt_ufo_beam | none (synthesized) |
 | taunt_water_balloon | none (synthesized) |
 | taunt_wave_splash | none (synthesized) |
+| taunt_whoopee_cushion | none (synthesized) |
 | timeout | x/junkala/j512/General Sounds/Negative Sounds/sfx_sounds_error5.wav |
 | timer_tick | x/k_interface/Audio/tick_001.ogg |
 | timer_urgent | x/k_interface/Audio/tick_002.ogg |

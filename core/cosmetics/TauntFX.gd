@@ -74,6 +74,53 @@ const STYLES := {
 		"swatch": [Color("2a2d40"), Color("ffb020"), Color("c9c2b0")]},
 	"smoke_bomb": {"name": "Smoke Bomb", "rarity": "rare", "collection": "ninja_clan", "desc": "POOF! A purple cloud swallows the spot and throwing stars scatter.",
 		"swatch": [Color("2a2350"), Color("8a7aa8"), Color("c9d2de")]},
+	# The big batch: floods, missiles, drones and other nonsense. All cartoon, all harmless.
+	"flash_flood": {"name": "Flash Flood", "rarity": "epic", "collection": "sky_weather", "desc": "A rain cloud parks over their side and floods it. A rubber duck floats by.",
+		"swatch": [Color("6fd0ff"), Color("8a94a6"), Color("ffd23f")]},
+	"mega_missile": {"name": "Mega Missile", "rarity": "legendary", "collection": "military_classic", "desc": "A chunky cartoon missile and a big orange KA-BOOM puff.",
+		"swatch": [Color("f2f2f2"), Color("e63946"), Color("ffb020")]},
+	"drone_drop": {"name": "Drone Drop", "rarity": "epic", "collection": "cyber_neon", "desc": "A toy drone hovers over their side, drops a paint bomb and zips off.",
+		"swatch": [Color("2a2d40"), Color("2ef6ff"), Color("ff4f8b")]},
+	"bird_drop": {"name": "Bird Drop", "rarity": "common", "collection": "nature_garden", "desc": "Something white falls from the sky. A feather drifts down after it.",
+		"swatch": [Color("f7f7f2"), Color("8a9a6a"), Color("d8dde6")]},
+	"tomato_volley": {"name": "Tomato Volley", "rarity": "rare", "collection": "toys_fun", "desc": "Not one tomato. Three.",
+		"swatch": [Color("e04a32"), Color("ff6a4a"), Color("9bb84a")]},
+	"egg_dozen": {"name": "Dozen Eggs", "rarity": "rare", "collection": "toys_fun", "desc": "A whole carton, cracked all over their side.",
+		"swatch": [Color("c8b48a"), Color("fffaf0"), Color("ffc21a")]},
+	"paper_airplane": {"name": "Paper Airplane", "rarity": "common", "collection": "classics", "desc": "A folded note glides in. It just says HA.",
+		"swatch": [Color("fbfbff"), Color("e9eef7"), Color("3d8bff")]},
+	"spitball": {"name": "Spitball", "rarity": "common", "collection": "classics", "desc": "PTOO! Small, soggy and very rude.",
+		"swatch": [Color("eef3f7"), Color("cfe0ee"), Color("9fb4c8")]},
+	"foghorn": {"name": "Foghorn", "rarity": "rare", "collection": "treasure_seas", "desc": "BWAAAMP! A brass horn blasts rings of noise across their side.",
+		"swatch": [Color("e8b850"), Color("e63946"), Color("ffb020")]},
+	"whoopee_cushion": {"name": "Whoopee Cushion", "rarity": "rare", "collection": "toys_fun", "desc": "It lands, it deflates, and everyone hears it.",
+		"swatch": [Color("ff8ec0"), Color("ff6fa8"), Color("cfff9a")]},
+	"duck_shower": {"name": "Duck Shower", "rarity": "epic", "collection": "toys_fun", "desc": "It's raining rubber ducks. QUACK!",
+		"swatch": [Color("ffd23f"), Color("ff8a1f"), Color("6fd0ff")]},
+	"fish_slap": {"name": "Fish Slap", "rarity": "rare", "collection": "ocean_water", "desc": "A wet fish lands with a SLAP and flops about.",
+		"swatch": [Color("6c8ba8"), Color("4f6a88"), Color("8fc6ff")]},
+	"ink_pot": {"name": "Ink Pot", "rarity": "rare", "collection": "samurai_ronin", "desc": "A pot of calligraphy ink, spilled all over their side.",
+		"swatch": [Color("1d1736"), Color("2a2350"), Color("8a5a2a")]},
+	"lightning_zap": {"name": "Lightning Zap", "rarity": "epic", "collection": "sky_weather", "desc": "A grumpy little cloud zaps their side. Twice.",
+		"swatch": [Color("5a5f74"), Color("ffe066"), Color("ffffff")]},
+	"anvil_drop": {"name": "Anvil Drop", "rarity": "epic", "collection": "classics", "desc": "The classic. CLANG!",
+		"swatch": [Color("4a4f5e"), Color("3a3f4e"), Color("ffe14d")]},
+	"piano_drop": {"name": "Piano Drop", "rarity": "legendary", "collection": "concert_stage", "desc": "An upright piano lands on their side. PLONK! Notes everywhere.",
+		"swatch": [Color("5a3218"), Color("fbfbf5"), Color("1d1736")]},
+	"ufo_beam": {"name": "UFO Beam", "rarity": "epic", "collection": "space_opera", "desc": "A saucer beams down, leaves a crop circle and zooms off.",
+		"swatch": [Color("c9d2de"), Color("4dffb0"), Color("ffcf3f")]},
+	"tiny_tornado": {"name": "Tiny Tornado", "rarity": "rare", "collection": "sky_weather", "desc": "A pocket-sized twister spins around their side.",
+		"swatch": [Color("dff3ff"), Color("b9c2d6"), Color("8ac44a")]},
+	"bee_swarm": {"name": "Bee Swarm", "rarity": "rare", "collection": "nature_garden", "desc": "A beehive lands. The bees are not happy about it. BZZZ!",
+		"swatch": [Color("e8b850"), Color("ffd23f"), Color("1d1736")]},
+	"slime_bucket": {"name": "Slime Bucket", "rarity": "epic", "collection": "zombie_outbreak", "desc": "A whole bucket of green slime, tipped out upside down.",
+		"swatch": [Color("7dff5a"), Color("8a94a6"), Color("3fbf2a")]},
+	"gum_splat": {"name": "Bubble Gum", "rarity": "common", "collection": "cute_candy", "desc": "A pink bubble grows, and grows, and POPS.",
+		"swatch": [Color("ff8ec0"), Color("ffc0dc"), Color("ff4f8b")]},
+	"jelly_wobble": {"name": "Jelly Cube", "rarity": "rare", "collection": "cute_candy", "desc": "A wobbly jelly that won't stop wobbling.",
+		"swatch": [Color("ff5a80"), Color("ffc0d0"), Color("ffffff")]},
+	"popcorn_pop": {"name": "Popcorn Party", "rarity": "common", "collection": "toys_fun", "desc": "A tub of popcorn tips over and keeps popping.",
+		"swatch": [Color("fbfbf5"), Color("e63946"), Color("ffd23f")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -91,6 +138,18 @@ const WORDS := {
 	"red_envelope": ["LUCKY!", Color("ffcf3f")], "pumpkin_pie": ["SPLAT!", Color("e8892a")],
 	"beach_ball": ["BOING!", Color("3d8bff")], "palayok": ["CRASH!", Color("e07a4a")],
 	"wave_splash": ["SPLASH!", Color("8fc6ff")], "cannonball": ["KA-THOOM!", Color("ffb020")], "smoke_bomb": ["POOF!", Color("b8a8ff")],
+	"flash_flood": ["FLOOD!", Color("6fd0ff")], "mega_missile": ["KA-BOOM!", Color("ffb020")],
+	"drone_drop": ["BOMBS AWAY!", Color("2ef6ff")], "bird_drop": ["SPLOT!", Color("ffffff")],
+	"tomato_volley": ["SPLAT x3!", Color("ff5a3c")], "egg_dozen": ["CRACK x12!", Color("ffd23f")],
+	"paper_airplane": ["SWOOSH!", Color("ffffff")], "spitball": ["PTOO!", Color("dff1ff")],
+	"foghorn": ["BWAAAMP!", Color("ffb020")], "whoopee_cushion": ["PFFFT!", Color("ff8ec0")],
+	"duck_shower": ["QUACK!", Color("ffd23f")], "fish_slap": ["SLAP!", Color("8fc6ff")],
+	"ink_pot": ["SPLOTCH!", Color("c9d2de")], "lightning_zap": ["ZAP!", Color("ffe066")],
+	"anvil_drop": ["CLANG!", Color("c9d2de")], "piano_drop": ["PLONK!", Color("ffffff")],
+	"ufo_beam": ["BEEP BOOP!", Color("4dffb0")], "tiny_tornado": ["WHOOSH!", Color("dff3ff")],
+	"bee_swarm": ["BZZZ!", Color("ffd23f")], "slime_bucket": ["GLORP!", Color("8dff6a")],
+	"gum_splat": ["POP!", Color("ff8ec0")], "jelly_wobble": ["WOBBLE!", Color("ff6f9f")],
+	"popcorn_pop": ["POP POP!", Color("fff6c8")],
 }
 
 const PARTY := [Color("ff4f8b"), Color("ffd23f"), Color("3d8bff"), Color("27c98f"), Color("b05cff"), Color("ff9f1c")]
@@ -218,6 +277,29 @@ func _land() -> void:
 		"wave_splash": _splat_wave()
 		"cannonball": _splat_cannonball()
 		"smoke_bomb": _splat_smoke_bomb()
+		"flash_flood": _splat_flash_flood()
+		"mega_missile": _splat_mega_missile()
+		"drone_drop": _splat_drone_drop()
+		"bird_drop": _splat_bird_drop()
+		"tomato_volley": _splat_tomato_volley()
+		"egg_dozen": _splat_egg_dozen()
+		"paper_airplane": _splat_paper_airplane()
+		"spitball": _splat_spitball()
+		"foghorn": _splat_foghorn()
+		"whoopee_cushion": _splat_whoopee()
+		"duck_shower": _splat_duck_shower()
+		"fish_slap": _splat_fish_slap()
+		"ink_pot": _splat_ink_pot()
+		"lightning_zap": _splat_lightning_zap()
+		"anvil_drop": _splat_anvil()
+		"piano_drop": _splat_piano()
+		"ufo_beam": _splat_ufo()
+		"tiny_tornado": _splat_tornado()
+		"bee_swarm": _splat_bees()
+		"slime_bucket": _splat_slime_bucket()
+		"gum_splat": _splat_gum()
+		"jelly_wobble": _splat_jelly()
+		"popcorn_pop": _splat_popcorn()
 	var t := create_tween()
 	t.tween_interval(LINGER)
 	t.tween_callback(_fade_out)
@@ -606,6 +688,108 @@ func _build_projectile(slug: String) -> Node3D:
 			_part(root, _torus(0.14, 0.16), Color("8a7aa8"), Vector3.ZERO, Vector3(PI * 0.5, 0.0, 0.0), Vector3.ONE, 0.0, 0.4)
 			_part(root, _cyl(0.014, 0.014, 0.1), Color("c8a070"), Vector3(0.0, 0.18, 0.0), Vector3.ZERO, Vector3.ONE, 1.2)
 			_part(root, _sphere(0.03), Color(1.8, 1.2, 0.3), Vector3(0.0, 0.24, 0.0), Vector3.ZERO, Vector3.ONE, 0.0, 0.0, true)
+		"flash_flood":
+			_cloud(root, Color("8a94a6"))
+		"mega_missile":
+			_part(root, _capsule(0.09, 0.42), Color("f2f2f2"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.07, 0.5)
+			_part(root, _cyl(0.0, 0.088, 0.14), Color("e63946"), Vector3(0.0, 0.27, 0.0), Vector3.ZERO, Vector3.ONE, 1.08, 0.6)
+			_part(root, _cyl(0.092, 0.092, 0.035), Color("ffcf3f"), Vector3(0.0, 0.06, 0.0), Vector3.ZERO, Vector3.ONE, 0.0, 0.4)
+			for i in 4:
+				var fin := Node3D.new()
+				fin.rotation.y = TAU * i / 4.0
+				root.add_child(fin)
+				_part(fin, _box(Vector3(0.12, 0.12, 0.02)), Color("e63946"), Vector3(0.1, -0.15, 0.0), Vector3(0.0, 0.0, -0.3), Vector3.ONE, 1.1)
+		"drone_drop":
+			_part(root, _box(Vector3(0.16, 0.06, 0.16)), Color("2a2d40"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.08, 0.6)
+			_part(root, _sphere(0.035), Color(0.3, 1.6, 1.8), Vector3(0.0, 0.0, 0.085), Vector3.ZERO, Vector3.ONE, 0.0, 0.0, true)
+			for i in 4:
+				var a := TAU * i / 4.0 + PI * 0.25
+				var tip := Vector3(cos(a), 0.0, sin(a)) * 0.17
+				_part(root, _box(Vector3(0.17, 0.02, 0.025)), Color("4a4f5e"), tip * 0.5, Vector3(0.0, -a, 0.0), Vector3.ONE, 0.0)
+				_part(root, _cyl(0.012, 0.012, 0.04), Color("4a4f5e"), tip + Vector3(0.0, 0.02, 0.0), Vector3.ZERO, Vector3.ONE, 0.0)
+				_part(root, _cyl(0.075, 0.075, 0.008), Color(0.18, 0.95, 1.0, 0.55), tip + Vector3(0.0, 0.045, 0.0), Vector3.ZERO, Vector3.ONE, 0.0)
+			var bomb := _part(root, _sphere(0.05), Color("ff4f8b"), Vector3(0.0, -0.09, 0.0), Vector3.ZERO, Vector3.ONE, 1.1, 0.6)
+			bomb.name = "Bomb"
+		"bird_drop":
+			_part(root, _sphere(0.1), Color("f7f7f2"), Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 1.3, 1.0), 1.08, 0.7)
+			_part(root, _sphere(0.045), Color("8a9a6a"), Vector3(0.03, -0.02, 0.07), Vector3.ZERO, Vector3.ONE, 0.0)
+		"tomato_volley":
+			for i in 3:
+				var a := TAU * i / 3.0
+				var at := Vector3(cos(a) * 0.12, 0.0, sin(a) * 0.12)
+				_part(root, _sphere(0.12), Color("e04a32"), at, Vector3.ZERO, Vector3(1.0, 0.85, 1.0), 1.07, 0.6)
+				_part(root, _sphere(0.04), Color("5f7a2a"), at + Vector3(0.0, 0.1, 0.0), Vector3.ZERO, Vector3(1.4, 0.4, 1.4), 1.1)
+		"egg_dozen":
+			_part(root, _box(Vector3(0.44, 0.08, 0.22)), Color("c8b48a"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.06, 0.2)
+			for i in 6:
+				var at := Vector3(-0.14 + (i % 3) * 0.14, 0.06, -0.05 + int(i / 3.0) * 0.1)
+				_part(root, _sphere(0.05), Color("fffaf0"), at, Vector3.ZERO, Vector3(1.0, 1.3, 1.0), 1.1, 0.6)
+		"paper_airplane":
+			for side in [1.0, -1.0]:
+				_part(root, _box(Vector3(0.36, 0.01, 0.13)), Color("fbfbff"), Vector3(0.0, 0.02, 0.065 * side), Vector3(0.25 * side, 0.0, 0.0), Vector3.ONE, 1.12, 0.2)
+			_part(root, _box(Vector3(0.36, 0.07, 0.012)), Color("e9eef7"), Vector3(0.0, -0.02, 0.0), Vector3.ZERO, Vector3.ONE, 1.12, 0.2)
+		"spitball":
+			_part(root, _sphere(0.065), Color("eef3f7"), Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 0.9, 1.15), 1.12, 0.8)
+		"foghorn":
+			_part(root, _cyl(0.14, 0.03, 0.3), Color("e8b850"), Vector3(0.0, 0.08, 0.0), Vector3.ZERO, Vector3.ONE, 1.07, 0.8)
+			_part(root, _sphere(0.09), Color("e63946"), Vector3(0.0, -0.13, 0.0), Vector3.ZERO, Vector3.ONE, 1.08, 0.6)
+		"whoopee_cushion":
+			_part(root, _sphere(0.2), Color("ff8ec0"), Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 0.35, 1.0), 1.07, 0.6)
+			_part(root, _cyl(0.035, 0.05, 0.1), Color("ff6fa8"), Vector3(0.22, 0.0, 0.0), Vector3(0.0, 0.0, PI * 0.5), Vector3.ONE, 1.1)
+		"duck_shower":
+			_duck(root, Vector3.ZERO, 1.0)
+		"fish_slap":
+			_part(root, _capsule(0.07, 0.34), Color("6c8ba8"), Vector3.ZERO, Vector3(0.0, 0.0, PI * 0.5), Vector3(1.0, 1.0, 0.6), 1.08, 0.8)
+			_part(root, _cyl(0.0, 0.08, 0.1), Color("4f6a88"), Vector3(-0.21, 0.0, 0.0), Vector3(0.0, 0.0, PI * 0.5), Vector3(1.0, 1.0, 0.35), 1.1)
+			_part(root, _sphere(0.02), INK, Vector3(0.11, 0.025, 0.035), Vector3.ZERO, Vector3.ONE, 0.0, 0.0)
+		"ink_pot":
+			_part(root, _cyl(0.08, 0.1, 0.14), Color("2a2350"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.07, 0.9)
+			_part(root, _cyl(0.04, 0.04, 0.05), Color("8a5a2a"), Vector3(0.0, 0.09, 0.0), Vector3.ZERO, Vector3.ONE, 1.12)
+		"lightning_zap":
+			_cloud(root, Color("5a5f74"))
+		"anvil_drop":
+			_part(root, _box(Vector3(0.36, 0.1, 0.16)), Color("4a4f5e"), Vector3(0.0, 0.08, 0.0), Vector3.ZERO, Vector3.ONE, 1.06, 0.7)
+			_part(root, _box(Vector3(0.14, 0.1, 0.1)), Color("4a4f5e"), Vector3(0.0, -0.02, 0.0), Vector3.ZERO, Vector3.ONE, 1.08, 0.7)
+			_part(root, _box(Vector3(0.26, 0.05, 0.16)), Color("3a3f4e"), Vector3(0.0, -0.09, 0.0), Vector3.ZERO, Vector3.ONE, 1.06, 0.7)
+			_part(root, _cyl(0.0, 0.05, 0.14), Color("4a4f5e"), Vector3(0.24, 0.08, 0.0), Vector3(0.0, 0.0, -PI * 0.5), Vector3(1.0, 1.0, 0.6), 1.06, 0.7)
+		"piano_drop":
+			_part(root, _box(Vector3(0.44, 0.38, 0.2)), Color("5a3218"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.05, 0.6)
+			_part(root, _box(Vector3(0.46, 0.04, 0.22)), Color("4a2810"), Vector3(0.0, 0.2, 0.0), Vector3.ZERO, Vector3.ONE, 1.06, 0.6)
+			_part(root, _box(Vector3(0.4, 0.04, 0.1)), Color("fbfbf5"), Vector3(0.0, -0.04, 0.14), Vector3.ZERO, Vector3.ONE, 1.1, 0.3)
+			for i in 5:
+				_part(root, _box(Vector3(0.025, 0.02, 0.06)), INK, Vector3(-0.16 + i * 0.08, -0.012, 0.15), Vector3.ZERO, Vector3.ONE, 0.0)
+		"ufo_beam":
+			_part(root, _sphere(0.22), Color("c9d2de"), Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 0.28, 1.0), 1.07, 0.9)
+			_part(root, _sphere(0.1), Color(0.6, 1.0, 0.8, 0.85), Vector3(0.0, 0.06, 0.0), Vector3.ZERO, Vector3(1.0, 0.8, 1.0), 1.1, 0.9)
+			for i in 6:
+				var a := TAU * i / 6.0
+				_part(root, _sphere(0.022), Color(1.6, 1.4, 0.4), Vector3(cos(a) * 0.19, -0.012, sin(a) * 0.19), Vector3.ZERO, Vector3.ONE, 0.0, 0.0, true)
+		"tiny_tornado":
+			for i in 5:
+				var r := 0.06 + i * 0.03
+				_part(root, _torus(r - 0.025, r + 0.02), Color(0.86, 0.9, 0.96, 0.9), Vector3(0.0, -0.13 + i * 0.07, 0.0), Vector3.ZERO, Vector3.ONE, 0.0, 0.3)
+		"bee_swarm":
+			for i in 4:
+				var r := 0.12 - i * 0.022
+				_part(root, _torus(r - 0.04, r + 0.035), Color("e8b850"), Vector3(0.0, -0.09 + i * 0.06, 0.0), Vector3.ZERO, Vector3.ONE, 1.06, 0.4)
+			_part(root, _sphere(0.035), INK, Vector3(0.0, -0.06, 0.12), Vector3.ZERO, Vector3(1.0, 0.8, 0.5), 0.0, 0.0)
+		"slime_bucket":
+			_part(root, _cyl(0.13, 0.1, 0.2), Color("8a94a6"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.07, 0.7)
+			_part(root, _cyl(0.12, 0.12, 0.02), Color("7dff5a"), Vector3(0.0, 0.1, 0.0), Vector3.ZERO, Vector3.ONE, 0.0, 0.4)
+			_part(root, _torus(0.12, 0.14), Color("6a7488"), Vector3(0.0, 0.1, 0.0), Vector3.ZERO, Vector3.ONE, 0.0, 0.6)
+		"gum_splat":
+			_part(root, _sphere(0.1), Color("ff8ec0"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.08, 0.9)
+		"jelly_wobble":
+			_part(root, _box(Vector3(0.26, 0.22, 0.26)), Color(1.0, 0.35, 0.5, 0.82), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.06, 0.95)
+			_part(root, _box(Vector3(0.08, 0.05, 0.02)), Color(1.0, 0.85, 0.9, 0.9), Vector3(-0.06, 0.06, 0.135), Vector3.ZERO, Vector3.ONE, 0.0, 0.9)
+		"popcorn_pop":
+			_part(root, _cyl(0.14, 0.1, 0.24), Color("fbfbf5"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.06, 0.4)
+			for i in 6:
+				var a := TAU * i / 6.0
+				_part(root, _box(Vector3(0.04, 0.24, 0.012)), Color("e63946"), Vector3(cos(a) * 0.121, 0.0, sin(a) * 0.121), Vector3(0.0, PI * 0.5 - a, 0.0), Vector3(1.0, 1.0, 1.0), 0.0, 0.4)
+			for i in 5:
+				var a := TAU * i / 5.0
+				_part(root, _sphere(0.05), Color("fff6c8"), Vector3(cos(a) * 0.07, 0.14, sin(a) * 0.07), Vector3.ZERO, Vector3.ONE, 1.12, 0.3)
 	return root
 
 
@@ -1174,3 +1358,479 @@ func _splat_smoke_bomb() -> void:
 		{"spin": 720.0, "spread": 80.0, "lifetime": 1.0})
 	_particles(target_local + Vector3(0.0, 0.3, 0.0), 14, _circle_mesh(0.1), [Color(0.6, 0.55, 0.75, 0.7), Color(0.45, 0.4, 0.6, 0.6)], Vector2(0.4, 1.0),
 		{"gravity": Vector3(0.0, 0.5, 0.0), "lifetime": 1.6, "explosiveness": 0.7, "spread": 90.0})
+
+
+# --- The big batch --------------------------------------------------------------------------------
+
+## The projectile stops and hovers over the landing spot (clouds, drones, saucers).
+func _hover_projectile(height: float, size: float) -> void:
+	_proj.basis = Basis.IDENTITY
+	_proj.scale = Vector3.ONE * size
+	var t := create_tween()
+	t.tween_property(_proj, "position", target_local + Vector3(0.0, height, 0.0), 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var bob := create_tween().set_loops(8)
+	bob.tween_property(_proj, "position:y", target_local.y + height + 0.05, 0.25).set_trans(Tween.TRANS_SINE).set_delay(0.2)
+	bob.tween_property(_proj, "position:y", target_local.y + height - 0.03, 0.25).set_trans(Tween.TRANS_SINE)
+
+
+## Flies the hovering projectile up and away after `delay`.
+func _leave(delay: float) -> void:
+	var proj := _proj
+	var t := create_tween()
+	t.tween_interval(delay)
+	t.tween_property(proj, "position", proj.position + Vector3(_rng.randf_range(-1.5, 1.5), 3.0, 0.0), 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.parallel().tween_property(proj, "scale", Vector3.ONE * 0.05, 0.45)
+	t.tween_callback(proj.hide)
+
+
+func _splat_flash_flood() -> void:
+	_hover_projectile(0.9, 1.4)
+	_keep.append(_proj)
+	_rain(target_local + Vector3(0.0, 0.8, 0.0), 1.6)
+	var shape := _splat_shape(0.62, 9, 0, 0.08)
+	var pool: Array[MeshInstance3D] = [
+		_decal_node(_splat_mesh(shape, 0.035), Color(INK, 0.6), target_local + Vector3(0.0, DECAL_Y - 0.004, 0.0), 1, Vector3.ONE, 0.0),
+		_decal_node(_splat_mesh(shape, 0.0), Color(0.3, 0.62, 0.98, 0.72), target_local + Vector3(0.0, DECAL_Y, 0.0), 2, Vector3.ONE, 0.0),
+	]
+	for node in pool:
+		node.scale = Vector3(0.15, 1.0, 0.15)
+		create_tween().tween_property(node, "scale", Vector3.ONE, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	for delay in [0.3, 0.8, 1.3]:
+		_ripple(target_local + Vector3(_rng.randf_range(-0.2, 0.2), DECAL_Y + 0.008, _rng.randf_range(-0.2, 0.2)), Color(0.85, 0.95, 1.0, 0.9), delay)
+	var duck := Node3D.new()
+	add_child(duck)
+	_duck(duck, Vector3.ZERO, 0.9)
+	duck.position = target_local + Vector3(0.25, 0.06, 0.1)
+	duck.scale = Vector3.ONE * 0.01
+	_keep.append(duck)
+	var t := create_tween()
+	t.tween_interval(0.9)
+	t.tween_property(duck, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(duck, "position", target_local + Vector3(-0.25, 0.06, -0.12), 1.6).set_trans(Tween.TRANS_SINE)
+
+
+func _splat_mega_missile() -> void:
+	_drop_projectile()
+	_decal(Color(0.12, 0.1, 0.12, 0.7), 0.62, 12, 8, 0.3, Vector3.ZERO, false, false)
+	var cloud := Node3D.new()
+	cloud.position = target_local
+	add_child(cloud)
+	_keep.append(cloud)
+	_part(cloud, _cyl(0.1, 0.17, 0.6), Color("ff8a1f"), Vector3(0.0, 0.3, 0.0), Vector3.ZERO, Vector3.ONE, 1.05, 0.2)
+	for i in 7:
+		var a := TAU * i / 7.0
+		_part(cloud, _sphere(0.17), Color("ffb020") if i % 2 == 0 else Color("ff8a1f"), Vector3(cos(a) * 0.22, 0.68, sin(a) * 0.22), Vector3.ZERO, Vector3.ONE, 1.06, 0.2)
+	_part(cloud, _sphere(0.26), Color("ffcf3f"), Vector3(0.0, 0.78, 0.0), Vector3.ZERO, Vector3(1.0, 0.8, 1.0), 1.05, 0.2)
+	for i in 6:
+		var a := TAU * i / 6.0
+		_part(cloud, _sphere(0.11), Color("c9c2b0"), Vector3(cos(a) * 0.24, 0.06, sin(a) * 0.24), Vector3.ZERO, Vector3.ONE, 1.08, 0.2)
+	cloud.scale = Vector3(0.25, 0.05, 0.25)
+	create_tween().tween_property(cloud, "scale", Vector3.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var ring := _mesh_node(_torus(0.2, 0.26), _flat(Color(1.0, 0.85, 0.5, 0.9), 3))
+	ring.position = target_local + Vector3(0.0, 0.05, 0.0)
+	add_child(ring)
+	var mat: StandardMaterial3D = ring.material_override
+	var t := create_tween()
+	t.tween_property(ring, "scale", Vector3(5.0, 1.0, 5.0), 0.55).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.55)
+	t.tween_callback(ring.queue_free)
+	_flash_light(Color("ffb020"), 4.0)
+	_particles(target_local + Vector3(0.0, 0.2, 0.0), 30, _circle_mesh(0.05), [Color("fff6c8"), Color("ffb020"), Color("ff6a1a")], Vector2(2.4, 4.8), {"spread": 80.0, "lifetime": 0.8})
+	_particles(target_local + Vector3(0.0, 0.9, 0.0), 12, _circle_mesh(0.12), [Color(0.9, 0.86, 0.8, 0.8), Color(0.7, 0.66, 0.62, 0.7)], Vector2(0.3, 0.8),
+		{"gravity": Vector3(0.0, 0.5, 0.0), "lifetime": 2.0, "explosiveness": 0.5, "spread": 90.0})
+
+
+func _splat_drone_drop() -> void:
+	_hover_projectile(0.85, 1.3)
+	create_tween().set_loops(6).tween_property(_proj, "rotation:y", TAU, 0.4).from(0.0)
+	var bomb_spot := target_local + Vector3(0.0, 0.7, 0.0)
+	var t := create_tween()
+	t.tween_interval(0.45)
+	t.tween_callback(func() -> void:
+		var carried := _proj.get_node_or_null("Bomb")
+		if carried:
+			carried.visible = false
+		var bomb := Node3D.new()
+		add_child(bomb)
+		_part(bomb, _sphere(0.065), Color("ff4f8b"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.1, 0.6)
+		bomb.position = bomb_spot
+		var fall := create_tween()
+		fall.tween_property(bomb, "position", target_local + Vector3(0.0, 0.06, 0.0), 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		fall.tween_callback(bomb.queue_free)
+		fall.tween_callback(_paint_pop))
+	_leave(1.0)
+
+
+func _paint_pop() -> void:
+	_decal(Color("ff4f8b"), 0.34, 8, 6, 0.22)
+	_decal(Color("2ef6ff"), 0.16, 6, 3, 0.2, Vector3(0.1, 0.004, -0.06), true, false)
+	_particles(target_local, 22, _circle_mesh(0.045), [Color("ff4f8b"), Color("2ef6ff"), Color("ffffff")], Vector2(2.0, 3.8))
+	_particles(target_local + Vector3(0.0, 0.2, 0.0), 20, _confetti_mesh(), PARTY, Vector2(1.6, 3.2), {"gravity": Vector3(0.0, -2.5, 0.0), "lifetime": 1.6, "spin": 540.0, "damping": 1.2})
+
+
+func _splat_bird_drop() -> void:
+	_drop_projectile()
+	_decal(Color("f7f7f2"), 0.3, 7, 6, 0.24)
+	_decal(Color("8a9a6a"), 0.08, 5, 0, 0.2, Vector3(0.03, 0.004, 0.02), false, false)
+	_particles(target_local, 10, _circle_mesh(0.03), [Color("f7f7f2")], Vector2(1.2, 2.4))
+	_particles(target_local + Vector3(0.0, 1.0, 0.0), 3, _feather_mesh(), [Color.WHITE, Color("d8dde6")], Vector2(0.1, 0.3),
+		{"gravity": Vector3(0.0, -0.6, 0.0), "lifetime": 2.6, "spin": 120.0, "damping": 0.5, "spread": 60.0})
+
+
+func _splat_tomato_volley() -> void:
+	_drop_projectile()
+	for i in 3:
+		var a := TAU * i / 3.0 + _rng.randf() * 0.5
+		_decal(Color("e04a32"), 0.24, 7, 5, 0.22, Vector3(cos(a), 0.0, sin(a)) * _rng.randf_range(0.2, 0.32) + Vector3(0.0, 0.001 * i, 0.0))
+	_dots(Color("ffd23f"), 14, 0.5, Vector2(0.016, 0.026))
+	_dots(Color("9bb84a"), 6, 0.45, Vector2(0.03, 0.05))
+	_particles(target_local, 26, _circle_mesh(0.045), [Color("e04a32"), Color("ff6a4a"), Color("9bb84a")], Vector2(1.8, 3.8))
+
+
+func _splat_egg_dozen() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU), 0.05, 1.2)
+	for i in 5:
+		var a := TAU * i / 5.0 + _rng.randf() * 0.4
+		var off := Vector3(cos(a), 0.0, sin(a)) * _rng.randf_range(0.3, 0.44)
+		_decal(Color(1.0, 1.0, 0.95, 0.9), 0.16, 5, 2, 0.14, off + Vector3(0.0, 0.001 * i, 0.0), true, false)
+		_decal(Color("ffc21a"), 0.06, 6, 0, 0.03, off + Vector3(0.0, 0.006, 0.0), true, true)
+	_particles(target_local, 18, _shard_mesh(), [Color("fffaf0"), Color("efe2c4")], Vector2(1.5, 3.2), {"spin": 360.0})
+
+
+func _splat_paper_airplane() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU) * Basis(Vector3.FORWARD, 0.15), 0.06, 1.4)
+	_particles(target_local + Vector3(0.0, 0.25, 0.0), 6, _star_mesh(0.06), [Color.WHITE, Color("cfe8ff")], Vector2(0.3, 0.7),
+		{"gravity": Vector3.ZERO, "lifetime": 1.2, "spin": 180.0})
+
+
+func _splat_spitball() -> void:
+	_drop_projectile()
+	_decal(Color(0.9, 0.95, 1.0, 0.75), 0.2, 6, 5, 0.25)
+	_dots(Color(1.0, 1.0, 1.0, 0.9), 6, 0.22, Vector2(0.012, 0.022))
+	_particles(target_local, 10, _circle_mesh(0.025), [Color("dff1ff"), Color("eef3f7")], Vector2(1.0, 2.2))
+
+
+func _splat_foghorn() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU) * Basis(Vector3.FORWARD, PI * 0.5), 0.12, 1.5)
+	for delay in [0.0, 0.35, 0.7]:
+		_ripple(target_local + Vector3(0.0, 0.14, 0.0), Color(1.0, 0.72, 0.3, 0.9), delay, 3.0)
+	var shake := create_tween().set_loops(10)
+	shake.tween_property(_proj, "position:x", target_local.x + 0.02, 0.04)
+	shake.tween_property(_proj, "position:x", target_local.x - 0.02, 0.04)
+
+
+func _splat_whoopee() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU), 0.05, 1.5)
+	var t := create_tween()
+	t.tween_interval(0.25)
+	t.tween_property(_proj, "scale", Vector3(1.75, 0.55, 1.75), 0.7).set_trans(Tween.TRANS_SINE)
+	_particles(target_local + Vector3(0.0, 0.1, 0.0), 10, _wave_mesh(), [Color("ffc0dc"), Color("cfff9a")], Vector2(0.4, 0.9),
+		{"gravity": Vector3(0.0, 0.6, 0.0), "lifetime": 1.6, "explosiveness": 0.2, "spread": 50.0})
+
+
+func _splat_duck_shower() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU), 0.1, 1.3)
+	for i in 6:
+		var a := TAU * i / 6.0 + _rng.randf() * 0.5
+		var spot := target_local + Vector3(cos(a), 0.0, sin(a)) * _rng.randf_range(0.25, 0.5) + Vector3(0.0, 0.08, 0.0)
+		var duck := Node3D.new()
+		add_child(duck)
+		_duck(duck, Vector3.ZERO, 0.8)
+		duck.position = spot + Vector3(0.0, 2.4, 0.0)
+		duck.rotation.y = _rng.randf() * TAU
+		duck.visible = false
+		_keep.append(duck)
+		var t := create_tween()
+		t.tween_interval(0.12 + i * 0.12)
+		t.tween_callback(duck.show)
+		t.tween_property(duck, "position", spot, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	_particles(target_local, 12, _circle_mesh(0.035), [Color("bfe8ff"), Color("6fd0ff")], Vector2(1.0, 2.0))
+
+
+func _splat_fish_slap() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU), 0.07, 1.5)
+	_decal(Color(0.35, 0.75, 1.0, 0.5), 0.3, 7, 5, 0.2, Vector3.ZERO, false, true)
+	var flop := create_tween().set_loops(6)
+	flop.tween_property(_proj, "rotation:z", 0.45, 0.12).set_delay(0.3)
+	flop.tween_property(_proj, "rotation:z", -0.45, 0.12)
+	_particles(target_local, 16, _circle_mesh(0.035), [Color("8fc6ff"), Color("dff3ff")], Vector2(1.4, 2.8))
+
+
+func _splat_ink_pot() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU) * Basis(Vector3.FORWARD, PI * 0.5), 0.1, 1.2)
+	_decal(Color("1d1736"), 0.5, 10, 9, 0.3, Vector3(0.12, 0.0, 0.0), false, true)
+	_dots(Color("3a3560"), 6, 0.4, Vector2(0.03, 0.05))
+	_particles(target_local, 18, _circle_mesh(0.04), [Color("1d1736"), Color("2a2350")], Vector2(1.6, 3.2))
+
+
+func _splat_lightning_zap() -> void:
+	_hover_projectile(1.0, 1.3)
+	_keep.append(_proj)
+	for delay in [0.25, 0.7]:
+		_zap(target_local + Vector3(0.0, 0.92, 0.0), target_local + Vector3(_rng.randf_range(-0.12, 0.12), 0.02, _rng.randf_range(-0.12, 0.12)), delay)
+	var t := create_tween()
+	t.tween_interval(0.25)
+	t.tween_callback(func() -> void:
+		_decal(Color(0.12, 0.1, 0.12, 0.65), 0.3, 11, 4, 0.3, Vector3.ZERO, false, false)
+		_particles(target_local + Vector3(0.0, 0.1, 0.0), 16, _star_mesh(0.06), [Color("ffe066"), Color.WHITE], Vector2(1.5, 3.0), {"spin": 360.0, "lifetime": 0.6})
+		_flash_light(Color("ffe066"), 3.0))
+
+
+func _splat_anvil() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU), 0.12, 1.4)
+	_decal(Color(0.15, 0.12, 0.1, 0.55), 0.38, 13, 0, 0.35, Vector3.ZERO, false, false)
+	_particles(target_local + Vector3(0.0, 0.55, 0.0), 6, _star_mesh(0.08), [Color("ffe14d"), Color.WHITE], Vector2(0.3, 0.6),
+		{"gravity": Vector3.ZERO, "lifetime": 1.6, "spin": 180.0})
+	_particles(target_local + Vector3(0.0, 0.05, 0.0), 14, _circle_mesh(0.08), [Color(0.82, 0.78, 0.72, 0.8), Color(0.66, 0.62, 0.58, 0.7)], Vector2(0.8, 1.6),
+		{"gravity": Vector3(0.0, -0.5, 0.0), "lifetime": 1.2, "spread": 85.0})
+
+
+func _splat_piano() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU) * Basis(Vector3.RIGHT, 0.2), 0.2, 1.3)
+	_decal(Color(0.15, 0.12, 0.1, 0.45), 0.42, 12, 0, 0.3, Vector3.ZERO, false, false)
+	_particles(target_local + Vector3(0.0, 0.5, 0.0), 10, _note_mesh(), [Color.WHITE, Color("ffe066"), Color("ff8ec0")], Vector2(0.5, 1.1),
+		{"gravity": Vector3(0.0, 0.5, 0.0), "lifetime": 2.0, "explosiveness": 0.6, "spin": 90.0})
+	_particles(target_local + Vector3(0.0, 0.05, 0.0), 14, _circle_mesh(0.08), [Color(0.82, 0.78, 0.72, 0.8)], Vector2(0.8, 1.6),
+		{"gravity": Vector3(0.0, -0.5, 0.0), "lifetime": 1.2, "spread": 85.0})
+
+
+func _splat_ufo() -> void:
+	_hover_projectile(1.05, 1.4)
+	var beam := _mesh_node(_cyl(0.12, 0.42, 0.98), _flat(Color(0.55, 1.0, 0.75, 0.0), 3))
+	beam.position = target_local + Vector3(0.0, 0.52, 0.0)
+	add_child(beam)
+	var mat: StandardMaterial3D = beam.material_override
+	var t := create_tween()
+	t.tween_interval(0.25)
+	t.tween_property(mat, "albedo_color:a", 0.38, 0.12)
+	t.tween_interval(1.1)
+	t.tween_property(mat, "albedo_color:a", 0.0, 0.15)
+	for ring: Array in [[0.44, Color(0.92, 0.95, 0.6, 0.55)], [0.31, Color(0.55, 0.75, 0.3, 0.55)], [0.16, Color(0.92, 0.95, 0.6, 0.6)]]:
+		_decal(ring[1], ring[0], 0, 0, 0.0, Vector3(0.0, 0.002 * (0.5 - ring[0]), 0.0), false, false, Vector3.ONE, 0.0)
+	_particles(target_local + Vector3(0.0, 0.05, 0.0), 16, _star_mesh(0.05), [Color("4dffb0"), Color.WHITE], Vector2(0.6, 1.2),
+		{"gravity": Vector3(0.0, 1.2, 0.0), "lifetime": 1.4, "explosiveness": 0.3, "spread": 15.0})
+	_leave(1.5)
+
+
+func _splat_tornado() -> void:
+	_rest_projectile(Basis.IDENTITY, 0.2, 1.4)
+	create_tween().set_loops(12).tween_property(_proj, "rotation:y", TAU, 0.25).from(0.0)
+	var wander := create_tween()
+	for i in 3:
+		wander.tween_property(_proj, "position:x", target_local.x + _rng.randf_range(-0.25, 0.25), 0.5).set_trans(Tween.TRANS_SINE)
+		wander.parallel().tween_property(_proj, "position:z", target_local.z + _rng.randf_range(-0.25, 0.25), 0.5).set_trans(Tween.TRANS_SINE)
+	_particles(target_local + Vector3(0.0, 0.3, 0.0), 16, _feather_mesh(), [Color("8ac44a"), Color("d9a35c"), Color("c9d2de")], Vector2(1.0, 2.0),
+		{"gravity": Vector3(0.0, -1.0, 0.0), "lifetime": 1.6, "spin": 360.0, "damping": 0.6})
+
+
+func _splat_bees() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU), 0.14, 1.3)
+	var swarm := Node3D.new()
+	swarm.position = target_local + Vector3(0.0, 0.4, 0.0)
+	add_child(swarm)
+	_keep.append(swarm)
+	for i in 5:
+		var a := TAU * i / 5.0
+		var bee := Node3D.new()
+		bee.position = Vector3(cos(a) * (0.22 + 0.06 * (i % 2)), 0.05 * (i % 3), sin(a) * (0.22 + 0.06 * (i % 2)))
+		swarm.add_child(bee)
+		_part(bee, _sphere(0.03), Color("ffd23f"), Vector3.ZERO, Vector3.ZERO, Vector3(1.3, 1.0, 1.0), 1.15, 0.4)
+		_part(bee, _box(Vector3(0.012, 0.05, 0.05)), INK, Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 0.0, 0.0)
+		_part(bee, _sphere(0.022), Color(1.0, 1.0, 1.0, 0.85), Vector3(0.0, 0.03, 0.0), Vector3.ZERO, Vector3(1.4, 0.4, 0.8), 0.0, 0.0)
+	create_tween().set_loops(8).tween_property(swarm, "rotation:y", TAU, 0.5).from(0.0)
+	var bob := create_tween().set_loops(10)
+	bob.tween_property(swarm, "position:y", swarm.position.y + 0.08, 0.2).set_trans(Tween.TRANS_SINE)
+	bob.tween_property(swarm, "position:y", swarm.position.y - 0.04, 0.2).set_trans(Tween.TRANS_SINE)
+
+
+func _splat_slime_bucket() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU) * Basis(Vector3.RIGHT, PI), 0.13, 1.3)
+	_decal(Color(0.49, 1.0, 0.35, 0.8), 0.56, 9, 9, 0.28)
+	for i in 3:
+		var bubble := _mesh_node(_sphere(0.045), _toon(Color(0.78, 1.0, 0.7, 0.8), 0.8))
+		bubble.position = target_local + Vector3(_rng.randf_range(-0.35, 0.35), 0.04, _rng.randf_range(-0.35, 0.35))
+		add_child(bubble)
+		_keep.append(bubble)
+		var t := create_tween().set_loops(4)
+		t.tween_property(bubble, "scale", Vector3.ONE * 1.4, 0.3 + i * 0.1)
+		t.tween_property(bubble, "scale", Vector3.ONE * 0.8, 0.3 + i * 0.1)
+	_particles(target_local, 20, _circle_mesh(0.05), [Color("7dff5a"), Color("3fbf2a")], Vector2(1.6, 3.4))
+
+
+func _splat_gum() -> void:
+	_drop_projectile()
+	var bubble := _mesh_node(_sphere(0.2), _toon(Color(1.0, 0.56, 0.75, 0.75), 0.9))
+	bubble.position = target_local + Vector3(0.0, 0.2, 0.0)
+	bubble.scale = Vector3.ONE * 0.2
+	add_child(bubble)
+	var t := create_tween()
+	t.tween_property(bubble, "scale", Vector3.ONE * 1.6, 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	t.tween_callback(bubble.queue_free)
+	t.tween_callback(func() -> void:
+		_decal(Color("ff8ec0"), 0.36, 8, 7, 0.22)
+		_particles(target_local + Vector3(0.0, 0.2, 0.0), 18, _shard_mesh(), [Color("ff8ec0"), Color("ffc0dc")], Vector2(1.6, 3.0), {"spin": 360.0}))
+
+
+func _splat_jelly() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU), 0.13, 1.3)
+	_decal(Color(1.0, 0.35, 0.5, 0.35), 0.3, 6, 0, 0.1, Vector3.ZERO, false, false)
+	var wobble := create_tween().set_loops(6)
+	wobble.tween_property(_proj, "scale", Vector3(1.5, 1.1, 1.5), 0.14).set_trans(Tween.TRANS_SINE).set_delay(0.3)
+	wobble.tween_property(_proj, "scale", Vector3(1.15, 1.45, 1.15), 0.14).set_trans(Tween.TRANS_SINE)
+
+
+func _splat_popcorn() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU) * Basis(Vector3.FORWARD, 1.2), 0.12, 1.2)
+	for i in 14:
+		var a := _rng.randf() * TAU
+		var kernel := _mesh_node(_sphere(0.035 + _rng.randf() * 0.015), _toon(Color("fff6c8"), 0.3))
+		kernel.position = target_local + Vector3(cos(a), 0.0, sin(a)) * _rng.randf_range(0.12, 0.45) + Vector3(0.0, 0.03, 0.0)
+		kernel.scale = Vector3.ONE * 0.01
+		add_child(kernel)
+		_keep.append(kernel)
+		var t := create_tween()
+		t.tween_interval(0.1 + i * 0.12)
+		t.tween_property(kernel, "scale", Vector3(1.2, 0.9, 1.1), 0.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_particles(target_local + Vector3(0.0, 0.1, 0.0), 16, _circle_mesh(0.035), [Color("fff6c8"), Color("ffe680")], Vector2(1.4, 2.8),
+		{"explosiveness": 0.15, "lifetime": 0.8})
+
+
+# --- Big batch helpers ----------------------------------------------------------------------------
+
+## A puffy cartoon cloud (rain and zap clouds).
+func _cloud(root: Node3D, color: Color) -> void:
+	for lump: Array in [[Vector3.ZERO, 0.17], [Vector3(0.17, -0.02, 0.0), 0.12], [Vector3(-0.17, -0.02, 0.02), 0.13], [Vector3(0.05, 0.1, -0.03), 0.12]]:
+		_part(root, _sphere(lump[1]), color, lump[0], Vector3.ZERO, Vector3(1.0, 0.85, 1.0), 1.06, 0.2)
+
+
+## A rubber duck.
+func _duck(parent: Node3D, pos: Vector3, size: float) -> Node3D:
+	var d := Node3D.new()
+	d.position = pos
+	d.scale = Vector3.ONE * size
+	parent.add_child(d)
+	_part(d, _sphere(0.12), Color("ffd23f"), Vector3.ZERO, Vector3.ZERO, Vector3(1.25, 0.85, 1.0), 1.07, 0.7)
+	_part(d, _sphere(0.075), Color("ffd23f"), Vector3(0.08, 0.12, 0.0), Vector3.ZERO, Vector3.ONE, 1.08, 0.7)
+	_part(d, _cyl(0.0, 0.03, 0.06), Color("ff8a1f"), Vector3(0.17, 0.11, 0.0), Vector3(0.0, 0.0, -PI * 0.5), Vector3(1.0, 1.0, 0.6), 1.12)
+	for z in [-0.035, 0.035]:
+		_part(d, _sphere(0.014), INK, Vector3(0.13, 0.15, z), Vector3.ZERO, Vector3.ONE, 0.0, 0.0)
+	return d
+
+
+## Rain falling from a cloud over the landing spot for `length` seconds.
+func _rain(at: Vector3, length: float) -> void:
+	var p := CPUParticles3D.new()
+	p.amount = 40
+	p.lifetime = 0.5
+	p.mesh = _drop_mesh()
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.vertex_color_use_as_albedo = true
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.render_priority = 5
+	p.material_override = m
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(0.28, 0.02, 0.28)
+	p.direction = Vector3.DOWN
+	p.spread = 4.0
+	p.gravity = Vector3(0.0, -6.0, 0.0)
+	p.initial_velocity_min = 0.6
+	p.initial_velocity_max = 1.0
+	p.color = Color(0.55, 0.82, 1.0, 0.9)
+	p.position = at
+	p.emitting = true
+	add_child(p)
+	var t := create_tween()
+	t.tween_interval(length)
+	t.tween_callback(func() -> void: p.emitting = false)
+
+
+## A ring of water (or sound) spreading out from `at`.
+func _ripple(at: Vector3, color: Color, delay: float, reach := 2.2) -> void:
+	var ring := _mesh_node(_torus(0.2, 0.235), _flat(color, 3))
+	ring.position = at
+	ring.scale = Vector3(0.3, 0.2, 0.3)
+	ring.visible = false
+	add_child(ring)
+	var mat: StandardMaterial3D = ring.material_override
+	var t := create_tween()
+	t.tween_interval(delay)
+	t.tween_callback(ring.show)
+	t.tween_property(ring, "scale", Vector3(reach, 0.2, reach), 0.6).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.6)
+	t.tween_callback(ring.queue_free)
+
+
+## A zigzag bolt of light from `from` to `to` that flickers twice.
+func _zap(from: Vector3, to: Vector3, delay: float) -> void:
+	var bolt := Node3D.new()
+	bolt.visible = false
+	add_child(bolt)
+	var points: Array[Vector3] = [from]
+	for i in range(1, 5):
+		points.append(from.lerp(to, i / 5.0) + Vector3(_rng.randf_range(-0.09, 0.09), 0.0, _rng.randf_range(-0.09, 0.09)))
+	points.append(to)
+	var glow := StandardMaterial3D.new()
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.albedo_color = Color(1.8, 1.7, 0.9)
+	for i in points.size() - 1:
+		var a := points[i]
+		var b := points[i + 1]
+		var seg := _mesh_node(_box(Vector3(0.03, 1.0, 0.03)), glow)
+		seg.position = (a + b) * 0.5
+		var axis := (b - a).normalized()
+		var side := axis.cross(Vector3.FORWARD)
+		if side.length() < 0.01:
+			side = Vector3.RIGHT
+		side = side.normalized()
+		seg.basis = Basis(side, axis * (b - a).length(), side.cross(axis).normalized())
+		bolt.add_child(seg)
+	var t := create_tween()
+	t.tween_interval(delay)
+	t.tween_callback(bolt.show)
+	t.tween_interval(0.06)
+	t.tween_callback(bolt.hide)
+	t.tween_interval(0.05)
+	t.tween_callback(bolt.show)
+	t.tween_interval(0.12)
+	t.tween_callback(bolt.queue_free)
+
+
+## A quick burst of light on the landing spot.
+func _flash_light(color: Color, energy: float) -> void:
+	var light := OmniLight3D.new()
+	light.light_color = color
+	light.light_energy = energy
+	light.omni_range = 3.0
+	light.position = target_local + Vector3(0.0, 0.5, 0.0)
+	add_child(light)
+	var t := create_tween()
+	t.tween_property(light, "light_energy", 0.0, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_callback(light.queue_free)
+
+
+## A raindrop for billboard particles.
+static func _drop_mesh() -> ArrayMesh:
+	return _flat_mesh("drop", PackedVector2Array([Vector2(0.0, 0.05), Vector2(0.012, 0.0), Vector2(0.0, -0.02), Vector2(-0.012, 0.0)]))
+
+
+## A music note (head and stem) for billboard particles.
+static func _note_mesh() -> ArrayMesh:
+	if not _meshes.has("note"):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var verts: Array[Vector2] = []
+		for i in 12:
+			var a0 := TAU * i / 12.0
+			var a1 := TAU * (i + 1) / 12.0
+			verts.append_array([Vector2.ZERO, Vector2(cos(a0) * 0.04, sin(a0) * 0.03), Vector2(cos(a1) * 0.04, sin(a1) * 0.03)])
+		for quad: Array in [[Vector2(0.028, 0.0), Vector2(0.04, 0.0), Vector2(0.04, 0.12), Vector2(0.028, 0.12)],
+				[Vector2(0.04, 0.12), Vector2(0.075, 0.09), Vector2(0.075, 0.07), Vector2(0.04, 0.1)]]:
+			verts.append_array([quad[0], quad[1], quad[2], quad[0], quad[2], quad[3]])
+		for v in verts:
+			st.set_normal(Vector3.BACK)
+			st.add_vertex(Vector3(v.x, v.y, 0.0))
+		_meshes["note"] = st.commit()
+	return _meshes["note"]

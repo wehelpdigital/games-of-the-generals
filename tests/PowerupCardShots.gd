@@ -1,6 +1,6 @@
 extends Node
-## Renders the powerup cards for review: every card in the library, then sizes and states (face
-## down, selected, used, compact). Needs a real renderer:
+## Renders the powerup cards for review: every card in the library (or just --ids=a,b,...), then
+## sizes and states (face down, selected, used, compact). Needs a real renderer:
 ##   godot --path . --rendering-driver opengl3 --resolution 1600x900 res://tests/PowerupCardShots.tscn -- --out=<dir>
 
 var _out := "user://powerup_cards"
@@ -23,6 +23,9 @@ func _ready() -> void:
 	root.add_child(bg)
 
 	var ids := PowerupLibrary.ids()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--ids="):
+			ids.assign(Array(arg.trim_prefix("--ids=").split(",")))
 	var page := 0
 	while page * 14 < ids.size():
 		var grid := GridContainer.new()

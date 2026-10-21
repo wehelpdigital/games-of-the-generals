@@ -2,9 +2,10 @@ class_name RulesFX
 extends Node3D
 ## Board-side visuals for turn timers and powerups, plus the board picking that targeted powerups
 ## need. Lives under Board3D (see Game3D.rules_fx()) and only reads GameSession, so it never changes
-## the rules: intel markers over enemy pieces you identified, your secret Fortify shields, Decoys
-## and Mines, ice on frozen pieces, Smoke Screen fog, and pop-ups for bounces, mines, saves, rally
-## cries, hidden and forced moves.
+## the rules: intel markers over enemy pieces you identified, your secret Fortify shields, Decoys,
+## Booby Traps, lookouts, camouflage and hidden traps (mines, quicksand, tripwires), everyone's
+## bunkers, roadblocks, barbed wire and floods, ice on frozen pieces, Smoke Screen fog, and pop-ups
+## for bounces, mines, saves, rally cries, trips, hidden and forced moves.
 
 signal target_picked(target: Dictionary)
 signal targeting_changed(prompt: String)  ## "" when targeting ends.
@@ -17,7 +18,14 @@ const PICK_PROMPTS := {
 	"home_cell": "Tap an empty square in your 3 home rows", "half_cell": "Tap an empty square on your half",
 	"back_cell": "Tap an empty square on your back row", "empty_cell": "Tap any empty square",
 	"any_cell": "Tap the centre of the area to sweep",
+	"column": "Tap any square of the column to flood",
+	"diagonal_cell": "Tap an empty square diagonally next to it",
+	"leap_cell": "Tap the empty square to jump to",
 }
+## Marks for effects on one piece, by effect type.
+const PIECE_EFFECTS := ["fortify", "decoy", "freeze", "trench", "booby_trap", "overwatch", "camouflage", "bunker"]
+## War Game verdicts as tags over the enemy piece.
+const WARGAME_TAGS := {"win": "WINS", "lose": "LOSES", "tie": "TIES"}
 
 static var _rim: ImageTexture
 
@@ -25,7 +33,7 @@ var board: Board3D
 
 var _fog: FogOverlay
 var _mines: Dictionary = {}  # "x,y" -> Node3D (your Mine Fields and Quicksand)
-var _roadblocks: Dictionary = {}  # "x,y" -> Node3D (everyone's)
+var _barriers: Dictionary = {}  # "type:x,y" -> Node3D (everyone's roadblocks, barbed wire, floods)
 var _targeting: Dictionary = {}  # {id, picks, step, chosen: [...]}
 var _valid: Array[Vector2i] = []
 var _target_marks: Array[MeshInstance3D] = []
@@ -89,12 +97,15 @@ func _refresh() -> void:
 		var fx := GameSession.effects()
 		for list_name: String in ["mine", "opponent"]:
 			for e: Variant in fx.get(list_name, []):
-				if e is Dictionary and e.get("piece_id") != null and e.get("type") in ["fortify", "decoy", "freeze", "trench"]:
+				if e is Dictionary and e.get("piece_id") != null and e.get("type") in PIECE_EFFECTS:
 					_add_mark(marks, str(e["piece_id"]), {"effect": e["type"], "turns_left": e.get("turns_left")})
+		for entry: Variant in GameSession.intel():
+			if entry is Dictionary and entry.get("type") == "wargame":
+				_add_mark(marks, str(entry.get("piece_id")), {"wargame": entry.get("outcome"), "with": entry.get("rank")})
 	for piece: Piece3D in board.pieces.values():
 		_apply_marks(piece, marks.get(piece.piece_id, []))
 	_refresh_mines(GameSession.my_mines() if live else [])
-	_refresh_roadblocks(GameSession.step_rules()["blocked"] if live else [])
+	_refresh_barriers(_barrier_cells() if live else {})
 
 
 func _add_mark(marks: Dictionary, piece_id: String, mark: Dictionary) -> void:
@@ -120,6 +131,8 @@ func _apply_marks(piece: Piece3D, list: Array) -> void:
 	var rank := ""
 	var group := ""
 	var flag_hint: Variant = null
+	var verdict := ""
+	var low_tag := 0.62  # Small tags stack upward from here.
 	for mark: Dictionary in list:
 		if mark.has("rank"):
 			rank = str(mark["rank"])
@@ -127,21 +140,41 @@ func _apply_marks(piece: Piece3D, list: Array) -> void:
 			group = str(mark["group"])
 		elif mark.has("is_flag"):
 			flag_hint = bool(mark["is_flag"])
+		elif mark.has("wargame"):
+			verdict = "%s %s" % [str(mark.get("with", "")), WARGAME_TAGS.get(str(mark["wargame"]), "?")]
+		var tag_text := ""
+		var tag_color := AppTheme.PURPLE
 		match mark.get("effect", ""):
 			"fortify":
 				holder.add_child(_shield())
 			"freeze":
 				holder.add_child(_ice())
 			"decoy":
-				holder.add_child(_tag("DECOY", AppTheme.PURPLE, 0.62))
+				tag_text = "DECOY"
 			"trench":
 				holder.add_child(_sandbags())
+			"bunker":
+				holder.add_child(_bunker())
+			"booby_trap":
+				tag_text = "RIGGED"
+				tag_color = AppTheme.RED
+			"overwatch":
+				tag_text = "LOOKOUT"
+				tag_color = AppTheme.BLUE
+			"camouflage":
+				tag_text = "CAMO"
+				tag_color = AppTheme.MINT
+		if tag_text != "":
+			holder.add_child(_tag(tag_text, tag_color, low_tag))
+			low_tag += 0.2
 	if rank != "":
 		holder.add_child(_badge(rank))
 	elif group != "":
 		holder.add_child(_tag(PowerupLibrary.GROUP_NAMES.get(group, group).to_upper(), GROUP_COLORS.get(group, AppTheme.BLUE), MARK_Y))
 	elif flag_hint != null:
 		holder.add_child(_tag("FLAG!" if flag_hint else "NOT FLAG", AppTheme.PINK if flag_hint else AppTheme.MUTED, MARK_Y))
+	if verdict != "" and rank == "":
+		holder.add_child(_tag(verdict, {"WINS": AppTheme.MINT, "LOSES": AppTheme.RED}.get(verdict.get_slice(" ", 1), AppTheme.GOLD), MARK_Y + 0.28))
 
 
 func _refresh_mines(list: Array) -> void:
@@ -155,26 +188,45 @@ func _refresh_mines(list: Array) -> void:
 			_mines.erase(key)
 	for key: String in wanted:
 		if not _mines.has(key):
-			var trap := _quicksand_model() if key.ends_with("quicksand") else _mine_model()
+			var trap := _quicksand_model() if key.ends_with("quicksand") else _tripwire_model() if key.ends_with("tripwire") else _mine_model()
 			trap.position = Board3D.cell_to_local(wanted[key]) + Vector3(0.0, 0.03, 0.0)
 			add_child(trap)
 			_mines[key] = trap
 
 
-func _refresh_roadblocks(cells: Array) -> void:
-	var wanted := {}
-	for cell: Vector2i in cells:
-		wanted["%d,%d" % [cell.x, cell.y]] = cell
-	for key: String in _roadblocks.keys():
+## Everyone's barred squares: "type:x,y" -> cell (a flood covers its whole column).
+func _barrier_cells() -> Dictionary:
+	var cells := {}
+	var fx := GameSession.effects()
+	for list_name: String in ["mine", "opponent"]:
+		for e: Variant in fx.get(list_name, []):
+			if not e is Dictionary or not e.get("type") in ["roadblock", "barbed_wire", "flood"]:
+				continue
+			var x := int(e.get("x", -1))
+			var rows: Array = range(Ranks.ROWS) if e["type"] == "flood" else [int(e.get("y", -1))]
+			for y: int in rows:
+				cells["%s:%d,%d" % [e["type"], x, y]] = Vector2i(x, y)
+	return cells
+
+
+func _refresh_barriers(wanted: Dictionary) -> void:
+	for key: String in _barriers.keys():
 		if not wanted.has(key):
-			_roadblocks[key].queue_free()
-			_roadblocks.erase(key)
+			_barriers[key].queue_free()
+			_barriers.erase(key)
 	for key: String in wanted:
-		if not _roadblocks.has(key):
-			var barricade := _barricade_model()
-			barricade.position = Board3D.cell_to_local(wanted[key])
-			add_child(barricade)
-			_roadblocks[key] = barricade
+		if not _barriers.has(key):
+			var model: Node3D
+			match key.get_slice(":", 0):
+				"barbed_wire":
+					model = _wire_model()
+				"flood":
+					model = _water_model()
+				_:
+					model = _barricade_model()
+			model.position = Board3D.cell_to_local(wanted[key])
+			add_child(model)
+			_barriers[key] = model
 
 
 # --- Targeting --------------------------------------------------------------------------------
@@ -229,8 +281,9 @@ func _valid_cells(kind: String) -> Array[Vector2i]:
 	for chosen: Dictionary in _targeting.get("chosen", []):
 		taken[chosen["cell"]] = true
 	var id: String = _targeting.get("id", "")
-	var moves_pieces: bool = id in ["swap", "teleport", "retreat"]
+	var moves_pieces: bool = id in ["swap", "teleport", "retreat", "flank", "charge", "leapfrog"]
 	var blocked: Array = GameSession.step_rules()["blocked"]
+	var first: Piece3D = board.piece_at(_targeting["chosen"][0]["cell"]) if not _targeting.get("chosen", []).is_empty() else null
 	match kind:
 		"own_piece", "enemy_piece":
 			for piece: Piece3D in board.pieces.values():
@@ -239,15 +292,26 @@ func _valid_cells(kind: String) -> Array[Vector2i]:
 					continue
 				if moves_pieces and frozen.has(piece.piece_id):
 					continue
-				if id == "promotion" and piece.rank != "PVT":
-					continue  # Only Privates can be promoted.
-				if id == "interrogation" and not _touches_mine(piece.cell, side):
-					continue  # Only enemies standing next to one of yours.
+				if not _fits(id, piece, first, side):
+					continue
 				cells.append(piece.cell)
-		"any_cell":
+		"any_cell", "column":
 			for y in Ranks.ROWS:
 				for x in Ranks.COLS:
 					cells.append(Vector2i(x, y))
+		"diagonal_cell", "leap_cell":
+			if first != null:
+				var steps: Array = [Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)] if kind == "diagonal_cell" \
+					else [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]
+				for step: Vector2i in steps:
+					var cell := first.cell + step
+					if not Ranks.in_bounds(cell) or board.piece_at(cell) != null or blocked.has(cell):
+						continue
+					if kind == "leap_cell" and board.piece_at(first.cell + step / 2) == null:
+						continue  # Leapfrog needs a piece to jump over.
+					if first.rank == "FLG" and cell.y == Ranks.goal_row(side):
+						continue
+					cells.append(cell)
 		_:
 			var mines := {}
 			for m: Variant in GameSession.my_mines():
@@ -271,6 +335,41 @@ func _valid_cells(kind: String) -> Array[Vector2i]:
 					if ok:
 						cells.append(cell)
 	return cells
+
+
+## Whether `piece` is a sensible pick for card `id` (`first` is the piece picked before, if any).
+func _fits(id: String, piece: Piece3D, first: Piece3D, side: String) -> bool:
+	match id:
+		"promotion":
+			return piece.rank == "PVT"  # Only Privates can be promoted.
+		"commission":
+			return PowerupLibrary.COMMISSION.has(piece.rank)
+		"decoy_flag", "charge":
+			return piece.rank != "FLG"
+		"interrogation":
+			return _touches_mine(piece.cell, side)  # Only enemies standing next to one of yours.
+		"flank", "leapfrog":
+			return first != null or _has_hop(piece, id == "leapfrog")
+		"tornado":
+			if piece.cell.y in [0, Ranks.ROWS - 1]:
+				return false  # Off the back rows.
+			return first == null or (first.cell - piece.cell).abs().x + (first.cell - piece.cell).abs().y == 1
+		"shell_game":
+			return first == null or ((first.cell - piece.cell).abs().x + (first.cell - piece.cell).abs().y == 1 and first.rank != piece.rank)
+	return true
+
+
+## Whether Flank (diagonal) or Leapfrog (over a neighbour) has somewhere to take this piece.
+func _has_hop(piece: Piece3D, leap: bool) -> bool:
+	var blocked: Array = GameSession.step_rules()["blocked"]
+	var steps: Array = [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)] if leap \
+		else [Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]
+	for step: Vector2i in steps:
+		var cell := piece.cell + step
+		if Ranks.in_bounds(cell) and board.piece_at(cell) == null and not blocked.has(cell) \
+				and (not leap or board.piece_at(piece.cell + step / 2) != null):
+			return true
+	return false
 
 
 func _touches_mine(cell: Vector2i, side: String) -> bool:
@@ -307,9 +406,9 @@ func _pick(cell: Vector2i) -> void:
 	var target := {}
 	var chosen: Array = _targeting["chosen"]
 	match str(_targeting["id"]):
-		"swap":
+		"swap", "wargame", "tornado", "shell_game":
 			target = {"piece_ids": [chosen[0]["piece_id"], chosen[1]["piece_id"]]}
-		"teleport":
+		"teleport", "flank", "leapfrog":
 			target = {"piece_id": chosen[0]["piece_id"], "x": chosen[1]["cell"].x, "y": chosen[1]["cell"].y}
 		_:
 			var last: Dictionary = chosen[0]
@@ -383,11 +482,27 @@ func _on_rule_event(event: Dictionary) -> void:
 		"quicksand":
 			_ring_burst(cell, Color("d9b26a"))
 			_pop(Board3D.cell_to_local(cell) + Vector3(0, 1.2, 0), "STUCK!", Color("f0c674"))
+		"tripwire":
+			_ring_burst(cell, AppTheme.PURPLE)
+			_pop(Board3D.cell_to_local(cell) + Vector3(0, 1.2, 0), "SPOTTED!", AppTheme.PURPLE)
+		"overwatch":
+			_ring_burst(cell, AppTheme.BLUE)
+			_pop(Board3D.cell_to_local(cell) + Vector3(0, 1.2, 0) if cell != Board3D.NO_CELL else Vector3(0, 1.4, 0), "CAUGHT!", Color("5fc8ff"))
+		"morale":
+			_pop(Board3D.cell_to_local(cell) + Vector3(0, 1.3, 0) if cell != Board3D.NO_CELL else Vector3(0, 1.4, 0), "MORALE!", AppTheme.GOLD)
+		"booby_trap":
+			if cell != Board3D.NO_CELL:
+				_explosion(cell)
+			_pop(Board3D.cell_to_local(cell) + Vector3(0, 1.3, 0) if cell != Board3D.NO_CELL else Vector3(0, 1.4, 0), "BOOBY TRAP!", AppTheme.RED)
+			board.clash_impact.emit(0.8)
 		"hidden":
 			_smoke_puff(Ranks.opponent(GameSession.my_side()) if str(event.get("side")) != GameSession.my_side() else GameSession.my_side())
 			_pop(Vector3(0, 1.4, 0), "HIDDEN MOVE", AppTheme.PURPLE)
 		"auto":
-			_pop(Vector3(0, 1.4, 0), "CHAOS!" if event.get("chaos") else "TIME UP!", AppTheme.PURPLE if event.get("chaos") else AppTheme.RED)
+			if event.get("last_second", false):
+				_pop(Vector3(0, 1.4, 0), "LAST SECOND!", AppTheme.MINT)
+			else:
+				_pop(Vector3(0, 1.4, 0), "CHAOS!" if event.get("chaos") else "TIME UP!", AppTheme.PURPLE if event.get("chaos") else AppTheme.RED)
 		"pass":
 			_pop(Vector3(0, 1.4, 0), "TURN PASSED", AppTheme.MUTED)
 
@@ -415,12 +530,49 @@ func _on_powerup_used(event: Dictionary) -> void:
 	t.tween_property(icon, "modulate:a", 0.0, 0.4)
 	t.tween_callback(icon.queue_free)
 	# Board-changing powerups land after the board catches up.
-	if str(event.get("id")) in ["freeze", "teleport", "swap", "reinforcement", "retreat", "roadblock"]:
-		var public: Dictionary = event.get("public", {}) if event.get("public") is Dictionary else {}
-		var spot := _cell_of(public.get("to", public.get("piece", public)))
-		if spot != Board3D.NO_CELL:
-			await _after_board()
+	var public: Dictionary = event.get("public", {}) if event.get("public") is Dictionary else {}
+	var spots := _public_spots(str(event.get("id")), public)
+	if not spots.is_empty():
+		await _after_board()
+		for spot: Vector2i in spots:
 			_ring_burst(spot, PowerupLibrary.color(str(event["id"])))
+	if str(event.get("id")) == "earthquake" or str(public.get("played", "")) == "earthquake":
+		board.clash_impact.emit(1.0)
+		_pop(Vector3(0, 1.4, 0), "EARTHQUAKE!", AppTheme.BRONZE)
+
+
+## The squares a public powerup result points at (where pieces moved, what got barred).
+func _public_spots(id: String, public: Dictionary) -> Array[Vector2i]:
+	var spots: Array = []
+	match id:
+		"freeze", "bunker":
+			var piece: Piece3D = board.pieces.get(str(public.get("piece_id", "")))
+			if piece:
+				spots.append(piece.cell)
+		"teleport", "retreat", "flank", "charge", "leapfrog", "rewind":
+			spots.append(_cell_of(public.get("to")))
+		"reinforcement", "field_medic", "mutiny":
+			spots.append(_cell_of(public.get("piece")))
+		"roadblock":
+			spots.append(_cell_of(public))
+		"swap", "tornado", "formation":
+			for entry: Variant in public.get("pieces", []):
+				if entry is Dictionary:
+					spots.append(_cell_of(entry.get("to", entry)))
+		"barbed_wire":
+			for entry: Variant in public.get("cells", []):
+				spots.append(_cell_of(entry))
+		"flood":
+			for y in Ranks.ROWS:
+				spots.append(Vector2i(int(public.get("x", -1)), y))
+		"wildcard":
+			var inner: Dictionary = public.get("result", {}) if public.get("result") is Dictionary else {}
+			return _public_spots(str(public.get("played", "")), inner)
+	var valid: Array[Vector2i] = []
+	for cell: Vector2i in spots:
+		if cell != Board3D.NO_CELL and Ranks.in_bounds(cell):
+			valid.append(cell)
+	return valid
 
 
 func _on_powerup_result(result: Dictionary) -> void:
@@ -443,6 +595,12 @@ func _on_powerup_result(result: Dictionary) -> void:
 		for y in Ranks.ROWS:
 			if not LocalArbiter.is_own_half(GameSession.my_side(), Vector2i(x, y)):
 				_ring_burst(Vector2i(x, y), AppTheme.PINK)
+	if str(result.get("id")) in ["satellite_scan", "radar_sweep"] and private.get("x") != null:
+		for dy in [-1, 0, 1]:
+			for dx in [-1, 0, 1]:
+				_ring_burst(Vector2i(int(private["x"]) + dx, int(private["y"]) + dy), PowerupLibrary.color(str(result["id"])))
+	for mine: Variant in private.get("mines", []):
+		_ring_burst(_cell_of(mine), AppTheme.RED)
 	queue_refresh()
 
 
@@ -650,6 +808,127 @@ func _sandbags() -> Node3D:
 		bag.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		ring.add_child(bag)
 	return ring
+
+
+## Bunker: a low concrete dome over the piece; both players see it.
+func _bunker() -> Node3D:
+	var root := Node3D.new()
+	var concrete := StandardMaterial3D.new()
+	concrete.albedo_color = Color("9aa0a6")
+	concrete.roughness = 0.95
+	var dome := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.5
+	sphere.height = 0.5
+	sphere.is_hemisphere = true
+	dome.mesh = sphere
+	dome.scale = Vector3(1.0, 0.9, 1.0)
+	var glass := concrete.duplicate() as StandardMaterial3D
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.albedo_color = Color(0.62, 0.65, 0.68, 0.45)
+	dome.material_override = glass
+	root.add_child(dome)
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.42
+	torus.outer_radius = 0.54
+	ring.mesh = torus
+	ring.material_override = concrete
+	ring.position.y = 0.04
+	root.add_child(ring)
+	for child in root.get_children():
+		(child as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var tag := _label("BUNKER", Color("d6dbe0"), 24)
+	tag.position.y = 0.78
+	root.add_child(tag)
+	return root
+
+
+## Tripwire: a thin wire strung between two pegs, only its owner sees it.
+func _tripwire_model() -> Node3D:
+	var root := Node3D.new()
+	var peg_material := StandardMaterial3D.new()
+	peg_material.albedo_color = Color("6b4a2f")
+	for side_x: float in [-0.3, 0.3]:
+		var peg := MeshInstance3D.new()
+		var post := CylinderMesh.new()
+		post.top_radius = 0.025
+		post.bottom_radius = 0.03
+		post.height = 0.16
+		peg.mesh = post
+		peg.material_override = peg_material
+		peg.position = Vector3(side_x, 0.08, 0.0)
+		root.add_child(peg)
+	var wire := MeshInstance3D.new()
+	var line := BoxMesh.new()
+	line.size = Vector3(0.6, 0.012, 0.012)
+	wire.mesh = line
+	var shine := StandardMaterial3D.new()
+	shine.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	shine.albedo_color = Color("d9c9ff")
+	wire.material_override = shine
+	wire.position.y = 0.12
+	root.add_child(wire)
+	var glow := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(0.8, 0.8)
+	glow.mesh = plane
+	glow.position.y = 0.012
+	glow.material_override = FxTextures.decal_material("glow_ring", Color(0.7, 0.45, 1.0, 0.8), false)
+	root.add_child(glow)
+	var tag := _label("WIRE", AppTheme.PURPLE, 26)
+	tag.position.y = 0.45
+	root.add_child(tag)
+	return root
+
+
+## Barbed Wire: two short posts with coils of wire between them; both players see it.
+func _wire_model() -> Node3D:
+	var root := Node3D.new()
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color("aab3bd")
+	steel.metallic = 0.5
+	steel.roughness = 0.35
+	for side_x: float in [-0.36, 0.36]:
+		var post := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(0.07, 0.5, 0.07)
+		post.mesh = box
+		post.material_override = steel
+		post.position = Vector3(side_x, 0.25, 0.0)
+		root.add_child(post)
+	for i in 4:
+		var coil := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = 0.13
+		torus.outer_radius = 0.17
+		coil.mesh = torus
+		coil.material_override = steel
+		coil.position = Vector3(-0.27 + i * 0.18, 0.24, 0.0)
+		coil.rotation = Vector3(0.0, 0.0, PI / 2.0)
+		root.add_child(coil)
+	for child in root.get_children():
+		(child as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return root
+
+
+## Flood: a sheet of rippling water over the square; both players see it.
+func _water_model() -> Node3D:
+	var water := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(Board3D.TILE, Board3D.TILE)
+	water.mesh = plane
+	water.position.y = 0.035
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = Color(0.25, 0.6, 1.0, 0.45)
+	water.material_override = m
+	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var t := water.create_tween().set_loops()
+	t.tween_property(m, "albedo_color:a", 0.62, 1.1).set_trans(Tween.TRANS_SINE)
+	t.tween_property(m, "albedo_color:a", 0.4, 1.1).set_trans(Tween.TRANS_SINE)
+	return water
 
 
 func _cell_mark(cell: Vector2i, material: StandardMaterial3D) -> MeshInstance3D:

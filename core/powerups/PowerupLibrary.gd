@@ -107,7 +107,7 @@ const POWERUPS := {
 	"time_bank": {"name": "Time Bank", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "clock", "rarity": "common",
 		"desc": "Bank it: your next turn is 15 s shorter, then the 3 turns after it get +15 s each."},
 	"last_second": {"name": "Last Second", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "clock", "rarity": "epic",
-		"desc": "This turn and your next 2: if your clock runs out, the turn just passes. No random move, no strike."},
+		"desc": "For 3 turns, running out of time just passes your turn: no random move, no strike."},
 	# Intel
 	"spy_card": {"name": "Spy Card", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "intel", "rarity": "common",
 		"desc": "Reveals the rank of one random enemy piece you haven't identified. Only you see it."},
@@ -134,11 +134,11 @@ const POWERUPS := {
 	"eagle_eye": {"name": "Eagle Eye", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "intel", "rarity": "epic",
 		"desc": "Reveals the ranks of 2 random enemy pieces you haven't identified. Only you see them."},
 	"wiretap": {"name": "Wiretap", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "intel", "rarity": "rare",
-		"desc": "Tap their radio: during their next 3 turns, the first 2 enemy pieces to move reveal their ranks to you."},
+		"desc": "During their next 3 turns, the first 2 enemy pieces to move reveal their ranks to you."},
 	"heat_map": {"name": "Heat Map", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "intel", "rarity": "common",
 		"desc": "Learn how many enemy officers stand in the left, middle and right thirds of the board."},
 	"wargame": {"name": "War Game", "target": TARGET_OWN_AND_ENEMY, "consumes_turn": false, "pick": ["own_piece", "enemy_piece"], "kind": "intel", "rarity": "rare",
-		"desc": "Simulate a clash: pick one of your pieces and an enemy piece and learn who would win if yours attacked."},
+		"desc": "Pick your piece and an enemy piece: learn who would win if yours attacked."},
 	"flag_sense": {"name": "Flag Sense", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "intel", "rarity": "rare",
 		"desc": "Learn how many steps the enemy Flag is from your closest piece."},
 	"census": {"name": "Census", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "intel", "rarity": "common",
@@ -150,7 +150,7 @@ const POWERUPS := {
 	"spy_catcher": {"name": "Spy Catcher", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "intel", "rarity": "epic",
 		"desc": "Unmask a hidden enemy Spy: its rank is revealed to you, if one is left."},
 	"debrief": {"name": "Debrief", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "intel", "rarity": "rare",
-		"desc": "Reveals the rank of the last enemy piece to beat one of yours that is still on the board."},
+		"desc": "Reveals the rank of the last enemy piece that beat one of yours, if it's still standing."},
 	# Tactics
 	"retreat": {"name": "Tactical Retreat", "target": TARGET_OWN_PIECE, "consumes_turn": true, "pick": ["own_piece"], "kind": "tactics", "rarity": "common",
 		"desc": "One of your pieces falls back up to 2 squares toward your back row. Uses your turn."},
@@ -171,9 +171,9 @@ const POWERUPS := {
 	"charge": {"name": "Charge", "target": TARGET_OWN_PIECE, "consumes_turn": true, "pick": ["own_piece"], "kind": "tactics", "rarity": "rare",
 		"desc": "Charge! One of your pieces runs up to 3 empty squares straight at the enemy. Uses your turn."},
 	"leapfrog": {"name": "Leapfrog", "target": TARGET_OWN_PIECE_AND_LEAP_CELL, "consumes_turn": true, "pick": ["own_piece", "leap_cell"], "kind": "tactics", "rarity": "rare",
-		"desc": "One of your pieces jumps over a piece next to it (yours or theirs) onto the empty square beyond. Uses your turn."},
+		"desc": "Jump one of your pieces over its neighbour onto the empty square beyond. Uses your turn."},
 	"formation": {"name": "Formation", "target": TARGET_OWN_PIECE, "consumes_turn": true, "pick": ["own_piece"], "kind": "tactics", "rarity": "epic",
-		"desc": "Forward march! Every piece in the row you pick steps one square toward the enemy where it can. The Flag holds. Uses your turn."},
+		"desc": "Every piece in the row you pick steps forward where it can. The Flag holds. Uses your turn."},
 	"tornado": {"name": "Tornado", "target": TARGET_TWO_ADJACENT_ENEMY, "consumes_turn": false, "pick": ["enemy_piece", "enemy_piece"], "kind": "tactics", "rarity": "epic",
 		"desc": "A twister swaps two enemy pieces standing side by side (off the back rows)."},
 	"wildcard": {"name": "Wildcard", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "tactics", "rarity": "rare",
@@ -183,7 +183,7 @@ const POWERUPS := {
 	"morale_boost": {"name": "Morale Boost", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "tactics", "rarity": "rare",
 		"desc": "This turn and your next, any clash you start that would be a tie is a win for you."},
 	"earthquake": {"name": "Earthquake", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "tactics", "rarity": "epic",
-		"desc": "Shake the battlefield: roadblocks, wire, floods and bunkers fall, every hidden trap breaks and ice thaws."},
+		"desc": "Barriers, bunkers and ice fall and every hidden trap breaks, on both sides."},
 	"rewind": {"name": "Rewind", "target": TARGET_NONE, "consumes_turn": true, "pick": [], "kind": "tactics", "rarity": "epic",
 		"desc": "The enemy piece that just moved goes back where it came from. Uses your turn."},
 	# Traps
@@ -204,19 +204,19 @@ const POWERUPS := {
 	"counterspell": {"name": "Counterspell", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "legendary",
 		"desc": "Set a secret counter: the next powerup your opponent plays fizzles and is lost."},
 	"booby_trap": {"name": "Booby Trap", "target": TARGET_OWN_PIECE, "consumes_turn": false, "pick": ["own_piece"], "kind": "trap", "rarity": "rare",
-		"desc": "Secretly rig one of your pieces: if an enemy beats it in an attack, the attacker blows up too. Lasts 6 of your turns."},
+		"desc": "Secretly rig a piece: if an enemy beats it in an attack, the attacker blows up too."},
 	"overwatch": {"name": "Overwatch", "target": TARGET_OWN_PIECE, "consumes_turn": false, "pick": ["own_piece"], "kind": "trap", "rarity": "epic",
-		"desc": "A hidden lookout on one of your pieces: the first enemy piece to end a move next to it is stuck for 2 turns."},
+		"desc": "Secret lookout on your piece: the first enemy to stop next to it is stuck for 2 turns."},
 	"barbed_wire": {"name": "Barbed Wire", "target": TARGET_EMPTY_CELL, "consumes_turn": false, "pick": ["empty_cell"], "kind": "trap", "rarity": "common",
-		"desc": "Wire off an empty square and its empty neighbours left and right until your opponent's next 2 turns have passed."},
+		"desc": "Wire off 3 empty squares in a row until your opponent's next 2 turns have passed."},
 	"flood": {"name": "Flood", "target": TARGET_COLUMN, "consumes_turn": false, "pick": ["column"], "kind": "trap", "rarity": "epic",
-		"desc": "Flood a whole column: no piece can enter any of its squares until your opponent's next turn is over."},
+		"desc": "Flood a column: no piece can enter it until your opponent's next turn is over."},
 	"tripwire": {"name": "Tripwire", "target": TARGET_EMPTY_OWN_CELL, "consumes_turn": false, "pick": ["half_cell"], "kind": "trap", "rarity": "common",
-		"desc": "Hide a tripwire on an empty square of your half. The first enemy piece to step on it reveals its rank to you."},
+		"desc": "Hide a tripwire on your half. The first enemy piece to step on it reveals its rank to you."},
 	"mine_cluster": {"name": "Mine Cluster", "target": TARGET_EMPTY_OWN_CELL, "consumes_turn": false, "pick": ["half_cell"], "kind": "trap", "rarity": "legendary",
-		"desc": "Bury a hidden mine on an empty square of your half, plus a second one on a random square next to it. Lasts 8 turns."},
+		"desc": "Bury 2 hidden mines side by side on your half. Lasts 8 of your turns."},
 	"mutiny": {"name": "Mutiny", "target": TARGET_ENEMY_PIECE, "consumes_turn": false, "pick": ["enemy_piece"], "kind": "trap", "rarity": "legendary",
-		"desc": "Stir up one enemy piece: if it's a Private, it switches to your side on the spot. If not, nothing happens."},
+		"desc": "If the enemy piece you pick is a Private, it switches to your side on the spot."},
 	"radio_silence": {"name": "Radio Silence", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "rare",
 		"desc": "Your opponent can't play intel powerups during their next 3 turns."},
 	# Support
@@ -243,15 +243,15 @@ const POWERUPS := {
 	"decoy_flag": {"name": "Decoy Flag", "target": TARGET_OWN_PIECE, "consumes_turn": false, "pick": ["own_piece"], "kind": "support", "rarity": "rare",
 		"desc": "Dress one of your pieces up as the Flag: enemy spies, drones and scouts say it IS the Flag."},
 	"shell_game": {"name": "Shell Game", "target": TARGET_TWO_ADJACENT_OWN, "consumes_turn": false, "pick": ["own_piece", "own_piece"], "kind": "support", "rarity": "epic",
-		"desc": "Two of your pieces standing side by side secretly trade ranks. The enemy forgets what it knew about both."},
+		"desc": "Two of your pieces side by side secretly trade ranks. The enemy forgets both."},
 	"camouflage": {"name": "Camouflage", "target": TARGET_OWN_PIECE, "consumes_turn": false, "pick": ["own_piece"], "kind": "support", "rarity": "common",
 		"desc": "Hide one of your pieces from enemy powerups: for 6 of your turns they can't target it."},
 	"bunker": {"name": "Bunker", "target": TARGET_OWN_PIECE, "consumes_turn": false, "pick": ["own_piece"], "kind": "support", "rarity": "rare",
-		"desc": "Put one of your pieces in a bunker: no attacks on it until your opponent's next 2 turns have passed."},
+		"desc": "No attacks on one of your pieces until your opponent's next 2 turns have passed."},
 	"field_medic": {"name": "Field Medic", "target": TARGET_EMPTY_BACK_CELL, "consumes_turn": true, "pick": ["back_cell"], "kind": "support", "rarity": "legendary",
-		"desc": "Medic! Your most recently fallen piece returns on an empty square of your back row. The enemy learns its rank. Uses your turn."},
+		"desc": "Revive your latest fallen piece on your back row. The enemy learns its rank. Uses your turn."},
 	"commission": {"name": "Commission", "target": TARGET_OWN_PIECE, "consumes_turn": false, "pick": ["own_piece"], "kind": "support", "rarity": "epic",
-		"desc": "Secretly promote one of your officers (Sergeant to Lt. Colonel) by one rank. The enemy forgets what it knew about it."},
+		"desc": "Secretly promote one of your officers by one rank (up to Colonel). The enemy forgets it."},
 	"supply_drop": {"name": "Supply Drop", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "support", "rarity": "common",
 		"desc": "A random powerup you don't hold yet drops into your hand."},
 }
@@ -355,6 +355,18 @@ static func group_of(rank: String) -> String:
 		if rank in GROUPS[group]:
 			return group
 	return ""
+
+
+## Whether card `id` matches a search (every word, in its name, rules text, type or rarity).
+static func matches(id: String, query: String) -> bool:
+	if query.strip_edges() == "":
+		return true
+	var card := info(id)
+	var text := ("%s %s %s %s" % [card.get("name", ""), card.get("desc", ""), KIND_LABELS.get(card.get("kind"), ""), card.get("rarity", "")]).to_lower()
+	for word in query.to_lower().split(" ", false):
+		if not text.contains(word):
+			return false
+	return true
 
 
 ## Keeps up to MAX_SLOTS distinct known ids, in order.

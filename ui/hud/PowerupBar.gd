@@ -497,6 +497,11 @@ func _on_result(result: Dictionary) -> void:
 	if p.get("countered", false):
 		_banner(id, "Countered!", "Their Counterspell made your %s fizzle." % PowerupLibrary.display_name(id), false)
 		return
+	_banner(id, PowerupLibrary.display_name(id), _result_text(id, p), true)
+
+
+## What your own card did, for its result banner.
+func _result_text(id: String, p: Dictionary) -> String:
 	var text := ""
 	match id:
 		"spy_card", "intel_leak", "interrogation":
@@ -584,7 +589,106 @@ func _on_result(result: Dictionary) -> void:
 			text = "Move two different pieces this turn."
 		"second_chance", "rally_cry":
 			text = "Armed and ready."
-	_banner(id, PowerupLibrary.display_name(id), text, true)
+		"overclock":
+			text = "Double time on your next %d turns." % int(p.get("turns", PowerupLibrary.OVERCLOCK_TURNS))
+		"fresh_clock":
+			text = "Clock reset: %d s to play." % int(p.get("seconds", 0))
+		"hurry_up":
+			text = "Their next turn: %d s at most." % int(p.get("seconds", PowerupLibrary.HURRY_UP_SECONDS))
+		"time_bank":
+			var banked := int(p.get("seconds", PowerupLibrary.TIME_BANK_SECONDS))
+			text = "Next turn -%d s, then +%d s on %d turns." % [banked, banked, int(p.get("turns", PowerupLibrary.TIME_BANK_TURNS))]
+		"last_second":
+			text = "For %d turns, a clock that runs out just passes your turn." % int(p.get("turns", PowerupLibrary.LAST_SECOND_TURNS))
+		"eagle_eye":
+			var spotted: Array = []
+			for entry: Variant in p.get("pieces", []):
+				if entry is Dictionary:
+					spotted.append(Ranks.display_name(str(entry.get("rank"))))
+			text = "Spotted: %s." % ", ".join(spotted)
+		"wiretap":
+			text = "Listening in: the next %d enemy pieces to move give away their ranks." % int(p.get("pieces", PowerupLibrary.WIRETAP_PIECES))
+		"heat_map":
+			var counts: Array = p.get("counts", [0, 0, 0])
+			text = "Officers left / middle / right: %d / %d / %d." % [int(counts[0]), int(counts[1]), int(counts[2])]
+		"wargame":
+			text = "Your %s would %s." % [Ranks.display_name(str(p.get("rank", ""))),
+				{"win": "WIN that fight!", "lose": "lose that fight.", "tie": "tie: both would fall."}.get(str(p.get("outcome")), "?")]
+		"flag_sense":
+			text = "Their Flag is %d steps from your closest piece." % int(p.get("steps", 0))
+		"census":
+			text = "%d enemy Privates left." % int(p.get("privates", 0))
+		"satellite_scan":
+			var groups: Array = []
+			for entry: Variant in p.get("pieces", []):
+				if entry is Dictionary:
+					groups.append(PowerupLibrary.GROUP_NAMES.get(str(entry.get("group")), "?"))
+			text = ("Scanned: %s." % ", ".join(groups)) if not groups.is_empty() else "No enemy pieces in that area."
+		"lie_detector":
+			text = "Busted! It wore a Decoy, now destroyed." if p.get("decoy", false) else "No Decoy: what you know about it is true."
+		"spy_catcher":
+			text = "Spy unmasked!" if p.get("found", false) else "No hidden Spy left to catch."
+		"debrief":
+			text = "That piece is a %s!" % Ranks.display_name(str(p.get("rank", "")))
+		"flank":
+			text = "Flanked!"
+		"charge":
+			text = "Charge!"
+		"leapfrog":
+			text = "Leapfrog!"
+		"formation":
+			text = "%d pieces marched forward." % p.get("pieces", []).size()
+		"tornado":
+			text = "Twister! Two enemy pieces swapped places."
+		"rewind":
+			text = "Their last move is undone."
+		"wildcard":
+			var drawn := str(p.get("played", ""))
+			var inner: Dictionary = p.get("result", {}) if p.get("result") is Dictionary else {}
+			text = "Drew %s! %s" % [PowerupLibrary.display_name(drawn), _result_text(drawn, inner)]
+		"coin_flip":
+			if p.get("heads", false):
+				text = "Heads! That piece is a %s." % Ranks.display_name(str(p.get("rank", "")))
+			elif p.get("rank") != null:
+				text = "Tails... they learned your %s." % Ranks.display_name(str(p.get("rank", "")))
+			else:
+				text = "Tails... but they already knew all your ranks."
+		"morale_boost":
+			text = "Ties you start are wins for %d turns." % int(p.get("turns", PowerupLibrary.MORALE_BOOST_TURNS))
+		"earthquake":
+			text = "The ground shakes: barriers, traps and ice are gone."
+		"booby_trap":
+			text = "Rigged for %d turns. They can't see it." % int(p.get("turns", PowerupLibrary.BOOBY_TRAP_TURNS))
+		"overwatch":
+			text = "Lookout posted for %d turns." % int(p.get("turns", PowerupLibrary.OVERWATCH_TURNS))
+		"barbed_wire":
+			text = "Wire across %d squares for %d of their turns." % [p.get("cells", []).size(), int(p.get("turns", PowerupLibrary.BARBED_WIRE_TURNS))]
+		"flood":
+			text = "Column %s flooded for their next turn." % _column(int(p.get("x", 0)))
+		"tripwire":
+			text = "Tripwire hidden for %d turns." % int(p.get("turns", PowerupLibrary.TRIPWIRE_TURNS))
+		"mine_cluster":
+			text = "%d mines buried for %d turns." % [p.get("mines", []).size(), int(p.get("turns", PowerupLibrary.MINE_CLUSTER_TURNS))]
+		"mutiny":
+			text = "Mutiny! Their Private joins your army." if p.get("defected", false) else "No mutiny: that one wasn't a Private."
+		"radio_silence":
+			text = "No intel cards for them for %d turns." % int(p.get("turns", PowerupLibrary.RADIO_SILENCE_TURNS))
+		"decoy_flag":
+			text = "Their intel will call it your Flag."
+		"shell_game":
+			text = "Two pieces traded ranks in secret."
+		"camouflage":
+			text = "Hidden from their powerups for %d turns." % int(p.get("turns", PowerupLibrary.CAMOUFLAGE_TURNS))
+		"bunker":
+			text = "Safe in the bunker for %d of their turns." % int(p.get("turns", PowerupLibrary.BUNKER_TURNS))
+		"field_medic":
+			var patient: Dictionary = p.get("piece", {}) if p.get("piece") is Dictionary else {}
+			text = "Your %s is back in the fight!" % Ranks.display_name(str(patient.get("rank", "")))
+		"commission":
+			text = "Promoted to %s. Their intel on it is gone." % Ranks.display_name(str(p.get("rank", "")))
+		"supply_drop":
+			text = "%s dropped into your hand!" % PowerupLibrary.display_name(str(p.get("card", "")))
+	return text
 
 
 func _on_used(event: Dictionary) -> void:
@@ -593,6 +697,18 @@ func _on_used(event: Dictionary) -> void:
 	var id := str(event.get("id", ""))
 	var p: Dictionary = event.get("public", {}) if event.get("public") is Dictionary else {}
 	var countered: bool = event.get("countered", false) or p.get("countered", false)
+	var detail := _used_detail(id, p)
+	var card_name := PowerupLibrary.display_name(id)
+	if countered:
+		_show_opponent_card(id, "Countered! %s fizzled" % card_name, true)
+		_banner(id, "Their %s fizzled!" % card_name, "Your Counterspell stopped it.", true)
+		return
+	_show_opponent_card(id, "Opponent played %s!" % card_name, false)
+	_banner(id, "Opponent: %s!" % card_name, detail, false)
+
+
+## What the opponent's card means for you, from its public part.
+func _used_detail(id: String, p: Dictionary) -> String:
 	var detail := ""
 	match id:
 		"time_extension":
@@ -627,15 +743,51 @@ func _on_used(event: Dictionary) -> void:
 			detail = "Your reads on %d of their pieces are gone!" % int(p.get("wiped", 0))
 		"recall":
 			detail = "They took %s back into their hand!" % PowerupLibrary.display_name(str(p.get("recalled", "")))
+		"overclock":
+			detail = "Their next %d turns run on double time." % int(p.get("turns", PowerupLibrary.OVERCLOCK_TURNS))
+		"fresh_clock":
+			detail = "They restarted their clock."
+		"hurry_up":
+			detail = "Your next turn: %d s at most!" % int(p.get("seconds", PowerupLibrary.HURRY_UP_SECONDS))
+		"time_bank":
+			detail = "They banked time for their next turns."
+		"last_second":
+			detail = "For %d turns their clock can't force a random move." % int(p.get("turns", PowerupLibrary.LAST_SECOND_TURNS))
+		"flank", "charge", "leapfrog":
+			detail = "One of their pieces moved."
+		"formation":
+			detail = "%d of their pieces marched forward." % p.get("pieces", []).size()
+		"tornado":
+			detail = "Two of your pieces were swept into each other's places!"
+		"rewind":
+			detail = "Your last move was rewound!"
+		"wildcard":
+			var drawn := str(p.get("played", ""))
+			var inner: Dictionary = p.get("result", {}) if p.get("result") is Dictionary else {}
+			detail = "It drew %s. %s" % [PowerupLibrary.display_name(drawn), _used_detail(drawn, inner)]
+		"coin_flip":
+			detail = "Heads: they learned one of your ranks." if p.get("heads", false) else "Tails: you learned one of their ranks!"
+		"morale_boost":
+			detail = "For %d turns, ties they start are their wins." % int(p.get("turns", PowerupLibrary.MORALE_BOOST_TURNS))
+		"earthquake":
+			detail = "Earthquake! Barriers, traps and ice are gone."
+		"barbed_wire":
+			detail = "Barbed wire across %d squares for %d turns." % [p.get("cells", []).size(), int(p.get("turns", PowerupLibrary.BARBED_WIRE_TURNS))]
+		"flood":
+			detail = "Column %s is flooded for your next turn!" % _column(int(p.get("x", 0)))
+		"mutiny":
+			detail = "One of your Privates defected!" if p.get("defected", false) else "Their mutiny found no Private."
+		"radio_silence":
+			detail = "No intel cards for you for %d turns." % int(p.get("turns", PowerupLibrary.RADIO_SILENCE_TURNS))
+		"bunker":
+			detail = "One of their pieces is in a bunker for %d turns." % int(p.get("turns", PowerupLibrary.BUNKER_TURNS))
+		"field_medic":
+			detail = "One of their fallen pieces is back on their back row."
+		"supply_drop":
+			detail = "A new card dropped into their hand."
 		_:
 			detail = str(PowerupLibrary.info(id).get("desc", ""))
-	var card_name := PowerupLibrary.display_name(id)
-	if countered:
-		_show_opponent_card(id, "Countered! %s fizzled" % card_name, true)
-		_banner(id, "Their %s fizzled!" % card_name, "Your Counterspell stopped it.", true)
-		return
-	_show_opponent_card(id, "Opponent played %s!" % card_name, false)
-	_banner(id, "Opponent: %s!" % card_name, detail, false)
+	return detail
 
 
 ## The opponent's card: face down in the middle of the screen, it flips up, holds a moment, then
@@ -799,6 +951,15 @@ func _chip_list() -> Array:
 	if intel.has("code_breaker"):
 		for card: Variant in intel["code_breaker"].get("cards", []):
 			chips.append(["They hold %s" % PowerupLibrary.display_name(str(card)), AppTheme.PURPLE])
+	if intel.has("heat_map"):
+		var counts: Array = intel["heat_map"].get("counts", [0, 0, 0])
+		chips.append(["Officers L/M/R: %d/%d/%d" % [int(counts[0]), int(counts[1]), int(counts[2])], AppTheme.BLUE])
+	if intel.has("census"):
+		chips.append(["Privates left: %d" % int(intel["census"].get("privates", 0)), AppTheme.BLUE])
+	if intel.has("flag_sense"):
+		chips.append(["Flag: %d steps away" % int(intel["flag_sense"].get("steps", 0)), AppTheme.PINK])
+	if intel.has("spy_catcher") and not intel["spy_catcher"].get("found", true):
+		chips.append(["No hidden Spy", AppTheme.MINT])
 	var me := GameSession.my_side()
 	var fx := GameSession.effects()
 	var shown := {}
@@ -847,6 +1008,34 @@ func _chip_list() -> Array:
 				if str(e.get("side")) == me and not shown.has(type):
 					shown[type] = true
 					chips.append(["Blitz %s" % _turns(e) if type == "blitz" else "+%d s %s" % [int(e.get("seconds", 10)), _turns(e)], AppTheme.YELLOW])
+			"overclock":
+				chips.append(["Double time %s" % _turns(e), AppTheme.MINT])
+			"time_bank":
+				chips.append(["%+d s %s" % [int(e.get("seconds", 0)), _turns(e)], AppTheme.MINT if int(e.get("seconds", 0)) > 0 else AppTheme.YELLOW])
+			"last_second":
+				chips.append(["Last Second %s" % _turns(e), AppTheme.MINT])
+			"morale_boost":
+				chips.append(["Morale %s" % _turns(e), AppTheme.GOLD])
+			"wiretap":
+				chips.append(["Wiretap: %d left" % int(e.get("left", 0)), AppTheme.PURPLE])
+			"booby_trap":
+				chips.append(["Booby trap %s" % _turns(e), AppTheme.RED])
+			"overwatch":
+				chips.append(["Lookout %s" % _turns(e), AppTheme.BLUE])
+			"camouflage":
+				chips.append(["Camouflage %s" % _turns(e), AppTheme.MINT])
+			"bunker":
+				chips.append(["Bunker %s" % _turns(e), AppTheme.GOLD])
+			"hurry_up":
+				chips.append(["Hurrying them", AppTheme.PINK])
+			"radio_silence":
+				chips.append(["Silencing them %s" % _turns(e), AppTheme.PINK])
+			"flood":
+				chips.append(["Flooded col %s" % _column(int(e.get("x", 0))), AppTheme.PINK])
+			"barbed_wire":
+				if not shown.has(type):
+					shown[type] = true
+					chips.append(["Barbed wire %s" % _turns(e), AppTheme.PINK])
 	for e: Variant in fx.get("opponent", []):
 		if not e is Dictionary:
 			continue
@@ -876,17 +1065,37 @@ func _chip_list() -> Array:
 				if str(e.get("side")) == me and not shown.has(type):
 					shown[type] = true
 					chips.append(["Blitz %s" % _turns(e) if type == "blitz" else "%d s stolen %s" % [absi(int(e.get("seconds", -10))), _turns(e)], AppTheme.RED])
-	var mines := 0
-	var sand := 0
+			"overclock":
+				chips.append(["Their double time", AppTheme.RED])
+			"hurry_up":
+				chips.append(["Hurry up! %d s" % int(e.get("seconds", PowerupLibrary.HURRY_UP_SECONDS)), AppTheme.RED])
+			"time_bank":
+				chips.append(["Their time bank", AppTheme.MUTED])
+			"last_second":
+				chips.append(["Their Last Second", AppTheme.MUTED])
+			"morale_boost":
+				chips.append(["Their morale %s" % _turns(e), AppTheme.RED])
+			"bunker":
+				chips.append(["Their bunker %s" % _turns(e), AppTheme.RED])
+			"radio_silence":
+				chips.append(["Radio silence %s" % _turns(e), AppTheme.RED])
+			"flood":
+				chips.append(["Flood: col %s" % _column(int(e.get("x", 0))), AppTheme.RED])
+			"barbed_wire":
+				if not shown.has("their_wire"):
+					shown["their_wire"] = true
+					chips.append(["Barbed wire %s" % _turns(e), AppTheme.RED])
+	var counts := {"mine": 0, "quicksand": 0, "tripwire": 0}
 	for m: Variant in GameSession.my_mines():
-		if m is Dictionary and m.get("kind") == "quicksand":
-			sand += 1
-		else:
-			mines += 1
-	if mines > 0:
-		chips.append(["Mines: %d" % mines, AppTheme.RED])
-	if sand > 0:
-		chips.append(["Quicksand: %d" % sand, AppTheme.BRONZE])
+		if m is Dictionary:
+			var kind := str(m.get("kind", "mine"))
+			counts[kind if counts.has(kind) else "mine"] += 1
+	if counts["mine"] > 0:
+		chips.append(["Mines: %d" % counts["mine"], AppTheme.RED])
+	if counts["quicksand"] > 0:
+		chips.append(["Quicksand: %d" % counts["quicksand"], AppTheme.BRONZE])
+	if counts["tripwire"] > 0:
+		chips.append(["Tripwires: %d" % counts["tripwire"], AppTheme.PURPLE])
 	return chips
 
 

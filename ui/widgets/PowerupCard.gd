@@ -323,7 +323,7 @@ func _draw_face() -> void:
 	# Corner studs on legendary cards.
 	if rarity == "legendary":
 		for corner: Vector2 in [inner.position, Vector2(inner.end.x, inner.position.y), Vector2(inner.position.x, inner.end.y), inner.end]:
-			face.draw_circle(corner, w * 0.03, trim)
+			face.draw_circle(corner, w * 0.03, trim, true, -1.0, true)
 			face.draw_arc(corner, w * 0.03, 0.0, TAU, 16, AppTheme.INK, ink_w * 0.6, true)
 	# Name banner (a plate under the art on compact cards).
 	var banner: Rect2 = r["banner"]
@@ -354,7 +354,7 @@ func _draw_face() -> void:
 	var gem := PackedVector2Array([gem_c + Vector2(0, -gem_r), gem_c + Vector2(gem_r * 0.8, 0), gem_c + Vector2(0, gem_r), gem_c + Vector2(-gem_r * 0.8, 0)])
 	face.draw_colored_polygon(gem, trim)
 	face.draw_polyline(gem + PackedVector2Array([gem[0]]), AppTheme.INK, ink_w * 0.6, true)
-	face.draw_line(gem_c + Vector2(-gem_r * 0.3, -gem_r * 0.3), gem_c + Vector2(0, -gem_r * 0.6), Color(1, 1, 1, 0.8), ink_w * 0.5)
+	face.draw_line(gem_c + Vector2(-gem_r * 0.3, -gem_r * 0.3), gem_c + Vector2(0, -gem_r * 0.6), Color(1, 1, 1, 0.8), ink_w * 0.5, true)
 	if compact:
 		return
 	# Type line and rules box.
@@ -387,9 +387,9 @@ func _draw_back(radius: float, ink_w: float) -> void:
 	var x := inner.position.x - inner.size.y
 	while x < inner.end.x:
 		face.draw_line(Vector2(maxf(x, inner.position.x), inner.position.y + maxf(0.0, inner.position.x - x)),
-			Vector2(minf(x + inner.size.y, inner.end.x), inner.end.y - maxf(0.0, x + inner.size.y - inner.end.x)), lattice, maxf(1.0, w * 0.008))
+			Vector2(minf(x + inner.size.y, inner.end.x), inner.end.y - maxf(0.0, x + inner.size.y - inner.end.x)), lattice, maxf(1.0, w * 0.008), true)
 		face.draw_line(Vector2(maxf(x, inner.position.x), inner.end.y - maxf(0.0, inner.position.x - x)),
-			Vector2(minf(x + inner.size.y, inner.end.x), inner.position.y + maxf(0.0, x + inner.size.y - inner.end.x)), lattice, maxf(1.0, w * 0.008))
+			Vector2(minf(x + inner.size.y, inner.end.x), inner.position.y + maxf(0.0, x + inner.size.y - inner.end.x)), lattice, maxf(1.0, w * 0.008), true)
 		x += step
 	# The Salpakan shield in the middle.
 	var emblem_w := w * 0.56

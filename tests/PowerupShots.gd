@@ -1,7 +1,8 @@
 extends SmokeTestBase
 ## Screenshots of the powerup hand (raised card, targeting, the effects tray, banners, the
-## opponent's card flipping up), intel markers, shields, mines and Smoke Screen fog, and the powerup
-## library, for visual review. Also checks that tapping a card raises it and that picking a target
+## opponent's card flipping up), intel markers, shields, mines and Smoke Screen fog, the third
+## wave's wire, floods, bunkers, traps and targeting, and the powerup library (search, filters) and
+## the game-options picker, for visual review. Also checks that tapping a card raises it and that picking a target
 ## on the board really plays a targeted card. Needs a real renderer:
 ##   godot --path . --rendering-driver opengl3 --resolution 1280x720 res://tests/PowerupShots.tscn -- --out=<dir>
 ## Add --device=phone_portrait (with --resolution 390x844) and so on for the other layouts.
@@ -23,6 +24,31 @@ func _ready() -> void:
 	await _shot("01_library", 1.2)
 	ui.screen("powerups")._inspect("counterspell")
 	await _shot("01b_library_inspect", 0.8)
+	ui.close_dialog()
+	var binder: Node = ui.screen("powerups")
+	binder._search.text = "mine"
+	binder._refresh()
+	await frames(2)
+	binder._page["scroll"].scroll_vertical = int(binder._search.position.y) - 8  # Filters and grid in view.
+	await _shot("01c_library_search", 0.6)
+	binder._search.text = ""
+	binder._filter_kind("intel")
+	binder._filter_rarity("epic")
+	await _shot("01d_library_intel_epic", 0.6)
+	binder._filter_kind("all")
+	binder._filter_rarity("any")
+
+	GameOptions.ask(ui, {"title": "Play vs AI", "confirm": "Start"}, func(_mode: String) -> void: pass)
+	await _shot("01e_picker", 0.8)
+	var options := _options(ui)
+	if options:
+		var search: LineEdit = options.find_children("*", "LineEdit", true, false)[0]
+		search.text = "flag"
+
+		options._query = "flag"
+		options._kind = "intel"
+		options._filter_tiles()
+		await _shot("01f_picker_filtered", 0.6)
 	ui.close_dialog()
 
 	GameSession.start_practice(SalpakanAI.Difficulty.EASY)
@@ -74,6 +100,7 @@ func _ready() -> void:
 	bar._toggle_tray()
 	await _shot("06_fog_mines_effects", 1.6)
 	bar._toggle_tray()
+	arbiter.turn_deadline = arbiter.now() + 600.0  # Keep white's turn for the shots below.
 
 	GameSession.powerup_used.emit({"side": B, "id": "chaos_order", "name": "Chaos Order", "public": {}, "mine": false})
 	await _shot("07_opponent_card", 1.0)
@@ -81,17 +108,65 @@ func _ready() -> void:
 	GameSession.powerup_used.emit({"side": B, "id": "blitz", "name": "Blitz", "public": {"countered": true}, "countered": true, "mine": false})
 	await _shot("08_opponent_countered", 1.1)
 	await get_tree().create_timer(2.2).timeout
+
+	# The third wave on the board: wire, a flood, a bunker, hidden traps and guards, a War Game verdict.
+	arbiter._fog = {}
+	arbiter._usage = {"side": "", "turn": 0, "count": 0}
+	arbiter.loadouts[W] = ["flank", "tornado", "leapfrog", "satellite_scan", "bunker"]
+	arbiter.used[W] = []
+	for x in [2, 3, 4]:
+		arbiter._add_effect("barbed_wire", B, W, {"x": x, "y": 4, "from_turn": 0, "to_turn": 99})
+	arbiter._add_effect("flood", W, B, {"x": 7, "from_turn": 0, "to_turn": 99})
+	arbiter._add_effect("bunker", B, W, {"piece_id": _own_piece(arbiter, 2), "from_turn": 0, "to_turn": 99})
+	for i in 3:
+		arbiter._add_effect(["booby_trap", "overwatch", "camouflage"][i], W, W, {"piece_id": _own_piece(arbiter, 3 + i), "from_turn": 0, "to_turn": 99})
+	arbiter._mines[W].append({"x": 1, "y": 3, "until_turn": 99, "kind": "tripwire"})
+	arbiter._intel[W].append({"type": "wargame", "piece_id": _enemy_piece(arbiter, 4), "mine_id": _own_piece(arbiter, 0), "rank": "MAJ", "outcome": "win", "move_number": 0})
+	arbiter._intel[W].append({"type": "heat_map", "counts": [2, 4, 1], "move_number": 0})
+	arbiter._intel[W].append({"type": "census", "privates": 5, "move_number": 0})
+	_reload()
+	await frames(5)
+	await _shot("11_third_wave_board", 1.6)
+	bar._toggle_tray()
+	await _shot("11b_third_wave_effects", 0.8)
+	bar._toggle_tray()
+	bar._activate("flank")
+	await _shot("12_targeting_flank", 0.6)
+	if not fx._valid.is_empty():
+		fx._pick(fx._valid[0])
+		await _shot("13_targeting_flank_diagonal", 0.5)
+	fx.cancel_targeting()
+	bar._activate("tornado")
+	await _shot("14_targeting_tornado", 0.6)
+	fx.cancel_targeting()
+	GameSession.powerup_result.emit({"id": "wildcard", "private": {"played": "eagle_eye",
+		"result": {"pieces": [{"piece_id": _enemy_piece(arbiter, 0), "rank": "COL"}, {"piece_id": _enemy_piece(arbiter, 1), "rank": "SPY"}]}}})
+	await _shot("15_banner_wildcard", 0.9)
+	GameSession.powerup_used.emit({"side": B, "id": "mutiny", "name": "Mutiny", "public": {"piece_id": "gone", "defected": true,
+		"piece": {"id": "new", "x": 4, "y": 2}}, "mine": false})
+	await _shot("16_opponent_mutiny", 1.0)
+	await get_tree().create_timer(2.2).timeout
 	if not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--device=")):
 		# Portrait phone layout (last: resizing the window back can stall some drivers).
 		get_window().size = Vector2i(720, 1280)
 		await _shot("09_portrait", 1.2)
-		bar._raise(bar._cards["counterspell"])
+		bar._raise(bar._cards.values()[0])
 		await _shot("10_portrait_inspect", 0.8)
 	finish()
 
 
 func _reload() -> void:
 	GameSession._practice_load("active", GameSession.version)
+
+
+func _options(root: Node) -> GameOptions:
+	for child in root.get_children():
+		if child is GameOptions:
+			return child
+		var found := _options(child)
+		if found:
+			return found
+	return null
 
 
 func _bar(ui: UIRoot) -> Node:

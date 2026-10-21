@@ -1,12 +1,12 @@
 extends Screen
-## The powerup binder: every card in the game, all open to everyone, filtered by type and rarity.
-## Tap a card to see it big (tap it again to flip it over) and add it to or drop it from your hand
-## of 5: the cards you bring to "Select" games (online and against the AI; "Random" games deal 5
-## instead, and some games have powerups off).
+## The powerup binder: every card in the game, all open to everyone, found by search and filtered
+## by type, rarity or what's in your hand. Tap a card to see it big (tap it again to flip it over)
+## and add it to or drop it from your hand of 5: the cards you bring to "Select" games (online and
+## against the AI; "Random" games deal 5 instead, and some games have powerups off).
 
 const GAP := 10.0
 const FILTER_KINDS := [["all", "All types"], ["clock", "Clock"], ["intel", "Intel"], ["tactics", "Tactics"], ["trap", "Trap"], ["support", "Support"]]
-const FILTER_RARITIES := [["any", "Any rarity"], ["common", "Common"], ["rare", "Rare"], ["epic", "Epic"], ["legendary", "Legendary"]]
+const FILTER_RARITIES := [["any", "Any rarity"], ["common", "Common"], ["rare", "Rare"], ["epic", "Epic"], ["legendary", "Legendary"], ["hand", "In my hand"]]
 
 var _page: Dictionary
 var _body: VBoxContainer
@@ -19,7 +19,9 @@ var _rarity_tabs: Dictionary
 var _cards: Dictionary = {}  # id -> PowerupCard in the binder
 var _selected: Array[String] = []
 var _kind := "all"
-var _rarity := "any"
+var _rarity := "any"  # Or "hand": only the cards in your hand.
+var _search: LineEdit
+var _empty: Label
 var _card_width := 0.0
 var _width := 0.0  # The body width the cards were last sized for.
 
@@ -80,10 +82,20 @@ func _build() -> void:
 	box.add_child(actions)
 	_body.add_child(hand)
 
-	_kind_tabs = ProfileUi.tabs(_body, FILTER_KINDS, _filter_kind)
-	_rarity_tabs = ProfileUi.tabs(_body, FILTER_RARITIES, _filter_rarity)
+	_search = AppTheme.field("Search: spy, mine, clock, flag...")
+	_search.custom_minimum_size.y = 46
+	_search.clear_button_enabled = true
+	_search.text_changed.connect(func(_text: String) -> void: _refresh())
+	_body.add_child(_search)
+	var kinds: Array = FILTER_KINDS.map(func(entry: Array) -> Array:
+		return entry if entry[0] == "all" else [entry[0], "%s %d" % [entry[1], _count_of(entry[0])]])
+	_kind_tabs = _chip_row(kinds, _filter_kind)
+	_rarity_tabs = _chip_row(FILTER_RARITIES, _filter_rarity)
 	_shown_label = AppTheme.label("", "MutedLabel", 15)
 	_body.add_child(_shown_label)
+	_empty = ProfileUi.wrap("No card matches. Try another word or clear the filters.", 16, AppTheme.MUTED)
+	_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_body.add_child(_empty)
 
 	_grid = GridContainer.new()
 	_grid.add_theme_constant_override("h_separation", int(GAP))
@@ -123,12 +135,15 @@ func _content_width() -> float:
 
 
 func _refresh() -> void:
+	var query := _search.text.strip_edges().to_lower() if _search else ""
 	for id: String in _cards:
 		var card: PowerupCard = _cards[id]
 		card.selected = _selected.has(id)
-		card.visible = (_kind == "all" or PowerupLibrary.kind(id) == _kind) and (_rarity == "any" or PowerupLibrary.rarity(id) == _rarity)
+		var rarity_ok := _rarity == "any" or (_rarity == "hand" and _selected.has(id)) or PowerupLibrary.rarity(id) == _rarity
+		card.visible = (_kind == "all" or PowerupLibrary.kind(id) == _kind) and rarity_ok and PowerupLibrary.matches(id, query)
 	var shown := _cards.values().filter(func(c: PowerupCard) -> bool: return c.visible).size()
 	_shown_label.text = "Showing %d of %d cards" % [shown, _cards.size()]
+	_empty.visible = shown == 0
 	ProfileUi.select_tab(_kind_tabs, _kind)
 	ProfileUi.select_tab(_rarity_tabs, _rarity)
 	_fill_tray(_content_width())
@@ -160,6 +175,27 @@ func _empty_slot(width: float) -> Control:
 	plus.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	slot.add_child(plus)
 	return slot
+
+
+func _count_of(kind: String) -> int:
+	return PowerupLibrary.ids().filter(func(id: String) -> bool: return PowerupLibrary.kind(id) == kind).size()
+
+
+## A row of filter chips that scrolls sideways when it doesn't fit (phones). Returns key -> button.
+func _chip_row(entries: Array, on_pick: Callable) -> Dictionary:
+	var scroll := ScrollContainer.new()
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	scroll.custom_minimum_size.y = 46
+	var row := AppTheme.hbox(6)
+	scroll.add_child(row)
+	var buttons := {}
+	for entry: Array in entries:
+		var b := ProfileUi.small_button(entry[1], "Ghost", on_pick.bind(entry[0]), 42)
+		buttons[entry[0]] = b
+		row.add_child(b)
+	_body.add_child(scroll)
+	return buttons
 
 
 func _filter_kind(kind: String) -> void:
@@ -218,6 +254,13 @@ func _toggle(id: String) -> void:
 		_selected.append(id)
 		AppTheme.pop_in(_tray)
 	_refresh()
+	_hint_unsaved()
+
+
+## Picks only count once saved: say so after a change.
+func _hint_unsaved() -> void:
+	if _selected != GameSession.powerups.active_slots():
+		_status.text = "%d / %d picked - not saved yet" % [_selected.size(), PowerupLibrary.MAX_SLOTS]
 
 
 func _defaults() -> void:

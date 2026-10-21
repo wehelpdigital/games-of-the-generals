@@ -308,6 +308,10 @@ const ITEMS := {
 		"kill_wand_twinkle": "kill_wand_twinkle",
 		"kill_mic_drop": "kill_mic_drop",
 		"kill_skate_ollie": "kill_skate_ollie",
+		"kill_overdrive_beam": "kill_orbital_laser",
+		"kill_solar_orb": "kill_meteor_call",
+		"kill_energy_disc": "kill_laser_disc",
+		"kill_rapid_barrage": "kill_boxing_glove",
 	},
 	"taunt": {
 		"banana_peel": "taunt_banana_peel",

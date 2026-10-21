@@ -118,6 +118,15 @@ const STYLES := {
 		"swatch": [Color("c9d2de"), Color("1d1736"), Color("ff2bd6")]},
 	"kill_skate_ollie": {"name": "Skate Ollie", "rarity": "rare", "collection": "street_graffiti", "desc": "A flying skateboard and a splash of spray paint.",
 		"swatch": [Color("ff6a1a"), Color("3ad6ff"), Color("4dffb0")]},
+	# Anime Power: generic power moves with looks of our own (the Battle Clips set has the same).
+	"kill_overdrive_beam": {"name": "Overdrive Beam", "rarity": "legendary", "collection": "anime_power", "desc": "Your chip charges up, then fires a beam that blasts the loser away.",
+		"swatch": [Color("fff3b0"), Color("ff9f1c"), Color("e63946")]},
+	"kill_solar_orb": {"name": "Solar Orb", "rarity": "legendary", "collection": "anime_power", "desc": "A blazing orb swells over your chip, then slams down on the loser.",
+		"swatch": [Color("fff3b0"), Color("ff7a12"), Color("e8401c")]},
+	"kill_energy_disc": {"name": "Energy Disc", "rarity": "epic", "collection": "anime_power", "desc": "A humming saw of energy that slices clean through.",
+		"swatch": [Color("ffffff"), Color("ff4f8b"), Color("ffd1e3")]},
+	"kill_rapid_barrage": {"name": "Rapid Barrage", "rarity": "epic", "collection": "anime_power", "desc": "A blur of energy blasts, a hundred in a heartbeat. The last one counts.",
+		"swatch": [Color("ffffff"), Color("ffcf3f"), Color("e63946")]},
 }
 
 ## Action kills: `impact` is when the loser goes down (seconds after the effect starts), `death`
@@ -166,6 +175,10 @@ const ACTIONS := {
 	"kill_wand_twinkle": {"impact": 0.45, "death": "vanish"},
 	"kill_mic_drop": {"impact": 0.5, "death": "squash"},
 	"kill_skate_ollie": {"impact": 0.4, "death": "fly"},
+	"kill_overdrive_beam": {"impact": 0.55, "death": "fly"},
+	"kill_solar_orb": {"impact": 0.7, "death": "burn"},
+	"kill_energy_disc": {"impact": 0.5, "death": "split"},
+	"kill_rapid_barrage": {"impact": 0.6, "death": "fly"},
 }
 const ACTION_LIFETIME := 1.8
 const PROP_SCALE := 1.7  ## Action props are drawn bigger than life so they read from the play camera.
@@ -516,6 +529,14 @@ func _act(style: String) -> void:
 			_mic_drop()
 		"kill_skate_ollie":
 			_skate_ollie()
+		"kill_overdrive_beam":
+			_overdrive_beam()
+		"kill_solar_orb":
+			_solar_orb()
+		"kill_energy_disc":
+			_energy_disc()
+		"kill_rapid_barrage":
+			_rapid_barrage()
 
 
 func _bazooka() -> void:
@@ -1713,6 +1734,115 @@ func _skate_ollie() -> void:
 			splat.scale = Vector3.ONE * randf_range(0.35, 0.6)
 			create_tween().tween_property(splat.material_override, "albedo_color:a", 0.0, 0.4).set_delay(1.0)
 		_dust_puff(ground, 0.8))
+
+
+# --- Anime Power action kills ----------------------------------------------------------------------
+
+func _overdrive_beam() -> void:
+	var hand := _src + Vector3(0.0, 0.62, 0.0) + _toward() * 0.35
+	var ball := _power_charge(hand, Color("ff9f1c"), 0.16, 0.5)
+	_after(0.5, func() -> void:
+		ball.queue_free()
+		var past := Vector3(0.0, 0.3, 0.0) + _toward() * 1.6
+		_streak(hand, past, 0.62, Color("ff7a12"), 0.3)
+		_streak(hand, past, 0.3, Color("fff3b0"), 0.3)
+		_burst("sparkle", true, 18, 0.4, 0.2, [Color("ffffff"), Color("fff3b0"), Color("ff9f1c")], 2.5, 4.5, Vector3.ZERO, 0.1)
+		_flash(Color("ff9f1c"), 3.0))
+	_after(0.56, func() -> void:
+		_fire()
+		_word("BLAST OFF!", Color("ff7a12"), Vector3(0.0, 1.0, 0.0), 70))
+
+
+func _solar_orb() -> void:
+	var above := _src + Vector3(0.0, 1.7, 0.0)
+	var ball := _power_charge(above, Color("ff7a12"), 0.34, 0.55)
+	_fly(ball, above, Vector3(0.0, 0.1, 0.0), 0.15, 0.0, 0.55)
+	_trail_flames(ball)
+	_after(0.7, func() -> void:
+		ball.queue_free()
+		_strength *= 1.25
+		_fire()
+		_ground_ring(Color("ff7a12"), 3.0, "glow_ring")
+		var scorch := _decal("crack", Color(0.15, 0.1, 0.08, 0.9), Vector3(0.0, -position.y + 0.04, 0.0))
+		scorch.scale = Vector3(1.6, 1.0, 1.6)
+		_word("SOLAR SLAM!", Color("ff7a12"), Vector3(0.0, 1.1, 0.0), 70))
+
+
+func _energy_disc() -> void:
+	var disc := PropKit.model("energy_disc", [
+		PropKit.pt("ff4f8b|g2.2", ShapeKit.cylinder(0.17, 0.17, 0.018, 24), Vector3.ZERO, Vector3.ZERO, 0.0),
+		PropKit.pt("ffffff|g2.0", ShapeKit.cylinder(0.08, 0.08, 0.022, 16), Vector3.ZERO, Vector3.ZERO, 0.0),
+		PropKit.pt("ffd1e3|g1.6", ShapeKit.torus(0.16, 0.19, 24, 5), Vector3.ZERO, Vector3.ZERO, 0.0),
+	])
+	add_child(disc)
+	disc.scale = Vector3.ONE * PROP_SCALE
+	disc.position = _src + Vector3(0.0, 0.95, 0.0)
+	disc.visible = false
+	_after(0.06, func() -> void: disc.visible = true)
+	create_tween().tween_property(disc, "rotation:y", TAU * 6.0, 1.0)
+	_fly(disc, _src + Vector3(0.0, 0.95, 0.0), Vector3(0.0, 0.3, 0.0), 0.2, 0.15, 0.3)
+	_after(0.5, func() -> void:
+		var across := _toward().cross(Vector3.UP).normalized()
+		_streak(-across * 0.55 + Vector3(0.0, 0.3, 0.0), across * 0.55 + Vector3(0.0, 0.3, 0.0), 0.16, Color("ff4f8b"), 0.3)
+		_burst("sparkle", true, 20, 0.5, 0.2, [Color("ffffff"), Color("ffd1e3"), Color("ff4f8b")], 1.8, 3.6, Vector3(0, -2.0, 0), 0.1)
+		_flash(Color("ff4f8b"), 2.4)
+		_word("SLICE!", Color("ff4f8b"), Vector3(0.0, 1.0, 0.0), 72)
+		_fly(disc, Vector3(0.0, 0.3, 0.0), Vector3(0.0, 0.6, 0.0) + _toward() * 2.4, 0.3, 0.1)
+		_after(0.3, disc.queue_free))
+
+
+func _rapid_barrage() -> void:
+	var hand := _src + Vector3(0.0, 0.62, 0.0) + _toward() * 0.25
+	for i in 10:
+		_after(0.1 + i * 0.045, _barrage_shot.bind(hand, i))
+	_after(0.6, func() -> void:
+		_fire()
+		_word("x100!", Color("e63946"), Vector3(0.0, 1.0, 0.0), 78))
+
+
+func _barrage_shot(hand: Vector3, index: int) -> void:
+	var shot := _glow_ball(Color("ffcf3f") if index % 2 == 0 else Color("ffffff"), 0.07)
+	var hit := Vector3(randf_range(-0.2, 0.2), randf_range(0.15, 0.55), randf_range(-0.2, 0.2))
+	_fly(shot, hand, hit, 0.1, 0.05)
+	_after(0.1, func() -> void:
+		shot.queue_free()
+		var pop := _burst("star", false, 5, 0.3, 0.12, [Color("ffffff"), Color("ffcf3f")], 0.8, 1.6, Vector3.ZERO, 0.04)
+		pop.position = hit)
+
+
+## Power gathering at `at`: a glowing orb swells to `radius` over `grow` seconds while sparks are
+## drawn in and a ring closes on it. Returns the orb.
+func _power_charge(at: Vector3, color: Color, radius: float, grow: float) -> MeshInstance3D:
+	var ball := _glow_ball(color, radius)
+	ball.position = at
+	ball.scale = Vector3.ONE * 0.05
+	create_tween().tween_property(ball, "scale", Vector3.ONE, grow).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	var sparks := FxTextures.particles("sparkle", true, 26, grow * 0.6, 0.12)
+	sparks.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE_SURFACE
+	sparks.emission_sphere_radius = 0.7
+	sparks.gravity = Vector3.ZERO
+	sparks.radial_accel_min = -2.0 * 0.7 / pow(grow * 0.6, 2.0)
+	sparks.radial_accel_max = sparks.radial_accel_min * 0.9
+	sparks.color_ramp = FxTextures.gradient([Color("ffffff"), color])
+	sparks.position = at
+	sparks.emitting = true
+	add_child(sparks)
+	_after(grow * 0.5, func() -> void: sparks.emitting = false)
+	var ring := MeshInstance3D.new()
+	ring.mesh = FxTextures.quad(1.0)
+	var m := FxTextures.particle_material("glow_ring", true).duplicate() as StandardMaterial3D
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.albedo_color = Color(color, 0.9)
+	ring.material_override = m
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.position = at
+	ring.scale = Vector3.ONE * 2.2
+	add_child(ring)
+	var t := create_tween()
+	t.tween_property(ring, "scale", Vector3.ONE * 0.2, grow).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_callback(ring.queue_free)
+	_flash(color, 1.2)
+	return ball
 
 
 ## A comic word that pops up over the effect (BANG!, KA-BOOM!...), always on top, then fades.

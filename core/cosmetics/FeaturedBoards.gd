@@ -82,7 +82,7 @@ const BOARDS := {
 		"arena": "castle_kingdom", "board": "board_castle_stone", "territory": "territory_royal_gold", "chip": "pieces_royal_gold", "shape": "shape_shield", "icons": "fantasy", "aura": "aura_enchanted", "glow": "glow_pastel_ribbon", "trail": "trail_royal_sparkle", "kill": "kill_dragon_breath", "ambience": "ambience_dragon_flyover",
 		"toppers": ["topper_castle_tower", "topper_trophy", "topper_crystal_ball"]},
 	"fb_anime_power": {"name": "Final Showdown", "theme": "anime_power",
-		"arena": "sakura_garden", "board": "board_wooden_dojo", "territory": "territory_comic_panels", "chip": "pieces_hero_primary", "shape": "shape_shield", "icons": "heroes", "aura": "aura_hero_glow", "glow": "glow_electric", "trail": "trail_speed_lines", "kill": "kill_rocket_punch", "ambience": "ambience_sound_effects",
+		"arena": "sakura_garden", "board": "board_wooden_dojo", "territory": "territory_comic_panels", "chip": "pieces_hero_primary", "shape": "shape_shield", "icons": "heroes", "aura": "aura_hero_glow", "glow": "glow_electric", "trail": "trail_speed_lines", "kill": "kill_overdrive_beam", "ambience": "ambience_sound_effects",
 		"toppers": ["topper_training_dummy", "topper_comic_burst", "topper_trophy"]},
 	"fb_sakura_blossom": {"name": "Blossom Season", "theme": "sakura_blossom",
 		"arena": "sakura_garden", "board": "board_tatami_dojo", "territory": "territory_sakura", "chip": "pieces_sakura", "shape": "shape_lantern", "icons": "samurai", "aura": "aura_sakura", "glow": "glow_sakura", "trail": "trail_petals", "kill": "kill_sakura_burst", "ambience": "ambience_cherry_blossoms",

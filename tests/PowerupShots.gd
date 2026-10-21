@@ -32,10 +32,8 @@ func _ready() -> void:
 	binder._page["scroll"].scroll_vertical = int(binder._search.position.y) - 8  # Filters and grid in view.
 	await _shot("01c_library_search", 0.6)
 	binder._search.text = ""
-	binder._filter_kind("intel")
 	binder._filter_rarity("epic")
-	await _shot("01d_library_intel_epic", 0.6)
-	binder._filter_kind("all")
+	await _shot("01d_library_epic", 0.6)
 	binder._filter_rarity("any")
 
 	GameOptions.ask(ui, {"title": "Play vs AI", "confirm": "Start"}, func(_mode: String) -> void: pass)
@@ -46,7 +44,6 @@ func _ready() -> void:
 		search.text = "flag"
 
 		options._query = "flag"
-		options._kind = "intel"
 		options._filter_tiles()
 		await _shot("01f_picker_filtered", 0.6)
 	ui.close_dialog()

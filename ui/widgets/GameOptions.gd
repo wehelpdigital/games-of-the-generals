@@ -2,17 +2,14 @@ class_name GameOptions
 extends VBoxContainer
 ## The powerup rules for the next game, chosen before every start (Play vs AI, Quick Match,
 ## Ranked, hosting or joining a room): powerups On or Off and, when on, Select (your own 5, picked
-## right here, from cards found by search, type and rarity) or Random (5 dealt from the whole
-## library). The last choice is remembered.
+## right here, from cards found by search and rarity) or Random (5 dealt from the whole library). The last choice is remembered.
 ## Joining someone's room shows the host's rules instead (`fixed_mode`).
 ##
 ##     GameOptions.ask(ui, {"title": "Quick Match", "confirm": "Find match"}, func(mode: String) -> void:
 ##         GameSession.find_match(mode))
 
 const SETTING := "powerup_mode"
-## Picker filters: card types (plus your picks) and the rarities the rarity button cycles through.
-const KIND_CHIPS := [["all", "All"], ["clock", "Clock"], ["intel", "Intel"], ["tactics", "Tactics"], ["trap", "Trap"],
-	["support", "Support"], ["picked", "Picked"]]
+## The rarities the picker's rarity button cycles through.
 const RARITY_CYCLE := ["any", "common", "rare", "epic", "legendary"]
 
 var ui: UIRoot  ## For toasts; set by ask().
@@ -28,10 +25,10 @@ var _count: Label
 var _tiles: Dictionary = {}  # powerup id -> PowerupCard
 var _info: Label  # What the last tapped card does.
 var _query := ""  # Picker filters, kept while the picker is rebuilt.
-var _kind := "all"
 var _rarity := "any"
-var _kind_chips: Dictionary = {}
+var _picked_only := false
 var _rarity_button: Button
+var _picked_button: Button
 var _no_match: Label
 
 
@@ -274,12 +271,13 @@ func _picker() -> VBoxContainer:
 	return box
 
 
-## Search, a rarity button that cycles and the picked count, then the card type chips on a row
-## that scrolls sideways when it doesn't fit (phones).
+## Search and the picked count, a rarity button that cycles and a Picked toggle: one row, or two on
+## phones.
 func _filters() -> VBoxContainer:
 	var box := AppTheme.vbox(6)
 	var line := AppTheme.hbox(6)
 	box.add_child(line)
+	var buttons := AppTheme.hbox(6)
 	var search := AppTheme.field("Search cards")
 	search.custom_minimum_size = Vector2(120, 40)
 	search.clear_button_enabled = true
@@ -290,34 +288,24 @@ func _filters() -> VBoxContainer:
 		_filter_tiles())
 	line.add_child(search)
 	_rarity_button = ProfileUi.small_button("", "Ghost", _cycle_rarity, 40)
-	line.add_child(_rarity_button)
+	buttons.add_child(_rarity_button)
+	_picked_button = ProfileUi.small_button("Picked", "Ghost", _toggle_picked_only, 40)
+	buttons.add_child(_picked_button)
+	if _narrow():
+		box.add_child(buttons)
+	else:
+		line.add_child(buttons)
 	_count = AppTheme.label("", "", 18)
 	_count.add_theme_font_override("font", AppTheme.heading_font())
 	_count.custom_minimum_size.x = 48
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	line.add_child(_count)
-	line = AppTheme.hbox(6)
-	box.add_child(_sideways(line))
-	_kind_chips.clear()
-	for entry: Array in KIND_CHIPS:
-		var chip := ProfileUi.small_button(entry[1], "Ghost", _pick_kind.bind(entry[0]), 40)
-		_kind_chips[entry[0]] = chip
-		line.add_child(chip)
 	return box
 
 
-func _sideways(line: HBoxContainer) -> ScrollContainer:
-	var row := ScrollContainer.new()
-	row.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	row.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	row.custom_minimum_size.y = 44
-	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(line)
-	return row
-
-
-func _pick_kind(kind: String) -> void:
-	_kind = kind
+## Show only the cards in your hand (or everything again).
+func _toggle_picked_only() -> void:
+	_picked_only = not _picked_only
 	_filter_tiles()
 
 
@@ -329,16 +317,16 @@ func _cycle_rarity() -> void:
 func _filter_tiles() -> void:
 	var shown := 0
 	for id: String in _tiles:
-		var kind_ok := _kind == "all" or (_kind == "picked" and _picks.has(id)) or PowerupLibrary.kind(id) == _kind
 		var rarity_ok := _rarity == "any" or PowerupLibrary.rarity(id) == _rarity
 		var card: PowerupCard = _tiles[id]
-		card.visible = kind_ok and rarity_ok and PowerupLibrary.matches(id, _query)
+		card.visible = (_picks.has(id) or not _picked_only) and rarity_ok and PowerupLibrary.matches(id, _query)
 		shown += 1 if card.visible else 0
 	if _no_match:
 		_no_match.visible = shown == 0
 	if _rarity_button:
 		_rarity_button.text = "Any rarity" if _rarity == "any" else PowerupLibrary.RARITY_LABELS[_rarity]
-	ProfileUi.select_tab(_kind_chips, _kind)
+	if _picked_button:
+		_picked_button.theme_type_variation = "AccentButton" if _picked_only else "GhostButton"
 
 
 func _narrow() -> bool:
@@ -362,7 +350,7 @@ func _toggle_pick(id: String) -> void:
 	else:
 		_picks.append(id)
 	_paint_tiles()
-	if _kind == "picked":
+	if _picked_only:
 		_filter_tiles()
 
 

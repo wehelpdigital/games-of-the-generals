@@ -173,12 +173,48 @@ func _lift() -> float:
 
 
 func _animate_to(lift: float, scale_to: float, angle := 0.0) -> void:
+	var fit := _contained(lift, scale_to)
+	if fit.x < lift or fit.y < scale_to:
+		angle = 0.0  # Squeezed in: no tilt either, its corners would poke out.
+	lift = fit.x
+	scale_to = fit.y
 	if _tween:
 		_tween.kill()
 	_tween = create_tween().set_parallel()
 	_tween.tween_property(face, "position", _base + lift_direction * lift, 0.16).set_trans(Tween.TRANS_SINE)
 	_tween.tween_property(face, "scale", Vector2.ONE * scale_to, 0.16).set_trans(Tween.TRANS_SINE)
 	_tween.tween_property(face, "rotation", angle, 0.16).set_trans(Tween.TRANS_SINE)
+
+
+## The lift and scale that keep the card inside its clipping parent (a ScrollContainer or any
+## clip_contents box): it grows only where there's room on every side and rises only as far as the
+## edge it rises toward allows. Returns Vector2(lift, scale).
+func _contained(lift: float, scale_to: float) -> Vector2:
+	var clip := _clip_rect()
+	if clip.size == Vector2.ZERO or not is_inside_tree():
+		return Vector2(lift, scale_to)
+	var cs := card_size()
+	var rect := Rect2(get_global_rect().position + _base, cs)
+	var room := {Vector2.UP: rect.position.y - clip.position.y, Vector2.DOWN: clip.end.y - rect.end.y,
+		Vector2.LEFT: rect.position.x - clip.position.x, Vector2.RIGHT: clip.end.x - rect.end.x}
+	var grow := cs * (scale_to - 1.0) / 2.0
+	if minf(room[Vector2.LEFT], room[Vector2.RIGHT]) < grow.x or minf(room[Vector2.UP], room[Vector2.DOWN]) < grow.y:
+		scale_to = 1.0
+		grow = Vector2.ZERO
+	if room.has(lift_direction):
+		var spare: float = room[lift_direction] - (grow.y if lift_direction.y != 0.0 else grow.x)
+		lift = clampf(lift, 0.0, maxf(spare, 0.0))
+	return Vector2(lift, scale_to)
+
+
+## The global rect of the nearest ancestor that clips its children, or an empty Rect2.
+func _clip_rect() -> Rect2:
+	var node := get_parent()
+	while node is Control:
+		if (node as Control).clip_contents:
+			return (node as Control).get_global_rect()
+		node = node.get_parent()
+	return Rect2()
 
 
 func _shows_holo() -> bool:
@@ -230,7 +266,7 @@ func _layout() -> void:
 	_base = ((size - cs) / 2.0).floor()
 	face.size = cs
 	face.pivot_offset = cs / 2.0
-	face.position = _base + lift_direction * (_lift() if selected else 0.0)
+	face.position = _base + lift_direction * (_contained(_lift(), 1.0).x if selected else 0.0)
 	_holo.size = cs
 	_flash.size = cs
 	var r := _regions()

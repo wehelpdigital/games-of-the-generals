@@ -1,7 +1,7 @@
 extends SmokeTestBase
-## Shop screenshots: the Featured page, a few categories, search, the detail sheet, preview mode
-## (several camera shots and its search), Seasonal and More, then a simulated paid shop (prices,
-## Owned, Log in to buy). Run it at desktop size and again as a phone (--device=phone_portrait
+## Shop screenshots: the Featured page, a few categories, search, the detail sheet, Try on My
+## Board (an item, a Battle Clip and a Featured Board), Seasonal and More, then a simulated paid
+## shop (prices, Owned, Log in to buy). Run it at desktop size and again as a phone (--device=phone_portrait
 ## with --resolution 390x844). Also exports the catalog for the server when given --catalog=<path>.
 ## Real renderer:
 ##   godot --path . --rendering-driver opengl3 --resolution 1280x720 res://tests/ShopShots.tscn -- --out=<dir> [--audit] [--catalog=<file>]
@@ -40,9 +40,6 @@ func _ready() -> void:
 	await _shot("shop_themes_holidays", 0.6)
 	shop.call("_open_theme", "great_wave")
 	await _shot("shop_theme_great_wave", 1.0)
-	shop.call("_open_preview", "look", "fb_treasure_seas")
-	await _shot("preview_look", 1.8)
-	shop.call("_close_preview")
 	shop.call("_switch", "featured")
 	for category: String in ["shape", "kill", "ambience", "topper"]:
 		shop.call("_switch", category)
@@ -56,17 +53,20 @@ func _ready() -> void:
 	await _shot("shop_sheet", 1.0)
 	shop.call("_close_sheet")
 
-	# Preview mode: one shot per kind of camera framing, then a search.
-	for pair: Array in [["shape", "shape_dice", 1.4], ["kill", "kill_bazooka", 1.1], ["ambience", "ambience_aurora", 1.6],
-			["arena", "lava_pit", 1.6], ["topper", "topper_dino", 1.4]]:
-		shop.call("_open_preview", pair[0], pair[1])
-		await _shot("preview_%s" % pair[1], pair[2])
-	var search: LineEdit = shop.get("_search")
-	search.text = "dragon"
-	search.text_changed.emit("dragon")
-	await _shot("preview_search", 0.6)
-	search.text = ""
-	shop.call("_close_preview")
+	# No on-board preview in the shop: the sheet offers Try on My Board, which shows the item there.
+	check(not shop.has_method("_open_preview") and not shop.has_method("_close_preview"), "the shop has no preview mode of its own")
+	shop.call("_open_sheet", "clip", "clip_bazooka")
+	await _shot("shop_sheet_clip", 0.8)
+	var labels := _texts(ui)
+	check(labels.contains("Try on My Board") and not labels.contains("Preview"), "the sheet offers Try on My Board, not Preview")
+	shop.call("_try_on_board", "clip", "clip_bazooka")
+	await _shot("tryon_clip", 1.4)  # My Board plays the Battle Clip.
+	check(ui.current_name == "my_board", "Try on opens My Board")
+	ui.show_screen("shop")
+	await frames(5)
+	shop.call("_try_board", "fb_treasure_seas")
+	await _shot("tryon_look", 1.6)
+	ui.show_screen("shop")
 	await frames(5)
 	check(not ui.game.visible and (shop.get("_page") as Control).visible, "back to shop: the catalogue covers the screen again")
 
@@ -146,11 +146,15 @@ func _check_off_season(shop: Screen) -> void:
 	shop.call("_switch", "featured")
 
 
-## Every label's text under `node`, joined.
+## Every label's and button's text under `node`, joined.
 func _texts(node: Node) -> String:
 	var out := ""
-	for child in node.find_children("*", "Label", true, false):
-		out += (child as Label).text + "
+	for child in node.find_children("*", "", true, false):
+		if child is Label:
+			out += (child as Label).text + "
+"
+		elif child is Button:
+			out += (child as Button).text + "
 "
 	return out
 

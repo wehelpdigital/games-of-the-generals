@@ -3,26 +3,22 @@ extends Screen
 ## My Board (`my_board`), so the shop stays simple: a category rail (a swipeable tab row on
 ## phones), a Featured page (the season on sale, the Featured Boards carousel, the theme of the
 ## day and today's picks), a Themes tab that shelves every item by theme (Collections), roomy item
-## cards with a picture or clip and a Buy button, and a detail sheet with Preview on board and Try
-## on My Board. Featured Boards (FeaturedBoards) are whole looks: preview them, try them on, wear
-## the pieces you own or buy the set as one bundle.
+## cards with a picture or clip and a Buy button, and a detail sheet with Try on My Board (My Board
+## shows the item on your side without equipping it, and plays the ones that move). Featured
+## Boards (FeaturedBoards) are whole looks: try them on, wear the pieces you own or buy the set as
+## one bundle.
 ## Prices, ownership and purchases come from the server through Loadout; in test mode everything
 ## is free. Guests are sent to sign up.
-##
-## Preview on board: the page steps aside and the board shows the item on your side (not
-## equipped) with a camera shot that suits it, under a floating bar to page through the category,
-## search every item, buy it, and go back to the same spot in the shop.
 
 const FEATURED := "featured"
 const THEMES := "themes"
-const LOOK := "look"  # Preview mode showing a Featured Board's whole look.
 const SEASONAL := "seasonal"
 const EXTRAS := "extras"
 const PAGE_COLOR := Color("f6e8d4")
 const WIDE := 900.0  # From this width (UI pixels) the categories sit in a rail on the left.
 
 var _frame: Control  # Everything; scaled up on portrait phones (ProfileUi.fit).
-var _page: Control  # The catalogue (hidden while previewing on the board).
+var _page: Control  # The catalogue.
 var _header: HBoxContainer
 var _title: Label
 var _wallet: PanelContainer
@@ -48,16 +44,6 @@ var _sheet_key := ""  # "category/slug" of the open detail sheet, refreshed afte
 var _theme := ""  # The theme shelf open on the Themes tab ("" lists every theme).
 var _carousel := -1  # Featured page: which Featured Board the carousel shows.
 var _carousel_box: VBoxContainer
-# Preview mode.
-var _preview_bar: PanelContainer
-var _preview_slug := ""
-var _preview_category := ""
-var _bar_head: BoxContainer
-var _preview_title: Label
-var _preview_badges: HBoxContainer
-var _preview_actions: HFlowContainer
-var _search: LineEdit
-var _results: HFlowContainer
 
 
 func _ready() -> void:
@@ -117,7 +103,7 @@ func _ready() -> void:
 	_tab_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_tab_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	_tab_row = AppTheme.hbox(8)
-	_tab_scroll.add_child(_tab_row)
+	_tab_scroll.add_child(_hover_room(_tab_row, 6, 5))  # Room for a hovered tab to grow.
 	column.add_child(_tab_scroll)
 
 	var body := AppTheme.hbox(18)
@@ -128,7 +114,7 @@ func _ready() -> void:
 	_rail_scroll.custom_minimum_size.x = 214
 	_rail = AppTheme.vbox(6)
 	_rail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_rail_scroll.add_child(_rail)
+	_rail_scroll.add_child(_hover_room(_rail, 8, 4))  # Room for a hovered rail button to grow.
 	body.add_child(_rail_scroll)
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -146,9 +132,7 @@ func _ready() -> void:
 		_tab_buttons[entry["key"]] = tab
 		_tab_row.add_child(tab)
 
-	_build_preview_bar()
 	get_viewport().size_changed.connect(_on_resized)
-	Loadout.changed.connect(func(_category: String, _slug: String) -> void: _refresh_preview_actions())
 	Loadout.shop_updated.connect(_on_shop_updated)
 	ApiManager.user_updated.connect(func(_user: Dictionary) -> void: _update_wallet())
 
@@ -157,7 +141,6 @@ func open(args: Dictionary) -> void:
 	if not ApiManager.is_logged_in():
 		ui.show_screen.call_deferred("auth", {"next": "shop", "mode": "register"})  # The shop is for players.
 		return
-	_hide_preview()
 	ui.game.visible = false  # The catalogue covers the screen; the 3D world rests underneath.
 	if args.has("category"):
 		_category = str(args["category"])
@@ -173,7 +156,6 @@ func open(args: Dictionary) -> void:
 
 func close() -> void:
 	ui.close_dialog()
-	_hide_preview()
 	ShopThumbs.clear()
 	ui.game.visible = true
 	ui.game.show_attract()
@@ -221,7 +203,24 @@ func _layout() -> void:
 	_card_width = (content_width - (_columns - 1) * 14.0) / _columns
 	# Pictures follow the card width, but stay short on short screens (landscape phones).
 	_thumb_height = roundf(clampf(minf(_card_width * 0.6, view.y * 0.3), 90.0, 170.0))
-	_layout_preview()
+
+
+## Phones: scrolls the tab row so the open tab sits in the middle (not flush with an edge, where
+## it would have no room to grow on hover).
+func _center_tab(tab: Button) -> void:
+	_tab_scroll.scroll_horizontal = int(tab.position.x + tab.size.x * 0.5 - _tab_scroll.size.x * 0.5)
+
+
+## Wraps `box` in a margin inside its scroll box, so hovered buttons have room to grow.
+func _hover_room(box: Control, sides: int, ends: int) -> MarginContainer:
+	var room := MarginContainer.new()
+	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side: String in ["left", "right"]:
+		room.add_theme_constant_override("margin_" + side, sides)
+	for side: String in ["top", "bottom"]:
+		room.add_theme_constant_override("margin_" + side, ends)
+	room.add_child(box)
+	return room
 
 
 func _sections() -> Array:
@@ -298,7 +297,6 @@ func _on_shop_updated() -> void:
 	if visible:
 		_refresh()
 		_refresh_sheet()
-	_refresh_preview_actions()
 
 
 # --- Pages ---------------------------------------------------------------------------------------
@@ -314,7 +312,7 @@ func _switch(key: String, tag := "") -> void:
 		(_rail_buttons[k] as Button).theme_type_variation = "AccentButton" if on else "GhostButton"
 		(_tab_buttons[k] as Button).theme_type_variation = "AccentButton" if on else "GhostButton"
 	if _tab_buttons.has(key):
-		_tab_scroll.ensure_control_visible.call_deferred(_tab_buttons[key])
+		_center_tab.call_deferred(_tab_buttons[key])
 	_refresh()
 	_scroll.scroll_vertical = 0
 
@@ -612,7 +610,7 @@ func _theme_banner(tag: String, linked: bool) -> PanelContainer:
 	if linked:
 		go = ProfileUi.colored_button("Shop the theme", AppTheme.PAPER, AppTheme.INK, _open_theme.bind(tag), 50)
 	elif not boards.is_empty():
-		go = ProfileUi.colored_button("Try the whole look", AppTheme.PAPER, AppTheme.INK, _open_preview.bind(LOOK, boards[0]), 50)
+		go = ProfileUi.colored_button("Try the whole look", AppTheme.PAPER, AppTheme.INK, _try_board.bind(boards[0]), 50)
 	if go != null:
 		go.add_theme_font_size_override("font_size", 18)
 		go.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -652,7 +650,7 @@ func _step_carousel(step: int) -> void:
 
 
 ## A Featured Board's showcase: the whole-board picture, its name, theme and price, and the
-## actions (preview, try on My Board, buy the set or wear what you own).
+## actions (buy the set or wear what you own, try it on My Board).
 func _board_showcase(slug: String) -> PanelContainer:
 	var tag := FeaturedBoards.theme_of(slug)
 	var card := PanelContainer.new()
@@ -683,7 +681,7 @@ func _board_showcase(slug: String) -> PanelContainer:
 	var actions := HFlowContainer.new()
 	actions.add_theme_constant_override("h_separation", 8)
 	actions.add_theme_constant_override("v_separation", 8)
-	for b: Button in _board_actions(slug, 46, true):
+	for b: Button in _board_actions(slug, 46):
 		actions.add_child(b)
 	info.add_child(actions)
 	row.add_child(info)
@@ -701,9 +699,8 @@ func _set_price_text(slug: String) -> String:
 	return text + (".  You own %d of %d." % [owned, count] if owned > 0 else ".  %d items." % count)
 
 
-## The set's buttons: Preview (on cards), Try on My Board, then Buy the set, Wear the set or
-## Wear what I own.
-func _board_actions(slug: String, height: float, with_preview: bool) -> Array:
+## The set's buttons: Buy the set, Wear the set or Wear what I own, then Try on My Board.
+func _board_actions(slug: String, height: float) -> Array:
 	var list: Array = []
 	var main: Button
 	if FeaturedBoards.owns_all(slug):
@@ -719,8 +716,6 @@ func _board_actions(slug: String, height: float, with_preview: bool) -> Array:
 	list.append(main)
 	if not FeaturedBoards.owns_all(slug) and FeaturedBoards.owned_count(slug) > 0:
 		list.append(AppTheme.button("Wear what I own", "Ghost", _wear_set.bind(slug), height))
-	if with_preview:
-		list.append(AppTheme.button("Preview this board", "Secondary", _open_preview.bind(LOOK, slug), height))
 	list.append(AppTheme.button("Try on My Board", "Accent", _try_board.bind(slug), height))
 	for b: Button in list:
 		b.add_theme_font_size_override("font_size", 17)
@@ -732,7 +727,6 @@ func _buy_set(slug: String) -> void:
 		return
 	_buying = true
 	_refresh()
-	_refresh_preview_actions()
 	var res: Dictionary = await Loadout.buy("bundle", slug)
 	_buying = false
 	if res.ok:
@@ -742,7 +736,6 @@ func _buy_set(slug: String) -> void:
 	else:
 		ui.toast(str(res.get("error", "")) if str(res.get("error", "")) != "" else "Not enough credits.", AppTheme.RED)
 	_refresh()
-	_refresh_preview_actions()
 
 
 ## Puts on every piece of the set you own, then shows it on My Board.
@@ -1032,17 +1025,10 @@ func _open_sheet(category: String, slug: String) -> void:
 	var main := _action(category, slug, 56)
 	main.add_theme_font_size_override("font_size", 21)
 	box.add_child(main)
-	var row := ProfileUi.flex(10)  # Side by side; stacked on phones.
-	var preview := AppTheme.button("Preview on board", "Secondary", _open_preview.bind(category, slug), 50)
-	preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	preview.add_theme_font_size_override("font_size", 17)
-	row.add_child(preview)
-	if category != "taunt":
+	if category != "taunt":  # Taunts aren't worn; their picture plays the throw.
 		var try := AppTheme.button("Try on My Board", "Accent", _try_on_board.bind(category, slug), 50)
-		try.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		try.add_theme_font_size_override("font_size", 17)
-		row.add_child(try)
-	box.add_child(row)
+		box.add_child(try)
 	var more := AppTheme.button("More from %s" % Collections.name_of(tag), "Ghost", func() -> void:
 		_close_sheet()
 		_open_theme(tag), 46)
@@ -1072,247 +1058,3 @@ func _refresh_sheet() -> void:
 func _try_on_board(category: String, slug: String) -> void:
 	_close_sheet()
 	ui.show_screen("my_board", {"try_category": category, "try_slug": slug})
-
-
-# --- Preview mode --------------------------------------------------------------------------------
-
-func _build_preview_bar() -> void:
-	_preview_bar = AppTheme.card()
-	_preview_bar.visible = false
-	_frame.add_child(_preview_bar)
-	var box := AppTheme.vbox(8)
-	_preview_bar.add_child(box)
-
-	_bar_head = BoxContainer.new()
-	_bar_head.add_theme_constant_override("separation", 8)
-	box.add_child(_bar_head)
-	var nav := AppTheme.hbox(8)
-	nav.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nav.add_child(AppTheme.button("<", "Ghost", _step_preview.bind(-1), 44))
-	var info := AppTheme.vbox(2)
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_preview_title = AppTheme.label("", "", 22)
-	_preview_title.add_theme_font_override("font", AppTheme.heading_font())
-	_preview_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	info.add_child(_preview_title)
-	_preview_badges = AppTheme.hbox(4)
-	info.add_child(_preview_badges)
-	nav.add_child(info)
-	nav.add_child(AppTheme.button(">", "Ghost", _step_preview.bind(1), 44))
-	_bar_head.add_child(nav)
-	_preview_actions = HFlowContainer.new()  # Wraps on phones (Buy / Replay / Back to shop).
-	_preview_actions.add_theme_constant_override("h_separation", 6)
-	_preview_actions.add_theme_constant_override("v_separation", 6)
-	_bar_head.add_child(_preview_actions)
-
-	_search = AppTheme.field("Search every item: orbs, lava, dragon, snow...")
-	_search.custom_minimum_size.y = 42
-	_search.clear_button_enabled = true
-	_search.text_changed.connect(func(_text: String) -> void: _fill_results())
-	box.add_child(_search)
-	var scroll := ScrollContainer.new()
-	scroll.name = "Results"
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_results = HFlowContainer.new()
-	_results.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_results.add_theme_constant_override("h_separation", 6)
-	_results.add_theme_constant_override("v_separation", 6)
-	scroll.add_child(_results)
-	box.add_child(scroll)
-
-
-## Landscape: a bar across the top, the board fills the rest. Portrait: the lower part.
-func _layout_preview() -> void:
-	if _preview_bar == null:
-		return
-	var view := _frame.size
-	var portrait := view.y > view.x
-	_bar_head.vertical = portrait or view.x < 900.0
-	AppTheme.set_card_padding(_preview_bar, view.x < ProfileUi.NARROW)
-	if portrait:
-		_preview_bar.custom_minimum_size.x = 0.0
-		_preview_bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 10)
-		_preview_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	else:
-		_preview_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 12)
-		_preview_bar.custom_minimum_size.x = minf(view.x - 24.0, 1040.0)
-		_preview_bar.offset_left = -_preview_bar.custom_minimum_size.x / 2.0
-		_preview_bar.offset_right = _preview_bar.custom_minimum_size.x / 2.0
-		_preview_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
-
-
-func _open_preview(category: String, slug: String) -> void:
-	ui.close_dialog()
-	_sheet_key = ""
-	_preview_category = category
-	_preview_slug = slug
-	_page.visible = false
-	ui.game.visible = true
-	_preview_bar.visible = true
-	_layout_preview()
-	_show_preview_item()
-	_fill_results()
-	AppTheme.pop_in(_preview_bar)
-
-
-func _close_preview() -> void:
-	if not _preview_bar.visible:
-		return
-	_hide_preview()
-	ui.game.visible = false
-	_page.visible = true
-	# Back where the shop was, scroll position and all.
-
-
-func _hide_preview() -> void:
-	if _preview_bar == null or not _preview_bar.visible:
-		return
-	_preview_bar.visible = false
-	_page.visible = true
-	ui.game.end_preview()
-	_preview_slug = ""
-
-
-func _show_preview_item() -> void:
-	if _preview_category == LOOK:
-		_show_preview_look()
-		return
-	var item := CosmeticCatalog.info(_preview_category, _preview_slug)
-	_preview_title.text = str(item.get("name", _preview_slug.capitalize()))
-	for child in _preview_badges.get_children():
-		child.queue_free()
-	var rarity := str(item.get("rarity", "common"))
-	_preview_badges.add_child(AppTheme.pill(CosmeticCatalog.label(_preview_category).to_upper(), AppTheme.INK, Color.WHITE, 13))
-	_preview_badges.add_child(AppTheme.pill(rarity.to_upper(), _rarity_color(rarity), Color.WHITE, 13))
-	if item.has("desc"):
-		_preview_title.tooltip_text = str(item["desc"])
-	_refresh_preview_actions()
-	if not ProfileUi.narrow:
-		var tag := Collections.theme_of(_preview_category, _preview_slug)
-		_preview_badges.add_child(AppTheme.pill(Collections.name_of(tag).to_upper(), Collections.color_of(tag), Color.WHITE, 13))
-	ui.game.preview_item(_preview_category, _preview_slug)
-	if _preview_category in ["aura", "glow", "topper"]:
-		Audio.play_item(_preview_category, _preview_slug)
-	_play_preview_effect()
-	_mark_results()
-
-
-## A Featured Board on the board: the whole look on your side, seen whole.
-func _show_preview_look() -> void:
-	var tag := FeaturedBoards.theme_of(_preview_slug)
-	_preview_title.text = FeaturedBoards.name_of(_preview_slug)
-	_preview_title.tooltip_text = FeaturedBoards.blurb(_preview_slug)
-	for child in _preview_badges.get_children():
-		child.queue_free()
-	if not ProfileUi.narrow:
-		_preview_badges.add_child(AppTheme.pill("FEATURED BOARD", AppTheme.PINK, Color.WHITE, 13))
-	_preview_badges.add_child(AppTheme.pill(Collections.name_of(tag).to_upper(), Collections.color_of(tag), Color.WHITE, 13))
-	_refresh_preview_actions()
-	ui.game.preview_look(FeaturedBoards.look(_preview_slug))
-	_mark_results()
-
-
-func _refresh_preview_actions() -> void:
-	if _preview_bar == null or not _preview_bar.visible or _preview_slug == "":
-		return
-	for child in _preview_actions.get_children():
-		child.queue_free()
-	if _preview_category == LOOK:
-		for b: Button in _board_actions(_preview_slug, 42, false):
-			_preview_actions.add_child(b)
-		var back := AppTheme.button("Back to shop", "Ghost", _close_preview, 42)
-		back.add_theme_font_size_override("font_size", 17)
-		_preview_actions.add_child(back)
-		return
-	_preview_actions.add_child(_action(_preview_category, _preview_slug, 42))
-	if _preview_category in ["trail", "kill", "taunt", "clip"]:
-		_preview_actions.add_child(AppTheme.button("Replay", "Accent", _play_preview_effect, 42))
-	_preview_actions.add_child(AppTheme.button("Back to shop", "Ghost", _close_preview, 42))
-
-
-## Effects that only show during play get a demo: a move (trail), a knockout (kill), a throw
-## (taunt), a sample clash played with the Battle Clip (clip).
-func _play_preview_effect() -> void:
-	var slug := _preview_slug
-	match _preview_category:
-		"trail", "kill":
-			await get_tree().create_timer(0.35).timeout
-			if _preview_bar.visible and _preview_slug == slug:
-				ui.game.preview_effect(_preview_category)
-				if _preview_category == "trail":
-					Audio.play_item("trail", slug)
-		"taunt":
-			ui.game.throw_taunt(Ranks.BLACK, slug)
-		"clip":
-			await get_tree().create_timer(0.3).timeout
-			if _preview_bar.visible and _preview_slug == slug:
-				ClashCutIn.demo(ui, slug)
-
-
-func _step_preview(direction: int) -> void:
-	var all := FeaturedBoards.all().filter(_board_shown) if _preview_category == LOOK else _shown_slugs(_preview_category)
-	if all.is_empty():
-		return
-	var index := all.find(_preview_slug)
-	_preview_slug = all[posmod(index + direction, all.size())]
-	_show_preview_item()
-
-
-## Search results: every item whose name or category matches; with no search, this category.
-func _fill_results() -> void:
-	for child in _results.get_children():
-		child.queue_free()
-	var query := _search.text.strip_edges().to_lower()
-	# One row of this category's items while browsing; more room once you search.
-	(_results.get_parent() as Control).custom_minimum_size.y = 80.0 if query != "" else 40.0
-	var found := 0
-	if query == "" and _preview_category == LOOK:
-		for slug: String in FeaturedBoards.all().filter(_board_shown):
-			var b := AppTheme.button(FeaturedBoards.name_of(slug), "Ghost", _open_preview.bind(LOOK, slug), 34)
-			b.add_theme_font_size_override("font_size", 14)
-			_icon_when_ready(b, "featured", slug)
-			b.set_meta("item", "%s/%s" % [LOOK, slug])
-			_results.add_child(b)
-		_mark_results()
-		return
-	for entry: Dictionary in CosmeticCatalog.CATEGORIES:
-		var category: String = entry["key"]
-		if query == "" and category != _preview_category:
-			continue
-		var label := str(entry["label"])
-		for slug: String in _shown_slugs(category):
-			var name_text := str(CosmeticCatalog.info(category, slug).get("name", slug))
-			if query != "" and not (name_text.to_lower().contains(query) or label.to_lower().contains(query)):
-				continue
-			var text := name_text if query == "" else "%s · %s" % [name_text, label]
-			var b := AppTheme.button(text, "Ghost", _open_preview.bind(category, slug), 34)
-			b.add_theme_font_size_override("font_size", 14)
-			_icon_when_ready(b, category, slug)
-			b.set_meta("item", "%s/%s" % [category, slug])
-			_results.add_child(b)
-			found += 1
-			if found >= 60:
-				return
-	if found == 0:
-		_results.add_child(AppTheme.label("Nothing matches \"%s\"." % _search.text.strip_edges(), "MutedLabel", 15))
-	_mark_results()
-
-
-## A result button's little picture, once it has loaded.
-func _icon_when_ready(button: Button, category: String, slug: String) -> void:
-	ShopThumbs.when_ready(category, slug, func() -> void:
-		if is_instance_valid(button):
-			button.icon = ShopThumbs.icon(category, slug, 44))
-
-
-func _mark_results() -> void:
-	var current := "%s/%s" % [_preview_category, _preview_slug]
-	for child in _results.get_children():
-		if child is Button:
-			(child as Button).theme_type_variation = "AccentButton" if child.get_meta("item", "") == current else "GhostButton"
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if _preview_bar != null and _preview_bar.visible and event.is_action_pressed("ui_cancel"):
-		_close_preview()
-		get_viewport().set_input_as_handled()

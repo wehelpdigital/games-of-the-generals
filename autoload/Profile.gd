@@ -31,6 +31,7 @@ func _ready() -> void:
 	ScreenRegistry.register("dashboard", preload("res://ui/screens/DashboardScreen.gd"))
 	ScreenRegistry.register("profile", preload("res://ui/screens/ProfileScreen.gd"))
 	ScreenRegistry.register("ranks", preload("res://ui/screens/RanksScreen.gd"))
+	ScreenRegistry.register("credits", preload("res://ui/screens/CreditsScreen.gd"))
 	ScreenRegistry.register("guilds", preload("res://ui/screens/GuildsScreen.gd"))
 	ScreenRegistry.register("guild", preload("res://ui/screens/GuildScreen.gd"))
 	ApiManager.auth_changed.connect(_on_auth_changed)

@@ -1,0 +1,73 @@
+extends Screen
+## Credits: who made the third-party pieces the game uses, with their licences. This is where
+## attributions live (CC BY needs one), instead of small print scattered over other screens.
+
+const SECTIONS := [
+	["Game engine", [
+		"Made with the Godot Engine (godotengine.org), MIT licence.",
+		"Copyright (c) 2014-present Godot Engine contributors. Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.",
+	]],
+	["Icons", [
+		"Some rank icons, flag emblems and powerup glyphs are by Lorc and Delapouite, from game-icons.net, "
+			+ "licensed under Creative Commons Attribution 3.0 (CC BY 3.0). They were recoloured and outlined.",
+	]],
+	["Emoji", [
+		"Emoji graphics by Twemoji, copyright Twitter, Inc and other contributors, licensed under "
+			+ "Creative Commons Attribution 4.0 (CC BY 4.0).",
+	]],
+	["Music", [
+		"Music box tracks by Aureolus_Omicron, Happy Clappy Loop by OwlishMedia, Short Loops by hernandack, "
+			+ "game music loops by qubodup and Happy Adventure by TinyWorlds, from OpenGameArt.org (CC0).",
+	]],
+	["Sound effects", [
+		"Sound packs by Kenney (kenney.nl) and The Essential Retro Video Game Sound Effects Collection by "
+			+ "Juhani Junkala (SubspaceAudio), all CC0. Other sounds were made for the game.",
+	]],
+	["Fonts", [
+		"Lilita One and Fredoka, and the interface theme fonts, from Google Fonts under the SIL Open Font Licence.",
+	]],
+	["Data", [
+		"Philippine regions, provinces and towns from the PSA's Philippine Standard Geographic Code, "
+			+ "via the ph-locations package (MIT licence).",
+	]],
+]
+
+var _page: Dictionary
+var _body: VBoxContainer
+var _back_to := ""
+
+
+func _ready() -> void:
+	_page = ProfileUi.page(self, "Credits", _back, 760)
+	_body = _page["body"]
+	get_viewport().size_changed.connect(_layout)
+	_render()
+
+
+func open(args: Dictionary) -> void:
+	_back_to = str(args.get("back", ""))
+	_layout()
+	AppTheme.pop_in(_page["card"])
+
+
+func _layout() -> void:
+	ProfileUi.fit_page(_page, get_viewport().get_visible_rect().size)
+
+
+func _back() -> void:
+	if _back_to != "" and ui.has_screen(_back_to):
+		ui.show_screen(_back_to)
+	else:
+		ui.home()
+
+
+func _render() -> void:
+	_body.add_child(ProfileUi.wrap("Salpakan Tactics! is an original game. Thank you to the creators below "
+		+ "for sharing their work.", 17, AppTheme.MUTED))
+	for section: Array in SECTIONS:
+		_body.add_child(ProfileUi.eyebrow(section[0], AppTheme.PINK))
+		for line: String in section[1]:
+			_body.add_child(ProfileUi.wrap(line, 16))
+	_body.add_child(ProfileUi.eyebrow("Engine licence", AppTheme.PINK))
+	var licence := ProfileUi.wrap(Engine.get_license_text(), 12, AppTheme.MUTED)
+	_body.add_child(licence)

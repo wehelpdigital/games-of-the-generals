@@ -63,9 +63,7 @@ func _init() -> void:
 	center.add_child(grid)
 	for hex: String in PICKER:
 		grid.add_child(_emoji_button(hex))
-	var credit := AppTheme.label("Emoji graphics by Twemoji, CC BY 4.0", "MutedLabel", 11)
-	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(credit)
+	# The Twemoji attribution (CC BY 4.0) is on the Credits screen.
 
 
 func _emoji_button(hex: String) -> TextureButton:

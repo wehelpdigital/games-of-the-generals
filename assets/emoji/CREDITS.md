@@ -9,4 +9,4 @@ The chat emoji and the chat/voice/shoutout icons in this folder are unmodified 7
   https://creativecommons.org/licenses/by/4.0/
 
 Each file is named after the emoji's Unicode code point (e.g. `1f600.png` is U+1F600 😀).
-The game shows the attribution "Emoji graphics by Twemoji, CC BY 4.0" in the emoji picker.
+The game shows the attribution on its Credits screen (Settings > Credits).

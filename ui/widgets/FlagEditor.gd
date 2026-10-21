@@ -97,9 +97,7 @@ func _ready() -> void:
 	_guild_toggle.focus_mode = Control.FOCUS_NONE
 	_guild_toggle.toggled.connect(_toggle_guild_logo)
 	add_child(_guild_toggle)
-	var credit := AppTheme.label("Some emblems by Lorc and Delapouite, game-icons.net, CC BY 3.0.", "MutedLabel", 13)
-	credit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	add_child(credit)
+	# The game-icons.net attribution (CC BY 3.0) is on the Credits screen.
 
 	_set_target("color")
 	_load_picture()

@@ -458,9 +458,7 @@ func _build_category(category: String) -> void:
 	for entry: Dictionary in CosmeticCatalog.CATEGORIES:
 		if entry["key"] == category:
 			blurb = entry["blurb"]
-	if category == "icons":
-		# CC BY 3.0 attribution for the third-party glyphs (see assets/icons/CREDITS.md).
-		blurb += "\nSome icon art by Lorc and Delapouite, game-icons.net, CC BY 3.0."
+	# The game-icons.net attribution (CC BY 3.0) is on the Credits screen.
 	_content.add_child(_section_title(CosmeticCatalog.label(category), blurb))
 	var pairs: Array = []
 	for slug: String in _shown_slugs(category):
@@ -826,7 +824,7 @@ func _build_extras() -> void:
 	grid.add_theme_constant_override("v_separation", 14)
 	grid.add_child(_extra_card("Shoutouts", "Put your message on everyone's screen as an animated marquee, in a theme of your choice.",
 		AppTheme.PINK, "Send a shoutout", "shoutout"))
-	grid.add_child(_extra_card("Guild Charter", "Found your own guild (Major rank and up): upload a logo, recruit members, climb the guild rankings%s." % charter_price,
+	grid.add_child(_extra_card("Guild Charter", "Found your own guild (Major level and up): upload a logo, recruit members, climb the guild rankings%s." % charter_price,
 		AppTheme.PURPLE, "Guilds", "guilds"))
 	_content.add_child(grid)
 

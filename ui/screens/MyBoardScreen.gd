@@ -11,6 +11,10 @@ extends Screen
 ## Board's whole look ("try_look") with Buy the set and Wear what I own.
 
 const ORDER := ["arena", "board", "territory", "chip", "shape", "icons", "aura", "glow", "trail", "kill", "clip", "ambience", "topper", "taunt"]
+## The category toggles' pictures (Twemoji code points in assets/emoji).
+const CATEGORY_ICONS := {"arena": "1f3df", "board": "265f", "territory": "1f5fa", "chip": "1fa99", "shape": "1f537",
+	"icons": "1f396", "aura": "2728", "glow": "1f4a1", "trail": "1f4a8", "kill": "1f4a5", "clip": "1f3ac",
+	"ambience": "1f328", "topper": "1f3a9", "taunt": "1f60f"}
 ## Beside the side panel, close shots step back so more of the board shows (wide shots already fit).
 const DESKTOP_ZOOM_OUT := {"close": 1.6, "half": 1.3, "toppers": 1.35}
 const PANEL_WIDTH := 390.0
@@ -23,8 +27,7 @@ var _top: HBoxContainer
 var _panel: PanelContainer
 var _heading: Label
 var _fold_button: Button
-var _chip_scroll: ScrollContainer
-var _chip_row: HBoxContainer
+var _chip_grid: GridContainer
 var _chips: Dictionary = {}
 var _hint: Label
 var _items_scroll: ScrollContainer
@@ -87,17 +90,16 @@ func _ready() -> void:
 	head.add_child(_fold_button)
 	box.add_child(head)
 
-	_chip_scroll = ScrollContainer.new()
-	_chip_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_chip_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	_chip_row = AppTheme.hbox(6)
-	_chip_scroll.add_child(_chip_row)
+	# One icon toggle per category, all in view (two rows of seven, or one row when there's room);
+	# the lit one is the open category, named by the heading.
+	_chip_grid = GridContainer.new()
+	_chip_grid.columns = 7
+	_chip_grid.add_theme_constant_override("h_separation", 6)
+	_chip_grid.add_theme_constant_override("v_separation", 6)
 	for key: String in ORDER:
-		var chip := AppTheme.button(CosmeticCatalog.label(key), "Ghost", _switch.bind(key), 40)
-		chip.add_theme_font_size_override("font_size", 15)
-		_chips[key] = chip
-		_chip_row.add_child(chip)
-	box.add_child(_chip_scroll)
+		_chips[key] = _category_toggle(key)
+		_chip_grid.add_child(_chips[key])
+	box.add_child(_chip_grid)
 
 	_hint = AppTheme.label("", "MutedLabel", 15)
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -173,6 +175,7 @@ func _layout() -> void:
 	_top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE, Control.PRESET_MODE_MINSIZE, 14)
 	AppTheme.set_card_padding(_panel, narrow or _portrait)
 	_fold_button.visible = _portrait
+	_chip_grid.columns = ORDER.size() if _portrait and view.x >= 700.0 else 7
 	_fold_button.text = "Show" if _folded else "Hide"
 	var shift := Vector2.ZERO
 	if _portrait:
@@ -240,12 +243,30 @@ func _switch(category: String) -> void:
 	_selected_slot = -1
 	for key: String in _chips:
 		(_chips[key] as Button).theme_type_variation = "AccentButton" if key == category else "GhostButton"
-	_chip_scroll.ensure_control_visible.call_deferred(_chips[category])
 	_heading.text = CosmeticCatalog.label(category)
 	_set_hint()
 	if _trying.is_empty():
 		_frame_shot(Game3D.PREVIEW_SHOTS.get(category, "half"))
 	_refresh_items()
+
+
+func _category_toggle(key: String) -> Button:
+	var b := AppTheme.button("", "Ghost", _switch.bind(key), 44)
+	b.custom_minimum_size.x = 40
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.tooltip_text = CosmeticCatalog.label(key)
+	var picture := TextureRect.new()
+	picture.texture = EmojiPicker.texture(CATEGORY_ICONS[key])
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	picture.offset_left = 6
+	picture.offset_right = -6
+	picture.offset_top = 7
+	picture.offset_bottom = -11  # Above the button's thicker bottom lip.
+	b.add_child(picture)
+	return b
 
 
 func _set_hint() -> void:

@@ -21,6 +21,7 @@ const PANEL_WIDTH := 390.0
 const SHEET_SHARE := 0.48  # Portrait: how much of the screen the open locker covers.
 const FOLDED_HEIGHT := 132.0
 const TOP_BAR := 74.0
+const ITEM_ROOM := 5  # Margin around the item tiles inside their scroll box.
 
 var _frame: Control  # Scaled up on portrait phones (ProfileUi.fit).
 var _top: HBoxContainer
@@ -108,9 +109,15 @@ func _ready() -> void:
 	_items_scroll = ScrollContainer.new()
 	_items_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_items_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var room := MarginContainer.new()  # So hovered tiles can grow without touching the scroll edges.
+	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in ["left", "right", "top", "bottom"]:
+		room.add_theme_constant_override("margin_" + side, ITEM_ROOM)
+	_items_scroll.add_child(room)
 	_items = AppTheme.vbox(10)
 	_items.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_items_scroll.add_child(_items)
+	room.add_child(_items)
 	_items_scroll.resized.connect(_fit_tiles)
 	box.add_child(_items_scroll)
 
@@ -201,7 +208,7 @@ func _layout() -> void:
 
 ## Tiles fill the locker's width: three across in the side panel, more on a wide phone sheet.
 func _fit_tiles() -> void:
-	var inner := _items_scroll.size.x - 14.0  # Room for the scroll bar.
+	var inner := _items_scroll.size.x - 14.0 - ITEM_ROOM * 2.0  # Room for the scroll bar and the margin.
 	if inner <= 0.0:
 		return
 	var columns := clampi(int(inner / 104.0), 3, 6)

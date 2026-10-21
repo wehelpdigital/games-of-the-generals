@@ -167,8 +167,8 @@ func observe(result: Dictionary) -> void:
 	var mine_id := mover if mover_is_mine else defender
 	var enemy_id := defender if mover_is_mine else mover
 	var outcome: int = {"attacker": ATTACKER_WINS, "defender": DEFENDER_WINS}.get(clash.get("outcome"), BOTH_OUT)
-	if clash.has("rally") or clash.has("morale"):
-		outcome = BOTH_OUT  # Equal ranks; the Rally Cry or Morale Boost only changed who survived.
+	if clash.has("rally") or clash.has("morale") or clash.has("tie_won"):
+		outcome = BOTH_OUT  # Equal ranks; a tie-breaking card only changed who survived.
 	elif clash.has("booby_trap"):
 		outcome = ATTACKER_WINS  # The attacker won; the Booby Trap took it down anyway.
 	var informative: bool = mover != "" and defender != "" and str(clash.get("outcome")) in ["attacker", "defender", "both"]

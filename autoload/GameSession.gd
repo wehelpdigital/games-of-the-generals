@@ -1019,8 +1019,20 @@ func _ai_learn(arbiter: LocalArbiter, used: Dictionary) -> void:
 		"lie_detector":
 			if private.get("decoy", false):
 				_ai.forget([private["piece_id"]])
-		"wildcard":
+		"wildcard", "echo", "copycat":
 			_ai_learn(arbiter, {"result": {"id": private["played"], "private": private["result"]}})
+		"spy_network", "underdog":
+			for entry: Dictionary in private["pieces"]:
+				_ai.learn(entry["piece_id"], {"rank": entry["rank"]})
+		"gambit":
+			for entry: Dictionary in private["pieces"]:
+				_ai.learn(entry["piece_id"], {"rank": entry["rank"]})
+			_ai.sync_own(arbiter.observation(Ranks.BLACK))
+		"hunch":
+			if private.get("general", false):
+				_ai.learn(private["piece_id"], {"group": "general"})
+		"switcheroo", "flag_sprint", "colonels_command", "rally_the_fallen":
+			_ai.sync_own(arbiter.observation(Ranks.BLACK))
 		"mutiny", "field_medic", "commission", "shell_game", "flank", "charge", "leapfrog", "formation":
 			_ai.sync_own(arbiter.observation(Ranks.BLACK))
 		"recon_drone":
@@ -1044,7 +1056,7 @@ func _ai_catch_up(arbiter: LocalArbiter) -> void:
 		return
 	for entry: Dictionary in arbiter.rules_view(Ranks.BLACK)["revealed"]:
 		var key := "%s:%s:%s" % [entry["piece_id"], entry.get("source", ""), entry.get("move_number", "")]
-		if entry.get("source") in ["wiretap", "tripwire", "coin_flip"] and not _ai_heard.has(key):
+		if entry.get("source") in ["wiretap", "tripwire", "coin_flip", "sleeper_agent"] and not _ai_heard.has(key):
 			_ai_heard[key] = true
 			_ai.learn(entry["piece_id"], {"rank": entry["rank"]})
 
@@ -1069,8 +1081,11 @@ func _practice_use_powerup(id: String, target: Dictionary) -> Dictionary:
 			if told.get("defected", false):
 				_ai.sync_own(_arbiter.observation(Ranks.BLACK))
 				_ai.enemy_joined(str(told["piece"]["id"]), "PVT")
-		"tornado", "rewind":
+		"tornado", "rewind", "switcheroo":
 			_ai.sync_own(_arbiter.observation(Ranks.BLACK))
+		"rally_the_fallen":
+			for piece: Variant in told.get("pieces", []):
+				_ai.enemy_joined(str(piece["id"]), "PVT")
 	_ai_catch_up(_arbiter)
 	powerup_result.emit(used["result"])
 	var announced: Dictionary = used["event"].duplicate()

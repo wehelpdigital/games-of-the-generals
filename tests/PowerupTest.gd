@@ -33,6 +33,9 @@ func _ready() -> void:
 	_test_third_wave_traps()
 	_test_third_wave_support()
 	_test_third_wave_secrecy()
+	_test_fourth_wave_clock_and_intel()
+	_test_fourth_wave_tactics()
+	_test_fourth_wave_traps_and_support()
 	_test_brain_soak()
 	print("\n%s (%d failure%s)" % ["PASS" if failures == 0 else "FAIL", failures, "" if failures == 1 else "s"])
 	get_tree().quit(0 if failures == 0 else 1)
@@ -662,7 +665,6 @@ func _cell_of(a: LocalArbiter, id: String) -> Vector2i:
 
 func _test_third_wave_clock() -> void:
 	print("Third wave: clock")
-	check(PowerupLibrary.ids().size() == 81, "the library holds 81 cards")
 	var a := _quiet(45)
 	check(a.use_powerup(W, "overclock")["result"]["private"] == {"turns": 2}, "Overclock armed")
 	check(_has_effect(a, B, "opponent", "overclock"), "Overclock is public")
@@ -820,7 +822,7 @@ func _test_third_wave_tactics() -> void:
 	a = _quiet()
 	var wild := a.use_powerup(W, "wildcard")
 	var drawn: String = wild["result"]["private"]["played"]
-	check(wild["ok"] and PowerupLibrary.info(drawn)["target"] == "none" and not PowerupLibrary.consumes_turn(drawn) and not drawn in PowerupLibrary.WILDCARD_EXCLUDED
+	check(wild["ok"] and PowerupLibrary.info(drawn)["target"] == "none" and not PowerupLibrary.consumes_turn(drawn) and not drawn in PowerupLibrary.NOT_REPLAYABLE
 		and wild["event"]["public"]["played"] == drawn and a.turn == W, "Wildcard plays a random untargeted card (%s)" % drawn)
 
 	var landed := {}
@@ -1114,3 +1116,256 @@ func _test_brain_soak() -> void:
 	print("    %d plans, %d cards played, refused: %s, never played: %s" % [plans, played.size(), refused, never])
 	check(played.size() >= PowerupBrain.POOL.size() * 0.75, "the AI plays most of its pool (%d/%d)" % [played.size(), PowerupBrain.POOL.size()])
 	check(refused.size() <= 6, "the AI's plans are legal almost always (%d refused)" % refused.size())
+
+
+# --- The fourth wave (mirrors the server's PowerupGambitTest) ---------------------------------------
+
+## The quiet board with black `extra` Privates ahead on its back row (white is behind).
+func _behind_board(extra := 2, seconds := 0) -> LocalArbiter:
+	var black: Array = [["FLG", Vector2i(8, 7)], ["CPT", Vector2i(4, 6)]]
+	for i in extra:
+		black.append(["PVT", Vector2i(i, 7)])
+	return board([["FLG", Vector2i(0, 0)], ["MAJ", Vector2i(4, 2)]], black, seconds)
+
+
+func _test_fourth_wave_clock_and_intel() -> void:
+	print("Fourth wave: clock and intel")
+	check(PowerupLibrary.ids().size() == 113, "the library holds 113 cards")
+	var a := _quiet(45)
+	var loan := a.use_powerup(W, "time_loan")
+	check(loan["result"]["private"] == {"seconds": 30, "turns": 2, "cost": 15} and is_equal_approx(a.time_left(), 75.0) and a.turn_allotment == 75,
+		"Time Loan adds 30 s to this turn")
+	var paid := _shuttle(a, 6)
+	check([paid[1], paid[3], paid[5]] == [30, 30, 45], "and takes 15 s off your next 2 (%s)" % [paid])
+
+	a = _quiet(45)
+	check(a.use_powerup(W, "second_wind")["error"] == "Only when you have fewer pieces than your opponent.", "Second Wind needs you behind")
+	a = _behind_board(2, 45)
+	check(a.use_powerup(W, "second_wind")["result"]["private"] == {"turns": 3, "seconds": 30} and _has_effect(a, B, "opponent", "second_wind"), "Second Wind, public")
+	check(_shuttle(a, 2)[1] == 75, "+30 s on your next turn")
+
+	a = board([["FLG", Vector2i(0, 0)], ["MAJ", Vector2i(4, 2)]], [["FLG", Vector2i(8, 7)], ["G2", Vector2i(4, 6)]])
+	var general := id_at(a, Vector2i(4, 6))
+	check(a.use_powerup(W, "hunch", {"piece_id": general})["result"]["private"] == {"piece_id": general, "general": true}, "Hunch spots a General")
+	check(a.rules_view(W)["revealed"][0]["group"] == "general" and a.rules_view(B)["revealed"].is_empty(), "noted as a General, for white only")
+	a = _quiet()
+	check(a.use_powerup(W, "hunch", {"piece_id": id_at(a, Vector2i(4, 6))})["result"]["private"]["general"] == false, "and says no otherwise")
+
+	a = _quiet()
+	var target := id_at(a, Vector2i(4, 6))
+	check(a.use_powerup(W, "sleeper_agent", {"piece_id": target})["result"]["private"] == {"piece_id": target, "turns": 3} and not _has_effect(a, B, "opponent", "sleeper_agent"),
+		"Sleeper Agent planted in secret")
+	_shuttle(a, 4)
+	check(a.known_rank(W, target) == "", "it sleeps for 2 turns")
+	_shuttle(a, 2)
+	check(a.known_rank(W, target) == "CPT" and a.rules_view(B)["revealed"].is_empty(), "and wakes on your 3rd turn")
+
+	a = board([["FLG", Vector2i(0, 0)], ["SPY", Vector2i(4, 3)]], [["FLG", Vector2i(8, 7)], ["COL", Vector2i(4, 4)], ["MAJ", Vector2i(5, 3)], ["PVT", Vector2i(7, 6)]])
+	var heard := {}
+	for entry: Dictionary in a.use_powerup(W, "spy_network")["result"]["private"]["pieces"]:
+		heard[entry["rank"]] = true
+	check(heard.keys().size() == 2 and heard.has("COL") and heard.has("MAJ"), "Spy Network hears the Spy's neighbours")
+	a = _quiet()
+	check(a.use_powerup(W, "spy_network")["error"] == "You have no Spy on the board.", "and needs a Spy")
+
+	a = _behind_board(2)
+	check(not a.use_powerup(W, "underdog")["ok"], "Underdog needs you 3 behind")
+	a = _behind_board(3)
+	check(a.use_powerup(W, "underdog")["result"]["private"]["pieces"].size() == 3 and a.rules_view(W)["revealed"].size() == 3, "Underdog reveals 3 ranks")
+
+	a = _quiet()
+	a.loadouts[B] = ["spy_card"]
+	var noise := a.use_powerup(W, "static")
+	check(noise["result"]["private"] == {"turns": 3} and noise["event"]["public"].is_empty() and not _has_effect(a, B, "opponent", "static"), "Static is secret")
+	move(a, Vector2i(4, 2), Vector2i(4, 3))
+	var told: Dictionary = a.use_powerup(B, "spy_card")["result"]["private"]
+	check(told["rank"] != a.pieces[told["piece_id"]]["rank"], "and the enemy's Spy Card is fed a fake")
+
+
+func _test_fourth_wave_tactics() -> void:
+	print("Fourth wave: tactics")
+	var a := board([["FLG", Vector2i(4, 1)], ["MAJ", Vector2i(2, 2)]], [["FLG", Vector2i(8, 7)], ["CPT", Vector2i(4, 6)]])
+	var flag := id_at(a, Vector2i(4, 1))
+	check(not a.use_powerup(W, "flag_sprint", {"x": 5, "y": 2})["ok"], "Flag Sprint goes straight")
+	check(a.use_powerup(W, "flag_sprint", {"x": 4, "y": 3})["result"]["private"] == {"piece_id": flag, "from": {"x": 4, "y": 1}, "to": {"x": 4, "y": 3}} and a.turn == B,
+		"Flag Sprint dashes 2 and ends the turn")
+	a = board([["FLG", Vector2i(4, 5)]], [["FLG", Vector2i(8, 7)], ["CPT", Vector2i(0, 6)]])
+	check(a.use_powerup(W, "flag_sprint", {"x": 4, "y": 7})["error"] == "The Flag can't be moved onto the enemy's back row.", "never onto the goal row")
+
+	a = board([["FLG", Vector2i(0, 0)], ["COL", Vector2i(4, 2)], ["PVT", Vector2i(5, 2)], ["PVT", Vector2i(7, 2)]], [["FLG", Vector2i(8, 7)], ["CPT", Vector2i(4, 6)]])
+	check(a.use_powerup(W, "colonels_command", {"piece_id": id_at(a, Vector2i(7, 2)), "x": 7, "y": 3})["error"] == "Pick a piece next to your Colonel.", "only next to the Colonel")
+	var aide := id_at(a, Vector2i(5, 2))
+	check(a.use_powerup(W, "colonels_command", {"piece_id": aide, "x": 5, "y": 3})["ok"] and _cell_of(a, aide) == Vector2i(5, 3) and a.turn == W,
+		"Colonel's Command moves a neighbour and keeps the turn")
+	a = _quiet()
+	check(a.use_powerup(W, "colonels_command", {"piece_id": id_at(a, Vector2i(4, 2)), "x": 4, "y": 3})["error"] == "You have no Colonel on the board.", "and needs a Colonel")
+
+	a = _quiet()
+	a.loadouts[W] = ["insight", "echo"]
+	check(a.use_powerup(W, "echo")["error"] == "Play another card first this turn.", "Echo needs a card before it")
+	a.use_powerup(W, "insight")
+	check(a.use_powerup(W, "echo")["result"]["private"] == {"played": "insight", "result": {"officers": 1}} and a.rules_view(W)["intel"].size() == 2, "Echo replays Insight")
+	a = _quiet()
+	a.loadouts[W] = ["bluff", "echo"]
+	a.use_powerup(W, "bluff")
+	check(a.use_powerup(W, "echo")["error"] == "Echo can't repeat that card.", "but not a Bluff")
+
+	a = board([["FLG", Vector2i(0, 0)], ["MAJ", Vector2i(4, 3)]], [["FLG", Vector2i(8, 7)], ["MAJ", Vector2i(4, 4)], ["PVT", Vector2i(7, 6)]])
+	check(a.use_powerup(W, "last_stand")["result"]["private"] == {"turns": 3} and _has_effect(a, B, "opponent", "last_stand"), "Last Stand when behind")
+	var stand := move(a, Vector2i(4, 3), Vector2i(4, 4))
+	check(stand["clash"]["outcome"] == "attacker" and stand["clash"].get("tie_won") == "last_stand", "wins the tie")
+	a = _quiet()
+	check(not a.use_powerup(W, "last_stand")["ok"], "Last Stand needs you behind")
+
+	a = board([["FLG", Vector2i(0, 0)], ["MAJ", Vector2i(4, 4)]], [["FLG", Vector2i(8, 7)], ["CPT", Vector2i(4, 5)], ["CPT", Vector2i(6, 6)]])
+	var mine := id_at(a, Vector2i(4, 4))
+	var theirs := id_at(a, Vector2i(4, 5))
+	check(not a.use_powerup(W, "switcheroo", {"piece_ids": [mine, id_at(a, Vector2i(6, 6))]})["ok"], "Switcheroo wants a neighbour")
+	check(a.use_powerup(W, "switcheroo", {"piece_ids": [mine, theirs]})["ok"] and _cell_of(a, mine) == Vector2i(4, 5) and _cell_of(a, theirs) == Vector2i(4, 4) and a.turn == B,
+		"Switcheroo trades places and ends the turn")
+
+	a = _quiet()
+	a.loadouts[W] = ["rapid_fire", "insight", "census", "heat_map"]
+	a.use_powerup(W, "rapid_fire")
+	check(a.rules_view(W)["powerups"]["per_turn"] == 4 and a.use_powerup(W, "insight")["ok"] and a.use_powerup(W, "census")["ok"] and a.use_powerup(W, "heat_map")["ok"],
+		"Rapid Fire lets you play 2 more")
+
+	a = _quiet()
+	check(a.use_powerup(W, "copycat")["error"] == "They haven't played a card yet.", "Copycat needs a card to copy")
+	a.loadouts[B] = ["census"]
+	move(a, Vector2i(4, 2), Vector2i(4, 3))
+	a.use_powerup(B, "census")
+	move(a, Vector2i(4, 6), Vector2i(4, 5))
+	check(a.use_powerup(W, "copycat")["result"]["private"] == {"played": "census", "result": {"privates": 0}}, "Copycat plays their Census for you")
+
+	a = board([["FLG", Vector2i(0, 0)], ["PVT", Vector2i(4, 3)], ["MAJ", Vector2i(1, 1)]], [["FLG", Vector2i(8, 7)], ["COL", Vector2i(4, 4)], ["MAJ", Vector2i(3, 3)]])
+	var pawn := id_at(a, Vector2i(4, 3))
+	check(not a.use_powerup(W, "gambit", {"piece_id": id_at(a, Vector2i(1, 1))})["ok"], "Gambit takes a Private")
+	var gambit := a.use_powerup(W, "gambit", {"piece_id": pawn})
+	var ranks := {}
+	for entry: Dictionary in gambit["result"]["private"]["pieces"]:
+		ranks[entry["rank"]] = true
+	check(ranks.size() == 2 and ranks.has("COL") and ranks.has("MAJ") and not a.pieces.has(pawn) and gambit["event"]["public"] == {"piece_id": pawn},
+		"Gambit sacrifices it and unmasks its neighbours")
+	check(a.rules_view(B)["eliminated"][W] == 1, "the sacrifice counts as a loss")
+
+	a = _quiet()
+	a.loadouts[W] = ["card_swap", "insight"]
+	a.loadouts[B] = ["census"]
+	check(a.use_powerup(W, "card_swap")["result"]["private"] == {"gave": "insight", "took": "census"} and a.loadouts[W] == ["card_swap", "census"] and a.loadouts[B] == ["insight"],
+		"Card Swap trades one card each")
+
+
+func _test_fourth_wave_traps_and_support() -> void:
+	print("Fourth wave: traps and support")
+	var a := board([["FLG", Vector2i(0, 0)], ["MAJ", Vector2i(6, 2)]], [["FLG", Vector2i(8, 7)], ["CPT", Vector2i(4, 4)]])
+	a.use_powerup(W, "spring_trap", {"x": 4, "y": 3})
+	check(a.rules_view(W)["mines"][0]["kind"] == "spring" and a.rules_view(B)["mines"].is_empty(), "the Spring Trap is secret")
+	move(a, Vector2i(6, 2), Vector2i(6, 3))
+	var jumper := id_at(a, Vector2i(4, 4))
+	check(move(a, Vector2i(4, 4), Vector2i(4, 3)).get("spring") == {"x": 4, "y": 3, "piece_id": jumper, "to": {"x": 4, "y": 4}} and _cell_of(a, jumper) == Vector2i(4, 4),
+		"it flings the enemy back")
+
+	a = _quiet()
+	a.loadouts[B] = ["insight", "census"]
+	a.use_powerup(W, "red_tape")
+	move(a, Vector2i(4, 2), Vector2i(4, 3))
+	check(a.rules_view(B)["powerups"]["per_turn"] == 1 and a.use_powerup(B, "insight")["ok"] and not a.use_powerup(B, "census")["ok"], "Red Tape: one card a turn")
+
+	a = _quiet()
+	a.loadouts[W] = ["bluff", "insight"]
+	var bluff := a.use_powerup(W, "bluff")
+	var shown: String = bluff["result"]["private"]["shown_as"]
+	check(shown in PowerupLibrary.BLUFF_POOL and shown != "insight" and bluff["event"]["id"] == shown and bluff["event"]["public"].is_empty(), "a Bluff shows another card")
+	check(a.rules_view(B)["powerups"]["opponent_used"] == [shown] and a.rules_view(W)["powerups"]["mine"][0] == {"id": "bluff", "used": true, "shown_as": shown},
+		"black only ever sees the fake")
+
+	a = board([["FLG", Vector2i(0, 0)], ["MAJ", Vector2i(4, 2)]], [["FLG", Vector2i(8, 7)], ["CPT", Vector2i(3, 5)], ["COL", Vector2i(4, 6)], ["PVT", Vector2i(7, 4)]])
+	check(not a.use_powerup(W, "blizzard", {"x": 1, "y": 1})["ok"], "Blizzard needs enemies in the area")
+	check(a.use_powerup(W, "blizzard", {"x": 4, "y": 5})["result"]["private"]["piece_ids"].size() == 2, "Blizzard freezes the two in the area")
+	move(a, Vector2i(4, 2), Vector2i(4, 3))
+	check(a.validate(B, id_at(a, Vector2i(3, 5)), Vector2i(3, 5), Vector2i(3, 4)) == "That piece is frozen.", "they can't move")
+
+	a = board([["FLG", Vector2i(0, 0)], ["PVT", Vector2i(4, 3)]], [["FLG", Vector2i(8, 7)], ["MAJ", Vector2i(4, 4)], ["PVT", Vector2i(7, 6)]])
+	a.use_powerup(W, "vengeance")
+	check(not _has_effect(a, B, "opponent", "vengeance"), "Vengeance is secret")
+	move(a, Vector2i(0, 0), Vector2i(1, 0))
+	var avenger := id_at(a, Vector2i(4, 4))
+	check(move(a, Vector2i(4, 4), Vector2i(4, 3))["clash"].get("vengeance") == W, "it fires when a piece of yours falls")
+	move(a, Vector2i(1, 0), Vector2i(0, 0))
+	check(a.validate(B, avenger, Vector2i(4, 3), Vector2i(4, 2)) == "That piece is frozen.", "and the winner is stuck")
+
+	a = _quiet()
+	a.loadouts[W] = ["pickpocket"]
+	a.loadouts[B] = ["jammer"]
+	check(a.use_powerup(W, "pickpocket")["result"]["private"] == {"card": "jammer"} and a.loadouts[W] == ["pickpocket", "jammer"] and a.loadouts[B].is_empty(),
+		"Pickpocket steals an unplayed card")
+
+	a = board([["FLG", Vector2i(0, 0)], ["G5", Vector2i(3, 3)], ["MAJ", Vector2i(4, 3)]], [["FLG", Vector2i(8, 7)], ["MAJ", Vector2i(4, 4)]])
+	a.use_powerup(W, "generals_presence")
+	check(not _has_effect(a, B, "opponent", "generals_presence"), "General's Presence is secret")
+	move(a, Vector2i(0, 0), Vector2i(1, 0))
+	var held := move(a, Vector2i(4, 4), Vector2i(4, 3))
+	check(held["clash"]["outcome"] == "defender" and held["clash"].get("tie_won") == "generals_presence", "pieces next to the General hold ties")
+	a = _quiet()
+	check(a.use_powerup(W, "generals_presence")["error"] == "Your 5-star General is not on the board.", "and it needs the General")
+
+	a = board([["FLG", Vector2i(0, 0)], ["MAJ", Vector2i(4, 3)]], [["FLG", Vector2i(8, 7)], ["MAJ", Vector2i(4, 4)]])
+	check(a.use_powerup(W, "shield_wall", {"piece_id": id_at(a, Vector2i(4, 3))})["result"]["private"] == {"turns": 1, "y": 3} and _has_effect(a, B, "opponent", "shield_wall"),
+		"Shield Wall is public")
+	move(a, Vector2i(0, 0), Vector2i(1, 0))
+	check(move(a, Vector2i(4, 4), Vector2i(4, 3))["clash"].get("tie_won") == "shield_wall", "the wall holds a tie")
+
+	a = board([["FLG", Vector2i(0, 0)], ["MAJ", Vector2i(4, 2)]], [["FLG", Vector2i(8, 7)], ["CPT", Vector2i(4, 1)]])
+	check(a.use_powerup(W, "hold_the_line")["result"]["private"] == {"turns": 1, "y": 0}, "Hold the Line")
+	move(a, Vector2i(4, 2), Vector2i(5, 2))
+	var runner := id_at(a, Vector2i(4, 1))
+	check(a.validate(B, runner, Vector2i(4, 1), Vector2i(4, 0)) == "They're holding the line: you can't move onto their back row this turn." \
+		and a.observation(B)["blocked"].has(Vector2i(4, 0)), "nobody enters your back row")
+
+	a = board([["FLG", Vector2i(0, 0)], ["MAJ", Vector2i(4, 2)]], [["FLG", Vector2i(8, 7)], ["MAJ", Vector2i(4, 4)]])
+	check(a.use_powerup(W, "high_ground", {"x": 4, "y": 3})["result"]["private"] == {"x": 4, "y": 3, "turns": 6} and _has_effect(a, B, "opponent", "high_ground"), "High Ground claimed")
+	move(a, Vector2i(4, 2), Vector2i(4, 3))
+	var hill := move(a, Vector2i(4, 4), Vector2i(4, 3))
+	check(hill["clash"]["outcome"] == "defender" and hill["clash"].get("tie_won") == "high_ground", "the piece on the hill holds a tie")
+
+	a = _quiet()
+	var w1 := id_at(a, Vector2i(4, 2))
+	a._add_effect("freeze", W, B, {"piece_id": w1, "from_turn": 1, "to_turn": 3})
+	a._add_effect("time_squeeze", W, B, {"from_turn": 2, "to_turn": 4, "seconds": -15})
+	a._add_effect("roadblock", W, B, {"x": 7, "y": 3, "from_turn": 1, "to_turn": 3})
+	check(a.use_powerup(W, "cleanse")["result"]["private"] == {"cleared": 2} and a.validate(W, w1, Vector2i(4, 2), Vector2i(4, 3)) == "" and a.is_blocked(Vector2i(7, 3)),
+		"Cleanse ends the freeze and squeeze, not barriers")
+
+	a = _quiet()
+	a._add_effect("roadblock", W, B, {"x": 4, "y": 3, "from_turn": 1, "to_turn": 3})
+	check(a.use_powerup(W, "demolition", {"x": 6, "y": 3})["error"] == "Nothing to blow up there.", "Demolition needs a target")
+	check(a.use_powerup(W, "demolition", {"x": 4, "y": 3})["result"]["private"] == {"x": 4, "y": 3, "blown": "roadblock"} and not a.is_blocked(Vector2i(4, 3)),
+		"Demolition blows up a roadblock")
+
+	a = _quiet()
+	a._mines[B].append({"x": 4, "y": 5, "from_turn": 1, "until_turn": 10, "kind": "mine"})
+	a._mines[B].append({"x": 0, "y": 4, "from_turn": 1, "until_turn": 10, "kind": "quicksand"})
+	var swept := a.use_powerup(W, "minesweeper", {"x": 4, "y": 4})
+	check(swept["result"]["private"] == {"x": 4, "y": 4, "cleared": 1} and a.rules_view(B)["mines"].size() == 1 and swept["event"]["public"] == {"x": 4, "y": 4},
+		"Minesweeper clears the traps in the area")
+
+	a = _quiet()
+	a.loadouts[W] = ["mulligan", "insight", "census"]
+	var redrawn: Array = a.use_powerup(W, "mulligan")["result"]["private"]["cards"]
+	var unique := {}
+	for card: String in a.loadouts[W]:
+		unique[card] = true
+	check(redrawn.size() == 2 and a.loadouts[W][0] == "mulligan" and a.loadouts[W].slice(1) == redrawn and unique.size() == 3, "Mulligan redraws the rest of the hand")
+
+	a = _behind_board(3)
+	a._eliminated = [{"id": "old1", "side": W, "rank": "PVT"}, {"id": "old2", "side": W, "rank": "MAJ"}, {"id": "old3", "side": W, "rank": "PVT"}]
+	var rallied: Array = a.use_powerup(W, "rally_the_fallen")["result"]["private"]["pieces"]
+	check(rallied.size() == 2 and rallied.all(func(p: Dictionary) -> bool: return p["y"] == 0 and a.known_rank(B, p["id"]) == "PVT") and a.turn == B \
+		and a.rules_view(W)["eliminated"][W] == 1, "Rally the Fallen brings two Privates back")
+
+	a = _quiet()
+	a.loadouts[W] = ["dispel", "spy_card"]
+	a._add_effect("counterspell", W, B, {})
+	check(a.use_powerup(W, "dispel")["result"]["private"] == {"found": true} and not a.use_powerup(W, "spy_card")["result"]["private"].has("countered"),
+		"Dispel can't be countered and clears the Counterspell")

@@ -1,6 +1,6 @@
 class_name PowerupLibrary
 extends RefCounted
-## Every powerup a player can bring into a match: 81 cards, all open to every player. Before each
+## Every powerup a player can bring into a match: 113 cards, all open to every player. Before each
 ## game the players choose powerups off, Select (their own 5 picks) or Random (5 dealt from the
 ## whole library); each is usable once per match, on their own turn.
 ## Mirrors config/powerups.php on the server, which referees online matches; LocalArbiter applies
@@ -24,6 +24,9 @@ const TARGET_OWN_PIECE_AND_LEAP_CELL := "own_piece_and_leap_cell"
 const TARGET_OWN_AND_ENEMY := "own_and_enemy_piece"
 const TARGET_TWO_ADJACENT_OWN := "two_adjacent_own_pieces"
 const TARGET_TWO_ADJACENT_ENEMY := "two_adjacent_enemy_pieces"
+const TARGET_FLAG_SPRINT_CELL := "flag_sprint_cell"
+const TARGET_OWN_PIECE_AND_STEP_CELL := "own_piece_and_step_cell"
+const TARGET_OWN_AND_ADJACENT_ENEMY := "own_and_adjacent_enemy_piece"
 
 const MAX_SLOTS := 5
 const MAX_PER_TURN := 2
@@ -77,14 +80,50 @@ const CAMOUFLAGE_TURNS := 6
 const BUNKER_TURNS := 2
 ## Commission: the rank one step up for each officer it can promote.
 const COMMISSION := {"SGT": "2LT", "2LT": "1LT", "1LT": "CPT", "CPT": "MAJ", "MAJ": "LTC", "LTC": "COL"}
-## What Wildcard never draws: itself and the cards that only reshuffle the hand.
-const WILDCARD_EXCLUDED := ["wildcard", "recall", "supply_drop"]
+const TIME_LOAN_SECONDS := 30
+const TIME_LOAN_COST := 15
+const TIME_LOAN_TURNS := 2
+const SECOND_WIND_SECONDS := 30
+const SECOND_WIND_TURNS := 3
+const SLEEPER_AGENT_TURNS := 3
+const UNDERDOG_MARGIN := 3
+const UNDERDOG_PIECES := 3
+const STATIC_TURNS := 3
+const LAST_STAND_TURNS := 3
+const RED_TAPE_TURNS := 3
+const RAPID_FIRE_EXTRA := 2
+const BLIZZARD_TURNS := 1
+const VENGEANCE_TURNS := 6
+const VENGEANCE_STUCK_TURNS := 2
+const GENERALS_PRESENCE_TURNS := 3
+const SHIELD_WALL_TURNS := 1
+const HOLD_THE_LINE_TURNS := 1
+const HIGH_GROUND_TURNS := 6
+const SPRING_TRAP_TURNS := 10
+const RALLY_MARGIN := 3
+const RALLY_PRIVATES := 2
+## What Wildcard, Echo and Copycat never replay: cards that reshuffle hands, replay other cards or do nothing.
+const NOT_REPLAYABLE := [
+	"wildcard", "recall", "supply_drop", "echo", "copycat", "bluff", "mulligan", "card_swap", "pickpocket",
+	"rapid_fire", "dispel",
+]
+## What a Bluff may pretend to be: cards whose use shows the opponent nothing but their name.
+const BLUFF_POOL := [
+	"spy_card", "insight", "intel_leak", "sonar_ping", "spy_alarm", "recon_drone", "code_breaker",
+	"interrogation", "flag_hunter", "radar_sweep", "mine_field", "quicksand", "counterspell", "fortify",
+	"trench", "decoy", "second_chance", "rally_cry", "shuffle", "promotion", "eagle_eye", "wiretap",
+	"heat_map", "wargame", "flag_sense", "census", "satellite_scan", "lie_detector", "spy_catcher",
+	"debrief", "booby_trap", "overwatch", "tripwire", "mine_cluster", "decoy_flag", "shell_game",
+	"camouflage", "commission", "supply_drop", "hunch", "sleeper_agent", "spy_network", "underdog", "static",
+	"vengeance", "spring_trap", "generals_presence",
+]
 
 ## `pick` is what the targeting UI asks for, in order: "own_piece", "enemy_piece", "home_cell"
 ## (empty, your 3 home rows), "half_cell" (empty, your half of the board), "back_cell" (empty,
 ## your back row), "empty_cell" (any empty square), "any_cell" (any square), "column" (any square
 ## of a column), "diagonal_cell" (empty, diagonally next to the piece picked first), "leap_cell"
-## (empty, just beyond a piece next to the piece picked first). `kind` is the card type: clock,
+## (empty, just beyond a piece next to the piece picked first), "step_cell" (empty, next to the piece
+## picked first), "sprint_cell" (empty, 1 or 2 squares straight from your Flag). `kind` is the card type: clock,
 ## intel, tactics, trap or support. `rarity`: common, rare, epic, legendary.
 const POWERUPS := {
 	# Clock
@@ -108,6 +147,10 @@ const POWERUPS := {
 		"desc": "Bank it: your next turn is 15 s shorter, then the 3 turns after it get +15 s each."},
 	"last_second": {"name": "Last Second", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "clock", "rarity": "epic",
 		"desc": "For 3 turns, running out of time just passes your turn: no random move, no strike."},
+	"time_loan": {"name": "Time Loan", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "clock", "rarity": "common",
+		"desc": "+30 s on this turn's clock, then your next 2 turns are 15 s shorter."},
+	"second_wind": {"name": "Second Wind", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "clock", "rarity": "rare",
+		"desc": "Only when you're behind on pieces: your next 3 turns get +30 seconds."},
 	# Intel
 	"spy_card": {"name": "Spy Card", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "intel", "rarity": "common",
 		"desc": "Reveals the rank of one random enemy piece you haven't identified. Only you see it."},
@@ -151,6 +194,16 @@ const POWERUPS := {
 		"desc": "Unmask a hidden enemy Spy: its rank is revealed to you, if one is left."},
 	"debrief": {"name": "Debrief", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "intel", "rarity": "rare",
 		"desc": "Reveals the rank of the last enemy piece that beat one of yours, if it's still standing."},
+	"hunch": {"name": "Hunch", "target": TARGET_ENEMY_PIECE, "consumes_turn": false, "pick": ["enemy_piece"], "kind": "intel", "rarity": "common",
+		"desc": "Ask about one enemy piece: is it a General (1 to 5 stars)?"},
+	"sleeper_agent": {"name": "Sleeper Agent", "target": TARGET_ENEMY_PIECE, "consumes_turn": false, "pick": ["enemy_piece"], "kind": "intel", "rarity": "common",
+		"desc": "Plant a sleeper on an enemy piece: its rank is revealed to you 3 turns from now."},
+	"spy_network": {"name": "Spy Network", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "intel", "rarity": "rare",
+		"desc": "Needs a Spy of yours on the board: reveals every enemy piece standing next to your Spies."},
+	"underdog": {"name": "Underdog", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "intel", "rarity": "rare",
+		"desc": "Only when you're 3+ pieces behind: reveals the ranks of 3 enemy pieces you haven't identified."},
+	"static": {"name": "Static", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "intel", "rarity": "epic",
+		"desc": "Secret: for their next 3 turns, any rank their intel learns about your pieces is a fake."},
 	# Tactics
 	"retreat": {"name": "Tactical Retreat", "target": TARGET_OWN_PIECE, "consumes_turn": true, "pick": ["own_piece"], "kind": "tactics", "rarity": "common",
 		"desc": "One of your pieces falls back up to 2 squares toward your back row. Uses your turn."},
@@ -186,6 +239,24 @@ const POWERUPS := {
 		"desc": "Barriers, bunkers and ice fall and every hidden trap breaks, on both sides."},
 	"rewind": {"name": "Rewind", "target": TARGET_NONE, "consumes_turn": true, "pick": [], "kind": "tactics", "rarity": "epic",
 		"desc": "The enemy piece that just moved goes back where it came from. Uses your turn."},
+	"flag_sprint": {"name": "Flag Sprint", "target": TARGET_FLAG_SPRINT_CELL, "consumes_turn": true, "pick": ["sprint_cell"], "kind": "tactics", "rarity": "epic",
+		"desc": "Your Flag dashes 1 or 2 empty squares in a straight line, never onto their back row. Uses your turn."},
+	"colonels_command": {"name": "Colonel's Command", "target": TARGET_OWN_PIECE_AND_STEP_CELL, "consumes_turn": false, "pick": ["own_piece", "step_cell"], "kind": "tactics", "rarity": "rare",
+		"desc": "Needs your Colonel: a piece next to it steps onto an empty square. Doesn't use your turn."},
+	"echo": {"name": "Echo", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "tactics", "rarity": "epic",
+		"desc": "Plays again the card you played just before this one this turn."},
+	"last_stand": {"name": "Last Stand", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "tactics", "rarity": "epic",
+		"desc": "Only when you're behind on pieces: for 3 turns, every tie your pieces are in is a win."},
+	"switcheroo": {"name": "Switcheroo", "target": TARGET_OWN_AND_ADJACENT_ENEMY, "consumes_turn": true, "pick": ["own_piece", "enemy_piece"], "kind": "tactics", "rarity": "rare",
+		"desc": "One of your pieces trades places with an enemy piece next to it. Uses your turn."},
+	"rapid_fire": {"name": "Rapid Fire", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "tactics", "rarity": "legendary",
+		"desc": "This turn you may play 2 more powerups than usual."},
+	"copycat": {"name": "Copycat", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "tactics", "rarity": "rare",
+		"desc": "Plays the card your opponent played last, for you."},
+	"gambit": {"name": "Gambit", "target": TARGET_OWN_PIECE, "consumes_turn": false, "pick": ["own_piece"], "kind": "tactics", "rarity": "common",
+		"desc": "Sacrifice one of your Privates: every enemy piece next to it reveals its rank to you."},
+	"card_swap": {"name": "Card Swap", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "tactics", "rarity": "rare",
+		"desc": "Swap a random unplayed card of yours with a random one of theirs."},
 	# Traps
 	"jammer": {"name": "Jammer", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "common",
 		"desc": "Your opponent can't chat or taunt for 2 minutes."},
@@ -219,6 +290,18 @@ const POWERUPS := {
 		"desc": "If the enemy piece you pick is a Private, it switches to your side on the spot."},
 	"radio_silence": {"name": "Radio Silence", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "rare",
 		"desc": "Your opponent can't play intel powerups during their next 3 turns."},
+	"spring_trap": {"name": "Spring Trap", "target": TARGET_EMPTY_OWN_CELL, "consumes_turn": false, "pick": ["half_cell"], "kind": "trap", "rarity": "common",
+		"desc": "Hide a spring on your half: the first enemy piece to step on it is flung back where it came from."},
+	"red_tape": {"name": "Red Tape", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "common",
+		"desc": "Your opponent can play only one powerup per turn for their next 3 turns."},
+	"bluff": {"name": "Bluff", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "rare",
+		"desc": "Does nothing, but your opponent is told you played a random secret card."},
+	"blizzard": {"name": "Blizzard", "target": TARGET_ANY_CELL, "consumes_turn": false, "pick": ["any_cell"], "kind": "trap", "rarity": "epic",
+		"desc": "Every enemy piece in a 3x3 area is frozen for its owner's next turn."},
+	"vengeance": {"name": "Vengeance", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "rare",
+		"desc": "Secret: the next enemy piece to beat one of yours in a clash is stuck for 2 turns."},
+	"pickpocket": {"name": "Pickpocket", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "legendary",
+		"desc": "Steal a random unplayed card from your opponent's hand."},
 	# Support
 	"fortify": {"name": "Fortify", "target": TARGET_OWN_PIECE, "consumes_turn": false, "pick": ["own_piece"], "kind": "support", "rarity": "rare",
 		"desc": "A hidden shield on one of your pieces. The next attack on it bounces off. Lasts 6 of your turns."},
@@ -254,6 +337,26 @@ const POWERUPS := {
 		"desc": "Secretly promote one of your officers by one rank (up to Colonel). The enemy forgets it."},
 	"supply_drop": {"name": "Supply Drop", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "support", "rarity": "common",
 		"desc": "A random powerup you don't hold yet drops into your hand."},
+	"generals_presence": {"name": "General's Presence", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "support", "rarity": "epic",
+		"desc": "Needs your 5-star General: for 3 turns, your pieces next to it win ties when attacked."},
+	"shield_wall": {"name": "Shield Wall", "target": TARGET_OWN_PIECE, "consumes_turn": false, "pick": ["own_piece"], "kind": "support", "rarity": "rare",
+		"desc": "Your pieces in the row you pick win ties when attacked during their next turn."},
+	"hold_the_line": {"name": "Hold the Line", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "support", "rarity": "epic",
+		"desc": "No enemy piece may move onto your back row during their next turn."},
+	"high_ground": {"name": "High Ground", "target": TARGET_EMPTY_CELL, "consumes_turn": false, "pick": ["empty_cell"], "kind": "support", "rarity": "rare",
+		"desc": "Claim a square: for 6 turns, your piece standing there wins its ties."},
+	"cleanse": {"name": "Cleanse", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "support", "rarity": "rare",
+		"desc": "Ends every effect your opponent put on you: freezes, clock cuts, Ceasefire, silences."},
+	"demolition": {"name": "Demolition", "target": TARGET_ANY_CELL, "consumes_turn": false, "pick": ["any_cell"], "kind": "support", "rarity": "common",
+		"desc": "Blow up the barrier on a square (Roadblock, Barbed Wire, Flood) or a Bunker."},
+	"minesweeper": {"name": "Minesweeper", "target": TARGET_ANY_CELL, "consumes_turn": false, "pick": ["any_cell"], "kind": "support", "rarity": "rare",
+		"desc": "Sweep a 3x3 area: every enemy hidden trap there is destroyed."},
+	"mulligan": {"name": "Mulligan", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "support", "rarity": "common",
+		"desc": "Every other unplayed card in your hand is replaced by a random new one."},
+	"rally_the_fallen": {"name": "Rally the Fallen", "target": TARGET_NONE, "consumes_turn": true, "pick": [], "kind": "support", "rarity": "legendary",
+		"desc": "Only when you're 3+ pieces behind: up to 2 fallen Privates return on your back row. Uses your turn."},
+	"dispel": {"name": "Dispel", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "support", "rarity": "common",
+		"desc": "Can't be countered: destroys a hidden Counterspell waiting for you, if there is one."},
 }
 
 ## Card types: [light, dark] frame colours, the label, and an emblem glyph for icons without their own.

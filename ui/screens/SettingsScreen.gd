@@ -1,8 +1,8 @@
 extends Screen
-## Settings: graphics quality, text size, battle clips, opponent taunts, ambience, sound and volume
-## (plus a Sound test page with every sound). Every choice is saved in user://settings.cfg and
-## applies right away. Opened from the gear button on the title screen and the dashboard; Back
-## returns to wherever it was opened from.
+## Settings: interface theme, graphics quality, text size, battle clips, opponent taunts, ambience,
+## sound and volume (plus a Sound test page with every sound) and the Credits. Every choice is saved
+## in user://settings.cfg and applies right away. Opened from the gear button on the title screen
+## and the dashboard; Back returns to wherever it was opened from.
 
 const GRAPHICS := [["auto", "Auto"], ["low", "Low"], ["high", "High"]]
 const TEXT_SIZES := [["small", "Small"], ["normal", "Normal"], ["large", "Large"]]
@@ -10,11 +10,24 @@ const TEXT_SIZES := [["small", "Small"], ["normal", "Normal"], ["large", "Large"
 var _back := "home"
 var _page: Dictionary
 var _graphics_note: Label
+var _theme_grid: GridContainer
+var _choices: Array[Button] = []  # Graphics and text size buttons, slimmed on phones.
 
 
 func _ready() -> void:
 	_page = ProfileUi.page(self, "Settings", _go_back, 620)
 	var body: VBoxContainer = _page["body"]
+
+	body.add_child(ProfileUi.eyebrow("Interface theme"))
+	_theme_grid = GridContainer.new()
+	_theme_grid.add_theme_constant_override("h_separation", 12)
+	_theme_grid.add_theme_constant_override("v_separation", 12)  # Tiles are added on first open.
+	var room := MarginContainer.new()  # Room for the ring around the current theme.
+	for side: String in ["left", "right", "top", "bottom"]:
+		room.add_theme_constant_override("margin_" + side, 6)
+	room.add_child(_theme_grid)
+	body.add_child(room)
+	body.add_child(ProfileUi.wrap("The look of menus, buttons and cards on this device.", 15, AppTheme.MUTED))
 
 	body.add_child(ProfileUi.eyebrow("Graphics"))
 	body.add_child(_choice_row(GRAPHICS, Graphics.get_choice(), _set_graphics))
@@ -35,14 +48,21 @@ func _ready() -> void:
 	for bus: Array in [["Music", "Music"], ["SFX", "Effects"], ["Ambience", "Ambience"]]:
 		body.add_child(_volume_row(bus[0], bus[1]))
 	var test := AppTheme.button("Sound test: hear every sound", "Ghost", func() -> void: ui.show_screen("sound_test", {"back": "settings"}), 48)
+	test.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Wide theme fonts wrap instead of widening the page.
 	body.add_child(test)
+
+	body.add_child(ProfileUi.eyebrow("About"))
+	body.add_child(AppTheme.button("Credits", "Ghost", func() -> void: ui.show_screen("credits", {"back": "settings"}), 48))
 
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
 
 func open(args: Dictionary) -> void:
-	_back = str(args.get("back", "home"))
+	_back = str(args.get("back", _back))  # Coming back from Sound test or Credits keeps the way out.
+	if _theme_grid.get_child_count() == 0:  # Not at boot: the previews load every theme's fonts.
+		for id: String in UiThemes.ORDER:
+			_theme_grid.add_child(_theme_tile(id))
 	_layout()
 	_update_graphics_note()
 	AppTheme.pop_in(_page["card"])
@@ -50,6 +70,12 @@ func open(args: Dictionary) -> void:
 
 func _layout() -> void:
 	ProfileUi.fit_page(_page, get_viewport().get_visible_rect().size)
+	_theme_grid.columns = 2 if ProfileUi.narrow else 4
+	for b: Button in _choices:  # Three to a row must fit a phone in every theme's font.
+		if ProfileUi.narrow:
+			b.add_theme_font_size_override("font_size", roundi(18 * AppTheme.display_scale()))
+		else:
+			b.remove_theme_font_size_override("font_size")
 
 
 func _go_back() -> void:
@@ -57,6 +83,79 @@ func _go_back() -> void:
 		ui.show_screen(_back)
 	else:
 		ui.home()
+
+
+## A live preview of an interface theme: a little card in its paper, border and heading font with
+## three of its buttons. Tapping it switches the whole interface (UIRoot rebuilds this screen).
+func _theme_tile(id: String) -> Button:
+	var spec := UiThemes.get_spec(id)
+	var preview := AppTheme.preview_theme(id)
+	var on := id == AppTheme.theme_id
+	var tile := Button.new()
+	tile.custom_minimum_size = Vector2(0, 112)
+	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tile.focus_mode = Control.FOCUS_NONE
+	tile.tooltip_text = "%s: %s" % [spec["name"], spec["blurb"]]
+	var ring := StyleBoxFlat.new()  # The current theme gets a thick ring; the others a hover hint.
+	ring.draw_center = false
+	ring.set_corner_radius_all(16)
+	ring.set_expand_margin_all(5)
+	ring.border_color = AppTheme.FOCUS if on else Color(AppTheme.INK, 0.25)
+	ring.set_border_width_all(4 if on else 0)
+	tile.add_theme_stylebox_override("normal", ring)
+	var hover := ring.duplicate() as StyleBoxFlat
+	hover.set_border_width_all(4 if on else 2)
+	for state: String in ["hover", "pressed", "hover_pressed"]:
+		tile.add_theme_stylebox_override(state, hover)
+	tile.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	tile.pressed.connect(_pick_theme.bind(id))
+
+	var card := PanelContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var paper := preview.get_stylebox("panel", "CardPanel").duplicate() as StyleBoxFlat
+	paper.set_content_margin_all(8)
+	paper.shadow_size = mini(paper.shadow_size, 4)
+	paper.shadow_offset *= 0.5
+	card.add_theme_stylebox_override("panel", paper)
+	tile.add_child(card)
+	var column := AppTheme.vbox(8)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	card.add_child(column)
+	var heading := preview.get_font("font", "HeadingLabel")
+	var scale := float(spec["fonts"].get("display", spec["fonts"]["heading"]).get("scale", 1.0))
+	var title := AppTheme.label(str(spec["name"]), "", 0, spec["colors"]["ink"])
+	title.add_theme_font_override("font", heading)
+	title.add_theme_font_size_override("font_size", roundi(17 * scale))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(title)
+	var chips := AppTheme.hbox(6)
+	chips.alignment = BoxContainer.ALIGNMENT_CENTER
+	for kind: String in ["Primary", "Secondary", "Accent"]:
+		var face := preview.get_stylebox("normal", kind + "Button").duplicate() as StyleBoxFlat
+		face.content_margin_left = 7
+		face.content_margin_right = 7
+		face.content_margin_top = face.border_width_top + 2
+		face.content_margin_bottom = face.border_width_bottom + 3
+		face.shadow_size = mini(face.shadow_size, 4)
+		var chip := PanelContainer.new()
+		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		chip.add_theme_stylebox_override("panel", face)
+		var text := AppTheme.label("Aa", "", 0, preview.get_color("font_color", kind + "Button"))
+		text.add_theme_font_override("font", heading)
+		text.add_theme_font_size_override("font_size", roundi(15 * scale))
+		text.add_theme_color_override("font_outline_color", preview.get_color("font_outline_color", kind + "Button"))
+		text.add_theme_constant_override("outline_size", ceili(preview.get_constant("outline_size", kind + "Button") * 0.6))
+		chip.add_child(text)
+		chips.add_child(chip)
+	column.add_child(chips)
+	return tile
+
+
+func _pick_theme(id: String) -> void:
+	if id != AppTheme.theme_id:
+		ui.apply_ui_theme(id)
 
 
 ## A row of candy buttons where exactly one is lit (like tabs).
@@ -67,6 +166,9 @@ func _choice_row(options: Array, current: String, on_pick: Callable) -> HBoxCont
 		var key: String = option[0]
 		var b := AppTheme.button(option[1], "Ghost", Callable(), 48)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_choices.append(b)
 		b.pressed.connect(func() -> void:
 			ProfileUi.select_tab(buttons, key)
 			on_pick.call(key))

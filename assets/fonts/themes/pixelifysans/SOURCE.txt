@@ -1,0 +1,3 @@
+Source: https://github.com/google/fonts/tree/main/ofl/pixelifysans (Google Fonts)
+File: PixelifySans-Variable.ttf (upstream name: PixelifySans[wght].ttf, variable weight axis)
+Licence: SIL Open Font License 1.1 (see OFL.txt)

@@ -1,0 +1,3 @@
+Source: https://github.com/google/fonts/tree/main/ofl/bitter (Google Fonts)
+File: Bitter-Variable.ttf (upstream name: Bitter[wght].ttf, variable weight axis)
+Licence: SIL Open Font License 1.1 (see OFL.txt)

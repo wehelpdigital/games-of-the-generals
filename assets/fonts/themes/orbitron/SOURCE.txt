@@ -1,0 +1,3 @@
+Source: https://github.com/google/fonts/tree/main/ofl/orbitron (Google Fonts)
+File: Orbitron-Variable.ttf (upstream name: Orbitron[wght].ttf, variable weight axis)
+Licence: SIL Open Font License 1.1 (see OFL.txt)

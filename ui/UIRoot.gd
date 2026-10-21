@@ -5,6 +5,7 @@ extends CanvasLayer
 ## Whenever GameSession loads a match the in-game HUD takes over; leaving returns to the title.
 
 signal screen_changed(screen_name: String)  ## After a screen opens (e.g. Audio picks the music).
+signal ui_theme_changed(theme_id: String)  ## After apply_ui_theme() restyles the interface.
 
 const SCREENS := {
 	"title": preload("res://ui/screens/TitleScreen.gd"),
@@ -31,6 +32,8 @@ var _overlay: Control
 var _toast_box: VBoxContainer
 var _cut_in: ClashCutIn
 var _settings := ConfigFile.new()
+var _args := {}  # Screen name -> the args it was last opened with.
+var _stale := {}  # Screens built before the interface theme changed; rebuilt when next shown.
 
 
 func _ready() -> void:
@@ -43,15 +46,8 @@ func _ready() -> void:
 	_root.theme = AppTheme.get_theme()
 	get_tree().root.theme = _root.theme  # Popups such as tooltips live in their own window.
 	add_child(_root)
-	var all_screens: Dictionary = SCREENS.duplicate()
-	all_screens.merge(ScreenRegistry.screens)  # Screens contributed by feature modules.
-	for screen_name: String in all_screens:
-		var screen: Screen = all_screens[screen_name].new()
-		screen.name = screen_name.capitalize().replace(" ", "")
-		screen.ui = self
-		screen.visible = false
-		_root.add_child(screen)
-		_screens[screen_name] = screen
+	for screen_name: String in _screen_scripts():
+		_make_screen(screen_name)
 
 	_overlay = Control.new()
 	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -80,6 +76,9 @@ func show_screen(screen_name: String, args := {}) -> void:
 		old.close()
 		old.visible = false
 	current_name = screen_name
+	_args[screen_name] = args
+	if _stale.has(screen_name) and not (screen_name == "hud" and GameSession.has_match()):
+		_rebuild_screen(screen_name)
 	var screen: Screen = _screens[screen_name]
 	screen.visible = true
 	screen.open(args)
@@ -206,4 +205,77 @@ func close_dialog() -> void:
 
 func _on_match_loaded(_view: Dictionary) -> void:
 	if current_name != "hud":
+		if _stale.has("hud"):
+			_rebuild_screen("hud")  # A new match: the HUD can start over in the new theme.
 		show_screen("hud")
+
+
+# --- Interface themes ---------------------------------------------------------------------------
+
+## Switches the interface theme (UiThemes) and saves it. The shared Theme restyles every control at
+## once; the open screen is rebuilt and reopened in place (same args and scroll position) so colours
+## its script picked also change, and every other screen is rebuilt the next time it opens. The
+## match HUD waits for the next match.
+func apply_ui_theme(theme_id: String, save := true) -> void:
+	if save:
+		set_setting("ui_theme", theme_id)
+	AppTheme.apply_theme(theme_id)
+	for screen_name: String in _screens:
+		_stale[screen_name] = true
+	if current_name != "" and not (current_name == "hud" and GameSession.has_match()):
+		close_dialog()
+		var old: Screen = _screens[current_name]
+		var scrolls := _scroll_positions(old)
+		old.close()
+		_rebuild_screen(current_name)
+		var fresh: Screen = _screens[current_name]
+		fresh.visible = true
+		fresh.open(_args.get(current_name, {}))
+		_restore_scroll.call_deferred(fresh, scrolls)
+	ui_theme_changed.emit(AppTheme.theme_id)
+
+
+func _screen_scripts() -> Dictionary:
+	var all_screens: Dictionary = SCREENS.duplicate()
+	all_screens.merge(ScreenRegistry.screens)  # Screens contributed by feature modules.
+	return all_screens
+
+
+func _make_screen(screen_name: String) -> Screen:
+	var screen: Screen = _screen_scripts()[screen_name].new()
+	screen.name = screen_name.capitalize().replace(" ", "")
+	screen.ui = self
+	screen.visible = false
+	_root.add_child(screen)
+	_screens[screen_name] = screen
+	return screen
+
+
+## Replaces a screen with a fresh copy in the same place in the stack (screens sit under the
+## overlay, toasts and battle clips).
+func _rebuild_screen(screen_name: String) -> void:
+	_stale.erase(screen_name)
+	var old: Screen = _screens[screen_name]
+	var index := old.get_index()
+	old.name = String(old.name) + "Old"
+	old.visible = false
+	old.queue_free()  # Not free(): this may run inside one of its own buttons' signals.
+	_root.move_child(_make_screen(screen_name), index)
+
+
+func _scroll_positions(screen: Screen) -> Array:
+	var positions := []
+	for scroll: Node in screen.find_children("*", "ScrollContainer", true, false):
+		positions.append(Vector2i((scroll as ScrollContainer).scroll_horizontal, (scroll as ScrollContainer).scroll_vertical))
+	return positions
+
+
+func _restore_scroll(screen: Screen, positions: Array) -> void:
+	for i in 2:
+		await get_tree().process_frame  # Let the rebuilt page lay out first.
+	if not is_instance_valid(screen):
+		return
+	var scrolls := screen.find_children("*", "ScrollContainer", true, false)
+	for i in mini(scrolls.size(), positions.size()):
+		(scrolls[i] as ScrollContainer).scroll_horizontal = positions[i].x
+		(scrolls[i] as ScrollContainer).scroll_vertical = positions[i].y

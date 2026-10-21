@@ -1,0 +1,3 @@
+Source: https://github.com/google/fonts/tree/main/ofl/cinzel (Google Fonts)
+File: Cinzel-Variable.ttf (upstream name: Cinzel[wght].ttf, variable weight axis)
+Licence: SIL Open Font License 1.1 (see OFL.txt)

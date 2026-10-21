@@ -1,0 +1,3 @@
+Source: https://github.com/google/fonts/tree/main/ofl/exo2 (Google Fonts)
+File: Exo2-Variable.ttf (upstream name: Exo2[wght].ttf, variable weight axis)
+Licence: SIL Open Font License 1.1 (see OFL.txt)

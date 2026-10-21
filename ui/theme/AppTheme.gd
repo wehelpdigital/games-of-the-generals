@@ -1,46 +1,107 @@
 class_name AppTheme
 extends RefCounted
-## The game's UI look, generated in code: chunky "candy" buttons with a pressed-down lip, cream
-## cards with plum ink borders and drop shadows, Lilita One headings and Fredoka body text. Screens
-## pick a variation ("PrimaryButton", "CardPanel", "TitleLabel"...) and use the small factories
-## below so every screen stays consistent.
+## The game's UI look, generated in code from the active interface theme (UiThemes): button shapes,
+## cards, rows, pills, fields, tooltips, fonts and the palette below. The default, Cartoon Candy,
+## has chunky "candy" buttons with a pressed-down lip, cream cards with plum ink borders and drop
+## shadows, Lilita One headings and Fredoka body text. Screens pick a variation ("PrimaryButton",
+## "CardPanel", "TitleLabel"...) and use the small factories below so every screen stays
+## consistent. apply_theme() switches the look; UIRoot.apply_ui_theme() also rebuilds the screens.
 
-const INK := Color("1d1736")
-const PAPER := Color("fff8ec")
+# Hues that mean the same in every theme (team colours, rarities, medals, status dots), so they
+# stay constants; other scripts use them in their own constants.
 const PINK := Color("ff4f8b")
 const BLUE := Color("3d8bff")
-const YELLOW := Color("ffcf3f")
 const MINT := Color("27c98f")
 const PURPLE := Color("8b5cf6")
-const RED := Color("ff5a5f")
-const MUTED := Color("6e678c")
 const GOLD := Color("ffb703")
-const SILVER := Color("b9c2d6")
 const BRONZE := Color("e08e45")
 
-const BUTTONS := {
-	"Primary": {"bg": PINK, "text": Color.WHITE},
-	"Secondary": {"bg": BLUE, "text": Color.WHITE},
-	"Accent": {"bg": YELLOW, "text": INK},
-	"Success": {"bg": MINT, "text": Color.WHITE},
-	"Danger": {"bg": RED, "text": Color.WHITE},
-	"Ghost": {"bg": PAPER, "text": INK},
-}
+# Set from the active theme (these are Cartoon Candy's).
+static var INK := Color("1d1736")  ## Text, outlines and ink lines.
+static var PAPER := Color("fff8ec")  ## Cards.
+static var YELLOW := Color("ffcf3f")  ## Warm highlight with INK text on it.
+static var RED := Color("ff5a5f")  ## Errors and danger.
+static var MUTED := Color("6e678c")  ## Secondary text.
+static var SILVER := Color("b9c2d6")
+static var SURFACE := Color("ffffff")  ## Rows and text fields.
+static var LINE := Color("1d1736")  ## Panel borders.
+static var OUTLINE := Color("1d1736")  ## Outlines and shadows behind light text.
+static var FOCUS := Color("ff4f8b")  ## Focused fields and the caret.
+static var PRIMARY := PINK  ## Button colours of the theme's kinds...
+static var SECONDARY := BLUE
+static var ACCENT := Color("ffcf3f")
+static var SUCCESS := MINT
+static var DANGER := Color("ff5a5f")
+static var ICON := Color("1d1736")  ## Tint for one-colour icons.
 
+## Button kinds: {"bg": Color, "text": Color}, from the active theme.
+static var BUTTONS := {}
+static var theme_id := UiThemes.DEFAULT
+
+static var _spec: Dictionary = UiThemes.get_spec(UiThemes.DEFAULT)
 static var _theme: Theme
 static var _heading: Font
+static var _display: Font
+static var _body: Font
+static var _fonts := {}  # Font spec key -> Font, shared by every theme built.
+static var _previews := {}  # Theme id -> Theme, for Settings' preview tiles.
+
+
+static func _static_init() -> void:
+	_use(_saved_theme())
 
 
 static func get_theme() -> Theme:
 	if _theme == null:
-		_theme = _build()
+		_theme = _build(_spec)
 	return _theme
 
 
+## Switches the interface theme: the palette and fonts above change, and the shared Theme resource
+## is refilled in place, so every control using it restyles at once. Colours that scripts stored on
+## controls when building them only change when those controls are rebuilt (UIRoot does that).
+static func apply_theme(id: String) -> void:
+	_use(id)
+	if _theme == null:
+		return
+	var fresh := _build(_spec)
+	_theme.clear()
+	_theme.merge_with(fresh)
+	_theme.default_font = fresh.default_font
+	_theme.default_font_size = fresh.default_font_size
+
+
+## A finished Theme for any interface theme, without switching to it (Settings' preview tiles).
+static func preview_theme(id: String) -> Theme:
+	if not _previews.has(id):
+		_previews[id] = _build(UiThemes.get_spec(id))
+	return _previews[id]
+
+
+## Bold UI text (pills, tiles, chips, eyebrows): Lilita One in Cartoon Candy.
 static func heading_font() -> Font:
 	if _heading == null:
-		_heading = load("res://assets/fonts/LilitaOne-Regular.ttf")
+		_heading = _font(_spec, "heading")
 	return _heading
+
+
+## The theme's showpiece face, on buttons, HeadingLabel and TitleLabel (often the heading font).
+static func display_font() -> Font:
+	if _display == null:
+		_display = _font(_spec, "display")
+	return _display
+
+
+## The theme's text font (Fredoka in Cartoon Candy).
+static func body_font() -> Font:
+	if _body == null:
+		_body = _font(_spec, "body")
+	return _body
+
+
+## How much the theme scales display text (buttons, headings, titles): wide faces are set smaller.
+static func display_scale() -> float:
+	return float(_display_spec(_spec).get("scale", 1.0))
 
 
 # --- Factories --------------------------------------------------------------------------------
@@ -65,6 +126,8 @@ static func label(text: String, kind := "", size := 0, color := Color(0, 0, 0, 0
 	if kind != "":
 		l.theme_type_variation = kind if kind.ends_with("Label") else kind + "Label"
 	if size > 0:
+		if l.theme_type_variation in ["HeadingLabel", "TitleLabel"]:
+			size = roundi(size * display_scale())
 		l.add_theme_font_size_override("font_size", size)
 	if color.a > 0.0:
 		l.add_theme_color_override("font_color", color)
@@ -78,16 +141,18 @@ static func card(kind := "Card") -> PanelContainer:
 	return p
 
 
-## A coloured rounded "pill" (status chips, prices, badges).
+## A coloured rounded "pill" (status chips, prices, badges). Text that would be hard to read on
+## `bg` switches to ink or white.
 static func pill(text: String, bg: Color, fg := Color.WHITE, size := 18) -> PanelContainer:
 	var p := PanelContainer.new()
-	var style := _box(bg, 999, 3, INK)
+	var shape: Dictionary = _spec["shape"]
+	var style := _box(bg, shape["pill_radius"], shape["pill_border"], LINE)
 	style.set_content_margin_all(6)
 	style.content_margin_left = 14
 	style.content_margin_right = 14
 	p.add_theme_stylebox_override("panel", style)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var l := label(text, "", size, fg)
+	var l := label(text, "", size, readable_on(bg, fg))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_font_override("font", heading_font())
 	p.add_child(l)
@@ -98,10 +163,24 @@ static func pill(text: String, bg: Color, fg := Color.WHITE, size := 18) -> Pane
 static func set_pill(p: PanelContainer, text: String, bg: Color, fg := Color.WHITE) -> void:
 	var l := p.get_child(0) as Label
 	l.text = text
-	l.add_theme_color_override("font_color", fg)
+	l.add_theme_color_override("font_color", readable_on(bg, fg))
 	var style := p.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
 	style.bg_color = bg
 	p.add_theme_stylebox_override("panel", style)
+
+
+## `preferred` when it is readable on `bg` (3:1, for bold display text), else whichever of ink or
+## white reads better.
+static func readable_on(bg: Color, preferred := Color.WHITE) -> Color:
+	if bg.a < 0.5 or UiThemes.contrast(preferred, bg) >= 3.0:
+		return preferred
+	return INK if UiThemes.contrast(INK, bg) >= UiThemes.contrast(Color.WHITE, bg) else Color.WHITE
+
+
+## The theme's button shape in any colour, for buttons coloured in code. `state`: "normal",
+## "hover", "pressed" or "disabled" (the colour is adjusted to match).
+static func button_style(bg: Color, state := "normal") -> StyleBoxFlat:
+	return _button_box(_spec, bg, state, roundi(24 * display_scale()))
 
 
 ## JSON numbers arrive as floats; show them as whole numbers ("1200", not "1200.0").
@@ -203,11 +282,13 @@ static func _fit_width(scroll: Control, child: Control, max_width: float) -> voi
 	child.custom_minimum_size.x = minf(max_width, scroll.size.x - 32.0)
 
 
-## Soft cream glow behind menu content so text stays readable over the busy 3D board.
+## Soft glow behind menu content so it stands out from the busy 3D board: cream in Cartoon Candy,
+## a dark vignette in the darker themes.
 static func backdrop_glow(strength := 0.8) -> TextureRect:
+	var glow: Color = _spec["colors"]["glow"]
 	var gradient := Gradient.new()
-	gradient.set_color(0, Color(PAPER, strength))
-	gradient.set_color(1, Color(PAPER, 0.0))
+	gradient.set_color(0, Color(glow, strength))
+	gradient.set_color(1, Color(glow, 0.0))
 	var tex := GradientTexture2D.new()
 	tex.gradient = gradient
 	tex.fill = GradientTexture2D.FILL_RADIAL
@@ -265,127 +346,291 @@ static func hover_scale(control: Control, grow := 1.05) -> float:
 	return maxf(1.0, 1.0 + (room - 1.0) / 1.1)
 
 
+# --- Active theme -----------------------------------------------------------------------------
+
+## The saved choice (ui/ui_theme in user://settings.cfg, as UIRoot stores it). Test scenes use
+## Cartoon Candy so their screenshots don't depend on the machine; --ui-theme=<id> picks another.
+static func _saved_theme() -> String:
+	var id := UiThemes.DEFAULT
+	var testing := false
+	for arg: String in OS.get_cmdline_args():
+		testing = testing or arg.begins_with("res://tests/")
+	var config := ConfigFile.new()
+	if not testing and config.load("user://settings.cfg") == OK:
+		id = str(config.get_value("ui", "ui_theme", id))
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--ui-theme="):
+			id = arg.trim_prefix("--ui-theme=")
+	return id if UiThemes.has(id) else UiThemes.DEFAULT
+
+
+static func _use(id: String) -> void:
+	theme_id = id if UiThemes.has(id) else UiThemes.DEFAULT
+	_spec = UiThemes.get_spec(theme_id)
+	var c: Dictionary = _spec["colors"]
+	INK = c["ink"]
+	PAPER = c["paper"]
+	YELLOW = c["yellow"]
+	RED = c["red"]
+	MUTED = c["muted"]
+	SILVER = c["silver"]
+	SURFACE = c["surface"]
+	LINE = c["line"]
+	OUTLINE = c["outline"]
+	FOCUS = c["focus"]
+	ICON = c.get("icon", c["ink"])
+	BUTTONS = {}
+	for kind: String in _spec["buttons"]:
+		BUTTONS[kind] = {"bg": _spec["buttons"][kind][0], "text": _spec["buttons"][kind][1]}
+	PRIMARY = BUTTONS["Primary"]["bg"]
+	SECONDARY = BUTTONS["Secondary"]["bg"]
+	ACCENT = BUTTONS["Accent"]["bg"]
+	SUCCESS = BUTTONS["Success"]["bg"]
+	DANGER = BUTTONS["Danger"]["bg"]
+	_heading = null
+	_display = null
+	_body = null
+
+
 # --- Theme ------------------------------------------------------------------------------------
 
-static func _build() -> Theme:
+static func _build(spec: Dictionary) -> Theme:
+	var c: Dictionary = spec["colors"]
+	var shape: Dictionary = spec["shape"]
+	var heading := _font(spec, "display")
+	var scale := float(_display_spec(spec).get("scale", 1.0))
 	var theme := Theme.new()
-	theme.default_font = CosmeticLibrary.display_font()
+	theme.default_font = _font(spec, "body")
 	theme.default_font_size = 20
 
-	theme.set_color("font_color", "Label", INK)
+	theme.set_color("font_color", "Label", c["ink"])
 
-	for kind: String in BUTTONS:
+	var button_size := roundi(24 * scale)
+	for kind: String in spec["buttons"]:
 		var type := kind + "Button"
 		theme.set_type_variation(type, "Button")
-		var bg: Color = BUTTONS[kind]["bg"]
-		var fg: Color = BUTTONS[kind]["text"]
-		theme.set_stylebox("normal", type, _candy(bg, false))
-		theme.set_stylebox("hover", type, _candy(bg.lightened(0.12), false))
-		theme.set_stylebox("pressed", type, _candy(bg.darkened(0.06), true))
-		theme.set_stylebox("disabled", type, _candy(bg.lerp(Color("c9c4d9"), 0.7), false))
+		var bg: Color = spec["buttons"][kind][0]
+		var fg: Color = spec["buttons"][kind][1]
+		for state: String in ["normal", "hover", "pressed", "disabled"]:
+			var box := _button_box(spec, bg, state, button_size)
+			if kind == "Ghost" and shape.get("ghost_border", 0) > 0:
+				box.set_border_width_all(shape["ghost_border"])
+				box.border_color = c["line"]
+			theme.set_stylebox(state, type, box)
 		theme.set_stylebox("focus", type, StyleBoxEmpty.new())
-		theme.set_font("font", type, heading_font())
-		theme.set_font_size("font_size", type, 24)
+		theme.set_constant("align_to_largest_stylebox", type, 0)  # Text follows the face down when pressed.
+		theme.set_font("font", type, heading)
+		theme.set_font_size("font_size", type, button_size)
 		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 			theme.set_color(state, type, fg)
 		theme.set_color("font_disabled_color", type, Color(fg, 0.7))
-		if fg == Color.WHITE:
-			theme.set_color("font_outline_color", type, INK)
-			theme.set_constant("outline_size", type, 6)
+		if shape["text_outline"] > 0 and UiThemes.contrast(fg, c["outline"]) > 4.5:
+			theme.set_color("font_outline_color", type, c["outline"])
+			theme.set_constant("outline_size", type, shape["text_outline"])
 
 	theme.set_type_variation("CardPanel", "PanelContainer")
-	var card_style := _box(PAPER, 28, 4, INK)
+	var card_style := _shape_box(spec, c["paper"], shape["card_radius"], shape["card_border"], c["line"])
 	card_style.set_content_margin_all(26)
-	card_style.shadow_color = Color(INK, 0.35)
-	card_style.shadow_offset = Vector2(0, 8)
-	card_style.shadow_size = 2
+	var shadow: Array = shape["card_shadow"]
+	card_style.shadow_color = Color(shape.get("shadow_color", c["outline"]), shadow[0])
+	card_style.shadow_offset = shadow[1]
+	card_style.shadow_size = shadow[2]
 	theme.set_stylebox("panel", "CardPanel", card_style)
 
 	theme.set_type_variation("RowPanel", "PanelContainer")
-	var row := _box(Color.WHITE, 18, 3, INK)
+	var row := _shape_box(spec, c["surface"], shape["row_radius"], shape["row_border"], shape.get("row_line", c["line"]))
 	row.set_content_margin_all(10)
 	row.content_margin_left = 14
 	row.content_margin_right = 12
 	theme.set_stylebox("panel", "RowPanel", row)
 
 	theme.set_type_variation("BarPanel", "PanelContainer")
-	var bar := _box(Color(PAPER, 0.94), 22, 3, INK)
+	var bar := _shape_box(spec, Color(c["paper"], 0.94), shape["bar_radius"], shape["bar_border"], c["line"])
 	bar.set_content_margin_all(8)
 	bar.content_margin_left = 14
 	bar.content_margin_right = 14
 	theme.set_stylebox("panel", "BarPanel", bar)
 
 	theme.set_type_variation("TitleLabel", "Label")
-	theme.set_font("font", "TitleLabel", heading_font())
-	theme.set_font_size("font_size", "TitleLabel", 72)
-	theme.set_color("font_color", "TitleLabel", Color.WHITE)
-	theme.set_color("font_outline_color", "TitleLabel", INK)
-	theme.set_constant("outline_size", "TitleLabel", 16)
-	theme.set_color("font_shadow_color", "TitleLabel", Color(INK, 0.6))
-	theme.set_constant("shadow_offset_y", "TitleLabel", 6)
+	theme.set_font("font", "TitleLabel", heading)
+	theme.set_font_size("font_size", "TitleLabel", roundi(72 * scale))
+	theme.set_color("font_color", "TitleLabel", c["title"])
+	theme.set_color("font_outline_color", "TitleLabel", c.get("title_outline", c["outline"]))
+	theme.set_constant("outline_size", "TitleLabel", shape["title_outline"])
+	var title_shadow: Array = shape["title_shadow"]
+	theme.set_color("font_shadow_color", "TitleLabel", Color(shape.get("title_shadow_color", c["outline"]), title_shadow[0]))
+	theme.set_constant("shadow_offset_y", "TitleLabel", title_shadow[1])
 
 	theme.set_type_variation("HeadingLabel", "Label")
-	theme.set_font("font", "HeadingLabel", heading_font())
-	theme.set_font_size("font_size", "HeadingLabel", 36)
-	theme.set_color("font_color", "HeadingLabel", INK)
+	theme.set_font("font", "HeadingLabel", heading)
+	theme.set_font_size("font_size", "HeadingLabel", roundi(36 * scale))
+	theme.set_color("font_color", "HeadingLabel", c["ink"])
 
 	theme.set_type_variation("MutedLabel", "Label")
 	theme.set_font_size("font_size", "MutedLabel", 18)
-	theme.set_color("font_color", "MutedLabel", MUTED)
+	theme.set_color("font_color", "MutedLabel", c["muted"])
 
-	var input := _box(Color.WHITE, 16, 3, INK)
+	var input := _shape_box(spec, c["surface"], shape["field_radius"], shape["field_border"], shape.get("field_line", c["line"]))
 	input.content_margin_left = 16
 	input.content_margin_right = 16
 	input.content_margin_top = 10
 	input.content_margin_bottom = 10
 	theme.set_stylebox("normal", "LineEdit", input)
 	var focused := input.duplicate() as StyleBoxFlat
-	focused.border_color = PINK
+	focused.border_color = c["focus"]
+	focused.set_border_width_all(maxi(shape["field_border"], 2))
 	theme.set_stylebox("focus", "LineEdit", focused)
-	theme.set_color("font_color", "LineEdit", INK)
-	theme.set_color("font_placeholder_color", "LineEdit", MUTED)
-	theme.set_color("caret_color", "LineEdit", PINK)
-	theme.set_color("selection_color", "LineEdit", Color(PINK, 0.3))
+	theme.set_color("font_color", "LineEdit", c["ink"])
+	theme.set_color("font_placeholder_color", "LineEdit", c["muted"])
+	theme.set_color("caret_color", "LineEdit", c["focus"])
+	theme.set_color("selection_color", "LineEdit", Color(c["focus"], 0.3))
 
-	var scroll_grab := _box(Color(INK, 0.5), 8, 0, INK)
+	var square := shape.get("pixel", false) as bool
+	var scroll_grab := _shape_box(spec, Color(c["ink"], 0.5), 0 if square else 8, 0, c["ink"])
 	scroll_grab.set_content_margin_all(4)
 	theme.set_stylebox("grabber", "VScrollBar", scroll_grab)
 	theme.set_stylebox("grabber_highlight", "VScrollBar", scroll_grab)
 	theme.set_stylebox("grabber_pressed", "VScrollBar", scroll_grab)
-	var scroll_bg := _box(Color(INK, 0.08), 8, 0, INK)
+	var scroll_bg := _shape_box(spec, Color(c["ink"], 0.08), 0 if square else 8, 0, c["ink"])
 	scroll_bg.set_content_margin_all(4)
 	theme.set_stylebox("scroll", "VScrollBar", scroll_bg)
 
-	# Tooltips: a dark rounded card with light text (Label's ink colour would vanish on them).
-	var tip := _box(INK, 12, 3, PAPER)
+	# Tooltips: a dark card with light text (Label's ink colour would vanish on them).
+	var tip := _shape_box(spec, c["ink"], shape["tip_radius"], 3, c["paper"])
 	tip.content_margin_left = 14
 	tip.content_margin_right = 14
 	tip.content_margin_top = 8
 	tip.content_margin_bottom = 8
-	tip.shadow_color = Color(INK, 0.35)
+	tip.shadow_color = Color(c["outline"], 0.35)
 	tip.shadow_size = 4
 	theme.set_stylebox("panel", "TooltipPanel", tip)
-	theme.set_color("font_color", "TooltipLabel", PAPER)
+	theme.set_color("font_color", "TooltipLabel", c["paper"])
 	theme.set_color("font_shadow_color", "TooltipLabel", Color(0, 0, 0, 0))
 	theme.set_font_size("font_size", "TooltipLabel", 18)
 	return theme
 
 
-static func _candy(bg: Color, pressed: bool) -> StyleBoxFlat:
-	var s := _box(bg, 18, 3, INK)
-	s.border_width_bottom = 3 if pressed else 7
+## A button face in the theme's style:
+## - candy / chamfer / pixel: a thick bottom lip (pixel also a right one) that thins when pressed;
+## - flat / skew / ink: no lip; pressed, the face drops a little (skew glows, ink casts a printed
+##   shadow that the face presses into).
+## The text is centred on the visible face above the lip, a pixel high (centred by the numbers
+## looks low), corrected per font (fonts' capitals sit high or low in their line box; measured by
+## tests/UiThemeShots).
+static func _button_box(spec: Dictionary, bg: Color, state: String, font_size := 24) -> StyleBoxFlat:
+	var c: Dictionary = spec["colors"]
+	var shape: Dictionary = spec["shape"]
+	var style := str(shape["button"])
+	var pressed := state == "pressed"
+	var face := bg
+	var pale := bg.get_luminance() > 0.8  # Lightening a near-white face wouldn't show; shade it.
+	match state:
+		"hover":
+			face = bg.darkened(0.05) if pale else bg.lightened(0.12)
+		"pressed":
+			face = bg.darkened(0.1 if pale else 0.06)
+		"disabled":
+			face = bg.lerp(c.get("disabled", c["silver"].lerp(c["paper"], 0.35)), 0.7)
+	var border: int = shape["button_border"]
+	var s := _shape_box(spec, face, shape["button_radius"], border, shape.get("button_line", c["line"]))
+	var lip: int = shape["lip"]
+	var drop := 0.0  # How far the face moves down when pressed.
+	if style in ["candy", "chamfer", "pixel"] and lip > border:
+		s.border_width_bottom = border if pressed else lip
+		drop = (lip - border) / 2.0 if pressed else 0.0
+		if style == "pixel":
+			s.border_width_right = border if pressed else border + 2
+	elif pressed:
+		drop = 2.0 if style == "ink" else 1.0
+		s.expand_margin_top = -drop  # Draw the whole face a little lower.
+		s.expand_margin_bottom = drop
+	if style == "skew":
+		s.skew = Vector2(shape.get("skew", 0.18), 0.0)
+		s.expand_margin_left = -5.0  # Keep the slanted corners inside the button (scroll boxes clip).
+		s.expand_margin_right = -5.0
+		s.shadow_color = Color(bg, 0.6 if state == "hover" else 0.45)
+		s.shadow_size = 4 if pressed else 10
+	var button_shadow: Array = shape.get("button_shadow", [])
+	if not button_shadow.is_empty() and state != "disabled":
+		s.shadow_color = Color(c["outline"], button_shadow[0])
+		s.shadow_offset = button_shadow[1] * (0.4 if pressed else 1.0)
+		s.shadow_size = button_shadow[2]
+	# Up 1 px, plus the font's own correction (capitals that sit low in their line box), scaled.
+	var nudge := 1.0 + float(_display_spec(spec).get("nudge", 0.0)) * font_size / 24.0
+	var pad := 7.0
+	var bottom_rest := float(lip if style in ["candy", "chamfer", "pixel"] and lip > border else border)
 	s.content_margin_left = 22
-	s.content_margin_right = 22
-	s.content_margin_top = 12.0 + (4.0 if pressed else 0.0)
-	s.content_margin_bottom = 12.0
+	s.content_margin_right = 22 + (2.0 if style == "pixel" else 0.0)
+	s.content_margin_top = roundf(pad + border - nudge + drop)
+	s.content_margin_bottom = roundf(pad + bottom_rest + nudge - drop)
+	if style == "pixel" and pressed:
+		s.content_margin_left += 1
+		s.content_margin_right -= 1
 	return s
 
 
+static func _candy(bg: Color, pressed: bool) -> StyleBoxFlat:
+	return _button_box(_spec, bg, "pressed" if pressed else "normal", roundi(24 * display_scale()))
+
+
 static func _box(bg: Color, radius: int, border: int, border_color: Color) -> StyleBoxFlat:
+	return _shape_box(_spec, bg, radius, border, border_color)
+
+
+## A flat box in the theme's corner style: round, chamfered (cut corners), hand-cut (uneven
+## corners) or pixel-square without antialiasing.
+static func _shape_box(spec: Dictionary, bg: Color, radius: int, border: int, border_color: Color) -> StyleBoxFlat:
+	var shape: Dictionary = spec["shape"]
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
 	s.set_corner_radius_all(radius)
 	s.set_border_width_all(border)
 	s.border_color = border_color
 	s.anti_aliasing = true
+	if shape.get("pixel", false):
+		s.set_corner_radius_all(0)
+		s.anti_aliasing = false
+	elif radius < 999:
+		var chamfer: Variant = shape.get("chamfer", false)
+		if chamfer:
+			s.corner_detail = 1
+			if chamfer is String and chamfer == "diagonal":
+				s.corner_radius_top_right = 0
+				s.corner_radius_bottom_left = 0
+		elif shape.get("hand_cut", false) or str(shape["button"]) == "ink":
+			s.corner_radius_top_left = roundi(radius * 0.6)
+			s.corner_radius_top_right = roundi(radius * 1.4)
+			s.corner_radius_bottom_right = roundi(radius * 0.8)
+			s.corner_radius_bottom_left = roundi(radius * 1.6)
 	return s
+
+
+static func _display_spec(spec: Dictionary) -> Dictionary:
+	return spec["fonts"].get("display", spec["fonts"]["heading"])
+
+
+## A theme font: "heading", "display" or "body". Theme fonts fall back to Fredoka for symbols
+## they lack.
+static func _font(spec: Dictionary, role: String) -> Font:
+	var f: Dictionary = _display_spec(spec) if role == "display" else spec["fonts"][role]
+	var path := str(f["path"])
+	var weight := int(f.get("wght", 0))
+	var spacing: Array = f.get("spacing", [0, 0])
+	if path == "res://assets/fonts/Fredoka.ttf":
+		return CosmeticLibrary.display_font(weight if weight > 0 else 650)
+	var key := "%s|%d|%d|%d" % [path, weight, spacing[0], spacing[1]]
+	if _fonts.has(key):
+		return _fonts[key]
+	var base: Font = load(path)
+	var font: Font = base
+	if path != "res://assets/fonts/LilitaOne-Regular.ttf":
+		var variation := FontVariation.new()
+		variation.base_font = base
+		if weight > 0:
+			variation.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
+		variation.spacing_top = spacing[0]
+		variation.spacing_bottom = spacing[1]
+		variation.fallbacks = [CosmeticLibrary.display_font()]
+		font = variation
+	_fonts[key] = font
+	return font

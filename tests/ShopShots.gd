@@ -32,9 +32,12 @@ func _ready() -> void:
 	ApiManager.user = {"username": "tester", "credits": 1200}
 	ui.show_screen("shop")
 	await _shot("shop_featured", 1.2)
+	_check_off_season(shop)
 	shop.call("_switch", "themes")
 	await _shot("shop_themes", 1.0)
 	check((shop.get("_content") as Control).get_child_count() > 3, "the Themes tab lists theme shelves")
+	(shop.get("_scroll") as ScrollContainer).scroll_vertical = 100000  # The Holidays group: only those on sale.
+	await _shot("shop_themes_holidays", 0.6)
 	shop.call("_open_theme", "great_wave")
 	await _shot("shop_theme_great_wave", 1.0)
 	shop.call("_open_preview", "look", "fb_treasure_seas")
@@ -95,6 +98,61 @@ func _ready() -> void:
 
 
 const FEATURED_KEY := "featured"
+
+
+## Off-season holidays stay out of the shop: their items, Featured Boards and theme shelves come
+## back by themselves when the holiday does. Here the server says Halloween is on sale and
+## Valentine's Day is not, whatever today's date is.
+func _check_off_season(shop: Screen) -> void:
+	var saved: Dictionary = Loadout.shop_items.duplicate(true)
+	var off: Array = []
+	for entry: Dictionary in CosmeticCatalog.CATEGORIES:
+		var category: String = entry["key"]
+		for slug: String in CosmeticCatalog.slugs(category):
+			var season := CosmeticCatalog.season_of(category, slug)
+			if season in ["valentines", "halloween"]:
+				var key := "%s/%s" % [category, slug]
+				var info: Dictionary = (Loadout.shop_items.get(key, {}) as Dictionary).duplicate()
+				info["available"] = season == "halloween"
+				Loadout.shop_items[key] = info
+				if season == "valentines":
+					off.append([category, slug])
+	Loadout.shop_items["bundle/fb_valentines"] = {"available": false}
+	Loadout.shop_items["bundle/fb_halloween"] = {"available": true}
+	check(not off.is_empty(), "there are Valentine's items to hide (%d)" % off.size())
+	check((shop.call("_season_items", "valentines") as Array).is_empty() and not (shop.call("_season_items", "halloween") as Array).is_empty(),
+		"Seasonal: only the holiday on sale is listed")
+	check(not shop.call("_theme_shown", "valentines") and shop.call("_theme_shown", "halloween") and shop.call("_theme_shown", "great_wave"),
+		"Themes: the off-season holiday shelf is hidden; on-sale holidays and every collection stay")
+	var leaked := off.filter(func(pair: Array) -> bool: return (shop.call("_shown_slugs", pair[0]) as Array).has(pair[1]))
+	check(leaked.is_empty(), "category grids and search skip off-season items %s" % [leaked])
+	var boards: Array = shop.call("_carousel_boards")
+	check(not boards.has("fb_valentines") and boards.has("fb_halloween") and boards.has("fb_great_wave"), "Featured Boards: off-season sets are hidden")
+	shop.call("_switch", "seasonal")
+	var text := _texts(shop.get("_content") as Control)
+	check(not text.contains("Returns") and not text.contains("Valentine"), "the Seasonal tab has no off-season cards")
+	shop.call("_switch", "themes")
+	text = _texts(shop.get("_content") as Control)
+	check(not text.contains("Valentine") and text.contains("Halloween"), "the Themes tab lists only on-sale holidays")
+	var shop_search: LineEdit = shop.get("_shop_search")
+	shop_search.text = "love"
+	shop_search.text_changed.emit("love")
+	text = _texts(shop.get("_content") as Control)
+	var found := off.filter(func(pair: Array) -> bool: return text.contains(str(CosmeticCatalog.info(pair[0], pair[1]).get("name", "?"))))
+	check(found.is_empty(), "search finds no off-season items %s" % [found])
+	shop_search.text = ""
+	shop_search.text_changed.emit("")
+	Loadout.shop_items = saved
+	shop.call("_switch", "featured")
+
+
+## Every label's text under `node`, joined.
+func _texts(node: Node) -> String:
+	var out := ""
+	for child in node.find_children("*", "Label", true, false):
+		out += (child as Label).text + "
+"
+	return out
 
 
 ## docs/cosmetics_catalog.json for the server: {category: {label, items: {slug: {name, rarity, desc,

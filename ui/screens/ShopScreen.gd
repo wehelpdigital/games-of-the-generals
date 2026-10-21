@@ -346,6 +346,31 @@ func _search_query() -> String:
 	return _shop_search.text.strip_edges().to_lower()
 
 
+## Off-season holiday items, sets and shelves stay out of the shop until their holiday comes round
+## (or an admin puts it on sale; the server marks the rest unavailable). Test mode too. My Board
+## still shows what you own.
+func _shown(category: String, slug: String) -> bool:
+	return Loadout.season_of(category, slug) == "" or Loadout.available(category, slug)
+
+
+func _shown_slugs(category: String) -> Array:
+	return CosmeticCatalog.slugs(category).filter(func(slug: String) -> bool: return _shown(category, slug))
+
+
+func _board_shown(slug: String) -> bool:
+	return FeaturedBoards.season_of(slug) == "" or FeaturedBoards.available(slug)
+
+
+## A theme's items the shop shows (all of them, unless it is an off-season holiday).
+func _theme_items(tag: String) -> Array:
+	return Collections.items(tag).filter(func(pair: Array) -> bool: return _shown(pair[0], pair[1]))
+
+
+## Themes worth a tile: every collection and style, and the holidays on sale now.
+func _theme_shown(tag: String) -> bool:
+	return not _theme_items(tag).is_empty()
+
+
 func _section_title(text: String, note := "") -> Control:
 	var box := AppTheme.vbox(2)
 	var title := AppTheme.label(text, "HeadingLabel", 26)
@@ -373,7 +398,7 @@ func _grid_of(pairs: Array) -> GridContainer:
 func _build_featured() -> void:
 	var today := Time.get_date_dict_from_system()
 	for occasion: String in Seasons.ORDER:
-		if Seasons.is_live(occasion, today):
+		if not _season_items(occasion).is_empty():  # On sale now.
 			_content.add_child(_season_banner(occasion, true))
 	_content.add_child(_section_title("Featured Boards", "Complete looks, from the arena to the toppers. Buy the set for about 20% off, or wear the pieces you own."))
 	_carousel_box = AppTheme.vbox(10)
@@ -402,7 +427,8 @@ func _featured_items() -> Array:
 	for key: String in Loadout.shop_items:
 		var info: Dictionary = Loadout.shop_items[key]
 		var parts := key.split("/")
-		if parts.size() == 2 and info.get("featured", false) and not CosmeticCatalog.info(parts[0], parts[1]).is_empty():
+		if parts.size() == 2 and info.get("featured", false) and not CosmeticCatalog.info(parts[0], parts[1]).is_empty() \
+				and _shown(parts[0], parts[1]):
 			picked.append([parts[0], parts[1]])
 	var pool: Array = []
 	for entry: Dictionary in CosmeticCatalog.CATEGORIES:
@@ -437,7 +463,7 @@ func _build_category(category: String) -> void:
 		blurb += "\nSome icon art by Lorc and Delapouite, game-icons.net, CC BY 3.0."
 	_content.add_child(_section_title(CosmeticCatalog.label(category), blurb))
 	var pairs: Array = []
-	for slug: String in CosmeticCatalog.slugs(category):
+	for slug: String in _shown_slugs(category):
 		pairs.append([category, slug])
 	if pairs.is_empty():
 		_content.add_child(AppTheme.label("Coming soon.", "MutedLabel"))
@@ -448,7 +474,7 @@ func _build_category(category: String) -> void:
 ## Every item, in any category, whose name, category or description matches the search.
 func _build_search_results() -> void:
 	var query := _search_query()
-	var themes := Collections.listed().filter(func(t: String) -> bool: return Collections.name_of(t).to_lower().contains(query))
+	var themes := Collections.listed().filter(func(t: String) -> bool: return Collections.name_of(t).to_lower().contains(query) and _theme_shown(t))
 	if not themes.is_empty():
 		_content.add_child(_section_title("Themes"))
 		_content.add_child(_theme_grid(themes.slice(0, 8)))
@@ -456,7 +482,7 @@ func _build_search_results() -> void:
 	for entry: Dictionary in CosmeticCatalog.CATEGORIES:
 		var category: String = entry["key"]
 		var label := str(entry["label"]).to_lower()
-		for slug: String in CosmeticCatalog.slugs(category):
+		for slug: String in _shown_slugs(category):
 			var item := CosmeticCatalog.info(category, slug)
 			if str(item.get("name", slug)).to_lower().contains(query) or label.contains(query) or str(item.get("desc", "")).to_lower().contains(query) \
 					or Collections.name_of(Collections.theme_of(category, slug)).to_lower().contains(query):
@@ -473,7 +499,7 @@ func _build_search_results() -> void:
 ## The Themes tab: a tile for every theme (pop-culture sets, styles, holidays); tap one for its shelf.
 func _build_themes() -> void:
 	_content.add_child(_section_title("Themes", "Every item in the shop, grouped by look. Each theme has a Featured Board: the whole look, ready to try on."))
-	var listed := Collections.listed()
+	var listed := Collections.listed().filter(_theme_shown)  # Holidays only while they are on.
 	for group: Array in [["Pop-culture sets", Collections.ORDER], ["Styles", Collections.STYLES], ["Holidays", Seasons.ORDER]]:
 		var slugs: Array = (group[1] as Array).filter(func(t: String) -> bool: return t in listed)
 		if not slugs.is_empty():
@@ -483,14 +509,18 @@ func _build_themes() -> void:
 
 ## One theme's shelf: its banner, its Featured Board(s), then every item.
 func _build_theme(tag: String) -> void:
+	if not _theme_shown(tag):  # An off-season holiday (an old link): the theme list instead.
+		_theme = ""
+		_build_themes()
+		return
 	var back := AppTheme.button("< All themes", "Ghost", _switch.bind(THEMES), 44)
 	back.add_theme_font_size_override("font_size", 16)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_content.add_child(back)
 	_content.add_child(_theme_banner(tag, false))
-	for board: String in FeaturedBoards.of_theme(tag):
+	for board: String in FeaturedBoards.of_theme(tag).filter(_board_shown):
 		_content.add_child(_board_showcase(board))
-	var pairs := Collections.items(tag)
+	var pairs := _theme_items(tag)
 	var owned := pairs.filter(func(pair: Array) -> bool: return Loadout.owns(pair[0], pair[1])).size()
 	_content.add_child(_section_title("All %d items" % pairs.size(), "You own %d of them." % owned if not Loadout.test_mode() else ""))
 	_content.add_child(_grid_of(pairs))
@@ -529,7 +559,7 @@ func _theme_tile(tag: String) -> PanelContainer:
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title.clip_text = true
 	box.add_child(title)
-	box.add_child(_outlined("%d items" % Collections.items(tag).size(), 14))
+	box.add_child(_outlined("%d items" % _theme_items(tag).size(), 14))
 	return card
 
 
@@ -574,12 +604,12 @@ func _theme_banner(tag: String, linked: bool) -> PanelContainer:
 	var blurb := _outlined(Collections.blurb_of(tag), 16)
 	blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_child(blurb)
-	var line := "%d items" % Collections.items(tag).size()
+	var line := "%d items" % _theme_items(tag).size()
 	if Collections.is_holiday(tag):
-		line += "  ·  " + ("On sale now" if Seasons.is_live(tag) else "Returns %s" % Seasons.returns_text(tag))
+		line += "  ·  On sale now"  # Off-season holidays are not in the shop.
 	words.add_child(_outlined(line, 15))
 	row.add_child(words)
-	var boards := FeaturedBoards.of_theme(tag)
+	var boards := FeaturedBoards.of_theme(tag).filter(_board_shown)
 	var go: Button
 	if linked:
 		go = ProfileUi.colored_button("Shop the theme", AppTheme.PAPER, AppTheme.INK, _open_theme.bind(tag), 50)
@@ -614,7 +644,7 @@ func _fill_carousel() -> void:
 
 
 func _carousel_boards() -> Array:
-	return FeaturedBoards.all().filter(func(slug: String) -> bool: return FeaturedBoards.season_of(slug) == "" or FeaturedBoards.available(slug))
+	return FeaturedBoards.all().filter(_board_shown)
 
 
 func _step_carousel(step: int) -> void:
@@ -730,37 +760,33 @@ func _try_board(slug: String) -> void:
 	ui.show_screen("my_board", {"try_look": slug})
 
 
-## Every holiday collection, on-sale ones first, then by how soon each comes back.
+## The holiday collections on sale now. Off-season ones come back by themselves with their holiday.
 func _build_seasonal() -> void:
-	var today := Time.get_date_dict_from_system()
-	var order: Array = Seasons.ORDER.duplicate()
-	order.sort_custom(func(a: String, b: String) -> bool:
-		var la := Seasons.is_live(a, today)
-		var lb := Seasons.is_live(b, today)
-		if la != lb:
-			return la
-		return _days_until(a, today) < _days_until(b, today))
-	for occasion: String in order:
+	var shown := 0
+	for occasion: String in Seasons.ORDER:
 		var found := _season_items(occasion)
 		if found.is_empty():
 			continue
 		_content.add_child(_season_banner(occasion, false))
 		_content.add_child(_grid_of(found))
+		shown += 1
+	if shown == 0:
+		_content.add_child(_section_title("Seasonal", "No holiday collection is on sale right now. Holiday items show up here while their holiday is on."))
 
 
+## The occasion's items on sale now (none while it is off-season).
 func _season_items(occasion: String) -> Array:
 	var found: Array = []
 	for entry: Dictionary in CosmeticCatalog.CATEGORIES:
 		var category: String = entry["key"]
 		for slug: String in CosmeticCatalog.slugs(category):
-			if str(CosmeticCatalog.info(category, slug).get("season", "")) == occasion:
+			if str(CosmeticCatalog.info(category, slug).get("season", "")) == occasion and _shown(category, slug):
 				found.append([category, slug])
 	return found
 
 
 ## A big coloured banner for an occasion; on the Featured page it links to the collection.
 func _season_banner(occasion: String, linked: bool) -> PanelContainer:
-	var live := Seasons.is_live(occasion)
 	var card := PanelContainer.new()
 	var style := ProfileUi.box(Seasons.color_of(occasion), 22, 4)
 	style.set_content_margin_all(18)
@@ -775,8 +801,7 @@ func _season_banner(occasion: String, linked: bool) -> PanelContainer:
 	title.add_theme_constant_override("outline_size", 8)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_child(title)
-	var line := "%s  ·  %d items  ·  %s" % [Seasons.window_text(occasion), _season_items(occasion).size(),
-		"On sale now" if live else "Returns %s" % Seasons.returns_text(occasion)]
+	var line := "%s  ·  %d items  ·  On sale now" % [Seasons.window_text(occasion), _season_items(occasion).size()]
 	var sub := AppTheme.label(line, "", 16, Color.WHITE)
 	sub.add_theme_color_override("font_outline_color", AppTheme.INK)
 	sub.add_theme_constant_override("outline_size", 5)
@@ -789,13 +814,6 @@ func _season_banner(occasion: String, linked: bool) -> PanelContainer:
 		go.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(go)
 	return card
-
-
-func _days_until(occasion: String, today: Dictionary) -> int:
-	var start := str(Seasons.OCCASIONS.get(occasion, {}).get("start", "01-01")).split("-")
-	var now := int(today["month"]) * 31 + int(today["day"])
-	var then := int(start[0]) * 31 + int(start[1])
-	return posmod(then - now, 12 * 31)
 
 
 func _build_extras() -> void:
@@ -1234,7 +1252,7 @@ func _play_preview_effect() -> void:
 
 
 func _step_preview(direction: int) -> void:
-	var all := FeaturedBoards.all() if _preview_category == LOOK else CosmeticCatalog.slugs(_preview_category)
+	var all := FeaturedBoards.all().filter(_board_shown) if _preview_category == LOOK else _shown_slugs(_preview_category)
 	if all.is_empty():
 		return
 	var index := all.find(_preview_slug)
@@ -1251,7 +1269,7 @@ func _fill_results() -> void:
 	(_results.get_parent() as Control).custom_minimum_size.y = 80.0 if query != "" else 40.0
 	var found := 0
 	if query == "" and _preview_category == LOOK:
-		for slug: String in FeaturedBoards.all():
+		for slug: String in FeaturedBoards.all().filter(_board_shown):
 			var b := AppTheme.button(FeaturedBoards.name_of(slug), "Ghost", _open_preview.bind(LOOK, slug), 34)
 			b.add_theme_font_size_override("font_size", 14)
 			_icon_when_ready(b, "featured", slug)
@@ -1264,7 +1282,7 @@ func _fill_results() -> void:
 		if query == "" and category != _preview_category:
 			continue
 		var label := str(entry["label"])
-		for slug: String in CosmeticCatalog.slugs(category):
+		for slug: String in _shown_slugs(category):
 			var name_text := str(CosmeticCatalog.info(category, slug).get("name", slug))
 			if query != "" and not (name_text.to_lower().contains(query) or label.to_lower().contains(query)):
 				continue

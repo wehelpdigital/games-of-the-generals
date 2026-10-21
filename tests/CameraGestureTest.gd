@@ -82,6 +82,39 @@ func _ready() -> void:
 	await _touch(0, false, center + Vector2(-120, 80))
 	await get_tree().create_timer(0.8).timeout
 
+	# Two fingers sliding up together tilt the view down toward eye level, and back.
+	rig.reset_view()
+	await get_tree().create_timer(0.8).timeout
+	var pitch: float = rig.get("_target_pitch")
+	distance = rig.get("_target_distance")
+	await _touch(0, true, center + Vector2(-70, 60))
+	await _touch(1, true, center + Vector2(70, 60))
+	for i in 30:
+		await _drag(0, center + Vector2(-70, 60 - 10 * (i + 1)), Vector2(0, -10))
+		await _drag(1, center + Vector2(70, 60 - 10 * (i + 1)), Vector2(0, -10))
+	check(rig.get("_target_pitch") > pitch + 20.0, "two fingers sliding up tilt the view down (%.1f -> %.1f)" % [pitch, rig.get("_target_pitch")])
+	check(is_equal_approx(rig.get("_target_pitch"), rig.max_pitch_deg), "the tilt stops at eye level")
+	check(absf(rig.get("_target_distance") - distance) < 0.01 and (rig.get("_target_pan") as Vector2).length() < 0.01,
+		"a tilt doesn't zoom or pan")
+	for i in 10:
+		await _drag(0, center + Vector2(-70, -240 + 10 * (i + 1)), Vector2(0, 10))
+		await _drag(1, center + Vector2(70, -240 + 10 * (i + 1)), Vector2(0, 10))
+	check(rig.get("_target_pitch") < rig.max_pitch_deg - 10.0, "sliding back down tilts back up")
+	await _touch(0, false, center + Vector2(-70, -140))
+	await _touch(1, false, center + Vector2(70, -140))
+	# The mouse: left-drag up on empty board tilts down to eye level too.
+	rig.reset_view()
+	await get_tree().create_timer(0.8).timeout
+	await _button(MOUSE_BUTTON_LEFT, true, empty, 0)
+	for i in 30:
+		await _motion(empty + Vector2(0, -20 * (i + 1)), Vector2(0, -20), 0)
+	await _button(MOUSE_BUTTON_LEFT, false, empty + Vector2(0, -600), 0)
+	check(is_equal_approx(rig.get("_target_pitch"), rig.max_pitch_deg), "dragging up with the mouse reaches eye level")
+	await get_tree().create_timer(0.6).timeout
+	check(rig.camera.global_position.y > 0.3, "at eye level the camera stays above the table (%.2f)" % rig.camera.global_position.y)
+	rig.reset_view()
+	await get_tree().create_timer(0.8).timeout
+
 	# A finger holding a piece doesn't move the camera.
 	rig.reset_view()
 	await get_tree().create_timer(0.8).timeout

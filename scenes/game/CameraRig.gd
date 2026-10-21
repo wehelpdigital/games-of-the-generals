@@ -2,11 +2,12 @@ class_name CameraRig
 extends Node3D
 ## Tactical camera orbiting the board centre, with clamped yaw/pitch/zoom/pan and smoothing.
 ##
-## Mouse: left-drag on empty board orbits, right- or middle-drag pans, the wheel zooms toward the
-## cursor, double-click on empty board resets the view.
+## Mouse: left-drag on empty board orbits (drag up to tilt down to the pieces' eye level), right- or
+## middle-drag pans, the wheel zooms toward the cursor, double-click on empty board resets the view.
 ## Touch: the board sticks to the fingers. One finger on empty board pans (small movements stay
-## taps), two fingers pinch-zoom, pan and twist all at once (twist within the turn limit), and a
-## flick keeps gliding. Double-tap empty board resets.
+## taps), two fingers pinch-zoom, pan and twist all at once (twist within the turn limit), two
+## fingers sliding up or down together tilt the view (down to eye level), and a flick keeps
+## gliding. Double-tap empty board resets.
 ## Board3D sees input first and consumes it when the pointer grabs a piece, so dragging your own
 ## pieces during setup still moves them.
 
@@ -15,7 +16,7 @@ signal view_moved(moved: bool)  ## The player moved the view away from (or back 
 @export var camera: Camera3D
 @export_range(-85.0, -20.0) var pitch_deg := -58.0
 @export var min_pitch_deg := -82.0
-@export var max_pitch_deg := -32.0
+@export var max_pitch_deg := -5.0         ## Lowest tilt: about the pieces' eye level.
 @export var yaw_limit_deg := 30.0          ## Orbit range around the player's own side.
 @export var distance := 12.6
 @export var min_distance := 6.5
@@ -29,6 +30,12 @@ const FLING_FRICTION := 5.5  ## How quickly a flicked board glides to a stop (pe
 const FLING_MIN_SPEED := 0.6  ## Board units per second below which a release doesn't glide.
 const PORTRAIT_DISTANCE := 1.32  ## How much further back the camera sits on portrait screens.
 const PORTRAIT_PITCH := -64.0
+const TILT_PER_PX := 0.2  ## Degrees of tilt per pixel of a two-finger slide.
+const TWO_FINGER_DECIDE_PX := 14.0  ## Two fingers travel this far before the gesture picks tilt or pinch/pan.
+## Below this pitch the look point rises toward the pieces' middle (EYE_LIFT), so at eye level
+## they sit in the middle of the screen instead of along its bottom.
+const LIFT_FROM_PITCH := -32.0
+const EYE_LIFT := 0.45
 
 var _base_yaw := 0.0
 var _yaw := 0.0
@@ -49,6 +56,7 @@ var _touch_prev: Dictionary = {}  # index -> position at the last gesture step
 var _touch_start: Dictionary = {}  # index -> where the finger went down (dead zone)
 var _gesture_live := false  # Fingers are moving the camera (past the dead zone, or two fingers).
 var _velocity := Vector2.ZERO  # Pan speed in board units per second, for the glide after a flick.
+var _two_mode := ""  # What the current two-finger gesture does: "" (undecided), "tilt" or "free".
 var _flinging := false
 
 ## Returns true while the board holds a piece under the finger (dragging it), so the camera
@@ -158,7 +166,7 @@ func _apply(delta: float) -> void:
 	_pan = _pan.lerp(_target_pan, w)
 
 	var yaw := deg_to_rad(_base_yaw + _yaw)
-	var pivot := Vector3(_pan.x, 0.0, _pan.y).rotated(Vector3.UP, yaw)
+	var pivot := Vector3(_pan.x, _lift(), _pan.y).rotated(Vector3.UP, yaw)
 	var offset := Vector3(0.0, 0.0, _distance)
 	offset = offset.rotated(Vector3.RIGHT, deg_to_rad(_pitch)).rotated(Vector3.UP, yaw)
 	camera.position = pivot + offset
@@ -186,6 +194,11 @@ func _fit_aspect() -> void:
 	camera.keep_aspect = Camera3D.KEEP_WIDTH if _portrait else Camera3D.KEEP_HEIGHT
 	if _portrait != was_portrait and not attract:
 		reset_view()
+
+
+## How far the look point rises above the table at the current pitch (0 from LIFT_FROM_PITCH up).
+func _lift() -> float:
+	return EYE_LIFT * clampf(inverse_lerp(LIFT_FROM_PITCH, max_pitch_deg, _pitch), 0.0, 1.0)
 
 
 func _home_distance() -> float:
@@ -251,12 +264,14 @@ func _on_touch(event: InputEventScreenTouch) -> void:
 		if _touches.size() >= 2:
 			_gesture_live = true  # Two fingers always move the camera.
 			_settle()
+			_two_mode = ""
 		elif event.double_tap and not _blocked():
 			reset_view()
 		return
 	_touches.erase(event.index)
 	_touch_prev.erase(event.index)
 	_touch_start.erase(event.index)
+	_two_mode = ""
 	if _touches.is_empty():
 		_flinging = _gesture_live and _velocity.length() > FLING_MIN_SPEED
 		_gesture_live = false
@@ -291,6 +306,19 @@ func _step_touch(delta: float) -> void:
 		var b0: Vector2 = _touch_prev[ids[1]]
 		var a1: Vector2 = _touches[ids[0]]
 		var b1: Vector2 = _touches[ids[1]]
+		if _two_mode == "":
+			# The last positions stay put until the gesture is decided, so a0/b0 are where the
+			# fingers started and nothing they did is lost.
+			_two_mode = _pick_two_mode(a1 - a0, b1 - b0)
+			if _two_mode == "":
+				return
+		if _two_mode == "tilt":
+			_pitch = clampf(_pitch - ((a1.y - a0.y) + (b1.y - b0.y)) * 0.5 * TILT_PER_PX, min_pitch_deg, max_pitch_deg)
+			_target_pitch = _pitch
+			_apply(0.0)
+			for index: int in ids:
+				_touch_prev[index] = _touches[index]
+			return
 		var zoom := 1.0
 		if a0.distance_to(b0) > 1.0 and a1.distance_to(b1) > 1.0:
 			zoom = a0.distance_to(b0) / a1.distance_to(b1)
@@ -298,6 +326,18 @@ func _step_touch(delta: float) -> void:
 		_drag_points((a0 + b0) * 0.5, (a1 + b1) * 0.5, zoom, turn, delta)
 	for index: int in ids:
 		_touch_prev[index] = _touches[index]
+
+
+## Decides what a two-finger gesture does once the fingers have travelled a little (`ta` and `tb`
+## since they came down): both sliding up
+## or down together (side by side, same direction, spread unchanged) tilts; anything else is the
+## usual pinch, pan and twist. "" while still undecided.
+func _pick_two_mode(ta: Vector2, tb: Vector2) -> String:
+	if maxf(ta.length(), tb.length()) < TWO_FINGER_DECIDE_PX:
+		return ""
+	var vertical := absf(ta.y) > absf(ta.x) * 1.4 and absf(tb.y) > absf(tb.x) * 1.4
+	var together := signf(ta.y) == signf(tb.y) and minf(absf(ta.y), absf(tb.y)) > maxf(absf(ta.y), absf(tb.y)) * 0.45
+	return "tilt" if vertical and together else "free"
 
 
 ## Moves the camera so the board point that was under `from` ends up under `to`, after zooming by

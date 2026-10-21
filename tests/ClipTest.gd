@@ -34,6 +34,8 @@ func _ready() -> void:
 			problems.append("%s: no ClipDirector.act_%s" % [slug, act])
 		if not SoundIndex.SFX.has(ClipStyles.sound_of(slug)):
 			problems.append("%s: sound %s is missing" % [slug, ClipStyles.sound_of(slug)])
+		if ClipStyles.charge_of(slug) != "" and not SoundIndex.SFX.has(ClipStyles.charge_of(slug)):
+			problems.append("%s: charge sound %s is missing" % [slug, ClipStyles.charge_of(slug)])
 		if item.has("season"):
 			seasonal += 1
 			if not Seasons.OCCASIONS.has(str(item["season"])):
@@ -42,6 +44,9 @@ func _ready() -> void:
 			problems.append("%s: unknown collection %s" % [slug, item["collection"]])
 	check(problems.is_empty(), "every style has its fields, act, sound and tags%s" % ("" if problems.is_empty() else ": " + "; ".join(problems)))
 	check(seasonal >= 6, "%d holiday clips" % seasonal)
+	var anime := styles.keys().filter(func(slug: String) -> bool: return CosmeticCatalog.collection_of("clip", slug) == "anime_power")
+	check(anime.size() >= 10 and Collections.exists("anime_power") and not FeaturedBoards.of_theme("anime_power").is_empty(),
+		"the Anime Power set: %d clips, its own theme shelf and Featured Board" % anime.size())
 	var props_missing: Array[String] = []
 	for prop: String in _props_used():
 		if not ClipProps.has(prop) or ClipProps.texture(prop, 64) == null:
@@ -78,15 +83,15 @@ func _ready() -> void:
 		var outcome := "defender" if slug.length() % 2 == 0 else "attacker"  # Both directions get played.
 		ui.play_clash({"attacker": {"side": Ranks.WHITE, "rank": "COL"}, "defender": {"side": Ranks.BLACK, "rank": ""},
 			"outcome": outcome, "viewer": Ranks.WHITE, "reveal": false, "style": slug})
-		# Clip time as the tweens see it: the frame deltas while it still shows (the frame it ends in
-		# isn't counted, so one slow frame on the test machine can't fail it).
+		# Clip time as the tweens see it: the frame deltas while it still shows, each capped at a
+		# 30 fps frame, so a hitch on the test machine (a file loading) can't fail it.
 		var length := 0.0
 		var checked := false
 		while cut_in.visible and length < 4.0:
 			await get_tree().process_frame
 			if not cut_in.visible:
 				break
-			length += get_process_delta_time()
+			length += minf(get_process_delta_time(), SPEED / 30.0)
 			if not checked and length > 0.62 + 0.55:
 				checked = true
 				if slug != ClipStyles.CLASSIC and cut_in.stage.get_child_count() <= 4:

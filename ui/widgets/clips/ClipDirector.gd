@@ -48,6 +48,8 @@ func run() -> void:
 	var act := ClipStyles.act_of(style)
 	var sound := ClipStyles.sound_of(style)
 	at(maxf(0.0, HIT - ClipStyles.lead_of(style)), _play_sound.bind(sound))
+	if ClipStyles.charge_of(style) != "":
+		_play_sound(ClipStyles.charge_of(style), -4.0)
 	if act != "" and has_method("act_" + act):
 		call("act_" + act)
 	else:
@@ -658,6 +660,663 @@ func act_palayok_smash() -> void:
 	say("PALAYOK!", l + Vector2(0, -badge * 0.75), AppTheme.PINK, HIT)
 	react_dizzy(HIT)
 
+# --- Anime Power --------------------------------------------------------------------------------
+# Generic power moves from the genre with looks of our own: power up, then cut loose. Each has a
+# charge-up, a big moment (focus lines, flash, shake) and a comic word.
+
+func act_overdrive_beam() -> void:
+	var heat := [AppTheme.RED, Color("ff9f1c")]
+	var hand := w + Vector2(dir * badge * 0.62, badge * 0.05)
+	aura(0.0, 0.8, [AppTheme.YELLOW, Color("ff7a12"), AppTheme.RED])
+	vibrate(win_badge, 0.0, 0.4)
+	rumble(0.04, 0.36)
+	var ball := charge(hand, heat, 0.0, 0.4, 0.8)
+	say("FULL POWER!", w + Vector2(0, -badge * 0.9), Color("ff7a12"), 0.06, 0.3)
+	var far := Vector2(view.x + 80.0 if dir > 0 else -80.0, hand.y)
+	mega_beam(hand, far, heat, 0.42, 0.4)
+	flash_at(0.42, 0.9, Color(1, 0.95, 0.85))
+	shake_at(0.44, 1.4)
+	focus_lines(l, 0.44, 0.32)
+	say("BLAST OFF!", l + Vector2(0, -badge * 0.72), AppTheme.RED, 0.46)
+	react_fly(0.45, Vector2(dir * view.x * 0.85, -badge * 0.2), 2.0)
+	at(0.86, _shrink_away.bind(ball))
+
+
+func act_solar_orb() -> void:
+	var sun := [Color("ff7a12"), Color("fff3b0")]
+	var above := Vector2(w.x + dir * badge * 0.25, maxf(badge * 0.62, w.y - badge * 1.3))
+	aura(0.0, 0.5, [AppTheme.YELLOW, Color("ff7a12")])
+	var lift := tw()
+	lift.tween_property(win_badge, "rotation", deg_to_rad(-8.0 * dir), 0.2)
+	lift.tween_interval(0.25)
+	lift.tween_property(win_badge, "rotation", deg_to_rad(10.0 * dir), 0.08)
+	lift.tween_property(win_badge, "rotation", 0.0, 0.25)
+	var ball := charge(above, sun, 0.0, 0.44, 1.5)
+	rumble(0.08, 0.34)
+	say("GATHER UP!", above + Vector2(-dir * badge * 1.15, 0), Color("ff7a12"), 0.1, 0.3)
+	var t := tw()
+	t.tween_interval(0.45)
+	t.tween_property(ball, "position", l, 0.11).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_property(ball, "scale", Vector2.ONE * 2.6, 0.14)
+	t.parallel().tween_property(ball, "modulate:a", 0.0, 0.3)
+	boom(l, 0.56, [Color("ff7a12"), AppTheme.YELLOW, AppTheme.RED])
+	focus_lines(l, 0.56, 0.28)
+	say("SOLAR SLAM!", l + Vector2(0, -badge * 0.72), Color("ff7a12"), 0.58)
+	react_burn(0.57)
+
+
+func act_tempest_orb() -> void:
+	var storm := [AppTheme.PURPLE, Color("b8fff0")]
+	var palm := w + Vector2(dir * badge * 0.58, badge * 0.05)
+	var ball := charge(palm, storm, 0.0, 0.34, 0.62)
+	swirl(ball, Color("b8fff0"), 0.95)
+	burst(palm, "streak", [Color("b8fff0"), Color.WHITE], 10, Vector2(-1, -1), 0.0, 0.3, Vector2(0.3, 0.6), 0.05)
+	var start := winner.position
+	var t := tw()
+	t.tween_interval(0.36)
+	t.tween_property(winner, "position:x", start.x + (l.x - w.x) - dir * badge * 0.98, 0.1).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	t.tween_interval(0.28)
+	t.tween_property(winner, "position:x", start.x, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	ghost_trail(0.36, 0.1)
+	var b := tw()
+	b.tween_interval(0.36)
+	b.tween_property(ball, "position", l + Vector2(-dir * badge * 0.28, 0), 0.1).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	b.tween_property(ball, "scale", Vector2.ONE * 1.2, 0.16)
+	b.tween_property(ball, "scale", Vector2.ONE * 2.4, 0.08)
+	b.parallel().tween_property(ball, "modulate:a", 0.0, 0.12)
+	for i in 3:
+		impact_small(l + Vector2(randf_range(-0.3, 0.3), randf_range(-0.3, 0.3)) * badge, 0.47 + i * 0.05)
+	shake_at(0.47, 0.7)
+	focus_lines(l, 0.47, 0.34)
+	say("WHIRRR!", l + Vector2(0, -badge * 0.72), AppTheme.PURPLE, 0.48)
+	flash_at(0.62, 0.7, Color(0.9, 0.85, 1.0))
+	shake_at(0.62, 1.2)
+	react_fly(0.62, Vector2(dir * view.x * 0.7, -badge * 0.6), 3.0)
+
+
+func act_blaze_uppercut() -> void:
+	var fire := [AppTheme.YELLOW, Color("ff7a12"), AppTheme.RED]
+	aura(0.0, 0.62, fire)
+	say("BURN!", w + Vector2(0, -badge * 0.88), AppTheme.RED, 0.04, 0.3)
+	var start := winner.position
+	var low := start + Vector2((l.x - w.x) - dir * badge * 0.6, badge * 0.34)
+	var high := low + Vector2(dir * badge * 0.15, -badge * 1.05)
+	var t := tw()
+	t.tween_interval(0.22)
+	t.tween_property(winner, "position", low, 0.13).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	t.parallel().tween_property(win_badge, "rotation", deg_to_rad(-15.0 * dir), 0.13)
+	t.tween_property(winner, "position", high, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(win_badge, "rotation", deg_to_rad(22.0 * dir), 0.14)
+	t.tween_interval(0.12)
+	t.tween_property(winner, "position", start, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(win_badge, "rotation", 0.0, 0.22)
+	ghost_trail(0.22, 0.27, Color(1.0, 0.6, 0.3, 0.55))
+	flame_arc(l + Vector2(-dir * badge * 0.25, 0), 0.35, 0.16)
+	impact_star(l + Vector2(-dir * badge * 0.2, badge * 0.15), 0.42)
+	focus_lines(l, 0.42, 0.24)
+	say("UPPERCUT!", l + Vector2(dir * badge * 0.25, -badge * 0.78), Color("ff7a12"), 0.44)
+	react_fly(0.42, Vector2(dir * badge * 0.4, -view.y * 0.95), 2.5)
+
+
+func act_shadow_swarm() -> void:
+	var shade := Color(0.3, 0.24, 0.48)
+	burst(w, "puff", [Color(0.88, 0.88, 0.96), Color(0.62, 0.62, 0.72)], 12, Vector2(60, 220), -60.0, 0.5, Vector2(0.8, 1.4), 0.02)
+	say("SPLIT!", w + Vector2(0, -badge * 0.9), AppTheme.PURPLE, 0.04, 0.3)
+	var spots := [Vector2(-0.9, -0.75), Vector2(0.1, -1.05), Vector2(1.0, -0.65), Vector2(-1.0, 0.6), Vector2(0.15, 0.9), Vector2(1.05, 0.55)]
+	for i in spots.size():
+		var home := w + (spots[i] as Vector2) * badge * Vector2(0.62, 0.48)
+		home.x = clampf(home.x, badge * 0.3, view.x - badge * 0.3)
+		var copy := afterimage(home, Color(shade, 0.0))
+		copy.scale *= 0.6
+		var appear := 0.08 + i * 0.035
+		var leap := 0.3 + i * 0.03
+		var pile := l + Vector2(randf_range(-0.34, 0.34), randf_range(-0.4, 0.18)) * badge
+		burst(home, "puff", [Color(0.88, 0.88, 0.96)], 5, Vector2(30, 90), -40.0, 0.4, Vector2(0.5, 0.8), appear)
+		var t := tw()
+		t.tween_interval(appear)
+		t.tween_property(copy, "modulate:a", 0.96, 0.04)
+		t.tween_interval(leap - appear - 0.04)
+		t.tween_property(copy, "position", pile, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		t.parallel().tween_property(copy, "rotation", randf_range(-0.7, 0.7), 0.12)
+		t.tween_interval(0.8 - leap - 0.12)
+		t.tween_callback(_poof.bind(copy))
+	burst(l, "puff", [Color(0.95, 0.95, 1.0), Color(0.75, 0.75, 0.82)], 20, Vector2(100, 300), -40.0, 0.7, Vector2(1.0, 1.8), 0.44)
+	for i in 3:
+		burst(l + Vector2(randf_range(-0.4, 0.4), randf_range(-0.4, 0.3)) * badge, "star", [AppTheme.YELLOW, Color.WHITE], 6, Vector2(120, 260), 200.0, 0.4, Vector2(0.3, 0.5), 0.44 + i * 0.07)
+		shake_at(0.44 + i * 0.07, 0.6)
+	say("POW!", l + Vector2(-dir * badge * 0.5, -badge * 0.55), AppTheme.RED, 0.45, 0.35)
+	say("BAM!", l + Vector2(dir * badge * 0.5, -badge * 0.35), AppTheme.BLUE, 0.53, 0.3)
+	focus_lines(l, 0.44, 0.3)
+	react_squash(0.5)
+
+
+func act_cyclone_kick() -> void:
+	var start := winner.position
+	var t := tw()
+	t.tween_property(winner, "position", start + Vector2(0, -badge * 0.25), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_property(winner, "position", start + Vector2((l.x - w.x) - dir * badge * 0.72, -badge * 0.2), 0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.tween_interval(0.24)
+	t.tween_property(winner, "position", start, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw().tween_property(win_badge, "rotation", TAU * 4.0 * dir, 0.62).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	whirl(0.06, 0.6)
+	ghost_trail(0.14, 0.22, Color(0.75, 0.9, 1.0, 0.5))
+	for i in 3:
+		impact_star(l + Vector2(-dir * badge * 0.3, (0.2 - i * 0.2) * badge), 0.38 + i * 0.07)
+	burst(l, "streak", [Color.WHITE, Color("9fe3ff")], 14, Vector2(200, 480), 0.0, 0.4, Vector2(0.4, 0.8), 0.4)
+	focus_lines(l, 0.38, 0.3)
+	say("WHIRLWIND!", l + Vector2(0, -badge * 0.75), AppTheme.BLUE, 0.4)
+	react_fly(0.52, Vector2(dir * view.x * 0.65, -badge * 0.5), 3.0)
+
+
+func act_energy_disc() -> void:
+	var over := w + Vector2(0, -badge * 0.82)
+	over.y = maxf(over.y, badge * 0.4)
+	var disc := saw_disc(over, Color("ff4f8b"))
+	disc.scale = Vector2.ZERO
+	var t := tw()
+	t.tween_property(disc, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_interval(0.09)
+	t.tween_method(_arc_step.bind(disc, over, l, -badge * 0.25, false), 0.0, 1.0, 0.12)
+	t.tween_property(disc, "position", l + Vector2(dir * view.x * 0.7, -badge * 0.2), 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	say("HUMMM...", over + Vector2(-dir * badge * 0.95, 0), Color("ff4f8b"), 0.06, 0.28)
+	burst(over, "sparkle", [Color("ff4f8b"), Color.WHITE], 12, Vector2(-1, -1), 0.0, 0.3, Vector2(0.25, 0.45), 0.0)
+	slash_mark(l, 0.45, 0.0)
+	burst(l, "sparkle", [Color("ff4f8b"), Color.WHITE], 16, Vector2(160, 380), 0.0, 0.4, Vector2(0.3, 0.6), 0.45)
+	focus_lines(l, 0.45, 0.24)
+	say("SLICE!", l + Vector2(0, -badge * 0.72), Color("ff4f8b"), 0.46)
+	react_split(0.47)
+
+
+func act_storm_strike() -> void:
+	var hand := w + Vector2(dir * badge * 0.55, badge * 0.1)
+	var spark := charge(hand, [AppTheme.PURPLE, Color("fff3b0")], 0.0, 0.34, 0.45)
+	for i in 6:
+		bolt(hand + Vector2.from_angle(randf() * TAU) * badge * 0.45, hand, 0.04 + i * 0.05, Color(AppTheme.PURPLE, 0.75))
+	say("CRACKLE!", w + Vector2(0, -badge * 0.9), AppTheme.PURPLE, 0.06, 0.3)
+	vibrate(win_badge, 0.0, 0.34)
+	var start := winner.position
+	var t := tw()
+	t.tween_interval(0.36)
+	t.tween_property(winner, "position:x", start.x + (l.x - w.x) + dir * badge * 0.45, 0.08).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	t.tween_interval(0.34)
+	t.tween_property(winner, "position:x", start.x, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var s := tw()
+	s.tween_interval(0.36)
+	s.tween_property(spark, "position", l + Vector2(dir * badge * 0.5, 0), 0.08).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	s.tween_property(spark, "modulate:a", 0.0, 0.15)
+	ghost_trail(0.36, 0.08, Color(0.8, 0.7, 1.0, 0.55))
+	at(0.38, _streak.bind(w, l + Vector2(dir * badge * 0.5, 0), AppTheme.PURPLE))
+	for i in 3:
+		bolt(Vector2(l.x + randf_range(-0.4, 0.4) * badge, l.y - badge * 0.7), l, 0.44 + i * 0.05, Color(AppTheme.PURPLE, 0.75))
+	flash_at(0.44, 0.8, Color(0.92, 0.88, 1.0))
+	shake_at(0.44, 1.1)
+	focus_lines(l, 0.44, 0.26)
+	say("ZZRAK!", l + Vector2(0, -badge * 0.72), AppTheme.PURPLE, 0.45)
+	react_burn(0.45, Color(0.45, 0.4, 0.62))
+
+
+func act_inferno_spiral() -> void:
+	var fire := [AppTheme.YELLOW, Color("ff7a12"), AppTheme.RED]
+	aura(0.0, 0.72, fire)
+	vibrate(win_badge, 0.0, 0.18)
+	var start := winner.position
+	var t := tw()
+	t.tween_interval(0.18)
+	t.tween_property(winner, "position", start + Vector2((l.x - w.x) - dir * badge * 0.3, badge * 0.3), 0.12).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	t.tween_property(winner, "position", start + Vector2((l.x - w.x) - dir * badge * 0.1, -badge * 1.15), 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_interval(0.08)
+	t.tween_property(winner, "position", start, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw().tween_property(win_badge, "rotation", TAU * 2.0 * dir, 0.3).set_delay(0.3)
+	fire_spiral(l, 0.3, 0.32)
+	for i in 3:
+		impact_star(l + Vector2(randf_range(-0.2, 0.2) * badge, (0.25 - i * 0.35) * badge), 0.34 + i * 0.08)
+	focus_lines(l, 0.34, 0.34)
+	say("INFERNO!", l + Vector2(dir * badge * 0.6, -badge * 0.45), Color("ff7a12"), 0.4)
+	react_fly(0.42, Vector2(dir * badge * 0.2, -view.y), 3.0)
+
+
+func act_rapid_barrage() -> void:
+	var start := winner.position
+	var close := start + Vector2((l.x - w.x) - dir * badge * 0.88, 0)
+	var t := tw()
+	t.tween_property(winner, "position", close, 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	for i in 8:
+		t.tween_property(winner, "position:x", close.x + dir * badge * 0.16, 0.022)
+		t.tween_property(winner, "position:x", close.x, 0.022)
+	t.tween_property(winner, "position:x", close.x + dir * badge * 0.3, 0.04).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	t.tween_interval(0.2)
+	t.tween_property(winner, "position", start, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	for i in 14:
+		var spot := l + Vector2(-dir * badge * randf_range(0.1, 0.42), randf_range(-0.38, 0.38) * badge)
+		at(0.15 + i * 0.024, _jab.bind(spot))
+	for i in 6:
+		at(0.16 + i * 0.05, _play_sound.bind("clash_hit", -8.0, randf_range(0.9, 1.3)))
+	say("RAPID!", w + Vector2(0, -badge * 0.9), AppTheme.RED, 0.15, 0.3)
+	impact_star(l + Vector2(-dir * badge * 0.25, 0), 0.5)
+	focus_lines(l, 0.5, 0.26)
+	say("x100!", l + Vector2(0, -badge * 0.72), AppTheme.RED, 0.5)
+	react_fly(0.52, Vector2(dir * view.x * 0.7, -badge * 0.4), 2.0)
+
+
+func act_power_up_aura() -> void:
+	var fire := [Color.WHITE, AppTheme.YELLOW, Color("ff7a12")]
+	aura(0.0, 0.75, fire)
+	var glow := tw()
+	glow.tween_property(win_badge, "modulate", Color(1.35, 1.22, 0.85), 0.25)
+	glow.tween_interval(0.5)
+	glow.tween_property(win_badge, "modulate", Color.WHITE, 0.2)
+	for i in 3:
+		ring(w, 0.05 + i * 0.12, Color("ff7a12"))
+	rumble(0.0, 0.36)
+	vibrate(win_badge, 0.0, 0.36)
+	say("POWER UP!", w + Vector2(0, -badge * 0.92), Color("ff7a12"), 0.08, 0.3)
+	burst(w, "sparkle", [AppTheme.YELLOW, Color.WHITE], 16, Vector2(80, 220), -300.0, 0.5, Vector2(0.25, 0.5), 0.1)
+	var start := winner.position
+	var t := tw()
+	t.tween_interval(0.4)
+	t.tween_property(winner, "position:x", start.x + (l.x - w.x) - dir * badge * 0.62, 0.08).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	t.tween_interval(0.24)
+	t.tween_property(winner, "position:x", start.x, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	ghost_trail(0.4, 0.08, Color(1.0, 0.85, 0.45, 0.6))
+	impact_star(l + Vector2(-dir * badge * 0.3, 0), 0.48)
+	focus_lines(l, 0.48, 0.28, Color(1.0, 0.96, 0.8))
+	say("MAX POWER!", l + Vector2(0, -badge * 0.74), Color("ff7a12"), 0.5)
+	react_fly(0.49, Vector2(dir * view.x * 0.7, -badge * 0.8), 2.0)
+
+
+# --- Anime Power: shared pieces -------------------------------------------------------------------
+
+## A soft round glow, white with alpha (tinted by modulate).
+static var _soft_texture: Texture2D
+
+
+static func _soft() -> Texture2D:
+	if _soft_texture == null:
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+		g.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.7), Color(1, 1, 1, 0)])
+		var tex := GradientTexture2D.new()
+		tex.gradient = g
+		tex.width = 128
+		tex.height = 128
+		tex.fill = GradientTexture2D.FILL_RADIAL
+		tex.fill_from = Vector2(0.5, 0.5)
+		tex.fill_to = Vector2(0.5, 0.0)
+		_soft_texture = tex
+	return _soft_texture
+
+
+## A glowing energy orb with an ink edge; scale 1 is about a badge wide. `colors` = [body, heart].
+func orb(pos: Vector2, colors: Array) -> Node2D:
+	var holder := Node2D.new()
+	holder.position = pos
+	stage.add_child(holder)
+	var halo := Sprite2D.new()
+	halo.texture = _soft()
+	halo.modulate = Color(colors[0], 0.7)
+	halo.scale = Vector2.ONE * badge * 1.7 / 128.0
+	holder.add_child(halo)
+	holder.add_child(_disc(badge * 0.53, AppTheme.INK))
+	holder.add_child(_disc(badge * 0.47, colors[0]))
+	var heart := Sprite2D.new()
+	heart.texture = _soft()
+	heart.modulate = colors[colors.size() - 1]
+	heart.scale = Vector2.ONE * badge * 0.85 / 128.0
+	holder.add_child(heart)
+	var core := Sprite2D.new()
+	core.texture = _soft()
+	core.scale = Vector2.ONE * badge * 0.45 / 128.0
+	holder.add_child(core)
+	var shimmer := tw().set_loops(7)
+	shimmer.tween_property(heart, "scale", heart.scale * 1.15, 0.07)
+	shimmer.tween_property(heart, "scale", heart.scale, 0.07)
+	return holder
+
+
+## Power gathering at `pos`: sparks pulled in, rings closing in and an orb swelling to `size`.
+func charge(pos: Vector2, colors: Array, start: float, length: float, size: float) -> Node2D:
+	var o := orb(pos, colors)
+	o.scale = Vector2.ZERO
+	var t := tw()
+	t.tween_interval(start)
+	t.tween_property(o, "scale", Vector2.ONE * size, length).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	gather(pos, colors, start, length)
+	for i in 3:
+		ring_in(pos, start + i * length / 3.0, colors[0], length / 3.0 + 0.06)
+	return o
+
+
+## Sparks drawn in toward `pos` from all around.
+func gather(pos: Vector2, colors: Array, start: float, length: float) -> void:
+	var p := CPUParticles2D.new()
+	p.texture = FxTextures.texture("sparkle")
+	p.emitting = false
+	p.amount = 30
+	var life := maxf(0.15, length * 0.6)
+	p.lifetime = life
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE_SURFACE
+	p.emission_sphere_radius = badge * 0.95
+	p.gravity = Vector2.ZERO
+	p.initial_velocity_min = 0.0
+	p.initial_velocity_max = 0.0
+	var pull := 2.0 * badge * 0.95 / (life * life)  # Arrives at the centre as it fades.
+	p.radial_accel_min = -pull
+	p.radial_accel_max = -pull * 0.9
+	p.scale_amount_min = 0.25 * k
+	p.scale_amount_max = 0.55 * k
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.3, 1.0])
+	ramp.colors = PackedColorArray([Color(colors[0], 0.0), colors[0], Color.WHITE])
+	p.color_ramp = ramp
+	p.position = pos
+	stage.add_child(p)
+	at(start, _set_emitting.bind(p, true))
+	at(start + maxf(0.05, length - life * 0.9), _set_emitting.bind(p, false))
+
+
+## A ring closing in on `pos` (power being drawn in).
+func ring_in(pos: Vector2, start: float, color: Color, length: float) -> void:
+	var r := Sprite2D.new()
+	r.texture = FxTextures.texture("glow_ring")
+	r.modulate = Color(color, 0.0)
+	r.position = pos
+	r.scale = Vector2.ONE * 5.0 * k
+	stage.add_child(r)
+	var t := tw()
+	t.tween_interval(start)
+	t.tween_property(r, "modulate:a", 0.9, 0.04)
+	t.tween_property(r, "scale", Vector2.ONE * 0.4 * k, length).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.parallel().tween_property(r, "modulate:a", 0.0, length).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	t.tween_callback(r.queue_free)
+
+
+## A huge beam: an ink edge, a hot body, a white core and sparks streaming along it.
+func mega_beam(from: Vector2, to: Vector2, colors: Array, start: float, hold: float) -> void:
+	var lines: Array[Line2D] = [
+		line([from, from], Color(colors[1], 0.5), 132.0 * k),
+		line([from, from], AppTheme.INK, 88.0 * k),
+		line([from, from], colors[0], 74.0 * k),
+		line([from, from], Color("fff3b0"), 46.0 * k),
+		line([from, from], Color.WHITE, 26.0 * k),
+	]
+	for l2 in lines:
+		l2.visible = false
+		var t := tw()
+		t.tween_interval(start)
+		t.tween_callback(l2.set_visible.bind(true))
+		t.tween_method(_grow_line.bind(l2, from, to), 0.0, 1.0, 0.1)
+		t.tween_interval(hold)
+		t.tween_property(l2, "width", 0.0, 0.14)
+	var pulse := tw()
+	pulse.tween_interval(start + 0.1)
+	for i in 4:
+		pulse.tween_property(lines[2], "width", 84.0 * k, 0.05)
+		pulse.tween_property(lines[2], "width", 70.0 * k, 0.05)
+	var sparks := CPUParticles2D.new()
+	sparks.texture = FxTextures.texture("sparkle")
+	sparks.emitting = false
+	sparks.amount = 40
+	sparks.lifetime = 0.35
+	sparks.direction = (to - from).normalized()
+	sparks.spread = 8.0
+	sparks.gravity = Vector2.ZERO
+	sparks.initial_velocity_min = 1200.0 * k
+	sparks.initial_velocity_max = 1800.0 * k
+	sparks.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	sparks.emission_sphere_radius = 30.0 * k
+	sparks.scale_amount_min = 0.3 * k
+	sparks.scale_amount_max = 0.6 * k
+	sparks.color_ramp = FxTextures.gradient([Color.WHITE, colors[1]])
+	sparks.position = from
+	stage.add_child(sparks)
+	at(start + 0.04, _set_emitting.bind(sparks, true))
+	at(start + hold, _set_emitting.bind(sparks, false))
+
+
+## Manga focus lines rushing in on `pos` for the big moment.
+func focus_lines(pos: Vector2, start: float, hold: float, color := Color.WHITE) -> void:
+	var holder := Node2D.new()
+	holder.position = pos
+	holder.visible = false
+	stage.add_child(holder)
+	var reach := view.length()
+	for i in 36:
+		var a := TAU * i / 36.0 + randf_range(-0.05, 0.05)
+		var inner := badge * randf_range(0.78, 1.15)
+		var half := randf_range(0.01, 0.026)
+		var wedge := Polygon2D.new()
+		wedge.polygon = PackedVector2Array([Vector2.from_angle(a - half) * reach, Vector2.from_angle(a + half) * reach, Vector2.from_angle(a) * inner])
+		wedge.color = Color(color, 0.85)
+		holder.add_child(wedge)
+	at(start, holder.set_visible.bind(true))
+	var t := tw()
+	t.tween_interval(start + hold)
+	t.tween_property(holder, "modulate:a", 0.0, 0.12)
+
+
+## Flames of power rising off the winner's badge, with a glow behind it.
+func aura(start: float, length: float, colors: Array) -> void:
+	var middle := win_badge.size * 0.5
+	var glow := Sprite2D.new()
+	glow.texture = _soft()
+	glow.modulate = Color(colors[colors.size() - 1], 0.0)
+	glow.scale = Vector2.ONE * badge * 1.7 / 128.0
+	glow.position = middle
+	glow.show_behind_parent = true
+	win_badge.add_child(glow)
+	var p := CPUParticles2D.new()
+	p.texture = FxTextures.texture("flame")
+	p.emitting = false
+	p.amount = 36
+	p.lifetime = 0.45
+	p.local_coords = false
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE_SURFACE
+	p.emission_sphere_radius = badge * 0.44
+	p.direction = Vector2.UP
+	p.spread = 15.0
+	p.gravity = Vector2(0, -520.0 * k)
+	p.initial_velocity_min = 60.0 * k
+	p.initial_velocity_max = 150.0 * k
+	p.scale_amount_min = 0.45 * k
+	p.scale_amount_max = 0.95 * k
+	p.color_ramp = FxTextures.gradient(colors)
+	p.position = middle
+	p.show_behind_parent = true
+	win_badge.add_child(p)
+	var t := tw()
+	t.tween_interval(start)
+	t.tween_callback(_set_emitting.bind(p, true))
+	t.tween_property(glow, "modulate:a", 0.85, 0.12)
+	t.tween_interval(length)
+	t.tween_callback(_set_emitting.bind(p, false))
+	t.tween_property(glow, "modulate:a", 0.0, 0.2)
+
+
+## A node trembling with power.
+func vibrate(node: Control, start: float, length: float) -> void:
+	var home := node.position
+	var t := tw()
+	t.tween_interval(start)
+	for i in int(length / 0.04):
+		t.tween_property(node, "position", home + Vector2(randf_range(-4, 4), randf_range(-3, 3)) * k, 0.04)
+	t.tween_property(node, "position", home, 0.03)
+
+
+## A low rumble: small shakes in a row.
+func rumble(start: float, length: float) -> void:
+	for i in int(length / 0.09):
+		shake_at(start + i * 0.09, 0.25)
+
+
+## A copy of the winner's badge (shadow copies, afterimages).
+func afterimage(pos: Vector2, tint: Color) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = win_badge.texture
+	var size := maxf(1.0, maxf(win_badge.texture.get_width(), win_badge.texture.get_height()))
+	s.scale = Vector2.ONE * badge / size
+	s.modulate = tint
+	s.position = pos
+	stage.add_child(s)
+	return s
+
+
+## Fading copies left behind by the winner's badge as it dashes.
+func ghost_trail(start: float, length: float, tint := Color(1, 1, 1, 0.5)) -> void:
+	var count := maxi(2, int(length / 0.025))
+	for i in count:
+		at(start + i * length / count, _afterimage_now.bind(tint))
+
+
+## Spinning arms of light on an orb.
+func swirl(holder: Node2D, color: Color, length: float) -> void:
+	var spin := Node2D.new()
+	holder.add_child(spin)
+	for arm in 3:
+		var pts := PackedVector2Array()
+		for i in 14:
+			var u := i / 13.0
+			pts.append(Vector2.from_angle(arm * TAU / 3.0 + u * 4.2) * badge * 0.5 * u)
+		var l2 := Line2D.new()
+		l2.points = pts
+		l2.width = 7.0 * k
+		l2.default_color = color
+		l2.begin_cap_mode = Line2D.LINE_CAP_ROUND
+		l2.end_cap_mode = Line2D.LINE_CAP_ROUND
+		spin.add_child(l2)
+	tw().tween_property(spin, "rotation", -TAU * 6.0 * dir, length)
+
+
+## Wind arcs whirling around the winner's badge (they spin with it).
+func whirl(start: float, length: float) -> void:
+	var holder := Node2D.new()
+	holder.position = win_badge.size * 0.5
+	holder.visible = false
+	win_badge.add_child(holder)
+	for arm in 3:
+		var pts := PackedVector2Array()
+		for i in 10:
+			pts.append(Vector2.from_angle(arm * TAU / 3.0 + i * 0.16) * badge * (0.62 + i * 0.012))
+		for layer: Array in [[AppTheme.INK, 11.0], [Color("9fe3ff"), 6.0]]:
+			var l2 := Line2D.new()
+			l2.points = pts
+			l2.width = float(layer[1]) * k
+			l2.default_color = layer[0]
+			l2.begin_cap_mode = Line2D.LINE_CAP_ROUND
+			l2.end_cap_mode = Line2D.LINE_CAP_ROUND
+			holder.add_child(l2)
+	at(start, holder.set_visible.bind(true))
+	var t := tw()
+	t.tween_interval(start + length)
+	t.tween_property(holder, "modulate:a", 0.0, 0.12)
+
+
+## A spinning saw of energy with an ink edge.
+func saw_disc(pos: Vector2, color: Color) -> Node2D:
+	var holder := Node2D.new()
+	holder.position = pos
+	stage.add_child(holder)
+	var spin := Node2D.new()
+	holder.add_child(spin)
+	for layer: Array in [[AppTheme.INK, 64.0, 50.0], [color, 56.0, 43.0], [Color("ffd1e3"), 30.0, 26.0], [Color.WHITE, 16.0, 14.0]]:
+		var p := Polygon2D.new()
+		var pts := PackedVector2Array()
+		for pt: Vector2 in _star_points(float(layer[1]), float(layer[2]), 14):
+			pts.append(pt * k)
+		p.polygon = pts
+		p.color = layer[0]
+		spin.add_child(p)
+	tw().tween_property(spin, "rotation", TAU * 10.0 * dir, 1.0)
+	return holder
+
+
+## A crescent of fire swept upward through `pos` (uppercuts).
+func flame_arc(pos: Vector2, start: float, length: float) -> void:
+	var p := _fire_emitter(48)
+	stage.add_child(p)
+	_arc_point(0.0, p, pos)
+	at(start, _set_emitting.bind(p, true))
+	tw().tween_method(_arc_point.bind(p, pos), 0.0, 1.0, length).set_delay(start)
+	at(start + length, _set_emitting.bind(p, false))
+
+
+## A spiral of fire rising through `pos`.
+func fire_spiral(pos: Vector2, start: float, length: float) -> void:
+	var p := _fire_emitter(70)
+	stage.add_child(p)
+	_spiral_point(0.0, p, pos)
+	at(start, _set_emitting.bind(p, true))
+	tw().tween_method(_spiral_point.bind(p, pos), 0.0, 1.0, length).set_delay(start)
+	at(start + length, _set_emitting.bind(p, false))
+	burst(pos + Vector2(0, badge * 0.4), "flame", [AppTheme.YELLOW, Color("ff7a12"), AppTheme.RED], 18, Vector2(200, 420), -600.0, 0.5, Vector2(0.5, 1.0), start)
+
+
+func _fire_emitter(amount: int) -> CPUParticles2D:
+	var p := CPUParticles2D.new()
+	p.texture = _soft()
+	p.emitting = false
+	p.amount = amount
+	p.lifetime = 0.4
+	p.local_coords = false
+	p.spread = 180.0
+	p.gravity = Vector2(0, -380.0 * k)
+	p.initial_velocity_min = 10.0 * k
+	p.initial_velocity_max = 60.0 * k
+	p.scale_amount_min = 0.35 * k
+	p.scale_amount_max = 0.7 * k
+	p.color_ramp = FxTextures.gradient([Color.WHITE, AppTheme.YELLOW, Color("ff7a12"), AppTheme.RED])
+	return p
+
+
+func _arc_point(u: float, node: Node2D, center: Vector2) -> void:
+	if is_instance_valid(node):
+		var a := lerpf(PI * 0.55, -PI * 0.45, u)
+		node.position = center + Vector2(cos(a) * badge * 0.5 * dir, sin(a) * badge * 0.7)
+
+
+func _spiral_point(u: float, node: Node2D, center: Vector2) -> void:
+	if is_instance_valid(node):
+		var a := u * TAU * 2.5
+		node.position = center + Vector2(sin(a) * badge * 0.5, lerpf(badge * 0.5, -badge * 1.3, u))
+
+
+func _afterimage_now(tint: Color) -> void:
+	if not is_instance_valid(win_badge):
+		return
+	var s := afterimage(_local(win_badge.get_global_rect().get_center()), tint)
+	s.rotation = win_badge.rotation
+	stage.move_child(s, 0)  # Behind the fighters.
+	var t := tw()
+	t.tween_property(s, "modulate:a", 0.0, 0.18)
+	t.tween_callback(s.queue_free)
+
+
+## One jab of a rapid barrage: a quick copy of the winner's badge and a pop.
+func _jab(spot: Vector2) -> void:
+	var s := afterimage(spot - Vector2(dir * badge * 0.15, 0), Color(1, 1, 1, 0.7))
+	s.scale *= 0.5
+	var t := tw()
+	t.tween_property(s, "position", spot, 0.05)
+	t.tween_property(s, "modulate:a", 0.0, 0.08)
+	t.tween_callback(s.queue_free)
+	burst(spot, "star", [AppTheme.YELLOW, Color.WHITE], 4, Vector2(100, 220), 0.0, 0.25, Vector2(0.25, 0.4), 0.0)
+	ci.shake(0.25)
+
+
+func _poof(node: Node2D) -> void:
+	if is_instance_valid(node):
+		burst(node.position, "puff", [Color(0.9, 0.9, 0.98), Color(0.7, 0.7, 0.8)], 6, Vector2(40, 120), -60.0, 0.4, Vector2(0.6, 1.0), 0.0)
+		node.queue_free()
+
+
+func _disc(radius: float, color: Color) -> Polygon2D:
+	var p := Polygon2D.new()
+	var pts := PackedVector2Array()
+	for i in 40:
+		pts.append(Vector2.from_angle(TAU * i / 40.0) * radius)
+	p.polygon = pts
+	p.color = color
+	return p
+
 
 ## A style whose act is missing: a plain hit, so the clip still ends properly.
 func act_classic_fallback() -> void:
@@ -756,17 +1415,19 @@ func beam(from: Vector2, to: Vector2, color: Color, width: float, start: float, 
 
 
 ## A jagged lightning bolt that flickers twice.
-func bolt(from: Vector2, to: Vector2, start: float) -> void:
+func bolt(from: Vector2, to: Vector2, start: float, glow_color := Color(1, 1, 0.6, 0.6)) -> void:
 	var points: Array[Vector2] = []
 	var steps := 7
+	var normal := (to - from).orthogonal().normalized()
 	for i in steps + 1:
 		var p := from.lerp(to, float(i) / steps)
 		if i != 0 and i != steps:
-			p.x += randf_range(-34, 34) * k
+			p += normal * randf_range(-34, 34) * k
 		points.append(p)
-	var glow := line(points, Color(1, 1, 0.6, 0.6), 18.0 * k)
+	var edge := line(points, Color(AppTheme.INK, 0.8), 13.0 * k)
+	var glow := line(points, glow_color, 18.0 * k)
 	var core := line(points, Color.WHITE, 6.0 * k)
-	for l2: Line2D in [glow, core]:
+	for l2: Line2D in [edge, glow, core]:
 		l2.visible = false
 		var t := tw()
 		t.tween_interval(start)
@@ -887,7 +1548,19 @@ func impact_small(pos: Vector2, start: float) -> void:
 
 ## A cartoon impact star (for punches and bonks).
 func impact_star(pos: Vector2, start: float) -> void:
-	var star := polygon(_star_points(70.0, 34.0, 8), AppTheme.YELLOW, pos)
+	var star := polygon(_star_points(80.0, 42.0, 8), AppTheme.INK, pos)
+	var face := Polygon2D.new()
+	var inner := PackedVector2Array()
+	for pt: Vector2 in _star_points(68.0, 33.0, 8):
+		inner.append(pt * k)
+	face.polygon = inner
+	face.color = Color.WHITE
+	var core := Polygon2D.new()
+	core.polygon = inner
+	core.color = AppTheme.YELLOW
+	core.scale = Vector2.ONE * 0.86
+	star.add_child(face)
+	star.add_child(core)
 	star.scale = Vector2.ZERO
 	var t := tw()
 	t.tween_interval(start)
@@ -924,6 +1597,7 @@ func say(text: String, pos: Vector2, color: Color, start: float, hold := 0.55) -
 	word.reset_size()
 	word.position = pos - word.size * 0.5
 	word.position.x = clampf(word.position.x, 8.0, view.x - word.size.x - 8.0)
+	word.position.y = clampf(word.position.y, 6.0, view.y - word.size.y - 6.0)
 	word.pivot_offset = word.size * 0.5
 	word.rotation = deg_to_rad(randf_range(-8.0, 8.0))
 	word.scale = Vector2.ZERO
@@ -1248,10 +1922,10 @@ func _local(global: Vector2) -> Vector2:
 	return stage.get_global_transform().affine_inverse() * global
 
 
-func _play_sound(sound: String) -> void:
+func _play_sound(sound: String, volume_db := 0.0, pitch := 1.0) -> void:
 	var audio := ci.get_node_or_null("/root/Audio")
 	if audio and audio.has_method("play"):
-		audio.call("play", sound)
+		audio.call("play", sound, volume_db, pitch)
 
 
 func _set_emitting(p: CPUParticles2D, on: bool) -> void:

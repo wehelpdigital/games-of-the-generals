@@ -6,7 +6,11 @@ extends RefCounted
 ## both players; ties keep the classic clip. Each style's animation is ClipDirector.act_<act>.
 ##
 ## Item fields: name, rarity, desc, swatch, act, sound (SoundIndex name), lead (seconds the sound
-## starts before the hit), and optional season / collection for the shop's shelves.
+## starts before the hit), and optional charge (a sound as the act begins: powering up) and
+## season / collection for the shop's shelves.
+##
+## The Anime Power set is generic power moves from the genre (charged beams, energy orbs, spinning
+## kicks, rapid barrages) with names and looks of our own: no move, character or show is copied.
 
 const CLASSIC := "clip_classic"
 
@@ -105,6 +109,36 @@ const STYLES := {
 		"desc": "Summer volley! Bonk, bounce, out.", "swatch": [Color("3d8bff"), Color("ffcf3f")], "season": "summer"},
 	"clip_palayok_smash": {"name": "Palayok Smash", "rarity": "epic", "act": "palayok_smash", "sound": "taunt_palayok", "lead": 0.3,
 		"desc": "Fiesta time! The pot breaks and candy goes everywhere.", "swatch": [Color("c46a2f"), Color("ff4f8b")], "season": "fiesta"},
+	# Anime Power
+	"clip_overdrive_beam": {"name": "Overdrive Beam", "rarity": "legendary", "act": "overdrive_beam", "sound": "kill_orbital_laser", "lead": 0.5,
+		"charge": "kill_generic_windup", "desc": "Charge up, then let rip: a beam big enough to blast the loser right off the screen.",
+		"swatch": [Color("e63946"), Color("ff9f1c")], "collection": "anime_power"},
+	"clip_solar_orb": {"name": "Solar Orb", "rarity": "legendary", "act": "solar_orb", "sound": "kill_meteor_call", "lead": 0.39,
+		"charge": "aura_holy", "desc": "A blazing orb gathered overhead, then slammed straight down.",
+		"swatch": [Color("ff7a12"), Color("fff3b0")], "collection": "anime_power"},
+	"clip_tempest_orb": {"name": "Tempest Orb", "rarity": "epic", "act": "tempest_orb", "sound": "kill_pocket_wormhole", "lead": 0.49,
+		"charge": "aura_electric", "desc": "A howling, swirling orb, ground right into the loser.",
+		"swatch": [Color("8b5cf6"), Color("b8fff0")], "collection": "anime_power"},
+	"clip_blaze_uppercut": {"name": "Blaze Uppercut", "rarity": "rare", "act": "blaze_uppercut", "sound": "kill_rocket_punch", "lead": 0.53,
+		"charge": "aura_fire", "desc": "Your badge catches fire and launches the loser sky-high.",
+		"swatch": [Color("e63946"), Color("ffcf3f")], "collection": "anime_power"},
+	"clip_shadow_swarm": {"name": "Shadow Swarm", "rarity": "epic", "act": "shadow_swarm", "sound": "kill_giant_stomp", "lead": 0.5,
+		"desc": "Poof! Six shadow copies of your badge dogpile the loser.", "swatch": [Color("3a2f6a"), Color("b9c2d6")], "collection": "anime_power"},
+	"clip_cyclone_kick": {"name": "Cyclone Kick", "rarity": "rare", "act": "cyclone_kick", "sound": "kill_tornado", "lead": 0.5,
+		"desc": "A spinning whirlwind of hits. Round and round and OUT.", "swatch": [Color("2f6bd8"), Color("9fe3ff")], "collection": "anime_power"},
+	"clip_energy_disc": {"name": "Energy Disc", "rarity": "epic", "act": "energy_disc", "sound": "kill_laser_disc", "lead": 0.5,
+		"desc": "A humming saw of pure energy that slices clean through.", "swatch": [Color("ff4f8b"), Color("ffd1e3")], "collection": "anime_power"},
+	"clip_storm_strike": {"name": "Storm Strike", "rarity": "epic", "act": "storm_strike", "sound": "kill_plasma_blade", "lead": 0.5,
+		"charge": "trail_electric", "desc": "Crackling power gathered in one strike, straight through the loser.",
+		"swatch": [Color("8b5cf6"), Color("fff3b0")], "collection": "anime_power"},
+	"clip_inferno_spiral": {"name": "Inferno Spiral", "rarity": "legendary", "act": "inferno_spiral", "sound": "kill_dragon_breath", "lead": 0.5,
+		"charge": "aura_fire", "desc": "A rising spiral of flame carries your badge up through the loser.",
+		"swatch": [Color("ff7a12"), Color("e63946")], "collection": "anime_power"},
+	"clip_rapid_barrage": {"name": "Rapid Barrage", "rarity": "epic", "act": "rapid_barrage", "sound": "kill_boxing_glove", "lead": 0.45,
+		"desc": "A blur of a hundred hits in a heartbeat. The last one counts.", "swatch": [Color("e9eef7"), Color("e63946")], "collection": "anime_power"},
+	"clip_power_up_aura": {"name": "Power-Up Aura", "rarity": "rare", "act": "power_up_aura", "sound": "kill_fire_explosion", "lead": 0.47,
+		"charge": "aura_fire", "desc": "Your badge powers up in a blazing aura, then strikes like a comet.",
+		"swatch": [Color("ffb703"), Color("ff7a12")], "collection": "anime_power"},
 }
 
 
@@ -124,3 +158,8 @@ static func sound_of(slug: String) -> String:
 
 static func lead_of(slug: String) -> float:
 	return float(STYLES.get(slug, {}).get("lead", 0.4))
+
+
+## A powering-up sound played as the act begins ("" for none).
+static func charge_of(slug: String) -> String:
+	return str(STYLES.get(slug, {}).get("charge", ""))

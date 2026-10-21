@@ -56,6 +56,8 @@ const LIST := {
 		"blurb": "Spray paint, brick walls, skate ramps and the sound of the city."},
 	"fantasy_kingdom": {"name": "Fantasy Kingdom", "color": Color("6a4ad6"),
 		"blurb": "Castle walls, heraldry, knights and a dragon circling the towers."},
+	"anime_power": {"name": "Anime Power", "color": Color("e8402c"),
+		"blurb": "Power up and cut loose: charged beams, blazing uppercuts, spinning kicks and a hundred hits a second."},
 	# General looks.
 	"sakura_blossom": {"name": "Cherry Blossom", "color": Color("ff7ab0"),
 		"blurb": "Blossom gardens, paper lanterns and pink petals on the breeze."},
@@ -86,7 +88,7 @@ const LIST := {
 const ORDER := ["great_wave", "treasure_seas", "samurai_ronin", "ninja_clan", "cyber_neon", "giant_robots",
 	"kaiju_attack", "space_opera", "synthwave", "arcade_8bit", "wild_west", "steampunk", "norse_vikings",
 	"ancient_egypt", "greek_gods", "philippine_myths", "comic_hero", "zombie_outbreak", "magical_sparkle",
-	"concert_stage", "street_graffiti", "fantasy_kingdom"]
+	"concert_stage", "street_graffiti", "fantasy_kingdom", "anime_power"]
 const STYLES := ["sakura_blossom", "lava_fire", "ocean_water", "ice_snow", "nature_garden", "sky_weather", "spooky",
 	"cute_candy", "military_classic", "royal_gold", "toys_fun", "classics"]
 ## Categories a whole look wears (taunts aren't worn; toppers fill the three spots).

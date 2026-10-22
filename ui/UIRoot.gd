@@ -55,6 +55,7 @@ func _ready() -> void:
 	_overlay = Control.new()
 	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay.z_index = 10  # Dialogs cover a screen's raised bits too (unread badges draw at z 2).
 	_root.add_child(_overlay)
 	_toast_box = AppTheme.vbox(8)
 	_toast_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 96)

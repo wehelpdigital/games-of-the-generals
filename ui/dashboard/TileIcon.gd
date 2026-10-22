@@ -21,7 +21,7 @@ const PLATE_INNER := {"circle": [0.72, Vector2(0.5, 0.5)], "ring": [0.68, Vector
 	"square": [0.76, Vector2(0.5, 0.5)], "burst": [0.62, Vector2(0.5, 0.5)]}
 ## Every glyph this draws: the base set, the shop categories' and the icon families' versions.
 const GLYPHS := ["cart", "bolt", "trophy", "shield", "person", "ranks", "share", "gear", "logout", "swords", "users",
-	"robot", "globe", "pin", "camera", "lock", "check", "crown", "star", "center", "board", "gift", "chat",
+	"robot", "globe", "pin", "camera", "lock", "check", "crown", "star", "center", "board", "gift", "chat", "alert", "megaphone",
 	"arena", "territory", "chip", "shape", "icons", "aura", "glow", "trail", "kill", "clip", "ambience", "topper", "taunt",
 	"move", "entrance", "finale", "ui_theme", "crate", "rocket", "planet", "satellite", "sack", "stocking", "candy_gear", "bell", "cauldron", "bats", "pumpkin",
 	"witch_hat", "jeepney", "sari_sari", "banderitas", "hearts", "heart_bag", "cute_trophy", "cute_star", "basket", "pie",
@@ -208,6 +208,19 @@ func _glyph(glyph: String) -> void:
 			_oval(Vector2(0.5, 0.44), Vector2(0.44, 0.34))
 			for x: float in [0.32, 0.5, 0.68]:
 				_disc(Vector2(x, 0.44), 0.055, "ink", 0.0)
+		"alert":  # Notifications: a bell with its clapper and a knob on top.
+			_disc(Vector2(0.5, 0.12), 0.07, "fill", 0.8)
+			_poly([Vector2(0.5, 0.16), Vector2(0.7, 0.24), Vector2(0.76, 0.46), Vector2(0.8, 0.66), Vector2(0.92, 0.76),
+				Vector2(0.08, 0.76), Vector2(0.2, 0.66), Vector2(0.24, 0.46), Vector2(0.3, 0.24)], "gold")
+			_disc(Vector2(0.5, 0.86), 0.09, "gold", 0.8)
+		"megaphone":  # Announcements: a horn calling out, with sound lines.
+			_poly([Vector2(0.08, 0.4), Vector2(0.28, 0.4), Vector2(0.72, 0.16), Vector2(0.72, 0.84), Vector2(0.28, 0.6),
+				Vector2(0.08, 0.6)], "red")
+			_oval(Vector2(0.73, 0.5), Vector2(0.07, 0.34), "yellow", 0.8)
+			_poly([Vector2(0.24, 0.6), Vector2(0.36, 0.64), Vector2(0.32, 0.84), Vector2(0.2, 0.84)], "fill", 0.7)
+			_line([Vector2(0.86, 0.32), Vector2(0.96, 0.24)], 0.9)
+			_line([Vector2(0.88, 0.5), Vector2(0.98, 0.5)], 0.9)
+			_line([Vector2(0.86, 0.68), Vector2(0.96, 0.76)], 0.9)
 		# --- Shop categories ------------------------------------------------------------------
 		"arena":  # Hills under a sun.
 			_disc(Vector2(0.74, 0.24), 0.13, "yellow")

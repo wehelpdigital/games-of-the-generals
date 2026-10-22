@@ -36,6 +36,8 @@ var _guild_button: Button
 var _credits_button: Button
 var _reward_button: Button  # Daily login reward: a gift with a badge when today's is waiting.
 var _reward_badge: UnreadBadge
+var _bell_button: Button  # Notifications and announcements, with an unread badge.
+var _bell_badge: UnreadBadge
 var _friends_badge: UnreadBadge
 var _logout_button: Button
 var _settings_button: Button
@@ -108,6 +110,7 @@ func _ready() -> void:
 	Economy.daily_changed.connect(_paint_reward)
 	Social.friends_changed.connect(_paint_friends)
 	Social.dms_changed.connect(_paint_friends)
+	Social.notifications_changed.connect(_paint_bell)
 	ApiManager.auth_changed.connect(func(logged_in: bool) -> void:
 		if visible and not logged_in:
 			ui.home())
@@ -127,6 +130,7 @@ func open(_args: Dictionary) -> void:
 		AppTheme.pop_in(card, delay)
 		delay += 0.05
 	_refresh_daily()
+	_paint_bell()
 	if ui.has_screen("friends"):
 		Social.load_friends()
 	if _logo and _logo.has_method("intro"):
@@ -198,6 +202,15 @@ func _build_header() -> void:
 	_reward_button.add_child(gift)
 	_reward_badge = UnreadBadge.new()
 	_reward_button.add_child(_reward_badge)
+	_bell_button = ProfileUi.colored_button("", AppTheme.PAPER, AppTheme.INK, Social.open_notices, 44)
+	_bell_button.custom_minimum_size.x = 52
+	_bell_button.tooltip_text = "Notifications"
+	var bell := TileIcon.new("alert", Vector2(26, 26))  # The theme's bell (a Christmas bell in Holly Jolly).
+	ProfileUi.on_face(_bell_button, bell, 12, 12, 0.0)
+	_bell_button.add_child(bell)
+	_bell_badge = UnreadBadge.new()
+	_bell_button.add_child(_bell_badge)
+	_paint_bell()
 	_logout_button = ProfileUi.colored_button("", AppTheme.PAPER, AppTheme.INK, _confirm_logout, 44)
 	_logout_button.custom_minimum_size.x = 52
 	_logout_button.tooltip_text = "Log out"
@@ -472,14 +485,18 @@ func _arrange_header() -> void:
 	_put(_avatar_button, _row1)
 	_put(_names, _row1)
 	_names.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _portrait else Control.SIZE_FILL
-	_names.custom_minimum_size.x = 96.0 if _portrait else 190.0
+	_names.custom_minimum_size.x = 84.0 if _portrait else 190.0
+	# Phones: the first row holds the photo, name, bell, settings and log-out, so slimmer buttons.
+	for b: Button in [_bell_button, _settings_button, _logout_button]:
+		b.custom_minimum_size.x = 46.0 if _portrait else 52.0
 	_xp_bar.custom_minimum_size.x = 72.0 if _portrait else 190.0
 	# Phones: slimmer side padding on the credits and guild buttons, so the XP bar beside them
 	# keeps its room (wide theme fonts too).
 	for b: Button in [_credits_button, _guild_button]:
 		_slim(b, _portrait)
 	if _portrait:
-		# Phones: name, settings and log-out on the first row; XP, credits and guild on the second.
+		# Phones: name, bell, settings and log-out on the first row; XP, credits and guild on the second.
+		_put(_bell_button, _row1)
 		_put(_settings_button, _row1)
 		_put(_logout_button, _row1)
 		_xp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -499,6 +516,7 @@ func _arrange_header() -> void:
 		_put(_guild_button, _row1)
 		_put(_credits_button, _row1)
 		_put(_reward_button, _row1)
+		_put(_bell_button, _row1)
 		_put(_settings_button, _row1)
 		_put(_logout_button, _row1)
 		_row2.visible = false
@@ -678,6 +696,13 @@ func _paint_reward() -> void:
 	var left := EconomyUi.time_left(str(daily.get("next_reset_at", "")))
 	_reward_button.tooltip_text = "Daily reward - ready to claim!" if waiting else (
 		"Daily reward - next one in %s" % left if left != "" else "Daily reward")
+
+
+func _paint_bell() -> void:
+	if _bell_button and is_instance_valid(_bell_button):
+		_bell_button.visible = ApiManager.is_logged_in()
+		_bell_badge.set_count(Social.notices_unread)
+		_bell_button.tooltip_text = "Notifications" + (" (%d new)" % Social.notices_unread if Social.notices_unread > 0 else "")
 
 
 func _paint_friends() -> void:

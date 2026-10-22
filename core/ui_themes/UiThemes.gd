@@ -1187,7 +1187,7 @@ const THEMES := {
 ## Icon families: glyph name -> the family's own version (TileIcon draws both).
 const ICON_VARIANTS := {
 	"space": {"cart": "crate", "swords": "rocket", "trophy": "planet", "globe": "satellite", "entrance": "rocket"},
-	"christmas": {"cart": "sack", "gift": "stocking", "gear": "candy_gear", "crown": "bell", "finale": "bell"},
+	"christmas": {"cart": "sack", "gift": "stocking", "gear": "candy_gear", "crown": "bell", "finale": "bell", "alert": "bell"},
 	"halloween": {"cart": "cauldron", "users": "bats", "gift": "pumpkin", "crown": "witch_hat", "entrance": "bats",
 		"finale": "pumpkin"},
 	"filipino": {"swords": "jeepney", "cart": "sari_sari", "crown": "banderitas", "finale": "banderitas"},

@@ -24,6 +24,7 @@ signal invite_update(type: String, invite: Dictionary)  ## For the host: accepte
 signal rematch_update(type: String, rematch: Dictionary)  ## requested, declined, cancelled, started.
 signal direct_message(message: Dictionary, user: Dictionary)  ## A DM to or from you (live, or just sent).
 signal dms_changed  ## Unread direct-message counts changed (dm_unread).
+signal notifications_changed  ## The bell's list or unread count changed (notices, notices_unread).
 
 const GLOBAL_CHANNEL := "global"
 const GLOBAL_KEEP := 100
@@ -35,6 +36,7 @@ const TOAST_LAYER := 65
 const INVITE_POLL_SECONDS := 15.0  # Without realtime, pending invites are polled this often.
 const WIDEN_AFTER_SECONDS := 30.0  # A bracketed quick match offers to widen after this long.
 const DM_POLL_SECONDS := 20.0  # Without realtime, unread direct messages are polled this often.
+const NOTICE_POLL_SECONDS := 25.0  # Without realtime, the bell is polled this often.
 const REPORT_REASONS := [
 	["cheating", "Cheating"], ["harassment", "Harassment or bullying"],
 	["inappropriate_name", "Inappropriate name"], ["inappropriate_photo", "Inappropriate photo"],
@@ -67,6 +69,12 @@ var dm_unread: Dictionary = {}
 var open_dm_user := 0
 var _dm_poll := DM_POLL_SECONDS
 var _gifs_enabled: Variant = null  # Asked once: does the server have a GIPHY key?
+## The bell: notifications and running announcements, newest first (see docs/social.md "Notice").
+var notices: Array[Dictionary] = []
+var notices_unread := 0
+var notices_next_page := 0  # 0: no more pages.
+var notice_sheet_open := false  # While the sheet is up, new announcements don't toast.
+var _notice_poll := NOTICE_POLL_SECONDS
 
 
 func _ready() -> void:
@@ -111,6 +119,7 @@ func _start() -> void:
 	if ApiManager.is_logged_in():
 		load_blocks()
 		load_dm_threads()
+		load_notifications()
 		_use_link()
 	elif not _pending_link.is_empty():
 		var ui := _ui()
@@ -123,6 +132,12 @@ func _process(delta: float) -> void:
 	if not ApiManager.is_logged_in() or not auto_connect:
 		return
 	_check_widen()
+	# Announcements that start on a schedule aren't pushed live: the bell checks now and then.
+	_notice_poll -= delta
+	if _notice_poll <= 0.0:
+		var live := _user_channel != "" and ReverbManager.is_subscribed(_user_channel)
+		_notice_poll = NOTICE_POLL_SECONDS * (6.0 if live else 1.0)
+		load_notifications()
 	if _user_channel != "" and ReverbManager.is_subscribed(_user_channel):
 		return  # Invites arrive in realtime.
 	_invite_poll -= delta
@@ -165,9 +180,14 @@ func _on_auth_changed(_logged_in: bool) -> void:
 	dm_unread = {}
 	open_dm_user = 0
 	dms_changed.emit()
+	notices = []
+	notices_unread = 0
+	notices_next_page = 0
+	notifications_changed.emit()
 	if ApiManager.is_logged_in():
 		load_blocks()
 		load_dm_threads()
+		load_notifications()
 		_use_link.call_deferred()
 		if auto_connect:
 			connect_realtime()
@@ -199,6 +219,8 @@ func _on_event(channel: String, event: String, data: Dictionary) -> void:
 				_add_global(_payload(data, "message"))
 			"Shoutout":
 				marquee.enqueue(_payload(data, "shoutout"))
+			"AnnouncementPosted":
+				_on_announcement(_payload(data, "announcement"))
 	elif channel == _user_channel and channel != "":
 		match short:
 			"RankedMatched":
@@ -214,6 +236,10 @@ func _on_event(channel: String, event: String, data: Dictionary) -> void:
 			"DirectMessageRead":
 				dm_unread.erase(int(data.get("user_id", 0)))
 				dms_changed.emit()
+			"NotificationCreated":
+				_on_notification(_payload(data, "notification"), data.get("unread"))
+			"NotificationsRead":
+				_on_notifications_read(data)
 	elif channel.begins_with("private-game."):
 		var id := int(channel.get_slice(".", 1))
 		match short:
@@ -447,6 +473,98 @@ func _open_dm(user: Dictionary) -> void:
 	var ui := _ui()
 	if ui:
 		DmSheet.open(ui, user)
+
+
+# --- Notifications (the bell) -------------------------------------------------------------------
+
+## Loads a page of the bell (1 replaces the list, later pages add to it) and the unread count.
+func load_notifications(page := 1) -> Dictionary:
+	if not ApiManager.is_logged_in():
+		return {"ok": false, "error": "", "data": {}}
+	var res: Dictionary = await ApiManager.request(HTTPClient.METHOD_GET, "/api/notifications?page=%d" % page)
+	if not res.ok:
+		return res
+	var items: Array[Dictionary] = []
+	for item: Variant in res.data.get("data", []):
+		if item is Dictionary and not is_blocked(int((item.get("user") if item.get("user") is Dictionary else {}).get("id", 0))):
+			items.append(item)
+	if page <= 1:
+		notices = items
+	else:
+		for item: Dictionary in items:
+			if not notices.any(func(n: Dictionary) -> bool: return str(n.get("id", "")) == str(item.get("id", ""))):
+				notices.append(item)
+	notices_unread = int(res.data.get("unread", notices_unread))
+	notices_next_page = int(res.data.get("next_page")) if res.data.get("next_page") != null else 0
+	notifications_changed.emit()
+	return res
+
+
+## Marks entries read (by id), or all of them. Updates the list at once, then the server.
+func mark_notices_read(ids: Array, all := false) -> void:
+	var newly := 0
+	for item: Dictionary in notices:
+		if (all or ids.has(item.get("id"))) and not bool(item.get("read", false)):
+			item["read"] = true
+			newly += 1
+	if newly == 0 and not all:
+		return
+	notices_unread = 0 if all else maxi(0, notices_unread - newly)
+	notifications_changed.emit()
+	var body := {"all": true} if all else {"ids": ids}
+	var res: Dictionary = await ApiManager.request(HTTPClient.METHOD_POST, "/api/notifications/read", body)
+	if res.ok and res.data.get("unread") != null:
+		notices_unread = int(res.data["unread"])
+		notifications_changed.emit()
+
+
+func _on_notification(item: Dictionary, unread: Variant) -> void:
+	if item.is_empty() or is_blocked(int((item.get("user") if item.get("user") is Dictionary else {}).get("id", 0))):
+		return
+	_upsert_notice(item)
+	notices_unread = int(unread) if unread != null else notices_unread + 1
+	notifications_changed.emit()
+
+
+func _on_notifications_read(data: Dictionary) -> void:
+	if data.get("unread") != null:
+		notices_unread = int(data["unread"])
+	if notices_unread == 0:
+		for item: Dictionary in notices:
+			item["read"] = true
+	notifications_changed.emit()
+	if notice_sheet_open and notices_unread > 0:
+		load_notifications()  # Read on another device: refresh the read marks.
+
+
+## A new announcement from the admin panel, live on the global channel.
+func _on_announcement(item: Dictionary) -> void:
+	if item.is_empty() or not ApiManager.is_logged_in():
+		return
+	var known := notices.any(func(n: Dictionary) -> bool: return str(n.get("id", "")) == str(item.get("id", "")))
+	_upsert_notice(item)
+	if not known:
+		notices_unread += 1
+	notifications_changed.emit()
+	if not notice_sheet_open:
+		toasts.show_offer({
+			"key": "notice:%s" % str(item.get("id", "")), "icon": "megaphone", "seconds": 14,
+			"title": str(item.get("title", "News")), "accept_text": "Read", "decline_text": "Later",
+			"accept": open_notices,
+		})
+
+
+## Puts an entry at the top of the bell (replacing an older copy, e.g. a rolled DM thread).
+func _upsert_notice(item: Dictionary) -> void:
+	var id := str(item.get("id", ""))
+	notices = notices.filter(func(n: Dictionary) -> bool: return str(n.get("id", "")) != id)
+	notices.push_front(item)
+
+
+func open_notices() -> void:
+	var ui := _ui()
+	if ui:
+		NoticeSheet.open(ui)
 
 
 # --- Rooms & ranked ---------------------------------------------------------------------------

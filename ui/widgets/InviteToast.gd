@@ -11,6 +11,7 @@ extends Control
 ##         "accept_text": "Play", "decline_text": "Not now",
 ##         "accept": func() -> void: ..., "decline": func() -> void: ...,
 ##     })
+## An "icon" (a TileIcon glyph such as "megaphone") replaces the photo for notes not from a player.
 
 const WIDTH := 440.0
 const TOP := 70.0  ## Under the shoutout banner.
@@ -82,14 +83,20 @@ func _add(opts: Dictionary) -> void:
 	var line := AppTheme.hbox(12)
 	box.add_child(line)
 	var user: Dictionary = opts.get("user") if opts.get("user") is Dictionary else {}
-	var avatar := AvatarView.new(52)
-	avatar.set_user(user)
-	avatar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	avatar.mouse_filter = Control.MOUSE_FILTER_STOP
-	avatar.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	avatar.tooltip_text = "See player card"
-	avatar.gui_input.connect(_on_avatar_input.bind(user))
-	line.add_child(avatar)
+	if str(opts.get("icon", "")) != "":
+		# Not from a player (an announcement): the icon instead of a photo.
+		var glyph := TileIcon.new(str(opts["icon"]), Vector2(52, 52))
+		glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(glyph)
+	else:
+		var avatar := AvatarView.new(52)
+		avatar.set_user(user)
+		avatar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		avatar.mouse_filter = Control.MOUSE_FILTER_STOP
+		avatar.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		avatar.tooltip_text = "See player card"
+		avatar.gui_input.connect(_on_avatar_input.bind(user))
+		line.add_child(avatar)
 	var words := AppTheme.vbox(4)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.alignment = BoxContainer.ALIGNMENT_CENTER

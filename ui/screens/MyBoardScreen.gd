@@ -500,15 +500,23 @@ func _try_on(category: String, slug: String) -> void:
 	AppTheme.pop_in(_try_bar)
 	if category in ["aura", "glow", "topper"]:
 		Audio.play_item(category, slug)
-	if category in ["trail", "kill", "clip"]:
+	if category in ["trail", "kill", "clip", "taunt"]:
 		await get_tree().create_timer(0.5).timeout
 		if visible and not _trying.is_empty():
 			if category == "clip":
 				ClashCutIn.demo(ui, slug)
+			elif category == "taunt":
+				_throw_tried()
 			else:
 				ui.game.preview_effect(category)
 			if category == "trail":
 				Audio.play_item("trail", slug)
+
+
+## Taunts being tried on: throw it across the board (again).
+func _throw_tried() -> void:
+	if not _trying.is_empty() and _trying[0] == "taunt":
+		ui.game.throw_taunt(ui.game.board.my_side, _trying[1])
 
 
 ## Shows a Featured Board's whole look on your side, seen whole, without equipping anything.
@@ -532,8 +540,14 @@ func _show_try_actions() -> void:
 		return
 	var category: String = _trying[0]
 	var slug: String = _trying[1]
+	if category == "taunt":
+		var again := AppTheme.button("Throw again", "Secondary", _throw_tried, 42)
+		again.add_theme_font_size_override("font_size", 16)
+		_try_actions.add_child(again)
 	var action: Button
-	if Loadout.owns(category, slug):
+	if category == "taunt" and Loadout.owns(category, slug):
+		action = null  # Owned taunts are already in the match menu; nothing to wear.
+	elif Loadout.owns(category, slug):
 		action = AppTheme.button("Wear it", "Success", _wear_tried, 42)
 	elif not Loadout.available(category, slug):
 		action = AppTheme.button("Back %s" % Loadout.returns_text(category, slug), "Ghost", Callable(), 42)
@@ -541,8 +555,9 @@ func _show_try_actions() -> void:
 	else:
 		action = AppTheme.button("Buy · %s" % AppTheme.num(Loadout.price(category, slug)), "Primary", _buy_tried, 42)
 		action.disabled = _buying
-	action.add_theme_font_size_override("font_size", 16)
-	_try_actions.add_child(action)
+	if action != null:
+		action.add_theme_font_size_override("font_size", 16)
+		_try_actions.add_child(action)
 	var stop := AppTheme.button("Stop", "Ghost", func() -> void:
 		_end_try()
 		_frame_shot(Game3D.PREVIEW_SHOTS.get(_category, "half")), 42)

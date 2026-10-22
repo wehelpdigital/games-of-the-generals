@@ -470,6 +470,16 @@ const ARENAS := {
 		"ground": {"pattern": 2, "a": Color("2e4e3e"), "b": Color("243e32"), "c": Color("ffd27a"), "scale": 0.6},
 		"particles": "sparkles",
 	},
+	"perya_night": {
+		"name": "Perya Night", "rarity": "legendary", "collection": "pinoy_life",
+		"desc": "The perya has come to town: a Ferris wheel ringed with lights, a carousel of painted horses, game stalls with the colour game, ring toss and a shooting gallery, a cotton-candy cart and strings of bulbs over the field.",
+		"swatch": [Color("101436"), Color("ffcf3f"), Color("e8342c")],
+		"sky": [Color("101436"), Color("3a2a6a"), Color("1a1a2a")], "ambient": Color("c8c0e8"), "ambient_energy": 0.56,
+		"light": Color("e0d8ff"), "light_energy": 0.2,
+		"fog": Color("201a3a"), "fog_range": Vector2(45.0, 140.0),
+		"ground": {"pattern": 2, "a": Color("3e4e34"), "b": Color("34422c"), "c": Color("ffb03a"), "scale": 0.5},
+		"particles": "sparkles",
+	},
 }
 
 

@@ -3206,6 +3206,150 @@ func _decor_parol_festival() -> void:
 			_palm(at, _rng.randf_range(6.0, 8.0), trunk, frond, nut)
 
 
+# --- Perya Night ---------------------------------------------------------------------------------
+
+## A carnival stall: a counter under a striped awning on bamboo posts, a string of bulbs along the
+## front, and its game set out on the back wall. kind 0: the colour game board, 1: ring toss
+## bottles, 2: a shooting gallery of targets.
+func _perya_stall(at: Vector3, kind: int, keys: Dictionary) -> void:
+	var f := Vector3(-at.x, 0, -at.z).normalized()
+	var s := Vector3(f.z, 0, -f.x)
+	var yaw := atan2(f.x, f.z)
+	_put(keys["wood"], _box(Vector3(3.6, 1.0, 0.9)), _at(at, f, s, Vector3(0, 0.5, 0.9)), yaw)
+	_put(keys["wood"], _box(Vector3(3.6, 2.6, 0.2)), _at(at, f, s, Vector3(0, 1.3, -0.8)), yaw)
+	for x: float in [-1.75, 1.75]:
+		for z: float in [-0.8, 1.3]:
+			_put(keys["bamboo"], _cyl(0.06, 0.07, 2.8, 5), _at(at, f, s, Vector3(x, 1.4, z)))
+	var stripes: Array = keys["stripes"]
+	for k in 7:
+		_put(stripes[k % 2], _box(Vector3(0.53, 0.08, 2.5)), _at(at, f, s, Vector3(-1.6 + k * 0.53, 2.85, 0.25)), yaw, Vector3.ONE, Vector3(-0.2, 0, 0))
+	for k in 9:
+		_put(keys["bulbs"][k % (keys["bulbs"] as Array).size()], _bead(0.09), _at(at, f, s, Vector3(-1.8 + k * 0.45, 2.55, 1.45)))
+	match kind:
+		0:
+			var colours: Array = keys["game"]
+			for k in 6:
+				_put(colours[k], _box(Vector3(0.95, 0.95, 0.06)), _at(at, f, s, Vector3(-1.05 + (k % 3) * 1.05, 1.0 + floorf(k / 3.0) * 1.05, -0.66)), yaw)
+			for k in 3:
+				_put(keys["white"], _box(Vector3(0.3, 0.3, 0.3)), _at(at, f, s, Vector3(-0.6 + k * 0.6, 1.17, 0.9)), yaw + k * 0.4)
+		1:
+			for k in 12:
+				_put(keys["glass"][k % (keys["glass"] as Array).size()], _lathe(PackedVector2Array([Vector2(0.11, 0.0), Vector2(0.11, 0.3), Vector2(0.04, 0.42), Vector2(0.04, 0.55), Vector2(0.0, 0.56)]), 8),
+					_at(at, f, s, Vector3(-1.4 + (k % 6) * 0.56, 1.0, 0.7 - floorf(k / 6.0) * 0.5)))
+			_put(keys["red"], _torus(0.14, 0.2, 10), _at(at, f, s, Vector3(0.8, 1.04, 1.15)))
+		2:
+			for k in 5:
+				var c := _at(at, f, s, Vector3(-1.3 + k * 0.65, 1.7 + (k % 2) * 0.5, -0.66))
+				_put(keys["white"], _cyl(0.26, 0.26, 0.05, 14), c, yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+				_put(keys["red"], _cyl(0.17, 0.17, 0.06, 14), c + f * 0.01, yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+				_put(keys["white"], _cyl(0.08, 0.08, 0.07, 10), c + f * 0.02, yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+
+
+func _decor_perya_night() -> void:
+	# The perya comes to town: a Ferris wheel ringed with lights, a carousel of painted horses, game
+	# stalls (the colour game, ring toss, a shooting gallery), a cotton-candy cart and strings of
+	# bulbs over the trampled field, at night.
+	var bulbs := [_glow("py_bulb_w", Color("fff0b0"), 2.0), _glow("py_bulb_r", Color("ff5a5a"), 2.0), _glow("py_bulb_g", Color("6aff8a"), 2.0),
+		_glow("py_bulb_b", Color("6ab8ff"), 2.0), _glow("py_bulb_p", Color("ff7ad8"), 2.0)]
+	var steel := _toon("py_steel", Color("d8dce8"), 0.05)
+	var white := _toon("py_white", Color("fbf8f0"), 0.04)
+	# The Ferris wheel.
+	var hub := Vector3(3.0, GROUND_Y + 10.5, -32.0)
+	var rim := 8.5
+	for side: float in [-1.0, 1.0]:
+		var z := Vector3(0, 0, side * 1.1)
+		_put(steel, _torus(rim - 0.18, rim + 0.18, 64), hub + z, 0.0, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+		_put(steel, _torus(rim * 0.55 - 0.12, rim * 0.55 + 0.12, 40), hub + z, 0.0, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+		for k in 16:
+			var a := TAU * k / 16.0
+			_strut(steel, hub + z, hub + z + Vector3(cos(a), sin(a), 0) * rim, 0.07, 4)
+		for k in 48:
+			var a := TAU * (k + 0.5) / 48.0
+			_put(bulbs[k % bulbs.size()], _bead(0.16), hub + z + Vector3(cos(a), sin(a), 0) * (rim + 0.3))
+		for leg: float in [-1.0, 1.0]:
+			_strut(steel, Vector3(hub.x + leg * 5.5, GROUND_Y, hub.z + side * 3.0), hub + z * 1.3, 0.22, 6)
+	_put(_glow("py_hub", Color("ffcf3f"), 1.8), _cyl(0.8, 0.8, 3.0, 12), hub, 0.0, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	var cabins := [_toon("py_cabin_r", Color("e8342c"), 0.05), _toon("py_cabin_y", Color("ffcf3f"), 0.05), _toon("py_cabin_b", Color("2f8fd6"), 0.05),
+		_toon("py_cabin_g", Color("27a86a"), 0.05)]
+	for k in 12:
+		var a := TAU * k / 12.0 + 0.13
+		var p := hub + Vector3(cos(a), sin(a), 0) * rim
+		_put(steel, _cyl(0.05, 0.05, 2.2, 4), p + Vector3(0, 0, 0), 0.0, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+		_put(cabins[k % cabins.size()], _box(Vector3(1.3, 1.1, 1.6)), p + Vector3(0, -1.0, 0))
+		_put(white, _cyl(0.0, 1.05, 0.5, 4), p + Vector3(0, -0.2, 0), PI / 4.0)
+		_put(bulbs[0], _box(Vector3(1.0, 0.35, 1.62)), p + Vector3(0, -0.85, 0))
+	# The carousel.
+	var car := Vector3(-18.0, 0, -13.0)
+	var stripes := [_toon("py_stripe_r", Color("e8342c"), 0.04), _toon("py_stripe_w", Color("fbf8f0"), 0.04)]
+	_put(_toon("py_deck", Color("8a5a2a"), 0.05), _cyl(4.6, 4.8, 0.6, 24), car + Vector3(0, GROUND_Y + 0.3, 0))
+	_put(_toon("py_gold", Color("e8b84a"), 0.04), _cyl(0.5, 0.6, 5.0, 10), car + Vector3(0, GROUND_Y + 3.0, 0))
+	for k in 12:
+		var a := TAU * k / 12.0
+		var wedge := PackedVector2Array([Vector2(0.0, 0.0), Vector2(cos(-PI / 12.0) * 5.2, sin(-PI / 12.0) * 5.2), Vector2(cos(PI / 12.0) * 5.2, sin(PI / 12.0) * 5.2)])
+		_append(stripes[k % 2], _slab(wedge, 0.18, 0.02), Transform3D(Basis(Vector3.UP, a) * Basis(Vector3(0, 0, 1), -0.32) * Basis(Vector3.RIGHT, PI / 2.0), car + Vector3(0, GROUND_Y + 6.4, 0)))
+	for k in 24:
+		var a := TAU * k / 24.0
+		_put(stripes[k % 2], _sphere(0.42), car + Vector3(cos(a) * 4.95, GROUND_Y + 4.75, sin(a) * 4.95))
+		_put(bulbs[int(k / 2.0) % bulbs.size()], _bead(0.12), car + Vector3(cos(a) * 5.0, GROUND_Y + 5.25, sin(a) * 5.0))
+	_put(_toon("py_gold", Color("e8b84a"), 0.04), _sphere(0.5), car + Vector3(0, GROUND_Y + 7.9, 0))
+	var horses := [_toon("py_horse_w", Color("fbf8f0"), 0.04), _toon("py_horse_p", Color("ffb0d0"), 0.04), _toon("py_horse_g", Color("ffd870"), 0.04)]
+	for k in 6:
+		var a := TAU * k / 6.0
+		var at := car + Vector3(cos(a), 0, sin(a)) * 3.4
+		var hf := Vector3(-sin(a), 0, cos(a))
+		var lift := 1.5 + 0.4 * (k % 2)
+		var horse: String = horses[k % horses.size()]
+		_put(_toon("py_gold", Color("e8b84a"), 0.04), _cyl(0.05, 0.05, 4.4, 5), at + Vector3(0, GROUND_Y + 2.6, 0))
+		_put(horse, _capsule(0.32, 1.4), at + Vector3(0, GROUND_Y + lift, 0), atan2(hf.x, hf.z), Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+		_put(horse, _box(Vector3(0.3, 0.7, 0.3)), at + hf * 0.62 + Vector3(0, GROUND_Y + lift + 0.4, 0), atan2(hf.x, hf.z), Vector3.ONE, Vector3(0.4, 0, 0))
+		_put(horse, _box(Vector3(0.28, 0.28, 0.5)), at + hf * 0.85 + Vector3(0, GROUND_Y + lift + 0.75, 0), atan2(hf.x, hf.z))
+		for fz: float in [-0.45, 0.45]:
+			_put(horse, _cyl(0.06, 0.06, 0.7, 4), at + hf * fz + Vector3(0, GROUND_Y + lift - 0.55, 0), atan2(hf.x, hf.z), Vector3.ONE, Vector3(fz * 0.8, 0, 0))
+	# Game stalls and a cotton-candy cart.
+	var keys := {"wood": _toon("py_wood", Color("a8743a"), 0.05), "bamboo": _toon("py_bamboo", Color("c8b060"), 0.04), "stripes": [stripes[0], _toon("py_stripe_y", Color("ffcf3f"), 0.04)],
+		"bulbs": bulbs, "white": white, "red": stripes[0],
+		"game": [_toon("py_game_r", Color("e8342c"), 0.02), _toon("py_game_y", Color("ffcf3f"), 0.02), _toon("py_game_b", Color("2f6bd8"), 0.02),
+			_toon("py_game_g", Color("27a86a"), 0.02), _toon("py_game_p", Color("ff6ab8"), 0.02), _toon("py_game_w", Color("f4f4f4"), 0.02)],
+		"glass": [_toon("py_bottle_g", Color("4ad88a"), 0.03), _toon("py_bottle_b", Color("6ab8ff"), 0.03), _toon("py_bottle_a", Color("e8a040"), 0.03)]}
+	var spots := [Vector3(17.0, 0, -14.0), Vector3(21.0, 0, -2.0), Vector3(-21.0, 0, 3.0)]
+	for k in spots.size():
+		_perya_stall(spots[k], k, keys)
+	var cart := Vector3(12.5, 0, -18.5)
+	_put(white, _box(Vector3(1.6, 1.0, 1.0)), cart + Vector3(0, GROUND_Y + 0.9, 0))
+	for x: float in [-0.6, 0.6]:
+		_put(_toon("py_tyre", Color("2a2a36"), 0.03), _cyl(0.35, 0.35, 0.15, 10), cart + Vector3(x, GROUND_Y + 0.35, 0.55), 0.0, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	var fluff := _toon("py_cotton_candy", Color("ffb0e0"), 0.03)
+	for k in 5:
+		var at := cart + Vector3(-0.6 + k * 0.3, GROUND_Y + 1.4, -0.2 + (k % 2) * 0.3)
+		_put(white, _cyl(0.02, 0.02, 0.8, 4), at + Vector3(0, 0.4, 0))
+		_put(fluff, _sphere(0.28), at + Vector3(0, 0.95, 0), 0.0, Vector3(1.0, 1.2, 1.0))
+	# Strings of bulbs over the field, on bamboo poles round it.
+	var bamboo: String = keys["bamboo"]
+	var wire := _toon("py_wire", Color("1d1d28"), 0.0)
+	var poles: Array = []
+	for k in 10:
+		var a := TAU * (k + 0.5) / 10.0
+		var at := Vector3(cos(a), 0, sin(a)) * 14.0
+		if _off_tables(at, 0.6) and not _in_front(at):
+			_put(bamboo, _cyl(0.08, 0.1, 6.2, 5), at + Vector3(0, GROUND_Y + 3.1, 0))
+			poles.append(at)
+	for k in poles.size():
+		var a: Vector3 = poles[k]
+		var b: Vector3 = poles[(k + 1) % poles.size()]
+		if a.distance_to(b) > 12.0:
+			continue
+		var pts := _catenary(a + Vector3(0, GROUND_Y + 6.0, 0), b + Vector3(0, GROUND_Y + 6.0, 0), 0.8, 12)
+		_put(wire, _tube(pts, 0.025, 3), Vector3.ZERO)
+		for i in range(1, 12):
+			_put(bulbs[(i + k) % bulbs.size()], _bead(0.13), (pts[i] as Vector3) + Vector3(0, -0.15, 0))
+	# Trees round the field against the night.
+	var bark := _toon("py_bark", Color("3a2e24"), 0.04)
+	var crowns := [_toon("py_crown_a", Color("1f3a2a"), 0.05), _toon("py_crown_b", Color("2a4a32"), 0.05)]
+	for at in _ring(14, 34.0, 44.0):
+		if not _in_front(at):
+			_round_tree(at, _rng.randf_range(2.0, 2.8), bark, crowns)
+
+
 func _particles(preset: String) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX

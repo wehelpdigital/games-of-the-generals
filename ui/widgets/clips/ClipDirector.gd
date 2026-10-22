@@ -1282,7 +1282,8 @@ func _spiral_point(u: float, node: Node2D, center: Vector2) -> void:
 func _afterimage_now(tint: Color) -> void:
 	if not is_instance_valid(win_badge):
 		return
-	var s := afterimage(_local(win_badge.get_global_rect().get_center()), tint)
+	# The badge's centre through its transform: the rect ignores the spin of a turning badge.
+	var s := afterimage(_local(win_badge.get_global_transform() * (win_badge.size * 0.5)), tint)
 	s.rotation = win_badge.rotation
 	stage.move_child(s, 0)  # Behind the fighters.
 	var t := tw()

@@ -1761,7 +1761,7 @@ static func _svg_tracks(c: PackedStringArray, _cols: Array) -> String:
 		var side := -9.0 if k % 2 == 0 else 9.0
 		var x := 70.0 + 18.0 * sin(TAU * y / 256.0)
 		var slope := rad_to_deg(atan(18.0 * TAU / 256.0 * cos(TAU * y / 256.0)))
-		s += _place(boot, x + side, y, 16, -slope)
+		s += _place(boot, x + side * 1.4, y, 22, -slope, 1.45)
 	var paw := F.ellipse(Vector2(0, 3), Vector2(5, 4.2), c[1])
 	for k in 4:
 		paw += F.circle(Vector2(-6.0 + k * 4.0, -4.0 - (2.0 if k in [1, 2] else 0.0)), 2.0, c[1])
@@ -1769,7 +1769,7 @@ static func _svg_tracks(c: PackedStringArray, _cols: Array) -> String:
 		var y := k * 256.0 / 11.0
 		var side := -6.0 if k % 2 == 0 else 6.0
 		var x := 186.0 + 14.0 * sin(TAU * 2.0 * y / 256.0)
-		s += _place(paw, x + side, y, 10)
+		s += _place(paw, x + side * 1.3, y, 14, 0.0, 1.35)
 	return s
 
 

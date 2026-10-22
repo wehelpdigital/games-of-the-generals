@@ -2307,7 +2307,7 @@ func _splat_tsinelas() -> void:
 	second.visible = false
 	_keep.append(second)
 	var t := create_tween()
-	t.tween_interval(0.4)
+	t.tween_interval(1.15)  # As the first PAK! fades.
 	t.tween_callback(second.show)
 	t.tween_property(second, "position", spot, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.parallel().tween_property(second, "rotation:y", second.rotation.y + TAU * 1.5, 0.25)
@@ -3095,6 +3095,6 @@ func _splat_firecrackers() -> void:
 			_particles(cracker.position, 12, _star_mesh(0.05), [Color("fff36b"), Color("ffb020"), Color.WHITE], Vector2(1.0, 2.2), {"spin": 360.0, "lifetime": 0.5})
 			_particles(cracker.position, 8, _confetti_mesh(), [Color("e8282e"), Color("ffcf3f")], Vector2(0.8, 1.8),
 				{"gravity": Vector3(0.0, -2.0, 0.0), "lifetime": 1.4, "spin": 540.0})
-			if i % 2 == 1:
-				_word("BANG!", Color("ffcf3f"), 0.0, cracker.position + Vector3(_rng.randf_range(-0.3, 0.3), -0.3, 0.0)))
+			if i == 5:
+				_word("BANG!", Color("ffcf3f"), 0.15))  # The last one, once BANG BANG! has gone.
 		t.tween_callback(cracker.queue_free)

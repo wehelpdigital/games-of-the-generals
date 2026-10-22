@@ -29,7 +29,7 @@ const GLYPHS := ["cart", "bolt", "trophy", "shield", "person", "ranks", "share",
 ## Shop categories -> glyph (My Board's category toggles, the shop rail).
 const CATEGORY_ICONS := {"arena": "arena", "board": "board", "territory": "territory", "chip": "chip",
 	"shape": "shape", "icons": "icons", "aura": "aura", "glow": "glow", "trail": "trail", "kill": "kill",
-	"clip": "clip", "ambience": "ambience", "topper": "topper", "taunt": "taunt", "move": "move",
+	"clip": "clip", "ambience": "ambience", "topper": "topper", "decor": "decor", "taunt": "taunt", "move": "move",
 	"entrance": "entrance", "finale": "finale", "ui_theme": "ui_theme"}
 
 var icon := ""
@@ -259,6 +259,12 @@ func _glyph(glyph: String) -> void:
 			_line([Vector2(0.24, 0.06), Vector2(0.24, 0.94)], 1.3)
 			_poly([Vector2(0.26, 0.1), Vector2(0.86, 0.24), Vector2(0.26, 0.5)], "red")
 			_oval(Vector2(0.24, 0.92), Vector2(0.16, 0.05), "fill", 0.8)
+		"decor":  # A table lamp beside a mug.
+			_poly([Vector2(0.18, 0.16), Vector2(0.5, 0.16), Vector2(0.62, 0.46), Vector2(0.06, 0.46)], "gold")
+			_line([Vector2(0.34, 0.46), Vector2(0.34, 0.82)], 1.2)
+			_oval(Vector2(0.34, 0.86), Vector2(0.18, 0.06), "fill", 0.8)
+			_poly([Vector2(0.62, 0.56), Vector2(0.9, 0.56), Vector2(0.87, 0.9), Vector2(0.65, 0.9)], "red")
+			_line([Vector2(0.9, 0.62), Vector2(0.97, 0.7), Vector2(0.89, 0.8)], 0.8)
 		"taunt":  # A cream pie with a cherry.
 			_poly([Vector2(0.1, 0.56), Vector2(0.9, 0.56), Vector2(0.8, 0.86), Vector2(0.2, 0.86)], "gold")
 			_poly(_ellipse(Vector2(0.5, 0.58), Vector2(0.38, 0.28), PI, TAU, _steps()))

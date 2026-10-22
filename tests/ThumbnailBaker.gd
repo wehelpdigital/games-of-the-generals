@@ -117,6 +117,9 @@ func _bake(category: String, slug: String) -> void:
 		"topper":
 			look["toppers"] = {"slots": [_topper_slot(slug)]}
 			pieces = []
+		"decor":
+			look["decors"] = {"items": [{"slug": slug, "zone": "L", "u": 0.35, "v": 0.45}]}
+			pieces = []
 		"taunt":
 			pieces = _crowd()
 		"icons":
@@ -409,8 +412,31 @@ func _frame_camera(category: String, slug := "") -> void:
 				_aim(Vector3(-4.5, 1.15, 4.9), Vector3(-5.62, 0.5, 3.0), 30.0)
 		"ambience":
 			_aim(Vector3(0.0, 4.2, 7.4), Vector3(0.0, 0.9, 1.7), 52.0)
+		"decor":
+			_aim_at_decor()
 		_:
 			_aim(Vector3(0.0, 4.0, 7.0), Vector3(0.0, 0.0, 1.5), 40.0)
+
+
+## Table decors: the one decor, wherever this arena let it stand, filling the picture from the
+## player's side and a little above.
+func _aim_at_decor() -> void:
+	var decors := _game.board.decors_of(Ranks.WHITE)
+	if decors == null or decors.item_count() == 0:
+		_aim(Vector3(-5.0, 2.2, 7.0), Vector3(-8.0, 0.3, 4.0), 34.0)
+		return
+	var box := AABB()
+	var first := true
+	var holder: Node3D = (decors.get("_nodes") as Array)[0]  # Not get_child(0): the last item's may still be freeing.
+	for mesh in holder.find_children("*", "MeshInstance3D", true, false):
+		var part: AABB = (mesh as MeshInstance3D).global_transform * (mesh as MeshInstance3D).get_aabb()
+		box = part if first else box.merge(part)
+		first = false
+	var fov := 30.0
+	var half_v := tan(deg_to_rad(fov * 0.5))
+	var reach := maxf(box.size.y * 0.5 * 1.3 / half_v, maxf(box.size.x, box.size.z) * 0.5 * 1.25 / (half_v * 2.0))
+	var dir := Vector3(0.35, 0.5, 1.0).normalized()
+	_aim(box.get_center() + dir * (reach + maxf(box.size.x, box.size.z) * 0.5), box.get_center(), fov)
 
 
 func _aim(from: Vector3, at: Vector3, fov: float) -> void:

@@ -1,7 +1,9 @@
 class_name ToppersLibrary
 extends RefCounted
 ## Table toppers: little toys, plants and flags a player puts beside their half of the board (up to
-## nine, at the SPOTS along its left and right rims and behind its back row; see Toppers3D). The opponent sees them too. Every toy is built from primitives (ShapeKit)
+## nine; see Toppers3D). Each stands anywhere along a rim of that half (RIMS: left, back, right),
+## saved as {zone, t} with t from 0 to 1 along the rim, at least MIN_GAP from the others. Older
+## loadouts named one of nine fixed SPOTS; those map to their old places. The opponent sees them too. Every toy is built from primitives (ShapeKit)
 ## in flat toon colours with an ink outline, baked once and shared; moving parts are separate nodes
 ## tagged with an "anim" meta that Toppers3D plays (sway, spin, bob, wave...).
 ##
@@ -150,8 +152,18 @@ const STYLES := {
 }
 
 const MAX_SLOTS := 9
-## Where toppers stand, in white's frame (+Z toward white's camera): three along the left rim, three
-## along the right (1 nearest the back corner), three behind the back row. Saved with each slot.
+## The rims a topper can stand along, in white's frame (+Z toward white's camera): [from, to] at
+## t = 0 and t = 1. The left and right rims run from near the middle line to the back corner; the
+## back edge runs behind the back row, left to right.
+const RIMS := {
+	"L": [Vector3(-5.62, 0, 0.6), Vector3(-5.62, 0, 4.6)],
+	"B": [Vector3(-4.6, 0, 5.62), Vector3(4.6, 0, 5.62)],
+	"R": [Vector3(5.62, 0, 0.6), Vector3(5.62, 0, 4.6)],
+}
+## Path order for nudging along all three rims: up the left rim, along the back, down the right.
+const RIM_PATH := ["L", "B", "R"]
+const MIN_GAP := 1.0  ## Least distance between two toppers' centres (their pedestals don't touch).
+## The nine fixed spots of older loadouts, and where new toppers go first.
 const SPOTS := {
 	"L1": Vector3(-5.62, 0, 4.5), "L2": Vector3(-5.62, 0, 3.0), "L3": Vector3(-5.62, 0, 1.5),
 	"R1": Vector3(5.62, 0, 4.5), "R2": Vector3(5.62, 0, 3.0), "R3": Vector3(5.62, 0, 1.5),
@@ -244,12 +256,11 @@ static func object_slugs() -> Array:
 	return STYLES.keys().filter(func(s: String) -> bool: return kind_of(s) == "object")
 
 
-## A valid `toppers` loadout value: {slots: [{kind, slug, spot, flag?}]} with at most nine known
-## items, each at its own spot (unplaced ones take the free spots in SPOT_ORDER), flag designs
-## normalised.
+## A valid `toppers` loadout value: {slots: [{kind, slug, zone, t, flag?}]} with at most nine known
+## items, each at its own place on the rims, MIN_GAP apart (an older loadout's `spot` becomes that
+## spot's place; unplaced ones take the free spots in SPOT_ORDER), flag designs normalised.
 static func sanitize(config: Variant) -> Dictionary:
 	var slots: Array = []
-	var used := {}
 	var raw_slots: Variant = config.get("slots") if config is Dictionary else null
 	if raw_slots is Array:
 		for raw: Variant in raw_slots:
@@ -259,42 +270,141 @@ static func sanitize(config: Variant) -> Dictionary:
 				continue
 			var slug := str(raw["slug"])
 			var slot := {"kind": kind_of(slug), "slug": slug}
-			var spot := str(raw.get("spot", ""))
-			if SPOTS.has(spot) and not used.has(spot):
-				slot["spot"] = spot
-				used[spot] = true
+			var zone := str(raw.get("zone", ""))
+			var t: Variant = raw.get("t")
+			if RIMS.has(zone) and (t is float or t is int):
+				slot["zone"] = zone
+				slot["t"] = clampf(float(t), 0.0, 1.0)
+			elif SPOTS.has(str(raw.get("spot", ""))):  # An older loadout: its spot's place.
+				var at: Array = spot_place(str(raw["spot"]))
+				slot["zone"] = at[0]
+				slot["t"] = at[1]
 			if slot["kind"] == "flag":
 				slot["flag"] = flag_design(slug, raw.get("flag", {}))
 			slots.append(slot)
+	# Placed ones keep their place unless it crowds an earlier one; unplaced ones take the free spots.
+	var placed: Array = []
 	for slot: Dictionary in slots:
-		if not slot.has("spot"):
-			for spot: String in SPOT_ORDER:
-				if not used.has(spot):
-					slot["spot"] = spot
-					used[spot] = true
-					break
+		if slot.has("zone"):
+			var at := settle(placed, slot["zone"], slot["t"])
+			slot["zone"] = at[0]
+			slot["t"] = at[1]
+			placed.append(slot)
+	for slot: Dictionary in slots:
+		if not slot.has("zone"):
+			var at := free_place(placed)
+			slot["zone"] = at[0]
+			slot["t"] = at[1]
+			placed.append(slot)
 	return {"slots": slots}
 
 
-## The first spot no slot uses ("" when all nine are taken).
-static func free_spot(slots: Array) -> String:
-	var used := {}
-	for slot: Dictionary in slots:
-		used[str(slot.get("spot", ""))] = true
+## A rim place as a point beside white's half.
+static func rim_point(zone: String, t: float) -> Vector3:
+	var rim: Array = RIMS.get(zone, RIMS["L"])
+	return (rim[0] as Vector3).lerp(rim[1], clampf(t, 0.0, 1.0))
+
+
+static func slot_point(slot: Dictionary) -> Vector3:
+	return rim_point(str(slot.get("zone", "L")), float(slot.get("t", 0.5)))
+
+
+## An older loadout's fixed spot as [zone, t].
+static func spot_place(spot: String) -> Array:
+	return nearest_rim(SPOTS.get(spot, SPOTS["L2"]))
+
+
+## The rim place nearest a point (e.g. under the pointer while dragging): [zone, t].
+static func nearest_rim(point: Vector3) -> Array:
+	var best := ["L", 0.5]
+	var best_d := INF
+	for zone: String in RIMS:
+		var a: Vector3 = RIMS[zone][0]
+		var b: Vector3 = RIMS[zone][1]
+		var ab := b - a
+		var t := clampf((point - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+		var d := Vector2(point.x, point.z).distance_to(Vector2(a.x + ab.x * t, a.z + ab.z * t))
+		if d < best_d:
+			best_d = d
+			best = [zone, t]
+	return best
+
+
+## Whether a place keeps MIN_GAP from every slot in `others`.
+static func is_free(others: Array, zone: String, t: float) -> bool:
+	var p := rim_point(zone, t)
+	for other: Dictionary in others:
+		if Vector2(p.x, p.z).distance_to(Vector2(slot_point(other).x, slot_point(other).z)) < MIN_GAP - 0.001:
+			return false
+	return true
+
+
+## The free place nearest [zone, t] given `others` (sliding along that rim, then the other rims).
+static func settle(others: Array, zone: String, t: float) -> Array:
+	if is_free(others, zone, t):
+		return [zone, t]
+	var length := (rim_point(zone, 1.0) - rim_point(zone, 0.0)).length()
+	var step := 0.05 / length
+	for i in range(1, int(1.0 / step) + 2):
+		for dir: float in [1.0, -1.0]:
+			var tt := t + dir * step * i
+			if tt >= 0.0 and tt <= 1.0 and is_free(others, zone, tt):
+				return [zone, tt]
+	return free_place(others, [zone, t])
+
+
+## Where a new topper goes: the first free spot in SPOT_ORDER, else any free place along the rims.
+static func free_place(others: Array, fallback := ["L", 0.5]) -> Array:
 	for spot: String in SPOT_ORDER:
-		if not used.has(spot):
-			return spot
-	return ""
+		var at := spot_place(spot)
+		if is_free(others, at[0], at[1]):
+			return at
+	for zone: String in RIM_PATH:
+		for i in 21:
+			if is_free(others, zone, i / 20.0):
+				return [zone, i / 20.0]
+	return fallback
 
 
-## "Left 2", "Back 1"...
-static func spot_name(spot: String) -> String:
-	return "%s %s" % [SPOT_NAMES.get(spot.left(1), spot), spot.substr(1)] if spot.length() == 2 else spot
+## A place as a distance along the whole path (left rim up, back edge across, right rim down), and
+## back: for nudging with arrow keys and buttons. A rim's end and the next rim's start share one
+## distance, so a nudge hops round the corner.
+static func path_length() -> float:
+	var total := 0.0
+	for zone: String in RIM_PATH:
+		total += (rim_point(zone, 1.0) - rim_point(zone, 0.0)).length()
+	return total
+
+
+static func to_path(zone: String, t: float) -> float:
+	var s := 0.0
+	for z: String in RIM_PATH:
+		var length := (rim_point(z, 1.0) - rim_point(z, 0.0)).length()
+		if z == zone:
+			return s + (t if zone != "R" else 1.0 - t) * length
+		s += length
+	return s
+
+
+static func from_path(s: float) -> Array:
+	s = clampf(s, 0.0, path_length())
+	for z: String in RIM_PATH:
+		var length := (rim_point(z, 1.0) - rim_point(z, 0.0)).length()
+		if s <= length + 0.0001 or z == RIM_PATH[-1]:
+			var t := clampf(s / length, 0.0, 1.0)
+			return [z, t if z != "R" else 1.0 - t]
+		s -= length
+	return ["R", 0.0]
+
+
+## "Left rim", "Back edge"...
+static func zone_name(zone: String) -> String:
+	return {"L": "Left rim", "R": "Right rim", "B": "Back edge"}.get(zone, zone)
 
 
 ## Behind the back row (Toppers3D shrinks these when they'd hide your pieces).
-static func is_back_spot(spot: String) -> bool:
-	return spot.begins_with("B")
+static func is_back_zone(zone: String) -> bool:
+	return zone == "B"
 
 
 ## One to four random toppers (practice opponents, Randomize): a few spots, never all nine.
@@ -312,9 +422,15 @@ static func random_config() -> Dictionary:
 ## A ready-to-place toy (for flags: the pole only; Toppers3D adds the cloth). The node's local
 ## +Z faces its owner; it stands on y = 0. Moving parts carry meta "anim".
 static func create(slug: String) -> Node3D:
+	return build(slug, _spec(slug))
+
+
+## A model from a spec ({parts, anims?, anim?}), its meshes baked once per `key` and its materials
+## shared (DecorLibrary builds its items with this too).
+static func build(key: String, spec: Dictionary) -> Node3D:
 	var root := Node3D.new()
-	root.name = slug
-	var spec := _spec(slug)
+	root.name = key.get_file()
+	var slug := key
 	_add_baked(root, "%s/0" % slug, spec["parts"])
 	var anims: Array = spec.get("anims", [])
 	for i in anims.size():

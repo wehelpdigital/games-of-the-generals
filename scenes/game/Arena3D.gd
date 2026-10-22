@@ -8,6 +8,9 @@ extends Node3D
 ## Decor is built from primitive meshes merged into one mesh per material (two draw calls with the
 ## ink outline pass), stays outside the board (radius >= 8) and low near it so the orbiting camera
 ## always sees the board. Catalogue: core/cosmetics/ArenaLibrary.gd.
+##
+## keep_out() lists the footprints (XZ rects) of the props standing near the board, worked out from
+## their meshes' bounds as they're placed, so players' table decors (Decors3D) keep clear of them.
 
 const GROUND_Y := Board3D.GROUND_Y  ## The arena ground meets the bottom of the board.
 const INK := Color("1d1736")
@@ -25,6 +28,10 @@ var _root: Node3D
 var _groups: Dictionary = {}  # bucket -> {material, verts, normals, colors, indices}
 var _keys: Dictionary = {}    # colour key -> {bucket, color}
 var _rng := RandomNumberGenerator.new()
+var _keep_out: Array = []  # Rect2 footprints (XZ) of props near the board, for table decors.
+
+## Props whose footprint reaches inside this box (XZ, around the board) are kept clear of decors.
+const KEEP_OUT_AREA := Rect2(Vector2(-12.5, -10.5), Vector2(25.0, 21.0))
 
 
 func _ready() -> void:
@@ -47,6 +54,7 @@ func set_arena(slug: String) -> void:
 	add_child(_root)
 	_groups.clear()
 	_keys.clear()
+	_keep_out.clear()
 	_rng.seed = hash(slug)
 
 	var arena: Dictionary = ArenaLibrary.ARENAS[slug]
@@ -1524,6 +1532,7 @@ func _put_along(key: String, mesh: Mesh, at: Vector3, out: Vector3, angle: float
 
 
 func _append(key: String, mesh: Mesh, xf: Transform3D) -> void:
+	_note_footprint(xf * mesh.get_aabb())
 	var info: Dictionary = _keys[key]
 	var bucket: Dictionary = _groups[info["bucket"]]
 	var arrays := mesh.surface_get_arrays(0)
@@ -1551,6 +1560,19 @@ func _append(key: String, mesh: Mesh, xf: Transform3D) -> void:
 	bucket["normals"] = normals
 	bucket["colors"] = colors
 	bucket["indices"] = indices
+
+
+## Footprints (XZ rects, board space) of the arena's props near the board: table decors stay off them.
+func keep_out() -> Array:
+	return _keep_out
+
+
+func _note_footprint(box: AABB) -> void:
+	if box.end.y < GROUND_Y + 0.05 or box.size.x > 30.0 or box.size.z > 30.0:
+		return  # Flat on the ground (paths, rugs) or a huge backdrop.
+	var rect := Rect2(Vector2(box.position.x, box.position.z), Vector2(box.size.x, box.size.z))
+	if rect.intersects(KEEP_OUT_AREA):
+		_keep_out.append(rect.grow(0.05))
 
 
 func _commit_decor() -> void:

@@ -21,7 +21,8 @@ const CATEGORIES := [
 	{"key": "finale", "label": "Victory Finales", "blurb": "The celebration on your half when you win: fireworks, confetti, a trophy and more. Both players see it."},
 	{"key": "clip", "label": "Battle Clips", "blurb": "The VS clip when your piece wins a clash: your badge blasts, zaps or bonks the loser's. Both players see it."},
 	{"key": "ambience", "label": "Ambience", "blurb": "Animated scenery over your half of the board: weather, sky shows, creatures and little people. Your opponent sees it too."},
-	{"key": "topper", "label": "Toppers", "blurb": "Up to three toys, plants or your own flag beside your half of the board. Your opponent sees them too."},
+	{"key": "topper", "label": "Toppers", "blurb": "Up to nine toys, plants or flags along the rims of your half of the board. Your opponent sees them too."},
+	{"key": "decor", "label": "Table Decors", "blurb": "Things you set out on the table around your side: lamps, mugs, books, plants, toys and more. Place them in My Board. Your opponent sees them too."},
 	{"key": "taunt", "label": "Taunts", "blurb": "Throw these at your opponent's side during a match. Tap Throw! to try one."},
 ]
 
@@ -45,6 +46,7 @@ const SOURCES := {
 	"entrance": ["res://core/cosmetics/EntranceStyles.gd", "STYLES"],
 	"ambience": ["res://core/cosmetics/AmbienceFX.gd", "STYLES"],
 	"topper": ["res://core/cosmetics/ToppersLibrary.gd", "STYLES", "styles"],
+	"decor": ["res://core/cosmetics/DecorLibrary.gd", "STYLES"],
 	"taunt": ["res://core/cosmetics/TauntFX.gd", "STYLES"],
 }
 

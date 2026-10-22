@@ -145,6 +145,10 @@ func frame(shot: String) -> void:
 			_target_pitch = -46.0
 			_target_distance = 12.0
 			_target_pan = Vector2(0.0, 2.9)
+		"decors":  # Your half and the table beside it, left and right (past max_distance: a still shot).
+			_target_pitch = -52.0
+			_target_distance = 25.0
+			_target_pan = Vector2(0.0, 3.4)
 		"sky":
 			_target_pitch = -30.0
 			_target_distance = 14.5

@@ -74,6 +74,8 @@ func refresh_cosmetics() -> void:
 	_apply_side(Ranks.opponent(board.my_side), theirs)
 	_apply_toppers(board.my_side, mine, true)
 	_apply_toppers(Ranks.opponent(board.my_side), theirs, false)
+	_apply_decors(board.my_side, mine)
+	_apply_decors(Ranks.opponent(board.my_side), theirs)
 	for look: Dictionary in [mine, theirs]:
 		Audio.warm(ClipStyles.sound_of(str(look["clip"])))  # Loaded now rather than mid-clip.
 
@@ -109,6 +111,11 @@ func _apply_toppers(side: String, loadout: Dictionary, mine: bool) -> void:
 	board.set_toppers(side, loadout["toppers"], logo, mine)
 
 
+## Table decors beside `side`'s half, clear of this arena's props.
+func _apply_decors(side: String, loadout: Dictionary) -> void:
+	board.set_decors(side, loadout.get("decors", {}), arena.keep_out())
+
+
 func _my_guild_logo() -> String:
 	var guild: Variant = ApiManager.user.get("guild")
 	return str(guild.get("logo_url", "")) if guild is Dictionary and guild.get("logo_url") != null else ""
@@ -117,7 +124,9 @@ func _my_guild_logo() -> String:
 ## Editing toppers (e.g. in the flag editor) only rebuilds the toppers, not the whole look.
 func _on_loadout_changed(category: String, _slug: String) -> void:
 	if category == "toppers":
-		_apply_toppers(board.my_side, Loadout.complete(Loadout.items), true)
+		_apply_toppers(board.my_side, Loadout.complete(_showcase if not _showcase.is_empty() else Loadout.items), true)
+	elif category == "decors":
+		_apply_decors(board.my_side, Loadout.complete(_showcase if not _showcase.is_empty() else Loadout.items))
 	else:
 		refresh_cosmetics()
 
@@ -156,7 +165,7 @@ func preview_effect(category: String) -> void:
 const PREVIEW_SHOTS := {
 	"arena": "wide", "board": "wide", "ambience": "sky", "territory": "half", "glow": "half",
 	"chip": "close", "shape": "close", "icons": "close", "aura": "close", "topper": "toppers",
-	"trail": "half", "kill": "half", "taunt": "half", "clip": "half", "move": "half", "finale": "half", "entrance": "half",
+	"trail": "half", "kill": "half", "taunt": "half", "clip": "half", "decor": "decors", "move": "half", "finale": "half", "entrance": "half",
 }
 
 
@@ -171,6 +180,10 @@ func preview_item(category: String, slug: String) -> void:
 			slot["flag"] = FlagFactory.DEFAULT_DESIGN.duplicate()
 		slots.push_front(slot)
 		look["toppers"] = {"slots": slots.slice(0, ToppersLibrary.MAX_SLOTS)}
+	elif category == "decor":  # In the first free place, the player's own decors around it.
+		var items: Array = (look["decors"]["items"] as Array).filter(func(i: Dictionary) -> bool: return i["slug"] != slug)
+		items.push_front({"slug": slug})
+		look["decors"] = {"items": items.slice(0, DecorLibrary.MAX_ITEMS)}
 	elif look.has(category):
 		look[category] = slug
 	set_showcase(CosmeticCatalog.dress_with_pair(look, category, slug))

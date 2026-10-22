@@ -10,10 +10,11 @@ extends Screen
 ## "Try on" (from the shop) shows an item you don't own yet, without equipping it, or a Featured
 ## Board's whole look ("try_look") with Buy the set and Wear what I own.
 
-const ORDER := ["arena", "board", "territory", "chip", "shape", "icons", "aura", "glow", "move", "trail", "kill", "clip", "entrance", "finale", "ambience", "topper", "taunt"]
+const ORDER := ["arena", "board", "territory", "chip", "shape", "icons", "aura", "glow", "move", "trail", "kill", "clip", "entrance", "finale", "ambience", "topper", "decor", "taunt"]
 ## Beside the side panel, close shots step back so more of the board shows (wide shots already fit).
-const DESKTOP_ZOOM_OUT := {"close": 1.6, "half": 1.3, "toppers": 1.5}
-const PORTRAIT_ZOOM := {"toppers": 1.2}
+const DESKTOP_ZOOM_OUT := {"close": 1.6, "half": 1.3, "toppers": 1.5, "decors": 1.0}
+const PORTRAIT_ZOOM := {"toppers": 1.2, "decors": 1.0}
+const NUDGE := 0.3  ## How far an arrow press moves the selected topper or decor (world units).
 const PANEL_WIDTH := 390.0
 const SHEET_SHARE := 0.48  # Portrait: how much of the screen the open locker covers.
 const FOLDED_HEIGHT := 132.0
@@ -39,7 +40,10 @@ var _portrait := false
 var _folded := false
 var _tile_width := 104.0
 var _top_compact := false  # Phones: the top bar's slimmer buttons.
-var _selected_spot := ""  # Toppers: the spot the next topper goes to ("" = the first free one).
+var _selected := -1  # Toppers and decors: the selected one (index in the loadout's list), or -1.
+var _map: ToppersMap  # The placement map in the locker (toppers and decors).
+var _drag_index := -1  # Dragging a topper or decor on the table itself.
+var _drag_moved := false
 var _editor: FlagEditor
 var _editing_slot := -1
 var _trying: Array = []  # [category, slug] while trying an item on; ["look", set] for a whole look.
@@ -152,7 +156,10 @@ func open(args: Dictionary) -> void:
 	_layout()
 	_switch(_category)
 	if str(args.get("place", "")) != "":
-		_place_topper(str(args["place"]))
+		if _category == "decor":
+			_place_decor(str(args["place"]))
+		else:
+			_place_topper(str(args["place"]))
 	if str(args.get("try_slug", "")) != "":
 		_try_on(str(args.get("try_category", "")), str(args["try_slug"]))
 	elif FeaturedBoards.exists(str(args.get("try_look", ""))):
@@ -279,8 +286,15 @@ func _place_try_bar() -> void:
 ## only has the room above the locker sheet, and nothing else needs to fit.
 func _frame_shot(shot: String) -> void:
 	ui.game.rig.frame(shot)
-	# Portrait: closer, except the toppers, whose side spots stand past the board's width.
-	ui.game.rig.zoom_by(float(PORTRAIT_ZOOM.get(shot, 0.8)) if _portrait else float(DESKTOP_ZOOM_OUT.get(shot, 1.0)))
+	_zoom_for(shot)
+
+
+## Portrait: closer, except the toppers and decors, which stand past the board's width. (A factor
+## of 1 leaves the shot alone: zooming clamps to the rig's max distance, and the decors' shot is past it.)
+func _zoom_for(shot: String) -> void:
+	var factor := float(PORTRAIT_ZOOM.get(shot, 0.8)) if _portrait else float(DESKTOP_ZOOM_OUT.get(shot, 1.0))
+	if not is_equal_approx(factor, 1.0):
+		ui.game.rig.zoom_by(factor)
 
 
 func _toggle_fold() -> void:
@@ -293,7 +307,8 @@ func _toggle_fold() -> void:
 func _switch(category: String) -> void:
 	_close_editor()
 	_category = category
-	_selected_spot = ""
+	_selected = -1
+	_drag_index = -1
 	for key: String in _chips:
 		_paint_toggle(_chips[key], key == category)
 	_heading.text = CosmeticCatalog.label(category)
@@ -329,7 +344,9 @@ func _set_hint() -> void:
 		"taunt":
 			_hint.text = "All your taunts are in the Taunt menu during matches. Tap one to throw it."
 		"topper":
-			_hint.text = "Up to nine around your half: along each side and behind your back row."
+			_hint.text = "Up to nine along the rims of your half. Drag them on the table or the map, or tap one and use the arrows."
+		"decor":
+			_hint.text = "Up to six on the table beside your half. Drag them where you like, or tap one and use the arrows."
 		_:
 			_hint.text = "Tap to wear it." + (" Your opponent sees it too." if _category not in ["arena", "board"] else " Only you see it.")
 
@@ -338,9 +355,10 @@ func _refresh_items() -> void:
 	if _editor != null:
 		return  # The flag editor owns the locker until Done.
 	ProfileUi.clear(_items)
-	if _category == "topper":
-		_items.add_child(_topper_spots())
-		_items.add_child(AppTheme.label("Your toppers", "", 16, AppTheme.MUTED))
+	_map = null
+	if _category in ["topper", "decor"]:
+		_items.add_child(_arrange_panel())
+		_items.add_child(AppTheme.label("Your toppers" if _category == "topper" else "Your table decors", "", 16, AppTheme.MUTED))
 	var owned := _owned(_category)
 	var flags: Array = []
 	if _category == "topper":  # Country flags get their own list below, by region.
@@ -457,7 +475,7 @@ func _owned(category: String) -> Array:
 ## you wear has a check.
 func _tile(category: String, slug: String) -> Button:
 	var item := CosmeticCatalog.info(category, slug)
-	var worn := category not in ["taunt", "topper"] and Loadout.get_item(category) == slug
+	var worn := category not in ["taunt", "topper", "decor"] and Loadout.get_item(category) == slug
 	var b := AppTheme.button("", "Accent" if worn else "Ghost", _pick.bind(category, slug), 0)
 	b.custom_minimum_size = Vector2(_tile_width, 0)
 	var column := AppTheme.vbox(4)
@@ -506,6 +524,8 @@ func _pick(category: String, slug: String) -> void:
 			ui.game.throw_taunt(ui.game.board.my_side, slug)
 		"topper":
 			_place_topper(slug)
+		"decor":
+			_place_decor(slug)
 		_:
 			_end_try()
 			Loadout.equip(category, slug)
@@ -523,49 +543,92 @@ func _pick(category: String, slug: String) -> void:
 						Audio.play_item("move", slug)
 
 
-# --- Toppers -------------------------------------------------------------------------------------
+# --- Toppers and table decors: placing them ------------------------------------------------------
 
-## The nine spots around your half as a little map, and what you can do with the selected one.
-func _topper_spots() -> Control:
+## The placement map, and what you can do with the selected topper or decor.
+func _arrange_panel() -> Control:
 	var box := AppTheme.vbox(8)
-	var slots: Array = Loadout.get_toppers()["slots"]
-	box.add_child(ToppersMap.new(slots, _selected_spot, func(spot: String) -> void:
-		_selected_spot = "" if _selected_spot == spot else spot
-		_refresh_items()))
-	var index := _slot_at(slots, _selected_spot)
-	var row := AppTheme.hbox(8)
+	var kind := _category
+	var list := _arranged()
+	if _selected >= list.size():
+		_selected = -1
+	var entries: Array = []
+	for i in list.size():
+		var entry: Dictionary = list[i]
+		entries.append({"p": _place_point(kind, entry), "slug": entry["slug"], "flag": entry.get("flag")})
+	var decors := ui.game.board.decors_of(ui.game.board.my_side)
+	_map = ToppersMap.new(kind, entries, _selected, decors.keep_out() if kind == "decor" and decors != null else [])
+	_map.picked.connect(func(index: int) -> void:
+		_selected = -1 if index == _selected else index
+		_refresh_items())
+	_map.dragged.connect(func(index: int, at: Vector3, done: bool) -> void:
+		_selected = index
+		_move_to(index, at, done))
+	box.add_child(_map)
+	var limit := ToppersLibrary.MAX_SLOTS if kind == "topper" else DecorLibrary.MAX_ITEMS
 	var words := AppTheme.label("", "", 15)
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(words)
-	if _selected_spot == "":
-		words.text = "%d of %d spots used. Tap a spot, then a topper to put it there." % [slots.size(), ToppersLibrary.MAX_SLOTS]
+	box.add_child(words)
+	if _selected < 0:
+		words.text = "%d of %d placed. Tap one to move or remove it; tap a %s below to add it." % [list.size(), limit, "topper" if kind == "topper" else "decor"]
 		words.add_theme_color_override("font_color", AppTheme.MUTED)
-	elif index < 0:
-		words.text = "%s is empty: tap a topper below to put it there." % ToppersLibrary.spot_name(_selected_spot)
 	else:
-		var slug: String = slots[index]["slug"]
-		words.text = "%s: %s" % [ToppersLibrary.spot_name(_selected_spot), ToppersLibrary.styles()[slug]["name"]]
-		if slots[index]["kind"] == "flag" and ToppersLibrary.country_of(slug) == "":
-			var design := AppTheme.button("Country" if ToppersLibrary.form_of(slug) == "country" else "Design", "Accent", _edit_flag.bind(index), 38)
+		var entry: Dictionary = list[_selected]
+		var slug: String = entry["slug"]
+		words.text = "%s  ·  tap another below to swap it" % str(CosmeticCatalog.info(kind, slug).get("name", slug))
+		var row := HFlowContainer.new()  # Wraps in a narrow locker.
+		row.add_theme_constant_override("h_separation", 6)
+		row.add_theme_constant_override("v_separation", 6)
+		var steps := [[-1, 0], [1, 0]] if kind == "topper" else [[-1, 0], [1, 0], [0, -1], [0, 1]]
+		for step: Array in steps:
+			var b := AppTheme.button("", "Ghost", _nudge.bind(step[0], step[1]), 40)
+			b.custom_minimum_size.x = 44
+			var tips := {Vector2i(-1, 0): "Move left", Vector2i(1, 0): "Move right", Vector2i(0, -1): "Move away", Vector2i(0, 1): "Move closer"}
+			b.tooltip_text = ("Back along the rims" if step[0] < 0 else "On along the rims") if kind == "topper" else tips[Vector2i(step[0], step[1])]
+			var arrow := Chevron.new(Vector2(step[0], step[1]))
+			arrow.set_anchors_preset(Control.PRESET_FULL_RECT)
+			b.add_child(arrow)
+			row.add_child(b)
+		if kind == "topper" and entry.get("kind") == "flag" and ToppersLibrary.country_of(slug) == "":
+			var design := AppTheme.button("Country" if ToppersLibrary.form_of(slug) == "country" else "Design", "Accent", _edit_flag.bind(_selected), 40)
 			design.add_theme_font_size_override("font_size", 15)
 			row.add_child(design)
-		var remove := AppTheme.button("Remove", "Ghost", _remove_topper.bind(_selected_spot), 38)
+		var remove := AppTheme.button("Remove", "Ghost", _remove_selected, 40)
 		remove.add_theme_font_size_override("font_size", 15)
 		row.add_child(remove)
-	box.add_child(row)
+		box.add_child(row)
 	return box
 
 
-## Index of the slot at `spot` in `slots`, or -1.
-func _slot_at(slots: Array, spot: String) -> int:
-	for i in slots.size():
-		if str(slots[i].get("spot", "")) == spot:
-			return i
-	return -1
+## An arrow drawn on a nudge button (pointing `dir`), in the button's ink.
+class Chevron extends Control:
+	var dir := Vector2.RIGHT
+
+	func _init(direction: Vector2) -> void:
+		dir = direction
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var c := size * 0.5
+		var r := minf(size.x, size.y) * 0.2
+		var side := Vector2(-dir.y, dir.x)
+		draw_polyline(PackedVector2Array([c - dir * r * 0.5 + side * r, c + dir * r * 0.6, c - dir * r * 0.5 - side * r]),
+			AppTheme.get_theme().get_color("font_color", "GhostButton"), 3.5, true)
 
 
-## Puts a topper at the selected spot (replacing what was there), else at the first free spot.
+## The open category's placed things: topper slots, or decor items as the table shows them.
+func _arranged() -> Array:
+	if _category == "topper":
+		return Loadout.get_toppers()["slots"]
+	var decors := ui.game.board.decors_of(ui.game.board.my_side)
+	return decors.items() if decors != null else Loadout.get_decors()["items"]
+
+
+func _place_point(kind: String, entry: Dictionary) -> Vector3:
+	return ToppersLibrary.slot_point(entry) if kind == "topper" else DecorLibrary.item_point(entry)
+
+
+## Adds a topper at the first free place on the rims (or swaps the selected one for it).
 func _place_topper(slug: String) -> void:
 	if not Loadout.owns("topper", slug):
 		return
@@ -574,32 +637,263 @@ func _place_topper(slug: String) -> void:
 	var slot := {"kind": ToppersLibrary.kind_of(slug), "slug": slug}
 	if slot["kind"] == "flag":
 		slot["flag"] = ToppersLibrary.flag_design(slug, {})
-	var spot := _selected_spot if ToppersLibrary.SPOTS.has(_selected_spot) else ToppersLibrary.free_spot(slots)
-	if spot == "":
-		spot = ToppersLibrary.SPOT_ORDER[-1]
-		ui.toast("All nine spots were full, so %s was swapped. Tap a spot to pick which." % ToppersLibrary.spot_name(spot), AppTheme.PURPLE)
-	slot["spot"] = spot
-	var index := _slot_at(slots, spot)
-	if index >= 0:
+	var index := _selected
+	if index >= 0 and index < slots.size():
+		slot["zone"] = slots[index]["zone"]
+		slot["t"] = slots[index]["t"]
 		slots[index] = slot
+	elif slots.size() >= ToppersLibrary.MAX_SLOTS:
+		ui.toast("Nine is the most. Tap one on the map to swap it, or remove one first.", AppTheme.PURPLE)
+		return
 	else:
+		var at := ToppersLibrary.free_place(slots)
+		slot["zone"] = at[0]
+		slot["t"] = at[1]
 		index = slots.size()
 		slots.append(slot)
-	_selected_spot = ""
+		_selected = -1  # Added: the next tile adds another (a selected one would be swapped).
 	Loadout.set_toppers(config)
 	_frame_shot("toppers")
 	if slot["kind"] == "flag" and ToppersLibrary.country_of(slug) == "":
 		_edit_flag(index)
 
 
-func _remove_topper(spot: String) -> void:
-	var config: Dictionary = Loadout.get_toppers().duplicate(true)
-	var slots: Array = config["slots"]
-	var index := _slot_at(slots, spot)
-	if index >= 0:
-		slots.remove_at(index)
-	_selected_spot = ""
-	Loadout.set_toppers(config)
+## Adds a decor in the first free place beside your half (or swaps the selected one for it).
+func _place_decor(slug: String) -> void:
+	if not Loadout.owns("decor", slug):
+		return
+	var items: Array = _arranged().duplicate(true)
+	var keep_out := _keep_out()
+	var index := _selected
+	if index >= 0 and index < items.size():
+		var others := items.duplicate()
+		others.remove_at(index)
+		var at := DecorLibrary.settle(slug, items[index]["zone"], items[index]["u"], items[index]["v"], others, keep_out)
+		if at.is_empty():
+			ui.toast("No room for that one here.", AppTheme.RED)
+			return
+		items[index] = {"slug": slug, "zone": at[0], "u": at[1], "v": at[2]}
+	elif items.size() >= DecorLibrary.MAX_ITEMS:
+		ui.toast("Six is the most. Tap one on the map to swap it, or remove one first.", AppTheme.PURPLE)
+		return
+	else:
+		var at := DecorLibrary.free_place(slug, items, keep_out)
+		if at.is_empty():
+			ui.toast("No free room on the table in this arena.", AppTheme.RED)
+			return
+		items.append({"slug": slug, "zone": at[0], "u": at[1], "v": at[2]})
+		_selected = -1
+	Loadout.set_decors({"items": items})
+	_frame_shot("decors")
+
+
+func _keep_out() -> Array:
+	var decors := ui.game.board.decors_of(ui.game.board.my_side)
+	return decors.keep_out() if decors != null else []
+
+
+func _remove_selected() -> void:
+	if _category == "topper":
+		var config: Dictionary = Loadout.get_toppers().duplicate(true)
+		if _selected >= 0 and _selected < (config["slots"] as Array).size():
+			(config["slots"] as Array).remove_at(_selected)
+		_selected = -1
+		Loadout.set_toppers(config)
+	else:
+		var items: Array = _arranged().duplicate(true)
+		if _selected >= 0 and _selected < items.size():
+			items.remove_at(_selected)
+		_selected = -1
+		Loadout.set_decors({"items": items})
+
+
+## Moves topper or decor `index` toward `at` (white's frame): a topper slides to the nearest free
+## place on the rims, a decor goes there if it fits (else stays where it last fitted). The table
+## follows live; `done` saves the place.
+func _move_to(index: int, at: Vector3, done: bool) -> void:
+	var board := ui.game.board
+	if _category == "topper":
+		var slots: Array = Loadout.get_toppers()["slots"]
+		if index < 0 or index >= slots.size():
+			return
+		var others := slots.duplicate()
+		others.remove_at(index)
+		var rim := ToppersLibrary.nearest_rim(at)
+		var place := ToppersLibrary.settle(others, rim[0], rim[1])
+		var node := board.toppers_of(board.my_side)
+		if node != null:
+			node.move_slot(index, place[0], place[1])
+		if _map != null:
+			_map.set_entry_point(index, ToppersLibrary.rim_point(place[0], place[1]))
+		if done:
+			var config: Dictionary = Loadout.get_toppers().duplicate(true)
+			config["slots"][index]["zone"] = place[0]
+			config["slots"][index]["t"] = place[1]
+			Loadout.set_toppers(config)
+	else:
+		var items: Array = _arranged().duplicate(true)
+		if index < 0 or index >= items.size():
+			return
+		var others := items.duplicate()
+		others.remove_at(index)
+		var slug: String = items[index]["slug"]
+		# Kept inside the nearer zone, so a drag past its edge slides along it.
+		var zone: Rect2 = DecorLibrary.ZONES["L" if at.x < 0.0 else "R"].grow(-DecorLibrary.radius(slug) - 0.01)
+		var place := DecorLibrary.place_of(Vector3(clampf(at.x, zone.position.x, zone.end.x), 0.0, clampf(at.z, zone.position.y, zone.end.y)))
+		if DecorLibrary.fits(slug, DecorLibrary.point(place[0], place[1], place[2]), others, _keep_out()):
+			var node := board.decors_of(board.my_side)
+			if node != null:
+				node.move_item(index, place[0], place[1], place[2])
+			if _map != null:
+				_map.set_entry_point(index, DecorLibrary.point(place[0], place[1], place[2]))
+			items[index].merge({"zone": place[0], "u": place[1], "v": place[2]}, true)
+		if done:
+			Loadout.set_decors({"items": items})
+
+
+## Arrow buttons and keys: the selected topper slides along the rims, a decor steps across the
+## table; either hops over a neighbour in the way to the next free place.
+func _nudge(dx: int, dz: int) -> void:
+	var list := _arranged()
+	if _selected < 0 or _selected >= list.size():
+		return
+	var entry: Dictionary = list[_selected]
+	var others := list.duplicate()
+	others.remove_at(_selected)
+	if _category == "topper":
+		var along := ToppersLibrary.to_path(entry["zone"], entry["t"]) + dx * NUDGE * 2.0
+		while along >= 0.0 and along <= ToppersLibrary.path_length():
+			var at: Array = ToppersLibrary.from_path(along)
+			if ToppersLibrary.is_free(others, at[0], at[1]):
+				_move_to(_selected, ToppersLibrary.rim_point(at[0], at[1]), true)
+				return
+			along += dx * 0.05
+	else:
+		var slug := str(entry["slug"])
+		for step in range(1, 16):
+			var p := DecorLibrary.item_point(entry) + Vector3(dx, 0, dz) * NUDGE * step
+			if DecorLibrary.fits(slug, p, others, _keep_out()):
+				_move_to(_selected, p, true)
+				return
+
+
+## Dragging a topper or decor on the table itself (mouse or one finger), when its category is open.
+func _input(event: InputEvent) -> void:
+	if not visible or not _category in ["topper", "decor"] or _editor != null or not _trying.is_empty():
+		return
+	var pos := Vector2.ZERO
+	var pressed := false
+	var released := false
+	var motion := false
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION:
+		pos = event.position
+		pressed = event.pressed
+		released = not event.pressed
+	elif event is InputEventScreenTouch and event.index == 0:
+		pos = event.position
+		pressed = event.pressed
+		released = not event.pressed
+	elif event is InputEventMouseMotion and _drag_index >= 0 and event.device != InputEvent.DEVICE_ID_EMULATION:
+		pos = event.position
+		motion = true
+	elif event is InputEventScreenDrag and event.index == 0 and _drag_index >= 0:
+		pos = event.position
+		motion = true
+	else:
+		return
+	if pressed:
+		if _over_ui(pos):
+			return
+		var hit := _pick_on_table(pos)
+		if hit < 0:
+			return
+		_drag_index = hit
+		_drag_moved = false
+		get_viewport().set_input_as_handled()
+	elif motion:
+		var at: Variant = _table_point(pos)
+		if at != null:
+			_drag_moved = true
+			_move_to(_drag_index, at, false)
+		get_viewport().set_input_as_handled()
+	elif released and _drag_index >= 0:
+		var index := _drag_index
+		_drag_index = -1
+		var at: Variant = _table_point(pos)
+		if _drag_moved and at != null:
+			_selected = index
+			_move_to(index, at, true)
+		else:
+			_selected = index
+			_refresh_items()
+		get_viewport().set_input_as_handled()
+
+
+## Arrow keys (and a gamepad's d-pad) nudge the selected topper or decor.
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible or not _category in ["topper", "decor"] or _selected < 0 or _editor != null:
+		return
+	for step: Array in [["ui_left", -1, 0], ["ui_right", 1, 0], ["ui_up", 0, -1], ["ui_down", 0, 1]]:
+		if event.is_action_pressed(step[0], true):
+			if _category == "decor" or step[2] == 0:
+				_nudge(step[1], step[2])
+				get_viewport().set_input_as_handled()
+			return
+
+
+func _over_ui(pos: Vector2) -> bool:
+	for control: Control in [_panel, _top, _try_bar]:
+		if control.visible and control.get_global_rect().has_point(pos):
+			return true
+	return false
+
+
+## The point on the table (white's frame) under a screen position: the board's top for toppers,
+## the ground for decors. Null if the ray misses.
+func _table_point(pos: Vector2) -> Variant:
+	var camera := ui.game.rig.camera
+	var board := ui.game.board
+	var plane_y := board.global_position.y + (Board3D.FRAME_TOP if _category == "topper" else Board3D.GROUND_Y)
+	var origin := camera.project_ray_origin(pos)
+	var dir := camera.project_ray_normal(pos)
+	if absf(dir.y) < 0.001:
+		return null
+	var t := (plane_y - origin.y) / dir.y
+	if t < 0.0:
+		return null
+	var node: Node3D = board.toppers_of(board.my_side) if _category == "topper" else board.decors_of(board.my_side)
+	var hit := origin + dir * t
+	return node.to_local(hit) if node != null else board.to_local(hit)
+
+
+## Which of your toppers or decors is under a screen position (-1: none).
+func _pick_on_table(pos: Vector2) -> int:
+	var at: Variant = _table_point(pos)
+	if at == null:
+		return -1
+	var board := ui.game.board
+	var best := -1
+	var best_d := INF
+	if _category == "topper":
+		var node := board.toppers_of(board.my_side)
+		if node == null:
+			return -1
+		for i in node.slot_count():
+			var d := Vector2(at.x, at.z).distance_to(Vector2(node.slot_position(i).x, node.slot_position(i).z))
+			if d < 0.75 and d < best_d:
+				best_d = d
+				best = i
+	else:
+		var node := board.decors_of(board.my_side)
+		if node == null:
+			return -1
+		var items := node.items()
+		for i in node.item_count():
+			var d := Vector2(at.x, at.z).distance_to(Vector2(node.item_position(i).x, node.item_position(i).z))
+			if d < DecorLibrary.radius(str(items[i]["slug"])) + 0.35 and d < best_d:
+				best_d = d
+				best = i
+	return best
 
 
 func _edit_flag(index: int) -> void:
@@ -650,8 +944,7 @@ func _try_on(category: String, slug: String) -> void:
 	if category in ORDER and category != _category:
 		_switch(category)
 	ui.game.preview_item(category, slug)
-	var shot: String = Game3D.PREVIEW_SHOTS.get(category, "half")
-	ui.game.rig.zoom_by(float(PORTRAIT_ZOOM.get(shot, 0.8)) if _portrait else float(DESKTOP_ZOOM_OUT.get(shot, 1.0)))
+	_zoom_for(Game3D.PREVIEW_SHOTS.get(category, "half"))
 	_try_label.text = "Trying on: %s" % str(CosmeticCatalog.info(category, slug).get("name", slug))
 	_try_bar.visible = true
 	_show_try_actions()
@@ -727,7 +1020,7 @@ func _show_try_actions() -> void:
 	if category == "taunt" and Loadout.owns(category, slug):
 		action = null  # Owned taunts are already in the match menu; nothing to wear.
 	elif Loadout.owns(category, slug):
-		action = AppTheme.button("Wear it", "Success", _wear_tried, 42)
+		action = AppTheme.button("Place it" if category in ["topper", "decor"] else "Wear it", "Success", _wear_tried, 42)
 	elif not Loadout.available(category, slug):
 		action = AppTheme.button("Back %s" % Loadout.returns_text(category, slug), "Ghost", Callable(), 42)
 		action.disabled = true

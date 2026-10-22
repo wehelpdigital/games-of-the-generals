@@ -1,9 +1,9 @@
 class_name Toppers3D
 extends Node3D
 ## Up to nine table toppers beside one player's half of the board, each on a little pedestal
-## bolted to the board frame (outside the playing area, so they never cover a cell): along the left
-## and right rims and behind the back row (ToppersLibrary.SPOTS). Built from the loadout's
-## `toppers` value ({slots: [{kind, slug, spot, flag?}]}); both players see both sets. The ones
+## bolted to the board frame (outside the playing area, so they never cover a cell): anywhere along
+## the left and right rims and behind the back row (ToppersLibrary.RIMS). Built from the loadout's
+## `toppers` value ({slots: [{kind, slug, zone, t, flag?}]}); both players see both sets. The ones
 ## behind the back row shrink while the owner's camera looks low across them, so they never hide
 ## that player's back row. Meshes and materials are shared between toppers. Toy
 ## parts animate here (ToppersLibrary "anim" metas); flag cloth waves in its shader. Cloths read
@@ -20,7 +20,11 @@ var _key := ""
 var _theme := CosmeticLibrary.DEFAULT_BOARD
 var _pedestals: Array[MeshInstance3D] = []
 var _anims: Array[Dictionary] = []  # {node, anim, base}
-var _backs: Array[Dictionary] = []  # Back-spot toppers: {node, spot: Vector3, height}
+var _backs: Array[Dictionary] = []  # Back-edge toppers: {node, spot: Vector3, height, holder}
+var _holders: Array[Node3D] = []  # One per slot, in the loadout's order.
+var _slots: Array = []  # The sanitised slots they show.
+var _logo_url := ""
+var _local_images := false
 var _time := 0.0
 
 static var _pedestal_geo: Dictionary
@@ -43,8 +47,44 @@ func configure(for_side: String, config: Dictionary, guild_logo_url: String, loc
 	_anims.clear()
 	_pedestals.clear()
 	_backs.clear()
-	for slot: Dictionary in ToppersLibrary.sanitize(config)["slots"]:
-		_build_slot(str(slot["spot"]), slot, guild_logo_url, local_images)
+	_holders.clear()
+	_logo_url = guild_logo_url
+	_local_images = local_images
+	_slots = ToppersLibrary.sanitize(config)["slots"]
+	for slot: Dictionary in _slots:
+		_holders.append(_build_slot(slot, guild_logo_url, local_images))
+
+
+## Moves a placed topper while it's dragged (My Board), without rebuilding the others; one that
+## changes rim is rebuilt to face its new side. The loadout saves the place on drop.
+func move_slot(index: int, zone: String, t: float) -> void:
+	if index < 0 or index >= _holders.size() or not is_instance_valid(_holders[index]):
+		return
+	var slot: Dictionary = _slots[index]
+	if str(slot["zone"]) != zone:
+		slot["zone"] = zone
+		slot["t"] = t
+		var old := _holders[index]
+		_backs = _backs.filter(func(entry: Dictionary) -> bool: return entry["holder"] != old)
+		_anims = _anims.filter(func(entry: Dictionary) -> bool: return is_instance_valid(entry["node"]) and not old.is_ancestor_of(entry["node"]))
+		old.queue_free()
+		_holders[index] = _build_slot(slot, _logo_url, _local_images)
+		return
+	slot["t"] = t
+	var p := ToppersLibrary.rim_point(zone, t)
+	_holders[index].position = Vector3(p.x, Board3D.FRAME_TOP, p.z)
+	for entry in _backs:
+		if entry["holder"] == _holders[index]:
+			entry["spot"] = p
+
+
+## Where slot `index` stands, in this side's local space (for picking it with the pointer).
+func slot_position(index: int) -> Vector3:
+	return _holders[index].position if index >= 0 and index < _holders.size() and is_instance_valid(_holders[index]) else Vector3.ZERO
+
+
+func slot_count() -> int:
+	return _holders.size()
 
 
 func set_board_theme(slug: String) -> void:
@@ -87,9 +127,9 @@ func _duck_back_toppers(delta: float) -> void:
 		node.visible = scale > 0.05
 
 
-func _build_slot(spot_id: String, slot: Dictionary, guild_logo_url: String, local_images: bool) -> void:
-	var spot: Vector3 = ToppersLibrary.SPOTS[spot_id]
-	var back := ToppersLibrary.is_back_spot(spot_id)
+func _build_slot(slot: Dictionary, guild_logo_url: String, local_images: bool) -> Node3D:
+	var spot := ToppersLibrary.slot_point(slot)
+	var back := ToppersLibrary.is_back_zone(str(slot["zone"]))
 	var outward := signf(spot.x) if spot.x != 0.0 else 1.0
 	var holder := Node3D.new()
 	holder.position = Vector3(spot.x, Board3D.FRAME_TOP, spot.z)
@@ -102,7 +142,7 @@ func _build_slot(spot_id: String, slot: Dictionary, guild_logo_url: String, loca
 		var duck := Node3D.new()
 		holder.add_child(duck)
 		duck.add_child(toy)
-		_backs.append({"node": duck, "spot": spot, "height": 1.75 if slot["kind"] == "flag" else 1.35})
+		_backs.append({"node": duck, "spot": spot, "height": 1.75 if slot["kind"] == "flag" else 1.35, "holder": holder})
 	else:
 		holder.add_child(toy)
 	if slot["kind"] == "flag":
@@ -113,6 +153,7 @@ func _build_slot(spot_id: String, slot: Dictionary, guild_logo_url: String, loca
 		toy.rotation.y = 0.0 if back else -outward * 0.45  # Turn a little toward the board (back ones face you).
 		toy.scale = Vector3.ONE * TOY_SCALE
 	_collect_anims(toy)
+	return holder
 
 
 func _add_pedestal(holder: Node3D, outward: float, back := false) -> void:
@@ -210,10 +251,15 @@ func _collect_anims(node: Node) -> void:
 
 ## Offset from a moving part's rest transform at the current time.
 func _pose(anim: Dictionary) -> Transform3D:
+	return pose(anim, _time)
+
+
+## A moving part's offset at `time` (seconds) for its "anim" meta (Decors3D plays them too).
+static func pose(anim: Dictionary, time: float) -> Transform3D:
 	var speed: float = anim.get("speed", 1.0)
 	var amount: float = anim.get("amount", 0.1)
 	var phase: float = anim.get("phase", 0.0)
-	var t := _time * speed
+	var t := time * speed
 	match str(anim.get("kind", "")):
 		"sway", "rock":
 			return Transform3D(Basis(Vector3.BACK, amount * sin(t + phase)), Vector3.ZERO)

@@ -81,6 +81,8 @@ const LIST := {
 		"blurb": "Gold, jade, gems, a golden banner and the champion's trophy."},
 	"toys_fun": {"name": "Toys & Fun", "color": Color("ff8a1f"),
 		"blurb": "Dice, rubber ducks, party poppers, parades and a clown horn."},
+	"pinoy_life": {"name": "Buhay Pinoy", "color": Color("e8344e"), "no_set": true,
+		"blurb": "Merienda, a sari-sari store, a jeepney and a nipa hut: everyday Filipino life on your table."},
 	"country_flags": {"name": "Flags of the World", "color": Color("1f5fbf"), "cover": ["topper", "topper_flag_philippines"], "no_set": true,
 		"blurb": "Fly your country's colours: a flag for every nation and territory, or World Flags to switch any time."},
 	"classics": {"name": "Classics", "color": Color("8a5a3a"),
@@ -92,7 +94,7 @@ const ORDER := ["great_wave", "treasure_seas", "samurai_ronin", "ninja_clan", "c
 	"ancient_egypt", "greek_gods", "philippine_myths", "comic_hero", "zombie_outbreak", "magical_sparkle",
 	"concert_stage", "street_graffiti", "fantasy_kingdom", "anime_power"]
 const STYLES := ["sakura_blossom", "lava_fire", "ocean_water", "ice_snow", "nature_garden", "sky_weather", "spooky",
-	"cute_candy", "military_classic", "royal_gold", "toys_fun", "country_flags", "classics"]
+	"cute_candy", "military_classic", "royal_gold", "toys_fun", "pinoy_life", "country_flags", "classics"]
 ## Categories a whole look wears (taunts aren't worn; toppers fill the three spots).
 const LOOK_CATEGORIES := ["arena", "board", "territory", "chip", "shape", "icons", "aura", "glow", "move", "trail", "kill", "ambience"]
 

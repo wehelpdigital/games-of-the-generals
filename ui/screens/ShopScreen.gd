@@ -1006,7 +1006,8 @@ func _action(category: String, slug: String, height: float) -> Button:
 		b.disabled = worn
 	elif Loadout.owns(category, slug):
 		# Owned: a quiet button, so a page of things you have doesn't shout.
-		b = AppTheme.button("Wear it" if category != "taunt" else "Owned", "Ghost", _use_on_board.bind(category, slug), height)
+		var verb := "Owned" if category == "taunt" else ("Place it" if category in ["topper", "decor"] else "Wear it")
+		b = AppTheme.button(verb, "Ghost", _use_on_board.bind(category, slug), height)
 		b.disabled = category == "taunt"
 	elif not ApiManager.is_logged_in():
 		b = AppTheme.button("Log in to buy", "Secondary", func() -> void: ui.require_login("shop"), height)
@@ -1057,9 +1058,10 @@ func _buy(category: String, slug: String) -> void:
 ## Taunt menu).
 func _use_on_board(category: String, slug: String) -> void:
 	ui.close_dialog()
-	if category != "topper":
+	var placed := category in ["topper", "decor"]  # Placed on the table, not worn.
+	if not placed:
 		Loadout.equip(category, slug)
-	ui.show_screen("my_board", {"category": category, "place": slug if category == "topper" else ""})
+	ui.show_screen("my_board", {"category": category, "place": slug if placed else ""})
 
 
 ## Wears an owned interface theme: the shop comes back in it, on the Interface Themes page.

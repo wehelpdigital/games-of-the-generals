@@ -74,6 +74,7 @@ var ambiences := {Ranks.WHITE: AmbienceFX.NONE, Ranks.BLACK: AmbienceFX.NONE}
 var _glow_nodes: Dictionary = {}  # side -> Node3D
 var _ambience_nodes: Dictionary = {}  # side -> AmbienceFX
 var _toppers: Dictionary = {}     # side -> Toppers3D
+var _decors: Dictionary = {}      # side -> Decors3D
 
 var _cells: Dictionary = {}    # Vector2i -> Piece3D
 ## Merged tile meshes keyed "<side>/<part>": each half (white rows 0–3, black rows 4–7) has a light
@@ -239,6 +240,29 @@ func set_toppers(side: String, config: Variant, guild_logo_url := "", local_imag
 		add_child(node)
 		_toppers[side] = node
 	node.configure(side, config if config is Dictionary else {}, guild_logo_url, local_images, board_theme)
+
+
+## Table decors on the ground beside `side`'s half (Decors3D; config is the loadout's `decors`),
+## kept clear of `keep_out` (the arena's prop footprints, Arena3D.keep_out()).
+func set_decors(side: String, config: Variant, keep_out: Array = []) -> void:
+	var node: Decors3D = _decors.get(side)
+	if node == null or not is_instance_valid(node):
+		node = Decors3D.new()
+		node.name = "Decors_" + side
+		add_child(node)
+		_decors[side] = node
+	node.configure(side, config if config is Dictionary else {}, keep_out)
+
+
+## The toppers and decors shown beside `side`'s half (My Board drags them), or null.
+func toppers_of(side: String) -> Toppers3D:
+	var node: Toppers3D = _toppers.get(side)
+	return node if node != null and is_instance_valid(node) else null
+
+
+func decors_of(side: String) -> Decors3D:
+	var node: Decors3D = _decors.get(side)
+	return node if node != null and is_instance_valid(node) else null
 
 
 ## Which icon pack draws the rank symbols on `side`'s pieces.

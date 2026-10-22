@@ -54,6 +54,7 @@ func _ready() -> void:
 			if slug is String and _known(category, slug):
 				items[category] = slug
 		items["toppers"] = ToppersLibrary.sanitize(cfg.get_value("loadout", "toppers", {}))
+		items["decors"] = DecorLibrary.sanitize(cfg.get_value("loadout", "decors", {}))
 	items["ui_theme"] = AppTheme.theme_id  # Kept with the settings, where the UI reads it at start.
 	ApiManager.auth_changed.connect(_on_auth_changed)
 	ServerConfig.changed.connect(func() -> void: shop_updated.emit())
@@ -86,6 +87,7 @@ func reset() -> void:
 		if not category in PERSONAL:
 			equip(category, DEFAULTS[category])
 	set_toppers({"slots": []})
+	set_decors({"items": []})
 
 
 func randomize_all() -> void:
@@ -94,6 +96,7 @@ func randomize_all() -> void:
 		if not category in PERSONAL:
 			equip(category, picked[category])
 	set_toppers(picked["toppers"])
+	set_decors(picked["decors"])
 
 
 # --- Toppers -------------------------------------------------------------------------------------
@@ -110,6 +113,23 @@ func set_toppers(config: Variant) -> void:
 	_save()
 	toppers_changed.emit()
 	changed.emit("toppers", "")
+	_push()
+
+
+# --- Table decors --------------------------------------------------------------------------------
+
+func get_decors() -> Dictionary:
+	return items.get("decors", {"items": []})
+
+
+## Replaces the table decors (at most six; unknown or unowned items are dropped). Places are kept as
+## given; each arena settles clashes with its own props when it shows them (Decors3D).
+func set_decors(config: Variant) -> void:
+	var clean := DecorLibrary.sanitize(config)
+	clean["items"] = (clean["items"] as Array).filter(func(i: Dictionary) -> bool: return owns("decor", i["slug"]))
+	items["decors"] = clean
+	_save()
+	changed.emit("decors", "")
 	_push()
 
 
@@ -240,6 +260,8 @@ func _enforce_ownership() -> void:
 	var slots: Array = get_toppers()["slots"]
 	if slots.any(func(s: Dictionary) -> bool: return not owns("topper", s["slug"])):
 		set_toppers(get_toppers())
+	if (get_decors()["items"] as Array).any(func(i: Dictionary) -> bool: return not owns("decor", i["slug"])):
+		set_decors(get_decors())
 	_save()
 
 
@@ -271,6 +293,7 @@ static func random_loadout(owned_only := false) -> Dictionary:
 	if owned_only:
 		toppers["slots"] = (toppers["slots"] as Array).filter(func(s: Dictionary) -> bool: return Loadout.owns("topper", s["slug"]))
 	picked["toppers"] = toppers
+	picked["decors"] = DecorLibrary.random_config(func(slug: String) -> bool: return not owned_only or Loadout.owns("decor", slug))
 	return picked
 
 
@@ -283,12 +306,14 @@ static func complete(loadout: Variant) -> Dictionary:
 			if slug is String and slug != "":
 				full[category] = slug
 		full["toppers"] = ToppersLibrary.sanitize(loadout.get("toppers"))
+		full["decors"] = DecorLibrary.sanitize(loadout.get("decors"))
 	return full
 
 
 static func _fresh() -> Dictionary:
 	var d := DEFAULTS.duplicate()
 	d["toppers"] = {"slots": []}
+	d["decors"] = {"items": []}
 	return d
 
 

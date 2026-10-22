@@ -56,7 +56,8 @@ func _ready() -> void:
 	_top = AppTheme.hbox(10)
 	_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_top.add_child(AppTheme.button("Back", "Ghost", func() -> void: ui.home(), 46))
-	var title := AppTheme.pill("MY BOARD", AppTheme.PURPLE, Color.WHITE, 18)
+	var title_bg := AppTheme.PURPLE.darkened(0.1)  # Deep enough for white text at 4.5:1.
+	var title := AppTheme.pill("MY BOARD", title_bg, AppTheme.readable_on(title_bg, Color.WHITE, 4.5), 18)
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_top.add_child(title)
 	_top.add_child(AppTheme.spacer())

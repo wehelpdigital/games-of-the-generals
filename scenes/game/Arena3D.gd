@@ -3089,6 +3089,113 @@ func _decor_moon_base() -> void:
 		_put(clouds, _sphere(spec[1]), earth + spec[0], 0.0, Vector3(1.0, 0.3, 0.25))
 
 
+# --- Parol Festival ------------------------------------------------------------------------------
+
+## A giant parol: a glowing star inside a ring of petals, a smaller star over it, two tails, held
+## up on a bamboo pole and turned to face the table. `glows` is five glow keys.
+func _giant_parol(at: Vector3, height: float, size: float, glows: Array, pole: String) -> void:
+	var face := Vector3(-at.x, 0, -at.z).normalized()
+	var side := Vector3(face.z, 0, -face.x)
+	var yaw := atan2(face.x, face.z)
+	var c := at + Vector3(0, GROUND_Y + height, 0)
+	_put(pole, _cyl(0.04 * size + 0.05, 0.06 * size + 0.06, height - size * 0.9, 6), at + Vector3(0, GROUND_Y + (height - size * 0.9) * 0.5, 0) - face * 0.3)
+	_put(glows[0], _torus(size * 0.98, size * 1.1, 32), c, yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	for k in 10:
+		var a := TAU * k / 10.0
+		_put(glows[3 + k % 2], _sphere(size * 0.22), c + side * cos(a) * size * 1.22 + Vector3(0, sin(a) * size * 1.22, 0), yaw, Vector3(1.0, 1.0, 0.35))
+	_put(glows[1], _slab(_star_poly(5, size * 0.86, size * 0.38), size * 0.22, 0.04), c, yaw)
+	_put(glows[2], _slab(_star_poly(5, size * 0.45, size * 0.2), size * 0.3, 0.04), c + face * size * 0.06, yaw)
+	_put(glows[0], _sphere(size * 0.1), c + face * size * 0.2)
+	for sd: float in [-1.0, 1.0]:
+		var top := c + side * sd * size * 0.25 + Vector3(0, -size * 1.05, 0)
+		var tail := [top, top + side * sd * size * 0.15 + Vector3(0, -size * 0.6, 0), top + side * sd * size * -0.05 + Vector3(0, -size * 1.2, 0)]
+		_put(glows[3], _tube(tail, size * 0.05, 4, 0.6), Vector3.ZERO)
+		_put(glows[4], _sphere(size * 0.12), tail[2] + Vector3(0, -size * 0.1, 0))
+
+
+func _decor_parol_festival() -> void:
+	# A Pinoy Christmas night: giant parol star lanterns glowing in every colour, little parols on
+	# bamboo poles, nipa huts strung with lights, a tree of lights and a stall selling bibingka and
+	# puto bumbong, with gold twinkles in the air.
+	var bamboo := _toon("pf_bamboo", Color("a89058"), 0.04)
+	var palettes := [
+		[Color("ffcf3f"), Color("ff3d4a"), Color("fff0a0"), Color("4dffb0"), Color("ff8a3a")],
+		[Color("4dc8ff"), Color("ffcf3f"), Color("ffffff"), Color("ff6ab8"), Color("8cff6a")],
+		[Color("ff5ab0"), Color("8a6aff"), Color("ffe0f0"), Color("ffcf3f"), Color("4de8ff")],
+		[Color("6aff8a"), Color("ff4a3a"), Color("fff6c8"), Color("ffb03a"), Color("4a8aff")],
+	]
+	var glow_sets: Array = []
+	for p in palettes.size():
+		var keys: Array = []
+		for k in 5:
+			keys.append(_glow("pf_glow_%d_%d" % [p, k], palettes[p][k], 1.8))
+		glow_sets.append(keys)
+	var spots := [[Vector3(-15.0, 0, -27.0), 7.2, 3.0], [Vector3(3.0, 0, -33.0), 8.2, 3.6], [Vector3(21.0, 0, -24.0), 7.0, 2.9],
+		[Vector3(-30.0, 0, -6.0), 7.5, 3.0], [Vector3(31.0, 0, 4.0), 7.5, 3.0], [Vector3(-22.0, 0, 24.0), 8.0, 3.2], [Vector3(20.0, 0, 28.0), 8.0, 3.2]]
+	for k in spots.size():
+		var spec: Array = spots[k]
+		_giant_parol(spec[0], spec[1], spec[2], glow_sets[k % glow_sets.size()], bamboo)
+	# Little parols on bamboo poles round the table.
+	var n := 0
+	for at in _arc_ring(10, 12.5, 13.5, 0.0, TAU):
+		if _in_front(at):
+			continue
+		_giant_parol(at, 3.0, 0.55, glow_sets[n % glow_sets.size()], bamboo)
+		n += 1
+	# Nipa huts strung with lights.
+	var wall := _toon("pf_hut_wall", Color("b89a5a"), 0.05)
+	var thatch := _toon("pf_thatch", Color("7a5a32"), 0.05)
+	var post := _toon("pf_post", Color("4a3a24"), 0.04)
+	var bulbs := _glow("pf_bulbs", Color("ffd27a"), 2.0)
+	for at in _arc_ring(6, 17.0, 20.0, 0.0, TAU):
+		if _in_front(at):
+			continue
+		_nipa_hut(at, atan2(at.x, at.z) + PI, 1.25, wall, thatch, post, bulbs)
+		var yaw := atan2(at.x, at.z)
+		var front := Vector3(-sin(yaw), 0, -cos(yaw))
+		_put(_glow("pf_window", Color("ffb050"), 1.5), _box(Vector3(0.6, 0.45, 0.05)), at + front * 1.22 + Vector3(0, GROUND_Y + 2.15, 0) + Vector3(cos(yaw), 0, -sin(yaw)) * 0.6, yaw)
+	# A tree of lights.
+	var tree := Vector3(15.5, 0, -14.0)
+	_put(_toon("pf_tree", Color("1f4a2a"), 0.05), _cyl(0.0, 2.6, 7.5, 12), tree + Vector3(0, GROUND_Y + 3.75, 0))
+	var lights := [_glow("pf_light_r", Color("ff4a4a"), 2.0), _glow("pf_light_g", Color("6aff8a"), 2.0), _glow("pf_light_b", Color("6ab8ff"), 2.0), bulbs]
+	for k in 44:
+		var t := k / 44.0
+		var a := t * TAU * 5.0
+		var r := 2.6 * (1.0 - t) + 0.12
+		_put(lights[k % lights.size()], _sphere(0.13), tree + Vector3(cos(a) * r, GROUND_Y + 0.3 + t * 7.2, sin(a) * r))
+	_put(glow_sets[0][0], _slab(_star_poly(5, 0.75, 0.32), 0.2, 0.03), tree + Vector3(0, GROUND_Y + 8.1, 0), atan2(-tree.x, -tree.z))
+	# A stall selling bibingka and puto bumbong, its stove glowing.
+	var stall := Vector3(-16.5, 0, -12.5)
+	var sf := Vector3(-stall.x, 0, -stall.z).normalized()
+	var ss := Vector3(sf.z, 0, -sf.x)
+	var syaw := atan2(sf.x, sf.z)
+	var wood := _toon("pf_wood", Color("8a5a2a"), 0.04)
+	_put(wood, _box(Vector3(3.2, 1.0, 1.1)), _at(stall, sf, ss, Vector3(0, 0.5, 0.3)), syaw)
+	for x: float in [-1.5, 1.5]:
+		for z: float in [-0.5, 0.8]:
+			_put(bamboo, _cyl(0.06, 0.07, 2.6, 5), _at(stall, sf, ss, Vector3(x, 1.3, z)))
+	_put(thatch, _box(Vector3(3.8, 0.12, 2.2)), _at(stall, sf, ss, Vector3(0, 2.65, 0.15)), syaw, Vector3.ONE, Vector3(-0.15, 0, 0))
+	_put(_toon("pf_clay", Color("a8543a"), 0.04), _lathe(PackedVector2Array([Vector2(0.4, 0.0), Vector2(0.55, 0.3), Vector2(0.5, 0.55), Vector2(0.0, 0.55)]), 10),
+		_at(stall, sf, ss, Vector3(-0.9, 1.0, 0.3)))
+	_put(_glow("pf_embers", Color("ff7a2a"), 1.8), _cyl(0.42, 0.42, 0.06, 10), _at(stall, sf, ss, Vector3(-0.9, 1.58, 0.3)))
+	var leaf := _toon("pf_banana_leaf", Color("3f9a3a"), 0.0)
+	var cake := _toon("pf_bibingka", Color("e8b860"), 0.03)
+	var purple := _toon("pf_puto", Color("7a3aa8"), 0.03)
+	for k in 3:
+		_put(leaf, _cyl(0.32, 0.32, 0.03, 10), _at(stall, sf, ss, Vector3(0.1 + k * 0.5, 1.02, 0.35)))
+		_put(cake, _cyl(0.24, 0.26, 0.1, 10), _at(stall, sf, ss, Vector3(0.1 + k * 0.5, 1.08, 0.35)))
+	for k in 4:
+		_put(purple, _capsule(0.06, 0.45), _at(stall, sf, ss, Vector3(-0.2 + k * 0.14, 1.06, 0.7)), syaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	_put(_glow("pf_lamp", Color("ffd890"), 1.8), _sphere(0.22), _at(stall, sf, ss, Vector3(1.2, 2.3, 0.6)))
+	# Palms against the night sky.
+	var trunk := _toon("pf_palm", Color("5a4a3a"), 0.04)
+	var frond := _toon("pf_frond", Color("2a5a3a"), 0.04)
+	var nut := _toon("pf_nut", Color("3a2a1a"), 0.03)
+	for at in _ring(12, 36.0, 46.0):
+		if not _in_front(at):
+			_palm(at, _rng.randf_range(6.0, 8.0), trunk, frond, nut)
+
+
 func _particles(preset: String) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX

@@ -460,6 +460,16 @@ const ARENAS := {
 		"ground": {"pattern": 16, "a": Color("b8b8bc"), "b": Color("8a8a90"), "c": Color("6a6a70"), "scale": 0.5},
 		"particles": "stardust",
 	},
+	"parol_festival": {
+		"name": "Parol Festival", "rarity": "legendary", "season": "christmas",
+		"desc": "A Pinoy Christmas night: giant parol star lanterns glowing in every colour, little parols on bamboo poles round your table, nipa huts strung with lights, a tree of lights and a stall selling bibingka and puto bumbong.",
+		"swatch": [Color("141a40"), Color("ffcf3f"), Color("ff3d4a")],
+		"sky": [Color("141a40"), Color("4a3a7a"), Color("1a2030")], "ambient": Color("c8c0f0"), "ambient_energy": 0.55,
+		"light": Color("d8d0ff"), "light_energy": 0.2,
+		"fog": Color("2a2a4a"), "fog_range": Vector2(45.0, 140.0),
+		"ground": {"pattern": 2, "a": Color("2e4e3e"), "b": Color("243e32"), "c": Color("ffd27a"), "scale": 0.6},
+		"particles": "sparkles",
+	},
 }
 
 

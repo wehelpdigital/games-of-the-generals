@@ -1,11 +1,12 @@
 extends Screen
 ## The powerup binder: every card in the game, all open to everyone, found by search, filtered by
-## rarity or what's in your hand, and sorted by type, name or rarity. Tap a card to see it big (tap it again to flip it over)
+## rarity, the newest cards (ribboned NEW) or what's in your hand, and sorted by type, name or rarity. Tap a card to see it big (tap it again to flip it over)
 ## and add it to or drop it from your hand of 5: the cards you bring to "Select" games (online and
 ## against the AI; "Random" games deal 5 instead, and some games have powerups off).
 
 const GAP := 10.0
-const FILTER_RARITIES := [["any", "Any rarity"], ["common", "Common"], ["rare", "Rare"], ["epic", "Epic"], ["legendary", "Legendary"], ["hand", "In my hand"]]
+const FILTER_RARITIES := [["any", "Any rarity"], ["new", "New"], ["common", "Common"], ["rare", "Rare"], ["epic", "Epic"], ["legendary", "Legendary"],
+	["hand", "In my hand"]]
 
 var _page: Dictionary
 var _body: VBoxContainer
@@ -104,6 +105,8 @@ func _build() -> void:
 	_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	for id in PowerupLibrary.ids():
 		var card := PowerupCard.new(id, 160)
+		if id in PowerupLibrary.NEW_CARDS:
+			card.set_badge("NEW", AppTheme.GOLD.darkened(0.2))
 		card.pressed.connect(func(c: PowerupCard) -> void: _inspect(c.id))
 		_cards[id] = card
 		_grid.add_child(card)
@@ -140,7 +143,7 @@ func _refresh() -> void:
 	for id: String in _cards:
 		var card: PowerupCard = _cards[id]
 		card.selected = _selected.has(id)
-		var rarity_ok := _rarity == "any" or (_rarity == "hand" and _selected.has(id)) or PowerupLibrary.rarity(id) == _rarity
+		var rarity_ok := _rarity == "any" or (_rarity == "hand" and _selected.has(id)) or (_rarity == "new" and id in PowerupLibrary.NEW_CARDS) 			or PowerupLibrary.rarity(id) == _rarity
 		card.visible = rarity_ok and PowerupLibrary.matches(id, query)
 	var shown := _cards.values().filter(func(c: PowerupCard) -> bool: return c.visible).size()
 	_shown_label.text = "Showing %d of %d cards" % [shown, _cards.size()]

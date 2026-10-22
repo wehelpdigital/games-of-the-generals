@@ -353,6 +353,7 @@ func _refresh() -> void:
 		var id := str(slots[i].get("id", ""))
 		var card: PowerupCard = _cards[id]
 		var used: bool = slots[i].get("used", false)
+		_badge(card, slots[i])
 		if fresh:
 			card.used = used
 			if not used:
@@ -367,6 +368,26 @@ func _refresh() -> void:
 	if _raised and _inspect.visible:
 		_show_inspect(_raised, true)  # Turns change what may be played.
 	_refresh_chips()
+
+
+## A ribbon on a card in the hand: only for this turn (Quick Draw), padlocked, or stopped by an Embargo.
+func _badge(card: PowerupCard, slot: Dictionary) -> void:
+	var theirs: Array = GameSession.effects().get("opponent", [])
+	var me := GameSession.my_side()
+	var locked := theirs.any(func(e: Variant) -> bool:
+		return e is Dictionary and e.get("type") == "padlock" and str(e.get("side")) == me and str(e.get("card")) == card.id)
+	var embargoed: bool = card.id in PowerupLibrary.GAINERS and theirs.any(func(e: Variant) -> bool:
+		return e is Dictionary and e.get("type") == "embargo" and str(e.get("side")) == me)
+	if slot.get("used", false):
+		card.set_badge("")
+	elif slot.get("fleeting", false):
+		card.set_badge("THIS TURN", AppTheme.GOLD.darkened(0.25))
+	elif locked:
+		card.set_badge("LOCKED", AppTheme.RED)
+	elif embargoed:
+		card.set_badge("EMBARGO", AppTheme.RED)
+	else:
+		card.set_badge("")
 
 
 ## The opening deal: each card turns face up in turn.
@@ -508,7 +529,8 @@ func _on_result(result: Dictionary) -> void:
 	var id := str(result.get("id", ""))
 	var p: Dictionary = result.get("private", {}) if result.get("private") is Dictionary else {}
 	if p.get("countered", false):
-		_banner(id, "Countered!", "Their Counterspell made your %s fizzle." % PowerupLibrary.display_name(id), false)
+		_banner(id, "Countered!", "Their Counterspell made your %s fizzle.%s" % [PowerupLibrary.display_name(id),
+			" Insurance put it back in your hand." if p.get("insured", false) else ""], false)
 		return
 	_banner(id, PowerupLibrary.display_name(id), _result_text(id, p), true)
 
@@ -776,6 +798,150 @@ func _result_text(id: String, p: Dictionary) -> String:
 			text = "%d Privates rejoin the fight!" % p.get("pieces", []).size()
 		"dispel":
 			text = "A Counterspell was waiting for you: destroyed!" if p.get("found", false) else "No Counterspell was waiting."
+		"clock_roulette":
+			var spin := int(p.get("seconds", 0))
+			text = "Jackpot! +%d s on your next turn." % spin if spin > 0 else "Unlucky: %d s off your next turn." % absi(spin)
+		"sudden_death":
+			text = "Sudden death: every turn now lasts %d s at most." % int(p.get("seconds", PowerupLibrary.SUDDEN_DEATH_SECONDS))
+		"momentum":
+			text = "For %d turns, each piece your attacks take is worth +%d s." % [int(p.get("turns", 3)), PowerupLibrary.MOMENTUM_SECONDS]
+		"mirror_clock":
+			text = "Their next turn lasts as long as you take now. Be quick!"
+		"tariff":
+			text = "Each card they play costs them %d s, for %d turns." % [int(p.get("seconds", 10)), int(p.get("turns", 3))]
+		"gauge":
+			text = "It outranks a Captain!" if p.get("higher", false) else "A Captain or lower (or a Spy, or the Flag)."
+		"hot_or_cold":
+			text = "Hot! Their Flag is within 2 steps of that square." if p.get("hot", false) else "Cold: their Flag isn't within 2 steps of it."
+		"informant":
+			var bought: Array = []
+			for entry: Variant in p.get("pieces", []):
+				if entry is Dictionary:
+					bought.append(Ranks.display_name(str(entry.get("rank"))))
+			var sold: Variant = p.get("given")
+			text = "Bought: %s." % ", ".join(bought) + (" They learned your %s." % Ranks.display_name(str(sold.get("rank"))) if sold is Dictionary else "")
+		"searchlight", "lantern", "sentry_report", "showdown":
+			var lit: Array = []
+			for entry: Variant in p.get("pieces", []):
+				if entry is Dictionary:
+					lit.append(PowerupLibrary.GROUP_NAMES.get(str(entry.get("group")), "?"))
+			var lead: String = {"searchlight": "Lit up", "lantern": "Lantern shows", "sentry_report": "Closest to your Flag",
+				"showdown": "Showdown! You see"}[id]
+			text = ("%s: %s." % [lead, ", ".join(lit)]) if not lit.is_empty() else "Nobody there."
+		"counter_surveillance":
+			var known: int = p.get("pieces", []).size()
+			text = "They have identified %d of your pieces (marked)." % known if known > 0 else "They haven't identified any of your pieces."
+		"call_the_bluff":
+			text = "Caught bluffing! No cards for them next turn." if p.get("caught", false) \
+				else "No bluff: it really was %s." % PowerupLibrary.display_name(str(p.get("card", "")))
+		"clear_signal":
+			text = "Your intel cuts through every lie for %d turns." % int(p.get("turns", 3))
+		"double_agent", "graveyard_shift":
+			var named: Array = []
+			for entry: Variant in p.get("pieces", []):
+				if entry is Dictionary:
+					named.append(Ranks.display_name(str(entry.get("rank"))))
+			text = ("Learned: %s. They know which pieces." if id == "double_agent" else "Their fallen: %s.") % ", ".join(named)
+		"line_up":
+			text = {"first": "The first would win that fight.", "second": "The second would win that fight.",
+				"tie": "A tie: both would fall."}.get(str(p.get("outcome")), "?")
+		"roll_call":
+			text = "Generals %d, officers %d, enlisted %d, Spies %d." % [int(p.get("generals", 0)), int(p.get("officers", 0)),
+				int(p.get("enlisted", 0)), int(p.get("spies", 0))]
+		"card_counter":
+			var counts: Dictionary = p.get("counts", {}) if p.get("counts") is Dictionary else {}
+			var held: Array = []
+			for kind: String in PowerupLibrary.KINDS:
+				if int(counts.get(kind, 0)) > 0:
+					held.append("%d %s" % [int(counts[kind]), PowerupLibrary.KIND_LABELS[kind].to_lower()])
+			text = ("Their hand: %s." % ", ".join(held)) if not held.is_empty() else "Their hand is empty."
+		"high_stakes":
+			text = "Both 5-star Generals are revealed!"
+		"quick_draw":
+			text = "%s drawn: play it this turn or lose it!" % PowerupLibrary.display_name(str(p.get("card", "")))
+		"party_popper":
+			var back: Variant = p.get("given")
+			text = "Pop! That piece is a %s." % Ranks.display_name(str(p.get("rank", ""))) \
+				+ (" They learned your %s." % Ranks.display_name(str(back.get("rank"))) if back is Dictionary else "")
+		"lucky_coin":
+			text = "Your next tie is a coin flip."
+		"lucky_wheel":
+			match str(p.get("outcome")):
+				"time":
+					text = "The wheel says: +%d s next turn!" % int(p.get("seconds", 30))
+				"card":
+					text = "The wheel says: %s joins your hand!" % PowerupLibrary.display_name(str(p.get("card", "")))
+				"intel":
+					text = "The wheel says: that piece is a %s!" % Ranks.display_name(str(p.get("rank", "")))
+				"exposed":
+					var shown: Dictionary = p.get("given", {}) if p.get("given") is Dictionary else {}
+					text = "Ouch! They learned your %s." % Ranks.display_name(str(shown.get("rank", "")))
+				"lost":
+					text = "Ouch! You lost %s." % PowerupLibrary.display_name(str(p.get("card", "")))
+				_:
+					text = "The wheel says... nothing at all."
+		"second_front":
+			text = "Behind their lines!"
+		"human_wave":
+			text = "%d Privates surge forward!" % p.get("pieces", []).size()
+		"drill_sergeant":
+			text = "%d enemy pieces can't attack next turn." % p.get("piece_ids", []).size()
+		"bounty":
+			text = "A price on its head: %d cards when it falls." % int(p.get("cards", PowerupLibrary.BOUNTY_CARDS))
+		"padlock":
+			text = "Their %s is locked for %d turns." % [PowerupLibrary.display_name(str(p.get("card", ""))), int(p.get("turns", 3))]
+		"embargo":
+			text = "No card-drawing cards for them for %d turns." % int(p.get("turns", 3))
+		"purge":
+			var purged := int(p.get("purged", 0))
+			text = "%d of their boosts purged!" % purged if purged > 0 else "They had no boosts to purge."
+		"keep_out_sign":
+			text = "Sign planted. Let them wonder what's under it."
+		"demotion":
+			text = "Demoted! It's a %s now." % Ranks.display_name(str(p["rank"])) if p.get("rank") != null else "Demoted... unless it was a Private, a Spy or the Flag."
+		"last_gasp":
+			text = "%d enemy pieces frozen!" % p.get("piece_ids", []).size()
+		"war_bonds", "late_bloomer":
+			var bonds: Array = []
+			for card: Variant in p.get("cards", []):
+				bonds.append(PowerupLibrary.display_name(str(card)))
+			text = "New cards: %s." % ", ".join(bonds)
+		"lockbox":
+			text = "Your hand is locked away for %d turns." % int(p.get("turns", 6))
+		"insurance":
+			text = "Insured: a countered card comes back."
+		"care_package":
+			text = "You both got %s." % PowerupLibrary.display_name(str(p.get("card", "")))
+		"lend_lease":
+			var repaid: Array = []
+			for card: Variant in p.get("cards", []):
+				repaid.append(PowerupLibrary.display_name(str(card)))
+			text = "You lent %s and drew %s." % [PowerupLibrary.display_name(str(p.get("gave", ""))), ", ".join(repaid)]
+		"salvage":
+			text = "Salvaged %s!" % PowerupLibrary.display_name(str(p.get("card", "")))
+		"bug_sweep":
+			var bugs := int(p.get("removed", 0))
+			text = "%d bugs found and removed!" % bugs if bugs > 0 else "Clean: no bugs found."
+		"mine_boots":
+			text = "Mine boots on for %d turns." % int(p.get("turns", 6))
+		"firewall":
+			text = "Their cards can't target your pieces for %d turns." % int(p.get("turns", 2))
+		"valor":
+			text = "Valor: your next piece to win an attack is promoted."
+		"chain_of_command":
+			text = "Your 4-star General stands ready to take command."
+		"prisoner_exchange":
+			var ranks: Array = []
+			for piece: Variant in p.get("pieces", []):
+				if piece is Dictionary:
+					ranks.append(Ranks.display_name(str(piece.get("rank"))))
+			text = "Exchange! Your %s and their %s return." % [ranks[0] if ranks.size() > 0 else "?", ranks[1] if ranks.size() > 1 else "?"]
+		"deep_cover":
+			text = "Your Spies pass for Privates for %d turns." % int(p.get("turns", 6))
+		"royal_guard":
+			text = "Your General is guarded against Spies for %d turns." % int(p.get("turns", 6))
+	if p.get("lockbox", false):
+		text = "Their hand is in a Lockbox: your card did nothing."
 	return text
 
 
@@ -917,8 +1083,85 @@ func _used_detail(id: String, p: Dictionary) -> String:
 			detail = "They redrew %d cards." % int(p.get("count", 0))
 		"rally_the_fallen":
 			detail = "%d of their Privates are back!" % p.get("pieces", []).size()
+		"clock_roulette":
+			var spin := int(p.get("seconds", 0))
+			detail = "+%d s on their next turn." % spin if spin > 0 else "%d s off their next turn!" % absi(spin)
+		"sudden_death":
+			detail = "Sudden death: every turn now lasts %d s at most!" % int(p.get("seconds", PowerupLibrary.SUDDEN_DEATH_SECONDS))
+		"momentum":
+			detail = "For %d turns, each piece they take gives them +%d s." % [int(p.get("turns", 3)), PowerupLibrary.MOMENTUM_SECONDS]
+		"mirror_clock":
+			detail = "Your next turn lasts only as long as their turn takes!"
+		"tariff":
+			detail = "Each card you play costs %d s, for %d turns." % [int(p.get("seconds", 10)), int(p.get("turns", 3))]
+		"informant":
+			var sold: Variant = p.get("given")
+			detail = "They bought 2 of your ranks" + (", and you learned their %s!" % Ranks.display_name(str(sold.get("rank"))) if sold is Dictionary else ".")
+		"searchlight":
+			detail = "They lit up column %s of their half." % _column(int(p.get("x", 0)))
+		"call_the_bluff":
+			detail = "Your Bluff was called! No cards for you next turn." if p.get("caught", false) else "They checked your last card."
+		"double_agent":
+			detail = "They learned %d of your ranks (marked)." % p.get("piece_ids", []).size()
+		"high_stakes":
+			detail = "Both 5-star Generals are revealed!"
+		"showdown":
+			detail = "Showdown! You each see some of the other's groups."
+		"party_popper":
+			var back: Variant = p.get("given")
+			detail = ("Pop! You learned their %s; they learned one of yours." % Ranks.display_name(str(back.get("rank")))) if back is Dictionary \
+				else "Pop! They learned one of your ranks."
+		"lucky_wheel":
+			match str(p.get("outcome")):
+				"time":
+					detail = "Their wheel: +%d s next turn." % int(p.get("seconds", 30))
+				"exposed":
+					var shown: Dictionary = p.get("given", {}) if p.get("given") is Dictionary else {}
+					detail = "Their wheel backfired: you learned their %s!" % Ranks.display_name(str(shown.get("rank", "")))
+				"nothing":
+					detail = "Their wheel landed on nothing."
+				_:
+					detail = "Their wheel paid out in secret."
+		"second_front":
+			detail = "One of their pieces dropped behind your lines!"
+		"human_wave":
+			detail = "%d of their Privates surge forward!" % p.get("pieces", []).size()
+		"drill_sergeant":
+			detail = "%d of your pieces can't attack next turn!" % p.get("piece_ids", []).size()
+		"bounty":
+			detail = "A bounty on one of your pieces: %d cards to them if it falls." % int(p.get("cards", PowerupLibrary.BOUNTY_CARDS))
+		"padlock":
+			detail = "Your %s is locked for %d turns!" % [PowerupLibrary.display_name(str(p.get("card", ""))), int(p.get("turns", 3))]
+		"embargo":
+			detail = "No card-drawing cards for you for %d turns." % int(p.get("turns", 3))
+		"purge":
+			detail = "%d of your boosts were purged!" % int(p.get("purged", 0))
+		"keep_out_sign":
+			detail = "A Keep Out sign went up. Trap, or bluff?"
+		"demotion":
+			detail = "One of your pieces was demoted!"
+		"last_gasp":
+			detail = "%d of your pieces are frozen!" % p.get("piece_ids", []).size()
+		"war_bonds", "late_bloomer":
+			detail = "They drew %d cards." % int(p.get("count", 0))
+		"care_package":
+			detail = "You both got %s!" % PowerupLibrary.display_name(str(p.get("card", "")))
+		"lend_lease":
+			detail = "They lent you %s and drew %d cards." % [PowerupLibrary.display_name(str(p.get("gave", ""))), int(p.get("count", 0))]
+		"salvage":
+			detail = "They salvaged your %s." % PowerupLibrary.display_name(str(p.get("card", "")))
+		"bug_sweep":
+			detail = "They swept away %d of your bugs." % int(p.get("removed", 0))
+		"firewall":
+			detail = "Your cards can't target their pieces for %d turns." % int(p.get("turns", 2))
+		"prisoner_exchange":
+			detail = "Prisoner exchange: both sides get their latest fallen back."
 		_:
 			detail = str(PowerupLibrary.info(id).get("desc", ""))
+	if p.get("lockbox", false):
+		detail = "Your Lockbox stopped it!"
+	elif p.get("insured", false):
+		detail = "Your Counterspell ate it, but Insurance gave it back."
 	return detail
 
 
@@ -1142,6 +1385,31 @@ func _chip_list() -> Array:
 		chips.append(["Flag: %d steps away" % int(intel["flag_sense"].get("steps", 0)), AppTheme.PINK, "flag_sense"])
 	if intel.has("spy_catcher") and not intel["spy_catcher"].get("found", true):
 		chips.append(["No hidden Spy", AppTheme.MINT, "spy_catcher"])
+	if intel.has("hot_or_cold"):
+		var spot: Dictionary = intel["hot_or_cold"]
+		chips.append(["%s%d: %s" % [_column(int(spot.get("x", 0))), int(spot.get("y", 0)) + 1, "Flag near!" if spot.get("hot", false) else "no Flag near"],
+			AppTheme.PINK if spot.get("hot", false) else AppTheme.MUTED, "hot_or_cold"])
+	if intel.has("roll_call"):
+		var roll: Dictionary = intel["roll_call"]
+		chips.append(["Gen %d / Off %d / Enl %d / Spy %d" % [int(roll.get("generals", 0)), int(roll.get("officers", 0)), int(roll.get("enlisted", 0)),
+			int(roll.get("spies", 0))], AppTheme.BLUE, "roll_call"])
+	if intel.has("card_counter"):
+		var counts: Dictionary = intel["card_counter"].get("counts", {}) if intel["card_counter"].get("counts") is Dictionary else {}
+		var held: Array = []
+		for kind: String in PowerupLibrary.KINDS:
+			if int(counts.get(kind, 0)) > 0:
+				held.append("%d %s" % [int(counts[kind]), PowerupLibrary.KIND_LABELS[kind].to_lower()])
+		chips.append(["They hold: %s" % (", ".join(held) if not held.is_empty() else "nothing"), AppTheme.PURPLE, "card_counter"])
+	if intel.has("graveyard_shift"):
+		var fallen: Array = []
+		for entry: Variant in intel["graveyard_shift"].get("pieces", []):
+			if entry is Dictionary:
+				fallen.append(str(entry.get("rank")))
+		chips.append(["Their fallen: %s" % ", ".join(fallen), AppTheme.MUTED, "graveyard_shift"])
+	if intel.has("counter_surveillance"):
+		chips.append(["They know %d of yours" % intel["counter_surveillance"].get("pieces", []).size(), AppTheme.PURPLE, "counter_surveillance"])
+	if intel.has("double_agent"):
+		chips.append(["Exposed: %d of yours" % intel["double_agent"].get("piece_ids", []).size(), AppTheme.RED, "double_agent"])
 	var me := GameSession.my_side()
 	var fx := GameSession.effects()
 	var shown := {}
@@ -1240,6 +1508,53 @@ func _chip_list() -> Array:
 				chips.append(["Presence %s" % _turns(e), AppTheme.GOLD, type])
 			"sleeper_agent":
 				chips.append(["Sleeper agent", AppTheme.PURPLE, type])
+			"clock_roulette", "lucky_wheel", "momentum_bonus":
+				chips.append(["%+d s next turn" % int(e.get("seconds", 0)), AppTheme.MINT if int(e.get("seconds", 0)) > 0 else AppTheme.YELLOW,
+					"momentum" if type == "momentum_bonus" else type])
+			"sudden_death":
+				if not shown.has(type):
+					shown[type] = true
+					chips.append(["Sudden death: %d s" % int(e.get("seconds", PowerupLibrary.SUDDEN_DEATH_SECONDS)), AppTheme.RED, type])
+			"momentum":
+				chips.append(["Momentum %s" % _turns(e), AppTheme.GOLD, type])
+			"mirror_clock":
+				chips.append(["Mirror clock on them", AppTheme.PINK, type])
+			"tariff":
+				chips.append(["Tariff on them %s" % _turns(e), AppTheme.PINK, type])
+			"drill_sergeant":
+				if not shown.has(type):
+					shown[type] = true
+					chips.append(["Drill Sergeant pins", AppTheme.PINK, type])
+			"bounty":
+				chips.append(["Bounty on a piece", AppTheme.GOLD, type])
+			"padlock":
+				chips.append(["Locked their %s %s" % [PowerupLibrary.display_name(str(e.get("card", ""))), _turns(e)], AppTheme.PINK, type])
+			"embargo":
+				chips.append(["Embargo on them %s" % _turns(e), AppTheme.PINK, type])
+			"keep_out":
+				if not shown.has(type):
+					shown[type] = true
+					chips.append(["Keep Out sign", AppTheme.YELLOW, "keep_out_sign"])
+			"firewall":
+				chips.append(["Firewall %s" % _turns(e), AppTheme.MINT, type])
+			"clear_signal":
+				chips.append(["Clear signal %s" % _turns(e), AppTheme.PURPLE, type])
+			"lockbox":
+				chips.append(["Lockbox %s" % _turns(e), AppTheme.MINT, type])
+			"insurance":
+				chips.append(["Insured", AppTheme.MINT, type])
+			"lucky_coin":
+				chips.append(["Lucky coin", AppTheme.GOLD, type])
+			"valor":
+				chips.append(["Valor armed", AppTheme.GOLD, type])
+			"chain_of_command":
+				chips.append(["Chain of command", AppTheme.GOLD, type])
+			"deep_cover":
+				chips.append(["Deep cover %s" % _turns(e), AppTheme.PURPLE, type])
+			"royal_guard":
+				chips.append(["Royal guard %s" % _turns(e), AppTheme.GOLD, type])
+			"mine_boots":
+				chips.append(["Mine boots %s" % _turns(e), AppTheme.MINT, type])
 	for e: Variant in fx.get("opponent", []):
 		if not e is Dictionary:
 			continue
@@ -1303,6 +1618,33 @@ func _chip_list() -> Array:
 				chips.append(["Their back row is closed", AppTheme.RED, type])
 			"high_ground":
 				chips.append(["Their high ground %s" % _turns(e), AppTheme.RED, type])
+			"clock_roulette", "lucky_wheel", "momentum_bonus":
+				chips.append(["Their %+d s" % int(e.get("seconds", 0)), AppTheme.MUTED, "momentum" if type == "momentum_bonus" else type])
+			"sudden_death":
+				if str(e.get("side")) == me:
+					chips.append(["Sudden death: %d s" % int(e.get("seconds", PowerupLibrary.SUDDEN_DEATH_SECONDS)), AppTheme.RED, type])
+			"momentum":
+				chips.append(["Their momentum %s" % _turns(e), AppTheme.RED, type])
+			"mirror_clock":
+				chips.append(["Mirror clock: %d s" % int(e["seconds"]) if e.get("seconds") != null else "Mirror clock on you", AppTheme.RED, type])
+			"tariff":
+				chips.append(["Tariff: -%d s a card %s" % [int(e.get("seconds", 10)), _turns(e)], AppTheme.RED, type])
+			"drill_sergeant":
+				if not shown.has("their_drill"):
+					shown["their_drill"] = true
+					chips.append(["Pinned: no attacks", AppTheme.RED, type])
+			"bounty":
+				chips.append(["Bounty on your piece", AppTheme.RED, type])
+			"padlock":
+				chips.append(["%s locked %s" % [PowerupLibrary.display_name(str(e.get("card", ""))), _turns(e)], AppTheme.RED, type])
+			"embargo":
+				chips.append(["Embargo %s" % _turns(e), AppTheme.RED, type])
+			"keep_out":
+				if not shown.has("their_sign"):
+					shown["their_sign"] = true
+					chips.append(["Their Keep Out sign", AppTheme.YELLOW, "keep_out_sign"])
+			"firewall":
+				chips.append(["Their firewall %s" % _turns(e), AppTheme.RED, type])
 	var counts := {"mine": 0, "quicksand": 0, "tripwire": 0, "spring": 0}
 	for m: Variant in GameSession.my_mines():
 		if m is Dictionary:

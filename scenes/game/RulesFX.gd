@@ -4,8 +4,9 @@ extends Node3D
 ## need. Lives under Board3D (see Game3D.rules_fx()) and only reads GameSession, so it never changes
 ## the rules: intel markers over enemy pieces you identified, your secret Fortify shields, Decoys,
 ## Booby Traps, lookouts, camouflage and hidden traps (mines, quicksand, tripwires), everyone's
-## bunkers, roadblocks, barbed wire and floods, ice on frozen pieces, Smoke Screen fog, and pop-ups
-## for bounces, mines, saves, rally cries, trips, hidden and forced moves.
+## bunkers, roadblocks, barbed wire, floods, Keep Out signs and bounties, ice on frozen pieces, Smoke
+## Screen fog, what the enemy knows about your pieces, and pop-ups for bounces, mines, saves, rally
+## cries, trips, promotions, hidden and forced moves.
 
 signal target_picked(target: Dictionary)
 signal targeting_changed(prompt: String)  ## "" when targeting ends.
@@ -23,12 +24,28 @@ const PICK_PROMPTS := {
 	"leap_cell": "Tap the empty square to jump to",
 	"step_cell": "Tap an empty square next to it",
 	"sprint_cell": "Tap where your Flag sprints to",
+	"front_cell": "Tap an empty square on their half",
+}
+## Prompts that fit one card better than its pick's.
+const CARD_PROMPTS := {
+	"hot_or_cold": {"any_cell": "Tap a square: is their Flag within 2 steps?"},
+	"searchlight": {"column": "Tap any square of the column to light up"},
+	"line_up": {"enemy_piece": "Tap two enemy pieces: the attacker first"},
+	"keep_out_sign": {"half_cell": "Tap an empty square on your half for the sign"},
+	"second_front": {"own_piece": "Tap the piece to send behind their lines"},
+	"bounty": {"enemy_piece": "Tap the enemy piece to put a price on"},
+	"demotion": {"enemy_piece": "Tap the enemy piece to demote"},
+	"gauge": {"enemy_piece": "Tap the enemy piece to measure"},
 }
 ## Pop-up words for a tie a card decided (clash `tie_won`).
 const TIE_WORDS := {"shield_wall": "SHIELD WALL!", "generals_presence": "HOLD FAST!", "high_ground": "HIGH GROUND!",
-	"last_stand": "LAST STAND!"}
+	"last_stand": "LAST STAND!", "lucky_coin": "COIN FLIP!"}
+## Pop-ups for the fifth wave's clash extras: [words, colour].
+const CLASH_WORDS := {"royal_guard": ["ROYAL GUARD!", "ffbf2e"], "momentum": ["MOMENTUM! +15 s", "27c98f"],
+	"valor": ["PROMOTED!", "ffbf2e"], "bounty": ["BOUNTY PAID!", "ffbf2e"], "chain_of_command": ["NEW COMMANDER!", "ffbf2e"]}
 ## Marks for effects on one piece, by effect type.
-const PIECE_EFFECTS := ["fortify", "decoy", "freeze", "trench", "booby_trap", "overwatch", "camouflage", "bunker", "sleeper_agent"]
+const PIECE_EFFECTS := ["fortify", "decoy", "freeze", "trench", "booby_trap", "overwatch", "camouflage", "bunker", "sleeper_agent",
+	"bounty", "drill_sergeant", "mine_boots"]
 ## War Game verdicts as tags over the enemy piece.
 const WARGAME_TAGS := {"win": "WINS", "lose": "LOSES", "tie": "TIES"}
 
@@ -104,13 +121,37 @@ func _refresh() -> void:
 			for e: Variant in fx.get(list_name, []):
 				if e is Dictionary and e.get("piece_id") != null and e.get("type") in PIECE_EFFECTS:
 					_add_mark(marks, str(e["piece_id"]), {"effect": e["type"], "turns_left": e.get("turns_left")})
+		var latest := {}
 		for entry: Variant in GameSession.intel():
-			if entry is Dictionary and entry.get("type") == "wargame":
+			if not entry is Dictionary:
+				continue
+			latest[str(entry.get("type"))] = entry
+			if entry.get("type") == "wargame":
 				_add_mark(marks, str(entry.get("piece_id")), {"wargame": entry.get("outcome"), "with": entry.get("rank")})
+			elif entry.get("type") == "gauge":
+				_add_mark(marks, str(entry.get("piece_id")), {"gauge": entry.get("higher")})
+		# Your own pieces the enemy has read: the latest Counter-Surveillance, and Double Agent's names.
+		if latest.has("counter_surveillance"):
+			for known: Variant in latest["counter_surveillance"].get("pieces", []):
+				if known is Dictionary:
+					_add_mark(marks, str(known.get("piece_id")), {"exposed": _belief(known)})
+		for entry: Variant in GameSession.intel():
+			if entry is Dictionary and entry.get("type") == "double_agent":
+				for exposed_id: Variant in entry.get("piece_ids", []):
+					_add_mark(marks, str(exposed_id), {"exposed": "?"})
 	for piece: Piece3D in board.pieces.values():
 		_apply_marks(piece, marks.get(piece.piece_id, []))
 	_refresh_mines(GameSession.my_mines() if live else [])
 	_refresh_barriers(_barrier_cells() if live else {})
+
+
+## What the enemy believes about one of your pieces, as a short tag word.
+func _belief(known: Dictionary) -> String:
+	if known.get("rank") != null:
+		return Ranks.INFO.get(str(known["rank"]), {}).get("label", str(known["rank"]))
+	if known.get("group") != null:
+		return PowerupLibrary.GROUP_NAMES.get(str(known["group"]), "?").to_upper()
+	return "FLAG?" if known.get("is_flag", false) else "NOT FLAG"
 
 
 func _add_mark(marks: Dictionary, piece_id: String, mark: Dictionary) -> void:
@@ -137,6 +178,8 @@ func _apply_marks(piece: Piece3D, list: Array) -> void:
 	var group := ""
 	var flag_hint: Variant = null
 	var verdict := ""
+	var gauge: Variant = null
+	var exposed := ""
 	var low_tag := 0.62  # Small tags stack upward from here.
 	for mark: Dictionary in list:
 		if mark.has("rank"):
@@ -147,6 +190,10 @@ func _apply_marks(piece: Piece3D, list: Array) -> void:
 			flag_hint = bool(mark["is_flag"])
 		elif mark.has("wargame"):
 			verdict = "%s %s" % [str(mark.get("with", "")), WARGAME_TAGS.get(str(mark["wargame"]), "?")]
+		elif mark.has("gauge"):
+			gauge = bool(mark["gauge"])
+		elif mark.has("exposed"):
+			exposed = str(mark["exposed"]) if exposed in ["", "?"] else exposed
 		var tag_text := ""
 		var tag_color := AppTheme.PURPLE
 		match mark.get("effect", ""):
@@ -172,6 +219,15 @@ func _apply_marks(piece: Piece3D, list: Array) -> void:
 			"sleeper_agent":
 				tag_text = "SLEEPER"
 				tag_color = AppTheme.PURPLE
+			"bounty":
+				tag_text = "BOUNTY"
+				tag_color = AppTheme.GOLD
+			"drill_sergeant":
+				tag_text = "PINNED"
+				tag_color = AppTheme.RED
+			"mine_boots":
+				tag_text = "BOOTS"
+				tag_color = AppTheme.MINT
 		if tag_text != "":
 			holder.add_child(_tag(tag_text, tag_color, low_tag))
 			low_tag += 0.2
@@ -183,6 +239,10 @@ func _apply_marks(piece: Piece3D, list: Array) -> void:
 		holder.add_child(_tag("FLAG!" if flag_hint else "NOT FLAG", AppTheme.PINK if flag_hint else AppTheme.MUTED, MARK_Y))
 	if verdict != "" and rank == "":
 		holder.add_child(_tag(verdict, {"WINS": AppTheme.MINT, "LOSES": AppTheme.RED}.get(verdict.get_slice(" ", 1), AppTheme.GOLD), MARK_Y + 0.28))
+	if gauge != null and rank == "" and group == "":
+		holder.add_child(_tag("> CPT" if gauge else "<= CPT", AppTheme.GOLD if gauge else AppTheme.MUTED, MARK_Y + (0.28 if flag_hint != null else 0.0)))
+	if exposed != "":
+		holder.add_child(_tag("THEY KNOW" if exposed == "?" else "THEY SEE %s" % exposed, AppTheme.RED, MARK_Y + 0.1))
 
 
 func _refresh_mines(list: Array) -> void:
@@ -210,7 +270,7 @@ func _barrier_cells() -> Dictionary:
 	var fx := GameSession.effects()
 	for list_name: String in ["mine", "opponent"]:
 		for e: Variant in fx.get(list_name, []):
-			if not e is Dictionary or not e.get("type") in ["roadblock", "barbed_wire", "flood", "high_ground", "shield_wall", "hold_the_line"]:
+			if not e is Dictionary or not e.get("type") in ["roadblock", "barbed_wire", "flood", "high_ground", "shield_wall", "hold_the_line", "keep_out"]:
 				continue
 			var row_wide: bool = e["type"] in ["shield_wall", "hold_the_line"]
 			var xs: Array = range(Ranks.COLS) if row_wide else [int(e.get("x", -1))]
@@ -240,6 +300,8 @@ func _refresh_barriers(wanted: Dictionary) -> void:
 					model = _strip_model(Color(0.3, 0.6, 1.0, 0.55))
 				"hold_the_line":
 					model = _strip_model(Color(1.0, 0.35, 0.3, 0.55))
+				"keep_out":
+					model = _sign_model()
 				_:
 					model = _barricade_model()
 			model.position = Board3D.cell_to_local(wanted[key])
@@ -282,7 +344,7 @@ func _show_step() -> void:
 		_target_marks.append(mark)
 	for chosen: Dictionary in _targeting["chosen"]:
 		_target_marks.append(_cell_mark(chosen["cell"], _chosen_material))
-	var prompt: String = PICK_PROMPTS.get(kind, "Pick a target")
+	var prompt: String = CARD_PROMPTS.get(_targeting["id"], {}).get(kind, PICK_PROMPTS.get(kind, "Pick a target"))
 	if _targeting["picks"].size() > 1:
 		prompt += " (%d/%d)" % [_targeting["step"] + 1, _targeting["picks"].size()]
 	targeting_changed.emit(prompt if not _valid.is_empty() else "Nothing to target right now")
@@ -299,7 +361,10 @@ func _valid_cells(kind: String) -> Array[Vector2i]:
 	for chosen: Dictionary in _targeting.get("chosen", []):
 		taken[chosen["cell"]] = true
 	var id: String = _targeting.get("id", "")
-	var moves_pieces: bool = id in ["swap", "teleport", "retreat", "flank", "charge", "leapfrog", "switcheroo", "colonels_command"]
+	var moves_pieces: bool = id in ["swap", "teleport", "retreat", "flank", "charge", "leapfrog", "switcheroo", "colonels_command", "second_front"]
+	# Firewall: the opponent's cards can't target an enemy piece of theirs this turn.
+	var firewalled: bool = GameSession.effects().get("opponent", []).any(func(e: Variant) -> bool:
+		return e is Dictionary and e.get("type") == "firewall" and str(e.get("side")) == side)
 	var blocked: Array = GameSession.step_rules()["blocked"]
 	var first: Piece3D = board.piece_at(_targeting["chosen"][0]["cell"]) if not _targeting.get("chosen", []).is_empty() else null
 	match kind:
@@ -307,6 +372,8 @@ func _valid_cells(kind: String) -> Array[Vector2i]:
 			for piece: Piece3D in board.pieces.values():
 				var mine := piece.side == side
 				if mine != (kind == "own_piece") or taken.has(piece.cell):
+					continue
+				if not mine and firewalled:
 					continue
 				if moves_pieces and frozen.has(piece.piece_id):
 					continue
@@ -350,6 +417,13 @@ func _valid_cells(kind: String) -> Array[Vector2i]:
 					if first.rank == "FLG" and cell.y == Ranks.goal_row(side):
 						continue
 					cells.append(cell)
+		"front_cell":
+			for y in Ranks.ROWS:
+				for x in Ranks.COLS:
+					var cell := Vector2i(x, y)
+					if LocalArbiter.is_own_half(Ranks.opponent(side), cell) and y != Ranks.goal_row(side) and board.piece_at(cell) == null \
+							and not blocked.has(cell):
+						cells.append(cell)
 		_:
 			var mines := {}
 			for m: Variant in GameSession.my_mines():
@@ -367,7 +441,9 @@ func _valid_cells(kind: String) -> Array[Vector2i]:
 						"home_cell":
 							ok = Ranks.is_home_cell(side, cell)
 						"half_cell":
-							ok = LocalArbiter.is_own_half(side, cell) and not mines.has(cell)
+							# A Keep Out sign may stand over your own trap; a new trap may not.
+							ok = LocalArbiter.is_own_half(side, cell) and (id == "keep_out_sign" or not mines.has(cell)) \
+								and not (id == "keep_out_sign" and _signed(cell))
 						"back_cell":
 							ok = y == LocalArbiter.back_row(side)
 					if ok:
@@ -375,9 +451,20 @@ func _valid_cells(kind: String) -> Array[Vector2i]:
 	return cells
 
 
+## Whether a Keep Out sign already stands on that square.
+func _signed(cell: Vector2i) -> bool:
+	return GameSession.effects().get("mine", []).any(func(e: Variant) -> bool:
+		return e is Dictionary and e.get("type") == "keep_out" and int(e.get("x", -1)) == cell.x and int(e.get("y", -1)) == cell.y)
+
+
 ## Whether `piece` is a sensible pick for card `id` (`first` is the piece picked before, if any).
 func _fits(id: String, piece: Piece3D, first: Piece3D, side: String) -> bool:
 	match id:
+		"second_front":
+			return piece.rank != "FLG"
+		"bounty":
+			return not GameSession.effects().get("mine", []).any(func(e: Variant) -> bool:
+				return e is Dictionary and e.get("type") == "bounty" and str(e.get("piece_id")) == piece.piece_id)
 		"promotion":
 			return piece.rank == "PVT"  # Only Privates can be promoted.
 		"commission":
@@ -458,9 +545,9 @@ func _pick(cell: Vector2i) -> void:
 	var target := {}
 	var chosen: Array = _targeting["chosen"]
 	match str(_targeting["id"]):
-		"swap", "wargame", "tornado", "shell_game", "switcheroo":
+		"swap", "wargame", "tornado", "shell_game", "switcheroo", "line_up":
 			target = {"piece_ids": [chosen[0]["piece_id"], chosen[1]["piece_id"]]}
-		"teleport", "flank", "leapfrog", "colonels_command":
+		"teleport", "flank", "leapfrog", "colonels_command", "second_front":
 			target = {"piece_id": chosen[0]["piece_id"], "x": chosen[1]["cell"].x, "y": chosen[1]["cell"].y}
 		_:
 			var last: Dictionary = chosen[0]
@@ -546,6 +633,10 @@ func _on_rule_event(event: Dictionary) -> void:
 				TIE_WORDS.get(str(event.get("cause")), "TIE WON!"), AppTheme.GOLD)
 		"vengeance":
 			_pop(Board3D.cell_to_local(cell) + Vector3(0, 1.5, 0) if cell != Board3D.NO_CELL else Vector3(0, 1.4, 0), "VENGEANCE!", AppTheme.RED)
+		"royal_guard", "momentum", "valor", "bounty", "chain_of_command":
+			var words: Array = CLASH_WORDS[str(event["kind"])]
+			_ring_burst(cell, Color(words[1]))
+			_pop(Board3D.cell_to_local(cell) + Vector3(0, 1.6, 0) if cell != Board3D.NO_CELL else Vector3(0, 1.4, 0), words[0], Color(words[1]))
 		"overwatch":
 			_ring_burst(cell, AppTheme.BLUE)
 			_pop(Board3D.cell_to_local(cell) + Vector3(0, 1.2, 0) if cell != Board3D.NO_CELL else Vector3(0, 1.4, 0), "CAUGHT!", Color("5fc8ff"))
@@ -606,27 +697,32 @@ func _on_powerup_used(event: Dictionary) -> void:
 func _public_spots(id: String, public: Dictionary) -> Array[Vector2i]:
 	var spots: Array = []
 	match id:
-		"freeze", "bunker":
+		"freeze", "bunker", "bounty", "demotion":
 			var piece: Piece3D = board.pieces.get(str(public.get("piece_id", "")))
 			if piece:
 				spots.append(piece.cell)
-		"teleport", "retreat", "flank", "charge", "leapfrog", "rewind", "flag_sprint", "colonels_command":
+		"teleport", "retreat", "flank", "charge", "leapfrog", "rewind", "flag_sprint", "colonels_command", "second_front":
 			spots.append(_cell_of(public.get("to")))
-		"high_ground", "demolition", "minesweeper":
+		"high_ground", "demolition", "minesweeper", "keep_out_sign":
 			spots.append(_cell_of(public))
-		"blizzard":
+		"blizzard", "drill_sergeant", "last_gasp", "high_stakes", "double_agent":
 			for frozen_id: Variant in public.get("piece_ids", []):
 				var frozen: Piece3D = board.pieces.get(str(frozen_id))
 				if frozen:
 					spots.append(frozen.cell)
-		"rally_the_fallen":
+		"rally_the_fallen", "prisoner_exchange":
 			for entry: Variant in public.get("pieces", []):
 				spots.append(_cell_of(entry))
+		"searchlight":
+			# The column of the player's half that was lit (their half is the far side for the viewer).
+			for y in Ranks.ROWS:
+				if not LocalArbiter.is_own_half(GameSession.my_side(), Vector2i(int(public.get("x", -1)), y)):
+					spots.append(Vector2i(int(public.get("x", -1)), y))
 		"reinforcement", "field_medic", "mutiny":
 			spots.append(_cell_of(public.get("piece")))
 		"roadblock":
 			spots.append(_cell_of(public))
-		"swap", "tornado", "formation", "switcheroo":
+		"swap", "tornado", "formation", "switcheroo", "human_wave":
 			for entry: Variant in public.get("pieces", []):
 				if entry is Dictionary:
 					spots.append(_cell_of(entry.get("to", entry)))
@@ -654,6 +750,8 @@ func _on_powerup_result(result: Dictionary) -> void:
 	for entry: Variant in private.get("pieces", []):
 		if entry is Dictionary:
 			spots.append(str(entry.get("piece_id", entry.get("id", ""))))
+	for piece_id: Variant in private.get("piece_ids", []):
+		spots.append(str(piece_id))
 	await _after_board()
 	if board == null:
 		return
@@ -672,6 +770,18 @@ func _on_powerup_result(result: Dictionary) -> void:
 				_ring_burst(Vector2i(int(private["x"]) + dx, int(private["y"]) + dy), PowerupLibrary.color(str(result["id"])))
 	for mine: Variant in private.get("mines", []):
 		_ring_burst(_cell_of(mine), AppTheme.RED)
+	if str(result.get("id")) == "hot_or_cold" and private.get("x") != null:
+		var centre := Vector2i(int(private["x"]), int(private["y"]))
+		for dy in range(-2, 3):
+			for dx in range(-2, 3):
+				if absi(dx) + absi(dy) <= PowerupLibrary.HOT_OR_COLD_RANGE:
+					_ring_burst(centre + Vector2i(dx, dy), AppTheme.RED if private.get("hot", false) else AppTheme.BLUE)
+	if str(result.get("id")) == "searchlight" and private.get("x") != null:
+		for y in Ranks.ROWS:
+			if LocalArbiter.is_own_half(GameSession.my_side(), Vector2i(int(private["x"]), y)):
+				_ring_burst(Vector2i(int(private["x"]), y), AppTheme.YELLOW)
+	if str(result.get("id")) == "keep_out_sign" and private.get("x") != null:
+		_ring_burst(_cell_of(private), AppTheme.YELLOW)
 	queue_refresh()
 
 
@@ -1036,6 +1146,36 @@ func _hill_model() -> Node3D:
 	red.albedo_color = Color("ffcf3f")
 	pennant.material_override = red
 	root.add_child(pennant)
+	return root
+
+
+## Keep Out sign: a little post with a yellow board; both players see it (and wonder what's under it).
+func _sign_model() -> Node3D:
+	var root := Node3D.new()
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color("7a5232")
+	var post := MeshInstance3D.new()
+	var stick := BoxMesh.new()
+	stick.size = Vector3(0.05, 0.42, 0.05)
+	post.mesh = stick
+	post.material_override = wood
+	post.position = Vector3(0.0, 0.21, 0.28)
+	root.add_child(post)
+	var board_mesh := BoxMesh.new()
+	board_mesh.size = Vector3(0.46, 0.24, 0.03)
+	var plate := MeshInstance3D.new()
+	plate.mesh = board_mesh
+	var yellow := StandardMaterial3D.new()
+	yellow.albedo_color = Color("ffcf3f")
+	plate.material_override = yellow
+	plate.position = Vector3(0.0, 0.42, 0.28)
+	root.add_child(plate)
+	for child in root.get_children():
+		(child as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var words := _label("KEEP OUT", AppTheme.INK, 22)
+	words.modulate = Color("ffcf3f")
+	words.position = Vector3(0.0, 0.66, 0.28)
+	root.add_child(words)
 	return root
 
 

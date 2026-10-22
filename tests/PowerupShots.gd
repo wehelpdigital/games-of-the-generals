@@ -1,8 +1,8 @@
 extends SmokeTestBase
 ## Screenshots of the powerup hand (raised card, targeting, the effects tray, banners, the
-## opponent's card flipping up), intel markers, shields, mines and Smoke Screen fog, the third and
-## fourth waves' terrain, traps and targeting, and the powerup library (search, filters, sort) and
-## the game-options picker, for visual review. Also checks that tapping a card raises it and that
+## opponent's card flipping up), intel markers, shields, mines and Smoke Screen fog, the third to
+## fifth waves' terrain, traps, badges and targeting, and the powerup library (search, filters, the
+## New cards, sort) and the game-options picker, for visual review. Also checks that tapping a card raises it and that
 ## picking a target on the board really plays a targeted card. Needs a real renderer:
 ##   godot --path . --rendering-driver opengl3 --resolution 1280x720 res://tests/PowerupShots.tscn -- --out=<dir>
 ## Add --device=phone_portrait (with --resolution 390x844) and so on for the other layouts.
@@ -34,6 +34,9 @@ func _ready() -> void:
 	binder._search.text = ""
 	binder._filter_rarity("epic")
 	await _shot("01d_library_epic", 0.6)
+	binder._filter_rarity("new")
+	check(binder._cards.values().filter(func(c: PowerupCard) -> bool: return c.visible).size() == PowerupLibrary.NEW_CARDS.size(), "the New filter shows the newest cards")
+	await _shot("01h_library_new", 0.6)
 	binder._filter_rarity("any")
 	binder._cycle_sort()
 	await _shot("01g_library_a_to_z", 0.6)
@@ -50,6 +53,12 @@ func _ready() -> void:
 		options._query = "flag"
 		options._filter_tiles()
 		await _shot("01f_picker_filtered", 0.6)
+		search.text = ""
+		options._query = ""
+		options._cycle_rarity()
+		check(options._rarity == "new", "the picker's rarity button reaches the New cards")
+		options._filter_tiles()
+		await _shot("01i_picker_new", 0.6)
 	ui.close_dialog()
 
 	GameSession.start_practice(SalpakanAI.Difficulty.EASY)
@@ -178,6 +187,49 @@ func _ready() -> void:
 	GameSession.powerup_used.emit({"side": B, "id": "pickpocket", "name": "Pickpocket", "public": {"card": "flank"}, "mine": false})
 	await _shot("21_opponent_pickpocket", 1.0)
 	await get_tree().create_timer(2.2).timeout
+
+	# The fifth wave: Keep Out signs, a bounty, a pinned piece, Mine Boots, a Gauge reading, what they
+	# know about ours, a Quick Draw card and a padlocked one, and the clock pressure chips.
+	arbiter._usage = {"side": "", "turn": 0, "count": 0}
+	arbiter.loadouts[W] = ["quick_draw", "line_up", "second_front", "keep_out_sign", "bounty"]
+	arbiter.used[W] = ["quick_draw"]
+	arbiter._fleeting[W] = ["bounty"]
+	arbiter._add_effect("padlock", W, B, {"card": "keep_out_sign", "from_turn": 0, "to_turn": 99})
+	arbiter._add_effect("keep_out", W, W, {"x": 6, "y": 3, "from_turn": 0, "to_turn": 99})
+	arbiter._add_effect("keep_out", B, B, {"x": 2, "y": 4, "from_turn": 0, "to_turn": 99})
+	arbiter._add_effect("bounty", B, W, {"piece_id": _enemy_piece(arbiter, 2)})
+	arbiter._add_effect("drill_sergeant", W, B, {"piece_id": _own_piece(arbiter, 1), "from_turn": 0, "to_turn": 99})
+	arbiter._add_effect("mine_boots", W, W, {"piece_id": _own_piece(arbiter, 0), "from_turn": 0, "to_turn": 99})
+	arbiter._add_effect("tariff", W, B, {"from_turn": 0, "to_turn": 99, "seconds": 10})
+	arbiter._add_effect("sudden_death", W, B, {"from_turn": 0, "seconds": 15})
+	arbiter._add_effect("lockbox", W, W, {"from_turn": 0, "to_turn": 99})
+	arbiter._intel[W].append({"type": "gauge", "piece_id": _enemy_piece(arbiter, 3), "higher": true, "move_number": 0})
+	arbiter._intel[W].append({"type": "counter_surveillance", "pieces": [{"piece_id": _own_piece(arbiter, 2), "rank": "COL"}], "move_number": 0})
+	arbiter._intel[W].append({"type": "roll_call", "generals": 4, "officers": 5, "enlisted": 6, "spies": 2, "move_number": 0})
+	_reload()
+	await frames(5)
+	check(bar._cards["bounty"].badge == "THIS TURN" and bar._cards["keep_out_sign"].badge == "LOCKED", "the hand flags a Quick Draw card and a padlocked one")
+	await _shot("22_fifth_wave_board", 1.4)
+	bar._toggle_tray()
+	await _shot("22b_fifth_wave_effects", 0.8)
+	bar._toggle_tray()
+	bar._activate("line_up")
+	await _shot("23_targeting_line_up", 0.6)
+	check(fx.is_targeting() and fx._valid.all(func(c: Vector2i) -> bool: return board.piece_at(c) != null and board.piece_at(c).side == B), "Line-Up asks for enemy pieces")
+	fx.cancel_targeting()
+	bar._activate("second_front")
+	if not fx._valid.is_empty():
+		fx._pick(fx._valid[0])
+		check(fx._valid.all(func(c: Vector2i) -> bool: return c.y >= 4 and c.y != 7), "Second Front lands on their half, off their back row")
+	await _shot("24_targeting_second_front", 0.6)
+	fx.cancel_targeting()
+	GameSession.powerup_result.emit({"id": "lucky_wheel", "private": {"outcome": "card", "card": "rapid_fire"}})
+	await _shot("25_banner_lucky_wheel", 0.9)
+	GameSession.powerup_used.emit({"side": B, "id": "padlock", "name": "Padlock", "public": {"card": "keep_out_sign", "turns": 3}, "mine": false})
+	await _shot("26_opponent_padlock", 1.0)
+	await get_tree().create_timer(2.2).timeout
+	GameSession.rule_event.emit({"kind": "valor", "side": W, "cell": {"x": 4, "y": 4}})
+	await _shot("27_valor", 0.5)
 	if not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--device=")):
 		# Portrait phone layout (last: resizing the window back can stall some drivers).
 		get_window().size = Vector2i(720, 1280)

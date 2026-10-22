@@ -9,8 +9,8 @@ extends VBoxContainer
 ##         GameSession.find_match(mode))
 
 const SETTING := "powerup_mode"
-## The rarities the picker's rarity button cycles through.
-const RARITY_CYCLE := ["any", "common", "rare", "epic", "legendary"]
+## The rarities the picker's rarity button cycles through ("new": the newest cards).
+const RARITY_CYCLE := ["any", "new", "common", "rare", "epic", "legendary"]
 
 var ui: UIRoot  ## For toasts; set by ask().
 
@@ -248,6 +248,8 @@ func _picker() -> VBoxContainer:
 	_grid = grid
 	for id in GameSession.powerups.unlocked_ids():
 		var card := PowerupCard.new(id, width)
+		if id in PowerupLibrary.NEW_CARDS:
+			card.set_badge("NEW", AppTheme.GOLD.darkened(0.2))
 		card.lift_direction = Vector2.ZERO  # Picked cards glow in place (the scroll would clip a lift).
 		card.tooltip_text = "%s\n%s" % [PowerupLibrary.display_name(id), PowerupLibrary.info(id).get("desc", "")]
 		card.pressed.connect(func(c: PowerupCard) -> void: _toggle_pick(c.id))
@@ -340,14 +342,14 @@ func _cycle_rarity() -> void:
 func _filter_tiles() -> void:
 	var shown := 0
 	for id: String in _tiles:
-		var rarity_ok := _rarity == "any" or PowerupLibrary.rarity(id) == _rarity
+		var rarity_ok := _rarity == "any" or (_rarity == "new" and id in PowerupLibrary.NEW_CARDS) or PowerupLibrary.rarity(id) == _rarity
 		var card: PowerupCard = _tiles[id]
 		card.visible = (_picks.has(id) or not _picked_only) and rarity_ok and PowerupLibrary.matches(id, _query)
 		shown += 1 if card.visible else 0
 	if _no_match:
 		_no_match.visible = shown == 0
 	if _rarity_button:
-		_rarity_button.text = "Any rarity" if _rarity == "any" else PowerupLibrary.RARITY_LABELS[_rarity]
+		_rarity_button.text = {"any": "Any rarity", "new": "New cards"}.get(_rarity, PowerupLibrary.RARITY_LABELS.get(_rarity, ""))
 	if _picked_button:
 		_picked_button.theme_type_variation = "AccentButton" if _picked_only else "GhostButton"
 

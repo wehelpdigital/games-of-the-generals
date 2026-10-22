@@ -3,7 +3,8 @@ extends Control
 ## A powerup as a trading card: a frame in its type's colours with a rarity gem and trim, the name
 ## banner, the illustration (assets/powerups/art), a type line and the rules text, and a holographic
 ## sheen on epic and legendary cards. Face down it shows the Salpakan card back. `compact` cards
-## (small hands) keep only the name and art.
+## (small hands) keep only the name and art. A badge ribbon across the art's foot flags a card's state
+## in a hand ("THIS TURN" for a Quick Draw card, "LOCKED" under a Padlock).
 ##
 ## The control is the card's slot in a layout; the drawn card (`face`) moves inside it, so hover
 ## lifts, flips and slams never disturb containers.
@@ -30,11 +31,14 @@ var interactive := true
 var hover_lift := true
 var lift_direction := Vector2.UP  ## Where a raised card moves (a vertical cascade raises it sideways).
 var stack_selected := false  ## A selected card draws over its neighbours (overlapping hands).
+var badge := ""  ## The ribbon's text, or "" for none (see set_badge()).
+var badge_color := AppTheme.RED
 
 var face: Control
 var _name: Label
 var _type: Label
 var _rules: Label
+var _badge: Label
 var _holo: ColorRect
 var _flash: ColorRect
 var _hovered := false
@@ -64,6 +68,9 @@ func _init(powerup_id := "", width := 180.0, down := false) -> void:
 	_rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_rules.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_rules.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_badge = _label(AppTheme.heading_font(), Color.WHITE)
+	_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_holo = ColorRect.new()
 	_holo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var shine := ShaderMaterial.new()
@@ -100,6 +107,15 @@ func set_id(powerup_id: String) -> void:
 func card_size() -> Vector2:
 	var w := minf(size.x, size.y / ASPECT)
 	return Vector2(w, w * ASPECT)
+
+
+## A ribbon across the foot of the art ("" removes it).
+func set_badge(text: String, color := AppTheme.RED) -> void:
+	if text == badge and color == badge_color:
+		return
+	badge = text
+	badge_color = color
+	_layout()
 
 
 func set_selected(value: bool) -> void:
@@ -249,14 +265,22 @@ func _regions() -> Dictionary:
 		var plate := Rect2(inner.position.x + pad, inner.end.y - pad - plate_h, inner.size.x - pad * 2.0, plate_h)
 		var top := inner.position.y + pad
 		var window := Rect2(plate.position.x, top, plate.size.x, plate.position.y - pad * 0.8 - top)
-		return {"m": m, "inner": inner, "banner": plate, "art": window, "type": Rect2(), "rules": Rect2(), "radius": radius}
+		return {"m": m, "inner": inner, "banner": plate, "art": window, "type": Rect2(), "rules": Rect2(), "radius": radius,
+			"ribbon": _ribbon(window)}
 	var banner := Rect2(inner.position.x + pad, inner.position.y + pad, inner.size.x - pad * 2.0, h * 0.1)
 	var art_top := banner.end.y + pad * 0.7
 	var art_w := inner.size.x - pad * 2.0
 	var art := Rect2(inner.position.x + pad, art_top, art_w, art_w * 0.75)
 	var type_line := Rect2(art.position.x, art.end.y + pad * 0.6, art_w, h * 0.068)
 	var rules := Rect2(art.position.x, type_line.end.y + pad * 0.6, art_w, inner.end.y - pad - (type_line.end.y + pad * 0.6))
-	return {"m": m, "inner": inner, "banner": banner, "art": art, "type": type_line, "rules": rules, "radius": radius}
+	return {"m": m, "inner": inner, "banner": banner, "art": art, "type": type_line, "rules": rules, "radius": radius,
+		"ribbon": _ribbon(art)}
+
+
+## The badge ribbon: a band across the foot of the art.
+static func _ribbon(art: Rect2) -> Rect2:
+	var h := maxf(art.size.y * 0.24, 10.0)
+	return Rect2(art.position.x - art.size.x * 0.02, art.end.y - h - art.size.y * 0.06, art.size.x * 1.04, h)
 
 
 func _layout() -> void:
@@ -272,6 +296,13 @@ func _layout() -> void:
 	var r := _regions()
 	var info := PowerupLibrary.info(id)
 	var showing := not face_down and not info.is_empty()
+	_badge.visible = showing and badge != ""
+	if _badge.visible:
+		var ribbon: Rect2 = r["ribbon"]
+		_badge.text = badge
+		_badge.position = ribbon.position
+		_badge.size = ribbon.size
+		_fit(_badge, badge, int(clampf(ribbon.size.y * 0.62, 7.0, 22.0)), ribbon.size.x * 0.9)
 	_name.visible = showing
 	_type.visible = showing and not compact
 	_rules.visible = showing and not compact
@@ -381,6 +412,9 @@ func _draw_face() -> void:
 		var side := minf(art.size.x, art.size.y) * 0.6
 		face.draw_texture_rect(icon, Rect2(art.get_center() - Vector2(side, side) / 2.0, Vector2(side, side)), false)
 	face.draw_polyline(shape + PackedVector2Array([shape[0]]), AppTheme.INK, ink_w * 0.9, true)
+	if badge != "":
+		var ribbon: Rect2 = r["ribbon"]
+		face.draw_style_box(_box(badge_color, ribbon.size.y * 0.3, ink_w * 0.7, AppTheme.INK), ribbon)
 	# Rarity gem: in the banner, or on the art's corner on compact cards.
 	var gem_r := banner.size.y * 0.32
 	var gem_c := Vector2(banner.end.x - gem_r * 1.45, banner.get_center().y)

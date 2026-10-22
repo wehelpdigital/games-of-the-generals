@@ -146,11 +146,13 @@ func _buttons(id: String) -> void:
 	page.theme = AppTheme.get_theme()
 	layer.add_child(page)
 	var measured: Array[Button] = []
-	var width := minf(200.0, (get_viewport().get_visible_rect().size.x - 120.0) / 3.5)
+	var view := get_viewport().get_visible_rect().size.x
+	var states := ["normal", "hover", "pressed"] if view > 600.0 else ["normal", "pressed"]  # Phones: wide enough to measure.
+	var width := minf(200.0, (view - 60.0) / states.size() - 14.0)
 	for kind: String in KINDS:
 		var row := AppTheme.hbox(12)
-		for state: String in ["normal", "hover", "pressed"]:
-			var b := AppTheme.button("PLAY" if width < 150.0 else "PLAY %s" % state.to_upper(), kind, Callable(), 56)
+		for state: String in states:
+			var b := AppTheme.button("PLAY %s" % state.to_upper(), kind, Callable(), 56)
 			b.custom_minimum_size.x = width
 			if state == "hover":  # Same margins as hover; only the colour differs.
 				b.add_theme_stylebox_override("normal", AppTheme.get_theme().get_stylebox(state, kind + "Button"))
@@ -159,9 +161,10 @@ func _buttons(id: String) -> void:
 				b.button_pressed = true
 			row.add_child(b)
 			measured.append(b)
-		var small := AppTheme.button("Small", kind, Callable(), 40)
-		small.add_theme_font_size_override("font_size", 17)
-		row.add_child(small)
+		if states.size() == 3:
+			var small := AppTheme.button("Small", kind, Callable(), 40)
+			small.add_theme_font_size_override("font_size", 17)
+			row.add_child(small)
 		page.add_child(row)
 	await frames(3)
 	if DisplayServer.get_name() != "headless" and _wanted("buttons"):

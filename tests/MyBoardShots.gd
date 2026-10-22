@@ -132,9 +132,13 @@ func _ready() -> void:
 	board.call("_refresh_items")
 	await frames(3)
 	var map := board.get("_map") as ToppersMap
+	(board.get("_items_scroll") as ScrollContainer).scroll_vertical = 0
+	await frames(2)
 	var first: Dictionary = (Loadout.get_toppers()["slots"] as Array)[0]
 	var from := map.get_global_transform_with_canvas() * map.to_map(ToppersLibrary.slot_point(first))
 	var to := map.get_global_transform_with_canvas() * map.to_map(ToppersLibrary.rim_point("B", 0.2))
+	check((board.get("_items_scroll") as Control).get_global_rect().has_point(from) and (board.get("_items_scroll") as Control).get_global_rect().has_point(to),
+		"the placing map shows in the locker")
 	await _drag(from, to)
 	first = (Loadout.get_toppers()["slots"] as Array)[0]
 	check(first["zone"] == "B" and absf(float(first["t"]) - 0.2) < 0.08, "dragging a marker on the map moves the topper there (%s %.2f)" % [first["zone"], first["t"]])
@@ -154,7 +158,7 @@ func _ready() -> void:
 		var aim := cam.unproject_position(own.to_global(target + Vector3(0, Board3D.FRAME_TOP, 0)))
 		await _drag(screen, aim)
 		var now: Dictionary = (Loadout.get_toppers()["slots"] as Array)[picked]
-		check(ToppersLibrary.slot_point(now).distance_to(target) < 0.4 and _toppers_apart(), "dragging a topper on the table slides it along its rim")
+		check(ToppersLibrary.slot_point(now).distance_to(target) < 0.4 and _toppers_apart(), "dragging a topper on the table slides it along its rim (%s → %s, aimed %s)" % [[was["zone"], snappedf(was["t"], 0.01)], [now["zone"], snappedf(now["t"], 0.01)], target])
 		check(board.get("_selected") == picked, "the dragged topper is selected")
 		await _shot("board_topper_dragged_table", 0.6)
 	else:
@@ -182,6 +186,8 @@ func _ready() -> void:
 	await _shot("board_decors", 1.4)
 	map = board.get("_map") as ToppersMap
 	check(map != null and map.mode == "decor", "the decor map shows")
+	(board.get("_items_scroll") as ScrollContainer).scroll_vertical = 0
+	await frames(2)
 	var lamp: Dictionary = (Loadout.get_decors()["items"] as Array)[0]
 	from = map.get_global_transform_with_canvas() * map.to_map(DecorLibrary.item_point(lamp))
 	to = map.get_global_transform_with_canvas() * map.to_map(DecorLibrary.point("R", 0.8, 0.9))

@@ -5,7 +5,8 @@ extends SmokeTestBase
 ## toppers, and texture sheets for flags, banners, feather flags and national flags.
 ## Real renderer:
 ##   godot --path . --rendering-driver opengl3 --resolution 1280x720 res://tests/TopperShots.tscn -- --out=<dir>
-## `--only=slug,slug` renders just those objects and stops.
+## `--only=slug,slug` renders just those objects and stops; `--nine` just the nine-a-side shots and
+## frame times.
 
 var _out := "user://toppers"
 var _only: Array = []
@@ -26,6 +27,12 @@ func _ready() -> void:
 	game.rig.set_side(Ranks.WHITE)
 	game._opponent_loadout = {"toppers": {"slots": [{"slug": "topper_trophy"}, {"slug": "topper_flag_gold", "flag": {"shape": "burgee", "pattern": "cross", "emblem": "dragon", "color": "#1b3f8f", "color2": "#ffd23f"}}, {"slug": "topper_lucky_cat"}]}}
 	game.refresh_cosmetics()
+
+	if "--nine" in OS.get_cmdline_user_args():
+		await _nine_a_side(game)
+		Loadout.reset()
+		get_tree().quit()
+		return
 
 	var right := Camera3D.new()
 	right.fov = 40.0
@@ -161,8 +168,9 @@ func _cloth_sheet(photo: Image) -> void:
 	print("saved cloth sheet")
 
 
-## Nine toppers a side (18 on the board): the default view from both seats, eye level (your back
-## ones shrink under your line of sight), and the frame time with and without them.
+## Nine toppers and six table decors a side (30 things on the table): the default view from both
+## seats, eye level (your back ones shrink under your line of sight), and the frame time with and
+## without them, on High and Low graphics (vsync off).
 func _nine_a_side(game: Game3D) -> void:
 	var mine := ["topper_cactus", "topper_flag_philippines", "topper_banner_hall", "topper_trophy", "topper_country_jp",
 		"topper_feather_flag", "topper_lucky_cat", "topper_country_br", "topper_teddy"]
@@ -173,22 +181,51 @@ func _nine_a_side(game: Game3D) -> void:
 		for i in picks.size():
 			out.append({"kind": ToppersLibrary.kind_of(picks[i]), "slug": picks[i], "spot": ToppersLibrary.SPOT_ORDER[i]})
 		return out
+	var my_decors := {"items": ["decor_desk_lamp", "decor_sari_sari", "decor_book_stack", "decor_potted_fern", "decor_globe", "decor_field_radio"].map(
+		func(slug: String) -> Dictionary: return {"slug": slug})}
+	var their_decors := {"items": ["decor_retro_tv", "decor_lantern_pair", "decor_napping_cat", "decor_rc_car", "decor_sunflower_vase", "decor_typewriter"].map(
+		func(slug: String) -> Dictionary: return {"slug": slug})}
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)  # Frame times as rendered, not as refreshed.
 	for node in main.find_children("*", "", true, false):  # The title's showcase would re-dress the board.
 		if node is FeatureShowcase:
 			node.process_mode = Node.PROCESS_MODE_DISABLED
 	Loadout.set_toppers({"slots": []})
+	Loadout.set_decors({"items": []})
 	game._opponent_loadout = {}
 	game.set_showcase({})  # Our own loadout on our side (not the menu's showcase look).
 	game.rig.camera.make_current()
 	game.rig.set_side(Ranks.WHITE)
 	game.rig.reset_view()
-	var bare := await _frame_ms(120)
+	var bare := await _frame_stats(120)
+	var built := Time.get_ticks_usec()
 	Loadout.set_toppers({"slots": slots.call(mine)})
-	game._opponent_loadout = {"toppers": {"slots": slots.call(theirs)}}
+	Loadout.set_decors(my_decors)
+	game._opponent_loadout = {"toppers": {"slots": slots.call(theirs)}, "decors": their_decors}
 	game.refresh_cosmetics()
+	print("built 18 toppers and 12 decors in %.1f ms" % ((Time.get_ticks_usec() - built) / 1000.0))
 	await _shot("nine_default", 1.2)
-	var full := await _frame_ms(120)
-	print("frame time: %.2f ms bare, %.2f ms with 18 toppers" % [bare, full])
+	var full := await _frame_stats(120)
+	print("High graphics, bare: %s; with 18 toppers and 12 decors: %s" % [_stats_text(bare), _stats_text(full)])
+	var was := Graphics.get_choice()
+	Graphics.set_choice("low")
+	await get_tree().create_timer(0.5).timeout
+	var low_full := await _frame_stats(120)
+	Loadout.set_toppers({"slots": []})
+	Loadout.set_decors({"items": []})
+	game._opponent_loadout = {}
+	game.refresh_cosmetics()
+	await get_tree().create_timer(0.5).timeout
+	var low_bare := await _frame_stats(120)
+	print("Low graphics, bare: %s; with 18 toppers and 12 decors: %s" % [_stats_text(low_bare), _stats_text(low_full)])
+	Graphics.set_choice(was)
+	Loadout.set_toppers({"slots": slots.call(mine)})
+	Loadout.set_decors(my_decors)
+	game._opponent_loadout = {"toppers": {"slots": slots.call(theirs)}, "decors": their_decors}
+	game.refresh_cosmetics()
+	game.rig.frame("decors")
+	await _shot("decors_both_sides", 1.6)
+	game.rig.reset_view()
+	await get_tree().create_timer(1.2).timeout
 	game.rig.set("_target_pitch", -5.0)
 	game.rig.set("_target_distance", 9.0)
 	await _shot("nine_eye_level", 1.6)
@@ -209,13 +246,22 @@ func _nine_a_side(game: Game3D) -> void:
 	rival.queue_free()
 
 
-## Average frame time (ms) over `count` frames.
-func _frame_ms(count: int) -> float:
+## Over `count` frames: the average frame time and GPU render time (ms), and draw calls per frame.
+func _frame_stats(count: int) -> Array:
+	var view := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(view, true)
 	await get_tree().process_frame
 	var start := Time.get_ticks_usec()
+	var gpu := 0.0
 	for i in count:
 		await get_tree().process_frame
-	return (Time.get_ticks_usec() - start) / 1000.0 / count
+		gpu += RenderingServer.viewport_get_measured_render_time_gpu(view)
+	var draws := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+	return [(Time.get_ticks_usec() - start) / 1000.0 / count, gpu / count, draws]
+
+
+func _stats_text(stats: Array) -> String:
+	return "%.2f ms a frame, %.2f ms GPU, %d draw calls" % stats
 
 
 ## A stand-in "uploaded photo": sky gradient, sun and hills.

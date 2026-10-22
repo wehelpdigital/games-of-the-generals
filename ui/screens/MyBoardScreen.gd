@@ -17,8 +17,10 @@ const PORTRAIT_ZOOM := {"toppers": 1.2, "decors": 1.0}
 const NUDGE := 0.3  ## How far an arrow press moves the selected topper or decor (world units).
 const PANEL_WIDTH := 390.0
 const SHEET_SHARE := 0.48  # Portrait: how much of the screen the open locker covers.
+const PLACING_SHEET_SHARE := 0.56  # ...for toppers and decors, so their placing map shows whole.
 const FOLDED_HEIGHT := 132.0
 const TOP_BAR := 74.0
+const SHORT_LANDSCAPE := 520.0  ## Landscape phones: below this height the locker runs the full height.
 const ITEM_ROOM := 5  # Margin around the item tiles inside their scroll box.
 
 var _frame: Control  # Scaled up on portrait phones (ProfileUi.fit).
@@ -133,6 +135,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(func() -> void:
 		if visible:
 			_layout()
+			_set_hint()
 			_refresh_items())
 	Loadout.changed.connect(func(_c: String, _s: String) -> void:
 		if visible and _editor == null:
@@ -184,6 +187,11 @@ func _fit_footer() -> void:
 		var b := node as Button
 		b.clip_text = true
 		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		for state: String in ["normal", "hover", "pressed", "disabled"]:  # Slim sides: a narrow locker keeps whole words.
+			var style := AppTheme.get_theme().get_stylebox(state, b.theme_type_variation).duplicate() as StyleBox
+			style.content_margin_left = 10
+			style.content_margin_right = 10
+			b.add_theme_stylebox_override(state, style)
 		b.custom_minimum_size.x = 56.0
 		var font_size := b.get_theme_font_size("font_size")
 		b.size_flags_stretch_ratio = b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 34.0
@@ -225,20 +233,23 @@ func _layout() -> void:
 	if narrow != _top_compact:
 		_build_top(narrow)
 	_fit_footer()
+	# A landscape phone: the locker takes the full height beside the top bar (which ends before it),
+	# with two rows of slim toggles and no hint, so its items still have room.
+	var short := not _portrait and view.y < SHORT_LANDSCAPE
 	_top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE, Control.PRESET_MODE_MINSIZE, 14)
-	AppTheme.set_card_padding(_panel, narrow or _portrait)
+	AppTheme.set_card_padding(_panel, narrow or _portrait or short)
 	_fold_button.visible = _portrait
 	# Balanced rows of at most six beside the board; two rows in a portrait sheet (slimmer
 	# toggles), so the item tiles keep most of the sheet.
-	var rows := 2 if _portrait else ceili(ORDER.size() / 6.0)
+	var rows := 2 if _portrait or short else ceili(ORDER.size() / 6.0)
 	_chip_grid.columns = ceili(ORDER.size() / float(rows))
-	_chip_grid.add_theme_constant_override("h_separation", 4 if _portrait else 6)
+	_chip_grid.add_theme_constant_override("h_separation", 4 if _portrait or short else 6)
 	for key: String in _chips:
-		(_chips[key] as Button).custom_minimum_size = Vector2(30, 40) if _portrait else Vector2(40, 44)
+		(_chips[key] as Button).custom_minimum_size = Vector2(30, 40) if _portrait or short else Vector2(40, 44)
 	_fold_button.text = "Show" if _folded else "Hide"
 	var shift := Vector2.ZERO
 	if _portrait:
-		var sheet := FOLDED_HEIGHT if _folded else roundf(view.y * SHEET_SHARE)
+		var sheet := FOLDED_HEIGHT if _folded else roundf(view.y * (PLACING_SHEET_SHARE if _category in ["topper", "decor"] else SHEET_SHARE))
 		_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 8)
 		_panel.offset_top = -sheet
 		_panel.offset_bottom = -8
@@ -248,10 +259,12 @@ func _layout() -> void:
 		_panel.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE, Control.PRESET_MODE_MINSIZE, 14)
 		_panel.offset_left = -width - 14.0
 		_panel.offset_right = -14.0
-		_panel.offset_top = TOP_BAR + 6.0
+		_panel.offset_top = 14.0 if short else TOP_BAR + 6.0
 		_panel.offset_bottom = -14.0
+		if short:
+			_top.offset_right = -width - 28.0
 		shift = Vector2(-((width + 14.0) / view.x) * 0.5, (TOP_BAR / view.y) * 0.5)
-	_hint.visible = not (_portrait and _folded)
+	_hint.visible = not (_portrait and _folded) and not short
 	_items_scroll.visible = not (_portrait and _folded)
 	_footer.visible = not (_portrait and _folded)
 	ui.game.rig.screen_shift = shift
@@ -306,9 +319,12 @@ func _toggle_fold() -> void:
 
 func _switch(category: String) -> void:
 	_close_editor()
+	var resheet := _portrait and (category in ["topper", "decor"]) != (_category in ["topper", "decor"])
 	_category = category
 	_selected = -1
 	_drag_index = -1
+	if resheet:
+		_layout()
 	for key: String in _chips:
 		_paint_toggle(_chips[key], key == category)
 	_heading.text = CosmeticCatalog.label(category)
@@ -343,10 +359,13 @@ func _set_hint() -> void:
 	match _category:
 		"taunt":
 			_hint.text = "All your taunts are in the Taunt menu during matches. Tap one to throw it."
+		# Phones: one line, so the placing map below still shows in the sheet.
 		"topper":
-			_hint.text = "Up to nine along the rims of your half. Drag them on the table or the map, or tap one and use the arrows."
+			_hint.text = "Drag them along the rims, or tap one." if _portrait \
+				else "Up to nine along the rims of your half. Drag them on the table or the map, or tap one and use the arrows."
 		"decor":
-			_hint.text = "Up to six on the table beside your half. Drag them where you like, or tap one and use the arrows."
+			_hint.text = "Drag them beside the board, or tap one." if _portrait \
+				else "Up to six on the table beside your half. Drag them where you like, or tap one and use the arrows."
 		_:
 			_hint.text = "Tap to wear it." + (" Your opponent sees it too." if _category not in ["arena", "board"] else " Only you see it.")
 
@@ -558,6 +577,7 @@ func _arrange_panel() -> Control:
 		entries.append({"p": _place_point(kind, entry), "slug": entry["slug"], "flag": entry.get("flag")})
 	var decors := ui.game.board.decors_of(ui.game.board.my_side)
 	_map = ToppersMap.new(kind, entries, _selected, decors.keep_out() if kind == "decor" and decors != null else [])
+	_map.max_height = _items_scroll.size.y - 2.0 * ITEM_ROOM - 4.0  # Whole in view, even in a short locker.
 	_map.picked.connect(func(index: int) -> void:
 		_selected = -1 if index == _selected else index
 		_refresh_items())
@@ -616,12 +636,13 @@ class Chevron extends Control:
 			AppTheme.get_theme().get_color("font_color", "GhostButton"), 3.5, true)
 
 
-## The open category's placed things: topper slots, or decor items as the table shows them.
+## The open category's placed things: topper slots, or decor items as the table shows them (as
+## saved while something is tried on).
 func _arranged() -> Array:
 	if _category == "topper":
 		return Loadout.get_toppers()["slots"]
 	var decors := ui.game.board.decors_of(ui.game.board.my_side)
-	return decors.items() if decors != null else Loadout.get_decors()["items"]
+	return decors.items() if decors != null and _trying.is_empty() else Loadout.get_decors()["items"]
 
 
 func _place_point(kind: String, entry: Dictionary) -> Vector3:

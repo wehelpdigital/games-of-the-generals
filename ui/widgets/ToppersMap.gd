@@ -16,6 +16,7 @@ signal dragged(index: int, at: Vector3, done: bool)  ## A marker is being dragge
 const SLAB := Vector2(5.54, 4.98)  ## The half board's half-width and depth (frame included).
 
 var mode := "topper"
+var max_height := 280.0  ## At most this tall (a short locker): the sketch then narrows to fit.
 var _entries: Array = []  # {p: Vector3, slug, flag?}
 var _selected := -1
 var _keep_out: Array = []  # Rect2 (decor mode)
@@ -146,7 +147,7 @@ func _marker_at(pos: Vector2) -> int:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
 		# As tall as the view needs at this width, so the map neither letterboxes nor overflows.
-		custom_minimum_size.y = clampf(roundf(size.x * _view.size.y / _view.size.x) + 8.0, 110.0, 280.0)
+		custom_minimum_size.y = clampf(roundf(size.x * _view.size.y / _view.size.x) + 8.0, 100.0, maxf(max_height, 100.0))
 		queue_redraw()
 
 

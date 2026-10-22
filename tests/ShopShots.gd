@@ -41,10 +41,11 @@ func _ready() -> void:
 	shop.call("_open_theme", "great_wave")
 	await _shot("shop_theme_great_wave", 1.0)
 	shop.call("_switch", "featured")
-	for category: String in ["shape", "move", "entrance", "finale", "kill", "ambience", "topper"]:
+	for category: String in ["shape", "move", "entrance", "finale", "kill", "ambience", "topper", "decor"]:
 		shop.call("_switch", category)
 		await _shot("shop_%s" % category, 1.0)
 	await _check_country_flags(shop)
+	await _check_decors(ui, shop)
 	var shop_search: LineEdit = shop.get("_shop_search")
 	shop_search.text = "snow"
 	shop_search.text_changed.emit("snow")
@@ -119,6 +120,27 @@ func _ready() -> void:
 
 
 const FEATURED_KEY := "featured"
+
+
+## Table decors: an owned one's sheet offers Place it; trying one on stands it on the table in My
+## Board without placing it; the Buhay Pinoy shelf carries its decors.
+func _check_decors(ui: UIRoot, shop: Screen) -> void:
+	check(CosmeticCatalog.items("decor").size() >= 100, "the shop has at least 100 table decors (%d)" % CosmeticCatalog.items("decor").size())
+	shop.call("_open_sheet", "decor", "decor_sari_sari")
+	await _shot("shop_sheet_decor", 0.8)
+	check(_texts(ui).contains("Place it") and _texts(ui).contains("Try on My Board"), "an owned decor's sheet offers Place it and Try on My Board")
+	shop.call("_try_on_board", "decor", "decor_sari_sari")
+	await _shot("tryon_decor", 1.6)
+	var decors := ui.game.board.decors_of(ui.game.board.my_side)
+	var shown: bool = decors != null and decors.items().any(func(i: Dictionary) -> bool: return i["slug"] == "decor_sari_sari")
+	var placed: bool = (Loadout.get_decors()["items"] as Array).any(func(i: Dictionary) -> bool: return i["slug"] == "decor_sari_sari")
+	check(ui.current_name == "my_board" and shown and not placed, "trying a decor on stands it on the table in My Board, without placing it")
+	ui.show_screen("shop")
+	await frames(5)
+	shop.call("_open_theme", "pinoy_life")
+	await _shot("shop_theme_pinoy_life", 1.0)
+	check(_texts(shop.get("_content") as Control).contains("Sari-Sari Store"), "the Buhay Pinoy shelf carries its decors")
+	shop.call("_switch", "featured")
 
 
 ## Toppers end with a Country Flags section grouped by region (two rows each until Show all), the

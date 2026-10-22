@@ -1,7 +1,10 @@
 // Procedural arena ground. One shader, one pattern per arena (see ArenaLibrary "ground"):
 // 0 polka dots, 1 lava, 2 grass + petals, 3 snow, 4 neon grid, 5 sand dunes, 6 seabed caustics,
 // 7 candy stripes + sprinkles, 8 mossy stone tiles, 9 haunted soil + mist, 10 cloud tops,
-// 11 woodblock sea (indigo with pale curling wave lines).
+// 11 woodblock sea (indigo with pale curling wave lines), 12 rice paddies (seedling rows in sky water,
+// curving dikes), 13 street concrete (slabs, cracks, stains), 14 plaza bricks (herringbone with a
+// rosette ring round the table), 15 floorboards with a round rug under the table, 16 moon regolith
+// (craters lit from one side), 17 paved street strewn with red and gold paper bits.
 // Unshaded with the shading baked in, so the toy look stays flat and cheap on WebGL 2.
 shader_type spatial;
 render_mode unshaded, cull_back;
@@ -141,6 +144,108 @@ void fragment() {
 		float puff = fbm(p * 1.0 + vec2(t * 0.01, 0.0));
 		col = mix(color_b.rgb, color_a.rgb, smoothstep(0.38, 0.62, puff));
 		col = mix(col, color_c.rgb, (1.0 - smoothstep(0.2, 0.3, puff)) * 0.55 * calm);
+	} else if (pattern == 12) {
+		// Rice paddies: rows of rice curving along the hillside contours with sky-blue water
+		// between them, earthen dikes between the fields, some fields freshly flooded and planted.
+		vec2 q = w * scale;
+		float contour = q.y + sin(q.x * 0.33) * 1.6 + sin(q.x * 0.11 + 1.3) * 3.0;
+		float field = floor(contour * 0.09);
+		float terrace = fract(contour * 0.09);
+		float flooded = step(0.68, hash(vec2(field, 4.0)));
+		float row = fract(contour * 2.3);
+		float tuft = hash(vec2(floor(q.x * 2.6 + field * 3.0), floor(contour * 2.3)));
+		col = mix(color_b.rgb, color_b.rgb * 1.12, smoothstep(0.45, 0.75, fbm(q * 0.35 + vec2(t * 0.02, 0.0))));
+		float plant = (1.0 - smoothstep(0.62, 0.7, row)) * (flooded > 0.5 ? step(0.55, fract(q.x * 2.6)) * 0.85 : 1.0);
+		vec3 green = color_a.rgb * (0.84 + 0.22 * tuft) * (0.92 + 0.08 * sin(row * 3.14));
+		if (flooded > 0.5) {
+			green = mix(color_a.rgb, vec3(1.0), 0.18);
+		}
+		float far = smoothstep(18.0, 36.0, length(w));
+		col = mix(col, green, plant * (1.0 - far * 0.6));
+		float dike = 1.0 - smoothstep(0.025, 0.05, abs(terrace - 0.5));
+		col = mix(col, color_c.rgb * 0.72, (1.0 - smoothstep(0.05, 0.075, abs(terrace - 0.5))) * (1.0 - dike));
+		col = mix(col, color_c.rgb, dike);
+		vec2 glint = cell_dots(w, 1.1, 0.05, 0.08);
+		col += glow_color.rgb * glow_strength * glint.x * max(0.0, sin(t * 2.2 + glint.y * 50.0)) * (1.0 - plant);
+	} else if (pattern == 13) {
+		// Street concrete: poured slabs with dark joints, hairline cracks and oil stains.
+		vec2 q = w * 0.3;
+		vec2 f = fract(q);
+		float joint = 1.0 - smoothstep(0.012, 0.03, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
+		col = mix(color_a.rgb, color_b.rgb, hash(floor(q)) * 0.6 + fbm(w * 1.4) * 0.4);
+		col *= 0.94 + 0.08 * hash(floor(w * 9.0));
+		float crack = 1.0 - smoothstep(0.0, 0.025, abs(fbm(w * 0.45 + 3.0) - 0.5));
+		col = mix(col, color_c.rgb, crack * 0.8 * step(0.5, hash(floor(q) + 9.0)));
+		float stain = smoothstep(0.62, 0.7, fbm(w * 0.25 + 11.0)) * calm;
+		col = mix(col, color_c.rgb * 0.8, stain * 0.45);
+		col = mix(col, color_c.rgb, joint);
+	} else if (pattern == 14) {
+		// Plaza bricks: herringbone pavers, with a ring of contrasting bricks round the table.
+		vec2 q = w * 1.6;
+		float k = floor(q.x + q.y);
+		vec2 g = mod(k, 2.0) < 1.0 ? q : q.yx;
+		vec2 b = vec2(fract((g.x - g.y) * 0.5 + floor(k * 0.5) * 0.5), fract(g.x + g.y));
+		float mortar = 1.0 - smoothstep(0.03, 0.07, min(min(b.x, 1.0 - b.x) * 2.0, min(b.y, 1.0 - b.y)));
+		float shade = hash(floor(vec2(k, (g.x - g.y) * 0.5)));
+		col = mix(color_a.rgb, color_b.rgb, shade);
+		float r = length(w);
+		float ring = step(9.6, r) * (1.0 - step(11.2, r));
+		float inner = step(10.15, r) * (1.0 - step(10.65, r));
+		col = mix(col, glow_color.rgb * (0.85 + 0.25 * shade), ring);
+		col = mix(col, color_c.rgb * 1.6, inner * 0.7);
+		col = mix(col, color_c.rgb, mortar);
+	} else if (pattern == 15) {
+		// Floorboards with a round braided rug under the table.
+		vec2 q = vec2(w.x * 0.22, w.y * 0.85);
+		float board = floor(q.y);
+		float run = q.x + hash(vec2(board, 1.0)) * 7.0;
+		float seam = 1.0 - smoothstep(0.02, 0.06, min(fract(q.y), 1.0 - fract(q.y)));
+		float butt = 1.0 - smoothstep(0.004, 0.012, min(fract(run), 1.0 - fract(run)));
+		float grain = fbm(vec2(w.x * 0.25, w.y * 3.0) + board * 7.0);
+		col = mix(color_a.rgb, color_b.rgb, 0.35 * hash(vec2(floor(run), board)) + 0.4 * smoothstep(0.35, 0.7, grain));
+		col = mix(col, color_b.rgb * 0.55, max(seam, butt));
+		float r = length(w);
+		float rug = 1.0 - smoothstep(13.0, 13.15, r);
+		float band = fract(r * 0.55);
+		vec3 rug_col = band < 0.33 ? color_c.rgb : (band < 0.66 ? glow_color.rgb : mix(color_c.rgb, vec3(1.0), 0.6));
+		rug_col *= 0.9 + 0.1 * sin(atan(w.y, w.x) * 90.0 + r * 4.0);
+		float fringe = (1.0 - smoothstep(13.15, 13.6, r)) * step(13.15, r) * step(0.5, fract(atan(w.y, w.x) * 48.0));
+		col = mix(col, rug_col, rug);
+		col = mix(col, mix(color_c.rgb, vec3(1.0), 0.5), fringe);
+	} else if (pattern == 16) {
+		// Moon regolith: grey dust, dark seas, craters lit from one side and scattered rocks.
+		vec2 q = w * scale;
+		col = mix(color_a.rgb, color_b.rgb, smoothstep(0.42, 0.72, fbm(q * 0.25)) * 0.8);
+		col *= 0.92 + 0.12 * fbm(q * 2.5);
+		for (int i = 0; i < 2; i++) {
+			float cell = i == 0 ? 7.0 : 2.6;
+			vec2 g = floor(q / cell);
+			vec2 c = (g + 0.3 + 0.4 * vec2(hash(g + 1.7), hash(g + 5.3))) * cell;
+			float rad = cell * (0.18 + 0.2 * hash(g + 9.1));
+			vec2 o = q - c;
+			float d = length(o) / rad;
+			float lit = dot(normalize(o + 0.0001), normalize(vec2(-0.7, -0.7)));
+			float on = step(hash(g + 2.9), 0.55) * (i == 0 ? calm : 1.0);
+			col = mix(col, col * (0.72 - 0.25 * lit * d), (1.0 - step(1.0, d)) * on);
+			col = mix(col, col * (1.0 + 0.25 * lit), step(1.0, d) * (1.0 - step(1.25, d)) * on);
+		}
+		vec2 rock = cell_dots(w, 0.8, 0.07, 0.12);
+		col = mix(col, color_c.rgb, rock.x * calm);
+	} else if (pattern == 17) {
+		// Paved street: cut stones in a running bond, strewn with red and gold paper bits.
+		vec2 q = vec2(w.x * 0.8, w.y * 1.4);
+		q.x += step(1.0, mod(floor(q.y), 2.0)) * 0.5;
+		vec2 f = fract(q);
+		float grout = 1.0 - smoothstep(0.03, 0.06, min(min(f.x, 1.0 - f.x) * 0.6, min(f.y, 1.0 - f.y)));
+		col = mix(color_a.rgb, color_b.rgb, hash(floor(q)) * 0.7) * (0.93 + 0.1 * fbm(w * 2.0));
+		col = mix(col, color_c.rgb, grout);
+		vec2 g = floor(w / 0.45);
+		vec2 c = (g + 0.2 + 0.6 * vec2(hash(g + 3.3), hash(g + 7.1))) * 0.45;
+		vec2 o = w - c;
+		float a = hash(g + 1.1) * 6.283;
+		vec2 ro = vec2(cos(a) * o.x - sin(a) * o.y, sin(a) * o.x + cos(a) * o.y);
+		float bit = step(abs(ro.x), 0.07) * step(abs(ro.y), 0.035) * step(hash(g + 5.5), 0.45) * calm;
+		col = mix(col, hash(g + 8.8) < 0.8 ? glow_color.rgb : vec3(1.0, 0.82, 0.25), bit);
 	}
 	ALBEDO = col;
 }

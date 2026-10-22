@@ -1313,6 +1313,280 @@ func _decor_castle_kingdom() -> void:
 		_put(banner, _box(Vector3(0.7, 1.2, 0.06)), at + Vector3(0.38, GROUND_Y + 2.3, 0), atan2(at.x, at.z))
 
 
+# --- Shared builders for the newer arenas --------------------------------------------------------
+
+## True when `at` keeps `margin` clear of the table-decor zones beside both halves
+## (DecorLibrary.ZONES and their mirror), so props near the table leave room for six decors.
+func _off_tables(at: Vector3, margin := 1.2) -> bool:
+	for zone: Rect2 in DecorLibrary.ZONES.values():
+		var r := zone.grow(margin)
+		if r.has_point(Vector2(at.x, at.z)) or r.has_point(Vector2(-at.x, -at.z)):
+			return false
+	return true
+
+
+## Like _ring, but only between angles a0..a1 (radians; 0 = +x, PI/2 = +z toward white's camera)
+## and never in the table-decor zones.
+func _arc_ring(count: int, r_min: float, r_max: float, a0: float, a1: float) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for i in count:
+		var a := lerpf(a0, a1, (i + 0.5 + _rng.randf_range(-0.3, 0.3)) / count)
+		var r := _rng.randf_range(r_min, r_max)
+		var at := Vector3(cos(a) * r, 0.0, sin(a) * r)
+		if _off_tables(at):
+			out.append(at)
+	return out
+
+
+## A surface of revolution: (radius, y) profile from the bottom up (ShapeKit's lathe).
+func _lathe(profile: PackedVector2Array, segments := 14) -> ArrayMesh:
+	return ShapeKit._lathe(profile, segments, 0.0)
+
+
+## A flat outline (XY) made solid, `depth` thick along z, softly bevelled.
+func _slab(poly: PackedVector2Array, depth: float, bevel := 0.03) -> ArrayMesh:
+	return InsigniaFactory.beveled_prism(poly, depth, bevel, 0.0, false)
+
+
+## A round tube through `points`, `sides` facets, its radius tapering by `taper` at the end.
+func _tube(points: Array, radius: float, sides := 6, taper := 1.0) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := points.size()
+	var rings: Array = []
+	for i in n:
+		var p: Vector3 = points[i]
+		var t: Vector3 = ((points[mini(i + 1, n - 1)] as Vector3) - (points[maxi(i - 1, 0)] as Vector3)).normalized()
+		var side := t.cross(Vector3.UP)
+		if side.length_squared() < 0.01:
+			side = t.cross(Vector3.RIGHT)
+		side = side.normalized()
+		var up := side.cross(t).normalized()
+		var r := radius * lerpf(1.0, taper, float(i) / maxf(n - 1, 1))
+		var ring: Array = []
+		for k in sides:
+			var a := TAU * k / sides
+			var dir := side * cos(a) + up * sin(a)
+			ring.append([p + dir * r, dir])
+		rings.append(ring)
+	for i in n - 1:
+		for k in sides:
+			var a: Array = rings[i][k]
+			var b: Array = rings[i][(k + 1) % sides]
+			var c: Array = rings[i + 1][(k + 1) % sides]
+			var d: Array = rings[i + 1][k]
+			ShapeKit._smooth(st, [a[0], b[0], c[0]], [a[1], b[1], c[1]])
+			ShapeKit._smooth(st, [a[0], c[0], d[0]], [a[1], c[1], d[1]])
+	for end: int in [0, n - 1]:
+		var centre: Vector3 = points[end]
+		var out: Vector3 = (centre - (points[1] if end == 0 else points[n - 2])).normalized()
+		for k in sides:
+			ShapeKit._face(st, [centre, rings[end][k][0], rings[end][(k + 1) % sides][0]], out)
+	return st.commit()
+
+
+## Points along a hanging string from a to b, sagging `sag` at the middle.
+func _catenary(a: Vector3, b: Vector3, sag: float, steps := 10) -> Array:
+	var pts: Array = []
+	for i in steps + 1:
+		var t := float(i) / steps
+		pts.append(a.lerp(b, t) + Vector3(0, -sag * 4.0 * t * (1.0 - t), 0))
+	return pts
+
+
+func _star_poly(points: int, outer: float, inner: float, turn := 90.0) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in points * 2:
+		var a := deg_to_rad(turn + i * 180.0 / points)
+		out.append(Vector2(cos(a), sin(a)) * (outer if i % 2 == 0 else inner))
+	return out
+
+
+func _heart_poly(size: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in 40:
+		var t := TAU * i / 40.0
+		var x := 16.0 * pow(sin(t), 3.0)
+		var y := 13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t)
+		out.append(Vector2(x, y) * size / 32.0)
+	return out
+
+
+## A string of little triangle flags from a to b.
+func _bunting(a: Vector3, b: Vector3, sag: float, rope: String, flags: Array, count: int) -> void:
+	var pts := _catenary(a, b, sag, 12)
+	_put(rope, _tube(pts, 0.035, 4), Vector3.ZERO)
+	var tri := _slab(PackedVector2Array([Vector2(-0.32, 0.0), Vector2(0.32, 0.0), Vector2(0.0, -0.62)]), 0.04, 0.01)
+	var dir := b - a
+	var yaw := atan2(-dir.z, dir.x)
+	for i in count:
+		var t := (i + 0.5) / count
+		var at := a.lerp(b, t) + Vector3(0, -sag * 4.0 * t * (1.0 - t), 0)
+		_put(flags[i % flags.size()], tri, at, yaw)
+
+
+## A palm: a leaning trunk in rings, a crown of drooping fronds and coconuts.
+func _palm(at: Vector3, h: float, trunk: String, frond: String, nut: String) -> void:
+	var lean := Vector3(_rng.randf_range(-0.18, 0.18), 0, _rng.randf_range(-0.18, 0.18))
+	var pts: Array = []
+	for i in 6:
+		var t := i / 5.0
+		pts.append(at + Vector3(lean.z * h * t * t * 1.4, GROUND_Y + h * t, -lean.x * h * t * t * 1.4))
+	_put(trunk, _tube(pts, 0.22, 7, 0.65), Vector3.ZERO)
+	var top: Vector3 = pts[5]
+	for k in 7:
+		var yaw := TAU * k / 7.0 + _rng.randf() * 0.3
+		var out := Vector3(cos(yaw), 0, sin(yaw))
+		var leaf: Array = []
+		for j in 5:
+			var s := j / 4.0
+			leaf.append(top + out * (0.25 + s * 2.1) + Vector3(0, 0.25 + 0.45 * s - 1.1 * s * s, 0))
+		_put(frond, _tube(leaf, 0.24, 4, 0.2), Vector3.ZERO, 0.0, Vector3(1.0, 0.45, 1.0))
+	for k in 3:
+		_put(nut, _sphere(0.17), top + Vector3(cos(k * 2.1) * 0.22, -0.2, sin(k * 2.1) * 0.22))
+
+
+## A round leafy tree.
+func _round_tree(at: Vector3, s: float, trunk: String, crowns: Array) -> void:
+	_put(trunk, _cyl(0.14 * s, 0.22 * s, 1.6 * s, 6), at + Vector3(0, GROUND_Y + 0.8 * s, 0))
+	for k in 3:
+		var off := Vector3(_rng.randf_range(-0.5, 0.5), _rng.randf_range(0.0, 0.5), _rng.randf_range(-0.5, 0.5)) * s
+		_put(crowns[k % crowns.size()], _sphere(0.95 * s), at + Vector3(0, GROUND_Y + 2.2 * s, 0) + off, 0.0, Vector3(1.0, 0.85, 1.0))
+
+
+## A bahay kubo: a stilted bamboo hut under a steep thatch roof. `lights` strings glowing bulbs
+## along the eaves when given.
+func _nipa_hut(at: Vector3, yaw: float, s: float, wall: String, roof: String, post: String, lights := "") -> void:
+	for k in 4:
+		var a := yaw + PI / 4.0 + k * PI / 2.0
+		_put(post, _cyl(0.07 * s, 0.08 * s, 1.0 * s, 5), at + Vector3(cos(a) * 1.0 * s, GROUND_Y + 0.5 * s, sin(a) * 1.0 * s))
+	_put(post, _box(Vector3(2.2, 0.12, 2.2) * s), at + Vector3(0, GROUND_Y + 1.0 * s, 0), yaw)
+	_put(wall, _box(Vector3(1.9, 1.2, 1.9) * s), at + Vector3(0, GROUND_Y + 1.65 * s, 0), yaw)
+	_put(roof, _cyl(0.0, 2.0 * s, 1.7 * s, 4), at + Vector3(0, GROUND_Y + 3.05 * s, 0), yaw + PI / 4.0)
+	var front := Vector3(-sin(yaw), 0, -cos(yaw))
+	_put(post, _box(Vector3(0.55, 0.8, 0.05) * s), at + front * 0.96 * s + Vector3(0, GROUND_Y + 1.55 * s, 0), yaw)
+	_put(post, _box(Vector3(0.12, 0.7, 0.9) * s), at + front * 1.3 * s + Vector3(0, GROUND_Y + 0.55 * s, 0), yaw, Vector3.ONE, Vector3(0.6, 0, 0))
+	if lights != "":
+		for k in 12:
+			var a := yaw + PI / 4.0 + TAU * k / 12.0
+			_put(lights, _sphere(0.08 * s), at + Vector3(cos(a) * 1.85 * s, GROUND_Y + 2.25 * s, sin(a) * 1.85 * s))
+
+
+## A carabao (water buffalo), grazing.
+func _carabao(at: Vector3, yaw: float, hide: String, muzzle: String, horn: String) -> void:
+	var fwd := Vector3(sin(yaw), 0, cos(yaw))
+	var across := Vector3(cos(yaw), 0, -sin(yaw))
+	_put(hide, _capsule(0.55, 2.0), at + Vector3(0, GROUND_Y + 1.05, 0), yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	for fx: float in [-0.6, 0.6]:
+		for sx: float in [-0.28, 0.28]:
+			_put(hide, _cyl(0.12, 0.14, 0.8, 6), at + fwd * fx + across * sx + Vector3(0, GROUND_Y + 0.4, 0))
+	var head := at + fwd * 1.15 + Vector3(0, GROUND_Y + 0.82, 0)
+	_put(hide, _box(Vector3(0.52, 0.5, 0.6)), head, yaw, Vector3.ONE, Vector3(0.5, 0, 0))
+	_put(muzzle, _sphere(0.24), head + fwd * 0.34 + Vector3(0, -0.15, 0), yaw, Vector3(1.1, 0.8, 0.9))
+	for side: float in [-1.0, 1.0]:
+		var pts: Array = []
+		for k in 6:
+			var t := k / 5.0
+			pts.append(head + Vector3(0, 0.22, 0) + across * side * (0.22 + 0.55 * t) - fwd * (0.45 * t * t) + Vector3(0, 0.2 * t, 0))
+		_put(horn, _tube(pts, 0.08, 5, 0.25), Vector3.ZERO)
+	_put(hide, _cyl(0.03, 0.05, 0.9, 4), at - fwd * 1.3 + Vector3(0, GROUND_Y + 0.8, 0), yaw, Vector3.ONE, Vector3(-0.3, 0, 0))
+
+
+# --- Rice Terraces -------------------------------------------------------------------------------
+
+func _decor_rice_terraces() -> void:
+	# Hand-built rice terraces climbing the mountains all round the valley: flooded steps mirror
+	# the sky between green and golden rice, stone risers between them, huts on the steps and misty
+	# ridges behind. The table stands on a grassy mound among the paddies.
+	var riser := _toon("rt_riser", Color("4f7a34"), 0.06)
+	var lip := _toon("rt_lip", Color("9ad65a"), 0.06)
+	var tops := [_toon("rt_rice", Color("5fb03a"), 0.06), _toon("rt_young", Color("9ad24e"), 0.06), _toon("rt_water", Color("8cc4d4"), 0.06),
+		_toon("rt_rice2", Color("74c044"), 0.06)]
+	var dike := _toon("rt_dike", Color("4f8f2a"), 0.0)
+	var tools := {}
+	for key: String in tops + [riser, lip]:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		tools[key] = st
+	var levels := 7
+	var segs := 144
+	var radius := func(a: float, k: int) -> float:
+		return 21.0 + k * 4.6 + 2.2 * sin(3.0 * a + k * 0.7) + 1.1 * sin(7.0 * a + k * 1.9)
+	var height := func(k: int) -> float:
+		return GROUND_Y + 0.15 + k * 1.75
+	for k in levels:
+		var y: float = height.call(k)
+		var y_next: float = height.call(k + 1)
+		for i in segs:
+			var a0 := TAU * i / segs
+			var a1 := TAU * (i + 1) / segs
+			var d0 := Vector3(cos(a0), 0, sin(a0))
+			var d1 := Vector3(cos(a1), 0, sin(a1))
+			var r00: float = radius.call(a0, k)
+			var r01: float = radius.call(a1, k)
+			var r10: float = radius.call(a0, k + 1)
+			var r11: float = radius.call(a1, k + 1)
+			var paddy := int(i / 6.0)
+			var key: String = tops[posmod(hash(Vector2i(paddy, k * 7 + 3)), tops.size())]
+			var e0 := r00 + 0.45
+			var e1 := r01 + 0.45
+			ShapeKit._face(tools[lip], [d0 * r00 + Vector3(0, y, 0), d1 * r01 + Vector3(0, y, 0), d1 * e1 + Vector3(0, y, 0)], Vector3.UP)
+			ShapeKit._face(tools[lip], [d0 * r00 + Vector3(0, y, 0), d1 * e1 + Vector3(0, y, 0), d0 * e0 + Vector3(0, y, 0)], Vector3.UP)
+			ShapeKit._face(tools[key], [d0 * e0 + Vector3(0, y, 0), d1 * e1 + Vector3(0, y, 0), d1 * r11 + Vector3(0, y, 0)], Vector3.UP)
+			ShapeKit._face(tools[key], [d0 * e0 + Vector3(0, y, 0), d1 * r11 + Vector3(0, y, 0), d0 * r10 + Vector3(0, y, 0)], Vector3.UP)
+			var inward := -(d0 + d1).normalized()
+			ShapeKit._face(tools[riser], [d0 * r10 + Vector3(0, y, 0), d1 * r11 + Vector3(0, y, 0), d1 * r11 + Vector3(0, y_next, 0)], inward)
+			ShapeKit._face(tools[riser], [d0 * r10 + Vector3(0, y, 0), d1 * r11 + Vector3(0, y_next, 0), d0 * r10 + Vector3(0, y_next, 0)], inward)
+			if i % 6 == 0:
+				_put(dike, _box(Vector3(0.18, 0.16, r10 - r00)), d0 * (r00 + r10) * 0.5 + Vector3(0, y + 0.08, 0), atan2(d0.x, d0.z))
+	for key: String in tools:
+		_put(key, (tools[key] as SurfaceTool).commit(), Vector3.ZERO)
+	# Misty ridges behind, paler with distance.
+	var ridges := [[Color("4f8f4a"), 58.0, 12, 22.0], [Color("78a888"), 78.0, 14, 30.0], [Color("a8c4c0"), 100.0, 16, 36.0]]
+	for i in ridges.size():
+		var spec: Array = ridges[i]
+		var key := _toon("rt_ridge_%d" % i, spec[0], 0.0)
+		for at in _ring(spec[2], spec[1], spec[1] + 8.0):
+			var h: float = float(spec[3]) * _rng.randf_range(0.7, 1.15)
+			var r := h * _rng.randf_range(1.0, 1.4)
+			_put(key, _lathe(PackedVector2Array([Vector2(r, 0), Vector2(r * 0.8, h * 0.3), Vector2(r * 0.45, h * 0.72), Vector2(r * 0.12, h * 0.97), Vector2(0, h)]), 12),
+				at + Vector3(0, GROUND_Y, 0), _rng.randf() * TAU)
+	# A waterfall down the ridge behind the terraces.
+	_put(_glow("rt_falls", Color("e8f8ff"), 1.1), _box(Vector3(1.6, 16.0, 0.4)), Vector3(-9.0, GROUND_Y + 13.0, -57.0))
+	_put(_toon("rt_spray", Color("ffffff"), 0.04), _sphere(1.0), Vector3(-9.0, GROUND_Y + 5.2, -56.0), 0.0, Vector3(2.4, 1.0, 1.2))
+	# Huts and trees on the steps.
+	var wall := _toon("rt_hut_wall", Color("c8a46a"), 0.05)
+	var thatch := _toon("rt_thatch", Color("8a6a3a"), 0.05)
+	var post := _toon("rt_post", Color("5a3a22"), 0.04)
+	for n in 7:
+		var k := 1 + n % 5
+		var a := TAU * (n + 0.35) / 7.0 + 0.2
+		var r: float = (radius.call(a, k) + radius.call(a, k + 1)) * 0.5
+		var at := Vector3(cos(a) * r, height.call(k) - GROUND_Y, sin(a) * r)
+		_nipa_hut(at, atan2(at.x, at.z) + PI, 1.15, wall, thatch, post)
+	var trunk := _toon("rt_trunk", Color("6a4a2a"), 0.04)
+	var crowns := [_toon("rt_crown_a", Color("3f8a3a"), 0.05), _toon("rt_crown_b", Color("5aa84a"), 0.05)]
+	for n in 22:
+		var k := levels
+		var a := TAU * n / 22.0 + _rng.randf() * 0.2
+		var r: float = radius.call(a, k) + _rng.randf_range(1.5, 6.0)
+		_round_tree(Vector3(cos(a) * r, height.call(k) - GROUND_Y, sin(a) * r), _rng.randf_range(1.2, 1.8), trunk, crowns)
+	# The table's grassy mound, rice sheaves and a pair of carabao grazing nearby.
+	_put(_toon("rt_mound", Color("78a848"), 0.06), _lathe(PackedVector2Array([Vector2(7.9, -0.25), Vector2(7.5, 0.2), Vector2(6.9, 0.28), Vector2(0.0, 0.29)]), 40),
+		Vector3(0, GROUND_Y - 0.25, 0))
+	var sheaf := _toon("rt_sheaf", Color("e8c25a"), 0.04)
+	var tie := _toon("rt_tie", Color("8a5a2a"), 0.03)
+	for at in _arc_ring(9, 9.0, 12.5, 0.0, TAU):
+		_put(sheaf, _lathe(PackedVector2Array([Vector2(0.36, 0.0), Vector2(0.24, 0.45), Vector2(0.21, 0.55), Vector2(0.3, 0.85), Vector2(0.44, 1.15),
+			Vector2(0.3, 1.3), Vector2(0.0, 1.36)]), 9), at + Vector3(0, GROUND_Y, 0), _rng.randf() * TAU, Vector3.ONE, Vector3(_rng.randf_range(-0.12, 0.12), 0, 0))
+		_put(tie, _cyl(0.24, 0.24, 0.12, 8), at + Vector3(0, GROUND_Y + 0.5, 0))
+	var hide := _toon("rt_carabao", Color("5a5866"), 0.05)
+	var snout := _toon("rt_muzzle", Color("8a8896"), 0.04)
+	var horn := _toon("rt_horn", Color("3a3436"), 0.04)
+	_carabao(Vector3(-4.0, 0, -13.5), 0.6, hide, snout, horn)
+	_carabao(Vector3(12.5, 0, -6.0), -2.2, hide, snout, horn)
+
+
 func _particles(preset: String) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
@@ -1451,6 +1725,24 @@ func _particles(preset: String) -> CPUParticles3D:
 			additive = true
 			colors.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
 			colors.colors = PackedColorArray([Color(1, 0.95, 0.6, 0.0), Color(1, 0.98, 0.8, 1.0), Color(1, 0.95, 0.6, 0.0)])
+		"mist":
+			# Slow banks of mist drifting round the valley, kept off the table.
+			p.amount = 26
+			p.lifetime = 16.0
+			p.position.y = GROUND_Y + 2.5
+			p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+			p.emission_ring_axis = Vector3.UP
+			p.emission_ring_radius = 46.0
+			p.emission_ring_inner_radius = 17.0
+			p.emission_ring_height = 3.0
+			p.direction = Vector3(1.0, 0.0, 0.3)
+			p.spread = 15.0
+			p.initial_velocity_min = 0.25
+			p.initial_velocity_max = 0.6
+			quad.size = Vector2(10.0, 3.2)
+			texture = _dot_texture()
+			colors.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+			colors.colors = PackedColorArray([Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.22), Color(1, 1, 1, 0.0)])
 		"stardust":
 			p.amount = 90
 			p.lifetime = 6.0

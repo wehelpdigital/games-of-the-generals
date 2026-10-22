@@ -352,6 +352,16 @@ const ARENAS := {
 		"ground": {"pattern": 2, "a": Color("8ad070"), "b": Color("74bc5a"), "c": Color("ffd23f"), "scale": 0.6},
 		"particles": "sparkles",
 	},
+	"rice_terraces": {
+		"name": "Rice Terraces", "rarity": "legendary", "collection": "pinoy_life",
+		"desc": "Hand-built rice terraces climb the mountains all round: flooded steps mirroring the sky, nipa huts on the steps, misty ridges and a waterfall. Carabao graze beside your table.",
+		"swatch": [Color("5fb03a"), Color("8cc4d4"), Color("6f7a44")],
+		"sky": [Color("78b4e8"), Color("eef4ee"), Color("8fbf7a")], "ambient": Color("e8f0e0"), "ambient_energy": 0.64,
+		"light": Color("fff4e0"), "light_energy": 0.25,
+		"fog": Color("dfeae4"), "fog_range": Vector2(45.0, 170.0),
+		"ground": {"pattern": 12, "a": Color("5fae36"), "b": Color("7fb4c4"), "c": Color("7a8a4a"), "glow": Color("ffffff"), "glow_strength": 0.4, "scale": 1.0},
+		"particles": "mist",
+	},
 }
 
 

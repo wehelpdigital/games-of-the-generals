@@ -18,6 +18,9 @@ var _gifs: GifPicker
 var _gif_button: Button
 var _note: Label
 var _busy := false
+var _main: VBoxContainer  # The conversation, the note and the input row.
+var _side: VBoxContainer  # Landscape phones: the open picker sits here, beside the conversation.
+var _row: HBoxContainer
 
 
 static func open(root: UIRoot, friend: Dictionary) -> void:
@@ -59,23 +62,34 @@ func _ready() -> void:
 	head.add_child(ProfileUi.small_button("Close", "Ghost", _close, 42))
 	box.add_child(head)
 
+	var split := AppTheme.hbox(12)
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(split)
+	_main = AppTheme.vbox(10)
+	_main.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	split.add_child(_main)
+	_side = AppTheme.vbox(0)
+	_side.custom_minimum_size.x = 380
+	_side.visible = false
+	split.add_child(_side)
 	_chat = ChatView.new()
-	box.add_child(_chat)
+	_main.add_child(_chat)
 	_note = ProfileUi.note("Loading messages...", 15)
-	box.add_child(_note)
+	_main.add_child(_note)
 
 	_emoji = EmojiPicker.new()
 	_emoji.visible = false
 	_emoji.picked.connect(func(emoji: String) -> void:
 		_field.insert_text_at_caret(emoji)
 		_field.grab_focus())
-	box.add_child(_emoji)
+	_main.add_child(_emoji)
 	_gifs = GifPicker.new()
 	_gifs.visible = false
 	_gifs.picked.connect(_send_gif)
-	box.add_child(_gifs)
+	_main.add_child(_gifs)
 
 	var row := AppTheme.hbox(6)
+	_row = row
 	var emoji_button := AppTheme.button("", "Ghost", func() -> void:
 		_gifs.visible = false
 		_emoji.visible = not _emoji.visible
@@ -100,7 +114,7 @@ func _ready() -> void:
 	_send = AppTheme.button("Send", "Primary", _submit, 46)
 	ChatView.compact_button(_send)
 	row.add_child(_send)
-	box.add_child(row)
+	_main.add_child(row)
 
 	_fit()
 	Social.direct_message.connect(_on_message)
@@ -114,14 +128,41 @@ func _ready() -> void:
 
 ## The conversation takes about half the screen, less while a picker is open, so the sheet with
 ## the input row always fits (phones in landscape included).
+## On short landscape screens an open picker moves beside the conversation (the sheet widens), so
+## the messages and the input row keep their room; elsewhere it sits above the input row.
 func _fit() -> void:
 	var view := get_viewport().get_visible_rect().size
-	var picker := 0.0
-	if _gifs.visible:
-		picker = 270.0
-	elif _emoji.visible:
-		picker = 180.0
-	_chat.custom_minimum_size.y = clampf(view.y * 0.45 - picker, 96.0, 460.0)
+	var landscape := view.x > view.y and view.y < 560.0
+	var open: Control = _gifs if _gifs.visible else (_emoji if _emoji.visible else null)
+	var side := landscape and open != null
+	for picker: Control in [_emoji, _gifs]:
+		var home: Control = _side if side else _main
+		if picker.get_parent() != home:
+			picker.reparent(home, false)
+			if home == _main:
+				_main.move_child(picker, _row.get_index())  # Above the input row.
+	_side.visible = side
+	_set_width(minf(980.0, view.x - 24.0) if side else 600.0)
+	var picker_room := 0.0
+	if not side and _gifs.visible:
+		picker_room = 270.0
+	elif not side and _emoji.visible:
+		picker_room = 180.0
+	var share := 0.52 if landscape else 0.45
+	_chat.custom_minimum_size.y = clampf(view.y * share - picker_room, 96.0, 460.0)
+
+
+## The sheet's width on its overlay (AppTheme.centered keeps it at most `width`).
+func _set_width(width: float) -> void:
+	var scroll := get_parent()
+	while scroll != null and not scroll is ScrollContainer:
+		scroll = scroll.get_parent()
+	if scroll == null:
+		return
+	for connection: Dictionary in (scroll as Control).resized.get_connections():
+		(scroll as Control).resized.disconnect(connection["callable"])
+	(scroll as Control).resized.connect(AppTheme._fit_width.bind(scroll, self, width))
+	AppTheme._fit_width(scroll as Control, self, width)
 
 
 func _load() -> void:

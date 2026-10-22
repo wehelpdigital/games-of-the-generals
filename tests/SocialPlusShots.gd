@@ -83,7 +83,37 @@ func _ready() -> void:
 	Social.toasts.dismiss("widen")
 
 	await _extra_shots(ui)
+	await _friends_shots(ui)
 	finish()
+
+
+## Friends (with unread DMs), a friend's player card and Ranked.
+func _friends_shots(ui: UIRoot) -> void:
+	var friends := [
+		{"id": 7, "username": "maria_clara", "rank_tier": 9, "avatar_url": null, "status": "online"},
+		{"id": 8, "username": "jose.r", "rank_tier": 2, "avatar_url": null, "status": "in_match"},
+		{"id": 9, "username": "Lakan", "rank_tier": 0, "avatar_url": null, "status": "offline", "last_seen_at": ""},
+		{"id": 11, "username": "Datu_Puti", "rank_tier": 6, "avatar_url": null, "status": "online"},
+	]
+	ui.show_screen("friends")
+	Social.friends = {"friends": friends, "incoming": [], "outgoing": [], "recent": []}
+	Social.dm_unread = {7: 2}
+	var screen: Screen = ui.screen("friends")
+	screen.call("_switch", "friends")
+	await _shot("08_friends", 0.9)
+	var card := PlayerCardSheet.open(ui, friends[0])
+	await get_tree().create_timer(0.3).timeout
+	card.set("_relation", "friend")
+	card.call("_render_main")
+	await _shot("09_player_card", 0.8)
+	ui.close_dialog()
+	ui.show_screen("ranked")
+	await _shot("10_ranked", 0.9)
+	var ranked: Screen = ui.screen("ranked")
+	ranked.set("_waited", 52.0)
+	ranked.call("_set_searching", true)
+	await _shot("11_ranked_searching", 0.9)
+	ranked.call("_set_searching", false)
 
 
 ## The DM sheet (with a GIF line), the GIF picker and a GIF in the global chat.

@@ -28,10 +28,25 @@ var _waited := 0.0
 var _mode := PowerupLibrary.MODE_SELECT  # Powerup rules of the running search.
 
 
+var _columns: BoxContainer
+var _right: VBoxContainer
+
 func _ready() -> void:
 	_card = AppTheme.card()
+	var outer := AppTheme.vbox(16)
+	_card.add_child(outer)
+	# Your level on the left and the search on the right on short landscape screens; one column
+	# otherwise (see _layout()).
+	_columns = BoxContainer.new()
+	_columns.vertical = true
+	_columns.add_theme_constant_override("separation", 16)
+	outer.add_child(_columns)
 	var box := AppTheme.vbox(16)
-	_card.add_child(box)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_columns.add_child(box)
+	_right = AppTheme.vbox(16)
+	_right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_columns.add_child(_right)
 
 	var header := AppTheme.hbox(10)
 	var swords := TextureRect.new()
@@ -71,7 +86,7 @@ func _ready() -> void:
 	_idle_box = AppTheme.vbox(10)
 	_find = AppTheme.button("Find Ranked Match", "Primary", _start_search, 66)
 	_idle_box.add_child(_find)
-	box.add_child(_idle_box)
+	_right.add_child(_idle_box)
 
 	_search_box = AppTheme.vbox(10)
 	_search_box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -94,11 +109,12 @@ func _ready() -> void:
 	_search_box.add_child(window_row)
 	_search_box.add_child(AppTheme.button("Cancel", "Ghost", _cancel_search, 50))
 	_search_box.visible = false
-	box.add_child(_search_box)
+	_right.add_child(_search_box)
 
 	_back_button = AppTheme.button("Back", "Ghost", _go_back, 48)
-	box.add_child(_back_button)
+	_right.add_child(_back_button)
 	add_child(_page(_card, 560))
+	get_viewport().size_changed.connect(_layout.call_deferred)
 
 	_poll = Timer.new()
 	_poll.wait_time = POLL_SECONDS
@@ -109,6 +125,20 @@ func _ready() -> void:
 	ApiManager.user_updated.connect(func(_user: Dictionary) -> void: _show_rank())
 
 
+## Landscape phones (short screens): your level beside the search, in a wider card, with a smaller
+## radar. Elsewhere one column at most 560 px wide.
+func _layout() -> void:
+	if not is_inside_tree():
+		return
+	var view := get_viewport().get_visible_rect().size
+	var side := view.x > view.y and view.y < 560.0
+	_columns.vertical = not side
+	_radar.custom_minimum_size = Vector2(110, 110) if side else Vector2(170, 170)
+	_find.custom_minimum_size.y = 56.0 if side else 66.0
+	var gap := 8.0 if UiScale.narrow(self) else 16.0
+	_card.custom_minimum_size.x = minf(900.0 if side else 560.0, view.x - gap * 2.0 - 8.0)
+
+
 func open(_args: Dictionary) -> void:
 	if not ApiManager.is_logged_in():
 		ui.show_screen("auth", {"next": "ranked"})
@@ -116,6 +146,7 @@ func open(_args: Dictionary) -> void:
 	_opening = false
 	_set_searching(false)
 	_show_rank()
+	_layout.call_deferred()
 	AppTheme.pop_in(_card)
 	ApiManager.fetch_user()
 	Social.connect_realtime()

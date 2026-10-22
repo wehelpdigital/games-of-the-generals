@@ -5,6 +5,8 @@ extends Screen
 
 const LOBBY_CHANNEL := "lobby"
 const POLL_SECONDS := 6.0
+## Shorter screens than this (landscape phones) put the buttons and the match list side by side.
+const SHORT_HEIGHT := 560.0
 
 var _card: PanelContainer
 var _live: PanelContainer
@@ -14,11 +16,20 @@ var _empty: Label
 var _buttons: Array[Button] = []
 var _poll: Timer
 var _loading := false
+var _page: ScrollContainer
+var _columns: BoxContainer
+var _left: VBoxContainer
+var _right: VBoxContainer
+var _list_scroll: ScrollContainer
+var _back: Button
+var _box: VBoxContainer
+var _action_rows: Array[BoxContainer] = []
 
 
 func _ready() -> void:
 	_card = AppTheme.card()
 	var box := AppTheme.vbox(14)
+	_box = box
 	_card.add_child(box)
 
 	var header := HFlowContainer.new()  # Title and live pill; the pill wraps under on phones.
@@ -38,8 +49,23 @@ func _ready() -> void:
 		[["Play with Friends", "Success", func() -> void: ui.show_screen("friends", {"back": "lobby"})]],
 	]
 	var narrow := UiScale.narrow(self)
+	# Buttons on the left and the open matches on the right on short landscape screens; one
+	# column otherwise (see _layout()).
+	_columns = BoxContainer.new()
+	_columns.vertical = true
+	_columns.add_theme_constant_override("separation", 14)
+	_columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_left = AppTheme.vbox(10)
+	_right = AppTheme.vbox(10)
+	_right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_right.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_columns.add_child(_left)
+	_columns.add_child(_right)
+	box.add_child(_columns)
 	for row_specs: Array in specs:
-		var actions := AppTheme.hbox(8 if narrow else 10)
+		var actions := BoxContainer.new()  # A row of buttons; stacked in the landscape side column.
+		actions.add_theme_constant_override("separation", 8 if narrow else 10)
+		_action_rows.append(actions)
 		for spec: Array in row_specs:
 			var b := AppTheme.button(spec[0], spec[1], spec[2], 50 if narrow else 58)
 			if narrow:
@@ -47,29 +73,34 @@ func _ready() -> void:
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			_buttons.append(b)
 			actions.add_child(b)
-		box.add_child(actions)
+		_left.add_child(actions)
 
 	_resume_box = AppTheme.vbox(8)
-	box.add_child(_resume_box)
+	_left.add_child(_resume_box)
 
 	var list_header := AppTheme.hbox()
 	list_header.add_child(AppTheme.label("Open matches", "", 22))
 	list_header.add_child(AppTheme.spacer())
 	list_header.add_child(AppTheme.button("Refresh", "Ghost", refresh, 40))
-	box.add_child(list_header)
+	_right.add_child(list_header)
 
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size.y = 300
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_list_scroll = scroll
 	_list = AppTheme.vbox(8)
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_list)
-	box.add_child(scroll)
+	_right.add_child(scroll)
 	_empty = AppTheme.label("No open matches right now.\nCreate one and get a friend to join!", "MutedLabel")
 	_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	box.add_child(AppTheme.button("Back", "Ghost", func() -> void: ui.home(), 48))
-	add_child(AppTheme.centered(_card, 640))
+	_back = AppTheme.button("Back", "Ghost", func() -> void: ui.home(), 48)
+	box.add_child(_back)
+	_page = AppTheme.centered(_card, 640)
+	add_child(_page)
+	get_viewport().size_changed.connect(_layout)
 
 	_poll = Timer.new()
 	_poll.wait_time = POLL_SECONDS
@@ -82,6 +113,7 @@ func _ready() -> void:
 
 func open(_args: Dictionary) -> void:
 	AppTheme.set_card_padding(_card, UiScale.narrow(self))  # In the tree, so the card has its style.
+	_layout()
 	AppTheme.pop_in(_card)
 	_set_live(ReverbManager.is_subscribed(LOBBY_CHANNEL))
 	_poll.start()
@@ -90,6 +122,37 @@ func open(_args: Dictionary) -> void:
 		ReverbManager.subscribe(LOBBY_CHANNEL)
 	else:
 		_set_live(false)
+
+
+## Landscape phones (short screens): a wider card with the buttons in a left column (Back at its
+## foot) and the open matches filling the right. Elsewhere one column, as before.
+func _layout() -> void:
+	if not is_inside_tree():
+		return
+	var view := get_viewport().get_visible_rect().size
+	var side := view.x > view.y and view.y < SHORT_HEIGHT
+	_columns.vertical = not side
+	for row: BoxContainer in _action_rows:
+		row.vertical = side
+		for b: Button in row.get_children():
+			b.custom_minimum_size.y = 42.0 if side else (50.0 if UiScale.narrow(self) else 58.0)
+			if side or UiScale.narrow(self):
+				b.add_theme_font_size_override("font_size", 19)
+			else:
+				b.remove_theme_font_size_override("font_size")
+	_left.custom_minimum_size.x = 260.0 if side else 0.0
+	_left.size_flags_horizontal = Control.SIZE_FILL if side else Control.SIZE_EXPAND_FILL
+	var back_home: Control = _left if side else _box
+	if _back.get_parent() != back_home:
+		_back.reparent(back_home, false)
+	_back.custom_minimum_size.y = 42.0 if side else 48.0
+	_left.add_theme_constant_override("separation", 8 if side else 10)
+	_list_scroll.custom_minimum_size.y = maxf(140.0, view.y - 210.0) if side else 300.0
+	var max_width := minf(1000.0, view.x - 24.0) if side else 640.0
+	for connection: Dictionary in _page.resized.get_connections():
+		_page.resized.disconnect(connection["callable"])
+	_page.resized.connect(AppTheme._fit_width.bind(_page, _card, max_width))
+	AppTheme._fit_width(_page, _card, max_width)
 
 
 func close() -> void:
@@ -201,12 +264,40 @@ func _show_resume(view: Variant) -> void:
 
 
 func _quick_match() -> void:
-	GameOptions.ask(ui, {
+	var view := get_viewport().get_visible_rect().size
+	if view.x > view.y and view.y < SHORT_HEIGHT:
+		_who_to_face()  # Landscape phones: "Who to face" gets its own short step first.
+		return
+	_powerup_rules(BracketPicker.new(ui))
+
+
+## Quick Match's powerup rules (and, unless it had its own step, who to face).
+func _powerup_rules(who: Control = null) -> void:
+	var opts := {
 		"title": "Quick Match",
 		"subtitle": "You'll face someone who picked the same powerup rules.",
 		"confirm": "Find match",
-		"extra": BracketPicker.new(ui),  # Who to face: any level, near yours, or a level bracket.
-	}, func(mode: String) -> void: _run(Social.quick_match.bind(mode, BracketPicker.saved(ui))))
+	}
+	if who:
+		opts["extra"] = who  # Who to face: any level, near yours, or a level bracket.
+	GameOptions.ask(ui, opts, func(mode: String) -> void: _run(Social.quick_match.bind(mode, BracketPicker.saved(ui))))
+
+
+## Step one on landscape phones: who to face, then Next opens the powerup rules.
+func _who_to_face() -> void:
+	var card := AppTheme.card()
+	var box := AppTheme.vbox(12)
+	card.add_child(box)
+	box.add_child(ProfileUi.heading("Quick Match", 28))
+	box.add_child(BracketPicker.new(ui))
+	var row := AppTheme.hbox(12)
+	var cancel := AppTheme.button("Cancel", "Ghost", ui.close_dialog, 50)
+	var next := AppTheme.button("Next: powerups", "Primary", func() -> void: _powerup_rules(), 50)
+	for b: Button in [cancel, next]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(b)
+	box.add_child(row)
+	ProfileUi.overlay(ui, card, 720)
 
 
 func _create_match() -> void:

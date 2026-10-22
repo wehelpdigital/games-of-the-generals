@@ -7,6 +7,8 @@ extends Screen
 
 const LOBBY_CHANNEL := "lobby"
 const POLL_SECONDS := 6.0
+## Shorter screens than this (landscape phones) put hosting and the room list side by side.
+const SHORT_HEIGHT := 560.0
 
 var _card: PanelContainer
 var _live: PanelContainer
@@ -19,11 +21,21 @@ var _poll: Timer
 var _loading := false
 var _busy := false
 var _back := ""
+var _box: VBoxContainer
+var _columns: BoxContainer
+var _left: VBoxContainer
+var _right: VBoxContainer
+var _host_row: BoxContainer
+var _list_scroll: ScrollContainer
+var _back_button: Button
+var _side := false  # Landscape side-by-side layout: room rows use their compact form.
+var _rooms: Array = []
 
 
 func _ready() -> void:
 	_card = AppTheme.card()
 	var box := AppTheme.vbox(14)
+	_box = box
 	_card.add_child(box)
 
 	var header := HFlowContainer.new()  # Title and live pill; the pill wraps under on phones.
@@ -37,6 +49,17 @@ func _ready() -> void:
 	header.add_child(_live)
 	box.add_child(header)
 
+	# Hosting on the left and the open rooms on the right on short landscape screens; one column
+	# otherwise (see _layout()).
+	_columns = BoxContainer.new()
+	_columns.vertical = true
+	_columns.add_theme_constant_override("separation", 14)
+	_left = AppTheme.vbox(10)
+	_right = AppTheme.vbox(10)
+	_right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_columns.add_child(_left)
+	_columns.add_child(_right)
+	box.add_child(_columns)
 	var host := AppTheme.card("Row")
 	var host_box := AppTheme.vbox(10)
 	host.add_child(host_box)
@@ -44,6 +67,7 @@ func _ready() -> void:
 	_name.max_length = 40
 	host_box.add_child(_name)
 	var host_row := BoxContainer.new()
+	_host_row = host_row
 	host_row.vertical = UiScale.narrow(self)  # Phones: the Host button goes under the password.
 	host_row.add_theme_constant_override("separation", 10)
 	_password = AppTheme.field("Password (optional)", true)
@@ -54,26 +78,29 @@ func _ready() -> void:
 	_create = AppTheme.button("Host Room", "Primary", _create_room, 52)
 	host_row.add_child(_create)
 	host_box.add_child(host_row)
-	box.add_child(host)
+	_left.add_child(host)
 
 	var list_header := AppTheme.hbox()
 	list_header.add_child(AppTheme.label("Open rooms", "", 22))
 	list_header.add_child(AppTheme.spacer())
 	list_header.add_child(AppTheme.button("Refresh", "Ghost", refresh, 40))
-	box.add_child(list_header)
+	_right.add_child(list_header)
 
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size.y = 216
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_list_scroll = scroll
 	_list = AppTheme.vbox(8)
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_list)
-	box.add_child(scroll)
+	_right.add_child(scroll)
 	_empty = AppTheme.label("No rooms open right now.\nHost one and share the name with your friends!", "MutedLabel")
 	_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	box.add_child(AppTheme.button("Back", "Ghost", _go_back, 48))
-	add_child(_page(_card, 680))
+	_back_button = AppTheme.button("Back", "Ghost", _go_back, 48)
+	box.add_child(_back_button)
+	add_child(_page(_card, 1000))
+	get_viewport().size_changed.connect(_layout.call_deferred)
 
 	_poll = Timer.new()
 	_poll.wait_time = POLL_SECONDS
@@ -89,6 +116,7 @@ func open(args: Dictionary) -> void:
 		ui.show_screen("auth", {"next": "rooms"})
 		return
 	_back = str(args.get("back", ""))
+	_layout.call_deferred()
 	AppTheme.pop_in(_card)
 	_set_live(ReverbManager.is_subscribed(LOBBY_CHANNEL))
 	if _name.text == "":
@@ -99,6 +127,33 @@ func open(args: Dictionary) -> void:
 		ReverbManager.subscribe(LOBBY_CHANNEL)
 	else:
 		_set_live(false)
+
+
+## Landscape phones (short screens): hosting (and Back) in a left column, the open rooms filling
+## the right of a wider card. Elsewhere one column at most 680 px wide, as before.
+func _layout() -> void:
+	if not is_inside_tree():
+		return
+	var view := get_viewport().get_visible_rect().size
+	var side := view.x > view.y and view.y < SHORT_HEIGHT
+	var changed := side != _side
+	_side = side
+	if changed and not _rooms.is_empty():
+		show_rooms(_rooms)
+	_columns.vertical = not side
+	_left.custom_minimum_size.x = 300.0 if side else 0.0
+	_host_row.vertical = side or UiScale.narrow(self)  # Side column: the Host button under the password.
+	var back_home: Control = _left if side else _box
+	if _back_button.get_parent() != back_home:
+		_back_button.reparent(back_home, false)
+	_list_scroll.custom_minimum_size.y = maxf(140.0, view.y - 200.0) if side else 216.0
+	var gap := 8.0 if UiScale.narrow(self) else 16.0
+	_card.custom_minimum_size.x = minf(1000.0 if side else 680.0, view.x - gap * 2.0 - 8.0)  # A little slack inside the page margin.
+
+
+## Room rows in their compact form: on phone-width screens, and in the landscape right column.
+func _compact() -> bool:
+	return _side or UiScale.narrow(self)
 
 
 func close() -> void:
@@ -122,6 +177,7 @@ func refresh() -> void:
 
 
 func show_rooms(rooms: Array) -> void:
+	_rooms = rooms
 	for child in _list.get_children():
 		_list.remove_child(child)
 		if child != _empty:
@@ -139,7 +195,7 @@ func _room_row(room: Dictionary) -> PanelContainer:
 	var line := AppTheme.hbox(12)
 	row.add_child(line)
 	var host: Dictionary = room.get("host") if room.get("host") is Dictionary else {}
-	var avatar := AvatarView.new(36.0 if UiScale.narrow(self) else 46.0)
+	var avatar := AvatarView.new(36.0 if _compact() else 46.0)
 	avatar.set_user(host)
 	if not room.get("is_yours", false):
 		avatar.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -159,7 +215,7 @@ func _room_row(room: Dictionary) -> PanelContainer:
 	var who := AppTheme.hbox(8)
 	var tier: Variant = host.get("rank_tier")
 	if tier != null:
-		var level := LevelPill.make(tier, UiScale.narrow(self), 13 if UiScale.narrow(self) else 14)
+		var level := LevelPill.make(tier, _compact(), 13 if _compact() else 14)
 		level.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		who.add_child(level)
 	var sub := AppTheme.label("by %s  ·  %s" % [str(host.get("username", "?")), _ago(str(room.get("created_at", "")))], "MutedLabel", 15)
@@ -170,8 +226,8 @@ func _room_row(room: Dictionary) -> PanelContainer:
 	who.add_child(sub)
 	info.add_child(who)
 	line.add_child(info)
-	var rules := GameOptions.mode_pill(str(room.get("powerup_mode", PowerupLibrary.MODE_SELECT)), 13, UiScale.narrow(self))
-	if UiScale.narrow(self):
+	var rules := GameOptions.mode_pill(str(room.get("powerup_mode", PowerupLibrary.MODE_SELECT)), 13, _compact())
+	if _compact():
 		rules.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		info.add_child(rules)  # Phones: the rules sit under the room's name.
 	else:
@@ -182,15 +238,15 @@ func _room_row(room: Dictionary) -> PanelContainer:
 		lock.mouse_filter = Control.MOUSE_FILTER_PASS
 		line.add_child(lock)
 	var action := AppTheme.button("Open", "Accent", _open_own.bind(int(room.get("id", 0))), 46) if room.get("is_yours", false) 		else AppTheme.button("Join", "Success", join_room.bind(room), 46)
-	if UiScale.narrow(self):
+	if _compact():
 		action.add_theme_font_size_override("font_size", 19)
 	action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if room.get("is_yours", false):
-		var link := AppTheme.button("Copy link", "Ghost", _copy_link.bind(int(room.get("id", 0))), 40 if UiScale.narrow(self) else 46)
-		link.add_theme_font_size_override("font_size", 16 if UiScale.narrow(self) else 18)
+		var link := AppTheme.button("Copy link", "Ghost", _copy_link.bind(int(room.get("id", 0))), 40 if _compact() else 46)
+		link.add_theme_font_size_override("font_size", 16 if _compact() else 18)
 		link.tooltip_text = "A one-time link that lets a friend straight in (no password needed)"
 		link.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		if UiScale.narrow(self):
+		if _compact():
 			link.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			info.add_child(link)  # Phones: under the room's name.
 		else:

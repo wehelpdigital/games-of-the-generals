@@ -1,6 +1,6 @@
 extends Screen
 ## Settings: interface theme, graphics quality, text size, battle clips, opponent taunts, ambience,
-## sound and volume (plus a Sound test page with every sound) and the Credits. Every choice is saved
+## sound and volume (plus a Sound test page with every sound), the music theme and the Credits. Every choice is saved
 ## in user://settings.cfg and applies right away. Opened from the gear button on the title screen
 ## and the dashboard; Back returns to wherever it was opened from.
 
@@ -14,6 +14,7 @@ var _theme_grid: GridContainer
 var _group := ""  # The UiThemes group whose themes the picker shows.
 var _group_buttons := {}
 var _choices: Array[Button] = []  # Graphics and text size buttons, slimmed on phones.
+var _music_rows := {}  # Music theme id -> {"panel", "check", "play", "glyph"}
 
 
 func _ready() -> void:
@@ -59,6 +60,8 @@ func _ready() -> void:
 	var test := AppTheme.button("Sound test: hear every sound", "Ghost", func() -> void: ui.show_screen("sound_test", {"back": "settings"}), 48)
 	test.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Wide theme fonts wrap instead of widening the page.
 	body.add_child(test)
+
+	_build_music(body)
 
 	body.add_child(ProfileUi.eyebrow("About"))
 	body.add_child(AppTheme.button("Credits", "Ghost", func() -> void: ui.show_screen("credits", {"back": "settings"}), 48))
@@ -296,3 +299,165 @@ func _volume_row(bus: String, text: String) -> HBoxContainer:
 
 func _on_sound(off: bool) -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), off)
+
+
+# --- Music ------------------------------------------------------------------------------------
+
+## A row per music theme (MusicThemes): its icon, name and mood, a preview button, and the one in
+## use ringed and ticked. Tapping a row puts that theme on at once; the preview plays its calm track
+## until it's stopped or Settings closes.
+func _build_music(body: VBoxContainer) -> void:
+	body.add_child(ProfileUi.eyebrow("Music"))
+	var list := AppTheme.vbox(8)
+	for theme: Dictionary in MusicThemes.THEMES:
+		list.add_child(_music_row(theme))
+	body.add_child(_hover_room(list))
+	body.add_child(ProfileUi.wrap("New themes stream from the game's website the first time they play "
+		+ "(about 2 MB each). Until then, and offline, Classic plays.", 15, AppTheme.MUTED))
+	Audio.music_theme_changed.connect(_on_music_theme)
+	Audio.theme_preview_changed.connect(_on_music_theme)
+	Audio.theme_track_loaded.connect(_on_theme_track)
+	_show_music_state.call_deferred()  # Once the buttons are in the tree and know their colours.
+
+
+func _music_row(theme: Dictionary) -> PanelContainer:
+	var id: String = theme["id"]
+	var panel := AppTheme.card("Row")
+	panel.mouse_filter = Control.MOUSE_FILTER_PASS
+	var pick := Button.new()  # The whole row picks the theme; it sits behind the content.
+	pick.focus_mode = Control.FOCUS_NONE
+	pick.tooltip_text = "Use %s" % theme["name"]
+	for state: String in ["normal", "focus", "disabled"]:
+		pick.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	for state: String in ["hover", "pressed", "hover_pressed"]:
+		var shade := StyleBoxFlat.new()
+		shade.bg_color = Color(AppTheme.INK, 0.05 if state == "hover" else 0.1)
+		shade.set_corner_radius_all(10)
+		shade.set_expand_margin_all(8)
+		pick.add_theme_stylebox_override(state, shade)
+	pick.pressed.connect(_pick_music.bind(id))
+	panel.add_child(pick)
+
+	var row := AppTheme.hbox(12)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(row)
+	var icon := TileIcon.new(str(theme["icon"]), Vector2(40, 40))
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(icon)
+	var text := AppTheme.vbox(2)
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	var title_row := AppTheme.hbox(6)
+	title_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var title := AppTheme.label(str(theme["name"]), "", 18, AppTheme.INK)
+	title.add_theme_font_override("font", AppTheme.heading_font())
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.custom_minimum_size.x = 60
+	title_row.add_child(title)
+	var check := TileIcon.new("check", Vector2(22, 22))
+	check.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	title_row.add_child(check)
+	text.add_child(title_row)
+	text.add_child(ProfileUi.wrap(str(theme["mood"]), 15, AppTheme.MUTED))
+	row.add_child(text)
+
+	var play := AppTheme.button("", "Secondary", _toggle_preview.bind(id), 44)
+	play.custom_minimum_size.x = 52
+	play.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	play.set_meta("no_click", true)  # The music answers instead.
+	var glyph := PlayGlyph.new()
+	glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	play.add_child(glyph)
+	play.ready.connect(func() -> void: ProfileUi.on_face(play, glyph, 0.0, 0.0, 0.0))
+	row.add_child(play)
+	_music_rows[id] = {"panel": panel, "check": check, "play": play, "glyph": glyph}
+	return panel
+
+
+func _pick_music(id: String) -> void:
+	ui.set_setting("music_theme", id)
+	Audio.set_music_theme(id)
+
+
+func _toggle_preview(id: String) -> void:
+	if Audio.previewing() == id:
+		Audio.stop_theme_preview()
+	else:
+		Audio.preview_theme(id)
+
+
+func _on_music_theme(_id: String) -> void:
+	_show_music_state()
+
+
+## A preview that couldn't download stops (Classic plays on); other rows just refresh.
+func _on_theme_track(track: String, ok: bool) -> void:
+	var previewing := Audio.previewing()
+	if not ok and previewing != "" and MusicThemes.preview_track(previewing) == track:
+		Audio.stop_theme_preview()
+	_show_music_state()
+
+
+func _show_music_state() -> void:
+	var current := Audio.music_theme()
+	var previewing := Audio.previewing()
+	for id: String in _music_rows:
+		var parts: Dictionary = _music_rows[id]
+		var panel: PanelContainer = parts["panel"]
+		var on := id == current
+		if panel.is_inside_tree():
+			if not panel.has_meta("plain_style"):
+				panel.set_meta("plain_style", panel.get_theme_stylebox("panel"))
+			var ring := (panel.get_meta("plain_style") as StyleBox).duplicate() as StyleBox
+			if ring is StyleBoxFlat and on:
+				(ring as StyleBoxFlat).border_color = AppTheme.FOCUS
+				(ring as StyleBoxFlat).set_border_width_all(3)
+			panel.add_theme_stylebox_override("panel", ring)
+		(parts["check"] as Control).modulate.a = 1.0 if on else 0.0
+		var track := MusicThemes.preview_track(id)
+		var mode := "play"
+		if previewing == id:
+			mode = "loading" if track != "" and Audio.is_fetching(track) else "stop"
+		var glyph: PlayGlyph = parts["glyph"]
+		var play: Button = parts["play"]
+		if play.is_inside_tree():
+			glyph.color = play.get_theme_color("font_color")
+			var outlined := play.get_theme_constant("outline_size") > 0
+			glyph.outline = play.get_theme_color("font_outline_color") if outlined else Color(0, 0, 0, 0)
+		glyph.set_mode(mode)
+		play.tooltip_text = "Stop" if mode == "stop" else "Hear %s" % MusicThemes.get_theme(id)["name"]
+
+
+## The preview button's face: a play triangle, a stop square, or three dots while the track downloads.
+class PlayGlyph extends Control:
+	var mode := "play"
+	var color := Color.WHITE
+	var outline := Color(0, 0, 0, 0)
+
+	func set_mode(value: String) -> void:
+		mode = value
+		queue_redraw()
+
+	func _draw() -> void:
+		var c := size * 0.5
+		var r := minf(size.x, size.y) * 0.3
+		var shape := PackedVector2Array()
+		match mode:
+			"stop":
+				var h := r * 0.8
+				shape = PackedVector2Array([c + Vector2(-h, -h), c + Vector2(h, -h), c + Vector2(h, h), c + Vector2(-h, h)])
+			"loading":
+				for i in 3:
+					var dot := c + Vector2((i - 1) * r * 0.85, 0.0)
+					if outline.a > 0.0:
+						draw_circle(dot, r * 0.26 + 1.5, outline)
+					draw_circle(dot, r * 0.26, color)
+				return
+			_:
+				shape = PackedVector2Array([c + Vector2(-r * 0.65, -r), c + Vector2(r * 0.95, 0.0), c + Vector2(-r * 0.65, r)])
+		draw_colored_polygon(shape, color)
+		if outline.a > 0.0:
+			shape.append(shape[0])
+			draw_polyline(shape, outline, 2.0, true)

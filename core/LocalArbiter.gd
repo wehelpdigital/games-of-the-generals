@@ -1728,12 +1728,7 @@ func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
 			var old: Array = _unplayed(side).filter(func(card: String) -> bool: return card != "mulligan")
 			if old.is_empty():
 				return {"error": "You have no other unplayed card."}
-			var drawn: Array = []
-			for card: String in old:
-				var pool: Array = PowerupLibrary.ids().filter(func(other: String) -> bool: return not loadouts[side].has(other))
-				var fresh: String = pool.pick_random()
-				_replace_slot(side, card, fresh)
-				drawn.append(fresh)
+			var drawn := _redeal(side, old)
 			return {"private": {"cards": drawn}, "public": {"count": drawn.size()}}
 		"rally_the_fallen":
 			if _behind(side) < PowerupLibrary.RALLY_MARGIN:
@@ -2518,10 +2513,8 @@ func _apply_sixth(id: String, side: String, target: Dictionary) -> Dictionary:
 			var hand := _unplayed(enemy)
 			if hand.is_empty():
 				return {"error": "They have no unplayed card."}
-			for card: String in hand:
-				var pool: Array = PowerupLibrary.ids().filter(func(other: String) -> bool: return not loadouts[enemy].has(other))
-				_replace_slot(enemy, card, pool.pick_random())
-			return {"private": {"count": hand.size()}, "public": {"count": hand.size()}}
+			var count := _redeal(enemy, hand).size()
+			return {"private": {"count": count}, "public": {"count": count}}
 		"scramble":
 			var known: Array = []
 			for p: Dictionary in _side_pieces(side):
@@ -3087,6 +3080,22 @@ func _draw(side: String, count: int, except: Array = [], fleeting := false) -> A
 		var card: String = foreseen if pool.has(foreseen) else pool.pick_random()
 		_give_card(side, card, fleeting)
 		drawn.append(card)
+	return drawn
+
+
+## Mulligan and Reshuffle: each of `cards` in `side`'s hand becomes a random card it didn't hold
+## before, so none of the old hand comes back and no new card comes twice. The new cards.
+func _redeal(side: String, cards: Array) -> Array:
+	var held: Array = loadouts[side].duplicate()
+	var drawn: Array = []
+	for card: String in cards:
+		var pool: Array = PowerupLibrary.ids().filter(func(other: String) -> bool: return not held.has(other))
+		if pool.is_empty():
+			break
+		var fresh: String = pool.pick_random()
+		_replace_slot(side, card, fresh)
+		held.append(fresh)
+		drawn.append(fresh)
 	return drawn
 
 

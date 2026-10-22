@@ -2169,6 +2169,19 @@ func _test_sixth_wave_cards() -> void:
 	a.loadouts[B] = ["insight", "census"]
 	check(a.use_powerup(W, "reshuffle")["result"]["private"] == {"count": 2} and _hand(a, B).size() == 2
 		and not _hand(a, B).any(func(card: String) -> bool: return card in ["insight", "census"]), "Reshuffle redeals their hand")
+	var clean := true
+	for round in 12:
+		a = _quiet()
+		var old := ["insight", "census", "freeze", "sabotage", "jammer"]
+		a.loadouts[W] = ["reshuffle", "mulligan", "spy_card", "flag_hunter"]
+		a.loadouts[B] = old.duplicate()
+		a.use_powerup(W, "reshuffle")
+		var theirs := _hand(a, B)
+		a.use_powerup(W, "mulligan")
+		var mine := _hand(a, W).slice(2)
+		clean = clean and theirs.size() == 5 and theirs.all(func(card: String) -> bool: return not card in old and theirs.count(card) == 1) \
+			and mine.size() == 2 and mine[0] != mine[1] and mine.all(func(card: String) -> bool: return not card in ["reshuffle", "mulligan", "spy_card", "flag_hunter"])
+	check(clean, "Reshuffle and Mulligan never deal an old card back")
 
 	a = _quiet()
 	a.loadouts[W] = ["borrow"]

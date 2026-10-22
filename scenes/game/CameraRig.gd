@@ -3,11 +3,16 @@ extends Node3D
 ## Tactical camera orbiting the board centre, with clamped yaw/pitch/zoom/pan and smoothing.
 ##
 ## Mouse: left-drag on empty board orbits (drag up to tilt down to the pieces' eye level), right- or
-## middle-drag pans, the wheel zooms toward the cursor, double-click on empty board resets the view.
-## Touch: the board sticks to the fingers. One finger on empty board pans (small movements stay
-## taps), two fingers pinch-zoom, pan and twist all at once (twist within the turn limit), two
-## fingers sliding up or down together tilt the view (down to eye level), and a flick keeps
-## gliding. Double-tap empty board resets.
+## middle-drag pans, the wheel zooms toward the cursor, double-click zooms in there. The HUD's
+## centre button brings the standard shot back.
+## Touch works like Google Maps, with the board stuck to the fingers:
+## - one finger drags the board (small movements stay taps) and a flick keeps it gliding;
+## - two fingers pinch to zoom around the point between them and drag to pan; twisting turns the
+##   board once the twist is clear (so pinches don't wobble it), with no turn limit;
+## - two fingers sliding up or down together tilt the view, down to eye level;
+## - double-tap zooms in on that spot; double-tap, hold and drag down or up zooms in or out;
+## - a quick two-finger tap zooms out.
+## Past the zoom and pan limits the board gives a little, then springs back on release.
 ## Board3D sees input first and consumes it when the pointer grabs a piece, so dragging your own
 ## pieces during setup still moves them.
 
@@ -21,7 +26,7 @@ signal view_moved(moved: bool)  ## The player moved the view away from (or back 
 @export var distance := 12.6
 @export var min_distance := 6.5
 @export var max_distance := 19.0
-@export var pan_limit := Vector2(3.0, 2.5)
+@export var pan_limit := Vector2(5.0, 4.6)  ## Far enough to bring any square to the middle.
 @export var orbit_sensitivity := 0.25      ## Degrees per pixel.
 @export var smoothing := 12.0
 
@@ -32,6 +37,14 @@ const PORTRAIT_DISTANCE := 1.32  ## How much further back the camera sits on por
 const PORTRAIT_PITCH := -64.0
 const TILT_PER_PX := 0.2  ## Degrees of tilt per pixel of a two-finger slide.
 const TWO_FINGER_DECIDE_PX := 14.0  ## Two fingers travel this far before the gesture picks tilt or pinch/pan.
+const ROTATE_START_DEG := 12.0  ## A two-finger twist turns the board only past this, so pinches don't wobble it.
+const TAP_MS := 260  ## A finger down and up this quickly, without moving, is a tap.
+const DOUBLE_TAP_MS := 320  ## A second tap within this long, near the first, is a double tap.
+const DOUBLE_TAP_PX := 48.0
+const TAP_ZOOM := 0.6  ## A double tap brings the view this much closer; a two-finger tap undoes it.
+const QUICK_ZOOM_PER_PX := 0.008  ## Double-tap, hold and drag: zoom per pixel (down zooms in).
+const GIVE := 0.12  ## How far past the zoom limits the fingers can push before it stops (a fraction).
+const PAN_GIVE := 0.8  ## The same for the pan limits, in board units.
 ## Below this pitch the look point rises toward the pieces' middle (EYE_LIFT), so at eye level
 ## they sit in the middle of the screen instead of along its bottom.
 const LIFT_FROM_PITCH := -32.0
@@ -57,6 +70,16 @@ var _touch_start: Dictionary = {}  # index -> where the finger went down (dead z
 var _gesture_live := false  # Fingers are moving the camera (past the dead zone, or two fingers).
 var _velocity := Vector2.ZERO  # Pan speed in board units per second, for the glide after a flick.
 var _two_mode := ""  # What the current two-finger gesture does: "" (undecided), "tilt" or "free".
+var _twist := 0.0  # Twist so far in this two-finger gesture, until it passes ROTATE_START_DEG.
+var _rotating := false
+var _two_down_at := 0  # When the second finger came down (msec), for the two-finger tap.
+var _two_moved := false
+var _two_mid := Vector2.ZERO  # Between the two fingers, last seen.
+var _down_at := 0  # When the first finger came down (msec).
+var _last_tap_at := -100000  # The last single-finger tap: when and where, for double taps.
+var _last_tap_pos := Vector2.ZERO
+var _double_tap_at := Vector2(-1.0, -1.0)  # Where a double tap came down, while it's held.
+var _quick_zoom := false  # That double tap is being dragged: zooming.
 var _flinging := false
 
 ## Returns true while the board holds a piece under the finger (dragging it), so the camera
@@ -227,7 +250,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			MOUSE_BUTTON_LEFT:
 				_orbiting = event.pressed
 				if event.pressed and event.double_click:
-					reset_view()
+					_zoom_at(TAP_ZOOM, event.position)
 			MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE:
 				_panning = event.pressed
 			MOUSE_BUTTON_WHEEL_UP:
@@ -255,6 +278,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_touch(event: InputEventScreenTouch) -> void:
+	var now := Time.get_ticks_msec()
 	if event.pressed:
 		_touches[event.index] = event.position
 		_touch_prev[event.index] = event.position
@@ -265,16 +289,49 @@ func _on_touch(event: InputEventScreenTouch) -> void:
 			_gesture_live = true  # Two fingers always move the camera.
 			_settle()
 			_two_mode = ""
-		elif event.double_tap and not _blocked():
-			reset_view()
+			_twist = 0.0
+			_rotating = false
+			_two_down_at = now
+			_two_moved = false
+			_double_tap_at = Vector2(-1.0, -1.0)
+			_quick_zoom = false
+		else:
+			_down_at = now
+			var double := now - _last_tap_at < DOUBLE_TAP_MS and event.position.distance_to(_last_tap_pos) < DOUBLE_TAP_PX
+			if double and not _blocked():
+				_double_tap_at = event.position  # Zooms in on release, or zooms while dragged.
+				_quick_zoom = false
+				_last_tap_at = -100000
 		return
+	var was_two := _touches.size() >= 2
+	var start: Vector2 = _touch_start.get(event.index, event.position)
 	_touches.erase(event.index)
 	_touch_prev.erase(event.index)
 	_touch_start.erase(event.index)
 	_two_mode = ""
+	if was_two:
+		if not _two_moved and now - _two_down_at < TAP_MS and not _blocked():
+			_zoom_at(1.0 / TAP_ZOOM, _two_mid)  # Two-finger tap: zoom out.
+			_two_moved = true  # Once per tap, whichever finger lifts first.
+			# The finger still down is just lifting too: it mustn't drag (and undo the zoom) or
+			# count as a tap of its own.
+			_gesture_live = false
+			_down_at = -100000
+			for index: int in _touches:
+				_touch_start[index] = _touches[index]
+	elif _touches.is_empty():
+		if _double_tap_at.x >= 0.0:
+			if not _quick_zoom and not _blocked():
+				_zoom_at(TAP_ZOOM, _double_tap_at)
+		elif not _gesture_live and now - _down_at < TAP_MS and event.position.distance_to(start) < DEAD_ZONE_PX:
+			_last_tap_at = now  # A tap: the first half of a possible double tap.
+			_last_tap_pos = event.position
+		_double_tap_at = Vector2(-1.0, -1.0)
+		_quick_zoom = false
 	if _touches.is_empty():
 		_flinging = _gesture_live and _velocity.length() > FLING_MIN_SPEED
 		_gesture_live = false
+		_spring_back()
 	else:
 		for index: int in _touches:  # The finger left behind carries on from where it is.
 			_touch_prev[index] = _touches[index]
@@ -293,6 +350,21 @@ func _step_touch(delta: float) -> void:
 		return
 	if ids.size() == 1:
 		var only: int = ids[0]
+		if _double_tap_at.x >= 0.0:  # Double-tap, hold and drag: down zooms in, up zooms out.
+			var now_at: Vector2 = _touches[only]
+			if not _quick_zoom:
+				if absf(now_at.y - (_touch_start[only] as Vector2).y) < DEAD_ZONE_PX:
+					return
+				_quick_zoom = true
+				_gesture_live = true
+				_settle()
+				_touch_prev[only] = now_at
+				return
+			var step: float = now_at.y - (_touch_prev[only] as Vector2).y
+			_drag_points(_double_tap_at, _double_tap_at, exp(-step * QUICK_ZOOM_PER_PX), 0.0, 0.0)
+			_velocity = Vector2.ZERO
+			_touch_prev[only] = now_at
+			return
 		if not _gesture_live:
 			if (_touches[only] as Vector2).distance_to(_touch_start[only]) < DEAD_ZONE_PX:
 				return  # Still a tap.
@@ -306,6 +378,10 @@ func _step_touch(delta: float) -> void:
 		var b0: Vector2 = _touch_prev[ids[1]]
 		var a1: Vector2 = _touches[ids[0]]
 		var b1: Vector2 = _touches[ids[1]]
+		_two_mid = (a1 + b1) * 0.5
+		for index: int in ids:
+			if (_touches[index] as Vector2).distance_to(_touch_start[index]) > DEAD_ZONE_PX:
+				_two_moved = true
 		if _two_mode == "":
 			# The last positions stay put until the gesture is decided, so a0/b0 are where the
 			# fingers started and nothing they did is lost.
@@ -323,6 +399,12 @@ func _step_touch(delta: float) -> void:
 		if a0.distance_to(b0) > 1.0 and a1.distance_to(b1) > 1.0:
 			zoom = a0.distance_to(b0) / a1.distance_to(b1)
 		var turn := rad_to_deg(wrapf((b1 - a1).angle() - (b0 - a0).angle(), -PI, PI))
+		if not _rotating:  # Turning starts once the twist is clear, from where it crossed the line.
+			_twist += turn
+			turn = 0.0
+			if absf(_twist) > ROTATE_START_DEG:
+				_rotating = true
+				turn = signf(_twist) * (absf(_twist) - ROTATE_START_DEG)
 		_drag_points((a0 + b0) * 0.5, (a1 + b1) * 0.5, zoom, turn, delta)
 	for index: int in ids:
 		_touch_prev[index] = _touches[index]
@@ -345,8 +427,8 @@ func _pick_two_mode(ta: Vector2, tb: Vector2) -> String:
 ## fingers exactly.
 func _drag_points(from: Vector2, to: Vector2, zoom: float, turn: float, delta: float) -> void:
 	var anchor: Variant = _ground(from)
-	_distance = clampf(_distance * zoom, min_distance, max_distance)
-	_yaw = clampf(_yaw - turn, -yaw_limit_deg, yaw_limit_deg)
+	_distance = clampf(_distance * zoom, min_distance * (1.0 - GIVE), max_distance * (1.0 + GIVE))
+	_yaw = wrapf(_yaw - turn, -180.0, 180.0)  # Fingers turn the board all the way round.
 	_target_distance = _distance
 	_target_yaw = _yaw
 	_apply(0.0)
@@ -354,7 +436,7 @@ func _drag_points(from: Vector2, to: Vector2, zoom: float, turn: float, delta: f
 	if anchor == null or landed == null:
 		return
 	var before := _pan
-	_pan = _clamp_pan(_pan + _to_pan((anchor as Vector3) - (landed as Vector3)))
+	_pan = _clamp_pan(_pan + _to_pan((anchor as Vector3) - (landed as Vector3)), PAN_GIVE)
 	_target_pan = _pan
 	_apply(0.0)
 	if delta > 0.0:  # Smoothed speed for the glide after release.
@@ -389,8 +471,16 @@ func _to_pan(shift: Vector3) -> Vector2:
 	return Vector2(local.x, local.z)
 
 
-func _clamp_pan(pan: Vector2) -> Vector2:
-	return Vector2(clampf(pan.x, -pan_limit.x, pan_limit.x), clampf(pan.y, -pan_limit.y, pan_limit.y))
+func _clamp_pan(pan: Vector2, give := 0.0) -> Vector2:
+	var limit := pan_limit + Vector2.ONE * give
+	return Vector2(clampf(pan.x, -limit.x, limit.x), clampf(pan.y, -limit.y, limit.y))
+
+
+## Fingers lifted past a limit: ease back inside (the smoothing in _apply animates it). Targets
+## already inside (e.g. a tap's zoom) are left alone.
+func _spring_back() -> void:
+	_target_distance = clampf(_target_distance, min_distance, max_distance)
+	_target_pan = _clamp_pan(_target_pan)
 
 
 ## Catches up with any smoothing still in flight, so touch steps start from what's on screen.

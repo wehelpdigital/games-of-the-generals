@@ -75,7 +75,7 @@ func _ready() -> void:
 		await _drag(1, center + Vector2(60 + 12 * step, -10 * step + 6 * step), Vector2(12, -4))
 	var centroid := center + Vector2(0, 30)
 	check(rig.get("_target_distance") < distance, "pinching out zooms in")
-	check(absf(rig.get("_target_yaw")) > 1.0 and absf(rig.get("_target_yaw")) <= rig.yaw_limit_deg, "a twist turns the board, within the limit")
+	check(absf(rig.get("_target_yaw")) > 1.0 and absf(rig.get("_target_yaw")) <= rig.yaw_limit_deg, "a clear twist turns the board")
 	var mid_now: Vector3 = rig.call("_ground", centroid)
 	check(mid.distance_to(mid_now) < 0.08, "the point between the fingers stays between them (off by %.3f)" % mid.distance_to(mid_now))
 	await _touch(1, false, center + Vector2(120, -20))
@@ -134,10 +134,60 @@ func _ready() -> void:
 		await _wheel(MOUSE_BUTTON_WHEEL_DOWN, center)
 	check(rig.get("_target_distance") <= rig.max_distance + 0.001, "zoom stops at the furthest distance")
 
-	# Double-tap on empty board resets.
-	await _touch(0, true, empty, true)
+	# Google Maps taps: a double tap zooms in on that spot, a two-finger tap zooms back out.
+	rig.reset_view()
+	await get_tree().create_timer(0.8).timeout
+	var home: float = rig.get("_target_distance")
+	await _tap(0, empty)
+	await _tap(0, empty + Vector2(4, 2))
+	check(rig.get("_target_distance") < home * 0.7, "a double tap zooms in (%.1f -> %.1f)" % [home, rig.get("_target_distance")])
+	var close: float = rig.get("_target_distance")
+	await _touch(0, true, center + Vector2(-60, 0))
+	await _touch(1, true, center + Vector2(60, 0))
+	await _touch(0, false, center + Vector2(-60, 0))
+	await _touch(1, false, center + Vector2(60, 0))
+	check(rig.get("_target_distance") > close * 1.4, "a two-finger tap zooms out")
+	# Double-tap, hold and drag down zooms in; dragging back up zooms out.
+	rig.reset_view()
+	await get_tree().create_timer(0.8).timeout
+	home = rig.get("_target_distance")
+	await _tap(0, empty)
+	await _touch(0, true, empty)
+	for i in 8:
+		await _drag(0, empty + Vector2(0, 12 * (i + 1)), Vector2(0, 12))
+	var zoomed: float = rig.get("_target_distance")
+	check(zoomed < home * 0.7, "double-tap and drag down zooms in (%.1f -> %.1f)" % [home, zoomed])
+	for i in 8:
+		await _drag(0, empty + Vector2(0, 96 - 12 * (i + 1)), Vector2(0, -12))
 	await _touch(0, false, empty)
-	check(not rig.is_moved(), "a double tap on empty board resets the view")
+	check(rig.get("_target_distance") > zoomed * 1.4, "dragging back up zooms out")
+	check((rig.get("_target_pan") as Vector2).length() < 0.6, "a quick zoom doesn't pan the board away")
+	# A pinch with a slight twist doesn't turn the board.
+	rig.reset_view()
+	await get_tree().create_timer(0.8).timeout
+	await _touch(0, true, center + Vector2(-60, 0))
+	await _touch(1, true, center + Vector2(60, 0))
+	for i in 5:
+		var step := float(i + 1)
+		await _drag(0, center + Vector2(-60 - 14 * step, -2 * step), Vector2(-14, -2))
+		await _drag(1, center + Vector2(60 + 14 * step, 2 * step), Vector2(14, 2))
+	await _touch(0, false, center + Vector2(-130, -10))
+	await _touch(1, false, center + Vector2(130, 10))
+	check(absf(rig.get("_target_yaw")) < 0.01, "a pinch with a slight twist doesn't turn the board")
+	# Pushed past a limit, the board gives a little and springs back when the fingers lift.
+	rig.reset_view()
+	await get_tree().create_timer(0.8).timeout
+	await _touch(0, true, empty)
+	for i in 30:
+		await _drag(0, empty + Vector2(40 * (i + 1), 0), Vector2(40, 0))
+	var pushed: Vector2 = rig.get("_pan")
+	await _touch(0, false, empty + Vector2(1200, 0))
+	await get_tree().create_timer(1.2).timeout
+	var rested: Vector2 = rig.get("_pan")
+	check(absf(pushed.x) > rig.pan_limit.x and absf(rested.x) <= rig.pan_limit.x + 0.01,
+		"past the pan limit the board gives, then springs back (%.2f -> %.2f)" % [pushed.x, rested.x])
+	rig.reset_view()
+	await get_tree().create_timer(0.8).timeout
 
 	# A refresh of the same match keeps the player's view; the game's end resets it.
 	await _wheel(MOUSE_BUTTON_WHEEL_UP, center)
@@ -185,6 +235,14 @@ func _touch(index: int, pressed: bool, at: Vector2, double := false) -> void:
 	event.double_tap = double
 	get_viewport().push_input(event, true)
 	await frames(1)
+
+
+## A quick tap: down and up a moment later, no movement.
+func _tap(index: int, at: Vector2) -> void:
+	await _touch(index, true, at)
+	await get_tree().create_timer(0.05).timeout
+	await _touch(index, false, at)
+	await get_tree().create_timer(0.05).timeout
 
 
 func _drag(index: int, at: Vector2, relative: Vector2) -> void:

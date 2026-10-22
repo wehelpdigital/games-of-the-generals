@@ -40,6 +40,7 @@ var _trial_bar: Control
 
 func _ready() -> void:
 	current = self
+	get_tree().node_added.connect(_on_node_added)  # Before the screens: their tooltips get fitted too.
 	UiScale.apply(get_tree())  # Before building screens, so they lay out at the final UI size.
 	get_tree().root.size_changed.connect(func() -> void: UiScale.apply(get_tree()))
 	_root = Control.new()
@@ -150,12 +151,47 @@ func toast(text: String, color := AppTheme.INK) -> void:
 	if text == "":
 		return
 	var chip := AppTheme.pill(text, color, Color.WHITE, 20)
+	# Long toasts wrap inside the screen (phones) instead of running off its edges.
+	var words := chip.get_child(0) as Label
+	var room := get_viewport().get_visible_rect().size.x - 56.0
+	var natural := words.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+	if natural > room:
+		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		words.custom_minimum_size.x = room
 	_toast_box.add_child(chip)
 	AppTheme.pop_in(chip)
 	var t := chip.create_tween()
 	t.tween_interval(2.6)
 	t.tween_property(chip, "modulate:a", 0.0, 0.3)
 	t.tween_callback(chip.queue_free)
+
+
+## Tooltips: Godot draws them on a single line, so a long one ran off a phone's screen. Every
+## control's tooltip gets line breaks to fit the screen just before it can show (on hover).
+func _on_node_added(node: Node) -> void:
+	if node is Control and not node.mouse_entered.is_connected(_fit_tooltip):
+		node.mouse_entered.connect(_fit_tooltip.bind(node))
+
+
+func _fit_tooltip(control: Control) -> void:
+	var text := control.tooltip_text
+	if text.length() < 30 or not is_instance_valid(control):
+		return
+	var width := get_viewport().get_visible_rect().size.x
+	var max_chars := clampi(int((minf(width, 900.0) - 48.0) / 8.5), 22, 64)
+	var lines: Array[String] = []
+	for paragraph: String in text.split("\n"):
+		var line := ""
+		for word: String in paragraph.split(" "):
+			if line != "" and line.length() + 1 + word.length() > max_chars:
+				lines.append(line)
+				line = word
+			else:
+				line = word if line == "" else line + " " + word
+		lines.append(line)
+	var fitted := "\n".join(lines)
+	if fitted != text:
+		control.tooltip_text = fitted
 
 
 ## Modal card with a message and Yes/No. `on_yes` runs when confirmed.

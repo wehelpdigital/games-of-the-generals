@@ -25,6 +25,7 @@ var _peek: HBoxContainer
 var _foot: HBoxContainer
 var _count: Label
 var _button: Button
+var _compact := false
 
 
 func _init() -> void:
@@ -89,7 +90,7 @@ func refresh() -> void:
 	_title.text = str(season.get("name", "Season"))
 	var about: Variant = season.get("description")
 	_blurb.text = str(about) if about != null and str(about) != "" else str(Seasons.OCCASIONS.get(_slug, {}).get("blurb", ""))
-	_blurb.visible = _blurb.text != ""
+	_blurb.visible = _blurb.text != "" and not _compact
 	var left := EconomyUi.time_left(str(season.get("ends_at", "")) if season.get("ends_at") != null else "")
 	_eyebrow.text = ("SEASON OFFER  ·  %s LEFT" % left.to_upper()) if left != "" else "SEASON OFFER"
 	_badge_icon.texture = EmojiPicker.texture(BADGES.get(_slug, "1f389"))
@@ -102,7 +103,7 @@ func refresh() -> void:
 		picture.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		picture.tooltip_text = str(CosmeticCatalog.info(item[0], item[1]).get("name", item[1]))
 		_peek.add_child(picture)
-	_peek.visible = _peek.get_child_count() > 0
+	_peek.visible = _peek.get_child_count() > 0 and not _compact
 	_paint()
 	_reflow()
 
@@ -133,6 +134,15 @@ func _paint() -> void:
 	_title.add_theme_color_override("font_color", title)
 
 
+## Short screens (a 720 px desktop): just the badge, name and button, so the chat under it keeps
+## its room. The blurb and the pictures come back when there's height for them.
+func set_compact(compact: bool) -> void:
+	_compact = compact
+	_blurb.visible = not compact and _blurb.text != ""
+	_peek.visible = not compact and _peek.get_child_count() > 0
+	_reflow()
+
+
 ## Wide cards: the button beside the name. Narrow ones: under the pictures, full width.
 func _reflow() -> void:
 	var narrow := size.x > 0.0 and size.x < NARROW
@@ -140,8 +150,8 @@ func _reflow() -> void:
 	if _button.get_parent() != home:
 		_button.reparent(home, false)
 	_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL if narrow else Control.SIZE_SHRINK_END
-	_count.visible = not narrow and _count.text != ""
-	_foot.visible = narrow or _count.text != ""
+	_count.visible = not narrow and _count.text != "" and not _compact
+	_foot.visible = narrow or (_count.text != "" and not _compact)
 
 
 ## [category, slug] of every cosmetic tagged with this season, in catalogue order.

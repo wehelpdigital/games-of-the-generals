@@ -437,6 +437,7 @@ func _layout() -> void:
 			_put(_header, _tall_list, 0)
 		else:
 			_put(_header, _tall_top, 1)
+		_season_card.set_compact(false)
 		for part: Control in [_banners, _play_card, _tiles_card, _boot_camp, _season_card, _main_box, _side_box]:
 			if part:
 				_put(part, _tall_list)
@@ -454,6 +455,7 @@ func _layout() -> void:
 		# The middle: the season offer as wide as the global chat under it. Module cards (missions)
 		# on the right.
 		_put(_season_card, _center_col)
+		_season_card.set_compact(view.y < 860.0)  # 720 px desktops: the chat keeps its room.
 		_put(_side_box, _center_col)
 		_put(_main_box, _right_list)
 		_right_scroll.visible = true

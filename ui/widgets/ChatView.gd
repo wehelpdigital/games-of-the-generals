@@ -257,8 +257,10 @@ static func compact_button(b: Button) -> void:
 		var box := AppTheme.get_theme().get_stylebox(state, b.theme_type_variation).duplicate() as StyleBoxFlat
 		box.content_margin_left = 12
 		box.content_margin_right = 12
+		# Centred on the face, above the thicker bottom lip (a candy button's), not on the whole box.
+		var lip := maxi(0, box.border_width_bottom - box.border_width_top)
 		box.content_margin_top = 4
-		box.content_margin_bottom = 4
+		box.content_margin_bottom = 4 + lip
 		b.add_theme_stylebox_override(state, box)
 
 

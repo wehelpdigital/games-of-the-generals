@@ -11,12 +11,9 @@ extends Screen
 ## Board's whole look ("try_look") with Buy the set and Wear what I own.
 
 const ORDER := ["arena", "board", "territory", "chip", "shape", "icons", "aura", "glow", "move", "trail", "kill", "clip", "entrance", "finale", "ambience", "topper", "taunt"]
-## The category toggles' pictures (Twemoji code points in assets/emoji).
-const CATEGORY_ICONS := {"arena": "1f3df", "board": "265f", "territory": "1f5fa", "chip": "1fa99", "shape": "1f537",
-	"icons": "1f396", "aura": "2728", "glow": "1f4a1", "move": "1f938", "trail": "1f4a8", "kill": "1f4a5", "clip": "1f3ac", "entrance": "1fa82", "finale": "1f386",
-	"ambience": "1f328", "topper": "1f3a9", "taunt": "1f60f"}
 ## Beside the side panel, close shots step back so more of the board shows (wide shots already fit).
-const DESKTOP_ZOOM_OUT := {"close": 1.6, "half": 1.3, "toppers": 1.35}
+const DESKTOP_ZOOM_OUT := {"close": 1.6, "half": 1.3, "toppers": 1.5}
+const PORTRAIT_ZOOM := {"toppers": 1.2}
 const PANEL_WIDTH := 390.0
 const SHEET_SHARE := 0.48  # Portrait: how much of the screen the open locker covers.
 const FOLDED_HEIGHT := 132.0
@@ -41,7 +38,8 @@ var _category := "arena"
 var _portrait := false
 var _folded := false
 var _tile_width := 104.0
-var _selected_slot := -1
+var _top_compact := false  # Phones: the top bar's slimmer buttons.
+var _selected_spot := ""  # Toppers: the spot the next topper goes to ("" = the first free one).
 var _editor: FlagEditor
 var _editing_slot := -1
 var _trying: Array = []  # [category, slug] while trying an item on; ["look", set] for a whole look.
@@ -58,15 +56,7 @@ func _ready() -> void:
 
 	_top = AppTheme.hbox(10)
 	_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_top.add_child(AppTheme.button("Back", "Ghost", func() -> void: ui.home(), 46))
-	var title_bg := AppTheme.PURPLE.darkened(0.1)  # Deep enough for white text at 4.5:1.
-	var title := AppTheme.pill("MY BOARD", title_bg, AppTheme.readable_on(title_bg, Color.WHITE, 4.5), 18)
-	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_top.add_child(title)
-	# Centre the view: back to the category's shot, undoing any pinch, drag or tilt.
-	_top.add_child(ViewResetButton.make(func() -> void: _frame_shot(Game3D.PREVIEW_SHOTS.get(_category, "half")), 46.0))
-	_top.add_child(AppTheme.spacer())
-	_top.add_child(ProfileUi.colored_button("Shop", AppTheme.GOLD, AppTheme.INK, func() -> void: ui.show_screen("shop", {"category": _category}), 46))
+	_build_top(false)
 	_frame.add_child(_top)
 
 	_try_bar = AppTheme.card("Row")
@@ -130,8 +120,12 @@ func _ready() -> void:
 	_footer = AppTheme.hbox(8)
 	for spec: Array in [["Randomize", "Secondary", _randomize], ["Reset", "Ghost", _reset], ["Get more", "Primary", _get_more]]:
 		var b := AppTheme.button(spec[0], spec[1], spec[2], 44)
-		b.add_theme_font_size_override("font_size", 16)
+		b.add_theme_font_size_override("font_size", roundi(16 * AppTheme.display_scale()))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		# Wide theme fonts would still push the locker off a phone screen: the words give way instead.
+		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		b.custom_minimum_size.x = 64
 		_footer.add_child(b)
 	box.add_child(_footer)
 
@@ -179,12 +173,41 @@ func close() -> void:
 
 # --- Layout --------------------------------------------------------------------------------------
 
+## Back, the MY BOARD pill, the centre-view button and Shop. `compact` (phones) slims them so
+## they share a phone's width.
+func _build_top(compact: bool) -> void:
+	_top_compact = compact
+	ProfileUi.clear(_top)
+	_top.add_theme_constant_override("separation", 6 if compact else 10)
+	var back := AppTheme.button("Back", "Ghost", func() -> void: ui.home(), 46)
+	_top.add_child(back)
+	var title_bg := AppTheme.PURPLE.darkened(0.1)  # Deep enough for white text at 4.5:1.
+	var title := AppTheme.pill("MY BOARD", title_bg, AppTheme.readable_on(title_bg, Color.WHITE, 4.5), 14 if compact else 18)
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_top.add_child(title)
+	# Centre the view: back to the category's shot, undoing any pinch, drag or tilt.
+	_top.add_child(ViewResetButton.make(func() -> void: _frame_shot(Game3D.PREVIEW_SHOTS.get(_category, "half")), 42.0 if compact else 46.0))
+	_top.add_child(AppTheme.spacer())
+	var shop := ProfileUi.colored_button("Shop", AppTheme.GOLD, AppTheme.INK, func() -> void: ui.show_screen("shop", {"category": _category}), 46)
+	_top.add_child(shop)
+	if compact:
+		for b: Button in [back, shop]:
+			b.add_theme_font_size_override("font_size", 17)
+			ProfileUi.slim_sides(b, 12)
+		var style := title.get_theme_stylebox("panel").duplicate() as StyleBox
+		style.content_margin_left = 9
+		style.content_margin_right = 9
+		title.add_theme_stylebox_override("panel", style)
+
+
 ## Landscape: the locker on the right and the board centred in the room left of it. Portrait: the
 ## locker is a sheet along the bottom (foldable), the board sits above it.
 func _layout() -> void:
 	_portrait = ProfileUi.fit(_frame, get_viewport().get_visible_rect().size)
 	var view := _frame.size
 	var narrow := view.x < ProfileUi.NARROW
+	if narrow != _top_compact:
+		_build_top(narrow)
 	_top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE, Control.PRESET_MODE_MINSIZE, 14)
 	AppTheme.set_card_padding(_panel, narrow or _portrait)
 	_fold_button.visible = _portrait
@@ -246,7 +269,8 @@ func _place_try_bar() -> void:
 ## only has the room above the locker sheet, and nothing else needs to fit.
 func _frame_shot(shot: String) -> void:
 	ui.game.rig.frame(shot)
-	ui.game.rig.zoom_by(0.8 if _portrait else float(DESKTOP_ZOOM_OUT.get(shot, 1.0)))
+	# Portrait: closer, except the toppers, whose side spots stand past the board's width.
+	ui.game.rig.zoom_by(float(PORTRAIT_ZOOM.get(shot, 0.8)) if _portrait else float(DESKTOP_ZOOM_OUT.get(shot, 1.0)))
 
 
 func _toggle_fold() -> void:
@@ -259,7 +283,7 @@ func _toggle_fold() -> void:
 func _switch(category: String) -> void:
 	_close_editor()
 	_category = category
-	_selected_slot = -1
+	_selected_spot = ""
 	for key: String in _chips:
 		_paint_toggle(_chips[key], key == category)
 	_heading.text = CosmeticCatalog.label(category)
@@ -274,12 +298,7 @@ func _category_toggle(key: String) -> Button:
 	b.custom_minimum_size.x = 40
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.tooltip_text = CosmeticCatalog.label(key)
-	var picture := TextureRect.new()
-	picture.texture = EmojiPicker.texture(CATEGORY_ICONS[key])
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var picture := TileIcon.new(TileIcon.category_icon(key), Vector2(30, 30))  # In the interface theme's icon style.
 	ProfileUi.on_face(b, picture, 4, 4, 0.0)
 	b.add_child(picture)
 	_paint_toggle(b, false)
@@ -300,7 +319,7 @@ func _set_hint() -> void:
 		"taunt":
 			_hint.text = "All your taunts are in the Taunt menu during matches. Tap one to throw it."
 		"topper":
-			_hint.text = "Up to three beside your half. Tap a spot, then a topper to put it there."
+			_hint.text = "Up to nine around your half: along each side and behind your back row."
 		_:
 			_hint.text = "Tap to wear it." + (" Your opponent sees it too." if _category not in ["arena", "board"] else " Only you see it.")
 
@@ -486,46 +505,47 @@ func _pick(category: String, slug: String) -> void:
 
 # --- Toppers -------------------------------------------------------------------------------------
 
-## The three spots beside your half. Tap one to choose where the next topper goes.
+## The nine spots around your half as a little map, and what you can do with the selected one.
 func _topper_spots() -> Control:
-	var row := AppTheme.hbox(8)
+	var box := AppTheme.vbox(8)
 	var slots: Array = Loadout.get_toppers()["slots"]
-	for i in ToppersLibrary.MAX_SLOTS:
-		var spot := PanelContainer.new()
-		var chosen := i == _selected_slot
-		var style := ProfileUi.box(Color(AppTheme.BLUE, 0.22) if chosen else AppTheme.PAPER, 16, 3)
-		style.set_content_margin_all(8)
-		spot.add_theme_stylebox_override("panel", style)
-		spot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		spot.mouse_filter = Control.MOUSE_FILTER_STOP
-		spot.gui_input.connect(func(event: InputEvent) -> void:
-			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-				_selected_slot = -1 if _selected_slot == i else i
-				_refresh_items())
-		var inner := AppTheme.vbox(4)
-		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		spot.add_child(inner)
-		var filled := i < slots.size()
-		var title := AppTheme.label("%d. %s" % [i + 1, ToppersLibrary.styles()[slots[i]["slug"]]["name"] if filled else "Empty"],
-			"", 14, AppTheme.INK if filled else AppTheme.MUTED)
-		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		inner.add_child(title)
-		if filled:
-			var slug: String = slots[i]["slug"]
-			if slots[i]["kind"] == "flag" and ToppersLibrary.country_of(slug) == "":
-				var label := "Country" if ToppersLibrary.form_of(slug) == "country" else "Design"
-				var design := AppTheme.button(label, "Accent", _edit_flag.bind(i), 34)
-				design.add_theme_font_size_override("font_size", 14)
-				ProfileUi.slim_sides(design, 8)  # Three spots side by side on a phone.
-				inner.add_child(design)
-			var remove := AppTheme.button("Remove", "Ghost", _remove_topper.bind(i), 34)
-			remove.add_theme_font_size_override("font_size", 14)
-			ProfileUi.slim_sides(remove, 8)
-			inner.add_child(remove)
-		row.add_child(spot)
-	return row
+	box.add_child(ToppersMap.new(slots, _selected_spot, func(spot: String) -> void:
+		_selected_spot = "" if _selected_spot == spot else spot
+		_refresh_items()))
+	var index := _slot_at(slots, _selected_spot)
+	var row := AppTheme.hbox(8)
+	var words := AppTheme.label("", "", 15)
+	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(words)
+	if _selected_spot == "":
+		words.text = "%d of %d spots used. Tap a spot, then a topper to put it there." % [slots.size(), ToppersLibrary.MAX_SLOTS]
+		words.add_theme_color_override("font_color", AppTheme.MUTED)
+	elif index < 0:
+		words.text = "%s is empty: tap a topper below to put it there." % ToppersLibrary.spot_name(_selected_spot)
+	else:
+		var slug: String = slots[index]["slug"]
+		words.text = "%s: %s" % [ToppersLibrary.spot_name(_selected_spot), ToppersLibrary.styles()[slug]["name"]]
+		if slots[index]["kind"] == "flag" and ToppersLibrary.country_of(slug) == "":
+			var design := AppTheme.button("Country" if ToppersLibrary.form_of(slug) == "country" else "Design", "Accent", _edit_flag.bind(index), 38)
+			design.add_theme_font_size_override("font_size", 15)
+			row.add_child(design)
+		var remove := AppTheme.button("Remove", "Ghost", _remove_topper.bind(_selected_spot), 38)
+		remove.add_theme_font_size_override("font_size", 15)
+		row.add_child(remove)
+	box.add_child(row)
+	return box
 
 
+## Index of the slot at `spot` in `slots`, or -1.
+func _slot_at(slots: Array, spot: String) -> int:
+	for i in slots.size():
+		if str(slots[i].get("spot", "")) == spot:
+			return i
+	return -1
+
+
+## Puts a topper at the selected spot (replacing what was there), else at the first free spot.
 func _place_topper(slug: String) -> void:
 	if not Loadout.owns("topper", slug):
 		return
@@ -534,30 +554,31 @@ func _place_topper(slug: String) -> void:
 	var slot := {"kind": ToppersLibrary.kind_of(slug), "slug": slug}
 	if slot["kind"] == "flag":
 		slot["flag"] = ToppersLibrary.flag_design(slug, {})
-	var index := _selected_slot
-	if index < 0 or index >= slots.size():
-		if slots.size() < ToppersLibrary.MAX_SLOTS:
-			index = slots.size()
-			slots.append(slot)
-		else:
-			index = slots.size() - 1
-			slots[index] = slot
-			ui.toast("All three spots were full, so the last one was swapped. Tap a spot to pick which.", AppTheme.PURPLE)
-	else:
+	var spot := _selected_spot if ToppersLibrary.SPOTS.has(_selected_spot) else ToppersLibrary.free_spot(slots)
+	if spot == "":
+		spot = ToppersLibrary.SPOT_ORDER[-1]
+		ui.toast("All nine spots were full, so %s was swapped. Tap a spot to pick which." % ToppersLibrary.spot_name(spot), AppTheme.PURPLE)
+	slot["spot"] = spot
+	var index := _slot_at(slots, spot)
+	if index >= 0:
 		slots[index] = slot
-	_selected_slot = -1
+	else:
+		index = slots.size()
+		slots.append(slot)
+	_selected_spot = ""
 	Loadout.set_toppers(config)
 	_frame_shot("toppers")
 	if slot["kind"] == "flag" and ToppersLibrary.country_of(slug) == "":
 		_edit_flag(index)
 
 
-func _remove_topper(index: int) -> void:
+func _remove_topper(spot: String) -> void:
 	var config: Dictionary = Loadout.get_toppers().duplicate(true)
 	var slots: Array = config["slots"]
-	if index >= 0 and index < slots.size():
+	var index := _slot_at(slots, spot)
+	if index >= 0:
 		slots.remove_at(index)
-	_selected_slot = -1
+	_selected_spot = ""
 	Loadout.set_toppers(config)
 
 
@@ -609,7 +630,8 @@ func _try_on(category: String, slug: String) -> void:
 	if category in ORDER and category != _category:
 		_switch(category)
 	ui.game.preview_item(category, slug)
-	ui.game.rig.zoom_by(0.8 if _portrait else float(DESKTOP_ZOOM_OUT.get(Game3D.PREVIEW_SHOTS.get(category, "half"), 1.0)))
+	var shot: String = Game3D.PREVIEW_SHOTS.get(category, "half")
+	ui.game.rig.zoom_by(float(PORTRAIT_ZOOM.get(shot, 0.8)) if _portrait else float(DESKTOP_ZOOM_OUT.get(shot, 1.0)))
 	_try_label.text = "Trying on: %s" % str(CosmeticCatalog.info(category, slug).get("name", slug))
 	_try_bar.visible = true
 	_show_try_actions()

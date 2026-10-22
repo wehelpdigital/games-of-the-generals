@@ -81,6 +81,11 @@ func _init() -> void:
 			_search())
 
 
+## Narrow spots (a landscape phone's side pane) take two columns of previews instead of three.
+func set_columns(count: int) -> void:
+	_grid.columns = clampi(count, 1, COLUMNS)
+
+
 ## Shows trending (empty box) or results for the box's text.
 func _search() -> void:
 	_query = _field.text.strip_edges()

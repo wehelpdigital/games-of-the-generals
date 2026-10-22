@@ -69,7 +69,6 @@ func _ready() -> void:
 	_main.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.add_child(_main)
 	_side = AppTheme.vbox(0)
-	_side.custom_minimum_size.x = 380
 	_side.visible = false
 	split.add_child(_side)
 	_chat = ChatView.new()
@@ -142,6 +141,7 @@ func _fit() -> void:
 			if home == _main:
 				_main.move_child(picker, _row.get_index())  # Above the input row.
 	_side.visible = side
+	_gifs.set_columns(2 if side and view.x < 800.0 else 3)  # Small phones: a slimmer side pane.
 	_set_width(minf(980.0, view.x - 24.0) if side else 600.0)
 	var picker_room := 0.0
 	if not side and _gifs.visible:

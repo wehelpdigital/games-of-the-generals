@@ -24,6 +24,8 @@ var _list_scroll: ScrollContainer
 var _back: Button
 var _box: VBoxContainer
 var _action_rows: Array[BoxContainer] = []
+var _side := false  # Landscape side-by-side layout: match rows use their compact form.
+var _matches: Array = []
 
 
 func _ready() -> void:
@@ -131,22 +133,28 @@ func _layout() -> void:
 		return
 	var view := get_viewport().get_visible_rect().size
 	var side := view.x > view.y and view.y < SHORT_HEIGHT
+	if side != _side:
+		_side = side
+		if not _matches.is_empty():
+			_show_matches(_matches)
 	_columns.vertical = not side
+	var tight := side and view.y < 405.0  # SE-sized phones: slimmer buttons, so Back stays on screen.
 	for row: BoxContainer in _action_rows:
 		row.vertical = side
+		row.add_theme_constant_override("separation", 6 if tight else (8 if side or UiScale.narrow(self) else 10))
 		for b: Button in row.get_children():
-			b.custom_minimum_size.y = 42.0 if side else (50.0 if UiScale.narrow(self) else 58.0)
+			b.custom_minimum_size.y = (36.0 if tight else 42.0) if side else (50.0 if UiScale.narrow(self) else 58.0)
 			if side or UiScale.narrow(self):
-				b.add_theme_font_size_override("font_size", 19)
+				b.add_theme_font_size_override("font_size", 17 if tight else 19)
 			else:
 				b.remove_theme_font_size_override("font_size")
-	_left.custom_minimum_size.x = 260.0 if side else 0.0
+	_left.custom_minimum_size.x = (220.0 if view.x < 800.0 else 260.0) if side else 0.0
 	_left.size_flags_horizontal = Control.SIZE_FILL if side else Control.SIZE_EXPAND_FILL
 	var back_home: Control = _left if side else _box
 	if _back.get_parent() != back_home:
 		_back.reparent(back_home, false)
-	_back.custom_minimum_size.y = 42.0 if side else 48.0
-	_left.add_theme_constant_override("separation", 8 if side else 10)
+	_back.custom_minimum_size.y = (36.0 if tight else 42.0) if side else 48.0
+	_left.add_theme_constant_override("separation", 6 if tight else 8 if side else 10)
 	_list_scroll.custom_minimum_size.y = maxf(140.0, view.y - 210.0) if side else 300.0
 	var max_width := minf(1000.0, view.x - 24.0) if side else 640.0
 	for connection: Dictionary in _page.resized.get_connections():
@@ -177,6 +185,7 @@ func refresh() -> void:
 
 
 func _show_matches(matches: Array) -> void:
+	_matches = matches
 	for child in _list.get_children():
 		_list.remove_child(child)
 		if child != _empty:
@@ -194,7 +203,7 @@ func _match_row(entry: Dictionary) -> PanelContainer:
 	row.add_child(line)
 	var host: Dictionary = entry.get("host", {})
 	var username := str(host.get("username", "?"))
-	var narrow := UiScale.narrow(self)
+	var narrow := _side or UiScale.narrow(self)  # The compact row: phones, and the landscape right column.
 	var avatar := AvatarView.new(36.0 if narrow else 44.0)
 	avatar.set_user(host)
 	line.add_child(avatar)

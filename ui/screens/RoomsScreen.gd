@@ -141,7 +141,7 @@ func _layout() -> void:
 	if changed and not _rooms.is_empty():
 		show_rooms(_rooms)
 	_columns.vertical = not side
-	_left.custom_minimum_size.x = 300.0 if side else 0.0
+	_left.custom_minimum_size.x = (240.0 if view.x < 800.0 else 300.0) if side else 0.0
 	_host_row.vertical = side or UiScale.narrow(self)  # Side column: the Host button under the password.
 	var back_home: Control = _left if side else _box
 	if _back_button.get_parent() != back_home:

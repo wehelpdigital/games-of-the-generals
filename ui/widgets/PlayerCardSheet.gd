@@ -159,8 +159,17 @@ func _render_main() -> void:
 			_box.add_child(ProfileUi.note("That's you!", 17))
 		"friend":
 			_box.add_child(_status_pill("FRIENDS", AppTheme.MINT))
-			_box.add_child(_wide("Invite to play", "Success", func() -> void: PlayerCardSheet.invite(ui, user), 54))
-			_box.add_child(_wide("Message", "Secondary", func() -> void: DmSheet.open(ui, user), 50))
+			var invite := _wide("Invite to play", "Success", func() -> void: PlayerCardSheet.invite(ui, user), 54)
+			var message := _wide("Message", "Secondary", func() -> void: DmSheet.open(ui, user), 50)
+			if _short():  # Side by side, so Close stays on screen.
+				var pair := AppTheme.hbox(10)
+				invite.custom_minimum_size.y = 50
+				pair.add_child(invite)
+				pair.add_child(message)
+				_box.add_child(pair)
+			else:
+				_box.add_child(invite)
+				_box.add_child(message)
 		"outgoing":
 			_box.add_child(_status_pill("FRIEND REQUEST SENT", AppTheme.BLUE))
 			var request := Social.request_with(id, "outgoing")

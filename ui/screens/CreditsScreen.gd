@@ -15,6 +15,10 @@ const SECTIONS := [
 		"Emoji graphics by Twemoji, copyright Twitter, Inc and other contributors, licensed under "
 			+ "Creative Commons Attribution 4.0 (CC BY 4.0).",
 	]],
+	["Flags", [
+		"Country flags from flag-icons by Panayiotis Lipiridis and contributors (github.com/lipis/flag-icons), "
+			+ "MIT licence.",
+	]],
 	["Music", [
 		"Music box tracks by Aureolus_Omicron, Happy Clappy Loop by OwlishMedia, Short Loops by hernandack, "
 			+ "game music loops by qubodup and Happy Adventure by TinyWorlds, from OpenGameArt.org (CC0).",

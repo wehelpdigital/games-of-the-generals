@@ -9,14 +9,15 @@ extends RefCounted
 ##
 ## A few entrances bring a carrier across the board (a jeepney, a flying saucer, a dragon) that drops
 ## each piece off as it passes; those take a little longer (duration(slug)). Nothing an entrance adds
-## outlives it: props free themselves, and skip() lands every piece at once and clears them.
+## outlives it: props (in the PROP group) free themselves, and skip() lands every piece at once and
+## clears them.
 
 const DEFAULT := "entrance_drop"
 const STAGGER := 0.8  ## From the first piece's start to the last one's.
 const PIECE_TIME := 0.55  ## Each piece's own arrival.
 const LEAD := 0.25  ## Carriers: when the first piece leaves the carrier...
 const SWEEP := 1.0  ## ...and how much later the last one does.
-const PROP := "EntranceProp"  ## Every node an entrance adds has this in its name.
+const PROP := "entrance_props"  ## The group every node an entrance adds belongs to.
 
 const STYLES := {
 	"entrance_drop": {"name": "Drop In", "rarity": "common", "collection": "classics", "kind": "drop",
@@ -254,8 +255,13 @@ static func play(board: Node3D, pieces: Array, slug: String) -> float:
 	var army: Array = pieces.filter(func(p: Piece3D) -> bool: return is_instance_valid(p))
 	if army.is_empty():
 		return 0.0
+	# A carrier still crossing from this side's last entrance (a preview played again) makes way.
+	var side := str((army[0] as Piece3D).side)
+	for child in board.get_children():
+		if child.is_in_group(PROP) and str(child.get_meta("carrier_side", "")) == side:
+			child.queue_free()
 	if style.has("carrier"):
-		_sweep(board, army, style)
+		_sweep(board, army, style, side)
 		return duration(slug)
 	# Front row first (nearest the middle of the board), then outward along each row.
 	army.sort_custom(func(a: Piece3D, b: Piece3D) -> bool:
@@ -274,7 +280,7 @@ static func skip(board: Node3D) -> void:
 	if board == null:
 		return
 	for child in board.get_children():
-		if str(child.name).contains(PROP):
+		if child.is_in_group(PROP):
 			child.queue_free()
 	var pieces: Variant = board.get("pieces")
 	if pieces is Dictionary:
@@ -299,7 +305,7 @@ static func _settle(piece: Piece3D) -> void:
 		piece.remove_meta("entrance_tween")
 	var rig := piece.rig()
 	for child in rig.get_children():
-		if str(child.name).contains(PROP):
+		if child.is_in_group(PROP):
 			child.queue_free()
 	piece.position = _home(piece)
 	rig.position = Vector3.ZERO
@@ -739,7 +745,7 @@ static func _arrive_more(t: Tween, board: Node3D, piece: Piece3D, kind: String, 
 
 ## A carrier crosses the board along x and drops each piece off as it passes: the first after LEAD,
 ## the last SWEEP later. The carrier leaves on its own and frees itself.
-static func _sweep(board: Node3D, army: Array, style: Dictionary) -> void:
+static func _sweep(board: Node3D, army: Array, style: Dictionary, side: String) -> void:
 	army.sort_custom(func(a: Piece3D, b: Piece3D) -> bool: return a.position.x < b.position.x)
 	var back := 1.0 if (army[0] as Piece3D).side == Ranks.WHITE else -1.0
 	var xmin := INF
@@ -757,7 +763,9 @@ static func _sweep(board: Node3D, army: Array, style: Dictionary) -> void:
 	# The jeepney drives across in front of the army; the saucer and the dragon fly over it.
 	var line := Vector3(0.0, 0.0, (front - 1.0) * back) if kind == "jeepney" else Vector3(0.0, 0.0, depth * back)
 	var carrier := _carrier_prop(kind)
-	carrier.name = PROP + "Carrier"
+	carrier.name = "EntranceCarrier"
+	carrier.add_to_group(PROP)
+	carrier.set_meta("carrier_side", side)
 	board.add_child(carrier)
 	var total := LEAD + SWEEP + PIECE_TIME + 0.5  # Long enough to drive or fly off the far side.
 	var place := func(time: float) -> void:
@@ -946,7 +954,8 @@ static func _rope(rig: Node3D) -> void:
 	])
 	rope.position = Vector3(0.0, 0.6, 0.0)
 	rig.add_child(rope)
-	rope.name = PROP + "Rope"
+	rope.name = "EntranceRope"
+	rope.add_to_group(PROP)
 	var t := rope.create_tween()
 	t.tween_interval(PIECE_TIME * 0.72)
 	t.tween_property(rope, "position:y", 4.0, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -956,7 +965,8 @@ static func _rope(rig: Node3D) -> void:
 ## Adds `prop` to a piece's rig for the ride down; it lets go after `hold` seconds and shrinks
 ## (or swells, `out` > 1) away.
 static func _ride(rig: Node3D, prop: Node3D, hold: float, out := 0.01) -> void:
-	prop.name = PROP + "Ride"
+	prop.name = "EntranceRide"
+	prop.add_to_group(PROP)
 	rig.add_child(prop)
 	var t := prop.create_tween()
 	t.tween_interval(hold)
@@ -969,7 +979,8 @@ static func _beam(board: Node3D, at: Vector3, time: float, color := Color("9fe6f
 	if board == null or not board.is_inside_tree():
 		return
 	var beam := MeshInstance3D.new()
-	beam.name = PROP + "Beam"
+	beam.name = "EntranceBeam"
+	beam.add_to_group(PROP)
 	var q := QuadMesh.new()
 	q.size = Vector2(0.7, 3.2)
 	beam.mesh = q
@@ -995,7 +1006,8 @@ static func _gather(board: Node3D, at: Vector3, colors: Array) -> void:
 		return
 	var amount := 14 if not AmbienceFX.reduced else 7
 	var p := FxTextures.particles("dot", true, amount, 0.34, 0.12)
-	p.name = PROP + "Gather"
+	p.name = "EntranceGather"
+	p.add_to_group(PROP)
 	p.one_shot = true
 	p.explosiveness = 0.95
 	p.local_coords = false

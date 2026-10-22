@@ -360,6 +360,22 @@ func _check_entrances(game: Game3D) -> void:
 			skipped.append("%s (props left)" % slug)
 		await _idle(board)
 	check(skipped.is_empty(), "a skipped entrance lands every piece at once%s" % ("" if skipped.is_empty() else ": " + ", ".join(skipped)))
+	# The shop and My Board preview: played again before it is over, a carrier makes way for the
+	# new one, and everything lands and clears.
+	board.entrances_enabled = false
+	board.set_mode(Board3D.Mode.SPECTATE, Ranks.WHITE, false)
+	board.sync_pieces(armies)
+	await _idle(board)
+	game.preview_entrance("entrance_jeepney")
+	await get_tree().create_timer(0.5).timeout
+	game.preview_entrance("entrance_jeepney")
+	await get_tree().create_timer(0.1).timeout
+	var carriers := board.get_children().filter(func(n: Node) -> bool: return n.has_meta("carrier_side") and not n.is_queued_for_deletion())
+	check(carriers.size() == 1, "a replayed preview brings one carrier, not two (%d)" % carriers.size())
+	await get_tree().create_timer(EntranceStyles.duration("entrance_jeepney") + 0.8).timeout
+	var settled := board.pieces.values().all(func(p: Piece3D) -> bool:
+		return p.visible and p.rig().position.length() < 0.001 and Vector2(p.position.x - Board3D.cell_to_local(p.cell).x, p.position.z - Board3D.cell_to_local(p.cell).z).length() < 0.001)
+	check(settled and _entrance_props(board) == 0, "the replayed preview lands every piece and clears up")
 	# A refresh of the same match doesn't replay it.
 	var began := Time.get_ticks_msec() / 1000.0
 	board.sync_pieces(armies)
@@ -377,7 +393,7 @@ func _check_entrances(game: Game3D) -> void:
 ## Nodes an entrance added (carriers, beams, parachutes, ropes...) still on the board or a piece.
 func _entrance_props(board: Board3D) -> int:
 	var count := 0
-	for node in board.find_children("*", "", true, false):
-		if str(node.name).contains(EntranceStyles.PROP) and not node.is_queued_for_deletion():
+	for node in board.get_tree().get_nodes_in_group(EntranceStyles.PROP):
+		if board.is_ancestor_of(node) and not node.is_queued_for_deletion():
 			count += 1
 	return count

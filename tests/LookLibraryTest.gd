@@ -12,6 +12,8 @@ const MINIMUM := {"board": 70, "territory": 65, "chip": 70, "arena": 48}
 ## The grey CosmeticLibrary patterns (the coloured ones are LookPatterns').
 const GREY := ["weave", "veins", "dapple", "waves", "panel", "panel_glow", "cracks", "hearts", "candy", "scales", "seigaiha",
 	"planks", "map", "circuit", "pixel", "bricks", "halftone", "glyphs", "specks"]
+## Above this (over the ground) is out of every camera's way: the camera never rises past ~25.
+const CEILING := 32.0
 const VERTEX_BUDGET := 100000  ## The Great Wave of Kanagawa, the heaviest arena, is under 80k.
 
 
@@ -237,6 +239,8 @@ func _check_arenas() -> void:
 			verts += points.size()
 			for p: Vector3 in points:
 				var q := mesh.transform * p
+				if q.y > Arena3D.GROUND_Y + CEILING:
+					continue  # A vault's dome or the sky's props, far above any camera.
 				var r := Vector2(q.x, q.z).length()
 				if q.y > Arena3D.GROUND_Y + 0.35:
 					nearest = minf(nearest, r)

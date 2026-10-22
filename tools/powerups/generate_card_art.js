@@ -864,6 +864,156 @@ function poster(x, y, s = 1, rot = -4, inner = '', words = 'WANTED') {
 
 // --- Scenes -----------------------------------------------------------------------------------------
 
+// --- Sixth-wave motifs ------------------------------------------------------------------------------
+
+function compassRose(x, y, s = 1) {
+  return g(`translate(${x} ${y}) scale(${s})`,
+    shadow(0, 96, 80, 14),
+    circle(0, 0, 86, C.gold), circle(0, 0, 70, PAPER, ' stroke-width="5"'),
+    P('M0 -62 L14 0 L0 62 L-14 0 Z', C.red), P('M0 -62 L14 0 L-14 0 Z', '#ffd0d6', ' stroke-width="4"'),
+    P('M-62 0 L0 -12 L62 0 L0 12 Z', C.steel, ' stroke-width="4"'),
+    circle(0, 0, 9, INK, ' stroke-width="2"'),
+    text(0, -70, 'N', C.white, 26));
+}
+
+function hook(x, y, s = 1, rot = 0) {
+  return g(`translate(${x} ${y}) rotate(${rot}) scale(${s})`,
+    line('M0 -90 V20 C0 60 -50 60 -50 20', 16, INK), line('M0 -90 V20 C0 60 -50 60 -50 20', 8, C.steel),
+    P('M-50 20 L-64 -4 L-36 6 Z', C.steel, ' stroke-width="4"'),
+    circle(0, -96, 12, C.steel));
+}
+
+function rope(d) {
+  return line(d, 12, INK) + line(d, 6, '#d8b27a') + `<path d="${d}" fill="none" stroke="#8a6a3c" stroke-width="2" stroke-dasharray="6 6"/>`;
+}
+
+function crosshair(x, y, r = 46, color = C.red) {
+  return g(`translate(${x} ${y})`,
+    circle(0, 0, r, 'none', ` stroke="${color}" stroke-width="8"`), circle(0, 0, r * 0.45, 'none', ` stroke="${color}" stroke-width="6"`),
+    line(`M${-r - 16} 0 H${-r * 0.3} M${r * 0.3} 0 H${r + 16} M0 ${-r - 16} V${-r * 0.3} M0 ${r * 0.3} V${r + 16}`, 7, color));
+}
+
+function pit(x, y, s = 1) {
+  return g(`translate(${x} ${y}) scale(${s})`,
+    ellipse(0, 0, 120, 40, '#6b8f3c'), ellipse(0, 2, 92, 28, '#2a1f33'),
+    `<path d="M-80 4 C-40 30 40 30 80 4" fill="none" stroke="#4a3a2a" stroke-width="6"/>`,
+    line('M-104 -6 l-10 -16 M100 -8 l12 -14 M-60 -30 l-4 -16', 5, '#4f7a2a'));
+}
+
+function moon(x, y, s = 1) {
+  return g(`translate(${x} ${y}) scale(${s})`, P('M20 -50 C-30 -40 -40 30 10 50 C-50 60 -80 -10 -40 -44 C-20 -60 0 -58 20 -50Z', '#fff3b0'));
+}
+
+function zzz(x, y, s = 1) {
+  return g(`translate(${x} ${y}) scale(${s})`, text(0, 0, 'Z', C.white, 48), text(36, -40, 'Z', C.white, 36), text(64, -74, 'z', C.white, 28));
+}
+
+function toyHorse(x, y, s = 1) {
+  return g(`translate(${x} ${y}) scale(${s})`,
+    shadow(0, 112, 110, 14),
+    rect(-110, 70, 220, 22, 8, C.wood),
+    circle(-80, 100, 18, C.steel), circle(80, 100, 18, C.steel),
+    rect(-20, 30, 18, 46, 6, C.wood), rect(40, 30, 18, 46, 6, C.wood), rect(-70, 30, 18, 46, 6, C.wood),
+    P('M-90 -10 C-90 -40 60 -40 70 -10 L74 36 H-94 Z', '#c48a52'),
+    P('M40 -24 L70 -110 C90 -118 120 -100 116 -76 L86 -64 L80 -10 Z', '#c48a52'),
+    P('M70 -110 C60 -120 56 -134 66 -140 C74 -126 84 -118 92 -116 Z', C.wood, ' stroke-width="4"'),
+    circle(96, -88, 6, INK, ' stroke-width="2"'),
+    line('M-70 -2 H40 M-70 18 H40', 5, '#9a6a43'),
+    shine('M-80 -24 C-40 -34 20 -34 50 -26 C10 -24 -40 -20 -78 -14Z', 0.4));
+}
+
+function gate(x, y, s = 1, open = false) {
+  const arm = open ? 'rotate(-55)' : 'rotate(0)';
+  return g(`translate(${x} ${y}) scale(${s})`,
+    shadow(0, 70, 140, 12),
+    rect(-150, -20, 40, 90, 8, C.dark), rect(-150, -40, 40, 22, 6, C.yellow),
+    `<g transform="translate(-120 -10) ${arm}">${rect(0, -12, 280, 24, 10, PAPER)}${[40, 100, 160, 220].map((bx) => `<rect x="${bx}" y="-12" width="30" height="24" fill="${C.red}"/>`).join('')}${rect(0, -12, 280, 24, 10, 'none')}</g>`);
+}
+
+function pot(x, y, s = 1) {
+  return g(`translate(${x} ${y}) scale(${s})`,
+    shadow(0, 82, 100, 14),
+    P('M-100 -20 C-100 70 -60 80 0 80 C60 80 100 70 100 -20 Z', C.dark),
+    ellipse(0, -20, 104, 26, '#5a5280'), ellipse(0, -20, 84, 18, '#2a2540', ' stroke-width="4"'),
+    rect(-120, -30, 24, 14, 6, C.steel), rect(96, -30, 24, 14, 6, C.steel),
+    shine('M-80 0 C-78 30 -60 50 -40 58 C-66 40 -72 22 -74 0Z', 0.35));
+}
+
+function swords(x, y, s = 1) {
+  const blade = (rot) => g(`rotate(${rot})`, P('M-6 -110 L6 -110 L8 30 L-8 30 Z', '#dfe7f5'), rect(-30, 30, 60, 12, 5, C.gold), rect(-7, 42, 14, 44, 5, C.wood), circle(0, 92, 10, C.gold));
+  return g(`translate(${x} ${y}) scale(${s})`, blade(-35), blade(35));
+}
+
+function boomerang(x, y, s = 1, rot = 0) {
+  return g(`translate(${x} ${y}) rotate(${rot}) scale(${s})`,
+    P('M-100 40 C-60 -10 -10 -60 40 -70 C70 -76 90 -60 76 -44 C40 -30 -20 10 -60 60 C-80 80 -110 64 -100 40Z', C.orange),
+    shine('M-80 40 C-50 0 -10 -40 30 -56 C0 -36 -40 0 -70 46Z', 0.45));
+}
+
+function chameleon(x, y, s = 1, fill = C.mint) {
+  return g(`translate(${x} ${y}) scale(${s})`,
+    shadow(0, 70, 110, 12),
+    P('M-90 20 C-90 -40 40 -60 80 -20 C110 10 90 50 50 50 H-60 C-80 50 -90 40 -90 20Z', fill),
+    P('M80 -20 C100 -30 120 -10 110 10 C104 20 92 18 90 8', fill, ' stroke-width="6"'),
+    circle(50, -10, 16, PAPER, ' stroke-width="5"'), circle(54, -10, 7, INK, ' stroke-width="2"'),
+    P('M-90 20 C-130 20 -140 60 -110 70 C-90 76 -84 56 -100 50', 'none', ' stroke-width="8"'),
+    line('M-40 50 V76 M20 50 V76', 9, INK), line('M-40 50 V76 M20 50 V76', 4, fill),
+    shine('M-70 -10 C-40 -40 20 -44 50 -36 C10 -30 -30 -20 -64 2Z', 0.35));
+}
+
+function envelope(x, y, s = 1, rot = 0, fill = PAPER) {
+  return g(`translate(${x} ${y}) rotate(${rot}) scale(${s})`,
+    rect(-80, -50, 160, 100, 10, fill), P('M-80 -50 L0 10 L80 -50', 'none', ' stroke-width="6"'),
+    circle(0, 12, 14, C.red, ' stroke-width="4"'));
+}
+
+function heart(x, y, s = 1, fill = C.red) {
+  return g(`translate(${x} ${y}) scale(${s})`,
+    P('M0 60 C-80 10 -90 -50 -50 -64 C-24 -72 -6 -54 0 -40 C6 -54 24 -72 50 -64 C90 -50 80 10 0 60Z', fill),
+    shine('M-60 -40 C-56 -58 -36 -62 -24 -54 C-40 -50 -50 -42 -54 -30Z', 0.5));
+}
+
+function mapSheet(x, y, s = 1, rot = 0) {
+  return g(`translate(${x} ${y}) rotate(${rot}) scale(${s})`,
+    shadow(8, 104, 140, 12, 0.2),
+    P('M-150 -90 L-50 -110 L50 -90 L150 -110 V90 L50 110 L-50 90 L-150 110 Z', '#f3e6c4'),
+    line('M-50 -110 V90 M50 -90 V110', 4, '#c9b88c'),
+    `<path d="M-120 50 C-80 10 -20 40 20 -10 S100 -40 120 -70" fill="none" stroke="${C.red}" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round"/>`,
+    text(120, -50, 'X', C.red, 40), circle(-120, 50, 10, C.blue, ' stroke-width="4"'));
+}
+
+function ladderHole(x, y, s = 1) {
+  return g(`translate(${x} ${y}) scale(${s})`,
+    ellipse(0, 0, 110, 34, '#7a5a3a'), ellipse(0, 4, 86, 24, '#1e1628'),
+    line('M-30 -110 V10 M30 -110 V10', 9, C.wood), line('M-30 -80 H30 M-30 -50 H30 M-30 -20 H30', 7, C.wood));
+}
+
+function planks(x, y, w = 300, s = 1) {
+  let boards = '';
+  for (let bx = -w / 2; bx < w / 2; bx += 40) boards += rect(bx, -26, 36, 52, 4, '#b58552', ' stroke-width="5"');
+  return g(`translate(${x} ${y}) scale(${s})`, boards, line(`M${-w / 2 - 10} -30 H${w / 2 + 10} M${-w / 2 - 10} 30 H${w / 2 + 10}`, 8, '#7a5233'));
+}
+
+function eye(x, y, s = 1) {
+  return g(`translate(${x} ${y}) scale(${s})`,
+    P('M-70 0 C-40 -44 40 -44 70 0 C40 44 -40 44 -70 0Z', PAPER),
+    circle(0, 0, 26, C.blue, ' stroke-width="5"'), circle(0, 0, 11, INK, ' stroke-width="2"'), circle(-8, -8, 5, '#fff', ' stroke-width="0"'));
+}
+
+function iceTile(x, y, s = 1) {
+  return g(`translate(${x} ${y}) scale(${s})`,
+    poly([[-130, 30], [-80, -40], [130, -40], [80, 30]], '#cdeffd'),
+    shine('M-90 18 L-60 -24 L-30 -24 L-60 18Z', 0.7), shine('M40 18 L70 -24 L90 -24 L60 18Z', 0.5));
+}
+
+function cardBack(x, y, s = 1, rot = 0, fill = C.purple) {
+  return g(`translate(${x} ${y}) rotate(${rot}) scale(${s})`,
+    shadow(4, 92, 46, 9, 0.2),
+    rect(-50, -70, 100, 140, 14, fill),
+    rect(-38, -58, 76, 116, 10, 'none', ' stroke="#ffffff" stroke-width="4" opacity="0.7"'),
+    star(0, 0, 22, C.yellow, ' stroke-width="4"'));
+}
+
 const SCENES = {
   // Clock
   time_extension: ['clock', () => hourglass(230, 175, 1.05) + badgeText(370, 90, '+20s', C.mint, 40) + sparkles([[100, 80, 16], [400, 250, 12], [90, 250, 10, C.yellow]])],
@@ -1040,6 +1190,66 @@ const SCENES = {
   prisoner_exchange: ['support', () => g('translate(240 290)', rect(-200, -10, 400, 24, 6, C.wood), line('M-180 -10 V-60 M180 -10 V-60 M-180 -60 H180', 6, C.wood)) + chip(150, 280, 0.65, { face: 'star' }) + chip(330, 280, 0.65, { enemy: true, face: 'q' }) + arrow('M170 140 C220 100 260 100 310 140', C.mint) + P('M326 152 L298 134 L326 120 Z', C.mint) + arrow('M310 200 C260 230 220 230 170 200', C.pink) + P('M154 190 L182 208 L154 222 Z', C.pink)],
   deep_cover: ['support', () => chip(240, 310, 1.1, { face: 'spy' }) + helmet(240, 190, 1.05) + g('translate(240 254)', P('M-30 0 C-20 -12 -6 -8 0 0 C6 -8 20 -12 30 0 C20 8 -20 8 -30 0Z', C.brown, ' stroke-width="4"')) + text(380, 110, 'PVT?', C.yellow, 40)],
   royal_guard: ['support', () => chip(170, 310, 1.05, { face: 'star', badge: C.gold }) + g('translate(170 150)', P('M-40 20 L-50 -30 L-20 -6 L0 -44 L20 -6 L50 -30 L40 20 Z', C.gold)) + shield(340, 230, 0.75, C.red) + chip(420, 160, 0.45, { enemy: true, face: 'spy', rot: 40, noShadow: true }) + text(400, 300, 'NO!', C.yellow, 40)],
+  // Sixth wave
+  overtime: ['clock', () => stopwatch(200, 190, 100, C.mint) + card(380, 250, 0.55, 14, { art: C.mint }) + card(400, 150, 0.5, -10, { art: C.pink }) + badgeText(380, 70, '+10 s', C.mint, 30)],
+  chess_clock: ['clock', () => g('translate(240 230)', shadow(0, 70, 190, 14), rect(-190, -40, 380, 110, 18, C.wood), clockFace(-90, 0, 62, { rim: C.mint, noShadow: true }), clockFace(90, 0, 62, { rim: C.red, noShadow: true }), rect(-118, -64, 56, 22, 8, C.steel), rect(62, -54, 56, 12, 6, C.steel)) + arrow('M170 90 C220 50 260 50 310 90', C.yellow) + P('M326 102 L298 84 L324 70 Z', C.yellow)],
+  pressure_cooker: ['clock', () => pot(240, 230, 1.05) + smokePuff(160, 100, 0.7, '#ffffff') + smokePuff(320, 80, 0.8, '#ffffff') + clockFace(240, 236, 42, { rim: C.red, noShadow: true }) + text(400, 300, '-5 s', C.yellow, 40)],
+  speed_bet: ['clock', () => stopwatch(170, 190, 90, C.gold) + speedLines(330, 140, 4, 100, 30) + coin(370, 260, 34) + coin(420, 210, 26) + text(380, 90, 'BET!', C.yellow, 46)],
+  compass: ['intel', () => compassRose(190, 180, 1.05) + chip(370, 300, 0.7, { enemy: true, face: 'q' }) + `<path d="M250 180 H430 M370 60 V240" stroke="#fff6b3" stroke-width="6" stroke-dasharray="12 10" stroke-linecap="round" opacity="0.8"/>` + flagOnPole(420, 150, 0.4, C.red)],
+  survey: ['intel', () => clipboard(150, 190, 0.95, -6) + `<g opacity="0.85">${mine(330, 300, 0.45)}</g>` + `<g opacity="0.85">${pit(410, 230, 0.4)}</g>` + springCoil(300, 200, 0.4) + text(370, 110, '1·0·2', C.yellow, 40)],
+  tracer: ['intel', () => chip(250, 300, 1.05, { enemy: true, face: 'q' }) + `<g transform="translate(250 196)">${circle(0, 0, 18, C.red, ' stroke-width="5"')}${`<circle r="34" fill="none" stroke="${C.red}" stroke-width="5" opacity="0.6"/>`}</g>` + sonarArcs(250, 196, 3, '#ffb3b3') + magnifier(110, 130, 0.55, -30) + text(400, 100, '?', C.white, 54)],
+  spotter: ['intel', () => chip(170, 320, 1, { face: 'star' }) + binoculars(170, 150, 0.85) + chip(380, 300, 0.7, { enemy: true, face: 'q' }) + `<path d="M230 150 L350 230" stroke="#fff6b3" stroke-width="8" stroke-dasharray="10 8" stroke-linecap="round"/>` + text(390, 160, 'OFFICER', C.yellow, 28)],
+  cards_on_the_table: ['intel', () => g('translate(240 270)', rect(-210, -10, 420, 30, 10, C.wood)) + card(120, 170, 0.7, -10, { art: C.mint }) + card(200, 160, 0.7, -2, { art: C.pink }) + card(280, 160, 0.7, 4, { art: C.blue }) + card(360, 170, 0.7, 12, { art: C.gold }) + eye(240, 60, 0.6)],
+  glimpse: ['intel', () => cardBack(150, 190, 0.9, -12) + card(250, 180, 0.9, 0, { art: C.pink }) + cardBack(350, 190, 0.9, 12) + eye(250, 70, 0.7) + sparkles([[390, 80, 14, C.yellow]])],
+  foresight: ['intel', () => crystalBall(200, 200, 1.05) + g('translate(200 170) scale(0.5)', card(0, 0, 1, 0, { art: C.gold })) + cardBack(380, 250, 0.7, 14) + arrow('M300 120 C340 100 380 130 380 170', C.yellow) + sparkles([[100, 80, 14, C.white], [300, 60, 12, C.yellow]])],
+  lunge: ['tactics', () => chip(150, 300, 0.95, { face: 'star' }) + arrow('M200 230 L320 120', C.yellow) + P('M338 102 L300 114 L326 140 Z', C.yellow) + chip(380, 140, 0.65, { enemy: true, face: 'q', noShadow: true }) + text(110, 110, '45°', C.white, 40)],
+  knight_hop: ['tactics', () => chip(120, 320, 0.8, { face: 'star' }) + arrow('M120 230 V120 H300', C.yellow) + P('M320 120 L292 100 V140 Z', C.yellow) + chip(380, 190, 0.7, { face: 'star', noShadow: true }) + text(240, 90, 'HOP!', C.yellow, 44) + chip(220, 320, 0.55, { enemy: true, face: 'q' })],
+  shove: ['tactics', () => chip(150, 300, 0.95, { face: 'star' }) + hand(250, 220, 0.9, 90) + chip(360, 290, 0.8, { enemy: true, face: 'q', rot: 14 }) + speedLines(460, 230, 3, 60, 30) + text(260, 110, 'SHOVE!', C.yellow, 44)],
+  grappling_hook: ['tactics', () => chip(110, 310, 0.85, { face: 'star' }) + rope('M150 210 C220 170 300 170 350 200') + hook(370, 210, 0.7, 30) + chip(400, 320, 0.6, { enemy: true, face: 'q', rot: -12 }) + arrow('M330 300 L230 300', C.yellow) + P('M210 300 L236 284 V316 Z', C.yellow)],
+  shockwave: ['tactics', () => `<circle cx="240" cy="230" r="40" fill="#ffffff" opacity="0.5"/>` + [70, 110, 150].map((r) => `<circle cx="240" cy="230" r="${r}" fill="none" stroke="#fff" stroke-width="8" opacity="${1 - r / 220}"/>`).join('') + chip(70, 300, 0.6, { enemy: true, face: 'q', rot: -16 }) + chip(410, 300, 0.6, { face: 'star', rot: 16 }) + bolt(240, 200, 0.6)],
+  pincer: ['tactics', () => chip(110, 300, 0.85, { face: 'star' }) + chip(370, 300, 0.85, { face: 'star' }) + chip(240, 300, 0.75, { enemy: true, face: 'q' }) + ice(240, 300, 0.6) + arrow('M150 170 C190 140 210 140 220 160', C.yellow) + arrow('M330 170 C290 140 270 140 260 160', C.yellow) + text(240, 90, 'PINCER', C.yellow, 40)],
+  hit_and_run: ['tactics', () => chip(160, 300, 0.9, { face: 'star' }) + arrow('M200 220 C260 140 320 150 350 210', C.yellow) + arrow('M340 250 C300 300 250 300 210 270', C.mint) + P('M196 260 L226 260 L210 286 Z', C.mint) + `<g opacity="0.7">${chip(380, 300, 0.6, { enemy: true, face: 'q', rot: 30 })}</g>` + text(380, 110, 'POW!', C.yellow, 44)],
+  escort: ['tactics', () => chip(300, 300, 0.9, { face: 'chevron', badge: C.gold }) + chip(160, 320, 0.7, { face: 'star' }) + arrow('M300 210 V120', C.yellow) + P('M300 100 L280 128 H320 Z', C.yellow) + `<path d="M160 230 C170 180 220 170 260 200" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="10 8" stroke-linecap="round"/>` + text(400, 200, 'FOLLOW', C.white, 28)],
+  dig_in: ['tactics', () => sandbag(140, 300, 1.2) + sandbag(260, 310, 1.2) + sandbag(380, 300, 1.2) + sandbag(200, 270, 1.1) + sandbag(320, 270, 1.1) + chip(260, 230, 0.6, { face: 'star', noShadow: true }) + card(380, 120, 0.55, 12, { art: C.mint }) + card(320, 110, 0.55, -6, { art: C.pink }) + text(110, 110, '+2', C.yellow, 54)],
+  double_or_nothing: ['tactics', () => coin(170, 170, 66) + text(170, 186, 'x2', C.white, 46) + card(330, 160, 0.7, 10, { art: C.mint }) + card(390, 200, 0.7, 20, { art: C.blue }) + chip(240, 320, 0.6, { face: 'star' }) + text(390, 330, 'OR 0', C.red, 36)],
+  resistance: ['tactics', () => [100, 200, 300, 390].map((x, i) => chip(x, 320 - (i % 2) * 14, 0.6, { face: 'chevron' })).join('') + flagOnPole(240, 200, 0.75, C.red) + text(240, 70, 'RISE UP!', C.yellow, 40)],
+  sapper: ['tactics', () => chip(170, 320, 0.85, { face: 'chevron' }) + dynamite(170, 200, 0.9, -10) + chip(340, 320, 0.85, { enemy: true, face: 'q' }) + sparkle(250, 120, 30, C.yellow) + sparkle(250, 120, 14, C.orange) + text(380, 110, 'BOOM', C.red, 44)],
+  sharpshooter: ['tactics', () => chip(110, 320, 0.8, { face: 'star' }) + crosshair(340, 230, 70) + chip(340, 300, 0.7, { enemy: true, face: 'q', noShadow: true }) + `<path d="M150 250 L270 240" stroke="#fff6b3" stroke-width="5" stroke-dasharray="6 8"/>` + text(140, 110, 'PVT?', C.yellow, 40)],
+  provoke: ['tactics', () => chip(150, 310, 0.9, { face: 'star' }) + chip(340, 310, 0.9, { enemy: true, face: 'q' }) + `<g transform="translate(340 150)">${P('M-90 -50 H90 V30 H20 L0 60 L-20 30 H-90Z', PAPER)}${text(0, 4, 'COME ON!', C.red, 30)}</g>` + `<path d="M260 230 l20 -16 M280 250 l20 -8" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`],
+  supply_cache: ['tactics', () => parachute(240, 90, 0.8, C.gold) + crate(240, 240, 1) + card(120, 290, 0.5, -18, { art: C.mint }) + card(370, 290, 0.5, 16, { art: C.pink }) + `<path d="M40 330 H440" stroke="#fff" stroke-width="5" stroke-dasharray="14 10" opacity="0.7"/>`],
+  spoils_of_war: ['tactics', () => chipStack(150, 300, 3, C.gold) + card(250, 200, 0.75, -8, { art: C.gold }) + card(330, 210, 0.75, 10, { art: C.mint }) + g('translate(390 300)', P('M-50 -10 L-20 -50 H20 L50 -10 L30 30 H-30 Z', C.gold)) + sparkles([[120, 80, 16, C.yellow], [400, 90, 12, C.white]])],
+  borrow: ['tactics', () => hand(120, 230, 0.9, 40) + card(220, 170, 0.8, -8, { art: C.blue }) + g('translate(330 180) rotate(8)', `<rect x="-50" y="-70" width="100" height="140" rx="14" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="12 10"/>`) + arrow('M260 300 C320 330 380 300 400 250', C.yellow) + clockFace(410, 90, 34, { rim: C.mint, noShadow: true })],
+  card_duel: ['tactics', () => card(130, 200, 0.95, -14, { art: C.gold }) + card(350, 200, 0.95, 14, { art: '#b9c2d6' }) + swords(240, 170, 0.75) + text(240, 330, 'DUEL!', C.yellow, 42)],
+  ante: ['tactics', () => pot(240, 250, 1) + card(200, 170, 0.65, -14, { art: C.pink }) + card(280, 165, 0.65, 12, { art: C.blue }) + coin(110, 300, 26) + coin(380, 300, 26) + text(240, 70, 'ANTE UP', C.yellow, 40)],
+  ice_patch: ['trap', () => iceTile(240, 240, 1.2) + chip(220, 230, 0.75, { enemy: true, face: 'q', rot: -22 }) + speedLines(370, 190, 3, 70, 26, '#dff7ff') + snowflake(100, 100, 1.4) + snowflake(400, 80, 1)],
+  barrage: ['trap', () => crosshair(240, 220, 90, C.red) + [[170, 80], [250, 56], [330, 86]].map(([x, y]) => g(`translate(${x} ${y}) rotate(12)`, P('M-14 -34 H14 V14 C14 30 4 40 0 44 C-4 40 -14 30 -14 14 Z', C.steel), P('M-14 -34 L-26 -50 H26 L14 -34 Z', C.red, ' stroke-width="5"'), shine('M-8 -26 h5 v34 h-5z', 0.5)) + `<path d="M${x - 26} ${y - 70} l10 18 M${x + 22} ${y - 72} l-8 18" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.8"/>`).join('') + chip(240, 290, 0.6, { enemy: true, face: 'q' })],
+  no_retreat: ['trap', () => chip(240, 300, 0.95, { enemy: true, face: 'q' }) + arrow('M240 200 V110', C.white) + P('M240 90 L218 120 H262 Z', C.white) + noSign(240, 140, 74) + text(110, 110, 'NO!', C.yellow, 46)],
+  pitfall: ['trap', () => pit(240, 260, 1.4) + chip(240, 220, 0.7, { enemy: true, face: 'q', rot: 25, noShadow: true }) + `<path d="M160 120 C200 90 280 90 320 120" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="10 8" stroke-linecap="round"/>` + text(400, 90, '!', C.white, 56)],
+  fatigue: ['trap', () => chip(240, 310, 1.05, { enemy: true, face: 'chevron' }) + g('translate(240 140)', P('M-70 -20 C-70 -60 70 -60 70 -20 L60 10 H-60 Z', C.grey), text(0, -6, '-1', C.red, 44)) + `<path d="M330 200 q14 -10 28 0 q14 10 28 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>` + zzz(110, 220, 0.6)],
+  dead_mans_switch: ['trap', () => g('translate(220 220)', rect(-60, -30, 120, 90, 18, C.dark), circle(0, -30, 34, C.red), shine('M-20 -50 q10 -12 26 -12 q-14 8 -18 20z', 0.6)) + hand(220, 120, 0.8, 180) + snowflake(380, 120, 1.6) + snowflake(400, 260, 1.1) + text(110, 90, '!!', C.yellow, 50)],
+  lullaby: ['trap', () => moon(370, 100, 1.1) + chip(220, 310, 1, { enemy: true, face: 'q' }) + zzz(250, 160, 0.9) + `<g transform="translate(110 150)">${line('M0 -30 V20', 6, C.white)}${ellipse(-10, 24, 14, 10, C.white)}${line('M0 -30 L24 -20', 6, C.white)}</g>` + sparkles([[420, 220, 12, C.white], [140, 70, 10, C.yellow]])],
+  intercept: ['trap', () => net(160, 170, 1, -30) + card(280, 140, 0.65, 24, { art: C.pink }) + card(380, 220, 0.6, -8, { art: C.pink }) + arrow('M310 190 C340 220 350 240 360 250', C.yellow) + text(380, 330, 'COPY!', C.yellow, 36)],
+  trojan_horse: ['trap', () => toyHorse(220, 220, 0.95) + card(390, 140, 0.55, 14, { art: C.gold, icon: text(0, -10, '?', C.yellow, 40) }) + text(390, 310, '-20 s', C.red, 36)],
+  spy_patrol: ['trap', () => chip(190, 310, 1, { enemy: true, face: 'spy' }) + noSign(190, 200, 70) + searchlight(380, 280, 0.6) + text(380, 100, 'HALT', C.yellow, 44)],
+  arson: ['trap', () => card(240, 200, 1.05, -6, { art: C.blue }) + flame(240, 170, 1) + smokePuff(130, 90, 0.6) + smokePuff(350, 70, 0.7) + text(390, 320, 'BURN!', C.red, 36)],
+  bait: ['trap', () => line('M300 0 V160', 6, '#ffffff') + hook(300, 230, 0.6, 0) + chip(300, 260, 0.6, { face: 'star', noShadow: true }) + chip(120, 320, 0.75, { enemy: true, face: 'q', rot: 20 }) + ice(120, 320, 0.55) + text(400, 100, 'BAIT', C.yellow, 40)],
+  wildfire: ['trap', () => flame(140, 260, 0.9) + flame(240, 240, 1.15) + flame(340, 260, 0.9) + flame(420, 300, 0.55) + flame(70, 310, 0.5) + smokePuff(240, 80, 0.8, '#b8b0cf')],
+  hand_swap: ['trap', () => hand(110, 220, 0.85, 50) + hand(370, 220, 0.85, -50) + card(180, 150, 0.6, -14, { art: C.pink }) + card(300, 150, 0.6, 14, { art: C.blue }) + arrow('M190 260 C230 290 260 290 300 260', C.yellow) + arrow('M300 90 C260 60 220 60 180 90', C.mint) + text(240, 340, 'SWAP!', C.yellow, 36)],
+  double_cross: ['trap', () => chip(160, 310, 0.95, { enemy: true, face: 'spy' }) + arrow('M200 200 C260 100 360 120 340 220', C.yellow) + P('M330 244 L320 210 L352 222 Z', C.yellow) + chip(360, 320, 0.75, { face: 'spy', badge: C.blue }) + text(110, 110, 'X', C.red, 64)],
+  toll_booth: ['trap', () => gate(260, 230, 0.95) + coin(130, 120, 34) + card(380, 110, 0.5, 14, { art: C.pink }) + text(260, 330, 'STOP', C.red, 36)],
+  reshuffle: ['trap', () => cardBack(170, 200, 0.85, -20) + cardBack(240, 190, 0.85, 0, C.pink) + cardBack(310, 200, 0.85, 20, C.blue) + `<path d="M120 90 C200 30 290 30 360 90" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>` + P('M370 100 L340 92 L358 70 Z', '#fff') + `<path d="M360 320 C290 360 200 360 120 320" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>`],
+  backfire: ['trap', () => card(150, 200, 0.95, -10, { art: C.pink }) + boomerang(320, 170, 0.9, 20) + arrow('M330 260 C280 320 200 320 170 290', C.yellow) + P('M156 278 L188 286 L168 310 Z', C.yellow) + text(380, 320, 'OOPS', C.red, 36)],
+  mimicry: ['trap', () => chameleon(240, 250, 1) + card(120, 120, 0.55, -10, { art: C.mint }) + card(360, 120, 0.55, 10, { art: C.mint }) + `<path d="M180 120 H300" stroke="#fff" stroke-width="6" stroke-dasharray="10 8" stroke-linecap="round"/>`],
+  scramble: ['support', () => chip(130, 310, 0.75, { face: 'q' }) + chip(240, 300, 0.75, { face: 'q' }) + chip(350, 310, 0.75, { face: 'q' }) + [['CPT', 120, 120, -14], ['MAJ', 240, 90, 8], ['SGT', 360, 130, 18]].map(([w, x, y, r]) => g(`translate(${x} ${y}) rotate(${r})`, rect(-46, -24, 92, 48, 12, PAPER), text(0, 12, w, C.purple, 30, ' stroke-width="0"'))).join('') + `<path d="M150 170 C200 210 280 150 330 200" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="10 8" stroke-linecap="round"/>`],
+  adrenaline: ['support', () => chip(200, 310, 1.05, { face: 'chevron' }) + heart(330, 150, 0.9) + bolt(330, 150, 0.4) + arrow('M110 250 V150', C.mint) + P('M110 126 L88 158 H132 Z', C.mint) + text(410, 300, '+1', C.yellow, 48)],
+  battle_plan: ['support', () => mapSheet(240, 180, 1, -4) + chip(110, 320, 0.55, { face: 'chevron', badge: C.gold }) + shield(400, 280, 0.45, C.blue)],
+  deflector: ['support', () => shield(170, 210, 0.95, C.blue) + card(380, 120, 0.55, 30, { art: C.pink }) + arrow('M340 160 L250 200', C.yellow) + arrow('M250 220 L370 280', C.mint) + P('M390 292 L356 292 L370 262 Z', C.mint) + sparkles([[250, 210, 20, C.white]])],
+  investment: ['support', () => piggy(200, 230, 1) + clockFace(380, 130, 52, { rim: C.mint, noShadow: true }) + card(380, 290, 0.5, 14, { art: C.gold }) + card(420, 270, 0.5, 24, { art: C.mint }) + text(200, 90, '4', C.yellow, 56)],
+  body_double: ['support', () => chip(160, 310, 0.95, { face: 'flag' }) + chip(330, 310, 0.95, { face: 'star' }) + g('translate(245 160)', mask(0, 0, 1.1, INK)) + arrow('M190 210 C230 240 270 240 300 210', C.yellow) + arrow('M300 110 C270 80 230 80 190 110', C.mint)],
+  escape_tunnel: ['support', () => ladderHole(240, 290, 1.1) + chip(240, 200, 0.7, { face: 'star', noShadow: true }) + arrow('M330 160 C380 140 420 180 420 230', C.yellow) + text(110, 110, 'POOF', C.white, 40)],
+  pontoon: ['support', () => waves(240, 290, 460, 1) + planks(240, 230, 320) + chip(240, 210, 0.65, { face: 'star' }) + barricade(420, 150, 0.45)],
+  reserve: ['support', () => envelope(220, 210, 1.05, -6) + card(220, 150, 0.6, 6, { art: C.gold }) + card(380, 280, 0.45, 14, { art: '#c9c4d9', icon: text(0, -10, '0', C.white, 36) }) + text(380, 100, 'LATER', C.yellow, 36)],
+  rally_to_the_colors: ['support', () => flagOnPole(240, 300, 1, C.red) + chip(110, 320, 0.65, { face: 'star' }) + chip(380, 320, 0.65, { face: 'star' }) + shield(110, 200, 0.35, C.blue) + shield(380, 200, 0.35, C.blue) + sparkles([[300, 70, 16, C.yellow]])],
 };
 
 let fontFace = '';

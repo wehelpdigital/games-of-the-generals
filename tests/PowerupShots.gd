@@ -1,7 +1,7 @@
 extends SmokeTestBase
 ## Screenshots of the powerup hand (raised card, targeting, the effects tray, banners, the
 ## opponent's card flipping up), intel markers, shields, mines and Smoke Screen fog, the third to
-## fifth waves' terrain, traps, badges and targeting, and the powerup library (search, filters, sort)
+## sixth waves' terrain, traps, badges and targeting, and the powerup library (search, filters, sort)
 ## and the game-options picker, for visual review. Also checks that tapping a card raises it and that
 ## picking a target on the board really plays a targeted card. Needs a real renderer:
 ##   godot --path . --rendering-driver opengl3 --resolution 1280x720 res://tests/PowerupShots.tscn -- --out=<dir>
@@ -229,6 +229,62 @@ func _ready() -> void:
 	await get_tree().create_timer(2.2).timeout
 	GameSession.rule_event.emit({"kind": "valor", "side": W, "cell": {"x": 4, "y": 4}})
 	await _shot("27_valor", 0.5)
+
+	# The sixth wave: ice, fire, a barrage mark, a supply cache and a pit; sleeping, baited, provoked,
+	# traced and tunnelled pieces; a borrowed card; the new targeting and banners.
+	await get_tree().create_timer(1.0).timeout
+	arbiter._effects = []  # A clean slate: no older terrain in the way of the new cards.
+	arbiter._intel[W] = []
+	arbiter.loadouts[W] = ["shove", "supply_cache", "grappling_hook", "sharpshooter", "borrow"]
+	arbiter.used[W] = []
+	arbiter._fleeting[W] = ["borrow"]
+	var neighbour := _own_piece(arbiter, 0)
+	var intruder := _enemy_piece(arbiter, 0)
+	arbiter._place(arbiter.pieces[intruder], Vector2i(arbiter.pieces[neighbour]["x"], 3))
+	arbiter._add_effect("ice", W, W, {"x": 7, "y": 3, "from_turn": 0, "to_turn": 99})
+	var fire_x := (int(arbiter.pieces[neighbour]["x"]) + 4) % Ranks.COLS  # Clear of the shove's landing.
+	arbiter._add_effect("wildfire", B, W, {"x": fire_x, "y": 4, "fire": 900, "from_turn": 0, "to_turn": 99})
+	arbiter._add_effect("wildfire", B, W, {"x": (fire_x + 1) % Ranks.COLS, "y": 4, "fire": 900, "from_turn": 0, "to_turn": 99})
+	arbiter._add_effect("supply_cache", B, B, {"x": (fire_x + 3) % Ranks.COLS, "y": 4, "from_turn": 0, "to_turn": 99})
+	arbiter._add_effect("barrage", W, W, {"x": 4, "y": 6, "from_turn": 0, "to_turn": 99})
+	arbiter._mines[W].append({"x": 6, "y": 3, "from_turn": 0, "until_turn": 99, "kind": "pit"})
+	arbiter._add_effect("lullaby", B, W, {"piece_id": _enemy_piece(arbiter, 2), "from_turn": 0, "to_turn": 99})
+	arbiter._add_effect("tracer", B, W, {"piece_id": _enemy_piece(arbiter, 3), "from_turn": 0, "to_turn": 99})
+	arbiter._add_effect("bait", W, W, {"piece_id": _own_piece(arbiter, 2), "from_turn": 0, "to_turn": 99})
+	arbiter._add_effect("provoke", W, B, {"piece_id": _own_piece(arbiter, 3), "from_turn": 0, "to_turn": 99})
+	arbiter._add_effect("escape_tunnel", W, W, {"piece_id": _own_piece(arbiter, 4), "from_turn": 0, "to_turn": 99})
+	arbiter._add_effect("toll_booth", W, B, {"from_turn": 0, "to_turn": 99})
+	arbiter._add_effect("spoils_of_war", W, W, {"from_turn": 0, "to_turn": 99, "left": 2})
+	arbiter._intel[W].append({"type": "survey", "counts": [1, 0, 2], "move_number": 0})
+	arbiter._intel[W].append({"type": "foresight", "card": "rapid_fire", "move_number": 0})
+	_reload()
+	await frames(5)
+	check(bar._cards["borrow"].badge == "THIS TURN", "a borrowed card is only held this turn")
+	check(["wildfire:", "ice:", "supply_cache:", "barrage:"].all(func(kind: String) -> bool: return fx._barriers.keys().any(func(k: String) -> bool: return k.begins_with(kind))),
+		"fires, ice, the cache and the barrage mark stand on the board")
+	await _shot("28_sixth_wave_board", 1.4)
+	bar._toggle_tray()
+	await _shot("28b_sixth_wave_effects", 0.8)
+	bar._toggle_tray()
+	bar._activate("supply_cache")
+	check(fx.is_targeting() and not fx._valid.is_empty() and fx._valid.all(func(c: Vector2i) -> bool: return c.y in [3, 4] and board.piece_at(c) == null),
+		"Supply Cache asks for an empty square in the middle rows")
+	await _shot("29_targeting_supply_cache", 0.6)
+	fx.cancel_targeting()
+	bar._activate("shove")
+	check(fx._valid == [Vector2i(arbiter.pieces[neighbour]["x"], arbiter.pieces[neighbour]["y"])], "Shove offers only the piece with an enemy beside it")
+	if not fx._valid.is_empty():
+		fx._pick(fx._valid[0])
+		check(fx._valid == [Vector2i(arbiter.pieces[intruder]["x"], 3)], "then the enemy piece it can push")
+	await _shot("30_targeting_shove", 0.6)
+	fx.cancel_targeting()
+	GameSession.powerup_result.emit({"id": "freeze", "private": {"backfired": {"played": "freeze", "result": {"piece_id": neighbour, "turns": 2}}}})
+	await _shot("31_banner_backfire", 0.9)
+	GameSession.powerup_used.emit({"side": B, "id": "insight", "name": "Insight", "public": {"trojan": true}, "mine": false})
+	await _shot("32_opponent_trojan", 1.0)
+	await get_tree().create_timer(2.2).timeout
+	GameSession.rule_event.emit({"kind": "double_cross", "side": W, "cell": {"x": 4, "y": 3}})
+	await _shot("33_double_cross", 0.5)
 	if not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--device=")):
 		# Portrait phone layout (last: resizing the window back can stall some drivers).
 		get_window().size = Vector2i(720, 1280)

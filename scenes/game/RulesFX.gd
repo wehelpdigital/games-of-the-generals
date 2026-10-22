@@ -1406,16 +1406,24 @@ func _crate_model() -> Node3D:
 	return root
 
 
-## Barrage: a red target ring where the shells will land; both players see it.
+## Barrage: a red target over the 3x3 area where the shells will land; both players see it.
 func _target_model() -> Node3D:
+	var root := Node3D.new()
 	var ring := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(Board3D.TILE * 2.8, Board3D.TILE * 2.8)
 	ring.mesh = plane
-	ring.position.y = 0.04
-	ring.material_override = FxTextures.decal_material("glow_ring", Color(1.0, 0.25, 0.2, 0.75), false)
+	ring.position.y = 0.05
+	ring.material_override = FxTextures.decal_material("glow_ring", Color(1.0, 0.25, 0.2, 0.95), false)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return ring
+	root.add_child(ring)
+	var area := _strip_model(Color(1.0, 0.25, 0.2, 0.28))
+	area.scale = Vector3(3.0, 1.0, 3.0)
+	root.add_child(area)
+	var words := _label("BARRAGE", AppTheme.RED, 26)
+	words.position.y = 0.9
+	root.add_child(words)
+	return root
 
 
 ## Shield Wall and Hold the Line: a tinted strip along each square of the row; both players see it.

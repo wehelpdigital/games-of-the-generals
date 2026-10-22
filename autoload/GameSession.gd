@@ -1097,6 +1097,14 @@ func _ai_take_turn(arbiter: LocalArbiter) -> void:
 	_practice_emit(arbiter.apply(choice["id"], choice["to"]))
 
 
+## Pieces a card took off the board (Sapper, Sharpshooter): the AI drops its own and counts the
+## enemy's as fallen.
+func _ai_saw_fall(arbiter: LocalArbiter, told: Dictionary) -> void:
+	var gone: Array = told.get("piece_ids", []) if told.get("piece_ids") is Array else ([told["piece_id"]] if told.get("hit", false) else [])
+	_ai.observe({"piece_id": null, "clash": {"defender_id": null, "outcome": "removed", "eliminated": gone}})
+	_ai.sync_own(arbiter.observation(Ranks.BLACK))
+
+
 ## The AI takes in what its own powerup told it (only what black may know).
 func _ai_learn(arbiter: LocalArbiter, used: Dictionary) -> void:
 	var private: Dictionary = used["result"]["private"]
@@ -1169,6 +1177,10 @@ func _ai_learn(arbiter: LocalArbiter, used: Dictionary) -> void:
 				if piece["side"] != Ranks.BLACK:
 					_ai.enemy_reinforced(str(piece["id"]), str(piece["rank"]))
 			_ai.sync_own(arbiter.observation(Ranks.BLACK))
+		"sapper", "sharpshooter":
+			_ai_saw_fall(arbiter, private)
+		"body_double":
+			_ai.sync_own(arbiter.observation(Ranks.BLACK))
 
 
 ## Ranks black learns after the card that set them up was played (Wiretap, Tripwire), or from
@@ -1205,8 +1217,10 @@ func _practice_use_powerup(id: String, target: Dictionary) -> Dictionary:
 			if told.get("defected", false):
 				_ai.sync_own(_arbiter.observation(Ranks.BLACK))
 				_ai.enemy_joined(str(told["piece"]["id"]), "PVT")
-		"tornado", "rewind", "switcheroo", "shove", "grappling_hook", "shockwave", "sapper", "sharpshooter":
+		"tornado", "rewind", "switcheroo", "shove", "grappling_hook", "shockwave":
 			_ai.sync_own(_arbiter.observation(Ranks.BLACK))
+		"sapper", "sharpshooter":
+			_ai_saw_fall(_arbiter, told)
 		"rally_the_fallen":
 			for piece: Variant in told.get("pieces", []):
 				_ai.enemy_joined(str(piece["id"]), "PVT")

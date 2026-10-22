@@ -23,7 +23,12 @@ const POOL := ["spy_card", "intel_leak", "recon_drone", "fortify", "scout_report
 	"quick_draw", "party_popper", "lucky_coin", "lucky_wheel", "second_front", "human_wave", "drill_sergeant", "bounty",
 	"padlock", "embargo", "purge", "keep_out_sign", "demotion", "last_gasp", "war_bonds", "late_bloomer", "lockbox",
 	"insurance", "care_package", "lend_lease", "salvage", "mine_boots", "firewall", "valor", "chain_of_command",
-	"prisoner_exchange", "deep_cover", "royal_guard"]
+	"prisoner_exchange", "deep_cover", "royal_guard",
+	"pressure_cooker", "tracer", "spotter", "pincer", "double_or_nothing", "resistance", "sapper", "sharpshooter",
+	"supply_cache", "spoils_of_war", "borrow", "card_duel", "ante", "barrage", "no_retreat", "pitfall", "fatigue",
+	"dead_mans_switch", "lullaby", "intercept", "trojan_horse", "arson", "bait", "wildfire", "double_cross", "toll_booth",
+	"reshuffle", "backfire", "mimicry", "adrenaline", "battle_plan", "deflector", "investment", "body_double",
+	"escape_tunnel", "reserve"]
 ## What a Rookie may be dealt: the simple common cards.
 const ROOKIE_POOL := ["time_extension", "time_squeeze", "spy_card", "insight", "intel_leak", "sonar_ping",
 	"spy_alarm", "jammer", "roadblock", "retreat", "census", "heat_map", "coin_flip", "barbed_wire",
@@ -499,7 +504,130 @@ static func _plan(id: String, arbiter: LocalArbiter, side: String, ai: SalpakanA
 			for p: Dictionary in mine:
 				if p["rank"] == "G5" and _touching(p, enemy):
 					return {"id": id}
+		"pressure_cooker":
+			if enemy.size() > mine.size() and randf() < 0.5:
+				return {"id": id}
+		"resistance":
+			if enemy.size() - mine.size() >= PowerupLibrary.RESISTANCE_MARGIN and mine.any(func(p: Dictionary) -> bool: return p["rank"] == "PVT"):
+				return {"id": id}
+		"tracer", "fatigue":
+			# Tag (or wear down) an unknown enemy piece touching ours: it is about to fight.
+			for e: Dictionary in enemy:
+				if _touching(e, mine) and _bits(ai.enemy_mask(e["id"])) > 2 and randf() < 0.5:
+					return {"id": id, "target": {"piece_id": e["id"]}}
+		"lullaby":
+			# Put to sleep an enemy piece closing in on our flag.
+			if not flag.is_empty():
+				for e: Dictionary in enemy:
+					if absi(e["x"] - flag["x"]) + absi(e["y"] - flag["y"]) <= 3:
+						return {"id": id, "target": {"piece_id": e["id"]}}
+		"spotter", "bait", "escape_tunnel", "adrenaline":
+			# Our piece in the thick of it: a lookout, a bait, a tunnel or a boost for it.
+			for p: Dictionary in mine:
+				var fits: bool = p["rank"] != "FLG" and (id != "adrenaline" or p["rank"] != "SPY") and (id != "bait" or p["rank"] in ["PVT", "SGT"]) \
+					and (id != "escape_tunnel" or p["rank"] in HIGH_RANKS)
+				if fits and _touching(p, enemy) and randf() < 0.5:
+					return {"id": id, "target": {"piece_id": p["id"]}}
+		"battle_plan":
+			for p: Dictionary in mine:
+				if p["rank"] == "MAJ" and _touching(p, enemy):
+					return {"id": id}
+		"body_double":
+			if not flag.is_empty() and _touching(flag, enemy):
+				return {"id": id}
+		"pincer":
+			# An enemy piece caught between two of ours, left and right or front and back.
+			var ours := {}
+			for p: Dictionary in mine:
+				ours[Vector2i(p["x"], p["y"])] = true
+			for e: Dictionary in enemy:
+				var at := Vector2i(e["x"], e["y"])
+				if (ours.has(at + Vector2i.LEFT) and ours.has(at + Vector2i.RIGHT)) or (ours.has(at + Vector2i.UP) and ours.has(at + Vector2i.DOWN)):
+					return {"id": id}
+		"sapper":
+			# Trade a Private for a piece that could be big (or their flag).
+			for p: Dictionary in mine:
+				if p["rank"] != "PVT":
+					continue
+				for e: Dictionary in enemy:
+					var mask := ai.enemy_mask(e["id"])
+					if absi(e["x"] - p["x"]) + absi(e["y"] - p["y"]) == 1 and (mask & SalpakanAI.FLAG_BIT != 0 or _bits(mask) <= 6) and randf() < 0.5:
+						return {"id": id, "target": {"piece_ids": [p["id"], e["id"]]}}
+		"sharpshooter":
+			# A clear shot at a piece that may well be a Private.
+			for p: Dictionary in mine:
+				for e: Dictionary in enemy:
+					if _clear_line(arbiter, Vector2i(p["x"], p["y"]), Vector2i(e["x"], e["y"]), PowerupLibrary.SHARPSHOOTER_RANGE) and randf() < 0.4:
+						return {"id": id, "target": {"piece_ids": [p["id"], e["id"]]}}
+		"supply_cache":
+			# A cache in the middle rows, on the side our pieces will reach first.
+			if turn >= 2 and randf() < 0.4:
+				var spots: Array = []
+				for y in Ranks.ROWS:
+					for x in Ranks.COLS:
+						var cell := Vector2i(x, y)
+						if LocalArbiter.is_middle_row(y) and arbiter.piece_at(cell).is_empty() and not arbiter.is_blocked(cell) \
+								and mine.any(func(p: Dictionary) -> bool: return absi(p["x"] - x) + absi(p["y"] - y) <= 2):
+							spots.append(cell)
+				if not spots.is_empty():
+					var spot: Vector2i = spots.pick_random()
+					return {"id": id, "target": {"x": spot.x, "y": spot.y}}
+		"barrage":
+			# Shell an area with at least two of theirs and none of ours.
+			for e: Dictionary in enemy:
+				var c := Vector2i(e["x"], e["y"])
+				var near := func(p: Dictionary) -> bool: return absi(p["x"] - c.x) <= 1 and absi(p["y"] - c.y) <= 1
+				if enemy.filter(near).size() >= 2 and not mine.any(near) and randf() < 0.5:
+					return {"id": id, "target": {"x": c.x, "y": c.y}}
+		"wildfire":
+			# A fire in the path of an intruder on our half.
+			for e: Dictionary in enemy:
+				if LocalArbiter.is_own_half(side, Vector2i(e["x"], e["y"])):
+					for cell in Ranks.neighbors(Vector2i(e["x"], e["y"])):
+						if arbiter.piece_at(cell).is_empty() and not arbiter.is_blocked(cell) and randf() < 0.5:
+							return {"id": id, "target": {"x": cell.x, "y": cell.y}}
+		"no_retreat":
+			if enemy.any(func(e: Dictionary) -> bool: return LocalArbiter.is_own_half(side, Vector2i(e["x"], e["y"]))) and randf() < 0.4:
+				return {"id": id}
+		"pitfall":
+			# A pit on an empty square next to our flag.
+			if turn >= 4 and not flag.is_empty() and randf() < 0.4:
+				for cell in Ranks.neighbors(Vector2i(flag["x"], flag["y"])):
+					if LocalArbiter.is_own_half(side, cell) and arbiter.piece_at(cell).is_empty() and not arbiter.has_trap(side, cell) \
+							and not arbiter.is_blocked(cell):
+						return {"id": id, "target": {"x": cell.x, "y": cell.y}}
+		"double_or_nothing", "spoils_of_war":
+			if mine.any(func(p: Dictionary) -> bool: return p["rank"] in HIGH_RANKS and _touching(p, enemy)) and randf() < 0.5:
+				return {"id": id}
+		"dead_mans_switch", "double_cross", "deflector", "intercept", "backfire", "mimicry", "toll_booth", "investment", "reserve", "trojan_horse":
+			if turn >= 4 and randf() < 0.2:
+				return {"id": id}
+		"arson", "reshuffle", "borrow":
+			var foe := Ranks.opponent(side)
+			var held: Array = arbiter.loadouts[foe].filter(func(card: String) -> bool:
+				return not arbiter.used[foe].has(card) and (id != "borrow" or not arbiter.loadouts[side].has(card)))
+			if not held.is_empty() and turn >= 4 and randf() < 0.25:
+				return {"id": id}
+		"card_duel", "ante":
+			var foe := Ranks.opponent(side)
+			var spare: Array = arbiter.loadouts[side].filter(func(card: String) -> bool: return card != id and not arbiter.used[side].has(card))
+			var theirs: Array = arbiter.loadouts[foe].filter(func(card: String) -> bool: return not arbiter.used[foe].has(card))
+			if not spare.is_empty() and not theirs.is_empty() and turn >= 4 and randf() < 0.2:
+				return {"id": id}
 	return {}
+
+
+## Whether `to` is 2 to `reach` squares straight from `from` with only empty, open squares between.
+static func _clear_line(arbiter: LocalArbiter, from: Vector2i, to: Vector2i, reach: int) -> bool:
+	var delta := to - from
+	var distance := absi(delta.x) + absi(delta.y)
+	if (delta.x != 0 and delta.y != 0) or distance < 2 or distance > reach:
+		return false
+	var step := Vector2i(signi(delta.x), signi(delta.y))
+	for i in range(1, distance):
+		if not arbiter.piece_at(from + step * i).is_empty() or arbiter.is_blocked(from + step * i):
+			return false
+	return true
 
 
 static func _bits(mask: int) -> int:

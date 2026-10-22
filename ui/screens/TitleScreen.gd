@@ -182,7 +182,7 @@ func _refresh_account() -> void:
 	_account.add_child(ui.gear_button("title") if ui else Control.new())
 	if not guest:
 		var user := ApiManager.user
-		_account.add_child(AppTheme.pill(str(user.get("username", "General")), AppTheme.PURPLE))
+		_account.add_child(AppTheme.pill(str(user.get("username", "General")), AppTheme.PURPLE.darkened(0.15)))  # 4.5:1 with white.
 		var view := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(1280, 720)
 		if view.x >= 700.0 and view.y >= 560.0:  # Phones keep just the name, gear and log-out.
 			_account.add_child(AppTheme.pill("ELO %s" % AppTheme.num(user.get("elo", 1200)), AppTheme.BLUE.darkened(0.2)))  # 4.5:1 with white.

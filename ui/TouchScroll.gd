@@ -77,8 +77,11 @@ static func _on_node_added(node: Node) -> void:
 		_check.call_deferred(node)  # After its builder has set its filter and hooked up its signals.
 
 
-static func _check(c: Control) -> void:
-	if not is_instance_valid(c) or not c.is_inside_tree() or c.mouse_filter != Control.MOUSE_FILTER_STOP:
+static func _check(node: Variant) -> void:  # Untyped: the node may be freed before this deferred call.
+	if not is_instance_valid(node):
+		return
+	var c := node as Control
+	if not c.is_inside_tree() or c.mouse_filter != Control.MOUSE_FILTER_STOP:
 		return
 	if c is ScrollContainer or _reads_input(c) or scroll_above(c) == null:
 		return

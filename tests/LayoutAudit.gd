@@ -76,8 +76,9 @@ static func dialogs(ui: CanvasLayer, tag: String, margin := 4.0) -> int:
 	var found := 0
 	for node: Node in overlay.find_children("*", "ScrollContainer", true, false):
 		var scroll := node as ScrollContainer
-		if not scroll.is_visible_in_tree() or scroll.get_child_count() == 0 or not scroll.get_child(0) is CenterContainer:
-			continue  # Only AppTheme.centered() holders: the card sits in a CenterContainer.
+		if not scroll.is_visible_in_tree() or scroll.get_child_count() == 0 or not scroll.get_child(0) is CenterContainer \
+				or scroll.get_global_rect().size.y < view.size.y * 0.9:
+			continue  # Only AppTheme.centered() holders (screen-sized, the card in a CenterContainer).
 		var center := scroll.get_child(0) as Control
 		if center.get_child_count() == 0:
 			continue

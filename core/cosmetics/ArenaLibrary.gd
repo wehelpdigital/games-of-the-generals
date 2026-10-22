@@ -442,6 +442,15 @@ const ARENAS := {
 		"ground": {"pattern": 2, "a": Color("9aa060"), "b": Color("86904e"), "c": Color("c8bc8a"), "scale": 0.5},
 		"particles": "dust",
 	},
+	"toy_room": {
+		"name": "Toy Room", "rarity": "legendary", "collection": "toys_fun",
+		"desc": "Your table is a toy on a bedroom floor, on a round braided rug: giant alphabet blocks, a stacking-ring toy, a rubber duck, a teddy bear, tin soldiers, crayons, a spinning top and a toy train circling on its track. The sun comes in at the window.",
+		"swatch": [Color("e8342c"), Color("ffcf3f"), Color("2f6bd8")],
+		"sky": [Color("fff4e0"), Color("fff8ec"), Color("e8c890")], "ambient": Color("fff0e0"), "ambient_energy": 0.68,
+		"light": Color("fff4e0"), "light_energy": 0.24,
+		"ground": {"pattern": 15, "a": Color("c8904a"), "b": Color("a8743a"), "c": Color("e8344e"), "glow": Color("3a7ad6")},
+		"particles": "dust",
+	},
 }
 
 

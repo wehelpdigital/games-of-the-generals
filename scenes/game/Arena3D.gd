@@ -2780,6 +2780,194 @@ func _decor_command_camp() -> void:
 		_put(hill, _lathe(PackedVector2Array([Vector2(h * 1.8, 0), Vector2(h * 1.2, h * 0.45), Vector2(h * 0.5, h * 0.9), Vector2(0, h)]), 12), at + Vector3(0, GROUND_Y, 0))
 
 
+# --- Toy Room ------------------------------------------------------------------------------------
+
+## A giant alphabet block: a coloured cube with a lighter panel on each face and a raised shape.
+func _toy_block(at: Vector3, size: float, yaw: float, body: String, panel: String, emblem: String, shape: int) -> void:
+	_put(body, _box(Vector3.ONE * size), at, yaw)
+	var marks := [_star_poly(5, 0.32, 0.14), _star_poly(12, 0.3, 0.27), PackedVector2Array([Vector2(0.0, 0.3), Vector2(0.3, -0.22), Vector2(-0.3, -0.22)]),
+		_heart_poly(0.62)]
+	for k in 4:
+		var a := yaw + k * PI / 2.0
+		var out := Vector3(sin(a), 0, cos(a))
+		_put(panel, _box(Vector3(size * 0.78, size * 0.78, 0.06)), at + out * size * 0.5, a)
+		_put(emblem, _slab(marks[(shape + k) % marks.size()], 0.12), at + out * (size * 0.5 + 0.06), a, Vector3.ONE * size)
+	_put(panel, _box(Vector3(size * 0.78, 0.06, size * 0.78)), at + Vector3(0, size * 0.5, 0), yaw)
+
+
+func _decor_toy_room() -> void:
+	# The table is a toy on a bedroom floor, standing on a round braided rug: giant alphabet blocks,
+	# a stacking-ring toy, a rubber duck, a teddy bear, tin soldiers, crayons, a spinning top and a
+	# toy train circling on its track, with striped wallpaper, a shelf of books and a sunny window.
+	var walls := _toon("tr_wall", Color("a8d8f0"), 0.0)
+	var stripe := _toon("tr_stripe", Color("c8e8f8"), 0.0)
+	var white := _toon("tr_white", Color("fbf8f0"), 0.05)
+	for k in 4:
+		var a := k * PI / 2.0
+		var out := Vector3(sin(a), 0, cos(a))
+		var across := Vector3(cos(a), 0, -sin(a))
+		_put(walls, _box(Vector3(98.0, 46.0, 1.0)), out * 48.5 + Vector3(0, GROUND_Y + 23.0, 0), a)
+		_put(white, _box(Vector3(97.0, 1.8, 0.6)), out * 47.8 + Vector3(0, GROUND_Y + 0.9, 0), a)
+		for i in 24:
+			_put(stripe, _box(Vector3(1.2, 44.0, 0.1)), out * 47.95 + across * (-46.0 + i * 4.0) + Vector3(0, GROUND_Y + 24.0, 0), a)
+	# The window, sunny outside, with curtains.
+	var win := Vector3(-6.0, 0, -47.8)
+	_put(_glow("tr_sky", Color("9ad8ff"), 1.0), _box(Vector3(18.0, 14.0, 0.2)), win + Vector3(0, GROUND_Y + 16.0, 0))
+	var cloud := _toon("tr_cloud", Color("ffffff"), 0.0)
+	for k in 3:
+		_put(cloud, _sphere(1.6 + k * 0.3), win + Vector3(-5.0 + k * 4.5, GROUND_Y + 19.0 - k, 0.4), 0.0, Vector3(1.8, 0.9, 0.2))
+	_put(_glow("tr_sun", Color("fff0a0"), 1.6), _cyl(1.8, 1.8, 0.2, 16), win + Vector3(5.0, GROUND_Y + 20.0, 0.35), 0.0, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	for x: float in [-9.2, 0.0, 9.2]:
+		_put(white, _box(Vector3(0.6, 14.8, 0.6)), win + Vector3(x, GROUND_Y + 16.0, 0.4))
+	for y: float in [9.0, 16.0, 23.0]:
+		_put(white, _box(Vector3(19.0, 0.6, 0.6)), win + Vector3(0, GROUND_Y + y, 0.4))
+	var curtain := _toon("tr_curtain", Color("e8505a"), 0.05)
+	for side: float in [-1.0, 1.0]:
+		for k in 4:
+			_put(curtain, _cyl(0.7, 0.9, 17.0, 8), win + Vector3(side * (10.6 + k * 1.1), GROUND_Y + 15.5, 1.2))
+	# A shelf of books on the left wall and a door on the right.
+	var shelf := Vector3(-47.4, 0, -10.0)
+	_put(white, _box(Vector3(1.6, 0.5, 18.0)), shelf + Vector3(0.5, GROUND_Y + 12.0, 0))
+	var books := [_toon("tr_book_r", Color("e8342c"), 0.04), _toon("tr_book_b", Color("2f6bd8"), 0.04), _toon("tr_book_y", Color("ffcf3f"), 0.04),
+		_toon("tr_book_g", Color("27a86a"), 0.04), _toon("tr_book_p", Color("8a4ad6"), 0.04)]
+	for k in 14:
+		var h := _rng.randf_range(2.2, 3.2)
+		_put(books[k % books.size()], _box(Vector3(1.3, h, 0.9)), shelf + Vector3(0.6, GROUND_Y + 12.25 + h * 0.5, -7.5 + k * 1.1))
+	_put(_toon("tr_door", Color("c8843a"), 0.05), _box(Vector3(0.3, 22.0, 10.0)), Vector3(47.7, GROUND_Y + 11.0, 12.0))
+	_put(_toon("tr_knob", Color("ffcf3f"), 0.03), _sphere(0.5), Vector3(47.3, GROUND_Y + 10.0, 8.5))
+	# The toy train circling on its track (kept flat so it never fences off the table).
+	var rail := _toon("tr_rail", Color("b8c0c8"), 0.0)
+	var tie := _toon("tr_tie", Color("8a5a2a"), 0.0)
+	_put(rail, _annulus(13.15, 13.3, GROUND_Y + 0.035, 96), Vector3.ZERO)
+	_put(rail, _annulus(14.0, 14.15, GROUND_Y + 0.035, 96), Vector3.ZERO)
+	for k in 72:
+		var a := TAU * k / 72.0
+		_put(tie, _box(Vector3(0.3, 0.025, 1.4)), Vector3(cos(a), 0, sin(a)) * 13.65 + Vector3(0, GROUND_Y + 0.015, 0), PI / 2.0 - a)
+	var red := _toon("tr_red", Color("e8342c"), 0.05)
+	var blue := _toon("tr_blue", Color("2f6bd8"), 0.05)
+	var yellow := _toon("tr_yellow", Color("ffcf3f"), 0.05)
+	var green := _toon("tr_green", Color("27a86a"), 0.05)
+	var dark := _toon("tr_dark", Color("2a2a36"), 0.04)
+	var cars := [-1.75, -1.42, -1.12]
+	for n in cars.size():
+		var a: float = cars[n]
+		var at := Vector3(cos(a), 0, sin(a)) * 13.65
+		var f := Vector3(-sin(a), 0, cos(a))
+		var s := Vector3(cos(a), 0, sin(a))
+		var yaw := atan2(f.x, f.z)
+		for z: float in [-0.7, 0.7]:
+			for x: float in [-0.6, 0.6]:
+				_put(dark, _cyl(0.38, 0.38, 0.2, 10), _at(at, f, s, Vector3(x, 0.45, z)), yaw, Vector3.ONE, Vector3(0, 0, PI / 2.0))
+		if n == 0:
+			_put(red, _cyl(0.62, 0.62, 2.0, 12), _at(at, f, s, Vector3(0, 1.2, 0.35)), yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+			_put(blue, _box(Vector3(1.5, 1.6, 1.0)), _at(at, f, s, Vector3(0, 1.4, -0.9)), yaw)
+			_put(red, _box(Vector3(1.7, 0.2, 1.3)), _at(at, f, s, Vector3(0, 2.3, -0.9)), yaw)
+			_put(dark, _cyl(0.22, 0.3, 0.9, 8), _at(at, f, s, Vector3(0, 2.1, 0.9)))
+			_put(yellow, _cyl(0.0, 0.6, 0.6, 6), _at(at, f, s, Vector3(0, 0.6, 1.6)), yaw, Vector3.ONE, Vector3(-PI / 2.0, 0, 0))
+			_put(yellow, _sphere(0.2), _at(at, f, s, Vector3(0, 1.2, 1.4)))
+		else:
+			_put([green, yellow][n % 2], _box(Vector3(1.4, 0.8, 1.9)), _at(at, f, s, Vector3(0, 1.0, 0)), yaw)
+			for k in 3:
+				_put([red, blue, green][(k + n) % 3], _box(Vector3(0.5, 0.5, 0.5)), _at(at, f, s, Vector3(-0.35 + (k % 2) * 0.7, 1.6, -0.5 + k * 0.5)), yaw + k)
+	# Alphabet blocks, stacked.
+	var bodies := [red, blue, yellow, green]
+	var panels := [_toon("tr_panel_r", Color("ff8a8a"), 0.0), _toon("tr_panel_b", Color("8ab8ff"), 0.0), _toon("tr_panel_y", Color("fff0a0"), 0.0),
+		_toon("tr_panel_g", Color("8ae0b0"), 0.0)]
+	var stacks := [[Vector3(-17.0, 0, -15.0), 3], [Vector3(19.0, 0, -11.0), 2], [Vector3(-21.0, 0, 6.0), 2], [Vector3(24.0, 0, 9.0), 1]]
+	var b := 0
+	for st: Array in stacks:
+		var y := GROUND_Y
+		for k in int(st[1]):
+			var size := 2.8 - k * 0.3
+			_toy_block((st[0] as Vector3) + Vector3(_rng.randf_range(-0.3, 0.3), y + size * 0.5, 0), size, _rng.randf_range(-0.4, 0.4),
+				bodies[b % 4], panels[b % 4], bodies[(b + 2) % 4], b)
+			y += size
+			b += 1
+	# The stacking-ring toy.
+	var ring_at := Vector3(-8.5, 0, -19.0)
+	_put(red, _cyl(2.0, 2.2, 0.7, 16), ring_at + Vector3(0, GROUND_Y + 0.35, 0))
+	_put(_toon("tr_wood", Color("e0b070"), 0.04), _cyl(0.32, 0.36, 6.0, 10), ring_at + Vector3(0, GROUND_Y + 3.4, 0))
+	var rainbow := [red, _toon("tr_orange", Color("ff8a1f"), 0.05), yellow, green, blue, _toon("tr_purple", Color("8a4ad6"), 0.05)]
+	for k in 6:
+		var outer := 2.0 - k * 0.24
+		_put(rainbow[k], _torus(0.4, outer, 20), ring_at + Vector3(0, GROUND_Y + 1.15 + k * 0.82, 0), 0.0, Vector3(1.0, 1.25, 1.0))
+	_put(yellow, _sphere(0.75), ring_at + Vector3(0, GROUND_Y + 6.6, 0))
+	# The rubber duck.
+	var duck := Vector3(13.0, 0, -21.0)
+	var dface := Vector3(-duck.x, 0, -duck.z).normalized()
+	var duck_body := _toon("tr_duck", Color("ffd83a"), 0.06)
+	_put(duck_body, _sphere(2.3), duck + Vector3(0, GROUND_Y + 1.8, 0), atan2(dface.x, dface.z), Vector3(1.0, 0.8, 1.3))
+	_put(duck_body, _sphere(1.5), duck + dface * 1.6 + Vector3(0, GROUND_Y + 4.0, 0))
+	_put(duck_body, _cyl(0.0, 0.8, 1.2, 8), duck - dface * 2.6 + Vector3(0, GROUND_Y + 2.7, 0), atan2(dface.x, dface.z), Vector3.ONE, Vector3(-0.9, 0, 0))
+	_put(_toon("tr_beak", Color("ff8a1f"), 0.04), _sphere(0.75), duck + dface * 3.0 + Vector3(0, GROUND_Y + 3.7, 0), atan2(dface.x, dface.z), Vector3(1.0, 0.42, 1.2))
+	var dside := Vector3(dface.z, 0, -dface.x)
+	for sd: float in [-1.0, 1.0]:
+		_put(dark, _sphere(0.25), duck + dface * 2.7 + dside * sd * 0.6 + Vector3(0, GROUND_Y + 4.5, 0))
+		_put(white, _sphere(0.08), duck + dface * 2.92 + dside * sd * 0.55 + Vector3(0, GROUND_Y + 4.6, 0))
+	# The teddy bear, sitting.
+	var bear := Vector3(-1.0, 0, -27.0)
+	var fur := _toon("tr_bear", Color("c8843a"), 0.06)
+	var muzzle := _toon("tr_muzzle", Color("f0d0a0"), 0.04)
+	_put(fur, _sphere(2.6), bear + Vector3(0, GROUND_Y + 2.5, 0), 0.0, Vector3(1.0, 1.1, 0.9))
+	_put(muzzle, _sphere(1.6), bear + Vector3(0, GROUND_Y + 2.3, 1.2), 0.0, Vector3(1.0, 1.1, 0.6))
+	_put(fur, _sphere(1.9), bear + Vector3(0, GROUND_Y + 6.1, 0.2))
+	_put(muzzle, _sphere(0.75), bear + Vector3(0, GROUND_Y + 5.7, 1.85), 0.0, Vector3(1.0, 0.8, 0.7))
+	_put(dark, _sphere(0.28), bear + Vector3(0, GROUND_Y + 5.95, 2.4))
+	for sd: float in [-1.0, 1.0]:
+		_put(fur, _sphere(0.75), bear + Vector3(sd * 1.5, GROUND_Y + 7.6, 0.0))
+		_put(muzzle, _sphere(0.4), bear + Vector3(sd * 1.5, GROUND_Y + 7.6, 0.35))
+		_put(dark, _sphere(0.24), bear + Vector3(sd * 0.7, GROUND_Y + 6.6, 1.7))
+		_put(fur, _sphere(1.0), bear + Vector3(sd * 2.5, GROUND_Y + 3.4, 0.8), 0.0, Vector3(0.8, 1.3, 0.8))
+		_put(fur, _sphere(1.1), bear + Vector3(sd * 1.6, GROUND_Y + 0.9, 2.0), 0.0, Vector3(0.9, 0.8, 1.3))
+		_put(muzzle, _sphere(0.6), bear + Vector3(sd * 1.6, GROUND_Y + 0.9, 3.25), 0.0, Vector3(1.0, 1.0, 0.3))
+	_put(red, _torus(0.8, 1.15, 16), bear + Vector3(0, GROUND_Y + 4.35, 0.3), 0.0, Vector3(1.0, 0.6, 1.0))
+	# Tin soldiers by the window, one with a drum.
+	for sd: float in [-1.0, 1.0]:
+		var at := Vector3(sd * 9.0 - 6.0, 0, -36.0)
+		_put(blue, _cyl(0.9, 1.0, 3.2, 12), at + Vector3(0, GROUND_Y + 1.8, 0))
+		_put(dark, _cyl(1.1, 1.1, 0.4, 12), at + Vector3(0, GROUND_Y + 0.2, 0))
+		_put(red, _cyl(1.0, 1.0, 3.0, 12), at + Vector3(0, GROUND_Y + 4.8, 0))
+		_put(yellow, _torus(0.95, 1.12, 14), at + Vector3(0, GROUND_Y + 4.0, 0))
+		_put(muzzle, _sphere(0.95), at + Vector3(0, GROUND_Y + 7.1, 0))
+		_put(dark, _cyl(0.85, 0.95, 2.4, 12), at + Vector3(0, GROUND_Y + 8.9, 0))
+		_put(yellow, _sphere(0.3), at + Vector3(0, GROUND_Y + 10.2, 0))
+		for side: float in [-1.0, 1.0]:
+			_put(red, _capsule(0.35, 2.6), at + Vector3(side * 1.25, GROUND_Y + 4.8, 0))
+		if sd > 0.0:
+			_put(white, _cyl(1.0, 1.0, 1.0, 14), at + Vector3(0, GROUND_Y + 3.6, 1.2))
+			_put(red, _torus(0.95, 1.08, 14), at + Vector3(0, GROUND_Y + 4.1, 1.2))
+	# Crayons, a spinning top, a striped ball and a paper plane.
+	var crayons := [red, blue, green, _toon("tr_crayon_p", Color("ff6ab8"), 0.05)]
+	var crayon_spots := [Vector3(-16.0, 0, 15.0), Vector3(17.0, 0, 16.0), Vector3(-25.0, 0, -4.0), Vector3(26.0, 0, -2.0)]
+	for k in crayon_spots.size():
+		var at: Vector3 = crayon_spots[k]
+		var yaw := _rng.randf() * TAU
+		var f := Vector3(sin(yaw), 0, cos(yaw))
+		_put(crayons[k], _cyl(0.55, 0.55, 6.0, 10), at + Vector3(0, GROUND_Y + 0.55, 0), yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+		_put(crayons[k], _cyl(0.0, 0.55, 1.2, 10), at + f * 3.6 + Vector3(0, GROUND_Y + 0.55, 0), yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+		_put(dark, _cyl(0.57, 0.57, 0.3, 10), at + f * 1.6 + Vector3(0, GROUND_Y + 0.55, 0), yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+		_put(dark, _cyl(0.57, 0.57, 0.3, 10), at - f * 1.6 + Vector3(0, GROUND_Y + 0.55, 0), yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	var top_at := Vector3(21.0, 0, -22.0)
+	_put(red, _lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(1.0, 0.9), Vector2(1.8, 1.6), Vector2(1.6, 2.1), Vector2(0.4, 2.4), Vector2(0.0, 2.4)]), 16),
+		top_at + Vector3(0, GROUND_Y, 0), 0.0, Vector3.ONE, Vector3(0.12, 0, 0.1))
+	_put(yellow, _torus(1.55, 1.85, 18), top_at + Vector3(0.15, GROUND_Y + 1.65, 0.1), 0.0, Vector3(1.0, 0.6, 1.0), Vector3(0.12, 0, 0.1))
+	_put(_toon("tr_wood", Color("e0b070"), 0.04), _cyl(0.18, 0.18, 1.4, 8), top_at + Vector3(0.25, GROUND_Y + 3.0, 0.2), 0.0, Vector3.ONE, Vector3(0.12, 0, 0.1))
+	var ball_at := Vector3(-24.0, 0, -18.0)
+	_put(white, _sphere(2.2), ball_at + Vector3(0, GROUND_Y + 2.2, 0))
+	for k in 3:
+		_put([red, blue, yellow][k], _torus(2.0, 2.28, 24), ball_at + Vector3(0, GROUND_Y + 2.2, 0), k * PI / 3.0, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	var plane := Vector3(9.0, 0, 11.5)
+	_put(white, _slab(PackedVector2Array([Vector2(0.0, 1.6), Vector2(-1.2, -1.0), Vector2(0.0, -0.6), Vector2(1.2, -1.0)]), 0.05, 0.01), plane + Vector3(0, GROUND_Y + 0.4, 0), 0.6, Vector3.ONE, Vector3(-PI / 2.0 + 0.15, 0, 0))
+	# Little toy bricks spilled by the table.
+	var studs := [red, blue, yellow, green]
+	for at in _arc_ring(9, 9.0, 12.0, 0.0, TAU):
+		var col: String = studs[_rng.randi() % studs.size()]
+		var yaw := _rng.randf() * TAU
+		_put(col, _box(Vector3(0.9, 0.42, 0.5)), at + Vector3(0, GROUND_Y + 0.21, 0), yaw)
+		for k in 2:
+			_put(col, _cyl(0.15, 0.15, 0.14, 8), at + Vector3(cos(yaw) * (k - 0.5) * 0.42, GROUND_Y + 0.49, -sin(yaw) * (k - 0.5) * 0.42))
+
+
 func _particles(preset: String) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX

@@ -347,8 +347,8 @@ func _process(delta: float) -> void:
 	_paint()  # The recharge countdown.
 
 
-## A short card at the top of the screen when a match uses a battle (or gives one back), with the
-## battery draining (or filling) from `before` to `after`.
+## A short card at the top of the screen when a match uses a battle (or gives one back, or the
+## day's battles recharge), with the battery draining (or filling) from `before` to `after`.
 class Toast:
 	extends PanelContainer
 
@@ -377,7 +377,8 @@ class Toast:
 		row.add_child(_battery)
 		var words := AppTheme.vbox(0)
 		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var head := AppTheme.label("Free battle used" if after < before else "Battle given back", "", 18, AppTheme.INK)
+		var heading := "Free battle used" if after < before else ("Battle given back" if after - before == 1 else "Battles recharged!")
+		var head := AppTheme.label(heading, "", 18, AppTheme.INK)
 		head.add_theme_font_override("font", AppTheme.heading_font())
 		words.add_child(head)
 		var line := "Last free battle today!" if after == 1 else ("%d left today" % after if after > 0 else "No free battles left today")

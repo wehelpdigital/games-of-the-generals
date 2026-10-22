@@ -379,17 +379,21 @@ static func page(owner: Control, title: String, back: Callable, max_width := 780
 		"max_width": max_width}
 
 
-## Re-fits a page() to the viewport. Returns true in portrait.
+## Re-fits a page() to the viewport. Returns true in portrait. Landscape phones (short screens) get
+## a smaller title and slimmer margins, so the scrolling body keeps more of the height.
 static func fit_page(p: Dictionary, view: Vector2) -> bool:
 	var frame: Control = p["frame"]
 	var portrait := fit(frame, view)
+	var short := not portrait and view.y < 560.0
 	var card: PanelContainer = p["card"]
-	var margin := 6 if narrow else 14
+	var margin := 6 if narrow else (8 if short else 14)
 	var holder: MarginContainer = frame.get_child(0)
 	for side in ["left", "right", "top", "bottom"]:
 		holder.add_theme_constant_override("margin_" + side, margin)
 	var style := card.get_theme_stylebox("panel") as StyleBoxFlat
-	style.set_content_margin_all(12 if narrow else 20)
+	style.set_content_margin_all(12 if narrow or short else 20)
+	(p["title"] as Label).add_theme_font_size_override("font_size", roundi((26 if short else 34) * AppTheme.display_scale()))
+	(card.get_child(0) as VBoxContainer).add_theme_constant_override("separation", 8 if short else 12)
 	# Whole pixels, with a little to spare: a fraction (or an exact fit) can round the page wider
 	# than the screen.
 	card.custom_minimum_size.x = floorf(minf(float(p["max_width"]), frame.size.x - margin * 2.0 - 4.0))

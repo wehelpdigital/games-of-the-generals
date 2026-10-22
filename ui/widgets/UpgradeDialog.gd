@@ -49,20 +49,20 @@ func _ready() -> void:
 	left_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left_col.alignment = BoxContainer.ALIGNMENT_CENTER
 	columns.add_child(left_col)
-	var right_col := AppTheme.vbox(8 if side else 12)
+	var right_col := AppTheme.vbox(6 if side else 12)
 	right_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_child(right_col)
 
 	# The empty battery, pulsing red.
-	battery = BattleBattery.new(Vector2(128, 62) if side else Vector2(150, 72))
+	battery = BattleBattery.new(Vector2(128, 62) if side or narrow else Vector2(150, 72))
 	battery.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	battery.set_state(0, total, false, false)
 	var stage := CenterContainer.new()
-	stage.custom_minimum_size.y = 76.0 if side else 92.0
+	stage.custom_minimum_size.y = 76.0 if side or narrow else 92.0
 	stage.add_child(battery)
 	left_col.add_child(stage)
 
-	var title := AppTheme.label("Out of battle energy!", "HeadingLabel", 26 if side else 30)
+	var title := AppTheme.label("Out of battle energy!", "HeadingLabel", 26 if side or narrow else 30)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	left_col.add_child(title)
@@ -75,8 +75,8 @@ func _ready() -> void:
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	left_col.add_child(note)
 
-	right_col.add_child(_pitch(side))
-	upgrade_button = ProfileUi.colored_button("Upgrade", AppTheme.GOLD, Color.WHITE, func() -> void: PlayPass.buy(ui), 50 if side else 58)
+	right_col.add_child(AppTheme.dialog_body(_pitch(side)))  # Scrolls if a short screen must.
+	upgrade_button = ProfileUi.colored_button("Upgrade", AppTheme.GOLD, Color.WHITE, func() -> void: PlayPass.buy(ui), 46 if side else 58)
 	upgrade_button.add_theme_font_size_override("font_size", 22 if side else 24)
 	upgrade_button.tooltip_text = "Get the Commander Pass: unlimited Ranked and Quick Matches."
 	right_col.add_child(upgrade_button)
@@ -84,20 +84,19 @@ func _ready() -> void:
 	var free_head := ProfileUi.eyebrow("Free anytime")
 	free_head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	right_col.add_child(free_head)
-	var free_row := ProfileUi.flex(10)
-	free_row.vertical = narrow and not side
+	var free_row := AppTheme.hbox(10)  # Side by side everywhere (phones: smaller words).
 	var ai := ProfileUi.colored_button("Play vs AI", AppTheme.MINT if AppTheme.theme_id == UiThemes.DEFAULT else AppTheme.SUCCESS, Color.WHITE,
-		func() -> void: ui.show_screen("ai_setup"), 44 if side else 48)
+		func() -> void: ui.show_screen("ai_setup"), 42 if side else 48)
 	var rooms_target := "rooms" if ui.has_screen("rooms") else "friends"
 	var rooms := ProfileUi.colored_button("Rooms with friends", AppTheme.PURPLE if AppTheme.theme_id == UiThemes.DEFAULT else AppTheme.PRIMARY, Color.WHITE,
-		func() -> void: ui.show_screen(rooms_target, {"back": "dashboard"}), 44 if side else 48)
+		func() -> void: ui.show_screen(rooms_target, {"back": "dashboard"}), 42 if side else 48)
 	for b: Button in [ai, rooms]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 17 if side else 19)
-		ProfileUi.slim_sides(b, 10)
+		b.add_theme_font_size_override("font_size", 16 if narrow else (17 if side else 19))
+		ProfileUi.slim_sides(b, 8 if narrow else 10)
 		free_row.add_child(b)
 	right_col.add_child(free_row)
-	close_button = AppTheme.button("Close", "Ghost", ui.close_dialog, 44 if side else 48)
+	close_button = AppTheme.button("Close", "Ghost", ui.close_dialog, 42 if side else 48)
 	right_col.add_child(close_button)
 	_paint()
 
@@ -124,7 +123,7 @@ func _pitch(side: bool) -> PanelContainer:
 	line.add_theme_font_override("font", AppTheme.heading_font())
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_child(line)
-	var more := AppTheme.label("No battery to watch: play online as much as you like, every day.", "", 15, Color("5c5470"))
+	var more := AppTheme.label("No battery to watch: play online as much as you like, every day.", "", 14 if side else 15, Color("5c5470"))
 	more.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_child(more)
 	row.add_child(words)

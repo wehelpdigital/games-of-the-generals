@@ -313,6 +313,7 @@ func _powerup_rules(who: Control = null) -> void:
 ## Step one on landscape phones: who to face, then Next opens the powerup rules.
 func _who_to_face() -> void:
 	var card := AppTheme.card()
+	AppTheme.set_card_padding(card, ProfileUi.narrow or AppTheme.short_screen(self))  # Phones: slimmer padding.
 	var box := AppTheme.vbox(12)
 	card.add_child(box)
 	box.add_child(ProfileUi.heading("Quick Match", 28))

@@ -8,11 +8,13 @@ extends RefCounted
 
 
 static func open(ui: UIRoot) -> void:
+	var short := AppTheme.short_screen(ui)  # Landscape phones: slimmer padding, cards and heading.
 	var card := AppTheme.card()
-	var box := AppTheme.vbox(14)
+	AppTheme.set_card_padding(card, short)
+	var box := AppTheme.vbox(10 if short else 14)
 	card.add_child(box)
 	var head := AppTheme.hbox(10)
-	var title := ProfileUi.heading("Daily Reward", 34)
+	var title := ProfileUi.heading("Daily Reward", 28 if short else 34)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	head.add_child(ProfileUi.small_button("Close", "Ghost", ui.close_dialog, 40))
@@ -22,7 +24,7 @@ static func open(ui: UIRoot) -> void:
 	var subtitle := "Log in every day to keep your streak going!"
 	if streak > 0:
 		subtitle = "%d-day streak! Don't break it." % streak
-	var streak_label := ProfileUi.wrap(subtitle, 17, AppTheme.MUTED)
+	var streak_label := ProfileUi.wrap(subtitle, 16 if short else 17, AppTheme.MUTED)
 	box.add_child(streak_label)
 
 	var portrait := ui.get_viewport().get_visible_rect().size.y > ui.get_viewport().get_visible_rect().size.x
@@ -33,7 +35,7 @@ static func open(ui: UIRoot) -> void:
 	grid.add_theme_constant_override("v_separation", 8)
 	var today_card: Control = null
 	for day: Dictionary in daily.get("calendar", []):
-		var day_card := _day_card(day)
+		var day_card := _day_card(day, short)
 		grid.add_child(day_card)
 		if day.get("today", false):
 			today_card = day_card
@@ -41,20 +43,20 @@ static func open(ui: UIRoot) -> void:
 
 	var result := AppTheme.vbox(6)
 	box.add_child(result)
-	var claim := ProfileUi.colored_button("Claim reward", AppTheme.PINK, Color.WHITE, Callable(), 60)
-	claim.add_theme_font_size_override("font_size", 24)
+	var claim := ProfileUi.colored_button("Claim reward", AppTheme.PINK, Color.WHITE, Callable(), 50 if short else 60)
+	claim.add_theme_font_size_override("font_size", 22 if short else 24)
 	box.add_child(claim)
 	if daily.get("claimed_today", false):
 		claim.disabled = true
 		claim.text = "Come back tomorrow!"
-	claim.pressed.connect(func() -> void: _claim(ui, claim, result, today_card, grid, streak_label))
+	claim.pressed.connect(func() -> void: _claim(ui, claim, result, today_card, grid, streak_label, short))
 
 	ProfileUi.overlay(ui, card, 720 if not portrait else 520)
 	if today_card and not daily.get("claimed_today", false):
 		_bounce(today_card)
 
 
-static func _day_card(day: Dictionary) -> PanelContainer:
+static func _day_card(day: Dictionary, short := false) -> PanelContainer:
 	var today: bool = day.get("today", false)
 	var claimed: bool = day.get("claimed", false)
 	var panel := PanelContainer.new()
@@ -64,20 +66,29 @@ static func _day_card(day: Dictionary) -> PanelContainer:
 	if today:
 		style.border_width_bottom = 6
 	panel.add_theme_stylebox_override("panel", style)
-	panel.custom_minimum_size = Vector2(70, 104)
+	panel.custom_minimum_size = Vector2(70, 84 if short else 104)
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var column := AppTheme.vbox(4)
+	var column := AppTheme.vbox(2 if short else 4)
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	panel.add_child(column)
 	var label := AppTheme.label("Day %d" % int(day.get("day", 0)), "", 15)
 	label.add_theme_font_override("font", AppTheme.heading_font())
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(label)
+	if short and claimed:  # Short cards: the tick beside the day, not under the amount.
+		var top := AppTheme.hbox(4)
+		top.alignment = BoxContainer.ALIGNMENT_CENTER
+		top.add_child(label)
+		var tick := TileIcon.new("check", Vector2(16, 16))
+		tick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		top.add_child(tick)
+		column.add_child(top)
+	else:
+		column.add_child(label)
 	var icon_holder := CenterContainer.new()
 	if day.get("item") is Dictionary:
-		icon_holder.add_child(TileIcon.new("gift", Vector2(38, 38)))  # The interface theme's gift.
+		icon_holder.add_child(TileIcon.new("gift", Vector2(32, 32) if short else Vector2(38, 38)))  # The interface theme's gift.
 	else:
-		icon_holder.add_child(CoinIcon.new(36))
+		icon_holder.add_child(CoinIcon.new(30 if short else 36))
 	column.add_child(icon_holder)
 	var amount := AppTheme.label(ProfileUi.grouped(day.get("credits", 0)), "", 18)
 	amount.add_theme_font_override("font", AppTheme.heading_font())
@@ -87,14 +98,14 @@ static func _day_card(day: Dictionary) -> PanelContainer:
 		var bonus := AppTheme.label("+ mystery item", "MutedLabel", 11)
 		bonus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		column.add_child(bonus)
-	if claimed:
+	if claimed and not short:
 		var check := TileIcon.new("check", Vector2(22, 22))
 		check.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		column.add_child(check)
 	return panel
 
 
-static func _claim(ui: UIRoot, button: Button, result: VBoxContainer, today_card: Control, grid: GridContainer, streak_label: Label) -> void:
+static func _claim(ui: UIRoot, button: Button, result: VBoxContainer, today_card: Control, grid: GridContainer, streak_label: Label, short := false) -> void:
 	button.disabled = true
 	button.text = "Claiming..."
 	var res: Dictionary = await Economy.claim_daily()
@@ -111,7 +122,7 @@ static func _claim(ui: UIRoot, button: Button, result: VBoxContainer, today_card
 		button.pressed.disconnect(connection["callable"])
 	button.pressed.connect(ui.close_dialog)
 	var said := "%s +%s!" % [EconomyUi.COIN, ProfileUi.grouped(reward.get("credits", 0))]
-	var words := AppTheme.label("", "TitleLabel", 34)
+	var words := AppTheme.label("", "TitleLabel", 28 if short else 34)
 	words.add_theme_color_override("font_color", AppTheme.GOLD)
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var line := EconomyUi.coin_text_like(words, said)
@@ -131,7 +142,7 @@ static func _claim(ui: UIRoot, button: Button, result: VBoxContainer, today_card
 		for child in grid.get_children():
 			child.queue_free()
 		for day: Dictionary in Economy.daily.get("calendar", []):
-			grid.add_child(_day_card(day))
+			grid.add_child(_day_card(day, short))
 	if is_instance_valid(streak_label):
 		streak_label.text = "%d-day streak! See you tomorrow." % maxi(1, int(Economy.daily.get("streak", 1)))
 

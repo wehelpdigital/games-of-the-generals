@@ -792,25 +792,38 @@ func _confirm_logout() -> void:
 ## Full-screen "LEVEL UP!" moment with confetti and a share prompt.
 func _celebrate(tier: int) -> void:
 	Profile.pending_promotion = -1
+	var short := AppTheme.short_screen(self)  # Landscape phones: the insignia beside the words.
 	var card := AppTheme.card()
-	var box := AppTheme.vbox(12)
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	card.add_child(box)
-	var title := AppTheme.label("LEVEL UP!", "TitleLabel", 42 if ProfileUi.narrow else 58)
+	AppTheme.set_card_padding(card, short)
+	var columns := BoxContainer.new()
+	columns.vertical = not short
+	columns.alignment = BoxContainer.ALIGNMENT_CENTER
+	columns.add_theme_constant_override("separation", 22 if short else 12)
+	card.add_child(columns)
+	var title := AppTheme.label("LEVEL UP!", "TitleLabel", 40 if short else (42 if ProfileUi.narrow else 58))
 	title.add_theme_color_override("font_color", AppTheme.YELLOW)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(title)
-	var insignia := RankInsignia.new(tier, 150)
+	var insignia := RankInsignia.new(tier, 116 if short else 150)
 	insignia.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	box.add_child(insignia)
-	var line := AppTheme.label("You're now a %s!" % PlayerRanks.name_of(tier), "HeadingLabel", 30)
+	insignia.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var box := AppTheme.vbox(10 if short else 12)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if short:
+		columns.add_child(insignia)
+		box.add_child(title)
+	else:
+		columns.add_child(title)
+		columns.add_child(insignia)
+	columns.add_child(box)
+	var line := AppTheme.label("You're now a %s!" % PlayerRanks.name_of(tier), "HeadingLabel", 24 if short else 30)
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(line)
-	box.add_child(ProfileUi.note("Brag about it - sharing also counts toward your next level."))
+	box.add_child(ProfileUi.note("Brag about it - sharing also counts toward your next level.", 16 if short else 18))
 	var row := AppTheme.hbox(10)
-	var share := AppTheme.button("Share it!", "Secondary", func() -> void: ShareSheet.open(ui), 54)
-	var ok := AppTheme.button("Awesome!", "Primary", func() -> void: ui.close_dialog(), 54)
+	var share := AppTheme.button("Share it!", "Secondary", func() -> void: ShareSheet.open(ui), 48 if short else 54)
+	var ok := AppTheme.button("Awesome!", "Primary", func() -> void: ui.close_dialog(), 48 if short else 54)
 	share.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ok.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(share)
@@ -818,7 +831,7 @@ func _celebrate(tier: int) -> void:
 	box.add_child(row)
 	var confetti := DashboardAmbient.new()
 	confetti.set_style("confetti", AppTheme.PINK, AppTheme.BLUE)
-	ProfileUi.overlay(ui, card, 460, confetti)
+	ProfileUi.overlay(ui, card, 680.0 if short else 460.0, confetti)
 	insignia.resized.connect(func() -> void: insignia.pivot_offset = insignia.size * 0.5)
 	insignia.scale = Vector2.ONE * 0.2
 	insignia.rotation = -0.6

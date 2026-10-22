@@ -1686,6 +1686,234 @@ func _decor_chocolate_hills() -> void:
 	_put(fur, _tube([seat + Vector3(0, 0.0, 0) - face * 0.15, seat - face * 0.2 + Vector3(0, -0.6, 0), seat - face * 0.05 + Vector3(0, -1.0, 0.1)], 0.03, 4, 0.5), Vector3.ZERO)
 
 
+# --- Sari-Sari Street ----------------------------------------------------------------------------
+
+## A box placed in a prop's own frame: `o` origin on the ground, `f` its front (toward the table),
+## `s` its side; `local` is (side, up, front).
+func _at(o: Vector3, f: Vector3, s: Vector3, local: Vector3) -> Vector3:
+	return o + s * local.x + Vector3(0, GROUND_Y + local.y, 0) + f * local.z
+
+
+## A jeepney: a long chrome-silver body with bold racing stripes and stars, open windows under a
+## roof rack, a red hood with a big chrome grille and a horse ornament, a route board up top.
+func _jeepney(o: Vector3, yaw: float) -> void:
+	var f := Vector3(sin(yaw), 0, cos(yaw))  # Nose direction.
+	var s := Vector3(cos(yaw), 0, -sin(yaw))
+	var body := _toon("jp_body", Color("d8dee6"), 0.05)
+	var chrome := _toon("jp_chrome", Color("eef2f6"), 0.04)
+	var dark := _toon("jp_window", Color("2a3040"), 0.03)
+	var tyre := _toon("jp_tyre", Color("1d1d24"), 0.04)
+	var red := _toon("jp_red", Color("e8342c"), 0.03)
+	var stripes := [red, _toon("jp_yellow", Color("ffcf3f"), 0.02), _toon("jp_blue", Color("2f6bd8"), 0.02)]
+	_put(body, _box(Vector3(2.0, 1.5, 4.8)), _at(o, f, s, Vector3(0, 1.3, -0.6)), yaw)
+	_put(dark, _box(Vector3(2.04, 0.55, 3.9)), _at(o, f, s, Vector3(0, 1.72, -0.75)), yaw)
+	for k in 6:
+		_put(body, _box(Vector3(2.06, 0.55, 0.1)), _at(o, f, s, Vector3(0, 1.72, -2.5 + k * 0.72)), yaw)
+	_put(chrome, _box(Vector3(2.16, 0.12, 5.1)), _at(o, f, s, Vector3(0, 2.1, -0.6)), yaw)
+	for x: float in [-0.95, 0.95]:
+		_put(chrome, _box(Vector3(0.06, 0.28, 4.6)), _at(o, f, s, Vector3(x, 2.3, -0.7)), yaw)
+	_put(stripes[1], _box(Vector3(1.9, 0.4, 0.1)), _at(o, f, s, Vector3(0, 2.38, 1.75)), yaw)
+	for k in 3:
+		_put(stripes[k], _box(Vector3(2.05, 0.13, 4.7)), _at(o, f, s, Vector3(0, 1.28 - k * 0.17, -0.6)), yaw)
+	for x: float in [-1.03, 1.03]:
+		for z: float in [-2.2, -0.8, 0.6]:
+			_put(stripes[1], _slab(_star_poly(5, 0.17, 0.07), 0.04), _at(o, f, s, Vector3(x, 0.72, z)), yaw + PI / 2.0)
+	_put(dark, _box(Vector3(1.8, 0.6, 0.08)), _at(o, f, s, Vector3(0, 1.72, 1.82)), yaw, Vector3.ONE, Vector3(-0.25, 0, 0))
+	_put(red, _box(Vector3(1.7, 0.75, 1.6)), _at(o, f, s, Vector3(0, 0.98, 2.55)), yaw)
+	for x: float in [-0.9, 0.9]:
+		_put(red, _cyl(0.5, 0.5, 0.3, 12), _at(o, f, s, Vector3(x, 0.62, 2.4)), yaw, Vector3(1.0, 1.0, 1.0), Vector3(0, 0, PI / 2.0))
+	_put(chrome, _box(Vector3(1.5, 0.8, 0.12)), _at(o, f, s, Vector3(0, 0.98, 3.38)), yaw)
+	for k in 7:
+		_put(dark, _box(Vector3(0.05, 0.6, 0.05)), _at(o, f, s, Vector3(-0.6 + k * 0.2, 0.98, 3.45)), yaw)
+	_put(chrome, _box(Vector3(2.2, 0.2, 0.22)), _at(o, f, s, Vector3(0, 0.48, 3.5)), yaw)
+	for x: float in [-0.75, 0.75]:
+		_put(_toon("jp_lamp", Color("fff6d8"), 0.02), _sphere(0.17), _at(o, f, s, Vector3(x, 1.18, 3.38)))
+	_put(chrome, _sphere(0.14), _at(o, f, s, Vector3(0, 1.48, 3.1)), yaw, Vector3(0.6, 1.2, 1.4))
+	_put(chrome, _cyl(0.04, 0.09, 0.42, 5), _at(o, f, s, Vector3(0, 1.62, 3.25)), yaw, Vector3.ONE, Vector3(1.1, 0, 0))
+	_put(dark, _box(Vector3(1.0, 1.3, 0.06)), _at(o, f, s, Vector3(0, 1.25, -3.02)), yaw)
+	_put(chrome, _box(Vector3(1.2, 0.08, 0.4)), _at(o, f, s, Vector3(0, 0.4, -3.2)), yaw)
+	for z: float in [2.3, -2.1]:
+		for x: float in [-1.0, 1.0]:
+			_put(tyre, _cyl(0.42, 0.42, 0.3, 12), _at(o, f, s, Vector3(x, 0.42, z)), yaw, Vector3.ONE, Vector3(0, 0, PI / 2.0))
+			_put(chrome, _cyl(0.18, 0.18, 0.32, 8), _at(o, f, s, Vector3(x, 0.42, z)), yaw, Vector3.ONE, Vector3(0, 0, PI / 2.0))
+
+
+func _decor_sari_sari_street() -> void:
+	# The table stands mid-court on a barangay basketball court: a sari-sari store with snacks
+	# hanging in its grilled window, pastel houses with tin roofs, power poles and their tangle of
+	# wires, banderitas, a parked jeepney and a dog asleep by the table.
+	var line := _toon("ss_court_line", Color("f4f2ea"), 0.0)
+	var y := GROUND_Y + 0.012
+	_put(_toon("ss_court", Color("4f9ad0"), 0.0), _box(Vector3(26.0, 0.01, 15.2)), Vector3(0, GROUND_Y + 0.003, 0))
+	for x: float in [-10.7, 10.7]:
+		_put(_toon("ss_key", Color("e86a4a"), 0.0), _box(Vector3(4.6, 0.01, 4.0)), Vector3(x, GROUND_Y + 0.006, 0))
+	for z: float in [-7.6, 7.6]:
+		_put(line, _box(Vector3(26.2, 0.02, 0.14)), Vector3(0, y, z))
+	for x: float in [-13.0, 13.0]:
+		_put(line, _box(Vector3(0.14, 0.02, 15.3)), Vector3(x, y, 0))
+		var side := signf(x)
+		_put(line, _box(Vector3(0.14, 0.02, 4.0)), Vector3(x - side * 4.6, y, 0))
+		for z: float in [-2.0, 2.0]:
+			_put(line, _box(Vector3(4.6, 0.02, 0.14)), Vector3(x - side * 2.3, y, z))
+		var arc: Array = []
+		for k in 17:
+			var a := -PI / 2.0 + PI * k / 16.0
+			arc.append(Vector3(x - side * cos(a) * 6.2, GROUND_Y - 0.045, sin(a) * 6.2))
+		_put(line, _tube(arc, 0.07, 4), Vector3.ZERO)
+	# Hoops at both ends of the court.
+	var pole := _toon("ss_hoop_pole", Color("3a6ad6"), 0.04)
+	var board := _toon("ss_backboard", Color("ffffff"), 0.04)
+	var red := _toon("ss_red", Color("e8342c"), 0.02)
+	var rim := _toon("ss_rim", Color("ff7a1a"), 0.03)
+	for side: float in [-1.0, 1.0]:
+		var base := Vector3(side * 14.6, 0, 0)
+		_put(pole, _cyl(0.12, 0.14, 3.8, 8), base + Vector3(0, GROUND_Y + 1.9, 0))
+		_put(pole, _box(Vector3(0.9, 0.12, 0.12)), base + Vector3(-side * 0.45, GROUND_Y + 3.4, 0))
+		_put(board, _box(Vector3(0.08, 1.1, 1.8)), base + Vector3(-side * 0.92, GROUND_Y + 3.5, 0))
+		_put(red, _box(Vector3(0.1, 0.5, 0.6)), base + Vector3(-side * 0.95, GROUND_Y + 3.35, 0), 0.0, Vector3(1.0, 1.0, 1.0))
+		_put(board, _box(Vector3(0.12, 0.36, 0.46)), base + Vector3(-side * 0.97, GROUND_Y + 3.35, 0))
+		_put(rim, _torus(0.24, 0.3, 16), base + Vector3(-side * 1.25, GROUND_Y + 3.05, 0))
+		_put(board, _cyl(0.2, 0.26, 0.4, 8), base + Vector3(-side * 1.25, GROUND_Y + 2.84, 0))
+	# The sari-sari store, behind the table.
+	var o := Vector3(-1.5, 0, -18.0)
+	var f := Vector3(0, 0, 1)
+	var s := Vector3(1, 0, 0)
+	var wall := _toon("ss_store_wall", Color("8ad8c8"), 0.05)
+	var tin := _toon("ss_tin", Color("a8b4c0"), 0.05)
+	var rib := _toon("ss_tin_rib", Color("cfd8e0"), 0.0)
+	var wood := _toon("ss_wood", Color("b8743a"), 0.04)
+	var grille := _toon("ss_grille", Color("f2eee6"), 0.02)
+	var hollow := _toon("ss_hollow", Color("2a2430"), 0.02)
+	_put(_toon("ss_plinth", Color("b8b4ac"), 0.04), _box(Vector3(5.4, 0.3, 4.0)), _at(o, f, s, Vector3(0, 0.15, 0)))
+	_put(wall, _box(Vector3(5.0, 3.0, 3.6)), _at(o, f, s, Vector3(0, 1.8, 0)))
+	_put(tin, _box(Vector3(5.8, 0.14, 4.6)), _at(o, f, s, Vector3(0, 3.45, 0.1)), 0.0, Vector3.ONE, Vector3(0.16, 0, 0))
+	for k in 10:
+		_put(rib, _box(Vector3(0.08, 0.06, 4.6)), _at(o, f, s, Vector3(-2.7 + k * 0.6, 3.54, 0.1)), 0.0, Vector3.ONE, Vector3(0.16, 0, 0))
+	_put(hollow, _box(Vector3(3.2, 1.5, 0.1)), _at(o, f, s, Vector3(0.6, 1.75, 1.81)))
+	_put(wood, _box(Vector3(3.5, 0.12, 0.55)), _at(o, f, s, Vector3(0.6, 0.95, 2.0)))
+	for k in 10:
+		_put(grille, _cyl(0.03, 0.03, 1.55, 4), _at(o, f, s, Vector3(-0.95 + k * 0.345, 1.78, 1.97)))
+	_put(grille, _box(Vector3(3.4, 0.08, 0.08)), _at(o, f, s, Vector3(0.6, 2.55, 1.97)))
+	var sachets := [_toon("ss_snack_r", Color("e8342c"), 0.01), _toon("ss_snack_y", Color("ffcf3f"), 0.01), _toon("ss_snack_b", Color("3a8aff"), 0.01),
+		_toon("ss_snack_g", Color("3fbf5a"), 0.01), _toon("ss_snack_o", Color("ff8a1f"), 0.01), _toon("ss_snack_p", Color("ff6ab0"), 0.01)]
+	for strip in 8:
+		for k in 4:
+			_put(sachets[(strip + k * 2) % sachets.size()], _box(Vector3(0.22, 0.28, 0.03)),
+				_at(o, f, s, Vector3(-0.8 + strip * 0.345 + 0.17, 2.32 - k * 0.32, 1.92)))
+	_put(_toon("ss_sign", Color("ffcf3f"), 0.04), _box(Vector3(4.2, 0.72, 0.12)), _at(o, f, s, Vector3(0.3, 2.95, 1.86)))
+	_put(red, _box(Vector3(3.8, 0.16, 0.14)), _at(o, f, s, Vector3(0.3, 2.85, 1.88)))
+	_put(_toon("ss_sign_star", Color("2f6bd8"), 0.02), _slab(_star_poly(5, 0.22, 0.09), 0.06), _at(o, f, s, Vector3(-1.4, 3.08, 1.95)))
+	_put(hollow, _box(Vector3(0.9, 2.0, 0.1)), _at(o, f, s, Vector3(-1.9, 1.3, 1.81)))
+	_put(wood, _box(Vector3(2.2, 0.1, 0.45)), _at(o, f, s, Vector3(0.4, 0.55, 2.9)))
+	for x: float in [-0.5, 1.3]:
+		_put(wood, _box(Vector3(0.1, 0.5, 0.4)), _at(o, f, s, Vector3(x, 0.25, 2.9)))
+	var stool := _toon("ss_stool", Color("e8342c"), 0.03)
+	for x: float in [2.4, 3.1]:
+		_put(stool, _cyl(0.24, 0.2, 0.46, 10), _at(o, f, s, Vector3(x, 0.23, 2.7)))
+	_put(_toon("ss_lpg", Color("3a7ad6"), 0.03), _capsule(0.24, 0.8), _at(o, f, s, Vector3(2.75, 0.4, 1.9)))
+	# Neighbours: pastel houses with tin roofs and jalousie windows.
+	var walls := [_toon("ss_wall_y", Color("ffe08a"), 0.05), _toon("ss_wall_p", Color("ffb3c8"), 0.05), _toon("ss_wall_b", Color("a8d4ff"), 0.05),
+		_toon("ss_wall_w", Color("f4efe4"), 0.05), _toon("ss_wall_o", Color("ffb87a"), 0.05)]
+	var slat := _toon("ss_jalousie", Color("cfe6f0"), 0.0)
+	var pot := _toon("ss_pot", Color("c8643a"), 0.03)
+	var leaf := _toon("ss_leaf", Color("3f9a44"), 0.04)
+	var bloom := _toon("ss_bougainvillea", Color("e83a9a"), 0.04)
+	var i := 0
+	for at in _arc_ring(9, 18.0, 21.5, 0.0, TAU):
+		if _in_front(at) or at.distance_to(o) < 7.0 or at.distance_to(Vector3(-12.5, 0, -12.5)) < 6.5:
+			continue
+		var yaw := atan2(at.x, at.z)
+		var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+		var hs := Vector3(-hf.z, 0, hf.x)
+		var w := _rng.randf_range(3.6, 4.6)
+		var h := 3.0 if i % 3 != 0 else 5.6
+		_put(walls[i % walls.size()], _box(Vector3(w, h, 3.6)), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw)
+		_put(tin, _box(Vector3(w + 0.6, 0.14, 4.4)), at + Vector3(0, GROUND_Y + h + 0.3, 0) + hf * 0.1, yaw, Vector3.ONE, Vector3(-0.18, 0, 0))
+		for row in int(h / 2.6):
+			for c in 2:
+				var wp := _at(at, hf, hs, Vector3((c - 0.5) * w * 0.48, 1.6 + row * 2.6, 1.82))
+				_put(hollow, _box(Vector3(1.0, 0.9, 0.05)), wp, yaw)
+				for k in 5:
+					_put(slat, _box(Vector3(0.96, 0.07, 0.07)), wp + Vector3(0, -0.36 + k * 0.18, 0) + hf * 0.04, yaw)
+		_put(hollow, _box(Vector3(0.9, 1.9, 0.05)), _at(at, hf, hs, Vector3(w * 0.02, 0.95, 1.82)), yaw)
+		_put(pot, _cyl(0.24, 0.18, 0.4, 8), _at(at, hf, hs, Vector3(w * 0.4, 0.2, 2.2)))
+		_put(leaf, _sphere(0.4), _at(at, hf, hs, Vector3(w * 0.4, 0.62, 2.2)))
+		if i % 2 == 0:
+			for k in 5:
+				_put(bloom, _sphere(0.42), _at(at, hf, hs, Vector3(-w * 0.45 + k * 0.25, h - 0.3 - (k % 2) * 0.4, 1.85)))
+		i += 1
+	# Power poles round the street, with their tangle of wires, a transformer and banderitas.
+	var post := _toon("ss_pole", Color("8a8a84"), 0.04)
+	var wire := _toon("ss_wire", Color("2a2a30"), 0.0)
+	var flags := [_toon("ss_flag_r", Color("ff3d7f"), 0.0), _toon("ss_flag_y", Color("ffcf3f"), 0.0), _toon("ss_flag_b", Color("2fb8ff"), 0.0), _toon("ss_flag_g", Color("27c98f"), 0.0)]
+	var tops: Array = []
+	for k in 7:
+		var a := -PI / 2.0 + TAU * (k - 3 + 0.5) / 9.0
+		var at := Vector3(cos(a), 0, sin(a)) * 15.0
+		_put(post, _cyl(0.12, 0.15, 7.6, 7), at + Vector3(0, GROUND_Y + 3.8, 0))
+		var across := Vector3(-sin(a), 0, cos(a))
+		_put(post, _box(Vector3(0.12, 0.12, 1.7)), at + Vector3(0, GROUND_Y + 7.2, 0), atan2(across.x, across.z))
+		if k % 3 == 1:
+			_put(_toon("ss_transformer", Color("9aa0a8"), 0.04), _cyl(0.3, 0.3, 0.85, 10), at + Vector3(0, GROUND_Y + 6.2, 0) - Vector3(cos(a), 0, sin(a)) * 0.35)
+		tops.append(at)
+	for k in tops.size() - 1:
+		var a: Vector3 = tops[k] + Vector3(0, GROUND_Y + 7.2, 0)
+		var b: Vector3 = tops[k + 1] + Vector3(0, GROUND_Y + 7.2, 0)
+		for n in 3:
+			var off := Vector3(0, -n * 0.18, 0)
+			_put(wire, _tube(_catenary(a + off, b + off, 0.6 + n * 0.35, 10), 0.03, 4), Vector3.ZERO)
+		_put(wire, _tube(_catenary(a + Vector3(0, -0.6, 0), b + Vector3(0, -0.7, 0), 1.4, 10), 0.04, 4), Vector3.ZERO)
+		_put(wire, _torus(0.25, 0.32, 10), a + Vector3(0, -0.9, 0) + (b - a).normalized() * 0.8)
+		_bunting(tops[k] + Vector3(0, GROUND_Y + 5.2, 0), tops[k + 1] + Vector3(0, GROUND_Y + 5.2, 0), 0.7, wire, flags, 12)
+	# A jeepney parked on the street, and coconut palms and roofs further off.
+	_jeepney(Vector3(-12.5, 0, -12.5), PI * 0.25)
+	var trunk := _toon("ss_palm", Color("a8783a"), 0.04)
+	var frond := _toon("ss_frond", Color("3fa04a"), 0.04)
+	var nut := _toon("ss_nut", Color("6a4a22"), 0.03)
+	for at in _ring(10, 26.0, 34.0):
+		if not _in_front(at):
+			_palm(at, _rng.randf_range(4.5, 6.5), trunk, frond, nut)
+	for at in _ring(16, 26.0, 31.0):
+		if _in_front(at):
+			continue
+		var size := Vector3(_rng.randf_range(4.0, 6.0), _rng.randf_range(3.5, 6.5), 4.0)
+		_building(at, size, walls[_rng.randi() % walls.size()], hollow, atan2(at.x, at.z))
+		_put(tin, _box(Vector3(size.x + 0.6, 0.15, size.z + 0.8)), at + Vector3(0, GROUND_Y + size.y + 0.2, 0), atan2(at.x, at.z), Vector3.ONE, Vector3(0.15, 0, 0))
+	var bark := _toon("ss_bark", Color("6a4a2a"), 0.04)
+	var crowns := [_toon("ss_mango_a", Color("2f8a3a"), 0.05), _toon("ss_mango_b", Color("4aa244"), 0.05)]
+	for at in _ring(9, 23.0, 27.0):
+		if not _in_front(at):
+			_round_tree(at, _rng.randf_range(1.6, 2.2), bark, crowns)
+	for at in _ring(14, 36.0, 48.0):
+		var size := Vector3(_rng.randf_range(5.0, 8.0), _rng.randf_range(3.0, 7.0), 5.0)
+		_building(at, size, walls[_rng.randi() % walls.size()], "", atan2(at.x, at.z))
+		_put(tin, _box(size + Vector3(0.6, -size.y + 0.15, 0.8)), at + Vector3(0, GROUND_Y + size.y + 0.2, 0), atan2(at.x, at.z), Vector3.ONE, Vector3(0.15, 0, 0))
+	# By the table: plastic chairs and a table, a ball, and a dog asleep in the shade.
+	var plastic := _toon("ss_monobloc", Color("f4f4ee"), 0.03)
+	var spot := Vector3(-3.5, 0, -10.5)
+	_put(plastic, _cyl(0.55, 0.55, 0.06, 14), spot + Vector3(0, GROUND_Y + 0.72, 0))
+	_put(plastic, _cyl(0.08, 0.25, 0.7, 8), spot + Vector3(0, GROUND_Y + 0.36, 0))
+	for k in 3:
+		var a := TAU * k / 3.0 + 0.4
+		var c := spot + Vector3(cos(a), 0, sin(a)) * 1.05
+		var yaw := atan2(spot.x - c.x, spot.z - c.z)
+		_put(plastic, _box(Vector3(0.5, 0.06, 0.5)), c + Vector3(0, GROUND_Y + 0.45, 0), yaw)
+		_put(plastic, _box(Vector3(0.5, 0.55, 0.06)), c + Vector3(0, GROUND_Y + 0.75, 0) - Vector3(sin(yaw), 0, cos(yaw)) * 0.24, yaw, Vector3.ONE, Vector3(-0.2, 0, 0))
+		for lx: float in [-0.2, 0.2]:
+			for lz: float in [-0.2, 0.2]:
+				_put(plastic, _cyl(0.025, 0.03, 0.45, 4), c + Vector3(cos(yaw) * lx + sin(yaw) * lz, GROUND_Y + 0.22, -sin(yaw) * lx + cos(yaw) * lz))
+	_put(rim, _sphere(0.24), Vector3(3.0, GROUND_Y + 0.24, -10.6))
+	var dog := _toon("ss_dog", Color("c8903f"), 0.04)
+	var nap := Vector3(5.2, 0, -10.0)
+	_put(dog, _capsule(0.32, 1.3), nap + Vector3(0, GROUND_Y + 0.26, 0), 0.4, Vector3(1.0, 0.75, 1.0), Vector3(0, 0, PI / 2.0))
+	var head := nap + Vector3(-0.72, GROUND_Y + 0.24, 0.3)
+	_put(dog, _sphere(0.26), head, 0.0, Vector3(1.1, 0.85, 1.0))
+	_put(dog, _sphere(0.12), head + Vector3(-0.22, -0.04, 0.05), 0.0, Vector3(1.3, 0.8, 0.9))
+	_put(_toon("ss_dog_ear", Color("8a5a24"), 0.03), _sphere(0.1), head + Vector3(0.05, 0.16, -0.12), 0.0, Vector3(0.8, 1.2, 0.6))
+	_put(_toon("ss_dog_ear", Color("8a5a24"), 0.03), _sphere(0.1), head + Vector3(0.05, 0.16, 0.14), 0.0, Vector3(0.8, 1.2, 0.6))
+	_put(dog, _tube([nap + Vector3(0.6, GROUND_Y + 0.3, -0.1), nap + Vector3(0.9, GROUND_Y + 0.4, 0.2), nap + Vector3(0.7, GROUND_Y + 0.5, 0.45)], 0.06, 5, 0.4), Vector3.ZERO)
+
+
 func _particles(preset: String) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX

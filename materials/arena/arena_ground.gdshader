@@ -175,10 +175,10 @@ void fragment() {
 		col = mix(color_a.rgb, color_b.rgb, hash(floor(q)) * 0.6 + fbm(w * 1.4) * 0.4);
 		col *= 0.94 + 0.08 * hash(floor(w * 9.0));
 		float crack = 1.0 - smoothstep(0.0, 0.025, abs(fbm(w * 0.45 + 3.0) - 0.5));
-		col = mix(col, color_c.rgb, crack * 0.8 * step(0.5, hash(floor(q) + 9.0)));
+		col = mix(col, color_c.rgb, crack * 0.55 * step(0.5, hash(floor(q) + 9.0)));
 		float stain = smoothstep(0.62, 0.7, fbm(w * 0.25 + 11.0)) * calm;
-		col = mix(col, color_c.rgb * 0.8, stain * 0.45);
-		col = mix(col, color_c.rgb, joint);
+		col = mix(col, color_c.rgb * 0.8, stain * 0.3);
+		col = mix(col, color_c.rgb, joint * 0.8);
 	} else if (pattern == 14) {
 		// Plaza bricks: herringbone pavers, with a ring of contrasting bricks round the table.
 		vec2 q = w * 1.6;

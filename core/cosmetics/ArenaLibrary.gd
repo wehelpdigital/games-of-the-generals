@@ -372,6 +372,16 @@ const ARENAS := {
 		"ground": {"pattern": 2, "a": Color("86c850"), "b": Color("6fb440"), "c": Color("ffe27a"), "scale": 0.6},
 		"particles": "",
 	},
+	"sari_sari_street": {
+		"name": "Sari-Sari Street", "rarity": "epic", "collection": "pinoy_life",
+		"desc": "Your table stands mid-court on the barangay basketball court: a sari-sari store with snacks hanging in its window, pastel houses, power poles and their tangle of wires, banderitas, a parked jeepney and a dog asleep in the shade.",
+		"swatch": [Color("8ad8c8"), Color("ffcf3f"), Color("e8342c")],
+		"sky": [Color("5ab0ff"), Color("fff0d8"), Color("d8d0c0")], "ambient": Color("f4ece0"), "ambient_energy": 0.64,
+		"light": Color("fff0d8"), "light_energy": 0.26,
+		"fog": Color("f2e8d8"), "fog_range": Vector2(45.0, 140.0),
+		"ground": {"pattern": 13, "a": Color("ccc8c0"), "b": Color("bcb8b0"), "c": Color("8e8a82")},
+		"particles": "",
+	},
 }
 
 

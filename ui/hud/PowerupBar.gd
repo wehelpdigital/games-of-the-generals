@@ -268,7 +268,7 @@ func _place_overlay() -> void:
 	else:
 		# Bottom right, above the chat buttons and under the action column; older banners give way
 		# when they don't fit.
-		_banners.custom_minimum_size.x = BANNER_WIDTH if _mode == Mode.COLUMN else 210.0
+		_banners.custom_minimum_size.x = BANNER_WIDTH if _mode == Mode.COLUMN else clampf(screen.x * 0.33, 210.0, BANNER_WIDTH)
 		var room := screen.y - 84.0 - (_right_reserved() + 10.0)
 		while _banners.get_child_count() > 1 and _banners.get_combined_minimum_size().y > room:
 			var oldest := _banners.get_child(_banners.get_child_count() - 1)
@@ -1476,10 +1476,13 @@ func _banner(id: String, heading: String, text: String, mine: bool) -> void:
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var row := AppTheme.hbox(10)
 	card.add_child(row)
-	row.add_child(_thumb(id))
+	# Short screens: a smaller picture leaves the words more width, so the banner stays short enough
+	# for the room between the action column and the chat buttons.
+	var art_width := 38.0 if _mode == Mode.GRID else 52.0
+	row.add_child(_thumb(id, art_width))
 	var words := AppTheme.vbox(0)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var text_width := maxf(width - 96.0, 100.0)
+	var text_width := maxf(width - art_width - 44.0, 100.0)
 	var title := AppTheme.label(heading, "", 16, AppTheme.INK if mine else AppTheme.RED)
 	title.add_theme_font_override("font", AppTheme.heading_font())
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1512,7 +1515,7 @@ func _drop_banner(card: Control) -> void:
 
 
 ## A small framed crop of the card's art for banners, with the card's icon on its corner.
-func _thumb(id: String) -> Control:
+func _thumb(id: String, art_width := 52.0) -> Control:
 	var frame := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = PowerupLibrary.dark_color(id)
@@ -1526,7 +1529,7 @@ func _thumb(id: String) -> Control:
 	var art := TextureRect.new()
 	var tex := PowerupCard.art(id)
 	art.texture = tex if tex else PowerupLibrary.icon(id)
-	art.custom_minimum_size = Vector2(52, 39)
+	art.custom_minimum_size = Vector2(art_width, roundf(art_width * 0.75))
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -1541,8 +1544,8 @@ func _thumb(id: String) -> Control:
 		badge.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		badge.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-		badge.offset_left = -18.0
-		badge.offset_top = -18.0
+		badge.offset_left = -roundf(art_width * 0.35)
+		badge.offset_top = -roundf(art_width * 0.35)
 		badge.offset_right = 6.0
 		badge.offset_bottom = 6.0
 		art.add_child(badge)

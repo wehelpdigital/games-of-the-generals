@@ -27,6 +27,8 @@ var _taunt_button: Button
 var _taunt_menu: VBoxContainer
 var _last_info: Dictionary = {}  # The finished match's game-over info (result card and recap).
 var _recap_run := 0  # Bumped to cancel a running "Watch all".
+var _last_status := ""  # The match status at the last refresh (to tell how a match ended up cancelled).
+var _cancel_card_for := -1  # The match whose "cancelled" card was shown.
 var _slots: Dictionary = {}  # HudRegistry slot name -> container
 var _refit_queued := false
 
@@ -177,6 +179,10 @@ func _refresh() -> void:
 	_set_pill(_them, _player_label(players.get(Ranks.opponent(my_side)), "Waiting..."), AppTheme.PINK)
 
 	var status := GameSession.status()
+	if status == "cancelled" and visible and _cancel_card_for != GameSession.match_id():
+		_cancel_card_for = GameSession.match_id()
+		_show_cancelled_card(_last_status)
+	_last_status = status
 	var opponent: Variant = players.get(Ranks.opponent(my_side))
 	_them.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if _card_user(opponent).size() > 0 else Control.CURSOR_ARROW
 	_setup_row.visible = status in ["waiting", "setup"]
@@ -657,6 +663,36 @@ func _toggle_clips() -> void:
 	ui.set_setting("clash_clips", on)
 	_clips_button.text = "Clips: ON" if on else "Clips: OFF"
 	ui.toast("Battle clips %s" % ("on" if on else "off"))
+
+
+## A match called off before its battle (the opponent left during setup, or nobody joined in
+## time): say what happened and offer the way on, instead of leaving an empty board.
+func _show_cancelled_card(was: String) -> void:
+	var card := AppTheme.card()
+	var box := AppTheme.vbox(14)
+	card.add_child(box)
+	var title := AppTheme.label("MATCH CANCELLED", "TitleLabel", 40)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(title)
+	var why := "This match was called off before the battle began."
+	if was == "setup":
+		why = "Your opponent left before the battle began."
+	elif was == "waiting":
+		why = "Nobody joined in time."
+	var reason := AppTheme.label(why, "", 22)
+	reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(reason)
+	var note := AppTheme.label("Nothing was won or lost.", "MutedLabel", 17)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(note)
+	box.add_child(AppTheme.button("Find another match", "Primary", _play_again.bind(false), 60))
+	box.add_child(AppTheme.button("Main menu", "Ghost", func() -> void:
+		ui.close_dialog()
+		ui.back_to_menu(), 50))
+	ui.show_overlay(AppTheme.centered(card, 420))
+	AppTheme.pop_in(card)
 
 
 func _play_again(practice: bool) -> void:

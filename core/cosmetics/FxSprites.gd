@@ -17,7 +17,7 @@ const PATTERN_PX := 256
 const SPRITES := ["moon", "shuriken", "bee", "crane", "parol", "sampaguita", "cloud", "drop", "feather",
 	"zee", "question", "lantern", "die", "crown", "serpent_head", "card", "paw", "boot", "horseshoe",
 	"kaiju_print", "tread", "slime", "satin", "glowband", "chalk_dash", "chalk_arrow", "ink_stroke",
-	"scorch", "pennant", "blossom", "star_stamp", "petal_white", "bolt_ring", "splash", "orb", "koi_fish", "glowline"]
+	"scorch", "pennant", "blossom", "star_stamp", "petal_white", "bolt_ring", "splash", "orb", "koi_fish", "glowline", "butterfly"]
 ## Ground patterns (256-unit view box) for decals under a piece.
 const PATTERNS := ["magic_circle", "compass", "radar", "burst", "rays", "halo", "lotus", "hexes"]
 
@@ -329,6 +329,8 @@ static func _sprite(name: String) -> String:
 		"glowband":
 			return "<defs>%s</defs>" % vgrad("g", [[0, "#ffffff", 0.0], [0.3, "#ffffff", 0.55], [0.5, "#ffffff", 1.0], [0.7, "#ffffff", 0.55], [1, "#ffffff", 0.0]]) + \
 				rect(0, 0, 64, 64, 0, "url(#g)")
+		"butterfly":
+			return ellipse(Vector2(20, 22), Vector2(14, 12), "#ff8ec0", 2.5, -25.0) + ellipse(Vector2(44, 22), Vector2(14, 12), "#ff8ec0", 2.5, 25.0) + 				ellipse(Vector2(22, 42), Vector2(10, 8), "#ffd23f", 2.5, 20.0) + ellipse(Vector2(42, 42), Vector2(10, 8), "#ffd23f", 2.5, -20.0) + 				circle(Vector2(18, 21), 4.0, "#ffffff") + circle(Vector2(46, 21), 4.0, "#ffffff") + 				ellipse(Vector2(32, 32), Vector2(3.5, 16), INK) + line("M30 17 Q26 8 22 6 M34 17 Q38 8 42 6", INK, 2.0)
 		"glowline":
 			return "<defs><linearGradient id=\"l\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#ffffff\" stop-opacity=\"0\"/>" + 				"<stop offset=\"0.3\" stop-color=\"#ffffff\" stop-opacity=\"0.5\"/><stop offset=\"0.42\" stop-color=\"#ffffff\"/><stop offset=\"0.58\" stop-color=\"#ffffff\"/>" + 				"<stop offset=\"0.7\" stop-color=\"#ffffff\" stop-opacity=\"0.5\"/><stop offset=\"1\" stop-color=\"#ffffff\" stop-opacity=\"0\"/></linearGradient></defs>" + 				rect(0, 0, 64, 64, 0, "url(#l)") + rect(29, 0, 6, 64, 0, "#ffffff")
 		"chalk_dash":

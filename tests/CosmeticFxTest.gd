@@ -128,8 +128,54 @@ func _check_auras() -> void:
 	check(rare.size() >= 20, "at least 20 auras move in their own way: orbits, columns, halos, turning patterns (%d)" % rare.size())
 
 
+func _glow_nodes() -> Array:
+	var nodes: Dictionary = board.get("_glow_nodes")
+	return nodes.values().filter(func(n: Variant) -> bool: return n is Node and is_instance_valid(n) and not (n as Node).is_queued_for_deletion())
+
+
 func _check_glows() -> void:
-	pass
+	var missing: Array = []
+	var heavy: Array = []
+	var built := 0
+	for slug: String in BoardGlowFX.STYLES:
+		var s: Dictionary = BoardGlowFX.STYLES[slug]
+		if s.has("shape") and not _sprite_known(str(s["shape"])):
+			missing.append("%s: %s" % [slug, s["shape"]])
+		if s.has("tile") and not BoardTiles.has(str(s["tile"].get("name", ""))):
+			missing.append("%s: tile %s" % [slug, s["tile"].get("name")])
+		if (s.get("tile", {}) as Dictionary).get("palette", []).size() > 6:
+			missing.append("%s: more than 6 palette colours" % slug)
+		board.set_board_glow(Ranks.WHITE, slug)
+		board.set_board_glow(Ranks.BLACK, slug)
+		await frames(1)
+		var nodes := _glow_nodes()
+		if slug == BoardGlowFX.NONE:
+			check(nodes.is_empty(), "no glow nodes for 'none'")
+			continue
+		if nodes.size() == 2:
+			built += 1
+		for node: Node in nodes:
+			for p: CPUParticles3D in node.find_children("*", "CPUParticles3D", true, false):
+				if p.amount > 50:
+					heavy.append("%s (%d particles)" % [slug, p.amount])
+			if node.get_child_count() > 4:
+				heavy.append("%s (%d parts)" % [slug, node.get_child_count()])
+	check(built == BoardGlowFX.STYLES.size() - 1, "every glow builds on both halves (%d of %d)" % [built, BoardGlowFX.STYLES.size() - 1])
+	check(missing.is_empty(), "every glow's tiles and sprites exist %s" % [missing])
+	check(heavy.is_empty(), "glows stay light: at most 50 particles and 4 parts per half %s" % [heavy])
+	board.set_board_glow(Ranks.WHITE, BoardGlowFX.NONE)
+	board.set_board_glow(Ranks.BLACK, BoardGlowFX.NONE)
+	await frames(2)
+	check(_glow_nodes().is_empty(), "switching to no glow removes the glow")
+	var shaders: Dictionary = {}
+	for m: Variant in BoardGlowFX._materials.values():
+		if m is ShaderMaterial:
+			shaders[(m as ShaderMaterial).shader] = true
+	check(shaders.size() <= 4, "every glow shares four shaders at most (%d)" % shaders.size())
+	var tiled := BoardGlowFX.STYLES.keys().filter(func(k: String) -> bool: return BoardGlowFX.STYLES[k].has("tile"))
+	check(tiled.size() >= 20, "at least 20 glows are edge tiles: fences, lights, bunting, icicles... (%d)" % tiled.size())
+	var hanging := tiled.filter(func(k: String) -> bool: return BoardGlowFX.STYLES[k]["tile"].get("hang", false))
+	check(hanging.size() >= 2, "some glows hang down the board's side (%d)" % hanging.size())
 
 
 ## Leftover trail nodes on a rig: particles and stampers not on their way out.

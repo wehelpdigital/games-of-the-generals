@@ -6,9 +6,12 @@ extends SmokeTestBase
 ##   godot --path . --rendering-driver opengl3 --resolution 1280x720 res://tests/UiThemeShots.tscn -- --out=<dir>
 ## Phone: --resolution 390x844 and --device=phone_portrait (adds a "phone_" prefix).
 ## --themes=a,b picks themes; --only=<shot prefix> (title, dash, shop, hud, dialog, settings, buttons,
-## locked: Settings in a paid shop, where themes you don't own say Get in shop).
+## icons: every TileIcon glyph on tiles and small, at 2x; locked: Settings in a paid shop, where
+## themes you don't own say Get in shop).
 
 const KINDS := ["Primary", "Secondary", "Accent", "Success", "Danger", "Ghost"]
+const ICONS := ["board", "cart", "bolt", "ranks", "trophy", "users", "shield", "crown", "gear", "gift", "chat",
+	"swords", "globe", "robot", "logout", "star", "share", "pin", "lock", "check", "center", "camera", "person"]
 const CENTRE_TOLERANCE := 2.0  # Pixels the capitals' middle may sit off the face's middle.
 
 var _out := "user://screenshots/themes"
@@ -60,6 +63,8 @@ func _ready() -> void:
 			await frames(3)
 		if _wanted("buttons"):
 			await _buttons(id)
+		if _wanted("icons"):
+			await _icons(id)
 
 	if _wanted("locked"):
 		ui.apply_ui_theme(UiThemes.DEFAULT, false)
@@ -172,6 +177,55 @@ func _buttons(id: String) -> void:
 			var off := _text_offset(image, b)
 			if not is_nan(off):
 				check(absf(off) <= CENTRE_TOLERANCE, "%s: %s \"%s\" capitals %+.1f px from the face's middle" % [id, b.theme_type_variation, b.text, off])
+	layer.queue_free()
+	await frames(1)
+
+
+## Every glyph as the home draws it (on coloured tiles, big enough for the theme's plate), then
+## small (no plate) and the shop categories; saved at 2x.
+func _icons(id: String) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	add_child(layer)
+	var back := ColorRect.new()
+	back.color = AppTheme.PAPER
+	back.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(back)
+	var page := AppTheme.vbox(10)
+	page.position = Vector2(12, 12)
+	page.theme = AppTheme.get_theme()
+	layer.add_child(page)
+	var colors := [AppTheme.PRIMARY, AppTheme.SECONDARY, AppTheme.SUCCESS, AppTheme.ACCENT, AppTheme.PURPLE, AppTheme.DANGER]
+	var per_row := 8 if get_viewport().get_visible_rect().size.x > 600.0 else 4
+	var row: HBoxContainer
+	for i in ICONS.size():
+		if i % per_row == 0:
+			row = AppTheme.hbox(8)
+			page.add_child(row)
+		var tile := ProfileUi.colored_button("", colors[i % colors.size()], Color.WHITE, Callable(), 64)
+		tile.custom_minimum_size.x = 64
+		var glyph := TileIcon.new(ICONS[i], Vector2(40, 40))
+		ProfileUi.on_face(tile, glyph, 12, 12, 0.0)
+		tile.add_child(glyph)
+		row.add_child(tile)
+	var small := AppTheme.hbox(6)
+	for name: String in ICONS.slice(0, per_row * 2 if per_row == 8 else 12):
+		small.add_child(TileIcon.new(name, Vector2(26, 26)))
+	page.add_child(small)
+	var categories := AppTheme.hbox(6)
+	for category: String in TileIcon.CATEGORY_ICONS.keys().slice(0, 14 if per_row == 8 else 9):
+		categories.add_child(TileIcon.new(TileIcon.category_icon(category), Vector2(34, 34)))
+	page.add_child(categories)
+	await frames(3)
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		var image := get_viewport().get_texture().get_image()
+		var k := get_viewport().get_final_transform().get_scale().x
+		var area := Rect2i(Vector2i.ZERO, Vector2i((page.size + Vector2(24, 24)) * k)).intersection(Rect2i(Vector2i.ZERO, image.get_size()))
+		var crop := image.get_region(area)
+		crop.resize(crop.get_width() * 2, crop.get_height() * 2, Image.INTERPOLATE_NEAREST)
+		crop.save_png("%s/%s%s_icons.png" % [_out, _prefix, id])
+		_shots += 1
 	layer.queue_free()
 	await frames(1)
 

@@ -113,6 +113,15 @@ func _check_shop_side(ui: UIRoot, saved: Variant) -> void:
 		grouped.append_array(group["themes"])
 	check(grouped.size() == UiThemes.ORDER.size() and UiThemes.ORDER.all(func(id: String) -> bool: return grouped.count(id) == 1),
 		"Settings groups list every theme once")
+	var variants: Array = []
+	for family: String in UiThemes.ICON_VARIANTS:
+		variants.append_array((UiThemes.ICON_VARIANTS[family] as Dictionary).values())
+	var missing := (variants + TileIcon.CATEGORY_ICONS.values()).filter(func(g: String) -> bool: return not g in TileIcon.GLYPHS)
+	check(missing.is_empty(), "every family and category icon has a drawing %s" % [missing])
+	var families := UiThemes.ORDER.map(func(id: String) -> String: return str(UiThemes.icon_style(id)["family"]))
+	check(families.all(func(f: String) -> bool: return f == "" or UiThemes.ICON_VARIANTS.has(f)), "every icon family is known")
+	check(UiThemes.icon_name("deep_space", "swords") == "rocket" and UiThemes.icon_name("candy", "swords") == "swords"
+		and UiThemes.icon_name("jeepney", "gear") == "gear", "icon families swap their glyphs and fall back to the base ones")
 	var seasonal := UiThemes.ORDER.filter(func(id: String) -> bool: return CosmeticCatalog.season_of("ui_theme", id) != "")
 	check(seasonal.size() >= 6 and seasonal.all(func(id: String) -> bool: return Seasons.exists(CosmeticCatalog.season_of("ui_theme", id))),
 		"%d holiday themes, each tagged with a real holiday" % seasonal.size())

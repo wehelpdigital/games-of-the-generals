@@ -19,6 +19,10 @@ extends RefCounted
 ##   shadow), radii, borders and shadows of cards, rows, bars, fields, pills and tooltips;
 ##   button_glow (buttons glow in their own colour), card_edge (a thick left edge on cards).
 ## - dashboard: a tint in DashboardThemes' format for the home screen.
+## - icons: how TileIcon draws the UI's icons (see icon_style): fill, line (outline weight),
+##   corners (round, chamfer, pixel, wobble), a plate behind the glyph (circle, ring, hex, crest,
+##   stamp, square, burst; plate_fill, plate_line) and a family, whose ICON_VARIANTS swap the most
+##   visible glyphs (a rocket for play in space themes, a cauldron shop at Halloween...).
 ## - shop info (the "ui_theme" cosmetic category, see CosmeticCatalog): name, desc, rarity (its
 ##   price), collection (its shelf on the shop's Themes tab) or season (a holiday from Seasons: on
 ##   sale only then, kept all year by owners) and swatch. Cartoon Candy is free; the rest are bought
@@ -76,6 +80,7 @@ const THEMES := {
 			"field_radius": 16, "field_border": 3, "pill_radius": 999, "pill_border": 3, "tip_radius": 12,
 			"title_outline": 16, "title_shadow": [0.6, 6],
 		},
+		"icons": {},
 		"dashboard": {
 			"label": "Cartoon Candy", "deco": "confetti",
 			"tint_top": Color("fff8ec"), "tint_top_a": 0.0, "tint_bottom": Color("fff8ec"), "tint_bottom_a": 0.7,
@@ -109,6 +114,7 @@ const THEMES := {
 			"field_radius": 6, "field_border": 2, "pill_radius": 4, "pill_border": 2, "tip_radius": 4,
 			"title_outline": 12, "title_shadow": [0.7, 5],
 		},
+		"icons": {"fill": Color("e9e5d3"), "plate": "hex", "plate_fill": Color("2b3320"), "plate_line": Color("141810"), "corners": "chamfer", "line": 0.08},
 		"dashboard": {
 			"label": "Tactical Ops", "deco": "fireflies",
 			"tint_top": Color("141a0c"), "tint_top_a": 0.6, "tint_bottom": Color("2b3320"), "tint_bottom_a": 0.55,
@@ -143,6 +149,7 @@ const THEMES := {
 			"field_radius": 10, "field_border": 2, "pill_radius": 999, "pill_border": 2, "tip_radius": 10,
 			"title_outline": 12, "title_shadow": [0.7, 5],
 		},
+		"icons": {"fill": Color("f7e7b4"), "plate": "crest", "plate_fill": Color("1f2a66"), "plate_line": Color("d4a843"), "line": 0.06},
 		"dashboard": {
 			"label": "Midnight Royal", "deco": "fireflies",
 			"tint_top": Color("0d1230"), "tint_top_a": 0.7, "tint_bottom": Color("1f2a66"), "tint_bottom_a": 0.55,
@@ -177,6 +184,7 @@ const THEMES := {
 			"field_radius": 10, "field_border": 1, "field_line": Color("c5cad3"), "pill_radius": 999, "pill_border": 0,
 			"tip_radius": 8, "title_outline": 0, "title_shadow": [0.45, 3],
 		},
+		"icons": {"fill": Color("ffffff"), "line": 0.05},
 		"dashboard": {
 			"label": "Sleek Minimal", "deco": "fireflies",
 			"tint_top": Color("ffffff"), "tint_top_a": 0.2, "tint_bottom": Color("eef0f4"), "tint_bottom_a": 0.78,
@@ -211,6 +219,7 @@ const THEMES := {
 			"field_radius": 8, "field_border": 2, "pill_radius": 4, "pill_border": 2, "tip_radius": 4,
 			"title_outline": 10, "title_shadow": [0.95, 4], "title_shadow_color": Color("ff2bd6"),
 		},
+		"icons": {"family": "space", "fill": Color("f0fbff"), "plate": "ring", "plate_fill": Color("0e0a24"), "plate_line": Color("ff2bd6"), "line": 0.06},
 		"dashboard": {
 			"label": "Neon Cyber", "deco": "neon",
 			"tint_top": Color("0c0626"), "tint_top_a": 0.8, "tint_bottom": Color("2a0b4a"), "tint_bottom_a": 0.66,
@@ -243,6 +252,7 @@ const THEMES := {
 			"field_radius": 0, "field_border": 3, "pill_radius": 0, "pill_border": 3, "tip_radius": 0,
 			"title_outline": 10, "title_shadow": [1.0, 6],
 		},
+		"icons": {"fill": Color("ffffff"), "corners": "pixel"},
 		"dashboard": {
 			"label": "Retro Pixel", "deco": "confetti",
 			"tint_top": Color("181425"), "tint_top_a": 0.25, "tint_bottom": Color("f2eee3"), "tint_bottom_a": 0.7,
@@ -277,6 +287,7 @@ const THEMES := {
 			"field_radius": 8, "field_border": 2, "pill_radius": 999, "pill_border": 2, "tip_radius": 8,
 			"title_outline": 12, "title_shadow": [0.0, 0],
 		},
+		"icons": {"fill": Color("faf6ec"), "corners": "wobble", "plate": "stamp", "plate_fill": Color("faf6ec"), "plate_line": Color("b3261e")},
 		"dashboard": {
 			"label": "Ink & Paper", "deco": "petals",
 			"tint_top": Color("f3ecdc"), "tint_top_a": 0.3, "tint_bottom": Color("f3ecdc"), "tint_bottom_a": 0.78,
@@ -311,6 +322,7 @@ const THEMES := {
 			"field_radius": 8, "field_border": 2, "pill_radius": 999, "pill_border": 2, "tip_radius": 8,
 			"title_outline": 14, "title_shadow": [0.6, 6],
 		},
+		"icons": {"fill": Color("f6e7c1"), "plate": "circle", "plate_fill": Color("5c3a1e"), "plate_line": Color("c9a24a")},
 		"dashboard": {
 			"label": "Wood & Brass", "deco": "leaves",
 			"tint_top": Color("2a1a0c"), "tint_top_a": 0.55, "tint_bottom": Color("5c3a1e"), "tint_bottom_a": 0.5,
@@ -346,6 +358,7 @@ const THEMES := {
 			"field_radius": 12, "field_border": 1, "pill_radius": 999, "pill_border": 1, "tip_radius": 10,
 			"title_outline": 10, "title_shadow": [0.9, 3], "title_shadow_color": Color("1fb6d6"),
 		},
+		"icons": {"family": "space", "fill": Color("e8fbff"), "plate": "ring", "plate_fill": Color("0b1530"), "plate_line": Color("1fb6d6"), "line": 0.06},
 		"dashboard": {
 			"label": "Deep Space", "deco": "stars",
 			"tint_top": Color("050a1a"), "tint_top_a": 0.78, "tint_bottom": Color("12305a"),
@@ -381,6 +394,7 @@ const THEMES := {
 			"bar_border": 2, "field_radius": 12, "field_border": 2, "pill_radius": 999, "pill_border": 0,
 			"tip_radius": 12, "title_outline": 10, "title_shadow": [0.6, 4],
 		},
+		"icons": {"family": "space", "fill": Color("eceaf4"), "plate": "circle", "plate_fill": Color("1a1c2c"), "plate_line": Color("f2a93b"), "line": 0.06},
 		"dashboard": {
 			"label": "Starship Console", "deco": "stars",
 			"tint_top": Color("141522"), "tint_top_a": 0.75, "tint_bottom": Color("2b2440"),
@@ -416,6 +430,7 @@ const THEMES := {
 			"bar_border": 2, "field_radius": 6, "field_border": 2, "pill_radius": 4, "pill_border": 2,
 			"tip_radius": 4, "title_outline": 12, "title_shadow": [0.7, 5],
 		},
+		"icons": {"family": "space", "fill": Color("ffffff"), "plate": "hex", "plate_fill": Color("3b4a5c"), "plate_line": Color("1c1f24"), "corners": "chamfer"},
 		"dashboard": {
 			"label": "Starfighter Ace", "deco": "stars",
 			"tint_top": Color("1c1f24"), "tint_top_a": 0.55, "tint_bottom": Color("3b4a5c"),
@@ -450,6 +465,7 @@ const THEMES := {
 			"pill_radius": 999, "pill_border": 3, "tip_radius": 16, "title_outline": 16,
 			"title_shadow": [0.6, 6],
 		},
+		"icons": {"family": "cute", "plate": "circle", "plate_fill": Color("fff0f6"), "plate_line": Color("3a1030"), "line": 0.08},
 		"dashboard": {
 			"label": "Bubblegum Pink", "deco": "confetti",
 			"tint_top": Color("ffc4dc"), "tint_top_a": 0.4, "tint_bottom": Color("fff0f6"),
@@ -486,6 +502,7 @@ const THEMES := {
 			"pill_radius": 999, "pill_border": 2, "tip_radius": 18, "title_outline": 12,
 			"title_shadow": [0.4, 4],
 		},
+		"icons": {"family": "cute", "plate": "circle", "plate_fill": Color("f7f2ff"), "plate_line": Color("8f7fbf"), "line": 0.06},
 		"dashboard": {
 			"label": "Kawaii Pastel", "deco": "petals",
 			"tint_top": Color("e6dcff"), "tint_top_a": 0.4, "tint_bottom": Color("f7f2ff"),
@@ -523,6 +540,7 @@ const THEMES := {
 			"pill_radius": 999, "pill_border": 2, "tip_radius": 14, "title_outline": 10,
 			"title_shadow": [0.35, 4],
 		},
+		"icons": {"family": "cute", "plate": "circle", "plate_fill": Color("fff5f3"), "plate_line": Color("c9707f")},
 		"dashboard": {
 			"label": "Strawberry Milk", "deco": "petals",
 			"tint_top": Color("ffd1da"), "tint_top_a": 0.4, "tint_bottom": Color("fff5f3"),
@@ -560,6 +578,7 @@ const THEMES := {
 			"field_border": 2, "pill_radius": 999, "pill_border": 2, "tip_radius": 12, "title_outline": 14,
 			"title_shadow": [0.5, 5],
 		},
+		"icons": {"family": "christmas", "plate": "circle", "plate_fill": Color("fbf7ee"), "plate_line": Color("b8862b")},
 		"dashboard": {
 			"label": "Holly Jolly", "deco": "snow",
 			"tint_top": Color("7a0d16"), "tint_top_a": 0.35, "tint_bottom": Color("1e6b3a"),
@@ -597,6 +616,7 @@ const THEMES := {
 			"pill_border": 2, "tip_radius": 8, "title_outline": 12, "title_shadow": [0.7, 5],
 			"title_shadow_color": Color("5a2d91"),
 		},
+		"icons": {"family": "halloween", "corners": "wobble", "plate": "circle", "plate_fill": Color("fff1c2"), "plate_line": Color("3a2263")},
 		"dashboard": {
 			"label": "Spooky Night", "deco": "bats",
 			"tint_top": Color("120a20"), "tint_top_a": 0.75, "tint_bottom": Color("3a2263"),
@@ -634,6 +654,7 @@ const THEMES := {
 			"field_border": 2, "pill_radius": 999, "pill_border": 2, "tip_radius": 10, "title_outline": 14,
 			"title_shadow": [0.6, 6],
 		},
+		"icons": {"family": "harvest", "plate": "circle", "plate_fill": Color("fbf1e2"), "plate_line": Color("7a4a1f")},
 		"dashboard": {
 			"label": "Harvest Table", "deco": "autumn",
 			"tint_top": Color("c8641e"), "tint_top_a": 0.3, "tint_bottom": Color("7a3b12"),
@@ -671,6 +692,7 @@ const THEMES := {
 			"field_radius": 20, "field_border": 2, "pill_radius": 999, "pill_border": 2, "tip_radius": 14,
 			"title_outline": 10, "title_shadow": [0.35, 4], "title_shadow_color": Color("e8326a"),
 		},
+		"icons": {"family": "cute", "plate": "circle", "plate_fill": Color("fff3f6"), "plate_line": Color("8c1d40")},
 		"dashboard": {
 			"label": "Sweetheart", "deco": "hearts",
 			"tint_top": Color("ffb3c8"), "tint_top_a": 0.45, "tint_bottom": Color("fff3f6"),
@@ -708,6 +730,7 @@ const THEMES := {
 			"field_border": 2, "pill_radius": 999, "pill_border": 2, "tip_radius": 10, "title_outline": 12,
 			"title_shadow": [0.6, 5],
 		},
+		"icons": {"family": "lunar", "fill": Color("ffe6a0"), "plate": "circle", "plate_fill": Color("c81e1e"), "plate_line": Color("e8b43a")},
 		"dashboard": {
 			"label": "Red Lantern", "deco": "lanterns",
 			"tint_top": Color("5a0e0e"), "tint_top_a": 0.55, "tint_bottom": Color("c81e1e"),
@@ -745,6 +768,7 @@ const THEMES := {
 			"field_radius": 20, "field_border": 2, "pill_radius": 999, "pill_border": 2, "tip_radius": 14,
 			"title_outline": 12, "title_shadow": [0.4, 4],
 		},
+		"icons": {"family": "spring", "plate": "circle", "plate_fill": Color("f8fbef"), "plate_line": Color("5f8f4e")},
 		"dashboard": {
 			"label": "Spring Bloom", "deco": "petals",
 			"tint_top": Color("ffd6e5"), "tint_top_a": 0.35, "tint_bottom": Color("f8fbef"),
@@ -780,6 +804,7 @@ const THEMES := {
 			"pill_radius": 999, "pill_border": 3, "tip_radius": 12, "title_outline": 14,
 			"title_shadow": [0.6, 6],
 		},
+		"icons": {"family": "filipino", "line": 0.08},
 		"dashboard": {
 			"label": "Fiesta", "deco": "bunting",
 			"tint_top": Color("fff1c7"), "tint_top_a": 0.3, "tint_bottom": Color("fff8ea"),
@@ -816,6 +841,7 @@ const THEMES := {
 			"tip_radius": 10, "title_outline": 12, "title_shadow": [0.7, 5],
 			"title_shadow_color": Color("e11d48"),
 		},
+		"icons": {"family": "filipino", "plate": "circle", "plate_fill": Color("c0c7d0"), "plate_line": Color("14181f")},
 		"dashboard": {
 			"label": "Jeepney", "deco": "sun",
 			"tint_top": Color("1d4ed8"), "tint_top_a": 0.25, "tint_bottom": Color("eef1f4"),
@@ -853,6 +879,7 @@ const THEMES := {
 			"field_border": 1, "field_line": Color("b08a6a"), "pill_radius": 999, "pill_border": 1,
 			"tip_radius": 10, "title_outline": 12, "title_shadow": [0.6, 5],
 		},
+		"icons": {"family": "filipino", "fill": Color("fffdfa"), "plate": "circle", "plate_fill": Color("f6f1ea"), "plate_line": Color("a0673a")},
 		"dashboard": {
 			"label": "Capiz & Narra", "deco": "fireflies",
 			"tint_top": Color("3d1f0e"), "tint_top_a": 0.6, "tint_bottom": Color("8a4b22"),
@@ -890,6 +917,7 @@ const THEMES := {
 			"field_line": Color("a9c49c"), "pill_radius": 999, "pill_border": 0, "tip_radius": 10,
 			"title_outline": 8, "title_shadow": [0.3, 3],
 		},
+		"icons": {"family": "filipino", "line": 0.05},
 		"dashboard": {
 			"label": "Sampaguita", "deco": "fireflies",
 			"tint_top": Color("eef6e9"), "tint_top_a": 0.3, "tint_bottom": Color("fbfdf8"),
@@ -924,6 +952,7 @@ const THEMES := {
 			"bar_border": 3, "field_radius": 10, "field_border": 3, "pill_radius": 999, "pill_border": 3,
 			"tip_radius": 10, "title_outline": 14, "title_shadow": [1.0, 6],
 		},
+		"icons": {"family": "filipino", "line": 0.09},
 		"dashboard": {
 			"label": "Pinoy Pop", "deco": "confetti",
 			"tint_top": Color("0038a8"), "tint_top_a": 0.2, "tint_bottom": Color("fffaf0"),
@@ -959,6 +988,7 @@ const THEMES := {
 			"bar_radius": 14, "bar_border": 2, "field_radius": 8, "field_border": 2, "pill_radius": 999,
 			"pill_border": 2, "tip_radius": 8, "title_outline": 12, "title_shadow": [0.5, 4],
 		},
+		"icons": {"family": "filipino", "corners": "wobble"},
 		"dashboard": {
 			"label": "Bahay Kubo", "deco": "leaves",
 			"tint_top": Color("6b8e23"), "tint_top_a": 0.3, "tint_bottom": Color("f7f0d8"),
@@ -994,6 +1024,7 @@ const THEMES := {
 			"bar_border": 3, "field_radius": 4, "field_border": 3, "pill_radius": 4, "pill_border": 3,
 			"tip_radius": 4, "title_outline": 14, "title_shadow": [1.0, 7],
 		},
+		"icons": {"plate": "burst", "plate_fill": Color("ffe500"), "plate_line": Color("111111"), "line": 0.1},
 		"dashboard": {
 			"label": "Comic Book", "deco": "stars",
 			"tint_top": Color("ffe500"), "tint_top_a": 0.2, "tint_bottom": Color("fffdf2"),
@@ -1030,6 +1061,7 @@ const THEMES := {
 			"bar_radius": 12, "bar_border": 2, "field_radius": 8, "field_border": 2, "pill_radius": 999,
 			"pill_border": 2, "tip_radius": 8, "title_outline": 12, "title_shadow": [0.4, 4],
 		},
+		"icons": {"fill": Color("f4f4ec"), "corners": "wobble"},
 		"dashboard": {
 			"label": "Chalkboard", "deco": "fireflies",
 			"tint_top": Color("1f3b2e"), "tint_top_a": 0.75, "tint_bottom": Color("2f5d48"),
@@ -1066,6 +1098,7 @@ const THEMES := {
 			"bar_radius": 6, "bar_border": 2, "field_radius": 4, "field_border": 2, "pill_radius": 4,
 			"pill_border": 1, "tip_radius": 4, "title_outline": 10, "title_shadow": [0.4, 3],
 		},
+		"icons": {"fill": Color("eaf2fb"), "line": 0.05},
 		"dashboard": {
 			"label": "Blueprint", "deco": "neon",
 			"tint_top": Color("123a6b"), "tint_top_a": 0.75, "tint_bottom": Color("1f5fbf"),
@@ -1102,6 +1135,7 @@ const THEMES := {
 			"bar_radius": 22, "bar_border": 2, "field_radius": 18, "field_border": 2, "pill_radius": 999,
 			"pill_border": 0, "tip_radius": 14, "title_outline": 10, "title_shadow": [0.3, 3],
 		},
+		"icons": {"plate": "circle", "plate_fill": Color("f2fbfb"), "plate_line": Color("3a9aa8")},
 		"dashboard": {
 			"label": "Ocean Breeze", "deco": "fireflies",
 			"tint_top": Color("1aa3b8"), "tint_top_a": 0.3, "tint_bottom": Color("f2fbfb"),
@@ -1139,6 +1173,7 @@ const THEMES := {
 			"field_border": 2, "pill_radius": 999, "pill_border": 1, "tip_radius": 8, "title_outline": 10,
 			"title_shadow": [0.3, 3],
 		},
+		"icons": {"corners": "chamfer", "plate": "hex", "plate_fill": Color("f3f8fd"), "plate_line": Color("7fa8cf")},
 		"dashboard": {
 			"label": "Frost", "deco": "snow",
 			"tint_top": Color("cfe6fb"), "tint_top_a": 0.4, "tint_bottom": Color("f3f8fd"),
@@ -1149,6 +1184,21 @@ const THEMES := {
 }
 
 
+## Icon families: glyph name -> the family's own version (TileIcon draws both).
+const ICON_VARIANTS := {
+	"space": {"cart": "crate", "swords": "rocket", "trophy": "planet", "globe": "satellite"},
+	"christmas": {"cart": "sack", "gift": "stocking", "gear": "candy_gear", "crown": "bell"},
+	"halloween": {"cart": "cauldron", "users": "bats", "gift": "pumpkin", "crown": "witch_hat"},
+	"filipino": {"swords": "jeepney", "cart": "sari_sari", "crown": "banderitas"},
+	"cute": {"users": "hearts", "cart": "heart_bag", "trophy": "cute_trophy", "crown": "cute_star", "star": "cute_star"},
+	"harvest": {"cart": "basket", "gift": "pie"},
+	"lunar": {"cart": "lantern", "gift": "red_envelope"},
+	"spring": {"gift": "egg", "star": "flower"},
+}
+
+static var _icon_styles := {}
+
+
 static func has(id: String) -> bool:
 	return THEMES.has(id)
 
@@ -1156,6 +1206,45 @@ static func has(id: String) -> bool:
 ## The theme with this id, or Cartoon Candy for an unknown one.
 static func get_spec(id: String) -> Dictionary:
 	return THEMES.get(id, THEMES[DEFAULT])
+
+
+## How TileIcon draws icons in a theme: {fill, ink, line, corners, plate, plate_fill, plate_line,
+## family} plus accent colours (gold, yellow, blue, red, pink, silver, sky, green, dark) from the
+## theme's palette (Cartoon Candy keeps the original icon colours).
+static func icon_style(id: String) -> Dictionary:
+	if _icon_styles.has(id):
+		return _icon_styles[id]
+	var spec := get_spec(id)
+	var c: Dictionary = spec["colors"]
+	var b: Dictionary = spec["buttons"]
+	var i: Dictionary = spec.get("icons", {})
+	var original := id == DEFAULT or not THEMES.has(id)
+	var style := {
+		"fill": i.get("fill", Color.WHITE), "ink": i.get("ink", c["outline"]), "line": float(i.get("line", 0.07)),
+		"corners": str(i.get("corners", "round")), "plate": str(i.get("plate", "")),
+		"plate_fill": i.get("plate_fill", c["paper"]), "plate_line": i.get("plate_line", c["outline"]),
+		"family": str(i.get("family", "")),
+		"gold": AppTheme.GOLD if original else c["yellow"], "yellow": Color("ffcf3f") if original else c["yellow"],
+		"blue": AppTheme.BLUE if original else b["Secondary"][0], "red": Color("ff5a5f") if original else b["Danger"][0],
+		"pink": AppTheme.PINK if original else b["Primary"][0], "silver": Color("b9c2d6") if original else c["silver"],
+		"sky": Color("7fd3ff") if original else (b["Secondary"][0] as Color).lightened(0.45),
+		"green": AppTheme.MINT if original else b["Success"][0],
+	}
+	style["dark"] = (style["ink"] as Color).lerp(Color("4a3d6b"), 0.35)
+	# On a dark plate glyphs are outlined in the plate's rim colour and dark accents lighten.
+	if style["plate"] != "" and (style["plate_fill"] as Color).get_luminance() < 0.35:
+		style["plate_ink"] = style["plate_line"] if (style["plate_line"] as Color).get_luminance() > 0.35 else style["fill"]
+		for key: String in ["gold", "yellow", "blue", "red", "pink", "silver", "sky", "green"]:
+			if (style[key] as Color).get_luminance() < 0.45:
+				style["plate_" + key] = (style[key] as Color).lightened(0.45)
+	_icon_styles[id] = style
+	return style
+
+
+## The glyph to draw for `icon` in a theme: its family's version when it has one.
+static func icon_name(id: String, icon: String) -> String:
+	var family := str(get_spec(id).get("icons", {}).get("family", ""))
+	return ICON_VARIANTS.get(family, {}).get(icon, icon)
 
 
 ## The Settings group (GROUPS) a theme is in.

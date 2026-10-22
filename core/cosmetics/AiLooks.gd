@@ -4,8 +4,8 @@ extends RefCounted
 ## AI shows off the shop. It wears the set's pieces and effects; its entrance, finale, battle clip
 ## and move style come from the same theme where there are some (rarer ones for tougher AIs); its
 ## toppers are the set's own plus more from the theme along its rims; and it sets table decors from
-## the theme beside its half. During a holiday it often wears that holiday's set. The arena is never
-## shown: only the viewer's own arena is.
+## the theme beside its half. During a holiday it often wears that holiday's set. Its arena and board
+## show when the player is still on the default ones (Game3D.refresh_cosmetics).
 ##
 ##     var look := AiLooks.pick(SalpakanAI.Difficulty.HARD)
 ##     AiLooks.set_name_of(look)   # "Galactic Frontier"

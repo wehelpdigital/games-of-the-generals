@@ -72,11 +72,14 @@ func show_attract(dressed_rival := true) -> void:
 	_show_attract_board()
 
 
-## Applies every equipped cosmetic: the player's loadout on their side (plus the arena and board,
-## which only the viewer sees), and the opponent's loadout on the other side.
+## Applies every equipped cosmetic: the player's loadout on their side, the opponent's on the other,
+## and one arena and board for the whole table. Those are the player's own, except that in a match a
+## player still on the default board (or arena) sees the opponent's instead, so they get to enjoy it.
 func refresh_cosmetics() -> void:
 	var mine := Loadout.complete(_showcase if not _showcase.is_empty() else Loadout.items)
 	var theirs := Loadout.complete(_opponent_loadout)
+	mine["board"] = _table_item(mine, theirs, "board")
+	mine["arena"] = _table_item(mine, theirs, "arena")
 	var simple := _simple()
 	if simple:
 		mine = _simplified(mine)
@@ -95,6 +98,14 @@ func refresh_cosmetics() -> void:
 	_apply_decors(Ranks.opponent(board.my_side), theirs)
 	for look: Dictionary in [mine, theirs]:
 		Audio.warm(ClipStyles.sound_of(str(look["clip"])))  # Loaded now rather than mid-clip.
+
+
+## The board or arena the table shows (`category`): the player's own unless, in a match, they're
+## still on the default and the opponent picked one.
+func _table_item(mine: Dictionary, theirs: Dictionary, category: String) -> String:
+	var own := str(mine[category])
+	var in_match := GameSession.has_match() and not rig.attract and _showcase.is_empty()
+	return str(theirs[category]) if in_match and own == Loadout.DEFAULTS[category] else own
 
 
 ## Turns Simple view on or off (it shows during matches only).
@@ -522,7 +533,8 @@ func _warm_up_effects(done: int, total: int) -> void:
 
 ## Browsers: draws a look's materials before it's worn, a few at a time, so wearing it doesn't
 ## freeze the page while its shaders compile (see _warm_up). Stand-ins for `side`'s pieces (blank and
-## with a rank), its tiles, toppers, decors, board glow and ambience are built small in front of the
+## with a rank), its tiles, toppers, decors, board glow and ambience (and its board and arena when the
+## player will see them, see _table_item) are built small in front of the
 ## camera (behind whatever UI covers the screen), each new material shown for the first time on a frame
 ## of its own, then removed.
 ## Calls `on_progress(done, total)`. Returns at once where shaders compile quickly (High graphics).
@@ -559,6 +571,23 @@ func prewarm_look(look: Dictionary, side: String, on_progress := Callable()) -> 
 	for fx: Node3D in [BoardGlowFX.create(side, str(full["glow"]), Board3D.FRAME_TOP), AmbienceFX.create(side, str(full["ambience"]))]:
 		if fx:
 			stand.add_child(fx)
+	# A player still on the default board or arena will see this look's (_table_item): warm those too.
+	var own := Loadout.complete(Loadout.items)
+	if str(own["board"]) == Loadout.DEFAULTS["board"] and str(full["board"]) != str(own["board"]):
+		for part: Array in [["frame", board._frame], ["outline", board._frame_hull], ["bed", board._bed], ["divider", board._divider]]:
+			var shape := MeshInstance3D.new()
+			shape.mesh = (part[1] as MeshInstance3D).mesh
+			shape.material_override = CosmeticLibrary.board_material(str(full["board"]), part[0])
+			stand.add_child(shape)
+		for part: String in ["tile_a", "tile_b"]:
+			var tile := MeshInstance3D.new()
+			tile.mesh = (board._tile_sets["%s/%s" % [board.my_side, part]] as MeshInstance3D).mesh
+			tile.material_override = CosmeticLibrary.board_material(str(full["board"]), part)
+			stand.add_child(tile)
+	if str(own["arena"]) == Loadout.DEFAULTS["arena"] and str(full["arena"]) != str(own["arena"]):
+		var scenery := Arena3D.new()  # No environment or light to change: just its props and ground.
+		stand.add_child(scenery)
+		scenery.set_arena(str(full["arena"]))
 	await get_tree().process_frame  # Some parts set their materials a frame after they're added.
 	var pending: Array[GeometryInstance3D] = []
 	var fresh_keys := {}

@@ -6,8 +6,8 @@ extends RefCounted
 
 const CATEGORIES := [
 	{"key": "ui_theme", "label": "Interface", "blurb": "The look of the whole game outside the board: menus, buttons, cards, fonts and colours. Only you see it."},
-	{"key": "arena", "label": "Arenas", "blurb": "The world around your board. Only you see it."},
-	{"key": "board", "label": "Boards", "blurb": "The board itself, as you see it."},
+	{"key": "arena", "label": "Arenas", "blurb": "The world around the board. Opponents still on the default arena see yours too."},
+	{"key": "board", "label": "Boards", "blurb": "The board itself. Opponents still on the default board see yours too."},
 	{"key": "territory", "label": "Territory", "blurb": "How your half of the board looks. Your opponent sees it too."},
 	{"key": "chip", "label": "Chips", "blurb": "The material and colours of your pieces."},
 	{"key": "shape", "label": "Chip Shapes", "blurb": "The shape of your pieces: orbs, coins, dice and more. Your opponent sees it too."},

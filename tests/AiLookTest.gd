@@ -2,7 +2,7 @@ extends SmokeTestBase
 ## The practice AI's look (AiLooks): whole themed sets with real items in every category, a handful
 ## of toppers and table decors each in its own place, rarer extras for the General, the running
 ## holiday's set most of the time; the intro card names the set before the match, and the match
-## dresses the AI's side in it. With a renderer it also warms the look on Low graphics (the browser
+## dresses the AI's side in it (and the table in its board and arena while the player's are defaults). With a renderer it also warms the look on Low graphics (the browser
 ## path) and saves shots with --out=<dir>.
 ##   godot --headless --path . res://tests/AiLookTest.tscn
 ##   godot --path . --rendering-driver opengl3 --resolution 1280x720 res://tests/AiLookTest.tscn -- --out=<dir>
@@ -67,6 +67,9 @@ func _intro_and_match() -> void:
 	var choice := Graphics.get_choice()
 	if rendered:
 		Graphics.set_choice("low")  # The browser path: the look warms up behind the card.
+	var saved := {"board": Loadout.items.get("board"), "arena": Loadout.items.get("arena")}
+	Loadout.items["board"] = Loadout.DEFAULTS["board"]  # A player still on the defaults...
+	Loadout.items["arena"] = Loadout.DEFAULTS["arena"]
 	AiIntroCard.start(ui, SalpakanAI.Difficulty.HARD, PowerupLibrary.MODE_OFF)
 	await frames(4)
 	var texts := ui.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
@@ -80,6 +83,19 @@ func _intro_and_match() -> void:
 	var decors := board.decors_of(Ranks.BLACK)
 	check(toppers != null and toppers.get_child_count() >= AiLooks.TOPPERS.x, "its toppers stand along its rims")
 	check(decors != null and decors.get_child_count() >= AiLooks.DECORS.x, "its decors sit beside its half")
+	check(board.board_theme == str(look["board"]) and game.arena.current == str(look["arena"]),
+		"a player on the default board and arena sees the AI's (%s, %s)" % [board.board_theme, game.arena.current])
+	var mine: String = CosmeticCatalog.items("board").keys().filter(func(b: String) -> bool:
+		return b != Loadout.DEFAULTS["board"] and b != str(look["board"]))[0]
+	Loadout.items["board"] = mine
+	game.refresh_cosmetics()
+	check(board.board_theme == mine and game.arena.current == str(look["arena"]), "a board of their own is what they see; the AI's arena stays")
+	for key: String in saved:
+		if saved[key] == null:
+			Loadout.items.erase(key)
+		else:
+			Loadout.items[key] = saved[key]
+	game.refresh_cosmetics()
 	var shape := ChipShapes.slug_or_default(str(look["shape"]))
 	check(board.pieces.values().filter(func(p: Piece3D) -> bool: return p.side == Ranks.BLACK).all(
 		func(p: Piece3D) -> bool: return p.shape == shape), "its pieces wear the set's shape")

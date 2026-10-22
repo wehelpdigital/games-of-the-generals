@@ -55,6 +55,7 @@ var _main_box: VBoxContainer
 var _side_box: VBoxContainer
 var _panels: Array[Control] = []
 var _boot_camp: Control  # The Boot Camp strip: under the tiles, not with the other banners.
+var _phone_landscape := false  # Phones play in landscape: two columns, everything a swipe away.
 
 # Layout containers.
 var _wide: MarginContainer
@@ -311,7 +312,7 @@ func _fill_tiles() -> void:
 			continue
 		var action := _open_guild if target == "guilds" else func() -> void: ui.show_screen(target, {"back": "dashboard"})
 		var t := ProfileUi.tile(spec[0], spec[1], spec[2], action)
-		t.custom_minimum_size.y = 80
+		t.custom_minimum_size.y = 70 if _phone_landscape else 80
 		_tile_grid.add_child(t)
 		if target == "friends":
 			_friends_badge = UnreadBadge.new()  # Friend requests waiting.
@@ -343,21 +344,31 @@ func _fill_play() -> void:
 	_play_box.add_child(head)
 	if ui.has_screen("ranked"):
 		_play_box.add_child(ProfileUi.play_button("Ranked Match", "Your level only - win +60 XP",
-			_theme["accent"], func() -> void: ui.show_screen("ranked"), 74 if _portrait else 62, "swords"))
+			_theme["accent"], func() -> void: ui.show_screen("ranked"), 74 if _portrait else (52 if _phone_landscape else 62), "swords"))
 	var row := ProfileUi.flex(10)  # Side by side, or stacked (phones, and the narrow left column).
 	_play_row = row
-	row.vertical = ProfileUi.narrow or not _portrait
+	row.vertical = _stack_play_row()
 	var quick := ProfileUi.play_button("Quick Match", "Anyone online", _theme["accent2"],
-		func() -> void: ui.require_login("lobby"), 64 if _portrait else 54, "globe")
+		func() -> void: ui.require_login("lobby"), 64 if _portrait else (48 if _phone_landscape else 54), "globe")
 	quick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(quick)
 	if ui.has_screen("rooms"):
-		var rooms := ProfileUi.play_button("Rooms", "Host or join", AppTheme.PURPLE if AppTheme.theme_id == UiThemes.DEFAULT else AppTheme.PRIMARY, func() -> void: ui.show_screen("rooms"), 64 if _portrait else 54, "users")
+		var rooms := ProfileUi.play_button("Rooms", "Host or join", AppTheme.PURPLE if AppTheme.theme_id == UiThemes.DEFAULT else AppTheme.PRIMARY, func() -> void: ui.show_screen("rooms"), 64 if _portrait else (48 if _phone_landscape else 54), "users")
 		rooms.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(rooms)
 	_play_box.add_child(row)
 	_play_box.add_child(ProfileUi.play_button("Play vs AI", "Practice offline", AppTheme.MINT if AppTheme.theme_id == UiThemes.DEFAULT else AppTheme.SUCCESS,
-		func() -> void: ui.show_screen("ai_setup"), 58 if _portrait else 50, "robot"))
+		func() -> void: ui.show_screen("ai_setup"), 58 if _portrait else (48 if _phone_landscape else 50), "robot"))
+
+
+## Quick Match and Rooms stack in narrow columns (phones upright, the desktop's left column, and
+## small landscape phones); they sit side by side otherwise.
+func _stack_play_row() -> bool:
+	if ProfileUi.narrow:
+		return true
+	if _phone_landscape:
+		return _frame.size.x < 800.0
+	return not _portrait
 
 
 func _add_registry_panels() -> void:
@@ -430,9 +441,12 @@ func _layout() -> void:
 	# The three-column layout needs about 1100 px; narrower screens (landscape phones, tablets)
 	# get the single scrolling column too, centred and at most COLUMN_MAX wide.
 	var was_portrait := _portrait
-	_portrait = phone_portrait or view.x < WIDE_MIN
-	if was_portrait != _portrait and _play_box.get_child_count() > 0:
+	var was_compact := _phone_landscape
+	_phone_landscape = UiScale.is_phone() and view.x > view.y
+	_portrait = phone_portrait or (view.x < WIDE_MIN and not _phone_landscape)
+	if (was_portrait != _portrait or was_compact != _phone_landscape) and _play_box.get_child_count() > 0:
 		_fill_play()
+		_fill_tiles()
 	var short := view.y < 560.0  # Landscape phones: the logo is dropped and the header scrolls too.
 	_wide.visible = not _portrait
 	_tall.visible = _portrait
@@ -442,7 +456,7 @@ func _layout() -> void:
 	_fit_tiles()
 	_arrange_header()
 	if _play_row:
-		_play_row.vertical = ProfileUi.narrow or not _portrait
+		_play_row.vertical = _stack_play_row()
 	if _portrait:
 		_logo_holder.visible = not short
 		_put(_logo_holder, _tall_top, 0)
@@ -455,8 +469,28 @@ func _layout() -> void:
 			if part:
 				_put(part, _tall_list)
 		_side_box.custom_minimum_size.y = 460.0 if _has_side else 0.0
+	elif _phone_landscape:
+		# Landscape phones: a slim header, then two columns. On the left, play, the tiles and the
+		# cards under them (a swipe scrolls); on the right, the global chat at full height.
+		_logo_holder.visible = false
+		_put(_header, _wide_top, 0)
+		(_left_list.get_parent() as Control).custom_minimum_size.x = roundf(view.x * (0.5 if view.x < 800.0 else 0.52))
+		_right_col.visible = false
+		_put(_banners, _center_col, 0)
+		for part: Control in [_play_card, _tiles_card, _season_card, _boot_camp, _main_box]:
+			if part:
+				_put(part, _left_list)
+		if _boot_camp:
+			_boot_camp.size_flags_horizontal = Control.SIZE_FILL
+		_season_card.set_compact(true)
+		_side_box.custom_minimum_size.y = 0.0
+		_put(_side_box, _center_col)
+		for panel: Control in _side_box.get_children():  # The chat column gives a little on small phones.
+			panel.custom_minimum_size.x = 220.0
 	else:
 		_logo_holder.visible = true
+		_right_col.visible = true
+		(_left_list.get_parent() as Control).custom_minimum_size.x = LEFT_WIDTH
 		_put(_header, _wide_top, 0)
 		_put(_banners, _center_col, 0)  # Above the chat, so the play column keeps its height.
 		_put(_play_card, _left_list)
@@ -485,15 +519,15 @@ func _arrange_header() -> void:
 	_put(_avatar_button, _row1)
 	_put(_names, _row1)
 	_names.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _portrait else Control.SIZE_FILL
-	_names.custom_minimum_size.x = 84.0 if _portrait else 190.0
+	_names.custom_minimum_size.x = 84.0 if _portrait else (100.0 if _phone_landscape else 190.0)
 	# Phones: the first row holds the photo, name, bell, settings and log-out, so slimmer buttons.
-	for b: Button in [_bell_button, _settings_button, _logout_button]:
-		b.custom_minimum_size.x = 46.0 if _portrait else 52.0
-	_xp_bar.custom_minimum_size.x = 72.0 if _portrait else 190.0
+	for b: Button in [_bell_button, _settings_button, _logout_button, _reward_button]:
+		b.custom_minimum_size.x = 46.0 if _portrait or _phone_landscape else 52.0
+	_xp_bar.custom_minimum_size.x = 72.0 if _portrait else (120.0 if _phone_landscape else 190.0)
 	# Phones: slimmer side padding on the credits and guild buttons, so the XP bar beside them
 	# keeps its room (wide theme fonts too).
 	for b: Button in [_credits_button, _guild_button]:
-		_slim(b, _portrait)
+		_slim(b, _portrait or _phone_landscape)
 	if _portrait:
 		# Phones: name, bell, settings and log-out on the first row; XP, credits and guild on the second.
 		_put(_bell_button, _row1)
@@ -513,7 +547,11 @@ func _arrange_header() -> void:
 		_row1.add_child(_header_spacer())
 		_put(_logo_holder, _row1)
 		_row1.add_child(_header_spacer())
-		_put(_guild_button, _row1)
+		# Small landscape phones (SE-sized) drop the guild chip: the Guild tile is a tap away.
+		if not (_phone_landscape and _frame.size.x < 800.0):
+			_put(_guild_button, _row1)
+		elif _guild_button.get_parent():
+			_guild_button.get_parent().remove_child(_guild_button)
 		_put(_credits_button, _row1)
 		_put(_reward_button, _row1)
 		_put(_bell_button, _row1)
@@ -612,7 +650,7 @@ func _refresh_profile() -> void:
 		_rank_label.text += "  -  " + title
 	_show_xp()
 	# Phones drop the "cr": the gold button already says credits, and the row must fit.
-	_credits_button.text = ProfileUi.grouped(Profile.credits()) + ("" if _portrait else " cr")
+	_credits_button.text = ProfileUi.grouped(Profile.credits()) + ("" if _portrait or _phone_landscape else " cr")
 	var guild := Profile.my_guild()
 	if guild.is_empty():
 		_guild_button.text = "Guilds"

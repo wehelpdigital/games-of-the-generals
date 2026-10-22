@@ -96,7 +96,7 @@ func _ready() -> void:
 	await _show(ui, "guild", {"id": 3}, "guild_visitor", 1.0)
 	await _show(ui, "dashboard", {}, "dash_rookie", 1.0)
 	if _wanted("dash_hand"):
-		# The home keeps the hand as the My Hand tile; the binder is where it shows.
+		# The home keeps the hand as the Powerups tile; the binder is where it shows.
 		await _show(ui, "powerups", {}, "dash_hand", 1.0)
 	var major := _profile.duplicate(true)
 	major["guild"] = null

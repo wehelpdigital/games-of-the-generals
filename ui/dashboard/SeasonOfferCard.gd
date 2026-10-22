@@ -1,79 +1,147 @@
 class_name SeasonOfferCard
 extends PanelContainer
-## Dashboard card for the running season's shop offer (ServerConfig "season"): its name, how long
-## it lasts, a peek at a few of its items and a button into the shop's Seasonal shelf. Hidden when
-## no season is live.
+## Home banner for the running season's shop offer (ServerConfig "season"): a badge in the
+## season's colour, its name, how long it lasts, a strip of its items and a button into the shop's
+## Seasonal shelf. Sits above the global chat, as wide as it; on narrow cards the button drops
+## under the pictures. Hidden when no season is live.
 
-const PEEK := 4  # Item pictures shown on the card.
+const PEEK := 5  # Item pictures shown on the card.
+const NARROW := 520.0  # Below this card width the button goes under the pictures.
+## Twemoji code points for each occasion's badge (assets/emoji).
+const BADGES := {"lunar_new_year": "1f9e7", "valentines": "1f498", "summer": "1f3d6", "fiesta": "1f38a",
+	"kalayaan": "1f1f5-1f1ed", "halloween": "1f383", "thanksgiving": "1f983", "christmas": "1f384",
+	"new_year": "1f386"}
 
 var _ui: UIRoot
+var _theme: Dictionary = {}
+var _slug := ""
+var _badge: PanelContainer
+var _badge_icon: TextureRect
+var _eyebrow: Label
 var _title: Label
-var _left: Label
 var _blurb: Label
+var _top: HBoxContainer
 var _peek: HBoxContainer
+var _foot: HBoxContainer
 var _count: Label
 var _button: Button
 
 
 func _init() -> void:
 	visible = false
-	var box := AppTheme.vbox(10)
+	var box := AppTheme.vbox(12)
 	add_child(box)
-	var head := AppTheme.hbox(8)
-	head.add_child(ProfileUi.eyebrow("Season offer", AppTheme.PINK))
-	head.add_child(AppTheme.spacer())
-	_left = AppTheme.label("", "MutedLabel", 14)
-	head.add_child(_left)
-	box.add_child(head)
-	_title = AppTheme.label("", "HeadingLabel", 26)
+	_top = AppTheme.hbox(14)
+	box.add_child(_top)
+	_badge = PanelContainer.new()
+	_badge.custom_minimum_size = Vector2(68, 68)
+	_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_badge_icon = TextureRect.new()
+	_badge_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_badge_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_badge_icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_badge_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_badge.add_child(_badge_icon)
+	_top.add_child(_badge)
+	var words := AppTheme.vbox(2)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_eyebrow = ProfileUi.eyebrow("Season offer")
+	words.add_child(_eyebrow)
+	_title = AppTheme.label("", "HeadingLabel", 28)
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(_title)
+	words.add_child(_title)
 	_blurb = ProfileUi.wrap("", 15, AppTheme.MUTED)
-	box.add_child(_blurb)
+	words.add_child(_blurb)
+	_top.add_child(words)
 	_peek = AppTheme.hbox(8)
 	box.add_child(_peek)
-	var foot := AppTheme.hbox(10)
+	_foot = AppTheme.hbox(10)
 	_count = AppTheme.label("", "MutedLabel", 15)
 	_count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_count.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	foot.add_child(_count)
-	_button = ProfileUi.colored_button("Shop the collection", AppTheme.PINK, Color.WHITE, _open_shop, 46)
-	_button.add_theme_font_size_override("font_size", 17)
-	foot.add_child(_button)
-	box.add_child(foot)
+	_foot.add_child(_count)
+	box.add_child(_foot)
+	_button = ProfileUi.colored_button("Shop the collection", AppTheme.PINK, Color.WHITE, _open_shop, 48)
+	_button.add_theme_font_size_override("font_size", 18)
+	_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_top.add_child(_button)
+	resized.connect(_reflow)
 
 
 func setup(ui_root: UIRoot) -> void:
 	_ui = ui_root
 
 
+## `theme`: the home's DashboardThemes look (card colour); the season tints it.
 func set_colors(theme: Dictionary) -> void:
-	add_theme_stylebox_override("panel", DashboardThemes.card_style(theme))
-	ProfileUi.paint_button(_button, theme["accent"])
+	_theme = theme
+	_paint()
 
 
 func refresh() -> void:
 	var season: Variant = ServerConfig.get_value("season")
-	var slug := str(season.get("slug", "")) if season is Dictionary else ""
-	visible = slug != "" and ApiManager.is_logged_in()
+	_slug = str(season.get("slug", "")) if season is Dictionary else ""
+	visible = _slug != "" and ApiManager.is_logged_in()
 	if not visible:
 		return
 	_title.text = str(season.get("name", "Season"))
 	var about: Variant = season.get("description")
-	_blurb.text = str(about) if about != null else ""
+	_blurb.text = str(about) if about != null and str(about) != "" else str(Seasons.OCCASIONS.get(_slug, {}).get("blurb", ""))
 	_blurb.visible = _blurb.text != ""
 	var left := EconomyUi.time_left(str(season.get("ends_at", "")) if season.get("ends_at") != null else "")
-	_left.text = "%s left" % left if left != "" else ""
-	var items := _season_items(slug)
-	_count.text = "%d items" % items.size() if not items.is_empty() else ""
+	_eyebrow.text = ("SEASON OFFER  ·  %s LEFT" % left.to_upper()) if left != "" else "SEASON OFFER"
+	_badge_icon.texture = EmojiPicker.texture(BADGES.get(_slug, "1f389"))
+	var items := _season_items(_slug)
+	_count.text = "%d items in the collection" % items.size() if not items.is_empty() else ""
 	ProfileUi.clear(_peek)
 	for item: Array in items.slice(0, PEEK):
 		# ThumbView: shop pictures come from the website, loading (with a shimmer) once on screen.
-		var picture := ThumbView.new(item[0], item[1], 64.0)
+		var picture := ThumbView.new(item[0], item[1], 72.0)
 		picture.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		picture.tooltip_text = str(CosmeticCatalog.info(item[0], item[1]).get("name", item[1]))
 		_peek.add_child(picture)
 	_peek.visible = _peek.get_child_count() > 0
+	_paint()
+	_reflow()
+
+
+## The card in the home's style, washed with the season's colour: a tinted face, a border, badge
+## and button in the season colour, and the title darkened from it until it reads.
+func _paint() -> void:
+	if _theme.is_empty():
+		return
+	var tint := Seasons.color_of(_slug) if _slug != "" else Color(_theme["accent"])
+	var style := DashboardThemes.card_style(_theme)
+	style.bg_color = Color(_theme["card"]).lerp(tint, 0.1)
+	style.border_color = tint.darkened(0.35)
+	add_theme_stylebox_override("panel", style)
+	var badge := ProfileUi.box(tint, 999, 3)
+	badge.set_content_margin_all(12)
+	_badge.add_theme_stylebox_override("panel", badge)
+	ProfileUi.paint_button(_button, tint)
+	var fg := AppTheme.readable_on(tint)
+	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		_button.add_theme_color_override(state, fg)
+	_button.add_theme_constant_override("outline_size", 6 if fg == Color.WHITE else 0)
+	var title := tint
+	for i in 8:  # Large text: 3:1 on the card is enough.
+		if UiThemes.contrast(title, style.bg_color) >= 3.0:
+			break
+		title = title.darkened(0.12)
+	_title.add_theme_color_override("font_color", title)
+
+
+## Wide cards: the button beside the name. Narrow ones: under the pictures, full width.
+func _reflow() -> void:
+	var narrow := size.x > 0.0 and size.x < NARROW
+	var home: Control = _foot if narrow else _top
+	if _button.get_parent() != home:
+		_button.reparent(home, false)
+	_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL if narrow else Control.SIZE_SHRINK_END
+	_count.visible = not narrow and _count.text != ""
+	_foot.visible = narrow or _count.text != ""
 
 
 ## [category, slug] of every cosmetic tagged with this season, in catalogue order.

@@ -91,7 +91,7 @@ static func box(bg: Color, radius: int, border: int, border_color := AppTheme.IN
 static func play_button(title: String, subtitle: String, bg: Color, action: Callable, height := 76.0, icon := "") -> Button:
 	var b := colored_button("", bg, Color.WHITE, action, height)
 	var row := AppTheme.hbox(12)
-	on_face(b, row, 18, 14)
+	on_face(b, row, 18, 14, 0.0)  # Title and subtitle centred on the face (the lift reads high here).
 	row.alignment = BoxContainer.ALIGNMENT_BEGIN
 	var compact := height < 70.0
 	if icon != "":

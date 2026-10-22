@@ -11,7 +11,7 @@ const WIDE_MIN := 1100.0  ## Below this width the dashboard is one scrolling col
 const COLUMN_MAX := 680.0
 const SIDE_WIDTH := 310.0
 ## Registry panels the home keeps as icons instead: the daily reward is the gift in the top bar,
-## the powerup hand is the My Hand tile.
+## the powerup hand is the Powerups tile.
 const HIDDEN_PANELS := ["res://ui/dashboard/DailyRewardBanner.gd", "res://ui/dashboard/PowerupLoadoutCard.gd"]
 
 var _theme: Dictionary = DashboardThemes.get_theme("classic")
@@ -52,6 +52,7 @@ var _season_card: SeasonOfferCard
 var _main_box: VBoxContainer
 var _side_box: VBoxContainer
 var _panels: Array[Control] = []
+var _boot_camp: Control  # The Boot Camp strip: under the tiles, not with the other banners.
 
 # Layout containers.
 var _wide: MarginContainer
@@ -279,7 +280,7 @@ func _fill_tiles() -> void:
 	var specs := [
 		["My Board", "board", AppTheme.PINK, "my_board"],
 		["Shop", "cart", AppTheme.GOLD, "shop"],
-		["My Hand", "bolt", AppTheme.PURPLE, "powerups"],
+		["Powerups", "bolt", AppTheme.PURPLE, "powerups"],
 		["Next Level", "ranks", AppTheme.BRONZE, "ranks"],
 		["Rankings", "trophy", AppTheme.BLUE, "leaderboard"],
 		["Friends", "users", AppTheme.PINK, "friends"],
@@ -348,6 +349,9 @@ func _add_registry_panels() -> void:
 				continue
 			var panel: Control = (entry["script"] as Script).new()
 			var parent: Control = {"banner": _banners, "main": _main_box, "side": _side_box}[slot]
+			if (entry["script"] as Script).resource_path == "res://ui/widgets/BootCampCard.gd":
+				_boot_camp = panel
+				parent = _left_list  # Placed for real by _layout().
 			parent.add_child(panel)
 			_panels.append(panel)
 			if slot == "side":
@@ -428,8 +432,9 @@ func _layout() -> void:
 			_put(_header, _tall_list, 0)
 		else:
 			_put(_header, _tall_top, 1)
-		for part: Control in [_banners, _play_card, _tiles_card, _season_card, _main_box, _side_box]:
-			_put(part, _tall_list)
+		for part: Control in [_banners, _play_card, _tiles_card, _boot_camp, _season_card, _main_box, _side_box]:
+			if part:
+				_put(part, _tall_list)
 		_side_box.custom_minimum_size.y = 460.0 if _has_side else 0.0
 	else:
 		_logo_holder.visible = true
@@ -437,10 +442,14 @@ func _layout() -> void:
 		_put(_banners, _center_col, 0)  # Above the chat, so the play column keeps its height.
 		_put(_play_card, _left_list)
 		_put(_tiles_card, _left_list)
+		if _boot_camp:
+			_put(_boot_camp, _left_list)  # "New to Salpakan?" under the tiles.
+			_boot_camp.size_flags_horizontal = Control.SIZE_FILL
 		_side_box.custom_minimum_size.y = 0.0
-		# Global chat takes the middle; the season offer and module cards (missions) the right.
+		# The middle: the season offer as wide as the global chat under it. Module cards (missions)
+		# on the right.
+		_put(_season_card, _center_col)
 		_put(_side_box, _center_col)
-		_put(_season_card, _right_list)
 		_put(_main_box, _right_list)
 		_right_scroll.visible = true
 		_right_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL

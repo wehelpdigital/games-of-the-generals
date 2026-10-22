@@ -16,10 +16,16 @@ const QUICK_STEP_MAX := 300.0    ## A Quick Step turn shows no clock but still e
 const VISIBLE_EFFECTS := ["time_extension", "time_squeeze", "quick_step", "freeze", "sabotage",
 	"blitz", "time_steal", "roadblock", "haste", "ceasefire", "overclock", "hurry_up", "time_bank",
 	"last_second", "morale_boost", "barbed_wire", "flood", "bunker", "radio_silence", "time_loan", "second_wind",
-	"last_stand", "red_tape", "rapid_fire", "shield_wall", "hold_the_line", "high_ground"]
+	"last_stand", "red_tape", "rapid_fire", "shield_wall", "hold_the_line", "high_ground", "clock_roulette",
+	"sudden_death", "momentum", "momentum_bonus", "mirror_clock", "tariff", "lucky_wheel", "drill_sergeant", "bounty",
+	"padlock", "embargo", "keep_out", "firewall"]
 ## Effects that change a turn's seconds by their `seconds` (Blitz halves it, Overclock doubles it,
-## Hurry Up caps it).
-const CLOCK_EFFECTS := ["time_extension", "time_squeeze", "time_steal", "time_bank", "time_loan", "second_wind"]
+## CAP_EFFECTS cap it).
+const CLOCK_EFFECTS := ["time_extension", "time_squeeze", "time_steal", "time_bank", "time_loan", "second_wind",
+	"clock_roulette", "momentum_bonus", "lucky_wheel"]
+## Effects that cap a turn's seconds at their `seconds`: Hurry Up, Sudden Death, Mirror Clock (once its
+## turn is timed).
+const CAP_EFFECTS := ["hurry_up", "sudden_death", "mirror_clock"]
 ## Cleanse: the opponent's effects on the user it ends.
 const CLEANSABLE := ["freeze", "time_squeeze", "hurry_up", "blitz", "time_steal", "ceasefire", "radio_silence",
 	"red_tape", "sabotage", "hold_the_line"]
@@ -40,6 +46,7 @@ var turn_seconds := 0             ## Base allotment; 0 = no timers.
 var turn_deadline := 0.0          ## When the running turn ends; 0 = no clock.
 var turn_paused := false          ## Quick Step: no clock shown (the turn still ends after 5 min).
 var turn_allotment := 0           ## Seconds the running turn was given (after modifiers).
+var _turn_started := 0.0          ## When the running turn (or its Fresh Clock) began, for Mirror Clock.
 var timeouts := {Ranks.WHITE: 0, Ranks.BLACK: 0}
 var clock := Callable(Time, "get_unix_time_from_system")
 
@@ -50,6 +57,7 @@ var loadouts := {Ranks.WHITE: [], Ranks.BLACK: []}
 var used := {Ranks.WHITE: [], Ranks.BLACK: []}
 var _used_log := {Ranks.WHITE: [], Ranks.BLACK: []}  # play order, for Recall, Echo and Copycat
 var _shown_as := {Ranks.WHITE: {}, Ranks.BLACK: {}}  # card -> the card a Bluff showed the opponent
+var _fleeting := {Ranks.WHITE: [], Ranks.BLACK: []}  # Quick Draw: unplayed cards held only for this turn
 
 var _pending_flag: Dictionary = {}  # {id, side} while a flag waits out the reply on the goal row
 var _next_id := 0
@@ -89,6 +97,7 @@ func set_loadout(side: String, ids: Array) -> void:
 	used[side] = []
 	_used_log[side] = []
 	_shown_as[side] = {}
+	_fleeting[side] = []
 
 
 func is_over() -> bool:
@@ -150,7 +159,7 @@ func legal_moves(side: String) -> Array[Dictionary]:
 ## "" when a piece of `side` may step from `from` to `to` right now (MoveRules on the server): one
 ## square orthogonally, or a 2-square straight dash under Haste (never over a piece or a barrier);
 ## never onto its own piece or a barred square (Roadblock, Barbed Wire, Flood), no attack on a piece
-## in a Bunker, and no attacks during a Ceasefire.
+## in a Bunker, no attacks during a Ceasefire, and none by a piece a Drill Sergeant pinned.
 func step_problem(side: String, from: Vector2i, to: Vector2i) -> String:
 	if not Ranks.in_bounds(to):
 		return "That square is off the board."
@@ -176,6 +185,8 @@ func step_problem(side: String, from: Vector2i, to: Vector2i) -> String:
 			return "Barbed wire bars that square."
 		"flood":
 			return "That column is flooded."
+	if not target.is_empty() and not _effect("drill_sergeant", side, str(piece_at(from).get("id", "")), _turns[side]).is_empty():
+		return "A Drill Sergeant has that piece pinned: it can't attack this turn."
 	if not target.is_empty() and in_ceasefire(side):
 		return "Ceasefire: you can't attack this turn."
 	return ""
@@ -458,10 +469,14 @@ func use_powerup(side: String, id: String, target := {}) -> Dictionary:
 		return _fail("You didn't bring that powerup to this match.")
 	if used[side].has(id):
 		return _fail("You already used that powerup in this match.")
+	if is_padlocked(side, id):
+		return _fail("That card is padlocked for now.")
 	if is_sabotaged(side):
 		return _fail("Sabotaged! You can't use powerups this turn.")
 	if PowerupLibrary.kind(id) == "intel" and in_radio_silence(side):
 		return _fail("Radio silence! No intel powerups this turn.")
+	if id in PowerupLibrary.GAINERS and in_embargo(side):
+		return _fail("Embargo! You can't play cards that add cards to a hand this turn.")
 	if used_this_turn(side) >= per_turn_limit(side, _turns[side]):
 		return _fail("You can't use another powerup this turn.")
 	# An opponent's Counterspell eats the card (never a Dispel): spent, no effect, the turn goes on.
@@ -473,6 +488,14 @@ func use_powerup(side: String, id: String, target := {}) -> Dictionary:
 	used[side].append(id)
 	_used_log[side].append(id)
 	_usage = {"side": side, "turn": _turns[side], "count": used_this_turn(side) + 1}
+	# Insurance: a countered card comes back to the hand.
+	var insured := countered and _consume("insurance", side)
+	if insured:
+		used[side].erase(id)
+		_fleeting[side].erase(id)
+		outcome["private"]["insured"] = true
+		outcome["public"]["insured"] = true
+	var tariff := _tariff(side, PowerupLibrary.consumes_turn(id) and not countered)
 	var shown: String = outcome.get("shown_as", id)  # A Bluff shows the opponent another card.
 	if shown != id:
 		_shown_as[side][id] = shown
@@ -488,6 +511,8 @@ func use_powerup(side: String, id: String, target := {}) -> Dictionary:
 		event["fog_lifted"] = true
 	if countered:
 		event["countered"] = true
+	if tariff > 0:
+		event["tariff"] = tariff
 	return {"ok": true, "error": "", "result": {"id": id, "private": outcome.get("private", {})}, "event": event,
 		"ends_turn": ends_turn, "forget": outcome.get("forget", [])}
 
@@ -495,13 +520,38 @@ func use_powerup(side: String, id: String, target := {}) -> Dictionary:
 func can_use_powerup(side: String, id: String) -> bool:
 	return not is_over() and turn == side and loadouts[side].has(id) and not used[side].has(id) \
 		and not is_sabotaged(side) and used_this_turn(side) < per_turn_limit(side, _turns[side]) \
-		and not (PowerupLibrary.kind(id) == "intel" and in_radio_silence(side))
+		and not (PowerupLibrary.kind(id) == "intel" and in_radio_silence(side)) and not is_padlocked(side, id) \
+		and not (id in PowerupLibrary.GAINERS and in_embargo(side))
+
+
+## Padlock: `side` can't play that card during its current turn.
+func is_padlocked(side: String, id: String) -> bool:
+	for e: Dictionary in _effects:
+		if e["type"] == "padlock" and e["side"] == side and e["card"] == id \
+				and _turns[side] >= int(e["from_turn"]) and _turns[side] <= int(e["to_turn"]):
+			return true
+	return false
+
+
+## Embargo: `side` can't play cards that add cards to a hand this turn.
+func in_embargo(side: String) -> bool:
+	return not _effect("embargo", side, "", _turns[side]).is_empty()
+
+
+## Quick Draw: whether that card is only in `side`'s hand until its turn ends.
+func is_fleeting(side: String, id: String) -> bool:
+	return _fleeting[side].has(id) and not used[side].has(id)
 
 
 ## How many powerups `side` may play in that turn of its own: one under Red Tape, two more with Rapid Fire.
 func per_turn_limit(side: String, at_turn: int) -> int:
 	var limit := 1 if not _effect("red_tape", side, "", at_turn).is_empty() else PowerupLibrary.MAX_PER_TURN
 	return limit + (PowerupLibrary.RAPID_FIRE_EXTRA if not _effect("rapid_fire", side, "", at_turn).is_empty() else 0)
+
+
+## How many cards `side` has played so far (Late Bloomer).
+func played_count(side: String) -> int:
+	return _used_log[side].size()
 
 
 ## The cards `side` played, as its opponent saw them (a Bluff shows as another card).
@@ -612,6 +662,8 @@ func rules_view(viewer: String) -> Dictionary:
 		var slot := {"id": id, "used": used[viewer].has(id)}
 		if _shown_as[viewer].has(id):
 			slot["shown_as"] = _shown_as[viewer][id]
+		if is_fleeting(viewer, id):
+			slot["fleeting"] = true
 		slots.append(slot)
 	var my_turn := turn == viewer and not is_over()
 	var next_turn: int = _turns[viewer] if my_turn else _turns[viewer] + 1
@@ -871,6 +923,8 @@ func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
 			_intel[side].append({"type": "radar_sweep", "x": center.x, "y": center.y, "found": found, "move_number": move_number})
 			return {"private": {"x": center.x, "y": center.y, "found": found}}
 		"code_breaker":
+			if _lockbox(enemy):
+				return _lockboxed()
 			var cards: Array = loadouts[enemy].filter(func(card: String) -> bool: return not used[enemy].has(card))
 			_intel[side].append({"type": "code_breaker", "cards": cards.duplicate(), "move_number": move_number})
 			return {"private": {"cards": cards}}
@@ -949,6 +1003,7 @@ func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
 			if back == "":
 				return {"error": "You haven't played another powerup yet."}
 			used[side].erase(back)
+			_fleeting[side].erase(back)
 			return {"private": {"recalled": back}, "public": {"recalled": back}}
 		"overclock":
 			return _window(id, side, side, now_turn + 1, PowerupLibrary.OVERCLOCK_TURNS)
@@ -956,6 +1011,7 @@ func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
 			if turn_paused or turn_seconds <= 0 or turn_deadline <= 0.0:
 				return {"error": "Your clock isn't running this turn."}
 			turn_deadline = now() + float(turn_allotment)
+			_turn_started = now()
 			timeouts[side] = 0
 			return {"private": {"seconds": turn_allotment}, "public": {"seconds": turn_allotment}}
 		"hurry_up":
@@ -1469,6 +1525,8 @@ func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
 				unmasked.append({"piece_id": seen["id"], "rank": rank})
 			return {"private": {"piece_id": pawn["id"], "pieces": unmasked}, "public": {"piece_id": pawn["id"]}}
 		"card_swap":
+			if _lockbox(enemy):
+				return _lockboxed()
 			var pairs: Array = []
 			for give: String in _unplayed(side):
 				for take: String in _unplayed(enemy):
@@ -1477,8 +1535,8 @@ func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
 			if pairs.is_empty():
 				return {"error": "There are no two cards to swap."}
 			var pair: Array = pairs.pick_random()
-			loadouts[side][loadouts[side].find(pair[0])] = pair[1]
-			loadouts[enemy][loadouts[enemy].find(pair[1])] = pair[0]
+			_replace_slot(side, pair[0], pair[1])
+			_replace_slot(enemy, pair[1], pair[0])
 			var swapped := {"gave": pair[0], "took": pair[1]}
 			return {"private": swapped, "public": swapped.duplicate()}
 		"spring_trap":
@@ -1506,6 +1564,8 @@ func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
 			_add_effect("vengeance", side, side, {"from_turn": now_turn + 1, "to_turn": now_turn + PowerupLibrary.VENGEANCE_TURNS})
 			return {"private": {"turns": PowerupLibrary.VENGEANCE_TURNS}}
 		"pickpocket":
+			if _lockbox(enemy):
+				return _lockboxed()
 			var loot: Array = _unplayed(enemy).filter(func(card: String) -> bool: return not loadouts[side].has(card))
 			if loot.is_empty():
 				return {"error": "They have no card you could take."}
@@ -1572,7 +1632,7 @@ func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
 			for card: String in old:
 				var pool: Array = PowerupLibrary.ids().filter(func(other: String) -> bool: return not loadouts[side].has(other))
 				var fresh: String = pool.pick_random()
-				loadouts[side][loadouts[side].find(card)] = fresh
+				_replace_slot(side, card, fresh)
 				drawn.append(fresh)
 			return {"private": {"cards": drawn}, "public": {"count": drawn.size()}}
 		"rally_the_fallen":
@@ -1601,6 +1661,436 @@ func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
 			var found := _consume("counterspell", side)
 			_intel[side].append({"type": "dispel", "found": found, "move_number": move_number})
 			return {"private": {"found": found}}
+		"clock_roulette":
+			var spin := PowerupLibrary.CLOCK_ROULETTE_WIN if randi() % 2 == 1 else -PowerupLibrary.CLOCK_ROULETTE_LOSS
+			return _window(id, side, side, now_turn + 1, 1, spin)
+		"sudden_death":
+			if not _endgame(PowerupLibrary.SUDDEN_DEATH_PIECES):
+				return {"error": "Only when both players have %d or fewer pieces." % PowerupLibrary.SUDDEN_DEATH_PIECES}
+			if not _effect("sudden_death", side).is_empty():
+				return {"error": "Sudden Death is already on."}
+			_add_effect("sudden_death", side, side, {"from_turn": now_turn + 1, "seconds": PowerupLibrary.SUDDEN_DEATH_SECONDS})
+			_add_effect("sudden_death", enemy, side, {"from_turn": next, "seconds": PowerupLibrary.SUDDEN_DEATH_SECONDS})
+			var cap := {"seconds": PowerupLibrary.SUDDEN_DEATH_SECONDS}
+			return {"private": cap, "public": cap.duplicate()}
+		"momentum":
+			return _window(id, side, side, now_turn, PowerupLibrary.MOMENTUM_TURNS)
+		"mirror_clock":
+			return _window(id, enemy, side, next, 1)
+		"tariff":
+			return _window(id, enemy, side, next, PowerupLibrary.TARIFF_TURNS, PowerupLibrary.TARIFF_SECONDS)
+		"gauge":
+			var measured := _enemy_piece(side, target)
+			if measured.is_empty():
+				return {"error": _enemy_error(side, target.get("piece_id"))}
+			var higher: bool = int(Ranks.INFO[_apparent_rank(measured)]["power"]) > int(Ranks.INFO["CPT"]["power"])
+			_intel[side].append({"type": "gauge", "piece_id": measured["id"], "higher": higher, "move_number": move_number})
+			return {"private": {"piece_id": measured["id"], "higher": higher}}
+		"hot_or_cold":
+			var spot := _cell(target)
+			if spot == Vector2i(-1, -1):
+				return {"error": "Pick a square on the board."}
+			var flag := _seen_flag(side)
+			if flag.is_empty():
+				return {"error": "The enemy Flag is not on the board."}
+			var hot: bool = absi(flag["x"] - spot.x) + absi(flag["y"] - spot.y) <= PowerupLibrary.HOT_OR_COLD_RANGE
+			_intel[side].append({"type": "hot_or_cold", "x": spot.x, "y": spot.y, "hot": hot, "move_number": move_number})
+			return {"private": {"x": spot.x, "y": spot.y, "hot": hot}}
+		"informant":
+			if _unidentified(side).is_empty():
+				return {"error": "Every enemy piece is already revealed."}
+			var bought := _spy_on(side, PowerupLibrary.INFORMANT_PIECES, "informant")
+			var sold: Variant = _leak(side, "informant")
+			return {"private": {"pieces": bought, "given": sold}, "public": {"given": sold}}
+		"searchlight":
+			var column := _cell(target)
+			if column == Vector2i(-1, -1):
+				return {"error": "Pick a square on the board."}
+			var lit: Array = []
+			for seen: Dictionary in _enemies_seen_by(side):
+				if pieces.has(seen["id"]) and int(seen["x"]) == column.x and is_own_half(side, Vector2i(seen["x"], seen["y"])):
+					lit.append(_note_group(side, pieces[seen["id"]], "searchlight"))
+			return {"private": {"x": column.x, "pieces": lit}, "public": {"x": column.x}}
+		"sentry_report":
+			var home := _own_rank(side, "FLG")
+			if home.is_empty():
+				return {"error": "Your Flag is not on the board."}
+			var near: Array = _enemies_seen_by(side).filter(func(seen: Dictionary) -> bool: return pieces.has(seen["id"]))
+			near.shuffle()
+			var steps_to := func(p: Dictionary) -> int: return absi(int(p["x"]) - home["x"]) + absi(int(p["y"]) - home["y"])
+			near.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return steps_to.call(a) < steps_to.call(b))
+			var sentries: Array = []
+			for seen: Dictionary in near.slice(0, PowerupLibrary.SENTRY_REPORT_PIECES):
+				var noted := _note_group(side, pieces[seen["id"]], "sentry_report")
+				noted["steps"] = steps_to.call(seen)
+				sentries.append(noted)
+			return {"private": {"pieces": sentries}}
+		"counter_surveillance":
+			var believed: Array = []
+			for p: Dictionary in _side_pieces(side):
+				var facts: Array = _revealed[enemy].filter(func(e: Dictionary) -> bool: return e["piece_id"] == p["id"])
+				if facts.is_empty():
+					continue
+				var fact := {"piece_id": p["id"]}
+				var rank := known_rank(enemy, p["id"])
+				if rank != "":
+					fact["rank"] = rank
+				else:
+					for key: String in ["group", "is_flag"]:
+						if facts[-1].has(key):
+							fact[key] = facts[-1][key]
+				believed.append(fact)
+			_intel[side].append({"type": "counter_surveillance", "pieces": believed.duplicate(true), "move_number": move_number})
+			return {"private": {"pieces": believed}}
+		"lantern":
+			var lieutenants := _side_pieces(side).filter(func(p: Dictionary) -> bool: return p["rank"] in ["1LT", "2LT"])
+			if lieutenants.is_empty():
+				return {"error": "You have no Lieutenant on the board."}
+			var glow: Array = []
+			for seen: Dictionary in _enemies_seen_by(side):
+				if pieces.has(seen["id"]) and lieutenants.any(func(lt: Dictionary) -> bool:
+						return absi(lt["x"] - int(seen["x"])) + absi(lt["y"] - int(seen["y"])) <= PowerupLibrary.LANTERN_RANGE):
+					glow.append(_note_group(side, pieces[seen["id"]], "lantern"))
+			if glow.is_empty():
+				return {"error": "No enemy piece is within %d steps of your Lieutenants." % PowerupLibrary.LANTERN_RANGE}
+			return {"private": {"pieces": glow}}
+		"call_the_bluff":
+			if _used_log[enemy].is_empty():
+				return {"error": "They haven't played a card yet."}
+			var real: String = _used_log[enemy][-1]
+			var caught: bool = _shown_as[enemy].get(real, real) != real
+			if caught:
+				_shown_as[enemy].erase(real)
+				_add_effect("sabotage", enemy, side, {"from_turn": next, "to_turn": next + PowerupLibrary.CALL_THE_BLUFF_TURNS - 1})
+			_intel[side].append({"type": "call_the_bluff", "card": real, "caught": caught, "move_number": move_number})
+			return {"private": {"card": real, "caught": caught}, "public": {"caught": caught}}
+		"clear_signal":
+			var clear := _window(id, side, side, now_turn, PowerupLibrary.CLEAR_SIGNAL_TURNS)
+			clear["public"] = {}
+			return clear
+		"double_agent":
+			if _unidentified(side).is_empty():
+				return {"error": "Every enemy piece is already revealed."}
+			var learned := _spy_on(side, PowerupLibrary.DOUBLE_AGENT_PIECES, "double_agent")
+			var named: Array = learned.map(func(e: Dictionary) -> String: return e["piece_id"])
+			_intel[enemy].append({"type": "double_agent", "piece_ids": named.duplicate(), "move_number": move_number})
+			return {"private": {"pieces": learned}, "public": {"piece_ids": named}}
+		"graveyard_shift":
+			var graves: Array = []
+			for gone: Dictionary in _eliminated:
+				if gone["side"] == enemy:
+					graves.append({"piece_id": gone["id"], "rank": gone["rank"]})
+			if graves.is_empty():
+				return {"error": "None of their pieces has fallen yet."}
+			_intel[side].append({"type": "graveyard_shift", "pieces": graves.duplicate(true), "move_number": move_number})
+			return {"private": {"pieces": graves}}
+		"line_up":
+			var ids: Variant = target.get("piece_ids")
+			if not ids is Array or ids.size() != 2 or not ids[0] is String or not ids[1] is String or ids[0] == ids[1]:
+				return {"error": "Pick two enemy pieces."}
+			var first := _enemy_piece(side, {"piece_id": ids[0]})
+			var second := _enemy_piece(side, {"piece_id": ids[1]})
+			if first.is_empty() or second.is_empty():
+				return {"error": _enemy_error(side, ids[0] if first.is_empty() else ids[1])}
+			var bout: String = {"attacker": "first", "defender": "second", "both": "tie"}[Ranks.resolve_clash(_apparent_rank(first), _apparent_rank(second))]
+			var lined := {"piece_ids": [first["id"], second["id"]], "outcome": bout}
+			_intel[side].append({"type": "line_up", "piece_ids": lined["piece_ids"].duplicate(), "outcome": bout, "move_number": move_number})
+			return {"private": lined}
+		"roll_call":
+			var counts := {"generals": 0, "officers": 0, "enlisted": 0, "spies": 0}
+			var keys := {"general": "generals", "officer": "officers", "enlisted": "enlisted", "spy": "spies"}
+			for p: Dictionary in _side_pieces(enemy):
+				var key: String = keys.get(PowerupLibrary.group_of(p["rank"]), "")
+				if key != "":
+					counts[key] += 1
+			var roll := counts.duplicate()
+			roll["type"] = "roll_call"
+			roll["move_number"] = move_number
+			_intel[side].append(roll)
+			return {"private": counts}
+		"card_counter":
+			if _lockbox(enemy):
+				return _lockboxed()
+			var tally := {"clock": 0, "intel": 0, "tactics": 0, "trap": 0, "support": 0}
+			for card: String in _unplayed(enemy):
+				tally[PowerupLibrary.kind(card)] += 1
+			_intel[side].append({"type": "card_counter", "counts": tally.duplicate(), "move_number": move_number})
+			return {"private": {"counts": tally}}
+		"high_stakes":
+			var mine := _own_rank(side, "G5")
+			var theirs := _own_rank(enemy, "G5")
+			if mine.is_empty() or theirs.is_empty():
+				return {"error": "Both 5-star Generals must be on the board."}
+			_reveal(side, {"piece_id": theirs["id"], "rank": "G5", "source": "high_stakes"})
+			_reveal(enemy, {"piece_id": mine["id"], "rank": "G5", "source": "high_stakes"})
+			var stakes := {"piece_ids": [mine["id"], theirs["id"]]}
+			return {"private": stakes, "public": stakes.duplicate(true)}
+		"showdown":
+			if not _endgame(PowerupLibrary.SHOWDOWN_PIECES):
+				return {"error": "Only when both players have %d or fewer pieces." % PowerupLibrary.SHOWDOWN_PIECES}
+			var seen_by_me := _glimpse(side)
+			var given: Array = _glimpse(enemy).map(func(e: Dictionary) -> String: return e["piece_id"])
+			return {"private": {"pieces": seen_by_me, "given": given}, "public": {"count": seen_by_me.size(), "given": given.duplicate()}}
+		"quick_draw":
+			var drawn := _draw(side, 1, ["quick_draw"], true)
+			if drawn.is_empty():
+				return {"error": "There is nothing left to draw."}
+			return {"private": {"card": drawn[0]}}
+		"party_popper":
+			if _unidentified(side).is_empty():
+				return {"error": "Every enemy piece is already revealed."}
+			var popped: Dictionary = _spy_on(side, 1, "party_popper")[0]
+			var back: Variant = _leak(side, "party_popper")
+			popped["given"] = back
+			return {"private": popped, "public": {"given": back}}
+		"lucky_coin", "insurance", "valor":
+			_add_effect(id, side, side, {})
+			return {}
+		"lucky_wheel":
+			var outcome: String = PowerupLibrary.WHEEL.pick_random()
+			var prize := {}
+			match outcome:
+				"time":
+					prize = {"seconds": PowerupLibrary.LUCKY_WHEEL_SECONDS}
+					_add_effect("lucky_wheel", side, side, {"from_turn": now_turn + 1, "to_turn": now_turn + 1, "seconds": PowerupLibrary.LUCKY_WHEEL_SECONDS})
+				"card":
+					var won := _draw(side, 1, ["lucky_wheel"])
+					if not won.is_empty():
+						prize = {"card": won[0]}
+				"intel":
+					if not _unidentified(side).is_empty():
+						prize = _spy_on(side, 1, "lucky_wheel")[0]
+				"exposed":
+					var exposed: Variant = _leak(side, "lucky_wheel")
+					if exposed != null:
+						prize = {"given": exposed}
+				"lost":
+					var losable: Array = _unplayed(side).filter(func(card: String) -> bool: return card != "lucky_wheel")
+					if not losable.is_empty():
+						prize = {"card": losable.pick_random()}
+						loadouts[side].erase(prize["card"])
+						_fleeting[side].erase(prize["card"])
+			if prize.is_empty():
+				outcome = "nothing"
+			var wheel_private := {"outcome": outcome}
+			wheel_private.merge(prize)
+			var wheel_public := {"outcome": outcome}
+			if outcome in ["time", "exposed"]:
+				wheel_public.merge(prize.duplicate(true))
+			return {"private": wheel_private, "public": wheel_public}
+		"second_front":
+			if _behind(side) < PowerupLibrary.SECOND_FRONT_MARGIN:
+				return {"error": _behind_error(PowerupLibrary.SECOND_FRONT_MARGIN)}
+			var raider := _own_piece(side, target)
+			if raider.is_empty():
+				return {"error": "Pick one of your pieces."}
+			if is_frozen(side, raider["id"]):
+				return {"error": "That piece is frozen."}
+			if raider["rank"] == "FLG":
+				return {"error": "Pick a piece that isn't your Flag."}
+			var drop := _cell(target)
+			if drop == Vector2i(-1, -1):
+				return {"error": "Pick a square on the board."}
+			if not is_own_half(enemy, drop) or drop.y == Ranks.goal_row(side) or not piece_at(drop).is_empty() or is_blocked(drop):
+				return {"error": "Pick an empty square on their half, off their back row."}
+			return _relocate(raider, drop)
+		"human_wave":
+			var step := 1 if side == Ranks.WHITE else -1
+			var privates := _side_pieces(side).filter(func(p: Dictionary) -> bool: return p["rank"] == "PVT")
+			privates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+				return a["y"] * step > b["y"] * step or (a["y"] == b["y"] and a["x"] < b["x"]))
+			var surged: Array = []
+			for p: Dictionary in privates:
+				var ahead := Vector2i(p["x"], p["y"] + step)
+				if is_frozen(side, p["id"]) or not Ranks.in_bounds(ahead) or not piece_at(ahead).is_empty() or is_blocked(ahead):
+					continue
+				surged.append({"id": p["id"], "from": {"x": p["x"], "y": p["y"]}, "to": {"x": ahead.x, "y": ahead.y}})
+				_place(p, ahead)
+				_reveal(enemy, {"piece_id": p["id"], "rank": "PVT", "source": "human_wave"})
+			if surged.is_empty():
+				return {"error": "None of your Privates can advance."}
+			return {"private": {"pieces": surged}, "public": {"pieces": surged.duplicate(true)}}
+		"drill_sergeant":
+			var sergeants := _side_pieces(side).filter(func(p: Dictionary) -> bool: return p["rank"] == "SGT")
+			if sergeants.is_empty():
+				return {"error": "You have no Sergeant on the board."}
+			var pinned: Array = []
+			for seen: Dictionary in _enemies_seen_by(side):
+				if pieces.has(seen["id"]) and sergeants.any(func(sgt: Dictionary) -> bool:
+						return absi(sgt["x"] - int(seen["x"])) + absi(sgt["y"] - int(seen["y"])) == 1):
+					_add_effect("drill_sergeant", enemy, side, {"piece_id": seen["id"], "from_turn": next, "to_turn": next + PowerupLibrary.DRILL_SERGEANT_TURNS - 1})
+					pinned.append(seen["id"])
+			if pinned.is_empty():
+				return {"error": "No enemy piece stands next to your Sergeant."}
+			var drill := {"piece_ids": pinned, "turns": PowerupLibrary.DRILL_SERGEANT_TURNS}
+			return {"private": drill, "public": drill.duplicate(true)}
+		"bounty":
+			var wanted := _enemy_piece(side, target)
+			if wanted.is_empty():
+				return {"error": _enemy_error(side, target.get("piece_id"))}
+			if not _effect("bounty", enemy, wanted["id"]).is_empty():
+				return {"error": "That piece already has a bounty on it."}
+			_add_effect("bounty", enemy, side, {"piece_id": wanted["id"]})
+			var price := {"piece_id": wanted["id"], "cards": PowerupLibrary.BOUNTY_CARDS}
+			return {"private": price, "public": price.duplicate()}
+		"padlock":
+			if _lockbox(enemy):
+				return _lockboxed()
+			var locked: Array = _effects.filter(func(e: Dictionary) -> bool: return e["type"] == "padlock" and e["side"] == enemy) \
+				.map(func(e: Dictionary) -> String: return e["card"])
+			var lockable: Array = _unplayed(enemy).filter(func(card: String) -> bool: return not locked.has(card))
+			if lockable.is_empty():
+				return {"error": "They have no unplayed card to lock."}
+			var shut: String = lockable.pick_random()
+			_add_effect("padlock", enemy, side, {"card": shut, "from_turn": next, "to_turn": next + PowerupLibrary.PADLOCK_TURNS - 1})
+			var lock := {"card": shut, "turns": PowerupLibrary.PADLOCK_TURNS}
+			return {"private": lock, "public": lock.duplicate()}
+		"embargo":
+			return _window(id, enemy, side, next, PowerupLibrary.EMBARGO_TURNS)
+		"purge":
+			var before := _effects.size()
+			_effects = _effects.filter(func(e: Dictionary) -> bool:
+				return not (e["by"] == enemy and e["type"] in PowerupLibrary.PURGEABLE and int(e.get("seconds", 1)) > 0))
+			var purged := {"purged": before - _effects.size()}
+			return {"private": purged, "public": purged.duplicate()}
+		"keep_out_sign":
+			var plot := _cell(target)
+			if plot == Vector2i(-1, -1):
+				return {"error": "Pick a square on the board."}
+			var signed := _effects.any(func(e: Dictionary) -> bool: return e["type"] == "keep_out" and e["x"] == plot.x and e["y"] == plot.y)
+			if not is_own_half(side, plot) or not piece_at(plot).is_empty() or is_blocked(plot) or signed:
+				return {"error": "Pick an empty square on your half of the board."}
+			_add_effect("keep_out", side, side, {"x": plot.x, "y": plot.y, "from_turn": now_turn + 1, "to_turn": now_turn + PowerupLibrary.KEEP_OUT_TURNS})
+			var posted := {"x": plot.x, "y": plot.y, "turns": PowerupLibrary.KEEP_OUT_TURNS}
+			return {"private": posted, "public": posted.duplicate()}
+		"demotion":
+			var demoted := _enemy_piece(side, target)
+			if demoted.is_empty():
+				return {"error": _enemy_error(side, target.get("piece_id"))}
+			if PowerupLibrary.DEMOTE.has(demoted["rank"]):
+				demoted["rank"] = PowerupLibrary.DEMOTE[demoted["rank"]]
+			var known := known_rank(side, demoted["id"])
+			var lowered := {"piece_id": demoted["id"]}
+			if PowerupLibrary.DEMOTE.has(known):
+				lowered["rank"] = PowerupLibrary.DEMOTE[known]
+				_reveal(side, {"piece_id": demoted["id"], "rank": lowered["rank"], "source": "demotion"})
+			return {"private": lowered, "public": {"piece_id": demoted["id"]}}
+		"last_gasp":
+			var mine := _side_pieces(side)
+			if mine.size() > PowerupLibrary.LAST_GASP_PIECES:
+				return {"error": "Only when you have %d or fewer pieces." % PowerupLibrary.LAST_GASP_PIECES}
+			var gasped: Array = []
+			for seen: Dictionary in _enemies_seen_by(side):
+				if pieces.has(seen["id"]) and mine.any(func(p: Dictionary) -> bool: return absi(p["x"] - int(seen["x"])) + absi(p["y"] - int(seen["y"])) == 1):
+					_add_effect("freeze", enemy, side, {"piece_id": seen["id"], "from_turn": next, "to_turn": next + PowerupLibrary.LAST_GASP_TURNS - 1})
+					gasped.append(seen["id"])
+			if gasped.is_empty():
+				return {"error": "No enemy piece stands next to yours."}
+			var gasp := {"piece_ids": gasped, "turns": PowerupLibrary.LAST_GASP_TURNS}
+			return {"private": gasp, "public": gasp.duplicate(true)}
+		"war_bonds":
+			if now_turn < PowerupLibrary.WAR_BONDS_TURN:
+				return {"error": "Only from your %dth turn on." % PowerupLibrary.WAR_BONDS_TURN}
+			var bonds := _draw(side, PowerupLibrary.WAR_BONDS_CARDS, ["war_bonds"])
+			if bonds.is_empty():
+				return {"error": "There is nothing left to draw."}
+			return {"private": {"cards": bonds}, "public": {"count": bonds.size()}}
+		"late_bloomer":
+			var gap: int = played_count(enemy) - played_count(side)
+			if gap < 1:
+				return {"error": "Only when you've played fewer powerups than your opponent."}
+			var bloom := _draw(side, mini(gap, PowerupLibrary.LATE_BLOOMER_MAX), ["late_bloomer"])
+			if bloom.is_empty():
+				return {"error": "There is nothing left to draw."}
+			return {"private": {"cards": bloom}, "public": {"count": bloom.size()}}
+		"lockbox", "deep_cover", "royal_guard":
+			if id == "royal_guard" and _own_rank(side, "G5").is_empty():
+				return {"error": "Your 5-star General is not on the board."}
+			var turns: int = {"lockbox": PowerupLibrary.LOCKBOX_TURNS, "deep_cover": PowerupLibrary.DEEP_COVER_TURNS,
+				"royal_guard": PowerupLibrary.ROYAL_GUARD_TURNS}[id]
+			var hidden_window := _window(id, side, side, now_turn + 1, turns)
+			hidden_window["public"] = {}
+			return hidden_window
+		"care_package":
+			var shared: Array = PowerupLibrary.ids().filter(func(card: String) -> bool:
+				return card != "care_package" and not loadouts[side].has(card) and not loadouts[enemy].has(card))
+			if shared.is_empty():
+				return {"error": "There is nothing left to share."}
+			var gift: String = shared.pick_random()
+			loadouts[side].append(gift)
+			loadouts[enemy].append(gift)
+			return {"private": {"card": gift}, "public": {"card": gift}}
+		"lend_lease":
+			var lendable: Array = _unplayed(side).filter(func(card: String) -> bool: return card != "lend_lease" and not loadouts[enemy].has(card))
+			if lendable.is_empty():
+				return {"error": "You have no card you could lend."}
+			var lent: String = lendable.pick_random()
+			loadouts[side].erase(lent)
+			_fleeting[side].erase(lent)
+			loadouts[enemy].append(lent)
+			var repaid := _draw(side, PowerupLibrary.LEND_LEASE_CARDS, ["lend_lease", lent])
+			return {"private": {"gave": lent, "cards": repaid}, "public": {"gave": lent, "count": repaid.size()}}
+		"salvage":
+			var scrap: Array = []
+			for card: String in shown_used(enemy):
+				if not loadouts[side].has(card) and not scrap.has(card):
+					scrap.append(card)
+			if scrap.is_empty():
+				return {"error": "They have played no card you could salvage."}
+			var salvaged: String = scrap.pick_random()
+			loadouts[side].append(salvaged)
+			return {"private": {"card": salvaged}, "public": {"card": salvaged}}
+		"bug_sweep":
+			var bugs: Array = []
+			for e: Dictionary in _effects.duplicate():
+				var on_me: bool = e["type"] in ["wiretap", "static"] and e["side"] == side
+				if e["by"] == enemy and (on_me or e["type"] == "sleeper_agent"):
+					_effects.erase(e)
+					bugs.append(e["type"])
+			var kinds: Array = []
+			for bug: String in bugs:
+				if not kinds.has(bug):
+					kinds.append(bug)
+			return {"private": {"removed": bugs.size(), "types": kinds}, "public": {"removed": bugs.size()}}
+		"mine_boots":
+			var booted := _own_piece(side, target)
+			if booted.is_empty():
+				return {"error": "Pick one of your pieces."}
+			_add_effect("mine_boots", side, side, {"piece_id": booted["id"], "from_turn": now_turn + 1, "to_turn": now_turn + PowerupLibrary.MINE_BOOTS_TURNS})
+			return {"private": {"piece_id": booted["id"], "turns": PowerupLibrary.MINE_BOOTS_TURNS}}
+		"firewall":
+			return _window(id, enemy, side, next, PowerupLibrary.FIREWALL_TURNS)
+		"chain_of_command":
+			if _own_rank(side, "G5").is_empty() or _own_rank(side, "G4").is_empty():
+				return {"error": "Needs both your 5-star and your 4-star General on the board."}
+			if not _effect("chain_of_command", side).is_empty():
+				return {"error": "Your chain of command is already set."}
+			_add_effect("chain_of_command", side, side, {})
+			return {}
+		"prisoner_exchange":
+			var returning: Array = []
+			for owner: String in [side, enemy]:
+				var index := -1
+				for i in range(_eliminated.size() - 1, -1, -1):
+					if _eliminated[i]["side"] == owner and _eliminated[i]["rank"] != "FLG":
+						index = i
+						break
+				var row := back_row(owner)
+				var room: Array = range(Ranks.COLS).filter(func(x: int) -> bool: return piece_at(Vector2i(x, row)).is_empty() and not is_blocked(Vector2i(x, row)))
+				if index < 0 or room.is_empty():
+					return {"error": "Both players need a fallen piece and room on their back row."}
+				returning.append({"index": index, "side": owner, "rank": _eliminated[index]["rank"], "x": room.pick_random(), "y": row})
+			var indexes: Array = returning.map(func(r: Dictionary) -> int: return r["index"])
+			indexes.sort()
+			indexes.reverse()
+			for index: int in indexes:
+				_eliminated.remove_at(index)
+			var exchanged: Array = []
+			for back: Dictionary in returning:
+				var freed := _add_piece(back["side"], back["rank"], Vector2i(back["x"], back["y"]))
+				_reveal(Ranks.opponent(back["side"]), {"piece_id": freed["id"], "rank": back["rank"], "source": "prisoner_exchange"})
+				exchanged.append({"id": freed["id"], "side": back["side"], "x": back["x"], "y": back["y"], "rank": back["rank"]})
+			return {"private": {"pieces": exchanged}, "public": {"pieces": exchanged.duplicate(true)}}
 	return {"error": "That powerup does not exist."}
 
 
@@ -1665,7 +2155,7 @@ func _effects_view(viewer: String) -> Dictionary:
 	var theirs: Array = []
 	for e: Dictionary in _effects:
 		var shown := {"type": e["type"], "side": e["side"]}
-		for key: String in ["piece_id", "seconds", "x", "y", "left"]:
+		for key: String in ["piece_id", "seconds", "x", "y", "left", "card"]:
 			if e.has(key):
 				shown[key] = e[key]
 		if e.has("to_turn"):
@@ -1711,6 +2201,125 @@ func _replay(card: String, side: String) -> Dictionary:
 		return inner
 	return {"private": {"played": card, "result": inner.get("private", {})},
 		"public": {"played": card, "result": inner.get("public", {})}, "forget": inner.get("forget", [])}
+
+
+## Random cards `side` doesn't hold join its hand, unplayed (fleeting ones only until its turn ends).
+## Fewer when the library runs out.
+func _draw(side: String, count: int, except: Array = [], fleeting := false) -> Array:
+	var drawn: Array = []
+	for i in count:
+		var pool: Array = PowerupLibrary.ids().filter(func(card: String) -> bool: return not loadouts[side].has(card) and not except.has(card))
+		if pool.is_empty():
+			break
+		var card: String = pool.pick_random()
+		loadouts[side].append(card)
+		if fleeting:
+			_fleeting[side].append(card)
+		drawn.append(card)
+	return drawn
+
+
+## An unplayed card in the hand becomes another (Mulligan, Card Swap); a fleeting slot stays fleeting.
+func _replace_slot(side: String, card: String, with: String) -> void:
+	loadouts[side][loadouts[side].find(card)] = with
+	if _fleeting[side].has(card):
+		_fleeting[side].erase(card)
+		_fleeting[side].append(with)
+
+
+## Ranks (as intel reports them) of up to `count` random enemy pieces `viewer` hasn't identified.
+func _spy_on(viewer: String, count: int, source: String) -> Array:
+	var hidden := _unidentified(viewer)
+	hidden.shuffle()
+	var report: Array = []
+	for spied: Dictionary in hidden.slice(0, count):
+		var rank := _apparent_rank(spied)
+		_reveal(viewer, {"piece_id": spied["id"], "rank": rank, "source": source})
+		report.append({"piece_id": spied["id"], "rank": rank})
+	return report
+
+
+## The opponent learns the rank (as their intel reports it) of one random piece of `side`'s they
+## haven't identified: {piece_id, rank}, or null when they know them all.
+func _leak(side: String, source: String) -> Variant:
+	var pool := _unidentified(Ranks.opponent(side))
+	if pool.is_empty():
+		return null
+	var piece: Dictionary = pool.pick_random()
+	var rank := _apparent_rank(piece)
+	_reveal(Ranks.opponent(side), {"piece_id": piece["id"], "rank": rank, "source": source})
+	return {"piece_id": piece["id"], "rank": rank}
+
+
+## Notes the rank group (as intel reports it) of one enemy piece for `viewer`.
+func _note_group(viewer: String, piece: Dictionary, source: String) -> Dictionary:
+	var group := PowerupLibrary.group_of(_apparent_rank(piece))
+	_reveal(viewer, {"piece_id": piece["id"], "group": group, "source": source})
+	return {"piece_id": piece["id"], "group": group}
+
+
+## Showdown for one viewer: groups of a few random pieces of the other side it has no group for,
+## never the Flag.
+func _glimpse(viewer: String) -> Array:
+	var pool: Array = _side_pieces(Ranks.opponent(viewer)).filter(func(p: Dictionary) -> bool:
+		return p["rank"] != "FLG" and not _knows_group(viewer, p["id"]))
+	pool.shuffle()
+	return pool.slice(0, PowerupLibrary.SHOWDOWN_REVEALS).map(func(p: Dictionary) -> Dictionary: return _note_group(viewer, p, "showdown"))
+
+
+## Endgame cards: both armies are down to `limit` pieces.
+func _endgame(limit: int) -> bool:
+	return _side_pieces(Ranks.WHITE).size() <= limit and _side_pieces(Ranks.BLACK).size() <= limit
+
+
+## Lockbox: `side`'s hand can't be stolen, swapped, padlocked or read.
+func _lockbox(side: String) -> bool:
+	return not _effect("lockbox", side).is_empty()
+
+
+## A card spent against a Lockbox: no effect, and both players learn of the Lockbox.
+func _lockboxed() -> Dictionary:
+	return {"private": {"lockbox": true}, "public": {"lockbox": true}}
+
+
+## Tariff: a card played this turn costs `side` seconds off its running clock (never below a few
+## seconds left). The seconds taken, or 0.
+func _tariff(side: String, ends_turn: bool) -> int:
+	var tax := _effect("tariff", side, "", _turns[side])
+	if tax.is_empty() or ends_turn or turn_paused or turn_deadline <= 0.0:
+		return 0
+	turn_deadline = maxf(turn_deadline - float(tax["seconds"]), minf(turn_deadline, now() + float(PowerupLibrary.TARIFF_FLOOR)))
+	return int(tax["seconds"])
+
+
+## Momentum: more seconds on `side`'s next turn.
+func _momentum_bonus(side: String) -> void:
+	var next: int = _turns[side] + 1
+	var bonus := _effect("momentum_bonus", side, "", next)
+	if bonus.is_empty():
+		_add_effect("momentum_bonus", side, side, {"from_turn": next, "to_turn": next, "seconds": PowerupLibrary.MOMENTUM_SECONDS})
+	else:
+		bonus["seconds"] = int(bonus["seconds"]) + PowerupLibrary.MOMENTUM_SECONDS
+
+
+## Pieces just eliminated: a Bounty on one pays its hunter cards; a fallen 5-star General under Chain
+## of Command hands its rank to its side's 4-star General. The clash keys to report.
+func _after_losses(removed: Array) -> Dictionary:
+	var report := {}
+	for gone: Dictionary in removed:
+		var bounty := _effect("bounty", gone["side"], gone["id"])
+		if not bounty.is_empty():
+			_effects.erase(bounty)
+			_draw(bounty["by"], PowerupLibrary.BOUNTY_CARDS)
+			report["bounty"] = bounty["by"]
+		if gone["rank"] != "G5" or not _consume("chain_of_command", gone["side"]):
+			continue
+		var heir := _own_rank(gone["side"], "G4")
+		if not heir.is_empty():
+			heir["rank"] = "G5"
+			_revealed[Ranks.opponent(gone["side"])] = _revealed[Ranks.opponent(gone["side"])].filter(func(e: Dictionary) -> bool: return e["piece_id"] != heir["id"])
+			report["chain_of_command"] = gone["side"]
+	return report
 
 
 ## How many pieces `side` has fewer than its opponent (comeback cards).
@@ -1835,15 +2444,18 @@ func _knows_group(viewer: String, piece_id: String) -> bool:
 	return false
 
 
-## What enemy intel reports for a piece: the truth, or its Decoy's lie (a fresh lie if a Shuffle
-## turned the old one into the truth).
+## What enemy intel reports for a piece: the truth, Static's noise, its Decoy's lie (a fresh lie if a
+## Shuffle turned the old one into the truth), or a Spy under Deep Cover passing for a Private. Clear
+## Signal always hears the truth.
 func _apparent_rank(piece: Dictionary) -> String:
 	var viewer := Ranks.opponent(piece["side"])
+	if not _effect("clear_signal", viewer, "", _turns[viewer]).is_empty():
+		return piece["rank"]
 	if not _effect("static", viewer, "", _turns[viewer]).is_empty():
 		return _fake_rank(piece)
 	var decoy := _effect("decoy", piece["side"], piece["id"])
 	if decoy.is_empty():
-		return piece["rank"]
+		return "PVT" if piece["rank"] == "SPY" and not _effect("deep_cover", piece["side"]).is_empty() else piece["rank"]
 	if decoy["fake_rank"] == piece["rank"]:
 		decoy["fake_rank"] = _fake_rank(piece)
 	return decoy["fake_rank"]
@@ -1901,7 +2513,8 @@ func _clash(attacker: Dictionary, defender: Dictionary, to: Vector2i) -> Array:
 	var defender_side: String = defender["side"]
 	if _consume("fortify", defender_side, defender["id"]):
 		return [{"defender_id": defender["id"], "outcome": "bounce", "eliminated": []}, []]
-	var outcome := Ranks.resolve_clash(attacker["rank"], defender["rank"])
+	var guarded: bool = attacker["rank"] == "SPY" and defender["rank"] == "G5" and not _effect("royal_guard", defender_side).is_empty()
+	var outcome := "defender" if guarded else Ranks.resolve_clash(attacker["rank"], defender["rank"])
 	var rally := ""
 	var trench := false
 	var morale := false
@@ -1930,6 +2543,12 @@ func _clash(attacker: Dictionary, defender: Dictionary, to: Vector2i) -> Array:
 		if attacker_rally != defender_rally:
 			rally = attacker_side if attacker_rally else defender_side
 			outcome = "attacker" if attacker_rally else "defender"
+	if outcome == "both":
+		var attacker_coin := _consume("lucky_coin", attacker_side)
+		var defender_coin := _consume("lucky_coin", defender_side)
+		if attacker_coin or defender_coin:
+			outcome = "attacker" if randi() % 2 == 1 else "defender"
+			tie = "lucky_coin"
 	if outcome == "attacker" and _consume("booby_trap", defender_side, defender["id"]):
 		outcome = "both"
 		booby = true
@@ -1951,6 +2570,18 @@ func _clash(attacker: Dictionary, defender: Dictionary, to: Vector2i) -> Array:
 	if avenged:
 		var next: int = _turns[winner["side"]] + 1
 		_add_effect("freeze", winner["side"], loser["side"], {"piece_id": winner["id"], "from_turn": next, "to_turn": next + PowerupLibrary.VENGEANCE_STUCK_TURNS - 1})
+	# Momentum and Valor reward an attack that took its defender down.
+	var defender_fell := removed.any(func(p: Dictionary) -> bool: return p["id"] == defender["id"])
+	var momentum := defender_fell and not _effect("momentum", attacker_side, "", _turns[attacker_side]).is_empty()
+	if momentum:
+		_momentum_bonus(attacker_side)
+	var promoted := ""
+	if outcome == "attacker" and defender_fell and pieces.has(attacker["id"]):
+		promoted = "SGT" if attacker["rank"] == "PVT" else str(PowerupLibrary.COMMISSION.get(attacker["rank"], ""))
+	var valor := promoted != "" and _consume("valor", attacker_side)
+	if valor:
+		pieces[attacker["id"]]["rank"] = promoted
+		_revealed[defender_side] = _revealed[defender_side].filter(func(e: Dictionary) -> bool: return e["piece_id"] != attacker["id"])
 	clash_log.append({
 		"move_number": move_number, "outcome": outcome,
 		"attacker": {"id": attacker["id"], "side": attacker_side, "rank": attacker["rank"]},
@@ -1971,6 +2602,13 @@ func _clash(attacker: Dictionary, defender: Dictionary, to: Vector2i) -> Array:
 		clash["tie_won"] = tie
 	if avenged:
 		clash["vengeance"] = loser["side"]
+	if guarded:
+		clash["royal_guard"] = defender_side
+	if momentum:
+		clash["momentum"] = attacker_side
+	if valor:
+		clash["valor"] = attacker_side
+	clash.merge(_after_losses(removed))
 	return [clash, removed]
 
 
@@ -2001,7 +2639,8 @@ func _tie_breaker(attacker: Dictionary, defender: Dictionary) -> Array:
 func _trip_mine(side: String, piece_id: String, cell: Vector2i, clash: Variant, removed: Array, from := Vector2i(-1, -1)) -> Array:
 	var piece: Dictionary = pieces.get(piece_id, {})
 	var enemy := Ranks.opponent(side)
-	if piece.is_empty() or Vector2i(piece["x"], piece["y"]) != cell or _mine_index(enemy, cell) < 0:
+	if piece.is_empty() or Vector2i(piece["x"], piece["y"]) != cell or _mine_index(enemy, cell) < 0 \
+			or not _effect("mine_boots", side, piece_id).is_empty():
 		return [clash, removed, {}]
 	var trap: Dictionary = _mines[enemy][_mine_index(enemy, cell)]
 	_mines[enemy].remove_at(_mine_index(enemy, cell))
@@ -2025,6 +2664,7 @@ func _trip_mine(side: String, piece_id: String, cell: Vector2i, clash: Variant, 
 		pieces.erase(piece_id)
 		removed.append(piece.duplicate())
 		clash["eliminated"].append(piece_id)
+		clash.merge(_after_losses([piece]))
 	return [clash, removed, {}]
 
 
@@ -2054,6 +2694,14 @@ func _end_turn(side: String) -> bool:
 		if pieces.has(pending["id"]):
 			_finish(pending["side"], "flag_reached")
 			return false
+	# Mirror Clock: the opponent's mirrored turn gets as many seconds as this one took.
+	for e: Dictionary in _effects:
+		if e["type"] == "mirror_clock" and e["by"] == side and not e.has("seconds"):
+			e["seconds"] = maxi(PowerupLibrary.MIRROR_CLOCK_MIN, ceili(now() - _turn_started))
+	for card: String in _fleeting[side]:
+		if not used[side].has(card):
+			loadouts[side].erase(card)
+	_fleeting[side] = []
 	var lifted := false
 	if not _fog.is_empty() and _fog["side"] != side and _turns[side] >= int(_fog["until_turn"]):
 		_fog = {}
@@ -2079,8 +2727,8 @@ func _stuck(side: String) -> bool:
 
 
 ## Count the new turn, drop expired effects and mines, and set the clock: the base allotment
-## adjusted by Time Extension / Squeeze / Thief / Bank, halved by Blitz, doubled by Overclock and
-## capped by Hurry Up; a Quick Step turn shows no clock.
+## adjusted by the clock effects (Time Extension, Squeeze, Thief, Bank...), halved by Blitz, doubled
+## by Overclock and capped by Hurry Up, Sudden Death and Mirror Clock; a Quick Step turn shows no clock.
 func _begin_turn(side: String) -> void:
 	_turns[side] += 1
 	var t: int = _turns[side]
@@ -2088,6 +2736,7 @@ func _begin_turn(side: String) -> void:
 		return e["side"] != side or not e.has("to_turn") or int(e["to_turn"]) >= t)
 	_mines[side] = _mines[side].filter(func(m: Dictionary) -> bool: return int(m["until_turn"]) >= t)
 	_wake_sleepers(side)
+	_turn_started = now()
 	if turn_seconds <= 0 or is_over():
 		turn_deadline = 0.0
 		turn_paused = false
@@ -2100,9 +2749,10 @@ func _begin_turn(side: String) -> void:
 		seconds = ceili(seconds / 2.0)
 	if not _effect("overclock", side, "", t).is_empty():
 		seconds *= 2
-	var hurry := _effect("hurry_up", side, "", t)
-	if not hurry.is_empty():
-		seconds = mini(seconds, int(hurry["seconds"]))
+	for type: String in CAP_EFFECTS:
+		var cap := _effect(type, side, "", t)
+		if cap.has("seconds"):
+			seconds = mini(seconds, int(cap["seconds"]))
 	if seconds < turn_seconds:
 		seconds = maxi(mini(turn_seconds, PowerupLibrary.MIN_TURN_SECONDS), seconds)
 	turn_paused = not _effect("quick_step", side, "", t).is_empty()
@@ -2169,10 +2819,12 @@ func _own_piece(side: String, target: Dictionary) -> Dictionary:
 	return piece if not piece.is_empty() and piece["side"] == side else {}
 
 
-## The enemy piece a powerup targets, or {} when it isn't one (or Camouflage hides it).
+## The enemy piece a powerup targets, or {} when it isn't one (or Camouflage hides it, or a Firewall
+## keeps `side`'s cards off the enemy's pieces).
 func _enemy_piece(side: String, target: Dictionary) -> Dictionary:
 	var piece: Dictionary = pieces.get(str(target.get("piece_id", "")), {})
-	if piece.is_empty() or piece["side"] == side or not _effect("camouflage", piece["side"], piece["id"]).is_empty():
+	if piece.is_empty() or piece["side"] == side or not _effect("camouflage", piece["side"], piece["id"]).is_empty() \
+			or not _effect("firewall", side, "", _turns[side]).is_empty():
 		return {}
 	return piece
 
@@ -2180,6 +2832,9 @@ func _enemy_piece(side: String, target: Dictionary) -> Dictionary:
 ## Why _enemy_piece() refused `piece_id`.
 func _enemy_error(side: String, piece_id: Variant) -> String:
 	var piece: Dictionary = pieces.get(str(piece_id), {})
+	if not piece.is_empty() and piece["side"] != side and _effect("camouflage", piece["side"], piece["id"]).is_empty() \
+			and not _effect("firewall", side, "", _turns[side]).is_empty():
+		return "Firewall: your cards can't target their pieces this turn."
 	if not piece.is_empty() and piece["side"] != side:
 		return "That piece is camouflaged."
 	return "Pick one of the enemy's pieces."

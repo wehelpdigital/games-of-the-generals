@@ -18,11 +18,17 @@ const POOL := ["spy_card", "intel_leak", "recon_drone", "fortify", "scout_report
 	"bunker", "field_medic", "commission", "supply_drop", "second_wind", "hunch", "sleeper_agent", "spy_network",
 	"underdog", "static", "last_stand", "rapid_fire", "copycat", "gambit", "card_swap", "spring_trap", "red_tape",
 	"bluff", "blizzard", "vengeance", "pickpocket", "generals_presence", "shield_wall", "hold_the_line", "high_ground",
-	"cleanse", "mulligan", "rally_the_fallen", "dispel", "demolition", "minesweeper"]
+	"cleanse", "mulligan", "rally_the_fallen", "dispel", "demolition", "minesweeper", "sudden_death", "mirror_clock", "tariff",
+	"gauge", "informant", "searchlight", "sentry_report", "lantern", "call_the_bluff", "double_agent", "showdown",
+	"quick_draw", "party_popper", "lucky_coin", "lucky_wheel", "second_front", "human_wave", "drill_sergeant", "bounty",
+	"padlock", "embargo", "purge", "keep_out_sign", "demotion", "last_gasp", "war_bonds", "late_bloomer", "lockbox",
+	"insurance", "care_package", "lend_lease", "salvage", "mine_boots", "firewall", "valor", "chain_of_command",
+	"prisoner_exchange", "deep_cover", "royal_guard"]
 ## What a Rookie may be dealt: the simple common cards.
 const ROOKIE_POOL := ["time_extension", "time_squeeze", "spy_card", "insight", "intel_leak", "sonar_ping",
 	"spy_alarm", "jammer", "roadblock", "retreat", "census", "heat_map", "coin_flip", "barbed_wire",
-	"tripwire", "camouflage", "hunch", "sleeper_agent", "red_tape", "spring_trap", "mulligan", "dispel"]
+	"tripwire", "camouflage", "hunch", "sleeper_agent", "red_tape", "spring_trap", "mulligan", "dispel", "gauge",
+	"sentry_report", "party_popper", "lucky_coin", "keep_out_sign", "care_package", "embargo"]
 
 const HIGH_RANKS := ["G5", "G4", "G3", "G2", "G1", "COL", "SPY"]
 const ROOKIE_CHANCE := 0.2  ## Rookie only reaches for a powerup on about one turn in five.
@@ -370,6 +376,129 @@ static func _plan(id: String, arbiter: LocalArbiter, side: String, ai: SalpakanA
 				return str(e.get("side")) == side and str(e.get("type")) in LocalArbiter.CLEANSABLE)
 			if not arbiter.observation(side)["frozen"].is_empty() or on_us.size() >= 2:
 				return {"id": id}
+		"sudden_death", "showdown":
+			# The endgame: short turns suit a quick bot, and a last look at their army.
+			if mine.size() <= PowerupLibrary.SUDDEN_DEATH_PIECES and enemy.size() <= PowerupLibrary.SUDDEN_DEATH_PIECES and randf() < 0.5:
+				return {"id": id}
+		"mirror_clock", "tariff", "embargo", "lockbox", "firewall", "insurance", "quick_draw", "lucky_wheel", "care_package":
+			if turn >= 4 and randf() < 0.15:
+				return {"id": id}
+		"lucky_coin", "valor":
+			if turn >= 4 and randf() < 0.25:
+				return {"id": id}
+		"informant", "double_agent", "party_popper":
+			if turn >= 6 and randf() < 0.3 and arbiter.rules_view(side)["revealed"].size() < enemy.size():
+				return {"id": id}
+		"gauge", "bounty":
+			# Measure (or put a price on) an unknown enemy piece touching ours.
+			for e: Dictionary in enemy:
+				if _touching(e, mine) and _bits(ai.enemy_mask(e["id"])) > 2 and randf() < 0.5:
+					return {"id": id, "target": {"piece_id": e["id"]}}
+		"searchlight":
+			# Light up the column of an intruder on our half.
+			for e: Dictionary in enemy:
+				if LocalArbiter.is_own_half(side, Vector2i(e["x"], e["y"])) and randf() < 0.6:
+					return {"id": id, "target": {"x": e["x"], "y": e["y"]}}
+		"sentry_report":
+			if not flag.is_empty() and enemy.any(func(e: Dictionary) -> bool: return absi(e["x"] - flag["x"]) + absi(e["y"] - flag["y"]) <= 3):
+				return {"id": id}
+		"lantern":
+			for p: Dictionary in mine:
+				if p["rank"] in ["1LT", "2LT"] and enemy.any(func(e: Dictionary) -> bool: return absi(e["x"] - p["x"]) + absi(e["y"] - p["y"]) <= PowerupLibrary.LANTERN_RANGE):
+					return {"id": id}
+		"call_the_bluff":
+			if not arbiter.shown_used(Ranks.opponent(side)).is_empty() and randf() < 0.3:
+				return {"id": id}
+		"salvage":
+			if arbiter.shown_used(Ranks.opponent(side)).any(func(card: String) -> bool: return not arbiter.loadouts[side].has(card)) and randf() < 0.4:
+				return {"id": id}
+		"padlock":
+			if turn >= 4 and arbiter.shown_used(Ranks.opponent(side)).size() < arbiter.loadouts[Ranks.opponent(side)].size() and randf() < 0.25:
+				return {"id": id}
+		"lend_lease":
+			var spare: Array = arbiter.loadouts[side].filter(func(card: String) -> bool:
+				return card != id and not arbiter.used[side].has(card) and not arbiter.loadouts[Ranks.opponent(side)].has(card))
+			if not spare.is_empty() and turn >= 4 and randf() < 0.15:
+				return {"id": id}
+		"war_bonds":
+			if int(arbiter.rules_view(side)["powerups"]["turn_number"]) >= PowerupLibrary.WAR_BONDS_TURN:
+				return {"id": id}
+		"late_bloomer":
+			if arbiter.played_count(Ranks.opponent(side)) > arbiter.played_count(side):
+				return {"id": id}
+		"second_front":
+			# Far behind: drop a strong piece behind their lines.
+			if enemy.size() - mine.size() >= PowerupLibrary.SECOND_FRONT_MARGIN and randf() < 0.5:
+				var frozen: Array = arbiter.observation(side)["frozen"]
+				var raiders := mine.filter(func(p: Dictionary) -> bool: return p["rank"] != "FLG" and not frozen.has(p["id"]))
+				raiders.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(Ranks.INFO[a["rank"]]["power"]) > int(Ranks.INFO[b["rank"]]["power"]))
+				var drops: Array = []
+				for y in Ranks.ROWS:
+					for x in Ranks.COLS:
+						var cell := Vector2i(x, y)
+						if LocalArbiter.is_own_half(Ranks.opponent(side), cell) and y != Ranks.goal_row(side) and arbiter.piece_at(cell).is_empty() \
+								and not arbiter.is_blocked(cell):
+							drops.append(cell)
+				if not raiders.is_empty() and not drops.is_empty():
+					var drop: Vector2i = drops.pick_random()
+					return {"id": id, "target": {"piece_id": raiders[0]["id"], "x": drop.x, "y": drop.y}}
+		"human_wave":
+			# A wall of Privates, when at least two can step up.
+			var step := 1 if side == Ranks.WHITE else -1
+			var ready := mine.filter(func(p: Dictionary) -> bool:
+				var ahead := Vector2i(p["x"], p["y"] + step)
+				return p["rank"] == "PVT" and Ranks.in_bounds(ahead) and arbiter.piece_at(ahead).is_empty() and not arbiter.is_blocked(ahead))
+			if ready.size() >= 2 and turn >= 4 and randf() < 0.2:
+				return {"id": id}
+		"drill_sergeant":
+			for p: Dictionary in mine:
+				if p["rank"] == "SGT" and _touching(p, enemy):
+					return {"id": id}
+		"purge":
+			var boosts: Array = arbiter.rules_view(side)["effects"]["opponent"].filter(func(e: Dictionary) -> bool:
+				return str(e.get("type")) in PowerupLibrary.PURGEABLE and int(e.get("seconds", 1)) > 0)
+			if not boosts.is_empty():
+				return {"id": id}
+		"keep_out_sign":
+			# A sign by the flag: maybe a trap, maybe not.
+			if turn >= 2 and not flag.is_empty() and randf() < 0.4:
+				var signs: Array = arbiter.rules_view(side)["effects"]["mine"].filter(func(e: Dictionary) -> bool: return e.get("type") == "keep_out") \
+					.map(func(e: Dictionary) -> Vector2i: return Vector2i(int(e["x"]), int(e["y"])))
+				for cell in Ranks.neighbors(Vector2i(flag["x"], flag["y"])):
+					if LocalArbiter.is_own_half(side, cell) and arbiter.piece_at(cell).is_empty() and not arbiter.is_blocked(cell) and not signs.has(cell):
+						return {"id": id, "target": {"x": cell.x, "y": cell.y}}
+		"demotion":
+			# Knock down a big piece we've identified (a Spy would shrug it off).
+			for entry: Dictionary in arbiter.rules_view(side)["revealed"]:
+				if str(entry.get("rank", "")) in ["G5", "G4", "G3", "G2", "G1", "COL"] and arbiter.pieces.has(str(entry["piece_id"])):
+					return {"id": id, "target": {"piece_id": entry["piece_id"]}}
+		"last_gasp":
+			if mine.size() <= PowerupLibrary.LAST_GASP_PIECES and mine.any(func(p: Dictionary) -> bool: return _touching(p, enemy)):
+				return {"id": id}
+		"mine_boots":
+			# Boots for our piece walking into their half.
+			if turn >= 6 and randf() < 0.3:
+				for p: Dictionary in mine:
+					if p["rank"] != "FLG" and not LocalArbiter.is_own_half(side, Vector2i(p["x"], p["y"])):
+						return {"id": id, "target": {"piece_id": p["id"]}}
+		"chain_of_command":
+			if turn >= 4 and mine.any(func(p: Dictionary) -> bool: return p["rank"] == "G5") and mine.any(func(p: Dictionary) -> bool: return p["rank"] == "G4") \
+					and randf() < 0.3:
+				return {"id": id}
+		"prisoner_exchange":
+			# Worth it when our latest loss outranks theirs.
+			var ours: Array = arbiter.fallen(side).filter(func(p: Dictionary) -> bool: return p["rank"] != "FLG")
+			var theirs: Array = arbiter.fallen(Ranks.opponent(side)).filter(func(p: Dictionary) -> bool: return p["rank"] != "FLG")
+			if not ours.is_empty() and not theirs.is_empty() and _back_room(arbiter, side) and _back_room(arbiter, Ranks.opponent(side)) \
+					and int(Ranks.INFO[ours[-1]["rank"]]["power"]) >= int(Ranks.INFO[theirs[-1]["rank"]]["power"]):
+				return {"id": id}
+		"deep_cover":
+			if turn >= 4 and mine.any(func(p: Dictionary) -> bool: return p["rank"] == "SPY") and randf() < 0.25:
+				return {"id": id}
+		"royal_guard":
+			for p: Dictionary in mine:
+				if p["rank"] == "G5" and _touching(p, enemy):
+					return {"id": id}
 	return {}
 
 
@@ -390,6 +519,12 @@ static func _touching(piece: Dictionary, enemy: Array) -> bool:
 
 static func _fallen_any(arbiter: LocalArbiter, side: String) -> bool:
 	return arbiter.fallen(side).any(func(p: Dictionary) -> bool: return p["rank"] != "FLG")
+
+
+## An empty, open square on `side`'s back row.
+static func _back_room(arbiter: LocalArbiter, side: String) -> bool:
+	var row := LocalArbiter.back_row(side)
+	return range(Ranks.COLS).any(func(x: int) -> bool: return arbiter.piece_at(Vector2i(x, row)).is_empty() and not arbiter.is_blocked(Vector2i(x, row)))
 
 
 static func _fallen_private(arbiter: LocalArbiter, side: String) -> bool:

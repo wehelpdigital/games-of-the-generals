@@ -191,6 +191,12 @@ func powerup_problem(id: String) -> String:
 	if PowerupLibrary.kind(id) == "intel" and effects().get("opponent", []).any(func(e: Variant) -> bool:
 			return e is Dictionary and e.get("type") == "radio_silence" and str(e.get("side")) == my_side()):
 		return "Radio silence! No intel powerups this turn."
+	if effects().get("opponent", []).any(func(e: Variant) -> bool:
+			return e is Dictionary and e.get("type") == "padlock" and str(e.get("side")) == my_side() and str(e.get("card")) == id):
+		return "That card is padlocked for now."
+	if id in PowerupLibrary.GAINERS and effects().get("opponent", []).any(func(e: Variant) -> bool:
+			return e is Dictionary and e.get("type") == "embargo" and str(e.get("side")) == my_side()):
+		return "Embargo! No cards that add cards this turn."
 	if int(p.get("used_this_turn", 0)) >= int(p.get("per_turn", PowerupLibrary.MAX_PER_TURN)):
 		return "No more powerups this turn."
 	return ""
@@ -214,9 +220,10 @@ func my_mines() -> Array:
 
 ## What limits the player's steps right now (the server's MoveRules), for the board's move hints:
 ## {haste: a 2-square straight dash is allowed this turn, ceasefire: no attacks this turn,
-## blocked: squares nobody may enter (Roadblock, Barbed Wire, a flooded column, a piece in a Bunker)}.
+## blocked: squares nobody may enter (Roadblock, Barbed Wire, a flooded column, a piece in a Bunker),
+## pinned: ids of our pieces a Drill Sergeant stops from attacking}.
 func step_rules() -> Dictionary:
-	var rules := {"haste": false, "ceasefire": false, "blocked": []}
+	var rules := {"haste": false, "ceasefire": false, "blocked": [], "pinned": []}
 	var all := effects()
 	for list_name: String in ["mine", "opponent"]:
 		for e: Variant in all.get(list_name, []):
@@ -240,6 +247,9 @@ func step_rules() -> Dictionary:
 					rules["haste"] = rules["haste"] or (str(e.get("side")) == my_side() and is_my_turn())
 				"ceasefire":
 					rules["ceasefire"] = rules["ceasefire"] or (str(e.get("side")) == my_side() and is_my_turn())
+				"drill_sergeant":
+					if str(e.get("side")) == my_side():
+						rules["pinned"].append(str(e.get("piece_id")))
 	return rules
 
 
@@ -574,6 +584,11 @@ func _present_result(result: Dictionary) -> bool:
 	if clash is Dictionary and clash.get("vengeance") != null:
 		rule_event.emit({"kind": "vengeance", "side": str(clash["vengeance"]), "cell": result.get("to")})
 		resync = true  # The winner's frozen effect arrives with the view.
+	for extra: String in ["royal_guard", "momentum", "valor", "bounty", "chain_of_command"]:
+		if clash is Dictionary and clash.get(extra) != null:
+			rule_event.emit({"kind": extra, "side": str(clash[extra]), "cell": result.get("to")})
+			# A promotion, the hunter's new cards or the extra seconds arrive with the view.
+			resync = true
 	if result.get("quicksand") is Dictionary:
 		rule_event.emit({"kind": "quicksand", "side": side, "cell": result["quicksand"]})
 		resync = true  # The stuck piece's frozen effect arrives with the view.
@@ -929,6 +944,9 @@ func _practice_emit(full: Dictionary) -> void:
 	full["version"] = version + 1
 	if str(full.get("type", "")) in ["move", "clash"]:
 		_ai.observe(LocalArbiter.redact(full, Ranks.BLACK))
+		var fight: Variant = full.get("clash")
+		if fight is Dictionary and (fight.get("valor") == Ranks.BLACK or fight.get("chain_of_command") == Ranks.BLACK):
+			_ai.sync_own(arbiter.observation(Ranks.BLACK))
 		if tutorial == null and _ai_won_clash(full) and randf() < 0.25 and not arbiter.jammed(Ranks.BLACK):
 			_ai_taunt(1.4)
 	_ai_catch_up(arbiter)
@@ -1059,18 +1077,41 @@ func _ai_learn(arbiter: LocalArbiter, used: Dictionary) -> void:
 			_ai.learn_flag_column(int(private["x"]), columns)
 		"shuffle", "reinforcement", "swap", "teleport", "retreat", "promotion":
 			_ai.sync_own(arbiter.observation(Ranks.BLACK))
+		"informant", "double_agent":
+			for entry: Dictionary in private["pieces"]:
+				_ai.learn(entry["piece_id"], {"rank": entry["rank"]})
+		"party_popper", "demotion":
+			if private.has("rank"):
+				_ai.learn(private["piece_id"], {"rank": private["rank"]})
+		"lucky_wheel":
+			if private.get("outcome") == "intel":
+				_ai.learn(private["piece_id"], {"rank": private["rank"]})
+		"searchlight", "sentry_report", "lantern", "showdown":
+			for entry: Dictionary in private["pieces"]:
+				_ai.learn(entry["piece_id"], {"group": entry["group"]})
+		"high_stakes":
+			_ai.learn(str(private["piece_ids"][1]), {"rank": "G5"})
+		"human_wave", "second_front":
+			_ai.sync_own(arbiter.observation(Ranks.BLACK))
+		"prisoner_exchange":
+			for piece: Dictionary in private["pieces"]:
+				if piece["side"] != Ranks.BLACK:
+					_ai.enemy_reinforced(str(piece["id"]), str(piece["rank"]))
+			_ai.sync_own(arbiter.observation(Ranks.BLACK))
 
 
 ## Ranks black learns after the card that set them up was played (Wiretap, Tripwire), or from
-## white's own cards (a tails Coin Flip): fed to the AI once each.
+## white's own cards (a tails Coin Flip, Informant, Party Popper, Showdown...): fed to the AI once each.
 func _ai_catch_up(arbiter: LocalArbiter) -> void:
 	if _ai == null or arbiter == null:
 		return
+	var sources := ["wiretap", "tripwire", "coin_flip", "sleeper_agent", "informant", "party_popper", "lucky_wheel",
+		"high_stakes", "human_wave", "showdown"]
 	for entry: Dictionary in arbiter.rules_view(Ranks.BLACK)["revealed"]:
 		var key := "%s:%s:%s" % [entry["piece_id"], entry.get("source", ""), entry.get("move_number", "")]
-		if entry.get("source") in ["wiretap", "tripwire", "coin_flip", "sleeper_agent"] and not _ai_heard.has(key):
+		if entry.get("source") in sources and not _ai_heard.has(key):
 			_ai_heard[key] = true
-			_ai.learn(entry["piece_id"], {"rank": entry["rank"]})
+			_ai.learn(entry["piece_id"], {"rank": entry["rank"]} if entry.has("rank") else {"group": entry.get("group")})
 
 
 func _practice_use_powerup(id: String, target: Dictionary) -> Dictionary:
@@ -1098,6 +1139,13 @@ func _practice_use_powerup(id: String, target: Dictionary) -> Dictionary:
 		"rally_the_fallen":
 			for piece: Variant in told.get("pieces", []):
 				_ai.enemy_joined(str(piece["id"]), "PVT")
+		"demotion":
+			_ai.sync_own(_arbiter.observation(Ranks.BLACK))
+		"prisoner_exchange":
+			for piece: Variant in told.get("pieces", []):
+				if str(piece["side"]) == Ranks.WHITE:
+					_ai.enemy_reinforced(str(piece["id"]), str(piece["rank"]))
+			_ai.sync_own(_arbiter.observation(Ranks.BLACK))
 	_ai_catch_up(_arbiter)
 	powerup_result.emit(used["result"])
 	var announced: Dictionary = used["event"].duplicate()

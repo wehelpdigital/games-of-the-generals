@@ -2203,6 +2203,161 @@ func _decor_hidden_lagoon() -> void:
 			_put(shell, _lathe(PackedVector2Array([Vector2(0.22, 0.0), Vector2(0.16, 0.1), Vector2(0.06, 0.2), Vector2(0.0, 0.22)]), 8), at + Vector3(0, GROUND_Y + 0.02, 0))
 
 
+# --- Lantern Street ------------------------------------------------------------------------------
+
+## A curled roof: a dark tiled slab with tile ridges and upturned eave tips at its corners.
+func _curled_roof(at: Vector3, yaw: float, w: float, d: float, tile: String, tip: String) -> void:
+	var f := Vector3(sin(yaw), 0, cos(yaw))
+	var s := Vector3(cos(yaw), 0, -sin(yaw))
+	_put(tile, _box(Vector3(w, 0.32, d)), at, yaw)
+	_put(tile, _box(Vector3(w * 0.8, 0.45, d * 0.45)), at + Vector3(0, 0.35, 0), yaw)
+	_put(tip, _box(Vector3(w * 0.84, 0.16, 0.22)), at + Vector3(0, 0.62, 0), yaw)
+	for x: float in [-1.0, 1.0]:
+		for z: float in [-1.0, 1.0]:
+			var corner := at + s * x * w * 0.5 + f * z * d * 0.5
+			var out := (s * x + f * z).normalized()
+			_put_along(tip, _cyl(0.0, 0.16, 0.8, 5), corner + out * 0.25 + Vector3(0, 0.25, 0), out, 0.9)
+
+
+## A red paper lantern: a glowing round body with gold caps and a tassel.
+func _lantern(at: Vector3, size: float, glow: String, cap: String) -> void:
+	_put(glow, _sphere(0.36 * size), at, 0.0, Vector3(1.0, 0.82, 1.0))
+	_put(cap, _cyl(0.17 * size, 0.17 * size, 0.08 * size, 8), at + Vector3(0, 0.3 * size, 0))
+	_put(cap, _cyl(0.17 * size, 0.17 * size, 0.08 * size, 8), at + Vector3(0, -0.3 * size, 0))
+	_put(cap, _cyl(0.03 * size, 0.06 * size, 0.3 * size, 5), at + Vector3(0, -0.48 * size, 0))
+
+
+## A two-storey shophouse facing the table: an arcade of red pillars, a lit shop front, a
+## balcony, lit windows upstairs, a hanging sign and a curled roof. Returns where lantern strings
+## tie on.
+func _shophouse(at: Vector3, n: int, keys: Dictionary) -> Vector3:
+	var red: String = keys["red"]
+	var lit: String = keys["lit"]
+	var yaw := atan2(at.x, at.z)
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var w := _rng.randf_range(4.2, 5.4)
+	var wall: String = keys["walls"][n % (keys["walls"] as Array).size()]
+	_put(wall, _box(Vector3(w, 3.0, 4.0)), at + Vector3(0, GROUND_Y + 1.5, 0), yaw)
+	_put(keys["dark"], _box(Vector3(w * 0.6, 2.1, 0.1)), _at(at, hf, hs, Vector3(0, 1.05, 2.02)), yaw)
+	_put(lit, _box(Vector3(w * 0.5, 0.9, 0.12)), _at(at, hf, hs, Vector3(0, 1.4, 2.03)), yaw)
+	for x: float in [-0.45, 0.45]:
+		_put(red, _cyl(0.13, 0.15, 3.0, 8), _at(at, hf, hs, Vector3(x * w, 1.5, 2.6)))
+	_put(keys["tile"], _box(Vector3(w + 0.4, 0.2, 1.4)), _at(at, hf, hs, Vector3(0, 3.0, 2.3)), yaw)
+	_put(wall, _box(Vector3(w, 2.6, 4.0)), at + Vector3(0, GROUND_Y + 4.4, 0), yaw)
+	for x: float in [-0.25, 0.25]:
+		_put(lit, _box(Vector3(w * 0.28, 1.2, 0.1)), _at(at, hf, hs, Vector3(x * w, 4.5, 2.02)), yaw)
+		_put(red, _box(Vector3(w * 0.3, 0.12, 0.12)), _at(at, hf, hs, Vector3(x * w, 3.85, 2.05)), yaw)
+	_put(red, _box(Vector3(w, 0.12, 0.12)), _at(at, hf, hs, Vector3(0, 3.7, 2.55)), yaw)
+	for k in 5:
+		_put(red, _box(Vector3(0.06, 0.6, 0.06)), _at(at, hf, hs, Vector3(-w * 0.45 + k * w * 0.225, 3.4, 2.55)), yaw)
+	_put(keys["gold"] if n % 2 == 1 else red, _box(Vector3(0.6, 2.2, 0.12)), _at(at, hf, hs, Vector3(w * 0.42, 4.4, 2.1)), yaw)
+	_curled_roof(at + Vector3(0, GROUND_Y + 5.95, 0), yaw, w + 1.2, 5.0, keys["tile"], keys["gold"])
+	for x: float in [-0.3, 0.3]:
+		_lantern(_at(at, hf, hs, Vector3(x * w, 2.5, 2.6)), 0.9, keys["lamp"], keys["gold"])
+	return _at(at, hf, hs, Vector3(0, 5.6, 2.3))
+
+
+func _decor_lantern_street() -> void:
+	# A festival street at dusk: two-storey shophouses with curled roofs and lit windows, strings of
+	# glowing red lanterns, a painted gateway and a dragon dance winding past the table.
+	var red := _toon("ls_red", Color("c8241e"), 0.05)
+	var gold := _toon("ls_gold", Color("ffc83a"), 0.04)
+	var tile := _toon("ls_tile", Color("3a3448"), 0.06)
+	var lit := _glow("ls_window", Color("ffc070"), 1.5)
+	var lamp := _glow("ls_lantern", Color("ff3a28"), 1.9)
+	var walls := [_toon("ls_wall_cream", Color("efe0c4"), 0.06), _toon("ls_wall_teal", Color("5aa8a0"), 0.06), _toon("ls_wall_rose", Color("d8806a"), 0.06),
+		_toon("ls_wall_ochre", Color("d8a850"), 0.06)]
+	var dark := _toon("ls_dark", Color("2a2028"), 0.03)
+	# The gateway behind the table.
+	var gate := Vector3(0, 0, -27.0)
+	for x: float in [-6.0, -2.3, 2.3, 6.0]:
+		var h := 7.2 if absf(x) < 3.0 else 5.6
+		_put(red, _cyl(0.34, 0.38, h, 10), gate + Vector3(x, GROUND_Y + h * 0.5, 0))
+		_put(_toon("ls_plinth", Color("8a8480"), 0.05), _box(Vector3(1.2, 0.8, 1.2)), gate + Vector3(x, GROUND_Y + 0.4, 0))
+		for k in 7:
+			_put(red, _cyl(0.07, 0.07, 0.28, 6), gate + Vector3(x + 0.5, GROUND_Y + 2.4 - k * 0.3, 0.3))
+	_put(red, _box(Vector3(6.0, 0.6, 0.7)), gate + Vector3(0, GROUND_Y + 6.4, 0))
+	_put(gold, _box(Vector3(3.0, 1.2, 0.3)), gate + Vector3(0, GROUND_Y + 5.4, 0.25))
+	_put(red, _box(Vector3(2.6, 0.9, 0.34)), gate + Vector3(0, GROUND_Y + 5.4, 0.26))
+	_put(gold, _slab(_star_poly(8, 0.35, 0.18), 0.1), gate + Vector3(0, GROUND_Y + 5.4, 0.48))
+	_curled_roof(gate + Vector3(0, GROUND_Y + 7.6, 0), 0.0, 6.8, 2.2, tile, gold)
+	for side: float in [-1.0, 1.0]:
+		_put(red, _box(Vector3(4.4, 0.5, 0.6)), gate + Vector3(side * 4.2, GROUND_Y + 5.0, 0))
+		_curled_roof(gate + Vector3(side * 4.2, GROUND_Y + 6.0, 0), 0.0, 4.4, 1.8, tile, gold)
+	for x: float in [-4.2, 0.0, 4.2]:
+		_lantern(gate + Vector3(x, GROUND_Y + (5.6 if x != 0.0 else 7.0) - 1.3, 0.5), 1.4, lamp, gold)
+	# Shophouses round the street, and a second row behind.
+	var anchors: Array = []
+	var keys := {"walls": walls, "dark": dark, "lit": lit, "red": red, "gold": gold, "tile": tile, "lamp": lamp}
+	var n := 0
+	for at in _ring(14, 17.5, 21.0):
+		if _in_front(at) or absf(at.x) < 13.5 and at.z < -11.0:
+			continue
+		anchors.append(_shophouse(at, n, keys))
+		n += 1
+	for at in _ring(20, 30.0, 34.0):
+		if not _in_front(at):
+			_shophouse(at, n, keys)
+			n += 1
+	# Lantern strings from house to house, and across to the gateway.
+	var rope := _toon("ls_rope", Color("3a2a22"), 0.0)
+	anchors.sort_custom(func(a: Vector3, b: Vector3) -> bool: return atan2(a.z, a.x) < atan2(b.z, b.x))
+	for k in anchors.size():
+		var a: Vector3 = anchors[k]
+		var b: Vector3 = anchors[(k + 1) % anchors.size()]
+		if a.distance_to(b) > 16.0:
+			continue
+		var pts := _catenary(a, b, 1.2, 10)
+		_put(rope, _tube(pts, 0.03, 4), Vector3.ZERO)
+		for i in range(1, 10, 2):
+			_lantern(pts[i] + Vector3(0, -0.45, 0), 0.8, lamp, gold)
+	# The dragon dance, winding across behind the table on its poles.
+	var body := [red, gold]
+	var spine := _toon("ls_spine", Color("2fb86a"), 0.03)
+	var pole := _toon("ls_pole", Color("6a4a2a"), 0.03)
+	var segs := 16
+	var path: Array = []
+	for i in segs:
+		var t := i / float(segs - 1)
+		path.append(Vector3(-10.5 + 19.5 * t, GROUND_Y + 2.7 + 1.1 * sin(t * TAU * 1.3), -17.0 + 2.2 * sin(t * TAU * 0.8)))
+	for i in segs - 1:
+		var p: Vector3 = path[i]
+		var size := lerpf(0.45, 0.8, minf(1.0, i / 4.0))
+		_put(body[i % 2], _sphere(size), p, 0.0, Vector3(1.15, 1.0, 1.0))
+		_put(spine, _cyl(0.0, 0.16, 0.5 * size + 0.1, 4), p + Vector3(0, size * 0.95, 0))
+		if i % 3 == 1:
+			_put(pole, _cyl(0.05, 0.05, p.y - GROUND_Y, 5), Vector3(p.x, (p.y + GROUND_Y) * 0.5, p.z))
+	_put(gold, _cyl(0.0, 0.4, 1.2, 5), (path[0] as Vector3) + Vector3(-0.8, 0.1, 0), 0.0, Vector3.ONE, Vector3(0, 0, PI / 2.0 + 0.3))
+	var head: Vector3 = path[segs - 1] + Vector3(0.4, 0.4, 0)
+	var face := Vector3(1, 0, 0.35).normalized()
+	var side := Vector3(-face.z, 0, face.x)
+	_put(red, _sphere(1.15), head)
+	_put(gold, _box(Vector3(1.3, 0.6, 1.0)), head + face * 1.0 + Vector3(0, -0.15, 0), atan2(face.x, face.z))
+	_put(red, _box(Vector3(1.2, 0.25, 0.9)), head + face * 0.95 + Vector3(0, -0.7, 0), atan2(face.x, face.z), Vector3.ONE, Vector3(0.25, 0, 0))
+	for sd: float in [-1.0, 1.0]:
+		_put(_toon("ls_eye", Color("fffaf0"), 0.03), _sphere(0.28), head + face * 0.75 + side * sd * 0.45 + Vector3(0, 0.45, 0))
+		_put(dark, _sphere(0.14), head + face * 0.98 + side * sd * 0.45 + Vector3(0, 0.45, 0))
+		_put_along(gold, _cyl(0.0, 0.14, 1.1, 5), head + side * sd * 0.5 + Vector3(0, 1.3, 0) - face * 0.3, (side * sd - face * 0.6).normalized(), 0.6)
+		_put(gold, _tube([head + face * 1.5 + side * sd * 0.35, head + face * 2.1 + side * sd * 0.9 + Vector3(0, 0.2, 0), head + face * 2.3 + side * sd * 1.4 + Vector3(0, -0.4, 0)], 0.05, 4, 0.4), Vector3.ZERO)
+		for k in 3:
+			_put(spine, _cyl(0.0, 0.22, 0.9, 4), head - face * 0.7 + side * sd * (0.5 + k * 0.25) + Vector3(0, 0.6 - k * 0.3, 0), 0.0, Vector3.ONE, Vector3(0, 0, -sd * (0.8 + k * 0.2)))
+	_put(pole, _cyl(0.05, 0.05, head.y - GROUND_Y, 5), Vector3(head.x, (head.y + GROUND_Y) * 0.5, head.z))
+	# Potted mandarin trees by the table, and the moon rising.
+	var pot := _toon("ls_pot", Color("b8281e"), 0.04)
+	var bush := _toon("ls_bush", Color("2f7a3a"), 0.05)
+	var fruit := _toon("ls_mandarin", Color("ff8a1a"), 0.02)
+	for at in _arc_ring(6, 9.0, 12.0, 0.0, TAU):
+		if _in_front(at):
+			continue
+		_put(pot, _lathe(PackedVector2Array([Vector2(0.35, 0.0), Vector2(0.48, 0.5), Vector2(0.52, 0.6), Vector2(0.0, 0.6)]), 10), at + Vector3(0, GROUND_Y, 0))
+		_put(bush, _sphere(0.7), at + Vector3(0, GROUND_Y + 1.25, 0))
+		for k in 7:
+			var a := TAU * k / 7.0
+			_put(fruit, _sphere(0.11), at + Vector3(cos(a) * 0.6, GROUND_Y + 1.15 + (k % 3) * 0.25, sin(a) * 0.6))
+	_put(_glow("ls_moon", Color("fff0d0"), 1.3), _sphere(6.0), Vector3(-30.0, 26.0, -70.0))
+
+
 func _particles(preset: String) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
@@ -2380,6 +2535,23 @@ func _particles(preset: String) -> CPUParticles3D:
 			p.color_initial_ramp = party
 			colors.set_color(0, Color(1, 1, 1, 1))
 			colors.set_color(1, Color(1, 1, 1, 0.0))
+		"sky_lanterns":
+			# Paper sky lanterns drifting up round the street, kept off the table.
+			p.amount = 40
+			p.lifetime = 14.0
+			p.position.y = GROUND_Y + 6.0
+			p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+			p.emission_ring_axis = Vector3.UP
+			p.emission_ring_radius = 40.0
+			p.emission_ring_inner_radius = 14.0
+			p.emission_ring_height = 4.0
+			p.spread = 12.0
+			p.initial_velocity_min = 0.5
+			p.initial_velocity_max = 0.9
+			quad.size = Vector2(0.45, 0.55)
+			additive = true
+			colors.offsets = PackedFloat32Array([0.0, 0.15, 0.8, 1.0])
+			colors.colors = PackedColorArray([Color(1.0, 0.6, 0.25, 0.0), Color(1.0, 0.72, 0.35, 1.0), Color(1.0, 0.55, 0.2, 0.9), Color(1.0, 0.5, 0.2, 0.0)])
 		"stardust":
 			p.amount = 90
 			p.lifetime = 6.0

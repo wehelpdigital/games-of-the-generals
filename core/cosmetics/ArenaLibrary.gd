@@ -402,6 +402,16 @@ const ARENAS := {
 		"ground": {"pattern": 6, "a": Color("5ad8d4"), "b": Color("3cc4cc"), "glow": Color("ffffff"), "glow_strength": 0.42, "scale": 0.7},
 		"particles": "sparkles",
 	},
+	"lantern_street": {
+		"name": "Lantern Street", "rarity": "legendary", "season": "lunar_new_year",
+		"desc": "A festival street at dusk: shophouses with curled roofs and lit windows, strings of glowing red lanterns, a painted gateway and a dragon dance winding past your table, while sky lanterns drift up into the evening.",
+		"swatch": [Color("c8241e"), Color("ffc83a"), Color("3a3448")],
+		"sky": [Color("23205a"), Color("ff9a6a"), Color("3a2a4a")], "ambient": Color("f0d8d0"), "ambient_energy": 0.58,
+		"light": Color("ffd8b0"), "light_energy": 0.22,
+		"fog": Color("6a4a5a"), "fog_range": Vector2(40.0, 120.0),
+		"ground": {"pattern": 17, "a": Color("8a8480"), "b": Color("7a7470"), "c": Color("4a4440"), "glow": Color("d8241e")},
+		"particles": "sky_lanterns",
+	},
 }
 
 

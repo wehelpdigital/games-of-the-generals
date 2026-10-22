@@ -5,7 +5,8 @@ extends SmokeTestBase
 ## and the game-options picker, for visual review. Also checks that tapping a card raises it and that
 ## picking a target on the board really plays a targeted card. Needs a real renderer:
 ##   godot --path . --rendering-driver opengl3 --resolution 1280x720 res://tests/PowerupShots.tscn -- --out=<dir>
-## Add --device=phone_portrait (with --resolution 390x844) and so on for the other layouts.
+## Add --device=phone_portrait (with --resolution 390x844) and so on for the other layouts, and
+## --quick to stop after the hand, targeting, effects and banner shots.
 
 const W := Ranks.WHITE
 const B := Ranks.BLACK
@@ -65,6 +66,7 @@ func _ready() -> void:
 	GameSession.submit_setup(board.get_setup_placements())
 	await wait_until(func() -> bool: return GameSession.status() == "active" and not board.is_animating())
 	var arbiter: LocalArbiter = GameSession._arbiter
+	arbiter.turn_deadline = arbiter.now() + 600.0  # A slow run must not time white out of the match.
 	arbiter.loadouts[W] = ["spy_card", "freeze", "fortify", "smoke_screen", "counterspell"]
 	_reload()
 	await _shot("02_hand", 1.8)  # After the opening deal turns every card up.
@@ -117,6 +119,11 @@ func _ready() -> void:
 	GameSession.powerup_used.emit({"side": B, "id": "blitz", "name": "Blitz", "public": {"countered": true}, "countered": true, "mine": false})
 	await _shot("08_opponent_countered", 1.1)
 	await get_tree().create_timer(2.2).timeout
+	if "--quick" in OS.get_cmdline_user_args():
+		# Layout passes (other screen sizes) stop here: the binder, the picker, the hand, targeting,
+		# the effects tray and the banners are all in.
+		finish()
+		return
 
 	# The third wave on the board: wire, a flood, a bunker, hidden traps and guards, a War Game verdict.
 	arbiter._fog = {}
@@ -299,7 +306,11 @@ func _ready() -> void:
 func _hand_row_shots(ui: UIRoot) -> void:
 	var long_names: Array[String] = ["counter_surveillance", "generals_presence", "prisoner_exchange", "chain_of_command", "colonels_command"]
 	var window := get_window().size
-	for pass_name: String in ["desktop", "phone"]:
+	var device := ""  # A --device run checks its own layout only.
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--device="):
+			device = arg.trim_prefix("--device=")
+	for pass_name: String in ([device] if device != "" else ["desktop", "phone"]):
 		if pass_name == "phone":
 			get_window().size = Vector2i(390, 844)
 		for theme: String in ["candy", "pixel", "royal", "tactical", "wood", "ink"]:

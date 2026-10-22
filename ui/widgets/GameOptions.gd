@@ -3,7 +3,9 @@ extends VBoxContainer
 ## The powerup rules for the next game, chosen before every start (Play vs AI, Quick Match,
 ## Ranked, hosting or joining a room): powerups On or Off and, when on, Select (your own 5, picked
 ## right here, from cards found by search and rarity) or Random (5 dealt from the whole library). The last choice is remembered.
-## Joining someone's room shows the host's rules instead (`fixed_mode`).
+## Joining someone's room shows the host's rules instead (`fixed_mode`). On short, wide screens
+## (phones in landscape) the choice sits in a side column with the title and buttons, and the cards
+## fill the rest of the width, so everything fits without scrolling the dialog.
 ##
 ##     GameOptions.ask(ui, {"title": "Quick Match", "confirm": "Find match"}, func(mode: String) -> void:
 ##         GameSession.find_match(mode))
@@ -11,6 +13,10 @@ extends VBoxContainer
 const SETTING := "powerup_mode"
 ## The rarities the picker's rarity button cycles through.
 const RARITY_CYCLE := ["any", "common", "rare", "epic", "legendary"]
+const SHORT_HEIGHT := 600.0  ## Landscape screens shorter than this (UI px) get the side-by-side layout.
+const SIDE_WIDTH := 270.0
+const WIDE_TILE := 72.0
+const DIALOG_MARGIN := 12.0  ## Around the side-by-side dialog, and its padding.
 
 var ui: UIRoot  ## For toasts; set by ask().
 
@@ -33,6 +39,7 @@ var _picked_button: Button
 var _sort_button: Button
 var _grid: GridContainer
 var _no_match: Label
+var _side: VBoxContainer  # The side column on short, wide screens (null otherwise).
 
 
 ## `mode`: the starting choice; `fixed_mode`: the host's rules when joining a room ("" = choose).
@@ -70,22 +77,39 @@ static func ask(ui: UIRoot, opts: Dictionary, on_confirm: Callable) -> void:
 	var card := AppTheme.card()
 	var box := AppTheme.vbox(14)
 	card.add_child(box)
-	box.add_child(ProfileUi.heading(str(opts.get("title", "New game")), 30))
-	if str(opts.get("subtitle", "")) != "":
-		box.add_child(ProfileUi.wrap(str(opts["subtitle"]), 17, AppTheme.MUTED))
-	if opts.get("extra") is Control:
-		box.add_child(opts["extra"])
 	var options := GameOptions.new(str(ui.setting(SETTING, PowerupLibrary.MODE_SELECT)), str(opts.get("fixed_mode", "")))
 	options.ui = ui
+	var side := options.side_column()
+	# Short, wide screens: title, rules and buttons in the side column, the cards beside them.
+	var head_box: VBoxContainer = side if side else box
+	var at := 0
+	var title := ProfileUi.heading(str(opts.get("title", "New game")), 24 if side else 30)
+	head_box.add_child(title)
+	head_box.move_child(title, at)
+	if str(opts.get("subtitle", "")) != "":
+		var subtitle := ProfileUi.wrap(str(opts["subtitle"]), 14 if side else 17, AppTheme.MUTED)
+		head_box.add_child(subtitle)
+		at += 1
+		head_box.move_child(subtitle, at)
+	if opts.get("extra") is Control:
+		head_box.add_child(opts["extra"])
+		at += 1
+		head_box.move_child(opts["extra"], at)
 	box.add_child(options)
-	var row := AppTheme.hbox(12)
-	var cancel := AppTheme.button("Cancel", "Ghost", ui.close_dialog, 54)
-	var go := AppTheme.button(str(opts.get("confirm", "Start")), "Primary", Callable(), 54)
+	var row := AppTheme.hbox(10 if side else 12)
+	var cancel := AppTheme.button("Cancel", "Ghost", ui.close_dialog, 46 if side else 54)
+	var go := AppTheme.button(str(opts.get("confirm", "Start")), "Primary", Callable(), 46 if side else 54)
 	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(cancel)
 	row.add_child(go)
-	box.add_child(row)
+	if side:
+		side.add_child(row)
+		var style: StyleBox = AppTheme.get_theme().get_stylebox("panel", "CardPanel").duplicate()
+		style.set_content_margin_all(DIALOG_MARGIN)
+		card.add_theme_stylebox_override("panel", style)
+	else:
+		box.add_child(row)
 	var check: Callable = opts.get("check", Callable())
 	go.pressed.connect(func() -> void:
 		var issue: String = check.call() if check.is_valid() else ""
@@ -105,7 +129,7 @@ static func ask(ui: UIRoot, opts: Dictionary, on_confirm: Callable) -> void:
 			ui.set_setting(SETTING, options.mode())
 		ui.close_dialog()
 		on_confirm.call(options.mode()))
-	ProfileUi.overlay(ui, card, 600)
+	ProfileUi.overlay(ui, card, options._dialog_width() if side else 600.0)
 
 
 ## A small pill naming a game's powerup rules (room and lobby lists).
@@ -121,41 +145,84 @@ static func mode_pill(mode: String, size := 13, short := false) -> PanelContaine
 func _build() -> void:
 	ProfileUi.clear(self)
 	_toggles.clear()
+	var column: BoxContainer = self
+	if _short():
+		var row := AppTheme.hbox(14)
+		add_child(row)
+		_side = AppTheme.vbox(8)
+		_side.custom_minimum_size.x = SIDE_WIDTH
+		row.add_child(_side)
+		column = _side
 	var head := AppTheme.hbox(8)
 	head.add_child(ProfileUi.eyebrow("Powerups", AppTheme.PURPLE))
 	head.add_child(AppTheme.spacer())
 	if _fixed != "":
 		head.add_child(mode_pill(_fixed))
-	add_child(head)
+	column.add_child(head)
 	if _fixed == "":
 		var on_off := AppTheme.hbox(8)
 		on_off.add_child(_toggle("on", "On", "Tricks and twists", _set_on.bind(true)))
 		on_off.add_child(_toggle("off", "Off", "Classic Salpakan", _set_on.bind(false)))
-		add_child(on_off)
+		column.add_child(on_off)
 		_style_row = AppTheme.hbox(8)
 		_style_row.add_child(_toggle("select", "Select", "Pick your 5", _set_mode.bind(PowerupLibrary.MODE_SELECT)))
 		_style_row.add_child(_toggle("random", "Random", "Get 5 at random", _set_mode.bind(PowerupLibrary.MODE_RANDOM)))
-		add_child(_style_row)
+		column.add_child(_style_row)
 	_detail = AppTheme.vbox(8)
-	add_child(_detail)
+	if _side:
+		# What the last tapped card does sits under the choice; the cards take the rest of the width.
+		_info = AppTheme.label("", "", 13)
+		_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_info.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		_side.add_child(_info)
+		_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_side.get_parent().add_child(_detail)
+	else:
+		add_child(_detail)
 	_refresh()
+
+
+## The side column on short, wide screens (where ask() puts the title and buttons), or null.
+func side_column() -> VBoxContainer:
+	return _side
+
+
+## Phones in landscape and other short, wide windows.
+func _short() -> bool:
+	var view := _view()
+	return view.y < SHORT_HEIGHT and view.x > view.y
+
+
+## The width beside the side column, for the filters and the cards.
+func _card_room() -> float:
+	return _dialog_width() - DIALOG_MARGIN * 2.0 - SIDE_WIDTH - 14.0 - 8.0
+
+
+## Beside the side column on the narrowest phones the filters take two lines.
+func _two_line_filters() -> bool:
+	return _side != null and _card_room() < 520.0
+
+
+## The side-by-side dialog spans the screen's width, less a margin.
+func _dialog_width() -> float:
+	return minf(_view().x - DIALOG_MARGIN * 2.0, 980.0)
 
 
 func _toggle(key: String, title: String, sub: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.custom_minimum_size.y = 64
+	b.custom_minimum_size.y = 48 if _short() else 64
 	b.pressed.connect(action)
 	var words := AppTheme.vbox(0)
 	words.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var big := AppTheme.label(title, "", 21)
+	var big := AppTheme.label(title, "", 18 if _short() else 21)
 	big.add_theme_font_override("font", AppTheme.heading_font())
 	big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	words.add_child(big)
-	var small := AppTheme.label(sub, "", 13)
+	var small := AppTheme.label(sub, "", 12 if _short() else 13)
 	small.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	words.add_child(small)
 	b.add_child(words)
@@ -198,7 +265,11 @@ func _refresh() -> void:
 	ProfileUi.clear(_detail)
 	_tiles.clear()
 	_count = null
-	_info = null
+	if _side:
+		_info.text = "Tap cards to build your hand of %d." % PowerupLibrary.MAX_SLOTS
+		_info.visible = _mode == PowerupLibrary.MODE_SELECT
+	else:
+		_info = null
 	match _mode:
 		PowerupLibrary.MODE_OFF:
 			_detail.add_child(ProfileUi.wrap("Classic Salpakan: no powerups for either side. Pure ranks and nerve.", 16, AppTheme.MUTED))
@@ -239,6 +310,10 @@ func _picker() -> VBoxContainer:
 	box.add_child(_filters())
 	var columns := 4 if _narrow() else 6
 	var width := 66.0 if _narrow() else 80.0
+	if _side:
+		# Beside the side column: as many columns as the width holds.
+		width = WIDE_TILE
+		columns = maxi(3, floori((_card_room() + 6.0) / (width + 6.0)))
 	var grid := GridContainer.new()
 	grid.columns = columns
 	grid.add_theme_constant_override("h_separation", 6)
@@ -258,6 +333,10 @@ func _picker() -> VBoxContainer:
 	# Two and a bit rows where there's room; less on short screens so Start stays on screen.
 	var row_height := width * PowerupCard.ASPECT + 10.0
 	scroll.custom_minimum_size.y = roundf(clampf(_view().y - 590.0, row_height * 1.3, row_height * 2.4))
+	if _side:
+		# The rest of the screen's height, under the filters.
+		var filters := 40.0 + (46.0 if _two_line_filters() else 0.0)
+		scroll.custom_minimum_size.y = maxf(row_height, _view().y - DIALOG_MARGIN * 4.0 - filters - 8.0 - 16.0)
 	var holder := AppTheme.vbox(0)
 	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	holder.add_child(grid)
@@ -266,10 +345,11 @@ func _picker() -> VBoxContainer:
 	holder.add_child(_no_match)
 	scroll.add_child(holder)
 	box.add_child(scroll)
-	_info = AppTheme.label("Tap cards to build your hand of %d." % PowerupLibrary.MAX_SLOTS, "", 14)
-	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_info.custom_minimum_size.y = 40
-	box.add_child(_info)
+	if not _side:
+		_info = AppTheme.label("Tap cards to build your hand of %d." % PowerupLibrary.MAX_SLOTS, "", 14)
+		_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_info.custom_minimum_size.y = 40
+		box.add_child(_info)
 	_paint_tiles()
 	_filter_tiles()
 	_order_tiles()
@@ -284,7 +364,7 @@ func _filters() -> VBoxContainer:
 	box.add_child(line)
 	var buttons := AppTheme.hbox(6)
 	var search := AppTheme.field("Search cards")
-	search.custom_minimum_size = Vector2(120, 40)
+	search.custom_minimum_size = Vector2(90 if _side else 120, 40)
 	search.clear_button_enabled = true
 	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	search.text = _query
@@ -297,7 +377,7 @@ func _filters() -> VBoxContainer:
 	_picked_button = ProfileUi.small_button("Picked", "Ghost", _toggle_picked_only, 40)
 	_sort_button = ProfileUi.small_button(PowerupLibrary.SORT_LABELS[_sort], "Ghost", _cycle_sort, 40)
 	buttons.add_child(_sort_button)
-	if _narrow():
+	if _narrow() or _two_line_filters():
 		line.add_child(_picked_button)
 		box.add_child(buttons)
 	else:

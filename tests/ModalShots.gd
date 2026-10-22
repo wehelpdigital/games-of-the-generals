@@ -249,7 +249,8 @@ func _match(ui: UIRoot) -> void:
 	ServerConfig.values["shop_test_mode"] = true  # Every taunt owned: the longest menu.
 	hud.call("_toggle_taunt_menu")
 	await _shot("34_taunt_menu", 0.6)
-	hud.call("_toggle_taunt_menu")
+	ui.close_dialog()  # The sheet on landscape phones,
+	(hud.get("_taunt_menu") as Control).visible = false  # the menu under the button elsewhere.
 	ServerConfig.values["shop_test_mode"] = false
 	var rules := _find_script(hud, "res://ui/hud/RulesHelp.gd")
 	if rules:

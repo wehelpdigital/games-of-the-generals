@@ -315,21 +315,29 @@ func _exit() -> void:
 
 ## A medal card over the board: the player passed Boot Camp.
 func _celebrate_graduation() -> void:
+	var short := AppTheme.short_screen(self)  # Landscape phones: the medal beside the words.
 	var card := AppTheme.card()
-	var box := AppTheme.vbox(14)
-	card.add_child(box)
+	AppTheme.set_card_padding(card, short)
+	var columns := BoxContainer.new()
+	columns.vertical = not short
+	columns.add_theme_constant_override("separation", 20 if short else 14)
+	card.add_child(columns)
 	var medal := TextureRect.new()
 	medal.texture = PieceIcons.icon_texture("G5")
 	medal.custom_minimum_size = Vector2(120, 120)
 	medal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	medal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	medal.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	box.add_child(medal)
-	box.add_child(_centered_label("BOOT CAMP GRADUATE", 30, AppTheme.INK))
-	box.add_child(_centered_label("You know the ranks, the Spy, the fog and the cards. Time for real battles!", 18, AppTheme.MUTED))
-	var ok := AppTheme.button("Let's go!", "Primary", _hud.ui.close_dialog, 54)
+	medal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	columns.add_child(medal)
+	var box := AppTheme.vbox(12 if short else 14)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	columns.add_child(box)
+	box.add_child(_centered_label("BOOT CAMP GRADUATE", 26 if short else 30, AppTheme.INK))
+	box.add_child(_centered_label("You know the ranks, the Spy, the fog and the cards. Time for real battles!", 17 if short else 18, AppTheme.MUTED))
+	var ok := AppTheme.button("Let's go!", "Primary", _hud.ui.close_dialog, 50 if short else 54)
 	box.add_child(ok)
-	ProfileUi.overlay(_hud.ui, card, 440)
+	ProfileUi.overlay(_hud.ui, card, 560.0 if short else 440.0)
 
 
 func _centered_label(text: String, size: int, color: Color) -> Label:

@@ -27,6 +27,7 @@ var _simple_button: Button  # Simple view on or off; lit while it's on.
 var _view_tools: BoxContainer  # The two view buttons.
 var _taunt_button: Button
 var _taunt_menu: VBoxContainer
+var _taunt_sheet: Control  # The taunts as a sheet (landscape phones), while it's open.
 var _last_info: Dictionary = {}  # The finished match's game-over info (result card and recap).
 var _recap_run := 0  # Bumped to cancel a running "Watch all".
 var _last_status := ""  # The match status at the last refresh (to tell how a match ended up cancelled).
@@ -412,20 +413,30 @@ func _set_simple(on: bool) -> void:
 	ViewResetButton.set_lit(_simple_button, on)
 
 
-## What Simple view changes, before it's turned on.
+## What Simple view changes, before it's turned on. Landscape phones: the points sit beside the
+## heading and buttons; elsewhere under them. The points scroll if the screen is too short.
 func _explain_simple() -> void:
+	var short := AppTheme.short_screen(self)
 	var card := AppTheme.card()
-	var box := AppTheme.vbox(14)
-	card.add_child(box)
+	AppTheme.set_card_padding(card, short or UiScale.narrow(self))
+	var columns := BoxContainer.new()
+	columns.vertical = not short
+	columns.add_theme_constant_override("separation", 20 if short else 14)
+	card.add_child(columns)
+	var box := AppTheme.vbox(12 if short else 14)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	columns.add_child(box)
 	var head := AppTheme.hbox(12)
-	var glyph := TileIcon.new("board", Vector2(44, 44))
+	var glyph := TileIcon.new("board", Vector2(38, 38) if short else Vector2(44, 44))
 	glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(glyph)
-	var title := AppTheme.label("Simple view", "HeadingLabel", 28)
+	var title := AppTheme.label("Simple view", "HeadingLabel", 24 if short else 28)
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(title)
 	box.add_child(head)
-	box.add_child(ProfileUi.wrap("The board seen flat from straight above, for focused play.", 18))
+	box.add_child(ProfileUi.wrap("The board seen flat from straight above, for focused play.", 17 if short else 18))
+	var points := AppTheme.vbox(10 if short else 14)
 	for line: String in ["Plain cards with the ranks face up, in your board's colours.",
 			"No arena, toppers, decors, auras or flashy moves and effects.",
 			"Drag to move around; pinch or scroll to zoom.",
@@ -434,10 +445,16 @@ func _explain_simple() -> void:
 		var dot := TileIcon.new("check", Vector2(22, 22))
 		dot.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		row.add_child(dot)
-		var words := ProfileUi.wrap(line, 17, AppTheme.MUTED)
+		var words := ProfileUi.wrap(line, 16 if short else 17, AppTheme.MUTED)
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(words)
-		box.add_child(row)
+		points.add_child(row)
+	var body := AppTheme.dialog_body(points)
+	body.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if short:
+		columns.add_child(body)
+	else:
+		box.add_child(body)
 	var remember := CheckButton.new()
 	remember.text = "Don't show this again"
 	remember.add_theme_font_size_override("font_size", 16)
@@ -455,7 +472,7 @@ func _explain_simple() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		buttons.add_child(b)
 	box.add_child(buttons)
-	ProfileUi.overlay(ui, card, 460)
+	ProfileUi.overlay(ui, card, 780.0 if short else 460.0)
 
 
 ## What sits above the bottom edge: in portrait the powerup icons and the hovered piece's name go
@@ -631,36 +648,53 @@ func _on_game_over(info: Dictionary) -> void:
 		_show_result_card()
 
 
+## The result: VICTORY or DEFEAT, why, the rating change and rewards, and the ways on. Landscape
+## phones: the buttons stand beside the result. The rewards scroll if the screen is too short.
 func _show_result_card() -> void:
 	_recap_run += 1
 	var info := _last_info
 	var won: bool = info.get("you_won", false)
+	var short := AppTheme.short_screen(self)
 	var card := AppTheme.card()
-	var box := AppTheme.vbox(14)
-	card.add_child(box)
-	var title := AppTheme.label("VICTORY!" if won else "DEFEAT", "TitleLabel", 64)
+	AppTheme.set_card_padding(card, short)
+	var columns := BoxContainer.new()
+	columns.vertical = not short
+	columns.add_theme_constant_override("separation", 20 if short else 14)
+	card.add_child(columns)
+	var box := AppTheme.vbox(10 if short else 14)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	columns.add_child(box)
+	var title := AppTheme.label("VICTORY!" if won else "DEFEAT", "TitleLabel", 46 if short else 64)
 	title.add_theme_color_override("font_color", AppTheme.YELLOW if won else AppTheme.BLUE)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
-	var reason := AppTheme.label(_reason_text(str(info.get("end_reason", "")), won), "", 22)
+	var reason := AppTheme.label(_reason_text(str(info.get("end_reason", "")), won), "", 19 if short else 22)
 	reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(reason)
+	var results := AppTheme.vbox(10)
 	var rating: Variant = info.get("rating")
 	if rating is Dictionary and rating.get(GameSession.my_side()) is Dictionary:
 		var mine: Dictionary = rating[GameSession.my_side()]
 		var delta := int(mine.get("after", 0)) - int(mine.get("before", 0))
-		box.add_child(AppTheme.pill("ELO %s  (%+d)" % [AppTheme.num(mine.get("after")), delta], AppTheme.MINT if delta >= 0 else AppTheme.RED))
-	box.add_child(MatchRewardsView.new())  # Credits, XP, missions and achievements (Economy).
+		var pill := AppTheme.pill("ELO %s  (%+d)" % [AppTheme.num(mine.get("after")), delta], AppTheme.MINT if delta >= 0 else AppTheme.RED)
+		pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		results.add_child(pill)
+	results.add_child(MatchRewardsView.new())  # Credits, XP, missions and achievements (Economy).
+	box.add_child(AppTheme.dialog_body(results))
+	var actions := AppTheme.vbox(10 if short else 14)
+	actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	columns.add_child(actions)
 	var practice := GameSession.kind == GameSession.Kind.PRACTICE
 	if GameSession.kind == GameSession.Kind.ONLINE and GameSession.match_id() > 0:
-		box.add_child(RematchButton.new(GameSession.match_id()))  # Same opponent, colours swapped.
-	box.add_child(AppTheme.button("Play again" if practice else "Back to lobby", "Primary", _play_again.bind(practice), 60))
+		actions.add_child(RematchButton.new(GameSession.match_id()))  # Same opponent, colours swapped.
+	actions.add_child(AppTheme.button("Play again" if practice else "Back to lobby", "Primary", _play_again.bind(practice), 54 if short else 60))
 	var clashes: Array = info.get("clashes", [])
 	if not clashes.is_empty():
-		box.add_child(AppTheme.button("Battle recap (%d)" % clashes.size(), "Accent", _show_recap, 54))
-	box.add_child(AppTheme.button("Main menu", "Ghost", func() -> void: ui.back_to_menu(), 50))
-	ui.show_overlay(AppTheme.centered(card, 420))
+		actions.add_child(AppTheme.button("Battle recap (%d)" % clashes.size(), "Accent", _show_recap, 50 if short else 54))
+	actions.add_child(AppTheme.button("Main menu", "Ghost", func() -> void: ui.back_to_menu(), 48 if short else 50))
+	ui.show_overlay(AppTheme.centered(card, 740.0 if short else 420.0))
 	AppTheme.pop_in(card)
 
 
@@ -668,28 +702,25 @@ func _show_result_card() -> void:
 func _show_recap() -> void:
 	var clashes: Array = _last_info.get("clashes", [])
 	var viewer := GameSession.my_side()
+	var short := AppTheme.short_screen(self)
 	var card := AppTheme.card()
-	var box := AppTheme.vbox(12)
+	AppTheme.set_card_padding(card, short)
+	var box := AppTheme.vbox(10 if short else 12)
 	card.add_child(box)
-	var heading := AppTheme.label("Battle Recap", "HeadingLabel")
+	var heading := AppTheme.label("Battle Recap", "HeadingLabel", 26 if short else 36)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(heading)
-	var sub := AppTheme.label("Every clash, ranks revealed. Tap Watch to replay one.", "MutedLabel", 17)
+	var sub := AppTheme.label("Every clash, ranks revealed. Tap Watch to replay one.", "MutedLabel", 15 if short else 17)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(sub)
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size.y = 340
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var list := AppTheme.vbox(8)
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(list)
-	box.add_child(scroll)
+	box.add_child(AppTheme.dialog_body(list, 0.0, 340.0))  # Scrolls; Back and Watch all stay below.
 	for clash: Dictionary in clashes:
 		list.add_child(_recap_row(clash, viewer))
 	var actions := AppTheme.hbox(10)
-	var back := AppTheme.button("Back", "Ghost", _show_result_card, 52)
-	var all := AppTheme.button("Watch all", "Primary", _watch_all, 52)
+	var back := AppTheme.button("Back", "Ghost", _show_result_card, 48 if short else 52)
+	var all := AppTheme.button("Watch all", "Primary", _watch_all, 48 if short else 52)
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(back)
@@ -772,10 +803,12 @@ func _toggle_clips() -> void:
 ## A match called off before its battle (the opponent left during setup, or nobody joined in
 ## time): say what happened and offer the way on, instead of leaving an empty board.
 func _show_cancelled_card(was: String) -> void:
+	var short := AppTheme.short_screen(self)
 	var card := AppTheme.card()
-	var box := AppTheme.vbox(14)
+	AppTheme.set_card_padding(card, short)
+	var box := AppTheme.vbox(10 if short else 14)
 	card.add_child(box)
-	var title := AppTheme.label("MATCH CANCELLED", "TitleLabel", 40)
+	var title := AppTheme.label("MATCH CANCELLED", "TitleLabel", 32 if short else 40)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(title)
@@ -784,18 +817,18 @@ func _show_cancelled_card(was: String) -> void:
 		why = "Your opponent left before the battle began."
 	elif was == "waiting":
 		why = "Nobody joined in time."
-	var reason := AppTheme.label(why, "", 22)
+	var reason := AppTheme.label(why, "", 19 if short else 22)
 	reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(reason)
-	var note := AppTheme.label("Nothing was won or lost.", "MutedLabel", 17)
+	var note := AppTheme.label("Nothing was won or lost.", "MutedLabel", 16 if short else 17)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(note)
-	box.add_child(AppTheme.button("Find another match", "Primary", _play_again.bind(false), 60))
+	box.add_child(AppTheme.button("Find another match", "Primary", _play_again.bind(false), 52 if short else 60))
 	box.add_child(AppTheme.button("Main menu", "Ghost", func() -> void:
 		ui.close_dialog()
-		ui.back_to_menu(), 50))
-	ui.show_overlay(AppTheme.centered(card, 420))
+		ui.back_to_menu(), 48 if short else 50))
+	ui.show_overlay(AppTheme.centered(card, 460.0 if short else 420.0))
 	AppTheme.pop_in(card)
 
 
@@ -835,6 +868,9 @@ func _on_taunt(side: String, slug: String) -> void:
 
 
 func _toggle_taunt_menu() -> void:
+	if AppTheme.short_screen(self) or (_portrait and UiScale.is_phone()):
+		_open_taunt_sheet()
+		return
 	_taunt_menu.visible = not _taunt_menu.visible
 	if _taunt_menu.visible:
 		_build_taunt_menu()
@@ -846,8 +882,42 @@ func _build_taunt_menu() -> void:
 	var panel := AppTheme.card("Row")
 	var box := AppTheme.vbox(6)
 	panel.add_child(box)
+	var grid := _taunt_grid(2)
+	var list := ScrollContainer.new()  # A full locker scrolls (_fit_taunt_menu) instead of running off the screen.
+	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	list.add_child(grid)
+	box.add_child(list)
+	_taunt_extras(box)
+	_taunt_menu.add_child(panel)
+	_fit_taunt_menu.call_deferred(list, grid)
+
+
+## Phones: the corner column (landscape) or the space above the powerup cards (portrait) has no room
+## for the list, so the taunts open as a sheet over the board, scrolling under its title and Close.
+func _open_taunt_sheet() -> void:
+	_taunt_menu.visible = false
+	var card := AppTheme.card()
+	AppTheme.set_card_padding(card, true)
+	var box := AppTheme.vbox(10)
+	card.add_child(box)
+	var head := AppTheme.hbox(10)
+	var title := AppTheme.label("Taunts", "HeadingLabel", 26)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	head.add_child(AppTheme.button("Close", "Ghost", ui.close_dialog, 40))
+	box.add_child(head)
+	var wide := get_viewport().get_visible_rect().size.x >= 640.0
+	box.add_child(AppTheme.dialog_body(_taunt_grid(3 if wide else 2)))
+	_taunt_extras(box)
+	_taunt_sheet = card
+	ProfileUi.overlay(ui, card, 760.0 if wide else 460.0)
+
+
+## A button per taunt in the player's locker.
+func _taunt_grid(columns: int) -> GridContainer:
 	var grid := GridContainer.new()
-	grid.columns = 2
+	grid.columns = columns
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 6)
 	var taunts := CosmeticCatalog.items("taunt")
@@ -857,9 +927,18 @@ func _build_taunt_menu() -> void:
 		var b := AppTheme.button(str(taunts[slug].get("name", slug)), "Ghost", _throw.bind(slug), 40)
 		b.add_theme_font_size_override("font_size", 16)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		grid.add_child(b)
-	box.add_child(grid)
-	if grid.get_child_count() < CosmeticCatalog.slugs("taunt").size():
+	return grid
+
+
+## Under the list: where to get more, and muting the opponent's taunts.
+func _taunt_extras(box: VBoxContainer) -> void:
+	var owned := 0
+	for slug: String in CosmeticCatalog.slugs("taunt"):
+		owned += 1 if Loadout.owns("taunt", slug) else 0
+	if owned < CosmeticCatalog.slugs("taunt").size():
 		var more := AppTheme.label("More taunts in the Shop!", "", 14, AppTheme.MUTED)
 		more.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		box.add_child(more)
@@ -867,7 +946,29 @@ func _build_taunt_menu() -> void:
 	var mute := AppTheme.button("Unmute their taunts" if muted else "Mute their taunts", "Ghost", _toggle_mute, 38)
 	mute.add_theme_font_size_override("font_size", 15)
 	box.add_child(mute)
-	_taunt_menu.add_child(panel)
+
+
+## The taunt list as tall as it is, or as the screen allows: in landscape the menu opens down from
+## the Taunt! button (with Resign under it), in portrait up from the bottom rows, under the top bar.
+func _fit_taunt_menu(list: ScrollContainer, grid: GridContainer) -> void:
+	if not is_instance_valid(list) or not list.is_inside_tree() or not _taunt_menu.visible:
+		return
+	var panel := list.get_parent().get_parent() as Control
+	var others := panel.get_combined_minimum_size().y - list.custom_minimum_size.y
+	var menu := _taunt_menu.get_global_rect()
+	var room := 0.0
+	if _portrait:
+		room = menu.end.y - top_reserved() - 12.0
+	else:
+		var below := 0.0  # The column's buttons under the menu.
+		var after := false
+		for node: Node in _taunt_menu.get_parent().get_children():
+			if after and node is Control and (node as Control).visible:
+				below += (node as Control).get_combined_minimum_size().y + float(_column.get_theme_constant("separation"))
+			after = after or node == _taunt_menu
+		room = get_viewport().get_visible_rect().size.y - menu.position.y - below - 12.0
+	var rows := grid.get_combined_minimum_size().y
+	list.custom_minimum_size.y = clampf(room - others, minf(rows, 86.0), rows)
 
 
 func _throw(slug: String) -> void:
@@ -876,10 +977,15 @@ func _throw(slug: String) -> void:
 		ui.toast(problem, AppTheme.BLUE)
 	else:
 		_taunt_menu.visible = false
+		if is_instance_valid(_taunt_sheet) and _taunt_sheet.is_inside_tree():
+			ui.close_dialog()
 
 
 func _toggle_mute() -> void:
 	var muted: bool = not ui.setting("mute_taunts", false)
 	ui.set_setting("mute_taunts", muted)
 	ui.toast("Opponent taunts muted" if muted else "Opponent taunts on")
-	_build_taunt_menu()
+	if is_instance_valid(_taunt_sheet) and _taunt_sheet.is_inside_tree():
+		_open_taunt_sheet()
+	else:
+		_build_taunt_menu()

@@ -356,10 +356,13 @@ static func _refit_soon(holder: Control, card: Control) -> void:
 	refit.call_deferred()
 
 
-## Card padding: the theme's roomy 26 px, or 14 px on phone-width screens.
+## Card padding: the theme's roomy 26 px, or 14 px on phone-width screens (and landscape phones).
+## Works before the card is on screen too (it reads the theme's own style then).
 static func set_card_padding(card: Control, compact: bool) -> void:
 	if compact:
-		var style := card.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+		var source := card.get_theme_stylebox("panel") if card.is_inside_tree() \
+			else get_theme().get_stylebox("panel", card.theme_type_variation)
+		var style := source.duplicate() as StyleBoxFlat
 		if style:
 			style.set_content_margin_all(14)
 			card.add_theme_stylebox_override("panel", style)

@@ -3350,6 +3350,116 @@ func _decor_perya_night() -> void:
 			_round_tree(at, _rng.randf_range(2.0, 2.8), bark, crowns)
 
 
+# --- Treasure Vault ------------------------------------------------------------------------------
+
+## A golden lion sitting guard, turned to face `toward`.
+func _gold_lion(at: Vector3, toward: Vector3, gold: String, mane: String, eye: String) -> void:
+	var f := Vector3(toward.x - at.x, 0, toward.z - at.z).normalized()
+	var s := Vector3(f.z, 0, -f.x)
+	_put(gold, _box(Vector3(2.6, 1.0, 3.0)), at + Vector3(0, GROUND_Y + 0.5, 0), atan2(f.x, f.z))
+	_put(gold, _sphere(1.1), at - f * 0.5 + Vector3(0, GROUND_Y + 1.9, 0), 0.0, Vector3(1.0, 1.0, 1.2))
+	_put(gold, _sphere(0.95), at + f * 0.4 + Vector3(0, GROUND_Y + 2.4, 0), 0.0, Vector3(0.9, 1.25, 0.8))
+	_put(mane, _sphere(1.0), at + f * 0.75 + Vector3(0, GROUND_Y + 3.5, 0))
+	_put(gold, _sphere(0.62), at + f * 1.35 + Vector3(0, GROUND_Y + 3.4, 0), 0.0, Vector3(1.0, 0.95, 0.9))
+	_put(gold, _sphere(0.3), at + f * 1.88 + Vector3(0, GROUND_Y + 3.25, 0), 0.0, Vector3(1.0, 0.8, 0.8))
+	for sd: float in [-1.0, 1.0]:
+		_put(eye, _sphere(0.1), at + f * 1.88 + s * sd * 0.25 + Vector3(0, GROUND_Y + 3.6, 0))
+		_put(gold, _sphere(0.2), at + f * 1.1 + s * sd * 0.5 + Vector3(0, GROUND_Y + 4.0, 0))
+		_put(gold, _capsule(0.28, 1.6), at + f * 1.15 + s * sd * 0.5 + Vector3(0, GROUND_Y + 1.6, 0), 0.0, Vector3.ONE, Vector3(0, 0, 0))
+		_put(gold, _sphere(0.36), at + f * 1.35 + s * sd * 0.5 + Vector3(0, GROUND_Y + 1.15, 0), 0.0, Vector3(1.0, 0.7, 1.3))
+
+
+func _decor_treasure_vault() -> void:
+	# Deep in a domed vault: mountains of gold coins, open chests spilling jewels, golden lions
+	# guarding a crown on its pedestal, torch-lit columns, crystals glinting in the rock walls and
+	# coins strewn over the paving.
+	var rock := _toon("tv_rock", Color("4a3c34"), 0.0)
+	_put(rock, _lathe(PackedVector2Array([Vector2(0.0, 44.0), Vector2(22.0, 40.0), Vector2(34.0, 32.0), Vector2(40.0, 22.0), Vector2(41.0, 8.0), Vector2(41.0, -3.0)]), 48),
+		Vector3(0, GROUND_Y, 0))
+	var bump := _toon("tv_rock_bump", Color("5a4a3e"), 0.06)
+	for k in 46:
+		var a := TAU * k / 46.0 + _rng.randf() * 0.1
+		var y := _rng.randf_range(0.0, 20.0)
+		_put(bump, _sphere(_rng.randf_range(1.8, 3.4)), Vector3(cos(a), 0, sin(a)) * 39.6 + Vector3(0, GROUND_Y + y, 0), _rng.randf() * TAU, _vary(1.0, 0.8, 0.6))
+	var crystals := [_glow("tv_crystal_r", Color("ff4a6a"), 1.4), _glow("tv_crystal_g", Color("4aff9a"), 1.4), _glow("tv_crystal_b", Color("5ab0ff"), 1.4)]
+	for k in 14:
+		var a := TAU * (k + 0.5) / 14.0
+		var base := Vector3(cos(a), 0, sin(a)) * 37.5 + Vector3(0, GROUND_Y + _rng.randf_range(1.0, 12.0), 0)
+		var inward := -Vector3(cos(a), 0, sin(a))
+		for n in 4:
+			var dir := (inward + Vector3(_rng.randf_range(-0.4, 0.4), _rng.randf_range(0.2, 0.9), _rng.randf_range(-0.4, 0.4))).normalized()
+			_put_along(crystals[k % 3], _cyl(0.0, 0.42, 1.8, 6), base + dir * 0.9, Vector3(dir.x, 0, dir.z).normalized(), acos(clampf(dir.y, -1.0, 1.0)))
+	# Columns with torches.
+	var stone := _toon("tv_stone", Color("8a7a62"), 0.06)
+	var gold := _toon("tv_gold", Color("f0b830"), 0.06)
+	var flame := _glow("tv_flame", Color("ffb040"), 2.0)
+	for k in 10:
+		var a := TAU * (k + 0.5) / 10.0
+		var at := Vector3(cos(a), 0, sin(a)) * 23.0
+		if _in_front(at):
+			continue
+		_put(stone, _lathe(PackedVector2Array([Vector2(1.5, 0.0), Vector2(1.5, 0.6), Vector2(1.1, 0.8), Vector2(0.95, 9.0), Vector2(1.3, 9.4), Vector2(1.5, 10.0)]), 12), at + Vector3(0, GROUND_Y, 0))
+		_put(gold, _torus(0.95, 1.2, 14), at + Vector3(0, GROUND_Y + 1.0, 0))
+		var inward := -Vector3(cos(a), 0, sin(a))
+		_put(_toon("tv_sconce", Color("3a2e26"), 0.04), _cyl(0.25, 0.12, 0.8, 6), at + inward * 1.3 + Vector3(0, GROUND_Y + 5.5, 0))
+		_put(flame, _cyl(0.0, 0.32, 0.9, 6), at + inward * 1.3 + Vector3(0, GROUND_Y + 6.3, 0))
+	# Mountains of coins with jewels in them.
+	var coin_tops := _toon("tv_coin", Color("ffd84a"), 0.04)
+	var jewels := [_toon("tv_ruby", Color("e8243e"), 0.04), _toon("tv_emerald", Color("27c98f"), 0.04), _toon("tv_sapphire", Color("2f6bd8"), 0.04)]
+	for at in _ring(10, 15.0, 30.0):
+		if _in_front(at) or not _off_tables(at, 3.0) or (absf(at.x) < 9.5 and at.z < -10.0):
+			continue
+		var r := _rng.randf_range(2.8, 5.0)
+		var h := r * _rng.randf_range(0.5, 0.75)
+		_put(gold, _lathe(PackedVector2Array([Vector2(r, 0.0), Vector2(r * 0.8, h * 0.4), Vector2(r * 0.45, h * 0.85), Vector2(0.0, h)]), 14), at + Vector3(0, GROUND_Y, 0))
+		for n in 14:
+			var a := _rng.randf() * TAU
+			var t := _rng.randf_range(0.15, 0.85)
+			var p := at + Vector3(cos(a) * r * (1.0 - t), GROUND_Y + h * t * 1.05, sin(a) * r * (1.0 - t))
+			_put(coin_tops, _cyl(0.32, 0.32, 0.06, 10), p, 0.0, Vector3.ONE, Vector3(_rng.randf_range(-0.6, 0.6), 0, _rng.randf_range(-0.6, 0.6)))
+		for n in 3:
+			var a := _rng.randf() * TAU
+			_put(jewels[n % 3], _cyl(0.0, 0.3, 0.42, 6), at + Vector3(cos(a) * r * 0.5, GROUND_Y + h * 0.55, sin(a) * r * 0.5), 0.0, Vector3.ONE, Vector3(PI, 0, 0))
+	# Open treasure chests.
+	var wood := _toon("tv_chest", Color("8a4a2a"), 0.05)
+	var glint := _glow("tv_glint", Color("ffe070"), 1.6)
+	for at: Vector3 in [Vector3(-14.0, 0, -8.5), Vector3(14.5, 0, -9.5), Vector3(-9.0, 0, 12.5)]:
+		var f := Vector3(-at.x, 0, -at.z).normalized()
+		var s := Vector3(f.z, 0, -f.x)
+		var yaw := atan2(f.x, f.z)
+		_put(wood, _box(Vector3(2.0, 1.1, 1.3)), at + Vector3(0, GROUND_Y + 0.55, 0), yaw)
+		for x: float in [-0.7, 0.7]:
+			_put(gold, _box(Vector3(0.16, 1.14, 1.34)), at + s * x + Vector3(0, GROUND_Y + 0.55, 0), yaw)
+		_put(glint, _box(Vector3(1.8, 0.1, 1.1)), at + Vector3(0, GROUND_Y + 1.12, 0), yaw)
+		_put(wood, _box(Vector3(2.0, 0.9, 0.18)), at - f * 0.75 + Vector3(0, GROUND_Y + 1.5, 0), yaw, Vector3.ONE, Vector3(-0.35, 0, 0))
+		for n in 5:
+			_put(jewels[n % 3], _sphere(0.16), at + s * (-0.6 + n * 0.3) + Vector3(0, GROUND_Y + 1.22, 0.0) + f * (n % 2) * 0.2)
+		for n in 6:
+			_put(coin_tops, _cyl(0.25, 0.25, 0.05, 10), at + f * (0.9 + n * 0.25) + s * _rng.randf_range(-0.6, 0.6) + Vector3(0, GROUND_Y + 0.03, 0))
+	# The crown on its pedestal, guarded by two golden lions.
+	var throne := Vector3(0.0, 0, -27.0)
+	_put(stone, _box(Vector3(9.0, 0.6, 6.0)), throne + Vector3(0, GROUND_Y + 0.3, 0))
+	_put(_toon("tv_carpet", Color("b81d3a"), 0.0), _box(Vector3(3.0, 0.05, 14.0)), throne + Vector3(0, GROUND_Y + 0.02, 8.0))
+	_put(stone, _lathe(PackedVector2Array([Vector2(1.3, 0.0), Vector2(1.2, 0.4), Vector2(0.8, 0.6), Vector2(0.7, 3.0), Vector2(1.2, 3.3), Vector2(1.2, 3.5), Vector2(0.0, 3.5)]), 12),
+		throne + Vector3(0, GROUND_Y + 0.6, 0))
+	_put(_toon("tv_cushion", Color("8a1f4a"), 0.04), _box(Vector3(1.8, 0.4, 1.8)), throne + Vector3(0, GROUND_Y + 4.3, 0))
+	var crown := throne + Vector3(0, GROUND_Y + 4.55, 0)
+	_put(gold, _cyl(0.85, 0.75, 0.6, 16), crown + Vector3(0, 0.3, 0))
+	for k in 8:
+		var a := TAU * k / 8.0
+		_put(gold, _cyl(0.0, 0.22, 0.75, 5), crown + Vector3(cos(a) * 0.78, 0.95, sin(a) * 0.78))
+		_put(jewels[k % 3], _sphere(0.12), crown + Vector3(cos(a) * 0.86, 0.3, sin(a) * 0.86))
+		_put(_glow("tv_pearl", Color("fff6e0"), 1.4), _sphere(0.09), crown + Vector3(cos(a) * 0.78, 1.36, sin(a) * 0.78))
+	_put(glint, _sphere(0.35), crown + Vector3(0, 0.75, 0))
+	var mane := _toon("tv_mane", Color("d89a20"), 0.06)
+	var eye := _toon("tv_eye", Color("3a2410"), 0.0)
+	_gold_lion(throne + Vector3(-6.0, 0, 3.0), throne + Vector3(-6.0, 0, 30.0), gold, mane, eye)
+	_gold_lion(throne + Vector3(6.0, 0, 3.0), throne + Vector3(6.0, 0, 30.0), gold, mane, eye)
+	# Coins scattered by the table.
+	for at in _arc_ring(18, 8.0, 13.0, 0.0, TAU):
+		_put(coin_tops, _cyl(0.28, 0.28, 0.05, 10), at + Vector3(0, GROUND_Y + 0.03, 0))
+
+
 func _particles(preset: String) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX

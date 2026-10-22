@@ -480,6 +480,16 @@ const ARENAS := {
 		"ground": {"pattern": 2, "a": Color("3e4e34"), "b": Color("34422c"), "c": Color("ffb03a"), "scale": 0.5},
 		"particles": "sparkles",
 	},
+	"treasure_vault": {
+		"name": "Treasure Vault", "rarity": "legendary", "collection": "royal_gold",
+		"desc": "Deep in a domed vault: mountains of gold coins with jewels in them, open chests spilling treasure, two golden lions guarding a crown on its pedestal, torch-lit columns and crystals glinting in the rock.",
+		"swatch": [Color("f0b830"), Color("4a3c34"), Color("e8243e")],
+		"sky": [Color("2a1e18"), Color("4a3828"), Color("2a1e18")], "ambient": Color("ffe0b0"), "ambient_energy": 0.6,
+		"light": Color("ffd890"), "light_energy": 0.24,
+		"fog": Color("3a2a1e"), "fog_range": Vector2(30.0, 90.0),
+		"ground": {"pattern": 17, "a": Color("7a6a52"), "b": Color("6a5a44"), "c": Color("3a2e22"), "glow": Color("ffcf3f")},
+		"particles": "sparkles",
+	},
 }
 
 

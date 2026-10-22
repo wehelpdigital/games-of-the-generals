@@ -118,7 +118,7 @@ func _bake(category: String, slug: String) -> void:
 			look["toppers"] = {"slots": [_topper_slot(slug)]}
 			pieces = []
 		"decor":
-			look["decors"] = {"items": [{"slug": slug, "zone": "L", "u": 0.35, "v": 0.45}]}
+			look["decors"] = {"items": [{"slug": slug, "zone": "L", "u": 0.75, "v": 0.5}]}  # Out from the board, so its rim stays out of the picture.
 			pieces = []
 		"taunt":
 			pieces = _crowd()

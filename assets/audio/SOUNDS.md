@@ -357,6 +357,8 @@ Which sound each item plays and why (listed, keyword or category default).
 
 | Item | Name | Sound | Rule |
 |---|---|---|---|
+| ambience_airship | Brass Airship | amb_steam | listed |
+| ambience_ant_trail | Ant Trail | amb_breeze | listed |
 | ambience_army_march | Toy Army March | amb_march | listed |
 | ambience_aurora | Aurora Lights | amb_aurora | listed |
 | ambience_autumn_leaves | Autumn Leaves | amb_breeze | listed |
@@ -368,10 +370,14 @@ Which sound each item plays and why (listed, keyword or category default).
 | ambience_broadside | Broadside | amb_cannons | listed |
 | ambience_bubbles | Bubble Breeze | amb_bubbles | listed |
 | ambience_butterflies | Butterflies | amb_butterflies | listed |
+| ambience_candy_rain | Candy Rain | amb_hearts | listed |
 | ambience_cherry_blossoms | Cherry Blossoms | amb_breeze | listed |
 | ambience_choppers | Chopper Patrol | amb_choppers | listed |
 | ambience_clouds | Drifting Clouds | amb_clouds | listed |
 | ambience_confetti | Confetti Rain | amb_party | listed |
+| ambience_constellations | Constellations | amb_space | listed |
+| ambience_dandelions | Dandelion Seeds | amb_breeze | listed |
+| ambience_dragon_dance | Dragon Dance | amb_parade | listed |
 | ambience_dragon_flyover | Dragon Flyover | amb_dragon | listed |
 | ambience_fireflies | Fireflies | amb_night | listed |
 | ambience_fireworks | Fireworks Night | amb_fireworks | listed |
@@ -381,22 +387,35 @@ Which sound each item plays and why (listed, keyword or category default).
 | ambience_haunted_night | Haunted Night | amb_haunted | listed |
 | ambience_heart_balloons | Heart Balloons | amb_hearts | listed |
 | ambience_heavenly_rays | Heavenly Rays | amb_heavenly | listed |
+| ambience_higantes | Higantes Parade | amb_parade | listed |
+| ambience_holo_billboards | Holo Billboards | amb_city | listed |
+| ambience_jeepney_traffic | Jeepney Traffic | amb_city | listed |
+| ambience_jellyfish | Jellyfish Drift | amb_bubbles | listed |
 | ambience_kalayaan_fireworks | Kalayaan Sky | amb_fireworks | listed |
 | ambience_laser_horizon | Laser Horizon | amb_lasers | listed |
+| ambience_love_doves | Love Doves | amb_birds | listed |
 | ambience_maple_wind | Maple Wind | amb_gusts | listed |
 | ambience_meteors | Meteor Shower | amb_meteors | listed |
 | ambience_midnight_fireworks | Midnight Countdown | amb_fireworks | listed |
 | ambience_neon_drones | Drone Patrol | amb_drones | listed |
 | ambience_paper_planes | Paper Planes | amb_planes | listed |
 | ambience_parade | Tiny Parade | amb_parade | listed |
+| ambience_parol_lights | Parol Lights | amb_sleigh | listed |
+| ambience_penguin_parade | Penguin Parade | amb_snow | listed |
 | ambience_pixel_weather | Pixel Weather | amb_pixel | listed |
+| ambience_planets | Toy Solar System | amb_space | listed |
 | ambience_rain | Rain Shower | amb_rain | listed |
+| ambience_rainbow_bridge | Rainbow Bridge | amb_heavenly | listed |
 | ambience_raven_watch | Raven Watch | amb_ravens | listed |
 | ambience_red_lanterns | Lantern Festival | amb_lanterns | listed |
 | ambience_sandstorm | Sandstorm | amb_sand | listed |
 | ambience_santa_sleigh | Santa's Sleigh | amb_sleigh | listed |
+| ambience_santelmo | Santelmo | amb_night | listed |
+| ambience_saranggola | Saranggola Kites | amb_breeze | listed |
 | ambience_searchlights | Hangar Searchlights | amb_hangar | listed |
 | ambience_seaside_gulls | Seaside Gulls | amb_sea | listed |
+| ambience_sky_koi | Sky Koi | amb_bubbles | listed |
+| ambience_sky_lanterns | Sky Lanterns | amb_lanterns | listed |
 | ambience_smoke_bombs | Smoke Bombs | amb_smoke | listed |
 | ambience_snowfall | Gentle Snowfall | amb_snow | listed |
 | ambience_sound_effects | Sound Effects | amb_comic | listed |
@@ -407,10 +426,12 @@ Which sound each item plays and why (listed, keyword or category default).
 | ambience_thunderstorm | Thunderstorm | amb_storm | listed |
 | ambience_toxic_mist | Toxic Mist | amb_toxic | listed |
 | ambience_tumbleweeds | Tumbleweed Breeze | amb_desert | listed |
+| ambience_turkey_stroll | Turkey Stroll | amb_breeze | listed |
 | ambience_twinkle_dust | Twinkle Dust | amb_hearts | listed |
 | ambience_ufo | UFO Fly-by | amb_ufo | listed |
 | ambience_villagers | Village Stroll | amb_villagers | listed |
 | ambience_wave_spray | Wave Spray | amb_sea | listed |
+| ambience_witch_flyby | Witch Fly-by | amb_haunted | listed |
 | none | No ambience | (silent) | listed |
 
 ### arena
@@ -601,58 +622,84 @@ Which sound each item plays and why (listed, keyword or category default).
 | Item | Name | Sound | Rule |
 |---|---|---|---|
 | clip_airstrike | Airstrike | clash_hit | category default |
+| clip_bakunawa | Bakunawa Rise | clash_hit | category default |
 | clip_banana_slip | Banana Slip | clash_hit | category default |
 | clip_bazooka | Bazooka Blast | clash_hit | category default |
 | clip_beach_ball_bonk | Beach Ball Bonk | clash_hit | category default |
 | clip_black_hole | Black Hole | clash_hit | category default |
 | clip_blaze_uppercut | Blaze Uppercut | clash_hit | category default |
+| clip_bowling | Bowling Strike | clash_hit | category default |
 | clip_boxing_ko | Boxing K.O. | clash_hit | category default |
 | clip_cannon_barrage | Cannon Barrage | clash_hit | category default |
 | clip_classic | Classic Clash | clash_hit | category default |
+| clip_coffin_snap | Coffin Snap | clash_hit | category default |
+| clip_cotton_candy | Cotton Candy Cloud | clash_hit | category default |
 | clip_cupid_arrow | Cupid's Arrow | clash_hit | category default |
 | clip_cyclone_kick | Cyclone Kick | clash_hit | category default |
 | clip_dino_stomp | Dino Stomp | clash_hit | category default |
 | clip_dragon_breath | Dragon Breath | clash_hit | category default |
+| clip_dynamite | Dynamite Fuse | clash_hit | category default |
 | clip_earth_shaman | Earth Shaman | clash_hit | category default |
 | clip_energy_disc | Energy Disc | clash_hit | category default |
+| clip_fan_gust | Paper Fan Gust | clash_hit | category default |
 | clip_firework_finale | Firework Finale | clash_hit | category default |
 | clip_game_over | Game Over | clash_hit | category default |
 | clip_giant_anvil | Giant Anvil | clash_hit | category default |
 | clip_gift_surprise | Gift Box Surprise | clash_hit | category default |
 | clip_glitch_out | Glitch Out | clash_hit | category default |
+| clip_gold_rush | Gold Rush | clash_hit | category default |
 | clip_grenade_toss | Grenade Toss | clash_hit | category default |
 | clip_hammer_bonk | Hammer Bonk | clash_hit | category default |
 | clip_hay_bale_roll | Hay Bale Roll | clash_hit | category default |
+| clip_heartbreaker | Heartbreaker | clash_hit | category default |
 | clip_hypnosis | Hypnosis | clash_hit | category default |
 | clip_ice_spell | Ice Spell | clash_hit | category default |
 | clip_inferno_spiral | Inferno Spiral | clash_hit | category default |
+| clip_jack_in_box | Jack-in-the-Box | clash_hit | category default |
+| clip_jeepney_rush | Jeepney Rush | clash_hit | category default |
 | clip_kraken_drag | Kraken Drag | clash_hit | category default |
 | clip_kung_fu_kick | Kung Fu Kick | clash_hit | category default |
+| clip_laser_drone | Laser Grid | clash_hit | category default |
 | clip_lasso_yank | Lasso Yank | clash_hit | category default |
 | clip_lightning_spell | Lightning Spell | clash_hit | category default |
 | clip_lion_dance | Lion Dance | clash_hit | category default |
+| clip_lump_of_coal | Lump of Coal | clash_hit | category default |
+| clip_magnifier | Sunny Magnifier | clash_hit | category default |
 | clip_mech_punch | Mech Punch | clash_hit | category default |
 | clip_missile_lock | Missile Lock | clash_hit | category default |
 | clip_ninja_slash | Ninja Slash | clash_hit | category default |
 | clip_orbital_laser | Orbital Laser | clash_hit | category default |
 | clip_overdrive_beam | Overdrive Beam | clash_hit | category default |
 | clip_palayok_smash | Palayok Smash | clash_hit | category default |
+| clip_party_horn | Party Horn | clash_hit | category default |
 | clip_pie_splat | Pie Splat | clash_hit | category default |
 | clip_power_up_aura | Power-Up Aura | clash_hit | category default |
 | clip_pumpkin_smash | Pumpkin Smash | clash_hit | category default |
+| clip_rainbow_beam | Rainbow Beam | clash_hit | category default |
 | clip_rapid_barrage | Rapid Barrage | clash_hit | category default |
 | clip_rubber_chicken | Rubber Chicken | clash_hit | category default |
 | clip_samurai_duel | Samurai Duel | clash_hit | category default |
 | clip_shadow_swarm | Shadow Swarm | clash_hit | category default |
 | clip_shark_bite | Shark Bite | clash_hit | category default |
 | clip_shrink_ray | Shrink Ray | clash_hit | category default |
+| clip_snap_trap | Snap Trap | clash_hit | category default |
 | clip_solar_orb | Solar Orb | clash_hit | category default |
+| clip_speaker_blast | Speaker Blast | clash_hit | category default |
+| clip_stone_gaze | Stone Gaze | clash_hit | category default |
 | clip_storm_strike | Storm Strike | clash_hit | category default |
 | clip_sumo_shove | Sumo Shove | clash_hit | category default |
 | clip_tempest_orb | Tempest Orb | clash_hit | category default |
+| clip_tesla_coil | Tesla Coil | clash_hit | category default |
 | clip_thunder_hammer | Thunder Hammer | clash_hit | category default |
+| clip_tinikling | Tinikling Clap | clash_hit | category default |
+| clip_tsinelas | Tsinelas Throw | clash_hit | category default |
+| clip_turkey_peck | Turkey Peck | clash_hit | category default |
 | clip_ufo_abduction | UFO Abduction | clash_hit | category default |
+| clip_volcano | Volcano Pop | clash_hit | category default |
+| clip_water_blaster | Water Blaster | clash_hit | category default |
 | clip_wave_wipeout | Wave Wipeout | clash_hit | category default |
+| clip_whirlpool | Whirlpool | clash_hit | category default |
+| clip_witch_hex | Witch's Hex | clash_hit | category default |
 | clip_wizard_fireball | Wizard Fireball | clash_hit | category default |
 
 ### decor
@@ -869,7 +916,7 @@ Which sound each item plays and why (listed, keyword or category default).
 | glow_sunset_laser | Sunset Laser | aura_holy | keyword 'sun' |
 | glow_thruster | Thruster Row | aura_shimmer | category default |
 | glow_toxic | Toxic Ooze | aura_toxic | keyword 'toxic' |
-| glow_toxic_ooze | Toxic Ooze | aura_toxic | keyword 'toxic' |
+| glow_toxic_ooze | Bubbling Goo | aura_toxic | keyword 'toxic' |
 | glow_treasure_gold | Gilded Rail | aura_holy | keyword 'gold' |
 | glow_valentine_hearts | Heartbeat | aura_love | keyword 'heart' |
 | glow_warp_field | Warp Field | aura_shimmer | category default |
@@ -907,17 +954,24 @@ Which sound each item plays and why (listed, keyword or category default).
 | classic | Comic Burst | kill_classic | listed |
 | kill_airstrike | Airstrike | kill_airstrike | listed |
 | kill_anvil_drop | Anvil Drop | kill_anvil_drop | listed |
+| kill_bakunawa | Bakunawa Rise | kill_wave_crash | listed |
 | kill_balete_roots | Balete Roots | kill_balete_roots | listed |
 | kill_bazooka | Bazooka Blast | kill_bazooka | listed |
 | kill_black_hole | Black Hole | kill_black_hole | listed |
+| kill_bowling | Bowling Strike | kill_skate_ollie | listed |
 | kill_boxing_glove | Spring Punch | kill_boxing_glove | listed |
 | kill_bubble_trap | Bubble Trap | kill_bubble_trap | listed |
 | kill_catapult | Catapult | kill_catapult | listed |
+| kill_coffin_snap | Coffin Snap | kill_grave_grab | listed |
 | kill_confetti | Party Confetti | kill_confetti | listed |
+| kill_cork_gun | Cork Pop Gun | kill_shuriken | listed |
+| kill_cotton_candy | Cotton Candy Cloud | kill_bubble_trap | listed |
 | kill_cupid_arrow | Cupid's Arrow | kill_cupid_arrow | listed |
 | kill_dragon_breath | Dragon Breath | kill_dragon_breath | listed |
+| kill_dynamite | Dynamite Fuse | kill_steam_cannon | listed |
 | kill_earth_shaman | Earth Shaman | kill_earth_shaman | listed |
 | kill_energy_disc | Energy Disc | kill_laser_disc | listed |
+| kill_fan_gust | Paper Fan Gust | kill_sakura_burst | listed |
 | kill_fire_explosion | Fire Explosion | kill_fire_explosion | listed |
 | kill_firecracker | Firecracker String | kill_firecracker | listed |
 | kill_freeze_ray | Freeze Ray | kill_freeze_ray | listed |
@@ -927,40 +981,62 @@ Which sound each item plays and why (listed, keyword or category default).
 | kill_giant_stomp | Giant Stomp | kill_giant_stomp | listed |
 | kill_gift_box | Surprise Present | kill_gift_box | listed |
 | kill_glitch_out | Glitch Out | kill_glitch_out | listed |
+| kill_gold_rush | Gold Rush | kill_star_shower | listed |
 | kill_grave_grab | Grave Grab | kill_grave_grab | listed |
+| kill_heartbreaker | Heartbreaker | kill_cupid_arrow | listed |
 | kill_ice_shatter | Ice Shatter | kill_ice_shatter | listed |
+| kill_jack_in_box | Jack-in-the-Box | kill_gift_box | listed |
+| kill_jeepney_rush | Jeepney Rush | kill_rocket_punch | listed |
 | kill_ka_boom | KA-BOOM! | kill_ka_boom | listed |
 | kill_katana_draw | Katana Draw | kill_katana_draw | listed |
 | kill_kraken | Kraken Grab | kill_kraken | listed |
 | kill_laser_disc | Laser Disc | kill_laser_disc | listed |
+| kill_laser_grid | Laser Grid | kill_plasma_blade | listed |
 | kill_lightning_strike | Lightning Strike | kill_lightning_strike | listed |
 | kill_lion_dance | Lion Dance | kill_lion_dance | listed |
+| kill_lump_of_coal | Lump of Coal | kill_anvil_drop | listed |
+| kill_magnifier | Sunny Magnifier | kill_wizard_fireball | listed |
 | kill_meteor_call | Meteor Call | kill_meteor_call | listed |
 | kill_mic_drop | Mic Drop | kill_mic_drop | listed |
 | kill_mummy_wrap | Mummy Wrap | kill_mummy_wrap | listed |
 | kill_ninja_slash | Ninja Slash | kill_ninja_slash | listed |
 | kill_orbital_laser | Orbital Laser | kill_orbital_laser | listed |
 | kill_overdrive_beam | Overdrive Beam | kill_orbital_laser | listed |
+| kill_party_horn | Party Horn | kill_confetti | listed |
 | kill_pirate_cannon | Pirate Cannon | kill_pirate_cannon | listed |
 | kill_pixel_burst | 8-Bit Burst | kill_pixel_burst | listed |
 | kill_plasma_blade | Plasma Blade | kill_plasma_blade | listed |
 | kill_pocket_wormhole | Pocket Wormhole | kill_pocket_wormhole | listed |
 | kill_quick_draw | Quick Draw | kill_quick_draw | listed |
+| kill_rainbow_beam | Rainbow Beam | kill_wand_twinkle | listed |
 | kill_rapid_barrage | Rapid Barrage | kill_boxing_glove | listed |
 | kill_rocket_punch | Rocket Punch | kill_rocket_punch | listed |
 | kill_sakura_burst | Sakura Storm | kill_sakura_burst | listed |
+| kill_scarab_swarm | Scarab Swarm | kill_mummy_wrap | listed |
 | kill_shuriken | Shuriken Volley | kill_shuriken | listed |
 | kill_skate_ollie | Skate Ollie | kill_skate_ollie | listed |
+| kill_snap_trap | Snap Trap | kill_balete_roots | listed |
+| kill_snowball_roll | Snowball Roll | kill_giant_stomp | listed |
 | kill_solar_orb | Solar Orb | kill_meteor_call | listed |
+| kill_speaker_blast | Speaker Blast | kill_mic_drop | listed |
 | kill_star_shower | Star Shower | kill_star_shower | listed |
 | kill_steam_cannon | Steam Cannon | kill_steam_cannon | listed |
+| kill_stone_gaze | Stone Gaze | kill_freeze_ray | listed |
 | kill_storm_caller | Storm Caller | kill_storm_caller | listed |
+| kill_tesla_coil | Tesla Coil | kill_storm_caller | listed |
 | kill_thunder_hammer | Thunder Hammer | kill_thunder_hammer | listed |
+| kill_tinikling | Tinikling Clap | kill_lion_dance | listed |
 | kill_tornado | Twister | kill_tornado | listed |
 | kill_toxic_splat | Toxic Splat | kill_toxic_splat | listed |
+| kill_tsinelas | Tsinelas Throw | kill_boxing_glove | listed |
+| kill_turkey_peck | Turkey Peck | kill_boxing_glove | listed |
 | kill_ufo_abduction | UFO Abduction | kill_ufo_abduction | listed |
+| kill_volcano_pop | Volcano Pop | kill_earth_shaman | listed |
 | kill_wand_twinkle | Wand Twinkle | kill_wand_twinkle | listed |
+| kill_water_blaster | Water Blaster | kill_toxic_splat | listed |
 | kill_wave_crash | Wave Crash | kill_wave_crash | listed |
+| kill_whirlpool | Whirlpool | kill_kraken | listed |
+| kill_witch_hex | Witch's Hex | kill_ghost_pop | listed |
 | kill_wizard_fireball | Wizard's Fireball | kill_wizard_fireball | listed |
 
 ### move
@@ -1022,6 +1098,7 @@ Which sound each item plays and why (listed, keyword or category default).
 
 | Item | Name | Sound | Rule |
 |---|---|---|---|
+| alarm_clock | Alarm Clock | taunt_piano_drop | listed |
 | anvil_drop | Anvil Drop | taunt_anvil_drop | listed |
 | banana_peel | Banana Peel | taunt_banana_peel | listed |
 | beach_ball | Beach Ball | taunt_beach_ball | listed |
@@ -1029,49 +1106,78 @@ Which sound each item plays and why (listed, keyword or category default).
 | bird_drop | Bird Drop | taunt_bird_drop | listed |
 | candy_corn | Candy Corn | taunt_candy_corn | listed |
 | cannonball | Cannonball | taunt_cannonball | listed |
+| chocolate_box | Box of Chocolates | taunt_love_letter | listed |
 | confetti_cannon | Confetti Popper | taunt_confetti_cannon | listed |
+| crab_scuttle | Crab Scuttle | taunt_spitball | listed |
 | cream_pie | Cream Pie | taunt_cream_pie | listed |
+| cuckoo_bomb | Cuckoo Bomb | taunt_rubber_chicken | listed |
+| disco_ball | Disco Ball | taunt_glitter_bomb | listed |
 | drone_drop | Drone Drop | taunt_drone_drop | listed |
 | duck_shower | Duck Shower | taunt_duck_shower | listed |
 | egg | Egg Toss | taunt_egg | listed |
 | egg_dozen | Dozen Eggs | taunt_egg_dozen | listed |
+| firecracker_string | Firecracker String | taunt_popcorn_pop | listed |
 | fish_slap | Fish Slap | taunt_fish_slap | listed |
 | flash_flood | Flash Flood | taunt_flash_flood | listed |
 | foghorn | Foghorn | taunt_foghorn | listed |
 | fruitcake | Fruitcake | taunt_fruitcake | listed |
 | glitter_bomb | Glitter Bomb | taunt_glitter_bomb | listed |
 | gum_splat | Bubble Gum | taunt_gum_splat | listed |
+| hailstorm | Hailstorm | taunt_candy_corn | listed |
+| halo_halo | Halo-Halo Spill | taunt_cream_pie | listed |
+| haunted_pumpkin | Haunted Pumpkin | taunt_fruitcake | listed |
 | honk | Clown Horn | taunt_honk | listed |
 | ink_pot | Ink Pot | taunt_ink_pot | listed |
+| jeepney_joyride | Jeepney Joyride | taunt_honk | listed |
 | jelly_wobble | Jelly Cube | taunt_jelly_wobble | listed |
+| kaiju_stomp | Kaiju Stomp | taunt_fruitcake | listed |
 | kiss | Blown Kiss | taunt_kiss | listed |
 | lightning_zap | Lightning Zap | taunt_lightning_zap | listed |
 | love_letter | Love Letter | taunt_love_letter | listed |
 | mega_missile | Mega Missile | taunt_mega_missile | listed |
+| message_bottle | Message in a Bottle | taunt_wave_splash | listed |
+| meteor_shower | Meteor Shower | taunt_mega_missile | listed |
 | mud_ball | Mud Ball | taunt_mud_ball | listed |
+| mushroom_ring | Mushroom Potion | taunt_smoke_bomb | listed |
 | paint_bomb | Paint Bomb | taunt_paint_bomb | listed |
 | palayok | Palayok | taunt_palayok | listed |
 | paper_airplane | Paper Airplane | taunt_paper_airplane | listed |
+| paratrooper | Paratrooper | taunt_paper_airplane | listed |
 | piano_drop | Piano Drop | taunt_piano_drop | listed |
+| pixel_bomb | 8-Bit Bomb | taunt_cannonball | listed |
+| pocket_volcano | Pocket Volcano | taunt_cannonball | listed |
 | poop | Cartoon Poo | taunt_poop | listed |
 | popcorn_pop | Popcorn Party | taunt_popcorn_pop | listed |
+| pot_of_gold | Pot of Gold | taunt_red_envelope | listed |
 | pumpkin_pie | Pumpkin Pie | taunt_pumpkin_pie | listed |
 | red_envelope | Red Envelope | taunt_red_envelope | listed |
 | rotten_tomato | Rotten Tomato | taunt_rotten_tomato | listed |
 | rubber_chicken | Rubber Chicken | taunt_rubber_chicken | listed |
+| rubber_stamp | Rubber Stamp | taunt_ink_pot | listed |
+| sandcastle | Sandcastle | taunt_snowball | listed |
 | slime | Slime Blob | taunt_slime | listed |
 | slime_bucket | Slime Bucket | taunt_slime_bucket | listed |
 | smoke_bomb | Smoke Bomb | taunt_smoke_bomb | listed |
 | snowball | Snowball | taunt_snowball | listed |
+| snowman | Snowman | taunt_snowball | listed |
+| spaghetti | Spaghetti Splat | taunt_mud_ball | listed |
 | spitball | Spitball | taunt_spitball | listed |
+| spray_tag | Spray Tag | taunt_paint_bomb | listed |
 | stink_cloud | Stink Cloud | taunt_stink_cloud | listed |
+| tabo_splash | Tabo Splash | taunt_water_balloon | listed |
 | tiny_tornado | Tiny Tornado | taunt_tiny_tornado | listed |
 | tomato_volley | Tomato Volley | taunt_tomato_volley | listed |
 | torotot | Torotot | taunt_torotot | listed |
+| tp_prank | TP Prank | taunt_paper_airplane | listed |
+| tsinelas | Flying Tsinelas | taunt_fish_slap | listed |
+| tumbleweed | Tumbleweed | taunt_tiny_tornado | listed |
 | ufo_beam | UFO Beam | taunt_ufo_beam | listed |
 | water_balloon | Water Balloon | taunt_water_balloon | listed |
 | wave_splash | Wave Splash | taunt_wave_splash | listed |
+| whack_a_mole | Whack-a-Mole | taunt_jelly_wobble | listed |
 | whoopee_cushion | Whoopee Cushion | taunt_whoopee_cushion | listed |
+| windup_robot | Wind-Up Robot | taunt_ufo_beam | listed |
+| zombie_wave | Zombie Wave | taunt_slime | listed |
 
 ### territory
 

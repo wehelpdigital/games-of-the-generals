@@ -612,8 +612,19 @@ ITEMS = {
         # The Anime Power action kills share sounds with their Battle Clips.
         "kill_overdrive_beam": "kill_orbital_laser", "kill_solar_orb": "kill_meteor_call",
         "kill_energy_disc": "kill_laser_disc", "kill_rapid_barrage": "kill_boxing_glove",
+        # Content wave 3: each action kill shares its Battle Clip's sound (or a close cousin).
+        "kill_tsinelas": "kill_boxing_glove", "kill_jeepney_rush": "kill_rocket_punch", "kill_tinikling": "kill_lion_dance",
+        "kill_bowling": "kill_skate_ollie", "kill_snap_trap": "kill_balete_roots", "kill_scarab_swarm": "kill_mummy_wrap",
+        "kill_volcano_pop": "kill_earth_shaman", "kill_snowball_roll": "kill_giant_stomp", "kill_laser_grid": "kill_plasma_blade",
+        "kill_tesla_coil": "kill_storm_caller", "kill_dynamite": "kill_steam_cannon", "kill_stone_gaze": "kill_freeze_ray",
+        "kill_bakunawa": "kill_wave_crash", "kill_rainbow_beam": "kill_wand_twinkle", "kill_speaker_blast": "kill_mic_drop",
+        "kill_gold_rush": "kill_star_shower", "kill_cotton_candy": "kill_bubble_trap", "kill_fan_gust": "kill_sakura_burst",
+        "kill_whirlpool": "kill_kraken", "kill_magnifier": "kill_wizard_fireball", "kill_coffin_snap": "kill_grave_grab",
+        "kill_jack_in_box": "kill_gift_box", "kill_cork_gun": "kill_shuriken", "kill_witch_hex": "kill_ghost_pop",
+        "kill_lump_of_coal": "kill_anvil_drop", "kill_party_horn": "kill_confetti", "kill_heartbreaker": "kill_cupid_arrow",
+        "kill_water_blaster": "kill_toxic_splat", "kill_turkey_peck": "kill_boxing_glove",
     },
-    "taunt": {s: f"taunt_{s}" for s in [
+    "taunt": {**{s: f"taunt_{s}" for s in [
         "banana_peel", "beach_ball", "candy_corn", "confetti_cannon", "cream_pie", "egg", "fruitcake",
         "glitter_bomb", "honk", "kiss", "love_letter", "mud_ball", "paint_bomb", "palayok", "poop", "pumpkin_pie",
         "red_envelope", "rotten_tomato", "rubber_chicken", "slime", "snowball", "stink_cloud", "torotot",
@@ -622,6 +633,18 @@ ITEMS = {
         "spitball", "foghorn", "whoopee_cushion", "duck_shower", "fish_slap", "ink_pot", "lightning_zap", "anvil_drop",
         "piano_drop", "ufo_beam", "tiny_tornado", "bee_swarm", "slime_bucket", "gum_splat", "jelly_wobble", "popcorn_pop",
     ]},
+        # Content wave 3, paired with the closest existing throw.
+        "tsinelas": "taunt_fish_slap", "jeepney_joyride": "taunt_honk", "halo_halo": "taunt_cream_pie",
+        "tabo_splash": "taunt_water_balloon", "hailstorm": "taunt_candy_corn", "pocket_volcano": "taunt_cannonball",
+        "meteor_shower": "taunt_mega_missile", "whack_a_mole": "taunt_jelly_wobble", "crab_scuttle": "taunt_spitball",
+        "spaghetti": "taunt_mud_ball", "alarm_clock": "taunt_piano_drop", "kaiju_stomp": "taunt_fruitcake",
+        "message_bottle": "taunt_wave_splash", "disco_ball": "taunt_glitter_bomb", "spray_tag": "taunt_paint_bomb",
+        "windup_robot": "taunt_ufo_beam", "tumbleweed": "taunt_tiny_tornado", "cuckoo_bomb": "taunt_rubber_chicken",
+        "tp_prank": "taunt_paper_airplane", "rubber_stamp": "taunt_ink_pot", "zombie_wave": "taunt_slime",
+        "pot_of_gold": "taunt_red_envelope", "pixel_bomb": "taunt_cannonball", "mushroom_ring": "taunt_smoke_bomb",
+        "paratrooper": "taunt_paper_airplane", "chocolate_box": "taunt_love_letter", "sandcastle": "taunt_snowball",
+        "snowman": "taunt_snowball", "haunted_pumpkin": "taunt_fruitcake", "firecracker_string": "taunt_popcorn_pop",
+    },
     "entrance": {
         "entrance_drop": "entrance_drop", "entrance_rise": "entrance_rise", "entrance_party": "entrance_party",
         "entrance_march": "entrance_march", "entrance_spin": "entrance_spin", "entrance_parachute": "entrance_parachute",
@@ -682,6 +705,14 @@ ITEMS = {
         "ambience_starfighters": "amb_dogfight", "ambience_steam_works": "amb_steam", "ambience_street_beats": "amb_beats",
         "ambience_toxic_mist": "amb_toxic", "ambience_tumbleweeds": "amb_desert", "ambience_twinkle_dust": "amb_hearts",
         "ambience_wave_spray": "amb_sea",
+        # Content wave 3.
+        "ambience_jeepney_traffic": "amb_city", "ambience_santelmo": "amb_night", "ambience_sky_koi": "amb_bubbles",
+        "ambience_jellyfish": "amb_bubbles", "ambience_constellations": "amb_space", "ambience_planets": "amb_space",
+        "ambience_dandelions": "amb_breeze", "ambience_sky_lanterns": "amb_lanterns", "ambience_rainbow_bridge": "amb_heavenly",
+        "ambience_candy_rain": "amb_hearts", "ambience_airship": "amb_steam", "ambience_holo_billboards": "amb_city",
+        "ambience_penguin_parade": "amb_snow", "ambience_ant_trail": "amb_breeze", "ambience_witch_flyby": "amb_haunted",
+        "ambience_parol_lights": "amb_sleigh", "ambience_dragon_dance": "amb_parade", "ambience_love_doves": "amb_birds",
+        "ambience_saranggola": "amb_breeze", "ambience_higantes": "amb_parade", "ambience_turkey_stroll": "amb_breeze",
     },
 }
 

@@ -59,6 +59,10 @@ func _ready() -> void:
 	check(int(Social.dm_unread.get(b_id, 0)) == 1, "B's reply counts as unread for A")
 	check(Social.toasts.has_offer("dm:%d" % b_id), "a new DM pops a Reply toast")
 	Social.toasts.dismiss("dm:%d" % b_id)
+	# The bell: B's friend acceptance and DM thread are in A's notifications.
+	var bell: Dictionary = await Social.load_notifications()
+	var kinds := Social.notices.map(func(n: Dictionary) -> String: return str(n.get("kind", "")))
+	check(bell.ok and kinds.has("dm") and kinds.has("friend_accepted") and Social.notices_unread >= 2, "the bell lists the DM thread and the new friend")
 	var threads: Dictionary = await Social.load_dm_threads()
 	check(threads.ok and int(threads.data.get("unread", 0)) == 1 and Social.dm_unread_total() == 1, "threads list one unread message")
 	DmSheet.open(ui, b)
@@ -69,6 +73,12 @@ func _ready() -> void:
 	check(history.ok and (history.data.get("data", []) as Array).size() == 2, "the conversation has both messages")
 	ui.close_dialog()
 	await get_tree().process_frame
+	await Social.load_notifications()
+	var thread: Array = Social.notices.filter(func(n: Dictionary) -> bool: return str(n.get("kind", "")) == "dm")
+	check(not thread.is_empty() and bool(thread[0].get("read", false)), "reading the thread reads its bell entry")
+	await Social.mark_notices_read([], true)
+	var after: Dictionary = await _raw(HTTPClient.METHOD_GET, "/api/notifications", null, ApiManager.token)
+	check(after.ok and int(after.data.get("unread", -1)) == 0, "Mark all read clears the bell on the server")
 
 	# GIFs: off without a key (test backends have none).
 	check(not await Social.gifs_enabled(), "GIFs are off without a GIPHY key")

@@ -238,6 +238,44 @@ body {
 	transform: translateY(6px);
 }
 
+/* While the engine starts (nothing to count), the bar fills and its stripes keep running: they
+   are a compositor animation, so they move even while the page is busy compiling. */
+.bar.busy .bar-fill {
+	width: 100% !important;
+	transition: none;
+}
+
+.bar.busy .bar-fill::after {
+	animation-duration: 0.45s;
+}
+
+/* Shown when nothing has moved for a while: reassurance and a way out. */
+#status-hint {
+	display: none;
+	align-items: center;
+	gap: 10px;
+	max-width: min(88vw, 520px);
+	color: #ece6ff;
+	font: 600 14px/1.35 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+#status-hint.show {
+	display: flex;
+}
+
+#status-hint button {
+	flex: none;
+	font: inherit;
+	font-weight: 800;
+	color: var(--ink);
+	background: var(--paper);
+	border: 3px solid var(--ink);
+	border-radius: 999px;
+	padding: 6px 14px;
+	cursor: pointer;
+	box-shadow: 0 3px 0 rgba(8, 5, 24, 0.5);
+}
+
 /* Friendly error card (keeps Godot's #status-notice element and messages). */
 #status-notice {
 	display: none;
@@ -338,6 +376,7 @@ body {
 				<div class="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><div class="bar-fill" id="status-progress"></div></div>
 				<div class="bar-label"><span id="status-text">Loading the battlefield…</span><span id="status-percent">0%</span></div>
 				<div class="tip"><span class="tip-badge">TIP</span><span id="tip-text">A Spy beats every officer… but a Private takes down a Spy!</span></div>
+				<div id="status-hint"><span id="status-hint-text"></span><button type="button" id="status-reload">Reload</button></div>
 				<div id="status-notice"></div>
 			</div>
 		</div>
@@ -355,6 +394,34 @@ let engine = null;
 	const statusNotice = document.getElementById('status-notice');
 	const progressBar = statusProgress.parentElement;
 	const tipText = document.getElementById('tip-text');
+	const hint = document.getElementById('status-hint');
+	const hintText = document.getElementById('status-hint-text');
+	document.getElementById('status-reload').addEventListener('click', () => window.location.reload());
+
+	// "Something is still happening": the last time the download, the engine or the game said so.
+	let lastActivity = performance.now();
+	let phase = 'download';  // download, engine, game
+	function activity() {
+		lastActivity = performance.now();
+		hint.classList.remove('show');
+	}
+	setInterval(() => {
+		if (finished || statusMode === 'notice') {
+			return;
+		}
+		const quiet = performance.now() - lastActivity;
+		const limit = phase === 'download' ? 15000 : 25000;
+		if (quiet > limit && !hint.classList.contains('show')) {
+			hintText.textContent = phase === 'download'
+				? 'Still downloading… a slow connection can take a minute. It only happens once.'
+				: 'Taking longer than usual. Hang on, or reload to try again.';
+			hint.classList.add('show');
+		}
+	}, 1000);
+
+	function megabytes(bytes) {
+		return (bytes / 1048576).toFixed(bytes < 10485760 ? 1 : 0);
+	}
 
 	const TIPS = [
 		'A Spy beats every officer… but a Private takes down a Spy!',
@@ -483,6 +550,9 @@ let engine = null;
 			return;
 		}
 		lastSignal = performance.now();
+		phase = 'game';
+		activity();
+		progressBar.classList.remove('busy');
 		const fraction = Math.min(1, done / total);
 		target = fraction;
 		shown = fraction;
@@ -506,6 +576,41 @@ let engine = null;
 			.then((value) => value.replace(/[^A-Za-z0-9]/g, '').slice(-32));
 	}
 
+	// Repeat launches: this build's engine files are kept in Cache Storage, so the next visit reads
+	// ~75 MB from disk instead of the network. Each build has its own URLs (?v=stamp), so a cached
+	// copy can't go stale, and copies from older builds are dropped. Any trouble (private browsing,
+	// no quota) just falls back to the network.
+	const ENGINE_CACHE = 'salpakan-engine';
+	function cachedFetch(originalFetch, url, init) {
+		if (!('caches' in window)) {
+			return originalFetch(url, init);
+		}
+		return caches.open(ENGINE_CACHE).then((cache) => cache.match(url).then((hit) => {
+			if (hit) {
+				return hit;
+			}
+			return originalFetch(url, init).then((response) => {
+				if (response.ok && response.status === 200) {
+					cache.put(url, response.clone()).catch(() => {});
+				}
+				return response;
+			});
+		}), () => originalFetch(url, init));
+	}
+
+	function pruneEngineCache(tag) {
+		if (!('caches' in window)) {
+			return;
+		}
+		caches.open(ENGINE_CACHE).then((cache) => cache.keys().then((requests) => {
+			requests.forEach((request) => {
+				if (!request.url.includes(`v=${tag}`)) {
+					cache.delete(request);
+				}
+			});
+		})).catch(() => {});
+	}
+
 	function versionEngineFiles(tag) {
 		if (!tag) {
 			return;
@@ -516,9 +621,11 @@ let engine = null;
 		window.fetch = function (input, init) {
 			if (typeof input === 'string' && files.has(input.split('?')[0].split('/').pop())) {
 				input += `${input.includes('?') ? '&' : '?'}v=${tag}`;
+				return cachedFetch(originalFetch, input, init);
 			}
 			return originalFetch(input, init);
 		};
+		pruneEngineCache(tag);
 	}
 
 	function loadEngineScript(tag) {
@@ -584,14 +691,25 @@ let engine = null;
 	} else {
 		engine.startGame({
 			'onProgress': function (current, total) {
+				activity();
 				if (current > 0 && total > 0) {
 					knownTotal = true;
 					target = Math.max(target, Math.min(0.97, current / total));
+					if (current >= total) {
+						phase = 'engine';
+						statusText.textContent = 'Starting the engine…';
+						progressBar.classList.add('busy');
+					} else {
+						statusText.textContent = `Downloading… ${megabytes(current)} / ${megabytes(total)} MB`;
+					}
 				}
 			},
 		}).then(() => {
 			target = 1;
+			phase = 'engine';
+			activity();
 			statusText.textContent = 'Deploying troops…';
+			progressBar.classList.add('busy');
 			setStatusMode('hidden');
 			// Safety net: lift the loader if the game goes quiet (no warm-up progress, no "booted").
 			lastSignal = performance.now();

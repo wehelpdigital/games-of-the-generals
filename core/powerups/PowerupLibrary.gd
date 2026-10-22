@@ -176,17 +176,6 @@ const BLUFF_POOL := [
 	"graveyard_shift", "line_up", "roll_call", "card_counter", "quick_draw", "lucky_coin", "lockbox",
 	"insurance", "mine_boots", "valor", "chain_of_command", "deep_cover", "royal_guard",
 ]
-## The newest cards (the fifth wave), for the binder's and picker's New filter.
-const NEW_CARDS := [
-	"clock_roulette", "sudden_death", "momentum", "mirror_clock", "tariff", "gauge", "hot_or_cold",
-	"informant", "searchlight", "sentry_report", "counter_surveillance", "lantern", "call_the_bluff",
-	"clear_signal", "double_agent", "graveyard_shift", "line_up", "roll_call", "card_counter", "high_stakes",
-	"showdown", "quick_draw", "party_popper", "lucky_coin", "lucky_wheel", "second_front", "human_wave",
-	"drill_sergeant", "bounty", "padlock", "embargo", "purge", "keep_out_sign", "demotion", "last_gasp",
-	"war_bonds", "late_bloomer", "lockbox", "insurance", "care_package", "lend_lease", "salvage",
-	"bug_sweep", "mine_boots", "firewall", "valor", "chain_of_command", "prisoner_exchange", "deep_cover",
-	"royal_guard",
-]
 
 ## `pick` is what the targeting UI asks for, in order: "own_piece", "enemy_piece", "home_cell"
 ## (empty, your 3 home rows), "half_cell" (empty, your half of the board), "back_cell" (empty,

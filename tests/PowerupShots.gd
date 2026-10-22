@@ -1,8 +1,8 @@
 extends SmokeTestBase
 ## Screenshots of the powerup hand (raised card, targeting, the effects tray, banners, the
 ## opponent's card flipping up), intel markers, shields, mines and Smoke Screen fog, the third to
-## fifth waves' terrain, traps, badges and targeting, and the powerup library (search, filters, the
-## New cards, sort) and the game-options picker, for visual review. Also checks that tapping a card raises it and that
+## fifth waves' terrain, traps, badges and targeting, and the powerup library (search, filters, sort)
+## and the game-options picker, for visual review. Also checks that tapping a card raises it and that
 ## picking a target on the board really plays a targeted card. Needs a real renderer:
 ##   godot --path . --rendering-driver opengl3 --resolution 1280x720 res://tests/PowerupShots.tscn -- --out=<dir>
 ## Add --device=phone_portrait (with --resolution 390x844) and so on for the other layouts.
@@ -34,9 +34,8 @@ func _ready() -> void:
 	binder._search.text = ""
 	binder._filter_rarity("epic")
 	await _shot("01d_library_epic", 0.6)
-	binder._filter_rarity("new")
-	check(binder._cards.values().filter(func(c: PowerupCard) -> bool: return c.visible).size() == PowerupLibrary.NEW_CARDS.size(), "the New filter shows the newest cards")
-	await _shot("01h_library_new", 0.6)
+	check(binder._cards.values().all(func(c: PowerupCard) -> bool: return c.badge == ""), "binder cards carry no ribbons")
+	check(not binder.FILTER_RARITIES.any(func(f: Array) -> bool: return f[0] == "new"), "no New filter in the binder")
 	binder._filter_rarity("any")
 	binder._cycle_sort()
 	await _shot("01g_library_a_to_z", 0.6)
@@ -55,10 +54,9 @@ func _ready() -> void:
 		await _shot("01f_picker_filtered", 0.6)
 		search.text = ""
 		options._query = ""
-		options._cycle_rarity()
-		check(options._rarity == "new", "the picker's rarity button reaches the New cards")
 		options._filter_tiles()
-		await _shot("01i_picker_new", 0.6)
+		check(not "new" in options.RARITY_CYCLE and options._tiles.values().all(func(c: PowerupCard) -> bool: return c.badge == ""),
+			"the picker has no New filter or ribbons")
 	ui.close_dialog()
 
 	GameSession.start_practice(SalpakanAI.Difficulty.EASY)

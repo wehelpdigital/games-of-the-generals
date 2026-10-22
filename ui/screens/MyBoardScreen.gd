@@ -408,7 +408,12 @@ func _set_hint() -> void:
 			_hint.text = "Drag them beside the board, or tap one." if _portrait \
 				else "Up to six on the table beside your half. Drag them where you like, or tap one and use the arrows."
 		_:
-			_hint.text = "Tap to wear it." + (" Your opponent sees it too." if _category not in ["arena", "board"] else " Only you see it.")
+			if Loadout.POOLS.has(_category):
+				var each := "each knockout" if _category == "kill" else "each battle you win"
+				_hint.text = "Wear several: %s plays one of them at random. Tap one to add it or take it off." % each
+			else:
+				var who := " Opponents still on the default see it too." if _category in ["arena", "board"] else " Your opponent sees it too."
+				_hint.text = "Tap to wear it." + who
 
 
 func _refresh_items() -> void:
@@ -535,7 +540,7 @@ func _owned(category: String) -> Array:
 ## you wear has a check.
 func _tile(category: String, slug: String) -> Button:
 	var item := CosmeticCatalog.info(category, slug)
-	var worn := category not in ["taunt", "topper", "decor"] and Loadout.get_item(category) == slug
+	var worn := category not in ["taunt", "topper", "decor"] and Loadout.is_worn(category, slug)
 	var b := AppTheme.button("", "Accent" if worn else "Ghost", _pick.bind(category, slug), 0)
 	b.custom_minimum_size = Vector2(_tile_width, 0)
 	var column := AppTheme.vbox(4)
@@ -588,7 +593,13 @@ func _pick(category: String, slug: String) -> void:
 			_place_decor(slug)
 		_:
 			_end_try()
-			Loadout.equip(category, slug)
+			if Loadout.POOLS.has(category):  # Kills and clips: several worn, each tap in or out.
+				var adding := not Loadout.is_worn(category, slug)
+				Loadout.toggle_worn(category, slug)
+				if not adding:
+					return
+			else:
+				Loadout.equip(category, slug)
 			if category == "clip":
 				ClashCutIn.demo(ui, slug)
 			elif category == "finale":

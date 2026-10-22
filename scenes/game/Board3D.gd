@@ -67,7 +67,12 @@ var entrances := {Ranks.WHITE: EntranceStyles.DEFAULT, Ranks.BLACK: EntranceStyl
 ## When on (in matches), each side's army arrives in its entrance style the first time it shows up.
 var entrances_enabled := false
 var _entered := {}  # side -> true once its army has arrived this match
-var kill_effects := {Ranks.WHITE: "classic", Ranks.BLACK: "classic"}
+var kill_effects := {Ranks.WHITE: "classic", Ranks.BLACK: "classic"}  ## The kill each side plays next.
+var kill_pools := {Ranks.WHITE: ["classic"], Ranks.BLACK: ["classic"]}  ## Every kill each side wears.
+## Set per match (Game3D). With each clash's pieces and squares it picks which of the winner's worn
+## kills and clips plays (pick_for_clash), the same on both players' screens.
+var match_seed := 0
+var clash_key := ""  ## The clash playing now, for pick_for_clash.
 var board_glows := {Ranks.WHITE: BoardGlowFX.NONE, Ranks.BLACK: BoardGlowFX.NONE}
 var chip_shapes := {Ranks.WHITE: ChipShapes.DEFAULT, Ranks.BLACK: ChipShapes.DEFAULT}
 var ambiences := {Ranks.WHITE: AmbienceFX.NONE, Ranks.BLACK: AmbienceFX.NONE}
@@ -309,7 +314,25 @@ func set_move_style(side: String, slug: String) -> void:
 
 
 func set_kill_effect(side: String, slug: String) -> void:
-	kill_effects[side] = slug
+	set_kill_pool(side, [slug])
+
+
+## Every kill `side` wears: each clash it wins plays one of them (pick_for_clash).
+func set_kill_pool(side: String, slugs: Array) -> void:
+	kill_pools[side] = slugs.duplicate() if not slugs.is_empty() else ["classic"]
+	kill_effects[side] = str(kill_pools[side][0])
+
+
+## One of `pool` for the clash playing now: always the same one for the same clash and side, on
+## every screen, as it comes from the match, the pieces and the squares.
+func pick_for_clash(pool: Array, side: String) -> String:
+	if pool.is_empty():
+		return ""
+	if pool.size() == 1:
+		return str(pool[0])
+	var rng := RandomNumberGenerator.new()  # Seeded from the clash: spreads well, same everywhere.
+	rng.seed = hash(clash_key + "|" + side)
+	return str(pool[rng.randi_range(0, pool.size() - 1)])
 
 
 ## Glow along the frame edge of `side`'s half of the board (BoardGlowFX.STYLES).
@@ -520,6 +543,7 @@ func _play_result(result: Dictionary) -> void:
 	var outcome := str(clash.get("outcome", "both"))
 	var from_pos := cell_to_local(from)
 	var defender: Piece3D = pieces.get(str(clash.get("defender_id", "")), _cells.get(to))
+	clash_key = "%d|%s|%s|%s|%s" % [match_seed, mover.piece_id, from, to, str(clash.get("defender_id", ""))]
 	await _wait(mover.lunge_to(from_pos.lerp(to_pos, 0.42)))
 	if clash_presenter.is_valid():
 		# Ranks here are only what this client knows: enemy pieces carry "" during play.
@@ -537,6 +561,7 @@ func _play_result(result: Dictionary) -> void:
 		"defender":
 			winner_side = defender.side if defender else Ranks.opponent(mover.side)
 			fall_at = Vector3(mover.position.x, 0.0, mover.position.z)
+	kill_effects[winner_side] = pick_for_clash(kill_pools.get(winner_side, ["classic"]), winner_side)
 	var style: String = kill_effects.get(winner_side, "classic")
 	var death := ""
 	var away := Vector3.ZERO

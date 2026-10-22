@@ -31,6 +31,8 @@ static func pick(level := 1, rng: RandomNumberGenerator = null) -> Dictionary:
 		var choice := _themed(category, theme, level, rng)
 		if choice != "":
 			look[category] = choice
+	for category: String in Loadout.POOLS:  # A few kills and clips, so its knockouts vary.
+		look[Loadout.POOLS[category]] = _mix(category, str(look.get(category, Loadout.DEFAULTS[category])), theme, rng)
 	look["toppers"] = _toppers(look["toppers"]["slots"], theme, rng)
 	look["decors"] = _decors(theme, rng)
 	look["look_name"] = FeaturedBoards.name_of(set_slug)
@@ -84,6 +86,21 @@ static func _themed(category: String, theme: String, level: int, rng: RandomNumb
 		themed = themed.filter(func(slug: String) -> bool:
 			return CosmeticCatalog.RARITY_ORDER.get(str(all[slug].get("rarity", "common")), 0) == best)
 	return themed[rng.randi_range(0, themed.size() - 1)]
+
+
+## `first` and up to two more of `category` from the theme (then any), for the AI to mix.
+static func _mix(category: String, first: String, theme: String, rng: RandomNumberGenerator) -> Array:
+	var all := CosmeticCatalog.items(category)
+	var themed: Array = all.keys().filter(func(slug: String) -> bool:
+		return slug != first and _theme_of(all[slug]) == theme and str(all[slug].get("season", "")) in ["", theme])
+	_shuffle(themed, rng)
+	var mix: Array = [first]
+	mix.append_array(themed.slice(0, rng.randi_range(1, 2)))
+	if mix.size() == 1:  # A theme without more: one other all-year one.
+		var others: Array = all.keys().filter(func(slug: String) -> bool: return slug != first and str(all[slug].get("season", "")) == "")
+		if not others.is_empty():
+			mix.append(others[rng.randi_range(0, others.size() - 1)])
+	return mix
 
 
 static func _theme_of(item: Dictionary) -> String:

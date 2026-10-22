@@ -129,6 +129,8 @@ func _simplified(look: Dictionary) -> Dictionary:
 	for category: String in SIMPLE_PLAIN:
 		look[category] = plain[category]
 	look["shape"] = ChipShapes.SIMPLE_CARD
+	for category: String in Loadout.POOLS:
+		look[Loadout.POOLS[category]] = [plain[category]]
 	look["toppers"] = {"slots": []}
 	look["decors"] = {"items": []}
 	return look
@@ -154,7 +156,7 @@ func _apply_side(side: String, loadout: Dictionary) -> void:
 	board.set_move_style(side, loadout["move"])
 	board.set_finale(side, loadout["finale"])
 	board.set_entrance(side, loadout["entrance"])
-	board.set_kill_effect(side, loadout["kill"])
+	board.set_kill_pool(side, loadout["kills"])
 	board.set_ambience(side, loadout["ambience"])
 
 
@@ -257,13 +259,15 @@ func end_preview() -> void:
 	rig.attract = true
 
 
-## The Battle Clip `side` has equipped: the player's own, or the opponent's from their loadout.
+## The Battle Clip `side` plays for the clash now: one of those the player (or the opponent, from
+## their loadout) wears, picked the same on both screens.
 func clip_for_side(side: String) -> String:
 	if _simple():
 		return ClipStyles.CLASSIC
 	var mine := side == board.my_side
 	var look := Loadout.complete((_showcase if not _showcase.is_empty() else Loadout.items) if mine else _opponent_loadout)
-	return str(look.get("clip", ClipStyles.CLASSIC))
+	var pick := board.pick_for_clash(look["clips"], side)  # Several worn: this clash's one.
+	return pick if pick != "" else str(look.get("clip", ClipStyles.CLASSIC))
 
 
 ## Throws a taunt from `from_side` at the other half of the board (shop preview or in-match).
@@ -292,6 +296,7 @@ func _on_match_loaded(view: Dictionary) -> void:
 	var view_key := "%d:%d:%s" % [GameSession.kind, GameSession.match_id(), side]
 	if rig.attract or view_key != _view_key:
 		_view_key = view_key
+		board.match_seed = GameSession.match_id()
 		board.reset_entrances()
 		rig.attract = false
 		rig.set_side(side)

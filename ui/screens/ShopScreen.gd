@@ -1058,8 +1058,11 @@ func _action(category: String, slug: String, height: float) -> Button:
 		b = AppTheme.button("In use" if worn else "Use", "Ghost", _use_theme.bind(slug), height)
 		b.disabled = worn
 	elif Loadout.owns(category, slug):
-		# Owned: a quiet button, so a page of things you have doesn't shout.
+		# Owned: a quiet button, so a page of things you have doesn't shout. Kills and clips are worn
+		# several at once, so one already in the mix says so.
 		var verb := "Owned" if category == "taunt" else ("Place it" if category in ["topper", "decor"] else "Wear it")
+		if Loadout.POOLS.has(category) and Loadout.is_worn(category, slug):
+			verb = "In your mix"
 		b = AppTheme.button(verb, "Ghost", _use_on_board.bind(category, slug), height)
 		b.disabled = category == "taunt"
 	elif not ApiManager.is_logged_in():
@@ -1115,7 +1118,9 @@ func _buy(category: String, slug: String) -> void:
 func _use_on_board(category: String, slug: String) -> void:
 	ui.close_dialog()
 	var placed := category in ["topper", "decor"]  # Placed on the table, not worn.
-	if not placed:
+	if Loadout.POOLS.has(category):
+		Loadout.add_worn(category, slug)  # Kills and clips join the mix instead of replacing it.
+	elif not placed:
 		Loadout.equip(category, slug)
 	ui.show_screen("my_board", {"category": category, "place": slug if placed else ""})
 

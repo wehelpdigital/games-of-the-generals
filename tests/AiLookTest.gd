@@ -23,6 +23,8 @@ func _ready() -> void:
 
 
 func _looks() -> void:
+	var season: Variant = ServerConfig.values.get("season")
+	ServerConfig.values["season"] = {"slug": "no_holiday"}  # All-year sets only, whatever today is.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	var bad: Array = []
@@ -43,8 +45,11 @@ func _looks() -> void:
 			bad.append("decors x%d" % items.size())
 		if AiLooks.set_name_of(look) == "":
 			bad.append("no set name")
-	check(bad.is_empty(), "60 AI looks use real items, 5+ placed toppers and 4+ placed decors (%s)" % ", ".join(bad.slice(0, 5)))
+		if look["kills"].size() < 2 or look["kills"][0] != look["kill"] or look["clips"].size() < 2:
+			bad.append("mix %s / %s" % [look["kills"], look["clips"]])
+	check(bad.is_empty(), "60 AI looks use real items, 5+ placed toppers, 4+ placed decors and mixes of kills and clips (%s)" % ", ".join(bad.slice(0, 5)))
 	check(sets.size() >= 15, "they come from many different sets (%d)" % sets.size())
+	ServerConfig.values["season"] = season
 
 
 func _holiday() -> void:

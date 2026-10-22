@@ -34,6 +34,10 @@ const DEFAULTS := {
 ## theme, see UiThemes): Randomize and Reset leave them alone, random looks (the practice AI) keep
 ## the default, and a player who isn't logged in keeps the one they picked on this device.
 const PERSONAL := ["ui_theme"]
+## Categories the player can wear several of at once: each clash plays one of them, picked the same
+## on both players' screens (Board3D.pick_for_clash). items[category] stays the first of them.
+const POOLS := {"kill": "kills", "clip": "clips"}
+const MAX_POOL := 12
 const RARITY_PRICES := {"common": 300, "rare": 900, "epic": 1800, "legendary": 3000}
 const FLAG_DIR := "user://flags"
 
@@ -55,6 +59,8 @@ func _ready() -> void:
 				items[category] = slug
 		items["toppers"] = ToppersLibrary.sanitize(cfg.get_value("loadout", "toppers", {}))
 		items["decors"] = DecorLibrary.sanitize(cfg.get_value("loadout", "decors", {}))
+		for category: String in POOLS:
+			items[POOLS[category]] = _clean_pool(category, cfg.get_value("loadout", POOLS[category], []), items[category])
 	items["ui_theme"] = AppTheme.theme_id  # Kept with the settings, where the UI reads it at start.
 	ApiManager.auth_changed.connect(_on_auth_changed)
 	ServerConfig.changed.connect(func() -> void: shop_updated.emit())
@@ -77,6 +83,8 @@ func equip(category: String, slug: String) -> void:
 	if not DEFAULTS.has(category) or not _known(category, slug) or not owns(category, slug):
 		return
 	items[category] = slug
+	if POOLS.has(category):
+		items[POOLS[category]] = [slug]  # Equipping one on its own replaces the mix.
 	_save()
 	changed.emit(category, slug)
 	_push()
@@ -97,6 +105,64 @@ func randomize_all() -> void:
 			equip(category, picked[category])
 	set_toppers(picked["toppers"])
 	set_decors(picked["decors"])
+
+
+# --- Kills and clips: several worn at once ---------------------------------------------------
+
+## Everything worn in `category`: for kills and clips (POOLS) every one in the mix, else the one item.
+func worn(category: String) -> Array:
+	if POOLS.has(category):
+		return _clean_pool(category, items.get(POOLS[category], []), get_item(category))
+	return [get_item(category)]
+
+
+func is_worn(category: String, slug: String) -> bool:
+	return worn(category).has(slug)
+
+
+## Kills and clips: puts `slug` in the mix (owned ones only, at most MAX_POOL).
+func add_worn(category: String, slug: String) -> void:
+	if not POOLS.has(category):
+		equip(category, slug)
+		return
+	var pool := worn(category)
+	if pool.has(slug) or not _known(category, slug) or not owns(category, slug):
+		return
+	if pool.size() == 1 and pool[0] == DEFAULTS[category]:
+		pool.clear()  # The free default makes way for the first one the player picks.
+	pool.append(slug)
+	_set_pool(category, pool.slice(maxi(0, pool.size() - MAX_POOL)), slug)
+
+
+## Kills and clips: in the mix or out of it (one always stays worn).
+func toggle_worn(category: String, slug: String) -> void:
+	var pool := worn(category)
+	if not pool.has(slug):
+		add_worn(category, slug)
+	elif pool.size() > 1:
+		pool.erase(slug)
+		_set_pool(category, pool, slug)
+
+
+func _set_pool(category: String, pool: Array, slug: String) -> void:
+	items[POOLS[category]] = pool
+	items[category] = pool[0]
+	_save()
+	changed.emit(category, slug)
+	_push()
+
+
+## A mix of known items, without repeats, never empty (`first` when nothing is left).
+static func _clean_pool(category: String, raw: Variant, first: String) -> Array:
+	var known := CosmeticCatalog.items(category)
+	var pool: Array = []
+	if raw is Array:
+		for slug: Variant in raw:
+			if slug is String and not pool.has(slug) and (known.is_empty() or known.has(slug) or slug == DEFAULTS[category]):
+				pool.append(slug)
+	if pool.is_empty():
+		pool.append(first)
+	return pool.slice(0, MAX_POOL)
 
 
 # --- Toppers -------------------------------------------------------------------------------------
@@ -307,6 +373,9 @@ static func complete(loadout: Variant) -> Dictionary:
 				full[category] = slug
 		full["toppers"] = ToppersLibrary.sanitize(loadout.get("toppers"))
 		full["decors"] = DecorLibrary.sanitize(loadout.get("decors"))
+	for category: String in POOLS:
+		var raw: Variant = loadout.get(POOLS[category]) if loadout is Dictionary else null
+		full[POOLS[category]] = _clean_pool(category, raw, full[category])
 	return full
 
 

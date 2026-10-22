@@ -374,7 +374,7 @@ func _frame_camera(category: String, slug := "") -> void:
 	match category:
 		"chip", "aura":
 			if category == "aura" and AuraFX.reach(slug) > 0.9:
-				_aim(Vector3(0.0, 1.75, 4.1), Vector3(0.0, 0.5, 1.5), 34.0)  # Tall auras: room for what floats over the piece.
+				_aim(Vector3(0.0, 1.6, 3.6), Vector3(0.0, 0.62, 1.5), 34.0)  # Tall auras: room for what floats over the piece.
 			else:
 				_aim(Vector3(0.0, 1.3, 3.6), Vector3(0.0, 0.33, 1.5), 32.0)
 		"shape":

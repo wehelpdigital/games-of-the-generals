@@ -23,6 +23,8 @@ var _portrait := false
 var _clips_button: Button
 var _menu_button: Button
 var _reset_view: Button  # Centres the view; lit while the player has zoomed, panned or turned the board.
+var _simple_button: Button  # Simple view on or off; lit while it's on.
+var _view_tools: BoxContainer  # The two view buttons.
 var _taunt_button: Button
 var _taunt_menu: VBoxContainer
 var _last_info: Dictionary = {}  # The finished match's game-over info (result card and recap).
@@ -103,8 +105,13 @@ func _ready() -> void:
 	_bar_row = AppTheme.hbox(8)
 	_bar.add_child(_bar_row)
 
+	_view_tools = BoxContainer.new()
+	_view_tools.add_theme_constant_override("separation", 10)
+	add_child(_view_tools)
 	_reset_view = ViewResetButton.make(func() -> void: ui.game.rig.reset_view())
-	add_child(_reset_view)
+	_view_tools.add_child(_reset_view)
+	_simple_button = ViewResetButton.make(_toggle_simple, 48.0, "board", "Simple view: a flat board seen from above")
+	_view_tools.add_child(_simple_button)
 
 	_build_slots(top, center, corner)
 	get_viewport().size_changed.connect(_layout)
@@ -157,6 +164,8 @@ func open(_args: Dictionary) -> void:
 	if not ui.game.rig.view_moved.is_connected(_on_view_moved):
 		ui.game.rig.view_moved.connect(_on_view_moved)
 	ViewResetButton.set_lit(_reset_view, ui.game.rig.is_moved())
+	ViewResetButton.set_lit(_simple_button, ui.game.simple_view)
+	_fit_simple.call_deferred()
 	ui.game.board.clash_presenter = _present_clash
 	_clips_button.text = "Clips: ON" if ui.setting("clash_clips", true) else "Clips: OFF"
 	_last_info = {}
@@ -388,6 +397,67 @@ func _on_view_moved(moved: bool) -> void:
 	ViewResetButton.set_lit(_reset_view, moved)
 
 
+## Simple view on or off. Turning it on explains it first (until the player says not to).
+func _toggle_simple() -> void:
+	var on := not ui.game.simple_view
+	if on and not bool(ui.setting("simple_view_told", false)):
+		_explain_simple()
+		return
+	_set_simple(on)
+
+
+func _set_simple(on: bool) -> void:
+	ui.game.set_simple_view(on)
+	ui.set_setting("simple_view", on)
+	ViewResetButton.set_lit(_simple_button, on)
+
+
+## What Simple view changes, before it's turned on.
+func _explain_simple() -> void:
+	var card := AppTheme.card()
+	var box := AppTheme.vbox(14)
+	card.add_child(box)
+	var head := AppTheme.hbox(12)
+	var glyph := TileIcon.new("board", Vector2(44, 44))
+	glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(glyph)
+	var title := AppTheme.label("Simple view", "HeadingLabel", 28)
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(title)
+	box.add_child(head)
+	box.add_child(ProfileUi.wrap("The board seen flat from straight above, for focused play.", 18))
+	for line: String in ["Plain cards with the ranks face up, in your board's colours.",
+			"No arena, toppers, decors, auras or flashy moves and effects.",
+			"Drag to move around; pinch or scroll to zoom.",
+			"Only you see it. Your opponent still sees your full look."]:
+		var row := AppTheme.hbox(10)
+		var dot := TileIcon.new("check", Vector2(22, 22))
+		dot.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		row.add_child(dot)
+		var words := ProfileUi.wrap(line, 17, AppTheme.MUTED)
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(words)
+		box.add_child(row)
+	var remember := CheckButton.new()
+	remember.text = "Don't show this again"
+	remember.add_theme_font_size_override("font_size", 16)
+	for color: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		remember.add_theme_color_override(color, AppTheme.INK)
+	box.add_child(remember)
+	var buttons := AppTheme.hbox(12)
+	var cancel := AppTheme.button("Cancel", "Ghost", ui.close_dialog, 50)
+	var go := AppTheme.button("Turn it on", "Primary", func() -> void:
+		if remember.button_pressed:
+			ui.set_setting("simple_view_told", true)
+		ui.close_dialog()
+		_set_simple(true), 50)
+	for b: Button in [cancel, go]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		buttons.add_child(b)
+	box.add_child(buttons)
+	ProfileUi.overlay(ui, card, 460)
+
+
 ## What sits above the bottom edge: in portrait the powerup icons and the hovered piece's name go
 ## above the action rows; in landscape the name pill hugs the bottom edge.
 func _stack_bottom() -> void:
@@ -402,15 +472,18 @@ func _stack_bottom() -> void:
 		left.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		var hint_gap := above + (left.get_combined_minimum_size().y + 10.0 if left.get_child_count() > 0 and left.get_child(0).visible else 0.0)
 		_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, hint_gap)
-		# Portrait: bottom-right, just above the chat button (beside the action rows).
-		_reset_view.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
-		_reset_view.offset_bottom = -(12.0 + 50.0 + 10.0)
-		_reset_view.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		_reset_view.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		# Portrait: side by side in the bottom-right corner, above the powerup cards (level with
+		# the hovered piece's name in the middle).
+		_view_tools.vertical = false
+		_view_tools.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
+		_view_tools.offset_bottom = -hint_gap
+		_view_tools.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_view_tools.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	else:
-		# Landscape: bottom-left (the powerups own the top-left, the chat the bottom-right).
-		_reset_view.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 16)
-		_reset_view.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		# Landscape: bottom-left, side by side (the powerups own the top-left, the chat the bottom-right).
+		_view_tools.vertical = false
+		_view_tools.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 16)
+		_view_tools.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		left.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 16)
 		left.offset_top = 72.0 if get_viewport().get_visible_rect().size.y < 560.0 else 84.0
 		left.grow_horizontal = Control.GROW_DIRECTION_END
@@ -418,6 +491,37 @@ func _stack_bottom() -> void:
 		_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 18)
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_fit_simple.call_deferred()  # Once the moved pieces have their final rects.
+
+
+## Tells the camera which part of the screen the HUD leaves free, so Simple view's standard shot
+## fits the whole board there: below the top bar and turn banner, and in landscape between the
+## powerup column and the action column; in portrait above the view buttons and powerup cards.
+func _fit_simple() -> void:
+	if not is_inside_tree() or ui == null or ui.game == null:
+		return
+	var screen := get_viewport().get_visible_rect().size
+	const GAP := 10.0
+	var top := top_reserved() + GAP
+	var left := GAP
+	var right := GAP
+	var bottom := GAP
+	if _portrait:
+		bottom = screen.y - _view_tools.get_global_rect().position.y + GAP
+	else:
+		var powerups: Control = _slots.get("left")
+		if powerups and powerups.get_child_count() > 0 and powerups.get_global_rect().size.x > 1.0:
+			var column := powerups.get_global_rect()
+			left = column.end.x + GAP
+			# Short screens: the powerup column reaches the bottom, so the view buttons go beside it.
+			if column.end.y > _view_tools.get_global_rect().position.y - 4.0:
+				_view_tools.position.x = column.end.x + GAP
+		if _column.visible:
+			right = screen.x - _column.get_global_rect().position.x + GAP
+		bottom = 56.0  # The hovered piece's name along the bottom edge.
+		left = maxf(left, right)  # Centred on the screen, clear of both columns.
+		right = left
+	ui.game.rig.simple_margins = Vector4(left / screen.x, top / screen.y, right / screen.x, bottom / screen.y)
 
 
 func _player_label(player: Variant, fallback: String) -> String:

@@ -11,6 +11,8 @@ extends RefCounted
 ## Geometry is baked once per shape (ShapeKit) and shared by every piece.
 
 const DEFAULT := "shape_classic"
+## Simple view's flat card (Game3D.simple_view). Not a shop item, so it isn't in STYLES.
+const SIMPLE_CARD := "shape_simple_card"
 
 const STYLES := {
 	"shape_classic": {"name": "Classic Plaque", "rarity": "common", "collection": "classics", "desc": "The original toy plaque on a stand.",
@@ -70,7 +72,7 @@ static func exists(slug: String) -> bool:
 
 
 static func slug_or_default(slug: String) -> String:
-	return slug if STYLES.has(slug) else DEFAULT
+	return slug if STYLES.has(slug) or slug == SIMPLE_CARD else DEFAULT
 
 
 ## Baked, shared geometry for a shape: {mesh, roles, hull, face: Transform3D, back: Transform3D or
@@ -157,6 +159,8 @@ static func _spec(slug: String) -> Dictionary:
 			return _lucky_coin()
 		"shape_easter_egg":
 			return _easter_egg()
+		SIMPLE_CARD:
+			return _simple_card()
 	return _classic()
 
 
@@ -185,6 +189,20 @@ static func _classic() -> Dictionary:
 		"face": pivot * ShapeKit.at(Vector3(0, 0.31, 0.08)),
 		"back": _back(pivot * ShapeKit.at(Vector3(0, 0.3224, -0.08))),
 		"pick": [Vector3(0.88, 0.82, 0.54), Vector3(0, 0.41, 0)],
+	}
+
+
+## Simple view: a flat card lying on its square, rank face up, over a slightly larger plate in the
+## skin's base colour that reads as the team border from above.
+static func _simple_card() -> Dictionary:
+	return {
+		"parts": [
+			ShapeKit.part("base", ShapeKit.box(Vector3(0.84, 0.86, 0.05), 0.12, 0.015), ShapeKit.at(Vector3(0, 0.025, 0), ShapeKit.FLAT)),
+			ShapeKit.part("body", ShapeKit.box(Vector3(0.75, 0.77, 0.04), 0.09, 0.012), ShapeKit.at(Vector3(0, 0.07, 0), ShapeKit.FLAT)),
+		],
+		"face": _face_up(0.092, 1.0),
+		"back": null,
+		"pick": [Vector3(0.84, 0.3, 0.84), Vector3(0, 0.15, 0)],
 	}
 
 

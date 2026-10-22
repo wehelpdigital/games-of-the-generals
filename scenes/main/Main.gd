@@ -8,6 +8,7 @@ extends Node
 
 func _ready() -> void:
 	ui.game = game
+	game.simple_view = bool(ui.setting("simple_view", false))  # The player's Simple view choice.
 	if PerfProbe.requested():
 		var probe := PerfProbe.new()
 		probe.ui = ui

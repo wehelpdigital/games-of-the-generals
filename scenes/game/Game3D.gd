@@ -18,6 +18,14 @@ var _showcase: Dictionary = {}  # Guest title-screen showcase; replaces the play
 var _finale: FinaleFX
 var _finale_pending := false  # Game over: the finale starts once the last moves have played.
 
+## The player's Simple view choice (the HUD's toggle; only this screen sees it): in a match, a flat
+## top-down board with plain face-up cards and none of the 3D dressing (arena props, toppers,
+## decors, ambience, auras, glows, trails, fancy moves, kills and clips). The colours stay (board,
+## territory, chip skins, icon packs). The opponent still sees everyone's full look.
+var simple_view := false
+## Cosmetics Simple view sets back to their defaults (the colours aren't among them).
+const SIMPLE_PLAIN := ["arena", "aura", "glow", "trail", "move", "entrance", "kill", "ambience", "finale", "clip"]
+
 
 func _ready() -> void:
 	_apply_render_quality()
@@ -51,6 +59,7 @@ func _ready() -> void:
 ## player's own look is the only one on show).
 func show_attract(dressed_rival := true) -> void:
 	_formation_match = -1
+	rig.simple = false  # Menus always show the full look.
 	board.entrances_enabled = false
 	board.set_mode(Board3D.Mode.SPECTATE, Ranks.WHITE, false)
 	rig.set_side(Ranks.WHITE)
@@ -68,8 +77,16 @@ func show_attract(dressed_rival := true) -> void:
 func refresh_cosmetics() -> void:
 	var mine := Loadout.complete(_showcase if not _showcase.is_empty() else Loadout.items)
 	var theirs := Loadout.complete(_opponent_loadout)
+	var simple := _simple()
+	if simple:
+		mine = _simplified(mine)
+		theirs = _simplified(theirs)
 	board.set_board_theme(mine["board"])
-	arena.set_arena(mine["arena"])  # After the board theme: the arena owns sky, light and ground.
+	# After the board theme: the arena owns sky, light and ground.
+	if simple:
+		arena.set_plain(AppTheme.PAGE)
+	else:
+		arena.set_arena(mine["arena"])
 	_apply_side(board.my_side, mine)
 	_apply_side(Ranks.opponent(board.my_side), theirs)
 	_apply_toppers(board.my_side, mine, true)
@@ -78,6 +95,32 @@ func refresh_cosmetics() -> void:
 	_apply_decors(Ranks.opponent(board.my_side), theirs)
 	for look: Dictionary in [mine, theirs]:
 		Audio.warm(ClipStyles.sound_of(str(look["clip"])))  # Loaded now rather than mid-clip.
+
+
+## Turns Simple view on or off (it shows during matches only).
+func set_simple_view(on: bool) -> void:
+	if on == simple_view:
+		return
+	simple_view = on
+	if not GameSession.has_match() or rig.attract:
+		return
+	rig.simple = _simple()
+	refresh_cosmetics()
+
+
+func _simple() -> bool:
+	return simple_view and GameSession.has_match() and not rig.attract and _showcase.is_empty()
+
+
+## A look reduced to Simple view: flat cards, no toppers or decors, plain effects; its colours kept.
+func _simplified(look: Dictionary) -> Dictionary:
+	var plain := Loadout.complete({})
+	for category: String in SIMPLE_PLAIN:
+		look[category] = plain[category]
+	look["shape"] = ChipShapes.SIMPLE_CARD
+	look["toppers"] = {"slots": []}
+	look["decors"] = {"items": []}
+	return look
 
 
 ## Title-screen showcase for guests (FeatureShowcase): dresses the player's side in `mine`
@@ -123,6 +166,8 @@ func _my_guild_logo() -> String:
 
 ## Editing toppers (e.g. in the flag editor) only rebuilds the toppers, not the whole look.
 func _on_loadout_changed(category: String, _slug: String) -> void:
+	if _simple() and category in ["toppers", "decors"]:
+		return  # Simple view shows neither.
 	if category == "toppers":
 		_apply_toppers(board.my_side, Loadout.complete(_showcase if not _showcase.is_empty() else Loadout.items), true)
 	elif category == "decors":
@@ -203,6 +248,8 @@ func end_preview() -> void:
 
 ## The Battle Clip `side` has equipped: the player's own, or the opponent's from their loadout.
 func clip_for_side(side: String) -> String:
+	if _simple():
+		return ClipStyles.CLASSIC
 	var mine := side == board.my_side
 	var look := Loadout.complete((_showcase if not _showcase.is_empty() else Loadout.items) if mine else _opponent_loadout)
 	return str(look.get("clip", ClipStyles.CLASSIC))
@@ -237,6 +284,7 @@ func _on_match_loaded(view: Dictionary) -> void:
 		board.reset_entrances()
 		rig.attract = false
 		rig.set_side(side)
+		rig.simple = _simple()
 		rig.reset_view()
 	var players: Variant = view.get("players")
 	var rival: Variant = players.get(Ranks.opponent(side)) if players is Dictionary else null

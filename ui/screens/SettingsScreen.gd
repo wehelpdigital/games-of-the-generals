@@ -47,6 +47,8 @@ func _ready() -> void:
 
 	body.add_child(ProfileUi.eyebrow("Battles"))
 	body.add_child(_toggle("Battle clips when pieces clash", "clash_clips", true))
+	body.add_child(_toggle("Simple view in matches (a flat board from above)", "simple_view", false, false,
+		func(on: bool) -> void: ui.game.set_simple_view(on)))
 	body.add_child(_toggle("Show my opponent's taunts", "mute_taunts", false, true))
 	body.add_child(_toggle("Reduce ambience effects (lighter on phones)", "reduce_ambience", false, false, _on_ambience))
 

@@ -42,7 +42,8 @@ func _ready() -> void:
 	set_arena("classic")
 
 
-func set_arena(slug: String) -> void:
+## `ground` replaces the arena's own ground spec (set_plain()).
+func set_arena(slug: String, ground := {}) -> void:
 	if not ArenaLibrary.ARENAS.has(slug):
 		slug = "classic"
 	current = slug
@@ -59,7 +60,7 @@ func set_arena(slug: String) -> void:
 
 	var arena: Dictionary = ArenaLibrary.ARENAS[slug]
 	_apply_environment(arena)
-	_build_ground(arena.get("ground", {}))
+	_build_ground(ground if not ground.is_empty() else arena.get("ground", {}))
 	var builder := "_decor_" + slug
 	if has_method(builder):
 		call(builder)
@@ -67,6 +68,12 @@ func set_arena(slug: String) -> void:
 	var preset: String = arena.get("particles", "")
 	if preset != "":
 		_root.add_child(_particles(preset))
+
+
+## Simple view's surroundings: the classic sky and light over plain ground in `color` (the
+## interface theme's page colour), with no props.
+func set_plain(color: Color) -> void:
+	set_arena("classic", {"pattern": 0, "a": color})
 
 
 # --- Environment ------------------------------------------------------------------------------

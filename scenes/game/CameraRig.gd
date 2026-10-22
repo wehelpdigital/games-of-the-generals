@@ -13,6 +13,8 @@ extends Node3D
 ## - double-tap zooms in on that spot; double-tap, hold and drag down or up zooms in or out;
 ## - a quick two-finger tap zooms out.
 ## Past the zoom and pan limits the board gives a little, then springs back on release.
+## Simple view (`simple`) looks straight down on a flat (orthographic) board: dragging pans and
+## pinching or the wheel zooms, nothing tilts or turns.
 ## Board3D sees input first and consumes it when the pointer grabs a piece, so dragging your own
 ## pieces during setup still moves them.
 
@@ -49,6 +51,9 @@ const PAN_GIVE := 0.8  ## The same for the pan limits, in board units.
 ## they sit in the middle of the screen instead of along its bottom.
 const LIFT_FROM_PITCH := -32.0
 const EYE_LIFT := 0.45
+const SIMPLE_PITCH := -89.0  ## Simple view looks straight down (a hair off, so "up" stays defined).
+const SIMPLE_BOARD := Vector2(10.2, 9.2)  ## The board's width and depth with its frame (board units).
+const SIMPLE_ZOOM := Vector2(0.4, 1.15)  ## Simple view's zoom range, as fractions of its standard shot.
 
 var _base_yaw := 0.0
 var _yaw := 0.0
@@ -93,6 +98,31 @@ var _shift := Vector2.ZERO
 ## it in the room left of a side panel. Eased like the rest of the camera.
 var screen_shift := Vector2.ZERO
 
+## Simple view: the part of the screen the HUD leaves free, as margins in fractions of the screen
+## (left, top, right, bottom). Its standard shot fits the whole board in there, centred.
+var simple_margins := Vector4(0.03, 0.14, 0.03, 0.08):
+	set(value):
+		var at_home := simple and not _moved
+		simple_margins = value
+		if at_home:
+			reset_view()
+
+## Simple view: straight down on a flat board (orthographic), like a paper board. Switching snaps to
+## its standard shot (or back to the usual one).
+var simple := false:
+	set(value):
+		if value == simple:
+			return
+		simple = value
+		_flinging = false
+		if camera:
+			camera.projection = Camera3D.PROJECTION_ORTHOGONAL if value else Camera3D.PROJECTION_PERSPECTIVE
+		reset_view()
+		_yaw = _target_yaw
+		_pitch = _target_pitch
+		_distance = _target_distance
+		_pan = _target_pan
+
 ## Menu backdrop: a slow cinematic orbit that ignores player input.
 var attract := false:
 	set(value):
@@ -127,7 +157,7 @@ func reset_view() -> void:
 	_target_yaw = 0.0
 	_target_pitch = _home_pitch()
 	_target_distance = _home_distance()
-	_target_pan = Vector2.ZERO
+	_target_pan = _home_pan()
 
 
 ## Shop preview shots, so each kind of item is seen where it matters: "close" (your pieces up
@@ -172,6 +202,8 @@ func frame(shot: String) -> void:
 func frame_celebration(own_half: bool) -> void:
 	attract = false
 	_flinging = false
+	if simple:  # Simple view keeps its flat shot; the whole board is already in view.
+		return
 	_target_yaw = 0.0
 	# The far half is looked down on more steeply, so the near pieces don't fill the foreground.
 	_target_pitch = (-44.0 if _portrait else -36.0) if own_half else (-62.0 if _portrait else -56.0)
@@ -210,6 +242,8 @@ func _apply(delta: float) -> void:
 	offset = offset.rotated(Vector3.RIGHT, deg_to_rad(_pitch)).rotated(Vector3.UP, yaw)
 	camera.position = pivot + offset
 	camera.look_at(global_transform * pivot, Vector3.UP)
+	if simple:  # The flat view shows what the perspective one would at the look point.
+		camera.size = 2.0 * _distance * tan(deg_to_rad(camera.fov) * 0.5)
 
 	_trauma = maxf(0.0, _trauma - delta * 1.6)
 	var amount := _trauma * _trauma
@@ -241,11 +275,48 @@ func _lift() -> float:
 
 
 func _home_distance() -> float:
+	if simple:
+		return _simple_size() * 0.5 / tan(deg_to_rad(camera.fov) * 0.5)
 	return distance * (PORTRAIT_DISTANCE if _portrait else 1.0)
 
 
+## Where the standard shot looks: the board's middle, or in Simple view wherever puts the board in
+## the middle of the free part of the screen.
+func _home_pan() -> Vector2:
+	if not simple:
+		return Vector2.ZERO
+	var size := _simple_size()
+	var aspect := _aspect()
+	var seen := Vector2(size, size / aspect) if _portrait else Vector2(size * aspect, size)
+	var m := simple_margins
+	return -Vector2((m.x - m.z) * 0.5 * seen.x, (m.y - m.w) * 0.5 * seen.y)
+
+
+## Simple view's standard shot: how much it shows across (portrait) or top to bottom (landscape) for
+## the whole board to fit in the free part of the screen.
+func _simple_size() -> float:
+	var aspect := _aspect()
+	var m := simple_margins
+	var free := Vector2(maxf(0.3, 1.0 - m.x - m.z), maxf(0.3, 1.0 - m.y - m.w))
+	if _portrait:
+		return maxf(SIMPLE_BOARD.x / free.x, SIMPLE_BOARD.y * aspect / free.y)
+	return maxf(SIMPLE_BOARD.y / free.y, SIMPLE_BOARD.x / (aspect * free.x))
+
+
+func _aspect() -> float:
+	var view := get_viewport().get_visible_rect().size
+	return view.x / maxf(view.y, 1.0)
+
+
 func _home_pitch() -> float:
+	if simple:
+		return SIMPLE_PITCH
 	return PORTRAIT_PITCH if _portrait else pitch_deg
+
+
+## How close and how far the camera may go (Simple view's range follows its standard shot).
+func _zoom_range() -> Vector2:
+	return SIMPLE_ZOOM * _home_distance() if simple else Vector2(min_distance, max_distance)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -282,10 +353,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not _drag_live and event.position.distance_to(_press_at) < DEAD_ZONE_PX:
 			return  # Small movements stay clicks (select, move) instead of nudging the camera.
 		_drag_live = true
-		if _orbiting:
+		if _orbiting and not simple:
 			_target_yaw = clampf(_target_yaw - event.relative.x * orbit_sensitivity, -yaw_limit_deg, yaw_limit_deg)
 			_target_pitch = clampf(_target_pitch - event.relative.y * orbit_sensitivity, min_pitch_deg, max_pitch_deg)
-		elif _panning:
+		elif _panning or _orbiting:  # Simple view: any drag moves the board.
 			_pan_by(event.relative)
 	elif event is InputEventMagnifyGesture:
 		_zoom(1.0 / event.factor)
@@ -400,8 +471,8 @@ func _step_touch(delta: float) -> void:
 				_two_moved = true
 		if _two_mode == "":
 			# The last positions stay put until the gesture is decided, so a0/b0 are where the
-			# fingers started and nothing they did is lost.
-			_two_mode = _pick_two_mode(a1 - a0, b1 - b0)
+			# fingers started and nothing they did is lost. Simple view never tilts.
+			_two_mode = "free" if simple else _pick_two_mode(a1 - a0, b1 - b0)
 			if _two_mode == "":
 				return
 		if _two_mode == "tilt":
@@ -414,7 +485,7 @@ func _step_touch(delta: float) -> void:
 		var zoom := 1.0
 		if a0.distance_to(b0) > 1.0 and a1.distance_to(b1) > 1.0:
 			zoom = a0.distance_to(b0) / a1.distance_to(b1)
-		var turn := rad_to_deg(wrapf((b1 - a1).angle() - (b0 - a0).angle(), -PI, PI))
+		var turn := 0.0 if simple else rad_to_deg(wrapf((b1 - a1).angle() - (b0 - a0).angle(), -PI, PI))
 		if not _rotating:  # Turning starts once the twist is clear, from where it crossed the line.
 			_twist += turn
 			turn = 0.0
@@ -443,7 +514,8 @@ func _pick_two_mode(ta: Vector2, tb: Vector2) -> String:
 ## fingers exactly.
 func _drag_points(from: Vector2, to: Vector2, zoom: float, turn: float, delta: float) -> void:
 	var anchor: Variant = _ground(from)
-	_distance = clampf(_distance * zoom, min_distance * (1.0 - GIVE), max_distance * (1.0 + GIVE))
+	var limits := _zoom_range()
+	_distance = clampf(_distance * zoom, limits.x * (1.0 - GIVE), limits.y * (1.0 + GIVE))
 	_yaw = wrapf(_yaw - turn, -180.0, 180.0)  # Fingers turn the board all the way round.
 	_target_distance = _distance
 	_target_yaw = _yaw
@@ -495,7 +567,7 @@ func _clamp_pan(pan: Vector2, give := 0.0) -> Vector2:
 ## Fingers lifted past a limit: ease back inside (the smoothing in _apply animates it). Targets
 ## already inside (e.g. a tap's zoom) are left alone.
 func _spring_back() -> void:
-	_target_distance = clampf(_target_distance, min_distance, max_distance)
+	_target_distance = clampf(_target_distance, _zoom_range().x, _zoom_range().y)
 	_target_pan = _clamp_pan(_target_pan)
 
 
@@ -517,7 +589,7 @@ func zoom_by(factor: float) -> void:
 
 
 func _zoom(factor: float) -> void:
-	_target_distance = clampf(_target_distance * factor, min_distance, max_distance)
+	_target_distance = clampf(_target_distance * factor, _zoom_range().x, _zoom_range().y)
 
 
 ## Zooms toward the board point under `screen_pos`, so it stays under the cursor (or fingers).
@@ -547,7 +619,7 @@ func is_moved() -> bool:
 
 func _update_moved() -> void:
 	var moved := not attract and (absf(_target_yaw) > 2.0 or absf(_target_pitch - _home_pitch()) > 2.0
-		or absf(_target_distance - _home_distance()) > 0.3 or _target_pan.length() > 0.2)
+		or absf(_target_distance - _home_distance()) > 0.3 or (_target_pan - _home_pan()).length() > 0.2)
 	if moved != _moved:
 		_moved = moved
 		view_moved.emit(moved)

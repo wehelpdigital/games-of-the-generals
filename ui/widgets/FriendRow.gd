@@ -54,12 +54,9 @@ func _init(entry: Dictionary, sub := "", actions: Array = [], on_tap := Callable
 	line.add_child(names)
 
 	if on_tap.is_valid():
-		for target: Control in [avatar, names]:
-			target.mouse_filter = Control.MOUSE_FILTER_STOP
+		for target: Control in [avatar, names]:  # Taps only: a drag scrolls the list.
 			target.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			target.gui_input.connect(func(event: InputEvent) -> void:
-				if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-					on_tap.call())
+			TouchScroll.on_tap(target, on_tap)
 
 	if actions.is_empty():
 		return

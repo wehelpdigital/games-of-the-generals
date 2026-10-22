@@ -136,7 +136,6 @@ func _row(item: Dictionary) -> PanelContainer:
 	var style := ProfileUi.box(bg, 16, 3 if pinned else 2, AppTheme.GOLD.darkened(0.25) if pinned else Color(AppTheme.INK, 0.35 if unread else 0.18))
 	style.set_content_margin_all(10)
 	card.add_theme_stylebox_override("panel", style)
-	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_on_tap(card, _act.bind(item))
 
@@ -286,15 +285,9 @@ func _close() -> void:
 	ui.close_dialog()
 
 
-## A tap (or click) that isn't the start of a drag-scroll.
+## A tap (or click) that isn't the start of a drag-scroll, nor on the row's own buttons.
 func _on_tap(control: Control, action: Callable) -> void:
-	var start := Vector2.ZERO
-	control.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-			if event.pressed:
-				start = event.global_position
-			elif event.global_position.distance_to(start) < 12.0:
-				action.call())
+	TouchScroll.on_tap(control, action)
 
 
 func _title(item: Dictionary) -> String:

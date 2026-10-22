@@ -204,11 +204,8 @@ func _room_row(room: Dictionary) -> PanelContainer:
 	var avatar := AvatarView.new(36.0 if _compact() else 46.0)
 	avatar.set_user(host)
 	if not room.get("is_yours", false):
-		avatar.mouse_filter = Control.MOUSE_FILTER_STOP
 		avatar.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		avatar.gui_input.connect(func(event: InputEvent) -> void:
-			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-				PlayerCardSheet.open(ui, host))
+		TouchScroll.on_tap(avatar, func() -> void: PlayerCardSheet.open(ui, host))  # A drag scrolls the list.
 	line.add_child(avatar)
 	var info := AppTheme.vbox(0)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL

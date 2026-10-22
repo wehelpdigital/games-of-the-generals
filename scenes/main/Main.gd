@@ -8,6 +8,7 @@ extends Node
 
 func _ready() -> void:
 	ui.game = game
+	TouchScroll.install(get_tree())  # Drags that start on buttons and cards scroll their lists.
 	game.simple_view = bool(ui.setting("simple_view", false))  # The player's Simple view choice.
 	if PerfProbe.requested():
 		var probe := PerfProbe.new()

@@ -406,20 +406,13 @@ static func _page_style() -> StyleBoxFlat:
 
 
 ## Tapping `control` opens the player's card (profile, add friend, invite, block, report). Taps
-## only: a drag still scrolls the list the control sits in.
+## only (TouchScroll.on_tap): a drag still scrolls the list the control sits in, and the buttons
+## in a row keep their own taps.
 static func opens_player_card(control: Control, user: Dictionary, from_match := 0) -> void:
 	if int(user.get("id", 0)) <= 0:
 		return
-	control.mouse_filter = Control.MOUSE_FILTER_PASS
 	control.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var pressed_at: Array = [Vector2.INF]
-	control.gui_input.connect(func(event: InputEvent) -> void:
-		if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
-			return
-		if event.pressed:
-			pressed_at[0] = event.position
-		elif event.position.distance_to(pressed_at[0]) < 12.0:
-			PlayerCardSheet.open(UIRoot.current, user, from_match))
+	TouchScroll.on_tap(control, func() -> void: PlayerCardSheet.open(UIRoot.current, user, from_match))
 
 
 ## A labelled stat tile: big number over a caption.

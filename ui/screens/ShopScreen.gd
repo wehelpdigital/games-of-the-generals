@@ -1084,14 +1084,7 @@ func _action(category: String, slug: String, height: float) -> Button:
 ## Calls `action` on a tap (press and release without dragging), so swiping through a scrolling
 ## page never opens anything.
 func _on_tap(control: Control, action: Callable) -> void:
-	control.mouse_filter = Control.MOUSE_FILTER_PASS
-	control.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-			if event.pressed:
-				control.set_meta("press_at", event.global_position)
-			elif control.has_meta("press_at") and (control.get_meta("press_at") as Vector2).distance_to(event.global_position) < 12.0:
-				control.remove_meta("press_at")
-				action.call())
+	TouchScroll.on_tap(control, action)
 
 
 func _buy(category: String, slug: String) -> void:

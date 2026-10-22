@@ -60,6 +60,7 @@ var territories := {Ranks.WHITE: CosmeticLibrary.DEFAULT_TERRITORY, Ranks.BLACK:
 var icon_packs := {Ranks.WHITE: "classic", Ranks.BLACK: "classic"}
 var auras := {Ranks.WHITE: AuraFX.NONE, Ranks.BLACK: AuraFX.NONE}
 var trails := {Ranks.WHITE: TrailFX.NONE, Ranks.BLACK: TrailFX.NONE}
+var move_styles := {Ranks.WHITE: MoveStyles.DEFAULT, Ranks.BLACK: MoveStyles.DEFAULT}
 var kill_effects := {Ranks.WHITE: "classic", Ranks.BLACK: "classic"}
 var board_glows := {Ranks.WHITE: BoardGlowFX.NONE, Ranks.BLACK: BoardGlowFX.NONE}
 var chip_shapes := {Ranks.WHITE: ChipShapes.DEFAULT, Ranks.BLACK: ChipShapes.DEFAULT}
@@ -259,6 +260,14 @@ func set_trail(side: String, slug: String) -> void:
 
 
 ## What plays where a piece falls when `side` wins a clash (KillFX.STYLES).
+## How `side`'s pieces travel when they move (MoveStyles.STYLES).
+func set_move_style(side: String, slug: String) -> void:
+	move_styles[side] = slug if MoveStyles.has(slug) else MoveStyles.DEFAULT
+	for piece: Piece3D in pieces.values():
+		if piece.side == side:
+			piece.set_move_style(move_styles[side])
+
+
 func set_kill_effect(side: String, slug: String) -> void:
 	kill_effects[side] = slug
 
@@ -390,6 +399,7 @@ func _sync_now(list: Array) -> void:
 			piece.icon_pack = icon_packs.get(side, "classic")
 			piece.aura_style = auras.get(side, AuraFX.NONE)
 			piece.trail_style = trails.get(side, TrailFX.NONE)
+			piece.move_style = move_styles.get(side, MoveStyles.DEFAULT)
 			piece.shape = chip_shapes.get(side, ChipShapes.DEFAULT)
 			piece.setup(id, side, rank, side == my_side, piece_skins[side])
 			_pieces_root.add_child(piece)
@@ -438,7 +448,7 @@ func _play_result(result: Dictionary) -> void:
 	var clash: Variant = result.get("clash")
 	if not clash is Dictionary:
 		_place(mover, to)
-		await _wait(mover.slide_to(to_pos))
+		await _wait(mover.slide_to(to_pos, true))
 		return
 
 	var outcome := str(clash.get("outcome", "both"))
@@ -483,7 +493,7 @@ func _play_result(result: Dictionary) -> void:
 	if outcome == "attacker":
 		_place(mover, to)
 		await _delay(0.1)
-		await _wait(mover.slide_to(to_pos))
+		await _wait(mover.slide_to(to_pos, true))
 	else:
 		await _delay(0.45)
 

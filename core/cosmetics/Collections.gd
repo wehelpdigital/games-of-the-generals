@@ -92,7 +92,7 @@ const ORDER := ["great_wave", "treasure_seas", "samurai_ronin", "ninja_clan", "c
 const STYLES := ["sakura_blossom", "lava_fire", "ocean_water", "ice_snow", "nature_garden", "sky_weather", "spooky",
 	"cute_candy", "military_classic", "royal_gold", "toys_fun", "classics"]
 ## Categories a whole look wears (taunts aren't worn; toppers fill the three spots).
-const LOOK_CATEGORIES := ["arena", "board", "territory", "chip", "shape", "icons", "aura", "glow", "trail", "kill", "ambience"]
+const LOOK_CATEGORIES := ["arena", "board", "territory", "chip", "shape", "icons", "aura", "glow", "move", "trail", "kill", "ambience"]
 
 static var _items: Dictionary = {}  # theme -> [[category, slug], ...] (built on first use)
 

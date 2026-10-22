@@ -134,6 +134,12 @@ func _bake(category: String, slug: String) -> void:
 	for i in ShopThumbs.FRAMES:
 		times.append(i * (0.3 if category == "ambience" else 0.12))
 	match category:
+		"move":
+			# One sideways step in the style, caught from lift-off to landing (the peak on the poster).
+			_game.board.apply_move_result({"piece_id": "a", "from": {"x": 4, "y": 2}, "to": {"x": 5, "y": 2}, "clash": null})
+			var span := MoveStyles.duration(slug, 1.0, false) if slug != MoveStyles.DEFAULT else MoveStyles.budget(1.0, false)
+			for i in ShopThumbs.FRAMES:
+				times[i] = 0.03 + i * span / float(ShopThumbs.FRAMES - 1) * 0.92
 		"trail":
 			_game.board.apply_move_result({"piece_id": "a", "from": {"x": 4, "y": 2}, "to": {"x": 5, "y": 2}, "clash": null})
 			_game.board.apply_move_result({"piece_id": "a", "from": {"x": 5, "y": 2}, "to": {"x": 4, "y": 2}, "clash": null})
@@ -338,6 +344,10 @@ func _frame_camera(category: String, slug := "") -> void:
 			_aim(Vector3(0.0, 6.5, 15.5), Vector3(0.0, 0.6, -1.5), 46.0)
 		"trail":
 			_aim(Vector3(0.5, 2.0, 4.3), Vector3(0.5, 0.3, 1.5), 30.0)
+		"move":
+			# Close in on the step, stepping back for the styles that leap high.
+			var peak := MoveStyles.peak(slug)
+			_aim(Vector3(0.5, 1.1 + peak * 0.9, 3.4 + peak * 1.5), Vector3(0.5, 0.3 + peak * 0.75, 1.5), 34.0)
 		"kill":
 			# The clash: the winner lunges from x -1 toward the loser at the origin of row 4 (z -0.5).
 			_aim(Vector3(-0.3, 1.9, 1.85), Vector3(-0.3, 0.68, -0.5), 38.0)

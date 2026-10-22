@@ -34,6 +34,7 @@ var is_mine := false
 var icon_pack := "classic"
 var aura_style := AuraFX.NONE
 var trail_style := TrailFX.NONE
+var move_style := MoveStyles.DEFAULT  ## How it travels on real moves (MoveStyles).
 var shape := ChipShapes.DEFAULT
 
 var _skin := CosmeticLibrary.DEFAULT_PIECES
@@ -137,6 +138,10 @@ func set_trail(style: String) -> void:
 	trail_style = style
 
 
+func set_move_style(style: String) -> void:
+	move_style = style if MoveStyles.has(style) else MoveStyles.DEFAULT
+
+
 func set_highlight(value: Highlight) -> void:
 	if value == _highlight:
 		return
@@ -168,8 +173,14 @@ func drop() -> Tween:
 	return t
 
 
-## Lift (if needed), glide to `target` (board-local), land with a small squash.
-func slide_to(target: Vector3) -> Tween:
+## Lift (if needed), glide to `target` (board-local), land with a small squash. `styled`: a move
+## in the match, played in the side's move style (MoveStyles); setup shuffles stay plain.
+func slide_to(target: Vector3, styled := false) -> Tween:
+	if styled and move_style != MoveStyles.DEFAULT and Vector2(target.x - position.x, target.z - position.z).length() > 0.2:
+		var styled_tween := _new_tween()
+		var time := MoveStyles.animate(self, _rig, styled_tween, target, move_style)
+		_trail(time * 0.8)
+		return styled_tween
 	var t := _new_tween()
 	if not is_lifted():
 		t.tween_property(_rig, "position:y", LIFT_HEIGHT, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

@@ -41,7 +41,7 @@ func _ready() -> void:
 	shop.call("_open_theme", "great_wave")
 	await _shot("shop_theme_great_wave", 1.0)
 	shop.call("_switch", "featured")
-	for category: String in ["shape", "kill", "ambience", "topper"]:
+	for category: String in ["shape", "move", "kill", "ambience", "topper"]:
 		shop.call("_switch", category)
 		await _shot("shop_%s" % category, 1.0)
 	var shop_search: LineEdit = shop.get("_shop_search")

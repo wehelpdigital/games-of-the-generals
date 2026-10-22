@@ -25,6 +25,7 @@ const DEFAULTS := {
 	"shape": "shape_classic",
 	"ambience": "none",
 	"clip": "clip_classic",
+	"move": "move_hop",
 	"ui_theme": "candy",
 }
 ## Slots that are the player's own settings rather than part of their board's look (the interface

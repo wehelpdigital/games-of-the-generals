@@ -3,7 +3,7 @@ extends Screen
 ## interface and gameplay sounds come first; then every shop item, category by category, playing
 ## exactly the sound it plays in the game. Opened from Settings.
 
-const CATEGORY_ORDER := ["kill", "taunt", "trail", "ambience", "aura", "glow", "topper", "arena", "board",
+const CATEGORY_ORDER := ["kill", "taunt", "move", "trail", "ambience", "aura", "glow", "topper", "arena", "board",
 	"territory", "chip", "shape", "icons"]
 
 var _back := "settings"

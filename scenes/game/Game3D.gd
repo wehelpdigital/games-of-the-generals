@@ -86,6 +86,7 @@ func _apply_side(side: String, loadout: Dictionary) -> void:
 	board.set_aura(side, loadout["aura"])
 	board.set_board_glow(side, loadout["glow"])
 	board.set_trail(side, loadout["trail"])
+	board.set_move_style(side, loadout["move"])
 	board.set_kill_effect(side, loadout["kill"])
 	board.set_ambience(side, loadout["ambience"])
 
@@ -144,7 +145,7 @@ func preview_effect(category: String) -> void:
 const PREVIEW_SHOTS := {
 	"arena": "wide", "board": "wide", "ambience": "sky", "territory": "half", "glow": "half",
 	"chip": "close", "shape": "close", "icons": "close", "aura": "close", "topper": "toppers",
-	"trail": "half", "kill": "half", "taunt": "half", "clip": "half",
+	"trail": "half", "kill": "half", "taunt": "half", "clip": "half", "move": "half",
 }
 
 

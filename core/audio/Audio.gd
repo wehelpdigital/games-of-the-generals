@@ -289,6 +289,9 @@ func _on_move_result(result: Dictionary) -> void:
 		if side != "":
 			_clash_side = Ranks.opponent(side) if _clash_outcome == "defender" else side
 			_clash_at = Time.get_ticks_msec() / 1000.0
+	elif side != "" and str(board.move_styles.get(side, MoveStyles.DEFAULT)) != MoveStyles.DEFAULT:
+		# A move style brings its own sound (quieter for the opponent's).
+		play(item_sound("move", str(board.move_styles[side])), -2.0 if side == board.my_side else -5.0)
 	else:
 		play("piece_move", -2.0)
 	if side != "":

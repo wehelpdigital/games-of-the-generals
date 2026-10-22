@@ -83,6 +83,9 @@ func _render() -> void:
 			_body.add_child(ProfileUi.wrap(line, 16))
 		if section[0] == "Music":
 			_music_themes()
+	_body.add_child(ProfileUi.eyebrow("Engine licence", AppTheme.PINK))
+	var licence := ProfileUi.wrap(Engine.get_license_text(), 12, AppTheme.MUTED)
+	_body.add_child(licence)
 
 
 ## The music themes' tracks (Settings > Music), each theme on its own line with the credit its
@@ -93,6 +96,3 @@ func _music_themes() -> void:
 		_body.add_child(ProfileUi.wrap(line, 16))
 	_body.add_child(ProfileUi.wrap("The theme tracks are looped sections of the originals with their loudness "
 		+ "evened out.", 15, AppTheme.MUTED))
-	_body.add_child(ProfileUi.eyebrow("Engine licence", AppTheme.PINK))
-	var licence := ProfileUi.wrap(Engine.get_license_text(), 12, AppTheme.MUTED)
-	_body.add_child(licence)

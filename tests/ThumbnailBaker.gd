@@ -146,7 +146,8 @@ func _bake(category: String, slug: String) -> void:
 		var fx: Node = _game.board.get("_ambience_nodes").get(Ranks.WHITE)
 		if fx != null and fx.get("_flock_time") != null:
 			fx.set("_flock_start", float(fx.get("_time")) - float(fx.get("_flock_time")) * 0.35)
-		if fx != null and slug in ["ambience_army_march", "ambience_parade", "ambience_villagers"]:
+		if fx != null and slug in ["ambience_army_march", "ambience_parade", "ambience_villagers",
+				"ambience_jeepney_traffic", "ambience_penguin_parade", "ambience_ant_trail", "ambience_dragon_dance", "ambience_higantes", "ambience_turkey_stroll"]:
 			fx.set("_time", 7.0)  # Walkers: well along the rim instead of just popping in.
 	if not ShopThumbs.is_clip(category):
 		_save(_grab(STILL), category, slug)
@@ -365,11 +366,14 @@ func _topper_slot(slug: String) -> Dictionary:
 ## Camera per category, looking at the white half (the player's side in the shop).
 func _frame_camera(category: String, slug := "") -> void:
 	if category == "ambience":
-		if slug in ["ambience_villagers", "ambience_army_march", "ambience_parade"]:
+		if slug in ["ambience_villagers", "ambience_army_march", "ambience_parade",
+				"ambience_jeepney_traffic", "ambience_penguin_parade", "ambience_ant_trail", "ambience_dragon_dance", "ambience_higantes", "ambience_turkey_stroll"]:
 			_aim(Vector3(-2.3, 1.9, 4.6), Vector3(-4.74, 0.3, 1.6), 40.0)  # The left rim, where they march.
 		elif slug in ["ambience_birds", "ambience_bats", "ambience_butterflies", "ambience_paper_planes",
 				"ambience_balloons", "ambience_ufo", "ambience_clouds", "ambience_meteors", "ambience_aurora", "ambience_fireworks",
-				"ambience_broadside", "ambience_searchlights", "ambience_choppers", "ambience_starfighters", "ambience_laser_horizon", "ambience_raven_watch", "ambience_dragon_flyover"]:
+				"ambience_broadside", "ambience_searchlights", "ambience_choppers", "ambience_starfighters", "ambience_laser_horizon", "ambience_raven_watch", "ambience_dragon_flyover",
+				"ambience_constellations", "ambience_planets", "ambience_airship", "ambience_witch_flyby", "ambience_saranggola", "ambience_love_doves",
+				"ambience_rainbow_bridge", "ambience_holo_billboards", "ambience_parol_lights"]:
 			_aim(Vector3(0.0, 2.2, 7.4), Vector3(0.0, 2.3, 1.0), 56.0)  # The sky over your half.
 		else:
 			_aim(Vector3(0.0, 3.0, 6.2), Vector3(0.0, 1.0, 1.6), 50.0)  # Weather over your pieces.

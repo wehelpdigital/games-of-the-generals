@@ -138,6 +138,49 @@ const STYLES := {
 		"swatch": [Color("ff3bd6"), Color("4dffb0"), Color("ffd23f")]},
 	"ambience_dragon_flyover": {"name": "Dragon Flyover", "rarity": "legendary", "collection": "fantasy_kingdom", "desc": "A dragon sweeps across the sky and lets out a burst of fire.",
 		"swatch": [Color("2f8a5a"), Color("c8342d"), Color("ffb020")]},
+	# Content wave 3.
+	"ambience_jeepney_traffic": {"name": "Jeepney Traffic", "rarity": "legendary", "collection": "pinoy_life", "desc": "Chrome jeepneys do laps of your rim, rocking on their springs and honking BEEP BEEP!",
+		"swatch": [Color("dde1e8"), Color("e8344e"), Color("2f6bd8"), Color("ffd23f")]},
+	"ambience_santelmo": {"name": "Santelmo", "rarity": "epic", "collection": "philippine_myths", "desc": "Wandering fire spirits weave and flicker over your half.",
+		"swatch": [Color("fff6c8"), Color("ffb020"), Color("ff4a1a")]},
+	"ambience_sky_koi": {"name": "Sky Koi", "rarity": "rare", "collection": "great_wave", "desc": "Koi swim lazy circles through the air above your pieces.",
+		"swatch": [Color("ffffff"), Color("ff5a1f"), Color("ffcf3f"), Color("8fc6ff")]},
+	"ambience_jellyfish": {"name": "Jellyfish Drift", "rarity": "epic", "collection": "ocean_water", "desc": "See-through jellyfish pulse and drift over your half among rising bubbles.",
+		"swatch": [Color("ff8ec0"), Color("b05cff"), Color("6fd0ff")]},
+	"ambience_constellations": {"name": "Constellations", "rarity": "epic", "collection": "greek_gods", "desc": "Star pictures draw themselves across your sky, one after another.",
+		"swatch": [Color("1d1736"), Color("fff6c8"), Color("b3d4ff")]},
+	"ambience_planets": {"name": "Toy Solar System", "rarity": "rare", "collection": "space_opera", "desc": "A little sun and its planets turn in their orbits over your half.",
+		"swatch": [Color("ffd23f"), Color("3d8bff"), Color("ff8a4a"), Color("9b5cff")]},
+	"ambience_dandelions": {"name": "Dandelion Seeds", "rarity": "common", "collection": "nature_garden", "desc": "Fluffy dandelion seeds float across on the breeze.",
+		"swatch": [Color("ffffff"), Color("e8e2d8"), Color("8ad06a")]},
+	"ambience_sky_lanterns": {"name": "Sky Lanterns", "rarity": "rare", "collection": "sakura_blossom", "desc": "Glowing paper lanterns rise slowly while blossom petals fall.",
+		"swatch": [Color("ffcf6a"), Color("ff8a1f"), Color("ffc2db")]},
+	"ambience_rainbow_bridge": {"name": "Rainbow Bridge", "rarity": "rare", "collection": "magical_sparkle", "desc": "A rainbow bridges two little clouds over your half and rains glitter.",
+		"swatch": [Color("ff4d6d"), Color("ffd23f"), Color("4dd16a"), Color("3d8bff")]},
+	"ambience_candy_rain": {"name": "Candy Rain", "rarity": "common", "collection": "cute_candy", "desc": "Wrapped sweets tumble down over your side.",
+		"swatch": [Color("ff8ec0"), Color("8fe8c8"), Color("ffe066")]},
+	"ambience_airship": {"name": "Brass Airship", "rarity": "epic", "collection": "steampunk", "desc": "A brass airship cruises across your sky, propeller whirring, puffing steam.",
+		"swatch": [Color("c8743a"), Color("e8b850"), Color("5a3a24")]},
+	"ambience_holo_billboards": {"name": "Holo Billboards", "rarity": "epic", "collection": "cyber_neon", "desc": "Glitchy hologram signs flicker in the air beside your half through a neon drizzle.",
+		"swatch": [Color("2ef6ff"), Color("ff2bd6"), Color("1b2447")]},
+	"ambience_penguin_parade": {"name": "Penguin Parade", "rarity": "epic", "collection": "ice_snow", "desc": "Penguins in scarves and bobble hats waddle round your rim.",
+		"swatch": [Color("2a2d40"), Color("ffffff"), Color("ffb020"), Color("e8344e")]},
+	"ambience_ant_trail": {"name": "Ant Trail", "rarity": "common", "collection": "nature_garden", "desc": "A line of ants marches round your rim, each one carrying a big leaf.",
+		"swatch": [Color("7a2e1c"), Color("5fc84a"), Color("8ad06a")]},
+	"ambience_witch_flyby": {"name": "Witch Fly-by", "rarity": "epic", "season": "halloween", "desc": "A witch zooms over on her broom past a pale moon, cackling, with bats.",
+		"swatch": [Color("3a2a5a"), Color("7dd06a"), Color("ff7a12"), Color("fff1b0")]},
+	"ambience_parol_lights": {"name": "Parol Lights", "rarity": "epic", "season": "christmas", "desc": "Glowing star lanterns hang over your half in gently falling snow.",
+		"swatch": [Color("ffd23f"), Color("e8344e"), Color("2f8f4e")]},
+	"ambience_dragon_dance": {"name": "Dragon Dance", "rarity": "legendary", "season": "lunar_new_year", "desc": "A festival dragon held up on poles dances round your rim, its body rolling like a wave.",
+		"swatch": [Color("e8282e"), Color("ffcf3f"), Color("ffffff")]},
+	"ambience_love_doves": {"name": "Love Doves", "rarity": "rare", "season": "valentines", "desc": "White doves fly heart-shaped loops, trailing little hearts.",
+		"swatch": [Color("ffffff"), Color("ff9ec7"), Color("ff6f9f")]},
+	"ambience_saranggola": {"name": "Saranggola Kites", "rarity": "rare", "season": "summer", "desc": "Bright diamond kites dance high over your half on long strings while gulls glide by.",
+		"swatch": [Color("ff3d7f"), Color("3d8bff"), Color("27c98f"), Color("ffcf3f")]},
+	"ambience_higantes": {"name": "Higantes Parade", "rarity": "legendary", "season": "fiesta", "desc": "Giant papier-mache puppets parade round your rim behind a drummer, in a shower of confetti.",
+		"swatch": [Color("e8344e"), Color("3d8bff"), Color("27c98f"), Color("e8c890")]},
+	"ambience_turkey_stroll": {"name": "Turkey Stroll", "rarity": "common", "season": "thanksgiving", "desc": "Turkeys strut round your rim, pecking as they go, under falling leaves.",
+		"swatch": [Color("8a5a2a"), Color("c8341c"), Color("ffcf3f")]},
 }
 
 
@@ -348,6 +391,48 @@ func _ready() -> void:
 			_every(Vector2(1.2, 2.4), _paint_puff)
 		"ambience_dragon_flyover":
 			_dragon()
+		"ambience_jeepney_traffic":
+			_jeepney_traffic()
+		"ambience_santelmo":
+			_santelmo()
+		"ambience_sky_koi":
+			_sky_koi()
+		"ambience_jellyfish":
+			_jellyfish()
+		"ambience_constellations":
+			_constellations()
+		"ambience_planets":
+			_planets()
+		"ambience_dandelions":
+			_dandelions()
+		"ambience_sky_lanterns":
+			_sky_lanterns()
+		"ambience_rainbow_bridge":
+			_rainbow_bridge()
+		"ambience_candy_rain":
+			_candy_rain()
+		"ambience_airship":
+			_airship()
+		"ambience_holo_billboards":
+			_holo_billboards()
+		"ambience_penguin_parade":
+			_penguins()
+		"ambience_ant_trail":
+			_ant_trail()
+		"ambience_witch_flyby":
+			_witch_moon()
+		"ambience_parol_lights":
+			_parol_lights()
+		"ambience_dragon_dance":
+			_dragon_dance()
+		"ambience_love_doves":
+			_love_doves()
+		"ambience_saranggola":
+			_kites()
+		"ambience_higantes":
+			_higantes()
+		"ambience_turkey_stroll":
+			_turkey_stroll()
 
 
 func _process(delta: float) -> void:
@@ -411,8 +496,11 @@ func _fall(shape: String, additive: bool, amount: int, size: float, colors: Arra
 	p.scale_amount_max = 1.3
 	p.scale_amount_curve = FxTextures.curve([Vector2(0.0, 0.4), Vector2(0.1, 1.0), Vector2(0.85, 1.0), Vector2(1.0, 0.0)])
 	p.color_ramp = FxTextures.gradient(colors)
-	p.emitting = true
+	p.emitting = false
 	add_child(p)
+	# Start at the end of the frame: callers still tint, move and resize the fall, and the
+	# preprocessed particles (most of what shows at first) should come out with those settings.
+	p.set_deferred("emitting", true)
 	return p
 
 
@@ -1761,3 +1849,1024 @@ func _confetti_cannon() -> void:
 	p.color_initial_ramp = FxTextures.rainbow()
 	p.angular_velocity_min = -500.0
 	p.angular_velocity_max = 500.0
+
+
+# --- Content wave 3 -------------------------------------------------------------------------------
+
+## A few sprites only these scenes use, drawn as SVG once (64-unit view box) on the shared particle
+## shader. They are drawn in colour, so their particles stay white.
+const SPRITE_SVG := {
+	"seed": "<path d='M32 60 L32 30' stroke='#9a90b0' stroke-width='5' stroke-linecap='round'/>" + \
+		"<path d='M32 30 L10 14 M32 30 L16 8 M32 30 L24 4 M32 30 L32 2 M32 30 L40 4 M32 30 L48 8 M32 30 L54 14 M32 30 L6 22 M32 30 L58 22' stroke='#9a90b0' stroke-width='4.5' stroke-linecap='round'/>" + \
+		"<path d='M32 60 L32 30' stroke='#e8e2d8' stroke-width='2.5' stroke-linecap='round'/>" + \
+		"<path d='M32 30 L10 14 M32 30 L16 8 M32 30 L24 4 M32 30 L32 2 M32 30 L40 4 M32 30 L48 8 M32 30 L54 14 M32 30 L6 22 M32 30 L58 22' stroke='#ffffff' stroke-width='2.2' stroke-linecap='round'/>" + \
+		"<circle cx='32' cy='30' r='3.5' fill='#ffffff' stroke='#9a90b0' stroke-width='1.5'/><ellipse cx='32' cy='60' rx='3' ry='4' fill='#b8a07a'/>",
+	"sky_lantern": "<path d='M14 10 L50 10 L44 52 L20 52 Z' fill='#ffcf6a' stroke='#8a4a1e' stroke-width='3' stroke-linejoin='round'/>" + \
+		"<path d='M18 14 L46 14 L42 48 L22 48 Z' fill='#ffe9a8'/><ellipse cx='32' cy='42' rx='7' ry='9' fill='#ff8a1f'/><ellipse cx='32' cy='45' rx='3.5' ry='4.5' fill='#fff6c8'/>" + \
+		"<path d='M20 52 L26 60 L38 60 L44 52' fill='none' stroke='#8a4a1e' stroke-width='2.5'/>",
+	"candy": "<path d='M16 32 L3 21 L6 32 L3 43 Z M48 32 L61 21 L58 32 L61 43 Z' fill='#ffffff' stroke='#1d1736' stroke-width='3' stroke-linejoin='round'/>" + \
+		"<circle cx='32' cy='32' r='17' fill='#ffffff' stroke='#1d1736' stroke-width='3.5'/>" + \
+		"<path d='M21 23 Q32 31 43 23 M18 34 Q32 42 46 34' fill='none' stroke='#cfc8e0' stroke-width='4'/><circle cx='25' cy='25' r='4' fill='#ffffff'/>",
+}
+static var _sprite_textures: Dictionary = {}
+static var _sprite_materials: Dictionary = {}
+
+
+static func _sprite_material(name: String, additive := false) -> StandardMaterial3D:
+	var key := "%s/%s" % [name, additive]
+	if not _sprite_materials.has(key):
+		if not _sprite_textures.has(name):
+			var image := Image.new()
+			var svg := "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\">%s</svg>" % SPRITE_SVG[name]
+			if image.load_svg_from_string(svg, 2.0) != OK:
+				push_error("AmbienceFX: could not draw '%s'" % name)
+				image = Image.create_empty(8, 8, false, Image.FORMAT_RGBA8)
+			image.convert(Image.FORMAT_RGBA8)
+			image.fix_alpha_edges()
+			image.generate_mipmaps()
+			_sprite_textures[name] = ImageTexture.create_from_image(image)
+		# Same flags as every particle material, so no new shader.
+		var m := FxTextures.particle_material("dot", additive).duplicate() as StandardMaterial3D
+		m.albedo_texture = _sprite_textures[name]
+		_sprite_materials[key] = m
+	return _sprite_materials[key]
+
+
+## A comic word popping up over the scenery (a honk, a cackle...).
+func _pop_word(text: String, color: Color, at: Vector3) -> void:
+	var label := Label3D.new()
+	label.text = text
+	label.font = load(KillFX.WORD_FONT)
+	label.font_size = 72
+	label.pixel_size = 0.004
+	label.modulate = color
+	label.outline_modulate = Color("1d1736")
+	label.outline_size = 20
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.render_priority = 4
+	label.position = at
+	label.scale = Vector3.ONE * 0.2
+	add_child(label)
+	var t := create_tween()
+	t.tween_property(label, "scale", Vector3.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(label, "position:y", at.y + 0.25, 0.8)
+	t.tween_property(label, "modulate:a", 0.0, 0.3)
+	t.parallel().tween_property(label, "outline_modulate:a", 0.0, 0.3)
+	t.tween_callback(label.queue_free)
+
+
+## Like _actor, for a node already placed under another one.
+func _actor_in(node: Node3D, tick: Callable, extra := {}) -> Dictionary:
+	var actor := {"node": node, "tick": tick}
+	actor.merge(extra)
+	_actors.append(actor)
+	return actor
+
+
+## Turns a flier to face along `dir` without ever looking straight up or down.
+static func _face_along(node: Node3D, dir: Vector3, max_pitch := 0.7) -> void:
+	var flat := Vector2(dir.x, dir.z)
+	if flat.length() < 0.0001:
+		return
+	node.rotation = Vector3(clampf(atan2(dir.y, flat.length()), -max_pitch, max_pitch), atan2(-dir.x, -dir.z), node.rotation.z)
+
+
+# Buhay Pinoy: jeepneys doing laps of your rim, rocking on their springs and honking at you.
+func _jeepney_traffic() -> void:
+	for i in (1 if reduced else 2):
+		var holder := Node3D.new()
+		var jeep := EntranceStyles._jeepney()
+		jeep.scale = Vector3.ONE * (0.56 / PEOPLE_SCALE)
+		jeep.rotation.y = PI * 0.5  # It drives toward +x; walkers face -z.
+		holder.add_child(jeep)
+		var exhaust := FxTextures.particles("puff", false, _scaled(12), 0.8, 0.3)
+		exhaust.local_coords = false
+		exhaust.position = Vector3(-1.08, 0.24, 0.2)
+		exhaust.direction = Vector3(-1.0, 0.4, 0.0)
+		exhaust.spread = 25.0
+		exhaust.initial_velocity_max = 0.4
+		exhaust.gravity = Vector3(0.0, 0.4, 0.0)
+		exhaust.scale_amount_curve = FxTextures.curve([Vector2(0.0, 0.5), Vector2(1.0, 1.4)])
+		exhaust.color_ramp = FxTextures.gradient([Color("eeeae2", 0.8), Color("bdb5ac", 0.4)])
+		exhaust.emitting = true
+		jeep.add_child(exhaust)
+		_actor(holder, _tick_jeepney, {"exhaust": exhaust, "offset": i * 10.5 - 3.1, "speed": 0.8, "lap": -1})
+
+
+func _tick_jeepney(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var length := _rim_length()
+	var span := length + 2.0
+	var run := t * float(actor["speed"]) + float(actor["offset"])
+	var along := fposmod(run, span) - 1.0
+	_place_on_rim(node, along, true, t * 10.0)
+	(actor["exhaust"] as CPUParticles3D).emitting = node.visible
+	var lap := floori(run / span)
+	if node.visible and along > length * 0.5 and int(actor["lap"]) != lap:
+		actor["lap"] = lap
+		_pop_word("BEEP BEEP!", Color("ffd23f"), node.position + Vector3(0.0, 0.85, 0.0))
+
+
+# Mitolohiya: santelmo, wandering fire spirits, weaving over your half.
+func _santelmo() -> void:
+	for i in (3 if reduced else 4):
+		var orb := Node3D.new()
+		# A glowing ball of fire with a shy little face, flames licking up and trailing behind.
+		var core := PropKit.model("santelmo_core", [
+			PropKit.pt("ffb020|g1.6", ShapeKit.sphere(0.11, -1.0, 14), Vector3.ZERO, Vector3.ZERO, 0.014),
+			PropKit.pt("fff6c8|g2.0", ShapeKit.sphere(0.06, 0.05, 10), Vector3(-0.03, 0.04, 0.07), Vector3.ZERO, 0.0),
+			PropKit.pt("7a2a10", ShapeKit.sphere(0.016), Vector3(-0.035, 0.0, 0.1), Vector3.ZERO, 0.0),
+			PropKit.pt("7a2a10", ShapeKit.sphere(0.016), Vector3(0.035, 0.0, 0.1), Vector3.ZERO, 0.0),
+		])
+		orb.add_child(core)
+		var halo := FxTextures.particles("dot", true, 4, 0.5, 0.6)
+		halo.local_coords = true
+		halo.gravity = Vector3.ZERO
+		halo.initial_velocity_max = 0.0
+		halo.color_ramp = FxTextures.gradient([Color(1.0, 0.65, 0.25, 0.55), Color(1.0, 0.45, 0.15, 0.3)])
+		halo.emitting = true
+		orb.add_child(halo)
+		var trail := FxTextures.particles("flame", false, _scaled(22), 0.7, 0.32)
+		trail.local_coords = false
+		trail.spread = 180.0
+		trail.initial_velocity_max = 0.12
+		trail.gravity = Vector3(0.0, 0.6, 0.0)
+		trail.scale_amount_curve = FxTextures.curve([Vector2(0.0, 1.0), Vector2(1.0, 0.0)])
+		trail.color_ramp = FxTextures.gradient([Color("fff1a0"), Color("ffa21f"), Color("ff4a1a")])
+		trail.emitting = true
+		orb.add_child(trail)
+		orb.scale = Vector3.ONE * 1.4
+		_actor(orb, _tick_santelmo, {"core": core, "phase": i * 1.7,
+			"center": Vector3(-2.6 + i * 1.75, 1.35 + 0.3 * (i % 2), 1.5 + (i % 2) * 1.3)})
+	_twinkle(16, 0.12, [Color("fff6c8"), Color("ffd27a"), Color("ff9a3a")], Vector3(0.0, 1.4, 2.2), Vector3(HALF_X, 0.6, 1.8))
+
+
+func _tick_santelmo(actor: Dictionary, t: float, _delta: float) -> void:
+	var ph: float = actor["phase"]
+	var c: Vector3 = actor["center"]
+	(actor["node"] as Node3D).position = c + Vector3(sin(t * 0.55 + ph) * 1.5, sin(t * 1.3 + ph * 2.0) * 0.3, sin(t * 0.9 + ph) * 0.9)
+	(actor["core"] as Node3D).scale = Vector3.ONE * (1.0 + 0.2 * sin(t * 13.0 + ph * 3.0))
+
+
+# Great Wave: koi swimming through the air over your half.
+const KOI_LOOKS := [["ffffff", "ff5a1f"], ["ffcf3f", "ff8a1f"], ["ffffff", "1d1736"], ["ff7a2a", "ffffff"]]
+
+
+func _sky_koi() -> void:
+	for i in (3 if reduced else 5):
+		var look: Array = KOI_LOOKS[i % KOI_LOOKS.size()]
+		var body: String = look[0]
+		var patch: String = look[1]
+		var koi := PropKit.model("sky_koi_%d" % (i % KOI_LOOKS.size()), [
+			PropKit.pt(body, ShapeKit.capsule(0.075, 0.36, 14), Vector3.ZERO, Vector3(0.0, 0.0, PI * 0.5)),
+			PropKit.pt(patch, ShapeKit.sphere(0.05, 0.03, 10), Vector3(0.06, 0.06, 0.0), Vector3(0.0, 0.0, -0.3), 0.0),
+			PropKit.pt(patch, ShapeKit.sphere(0.04, 0.025, 10), Vector3(-0.07, 0.055, 0.015), Vector3(0.0, 0.0, 0.2), 0.0),
+			PropKit.pt(patch if i % 2 == 0 else body, ShapeKit.sphere(0.035, 0.02, 10), Vector3(0.14, 0.04, 0.0), Vector3(0.0, 0.0, -0.6), 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.013), Vector3(0.15, 0.025, 0.045), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.013), Vector3(0.15, 0.025, -0.045), Vector3.ZERO, 0.0),
+			PropKit.pt(body, ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.0), Vector2(-0.06, 0.1), Vector2(-0.09, 0.08), Vector2(-0.05, 0.0)]), 0.01, 0.0),
+				Vector3(0.08, -0.02, 0.06), Vector3(-PI * 0.5, 0.0, 0.0), 0.008),
+			PropKit.pt(body, ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.0), Vector2(-0.05, 0.0), Vector2(-0.09, -0.08), Vector2(-0.06, -0.1)]), 0.01, 0.0),
+				Vector3(0.08, -0.02, -0.06), Vector3(-PI * 0.5, 0.0, 0.0), 0.008),
+		])
+		var tail := Node3D.new()
+		tail.position = Vector3(-0.2, 0.0, 0.0)
+		tail.add_child(PropKit.model("sky_koi_tail_" + body, [
+			PropKit.pt(body, ShapeKit.prism(PackedVector2Array([Vector2(0.02, 0.0), Vector2(-0.16, 0.11), Vector2(-0.12, 0.0), Vector2(-0.16, -0.11)]), 0.012, 0.0),
+				Vector3.ZERO, Vector3(-PI * 0.5, 0.0, 0.0), 0.01),
+		]))
+		koi.add_child(tail)
+		koi.scale = Vector3.ONE * 1.8
+		var shadow := MeshInstance3D.new()
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(0.9, 0.4)
+		shadow.mesh = plane
+		shadow.material_override = FxTextures.decal_material("dot", Color(0.1, 0.15, 0.3, 0.16), false)
+		shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(shadow)
+		_actor(koi, _tick_koi, {"tail": tail, "shadow": shadow, "phase": i * TAU / 5.0,
+			"radius": Vector2(randf_range(2.2, 3.3), randf_range(0.8, 1.3)), "center": Vector3(randf_range(-0.5, 0.5), 1.3 + i * 0.16, 2.2),
+			"speed": randf_range(0.28, 0.38) * (1.0 if i % 2 == 0 else -1.0)})
+	_rising("bubble", 10, 0.18, [Color("ffffff"), Color("bfe8ff"), Color("8fc6ff")], 0.3)
+
+
+func _tick_koi(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var c: Vector3 = actor["center"]
+	var r: Vector2 = actor["radius"]
+	var speed: float = actor["speed"]
+	var a := t * speed + float(actor["phase"])
+	var pos := c + Vector3(cos(a) * r.x, sin(a * 2.0) * 0.18, sin(a) * r.y)
+	var dir := Vector3(-sin(a) * r.x, cos(a * 2.0) * 0.36, cos(a) * r.y) * signf(speed)
+	node.position = pos
+	# The model swims toward +x: face the travel, with a swimmer's sway.
+	node.rotation = Vector3(0.0, atan2(-dir.z, dir.x) + sin(t * 6.0 + float(actor["phase"])) * 0.12, clampf(dir.y * 0.4, -0.3, 0.3))
+	(actor["tail"] as Node3D).rotation.y = sin(t * 6.0 + float(actor["phase"]) - 1.0) * 0.5
+	(actor["shadow"] as Node3D).position = Vector3(pos.x, 0.03, pos.z)
+	(actor["shadow"] as Node3D).rotation.y = node.rotation.y
+
+
+# Ocean: jellyfish drifting and pulsing over your half, see-through bells and glowing hearts.
+const JELLY_LOOKS := [["ff8ec0", "ffd6ec"], ["b05cff", "e6ccff"], ["6fd0ff", "d6f4ff"], ["ffb04a", "ffe6b8"]]
+
+
+func _jellyfish() -> void:
+	for i in (3 if reduced else 4):
+		var look: Array = JELLY_LOOKS[i % JELLY_LOOKS.size()]
+		var bell: String = look[0]
+		var light: String = look[1]
+		var parts := [
+			PropKit.pt(bell + "|a0.55", ShapeKit.lathe(PackedVector2Array([Vector2(0.3, 0.0), Vector2(0.29, 0.1), Vector2(0.22, 0.22), Vector2(0.1, 0.29), Vector2(0.0, 0.3)]), 20), Vector3.ZERO, Vector3.ZERO, 0.0),
+			PropKit.pt(light + "|g0.8", ShapeKit.sphere(0.11, 0.13, 12), Vector3(0.0, 0.11, 0.0), Vector3.ZERO, 0.0),
+			PropKit.pt(bell, ShapeKit.torus(0.27, 0.32, 24, 5), Vector3(0.0, 0.01, 0.0), Vector3.ZERO, 0.01),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.018), Vector3(0.07, 0.2, -0.22), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.018), Vector3(-0.07, 0.2, -0.22), Vector3.ZERO, 0.0),
+		]
+		for k in 6:
+			var a := TAU * k / 6.0
+			parts.append(PropKit.pt(light, ShapeKit.capsule(0.02, 0.46 + 0.1 * (k % 3), 6), Vector3(cos(a) * 0.17, -0.24, sin(a) * 0.17),
+				Vector3(sin(a) * 0.12, 0.0, -cos(a) * 0.12), 0.006))
+		var jelly := PropKit.model("jelly_" + bell, parts)
+		_actor(jelly, _tick_jelly, {"phase": i * 1.9, "x": -3.0 + i * 2.0 + randf_range(-0.3, 0.3), "z": 1.2 + (i % 2) * 1.6})
+	_rising("bubble", 14, 0.2, [Color("ffffff"), Color("bfe8ff"), Color("ff9ee6")], 0.35)
+
+
+func _tick_jelly(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var ph: float = actor["phase"]
+	var pulse := sin(t * 2.4 + ph)
+	node.position = Vector3(float(actor["x"]) + sin(t * 0.3 + ph) * 0.6, 1.7 + sin(t * 0.45 + ph) * 0.45 + maxf(pulse, 0.0) * 0.1,
+		float(actor["z"]) + cos(t * 0.25 + ph) * 0.4)
+	node.scale = Vector3(1.0 + 0.1 * pulse, 1.0 - 0.12 * pulse, 1.0 + 0.1 * pulse) * 1.45
+	node.rotation.z = sin(t * 0.5 + ph) * 0.15
+
+
+# Greek Gods: star pictures drawing themselves in the sky, one after another.
+const CONSTELLATIONS := [
+	# A bow and arrow, the great square, a swan, a crown.
+	[Vector2(-1.1, -0.3), Vector2(-0.4, 0.5), Vector2(0.3, 0.6), Vector2(0.9, 0.2), Vector2(1.1, -0.4), Vector2(0.3, 0.6)],
+	[Vector2(-0.9, -0.5), Vector2(-0.9, 0.4), Vector2(0.6, 0.5), Vector2(0.7, -0.45), Vector2(-0.9, -0.5), Vector2(-1.4, -0.9)],
+	[Vector2(0.0, -0.7), Vector2(0.0, 0.0), Vector2(-1.0, 0.25), Vector2(0.0, 0.0), Vector2(1.0, 0.25), Vector2(0.0, 0.0), Vector2(0.0, 0.7)],
+	[Vector2(-1.0, 0.1), Vector2(-0.6, -0.3), Vector2(-0.15, -0.45), Vector2(0.3, -0.42), Vector2(0.75, -0.2), Vector2(1.0, 0.2)],
+]
+const CONSTELLATION_CYCLE := 6.5
+
+
+func _constellations() -> void:
+	_twinkle(30, 0.2, [Color("ffffff"), Color("fff6c8"), Color("c8e0ff")], Vector3(0.0, 3.4, 2.2), Vector3(HALF_X + 1.0, 0.8, 1.6))
+	_fall("star", false, 14, 0.15, [Color("fff6c8"), Color("ffd24a"), Color("ffa21f")], 0.25, Vector3.ZERO, 60.0)
+	var sky := Node3D.new()
+	sky.rotation.x = -0.6  # Leaning back to face the camera above.
+	_actor(sky, _tick_constellation, {"shown": -1, "lines": [], "stars": []})
+
+
+func _tick_constellation(actor: Dictionary, t: float, _delta: float) -> void:
+	var sky: Node3D = actor["node"]
+	var index := floori(t / CONSTELLATION_CYCLE)
+	var k := fposmod(t, CONSTELLATION_CYCLE)
+	if int(actor["shown"]) != index:
+		actor["shown"] = index
+		for n: Node in sky.get_children():
+			n.queue_free()
+		var shape: Array = CONSTELLATIONS[posmod(index, CONSTELLATIONS.size())]
+		sky.position = Vector3([-2.2, 1.8, -0.2, 2.4][posmod(index, 4)], 2.8 + 0.2 * (index % 2), 2.7 + 0.3 * (index % 3))
+		var star_shape := InsigniaFactory.star_polygon(5, 0.12, 0.055)
+		var stars: Array = []
+		var lines: Array = []
+		var seen := {}
+		for i in shape.size():
+			var p: Vector2 = shape[i]
+			var at := Vector3(p.x, p.y, 0.0) * 1.1
+			if not seen.has(p):
+				seen[p] = true
+				var star := PropKit.model("constellation_star", [PropKit.pt("fff3a8|g1.2", ShapeKit.prism(star_shape, 0.03, 0.0), Vector3.ZERO, Vector3.ZERO, 0.012)])
+				star.position = at
+				star.scale = Vector3.ONE * 0.01
+				sky.add_child(star)
+				stars.append(star)
+			if i > 0:
+				var from: Vector2 = shape[i - 1]
+				lines.append(_star_line(sky, Vector3(from.x, from.y, 0.0) * 1.1, at))
+		actor["stars"] = stars
+		actor["lines"] = lines
+	# Stars pop in one by one, the lines draw from star to star, then it all folds away.
+	var fade := clampf((CONSTELLATION_CYCLE - 0.6 - k) / 0.8, 0.0, 1.0)
+	var stars: Array = actor["stars"]
+	for i in stars.size():
+		var on := clampf((k - i * 0.14) / 0.2, 0.0, 1.0)
+		var star: Node3D = stars[i]
+		star.scale = Vector3.ONE * maxf(on * fade * (1.0 + 0.12 * sin(t * 6.0 + i * 1.3)), 0.01)
+		star.rotation.z = sin(t * 1.5 + i) * 0.3
+	var lines: Array = actor["lines"]
+	for i in lines.size():
+		var grow := minf(clampf((k - 1.0 - i * 0.3) / 0.3, 0.0, 1.0), fade)
+		var line: Node3D = lines[i]
+		line.scale = Vector3(1.0, maxf(grow, 0.001), 1.0)
+		line.visible = grow > 0.0
+
+
+## A glowing line from one star to the next (grows along its pivot's Y).
+func _star_line(parent: Node3D, from: Vector3, to: Vector3) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.position = from
+	var dir := to - from
+	var axis := dir.normalized()
+	var side := axis.cross(Vector3.BACK)
+	if side.length() < 0.01:
+		side = Vector3.RIGHT
+	side = side.normalized()
+	pivot.basis = Basis(side, axis, side.cross(axis).normalized())
+	var bar := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.016
+	cyl.bottom_radius = 0.016
+	cyl.height = dir.length()
+	cyl.radial_segments = 6
+	cyl.rings = 1
+	bar.mesh = cyl
+	bar.material_override = PropKit.material("9cc8ff|g1.0")
+	bar.position = Vector3(0.0, dir.length() * 0.5, 0.0)
+	bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pivot.add_child(bar)
+	pivot.visible = false
+	parent.add_child(pivot)
+	return pivot
+
+
+# Space Opera: a toy solar system turning over your half.
+func _planets() -> void:
+	var system := Node3D.new()
+	system.position = Vector3(0.0, 2.7, 2.4)
+	system.rotation = Vector3(0.35, 0.0, 0.08)
+	system.scale = Vector3.ONE * 1.3
+	add_child(system)
+	system.add_child(PropKit.model("toy_sun", [
+		PropKit.pt("ffd23f|g1.4", ShapeKit.sphere(0.26, -1.0, 18), Vector3.ZERO, Vector3.ZERO, 0.016),
+		PropKit.pt("ff9f1c|g1.0", ShapeKit.torus(0.27, 0.34, 24, 5), Vector3.ZERO, Vector3(PI * 0.5, 0.0, 0.0), 0.0),
+	]))
+	var orbit := [0.85, 1.3, 1.8]
+	for r: float in orbit:
+		system.add_child(PropKit.model("orbit_%d" % int(r * 100.0), [PropKit.pt("ffffff|a0.3", ShapeKit.torus(r - 0.008, r + 0.008, 48, 3), Vector3.ZERO, Vector3.ZERO, 0.0)]))
+	var worlds := [
+		PropKit.model("planet_blue", [
+			PropKit.pt("3d8bff", ShapeKit.sphere(0.13, -1.0, 16), Vector3.ZERO, Vector3.ZERO, 0.012),
+			PropKit.pt("4dd16a", ShapeKit.sphere(0.07, 0.06, 8), Vector3(0.07, 0.07, 0.06), Vector3(0.6, 0.0, -0.6), 0.0),
+			PropKit.pt("4dd16a", ShapeKit.sphere(0.06, 0.05, 8), Vector3(-0.08, -0.03, 0.08), Vector3(-0.4, 0.0, 0.7), 0.0),
+		]),
+		PropKit.model("planet_ringed", [
+			PropKit.pt("ff8a4a", ShapeKit.sphere(0.17, -1.0, 16), Vector3.ZERO, Vector3.ZERO, 0.012),
+			PropKit.pt("e8603a", ShapeKit.torus(0.165, 0.175, 20, 3), Vector3(0.0, 0.05, 0.0), Vector3.ZERO, 0.0),
+			PropKit.pt("ffd28a", ShapeKit.torus(0.23, 0.31, 28, 4), Vector3.ZERO, Vector3(0.4, 0.0, 0.25), 0.01),
+		]),
+		PropKit.model("planet_purple", [
+			PropKit.pt("9b5cff", ShapeKit.sphere(0.14, -1.0, 16), Vector3.ZERO, Vector3.ZERO, 0.012),
+			PropKit.pt("c9a8ff", ShapeKit.torus(0.135, 0.15, 20, 3), Vector3(0.0, 0.03, 0.0), Vector3.ZERO, 0.0),
+			PropKit.pt("e8e4f0", ShapeKit.sphere(0.05, -1.0, 10), Vector3(0.3, 0.05, 0.0), Vector3.ZERO, 0.01),
+		]),
+	]
+	for i in worlds.size():
+		var planet: Node3D = worlds[i]
+		system.add_child(planet)
+		_actor_in(planet, _tick_orbit, {"radius": orbit[i], "speed": [0.55, 0.32, 0.22][i], "phase": i * 2.1})
+	_actor_in(system, _tick_bob, {"base": system.position, "phase": 0.0, "amount": 0.08})
+	_twinkle(26, 0.18, [Color("ffffff"), Color("fff6c8"), Color("c8e0ff")], Vector3(0.0, 4.0, 1.8), Vector3(HALF_X + 2.0, 1.0, 2.0))
+
+
+func _tick_orbit(actor: Dictionary, t: float, _delta: float) -> void:
+	var a := t * float(actor["speed"]) + float(actor["phase"])
+	var node: Node3D = actor["node"]
+	node.position = Vector3(cos(a), 0.0, sin(a)) * float(actor["radius"])
+	node.rotation.y = t * 0.8
+
+
+func _tick_bob(actor: Dictionary, t: float, _delta: float) -> void:
+	(actor["node"] as Node3D).position = (actor["base"] as Vector3) + Vector3(0.0, sin(t * 1.3 + float(actor["phase"])) * float(actor["amount"]), 0.0)
+
+
+# Nature: dandelion seeds drifting across on the breeze.
+func _dandelions() -> void:
+	var p := FxTextures.particles("dot", false, _scaled(40), 6.0, 0.34)
+	p.material_override = _sprite_material("seed")
+	p.local_coords = true
+	p.preprocess = 6.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.position = Vector3(-HALF_X - 1.0, 1.3, 2.0)
+	p.emission_box_extents = Vector3(1.0, 0.9, 2.3)
+	p.direction = Vector3(1.0, 0.15, 0.0)
+	p.spread = 15.0
+	p.initial_velocity_min = 1.2
+	p.initial_velocity_max = 1.8
+	p.gravity = Vector3(0.0, 0.06, 0.0)
+	p.tangential_accel_min = -0.3
+	p.tangential_accel_max = 0.3
+	p.angle_min = -25.0
+	p.angle_max = 25.0
+	p.angular_velocity_min = -30.0
+	p.angular_velocity_max = 30.0
+	p.scale_amount_min = 0.8
+	p.scale_amount_max = 1.2
+	p.scale_amount_curve = FxTextures.curve([Vector2(0.0, 0.0), Vector2(0.1, 1.0), Vector2(0.9, 1.0), Vector2(1.0, 0.0)])
+	p.color_ramp = FxTextures.gradient([Color.WHITE, Color.WHITE], false)
+	p.emitting = true
+	add_child(p)
+	_fall("leaf", false, 8, 0.22, [Color("8ad06a"), Color("5fa84a"), Color("3a7a3a")], 0.4, Vector3(0.8, 0.0, 0.0), 200.0)
+
+
+# Cherry Blossom: paper sky lanterns rising slowly into the evening as petals fall.
+func _sky_lanterns() -> void:
+	var p := FxTextures.particles("dot", false, _scaled(16), 7.0, 0.62)
+	p.material_override = _sprite_material("sky_lantern")
+	p.local_coords = true
+	p.preprocess = 7.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.position = Vector3(0.0, 0.7, 2.2)
+	p.emission_box_extents = Vector3(HALF_X + 0.5, 0.2, 2.0)
+	p.direction = Vector3.UP
+	p.spread = 10.0
+	p.initial_velocity_min = 0.5
+	p.initial_velocity_max = 0.75
+	p.gravity = Vector3(0.1, 0.0, 0.0)
+	p.angle_min = -8.0
+	p.angle_max = 8.0
+	p.scale_amount_min = 0.75
+	p.scale_amount_max = 1.25
+	p.scale_amount_curve = FxTextures.curve([Vector2(0.0, 0.0), Vector2(0.12, 1.0), Vector2(0.8, 0.85), Vector2(1.0, 0.0)])
+	p.color_ramp = FxTextures.gradient([Color.WHITE, Color.WHITE], false)
+	p.emitting = true
+	add_child(p)
+	_fall("petal", false, 16, 0.2, [Color("ffe3ee"), Color("ffc2db"), Color("ff9ec7")], 0.4, Vector3(0.4, 0.0, 0.0), 200.0)
+
+
+# Magical Sparkle: a rainbow bridging two little clouds over your half, glitter falling from it.
+func _rainbow_bridge() -> void:
+	var colors := ["ff4d6d", "ff9f1c", "ffd23f", "4dd16a", "3d8bff", "9b5cff"]
+	var parts: Array = []
+	for i in colors.size():
+		var outer := 3.4 - i * 0.12
+		# See-through, so the pieces it arches over still read.
+		parts.append(PropKit.pt(colors[i] + "|a0.78", ShapeKit.prism(_arch(outer - 0.12, outer, 40), 0.08, 0.0), Vector3.ZERO, Vector3.ZERO, 0.0))
+	var bow := PropKit.model("rainbow_bridge", parts)
+	bow.position = Vector3(0.0, 1.4, 2.4)
+	bow.scale = Vector3(1.0, 0.72, 1.0)
+	add_child(bow)
+	for x: float in [-3.05, 3.05]:
+		var cloud := PropKit.model("rainbow_cloud", [
+			PropKit.pt("ffffff", ShapeKit.sphere(0.32, -1.0, 14), Vector3.ZERO, Vector3.ZERO, 0.014),
+			PropKit.pt("ffffff", ShapeKit.sphere(0.24, -1.0, 12), Vector3(0.3, -0.06, 0.05), Vector3.ZERO, 0.014),
+			PropKit.pt("ffffff", ShapeKit.sphere(0.24, -1.0, 12), Vector3(-0.3, -0.06, -0.04), Vector3.ZERO, 0.014),
+			PropKit.pt("eef4ff", ShapeKit.sphere(0.2, -1.0, 12), Vector3(0.05, 0.2, 0.12), Vector3.ZERO, 0.014),
+		])
+		cloud.position = Vector3(x, 1.45, 2.45)
+		cloud.scale = Vector3.ONE * 1.25
+		_actor(cloud, _tick_bob, {"base": cloud.position, "phase": x, "amount": 0.05})
+	var glitter := FxTextures.particles("star", false, _scaled(30), 2.2, 0.16)
+	glitter.local_coords = true
+	glitter.preprocess = 2.2
+	glitter.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	glitter.position = Vector3(0.0, 3.3, 2.4)
+	glitter.emission_box_extents = Vector3(2.0, 0.2, 0.1)
+	glitter.direction = Vector3.DOWN
+	glitter.spread = 30.0
+	glitter.initial_velocity_min = 0.2
+	glitter.initial_velocity_max = 0.5
+	glitter.gravity = Vector3(0.0, -0.5, 0.0)
+	glitter.angular_velocity_min = -90.0
+	glitter.angular_velocity_max = 90.0
+	glitter.color_initial_ramp = FxTextures.rainbow()
+	glitter.color_ramp = FxTextures.gradient([Color.WHITE, Color.WHITE])
+	glitter.emitting = true
+	add_child(glitter)
+
+
+## A half ring (an arch on XY, feet on y = 0) between two radii.
+static func _arch(inner: float, outer: float, segments: int) -> PackedVector2Array:
+	var poly := PackedVector2Array()
+	for i in segments + 1:
+		var a := PI * i / segments
+		poly.append(Vector2(cos(a), sin(a)) * outer)
+	for i in segments + 1:
+		var a := PI * (segments - i) / segments
+		poly.append(Vector2(cos(a), sin(a)) * inner)
+	return poly
+
+
+# Cute & Candy: wrapped sweets raining down.
+func _candy_rain() -> void:
+	var p := _fall("dot", false, 40, 0.4, [Color.WHITE, Color.WHITE], 0.75, Vector3(0.2, 0.0, 0.0), 260.0)
+	p.material_override = _sprite_material("candy")
+	p.color_initial_ramp = FxTextures.gradient([Color("ff4fa0"), Color("2fd6a0"), Color("ffc81f"), Color("4d9bff"), Color("ff7a2a"), Color("b05cff")], false)
+	# Solid colours all the way down, fading only at the very end.
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.85, 1.0])
+	fade.colors = PackedColorArray([Color.WHITE, Color.WHITE, Color(1.0, 1.0, 1.0, 0.0)])
+	p.color_ramp = fade
+	_fall("sparkle", false, 16, 0.14, [Color("ffffff"), Color("ffd1f0"), Color("fff1b0")], 0.4, Vector3.ZERO, 150.0)
+
+
+# Steampunk: a brass airship cruising across, propeller turning and puffing steam.
+func _airship() -> void:
+	var fin := PackedVector2Array([Vector2(0.0, 0.0), Vector2(-0.45, 0.4), Vector2(-0.45, 0.0)])
+	var ship := PropKit.model("airship", [
+		PropKit.pt("c8743a", ShapeKit.capsule(0.42, 2.0, 18), Vector3.ZERO, Vector3(0.0, 0.0, PI * 0.5)),
+		PropKit.pt("e8b850", ShapeKit.torus(0.39, 0.45, 24, 5), Vector3(0.45, 0.0, 0.0), Vector3(0.0, 0.0, PI * 0.5)),
+		PropKit.pt("e8b850", ShapeKit.torus(0.39, 0.45, 24, 5), Vector3(-0.35, 0.0, 0.0), Vector3(0.0, 0.0, PI * 0.5)),
+		PropKit.pt("a85a2a", ShapeKit.prism(fin, 0.04, 0.006), Vector3(-0.8, 0.16, 0.0)),
+		PropKit.pt("a85a2a", ShapeKit.prism(fin, 0.04, 0.006), Vector3(-0.8, 0.0, 0.16), Vector3(PI * 0.5, 0.0, 0.0)),
+		PropKit.pt("a85a2a", ShapeKit.prism(fin, 0.04, 0.006), Vector3(-0.8, 0.0, -0.16), Vector3(-PI * 0.5, 0.0, 0.0)),
+		PropKit.pt("5a3a24", ShapeKit.box(Vector3(0.7, 0.2, 0.26), 0.05, 0.015), Vector3(0.05, -0.62, 0.0)),
+		PropKit.pt("ffd23f|g1.0", ShapeKit.box(Vector3(0.5, 0.07, 0.28), 0.02, 0.008), Vector3(0.05, -0.6, 0.0), Vector3.ZERO, 0.0),
+		PropKit.pt("8a8f9e", ShapeKit.cylinder(0.012, 0.012, 0.3, 4), Vector3(-0.2, -0.4, 0.0), Vector3.ZERO, 0.0),
+		PropKit.pt("8a8f9e", ShapeKit.cylinder(0.012, 0.012, 0.3, 4), Vector3(0.3, -0.4, 0.0), Vector3.ZERO, 0.0),
+		PropKit.pt("e8b850", ShapeKit.cylinder(0.05, 0.05, 0.14, 10), Vector3(-0.36, -0.62, 0.0), Vector3(0.0, 0.0, PI * 0.5)),
+		PropKit.pt("e8b850", ShapeKit.sphere(0.14, -1.0, 14), Vector3(0.96, 0.0, 0.0)),
+		PropKit.pt("e8b850", ShapeKit.torus(0.41, 0.45, 24, 5), Vector3(0.05, 0.0, 0.0), Vector3(0.0, 0.0, PI * 0.5), 0.0),
+		PropKit.pt("9cf6ff", ShapeKit.sphere(0.045, -1.0, 10), Vector3(-0.15, -0.6, 0.13), Vector3.ZERO, 0.008),
+		PropKit.pt("9cf6ff", ShapeKit.sphere(0.045, -1.0, 10), Vector3(0.05, -0.6, 0.13), Vector3.ZERO, 0.008),
+		PropKit.pt("9cf6ff", ShapeKit.sphere(0.045, -1.0, 10), Vector3(0.25, -0.6, 0.13), Vector3.ZERO, 0.008),
+		PropKit.pt("e8344e", ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.0, 0.16), Vector2(-0.24, 0.08)]), 0.01, 0.0), Vector3(-1.25, 0.32, 0.0), Vector3.ZERO, 0.01),
+		PropKit.pt("8a8f9e", ShapeKit.cylinder(0.008, 0.008, 0.3, 4), Vector3(-1.25, 0.3, 0.0), Vector3.ZERO, 0.0),
+	])
+	var prop := PropKit.model("airship_prop", [
+		PropKit.pt("4a3a2a", ShapeKit.box(Vector3(0.04, 0.42, 0.03), 0.01, 0.004), Vector3.ZERO, Vector3.ZERO, 0.006),
+		PropKit.pt("4a3a2a", ShapeKit.box(Vector3(0.04, 0.42, 0.03), 0.01, 0.004), Vector3.ZERO, Vector3(PI * 0.5, 0.0, 0.0), 0.006),
+	])
+	prop.position = Vector3(-0.45, -0.62, 0.0)
+	ship.add_child(prop)
+	var steam := FxTextures.particles("puff", false, _scaled(14), 1.2, 0.45)
+	steam.local_coords = false
+	steam.position = Vector3(-1.2, 0.0, 0.0)
+	steam.direction = Vector3(-1.0, 0.3, 0.0)
+	steam.spread = 20.0
+	steam.initial_velocity_max = 0.4
+	steam.gravity = Vector3(0.0, 0.3, 0.0)
+	steam.color_ramp = FxTextures.gradient([Color("ffffff", 0.8), Color("f2ece2", 0.4)])
+	steam.emitting = true
+	ship.add_child(steam)
+	ship.visible = false
+	_actor(ship, _tick_airship, {"prop": prop, "steam": steam})
+
+
+func _tick_airship(actor: Dictionary, t: float, delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var cycle := 30.0 if reduced else 20.0
+	var lap := floori((t + 3.0) / cycle)
+	var k := fposmod(t + 3.0, cycle) / 9.0
+	node.visible = k <= 1.0
+	(actor["steam"] as CPUParticles3D).emitting = node.visible
+	if not node.visible:
+		return
+	var dir := 1.0 if lap % 2 == 0 else -1.0
+	node.position = Vector3(lerpf(-9.0, 9.0, k) * dir, 3.2 + sin(t * 0.8) * 0.12, 2.8)
+	node.basis = Basis(Vector3.UP, 0.0 if dir > 0.0 else PI).scaled(Vector3.ONE * 1.1)
+	node.rotation.z = sin(t * 0.6) * 0.04
+	(actor["prop"] as Node3D).rotate_x(delta * 16.0)
+
+
+# Neon City: holographic billboards flickering in the air beside your half.
+func _holo_billboards() -> void:
+	var specs := [[Vector3(-HALF_X - 0.85, 1.9, 1.2), 0.5], [Vector3(HALF_X + 0.85, 2.3, 2.6), -0.5], [Vector3(-HALF_X - 0.75, 2.6, 3.4), 0.7], [Vector3(HALF_X + 0.8, 1.6, 0.6), -0.4]]
+	for i in (2 if reduced else 4):
+		var glow: String = ["2ef6ff", "ff2bd6", "b84dff", "4dffb0"][i]
+		var parts := [
+			PropKit.pt("1b2447|a0.6", ShapeKit.box(Vector3(1.1, 0.7, 0.02), 0.04, 0.005), Vector3.ZERO, Vector3.ZERO, 0.0),
+			PropKit.pt(glow + "|g1.8", ShapeKit.box(Vector3(1.16, 0.04, 0.03), 0.01, 0.004), Vector3(0.0, 0.37, 0.0), Vector3.ZERO, 0.0),
+			PropKit.pt(glow + "|g1.8", ShapeKit.box(Vector3(1.16, 0.04, 0.03), 0.01, 0.004), Vector3(0.0, -0.37, 0.0), Vector3.ZERO, 0.0),
+			PropKit.pt(glow + "|g1.8", ShapeKit.box(Vector3(0.04, 0.74, 0.03), 0.01, 0.004), Vector3(0.57, 0.0, 0.0), Vector3.ZERO, 0.0),
+			PropKit.pt(glow + "|g1.8", ShapeKit.box(Vector3(0.04, 0.74, 0.03), 0.01, 0.004), Vector3(-0.57, 0.0, 0.0), Vector3.ZERO, 0.0),
+		]
+		# A different picture on each: rising bars, a star and text lines, a row of dots, a ring and a dash.
+		match i:
+			0:
+				for b in 4:
+					parts.append(PropKit.pt("ff2bd6|g1.4", ShapeKit.box(Vector3(0.14, 0.12 + b * 0.1, 0.03), 0.01, 0.004), Vector3(-0.3 + b * 0.2, -0.22 + b * 0.05, 0.0), Vector3.ZERO, 0.0))
+			1:
+				parts.append(PropKit.pt("2ef6ff|g1.4", ShapeKit.prism(InsigniaFactory.star_polygon(5, 0.22, 0.1), 0.03, 0.0), Vector3(-0.25, 0.0, 0.0), Vector3.ZERO, 0.0))
+				parts.append(PropKit.pt("ffffff|g1.0", ShapeKit.box(Vector3(0.4, 0.06, 0.03), 0.01, 0.004), Vector3(0.22, 0.1, 0.0), Vector3.ZERO, 0.0))
+				parts.append(PropKit.pt("ffffff|g1.0", ShapeKit.box(Vector3(0.3, 0.06, 0.03), 0.01, 0.004), Vector3(0.17, -0.06, 0.0), Vector3.ZERO, 0.0))
+			2:
+				for b in 5:
+					parts.append(PropKit.pt("4dffb0|g1.4", ShapeKit.sphere(0.065, -1.0, 8), Vector3(-0.36 + b * 0.18, 0.06 * sin(b * 1.7), 0.0), Vector3.ZERO, 0.0))
+			3:
+				parts.append(PropKit.pt("ffd23f|g1.4", ShapeKit.torus(0.12, 0.2, 20, 4), Vector3(-0.22, 0.0, 0.0), Vector3(PI * 0.5, 0.0, 0.0), 0.0))
+				parts.append(PropKit.pt("ff2bd6|g1.4", ShapeKit.box(Vector3(0.36, 0.08, 0.03), 0.01, 0.004), Vector3(0.2, 0.0, 0.0), Vector3.ZERO, 0.0))
+		var panel := PropKit.model("holo_panel_%d" % i, parts)
+		panel.position = specs[i][0]
+		panel.rotation.y = specs[i][1]
+		panel.scale = Vector3.ONE * 1.35
+		_actor(panel, _tick_holo, {"base": specs[i][0], "phase": i * 1.7, "yaw": specs[i][1]})
+	_fall("streak", false, 30, 0.5, [Color("2ef6ff", 0.0), Color("ff2bd6", 0.5), Color("2ef6ff", 0.0)], 4.5, Vector3(0.3, -2.0, 0.0), 0.0, Vector2(0.04, 0.5))
+
+
+func _tick_holo(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var ph: float = actor["phase"]
+	var glitch := fposmod(t * 0.7 + ph, 3.1) < 0.14
+	node.visible = not (glitch and fposmod(t * 30.0, 1.0) < 0.5)
+	node.position = (actor["base"] as Vector3) + Vector3(0.05 * sin(t * 90.0) if glitch else 0.0, sin(t * 0.9 + ph) * 0.08, 0.0)
+	node.rotation.y = float(actor["yaw"]) + sin(t * 0.4 + ph) * 0.12
+
+
+# Ice & Snow: a line of penguins waddling round your rim, scarves and bobble hats on.
+func _penguins() -> void:
+	var count := 4 if reduced else 6
+	for i in count:
+		var extra: Array = []
+		if i % 3 == 1:
+			extra.append(PropKit.pt("e8344e", ShapeKit.torus(0.05, 0.085, 14, 5), Vector3(0.0, 0.215, 0.0), Vector3.ZERO, 0.008))
+			extra.append(PropKit.pt("e8344e", ShapeKit.box(Vector3(0.04, 0.1, 0.02), 0.01, 0.004), Vector3(0.05, 0.16, 0.075), Vector3(0.0, 0.0, 0.2), 0.006))
+		elif i % 3 == 2:
+			extra.append(PropKit.pt("3d8bff", ShapeKit.sphere(0.075, 0.08, 12), Vector3(0.0, 0.33, 0.0), Vector3.ZERO, 0.008))
+			extra.append(PropKit.pt("ffffff", ShapeKit.sphere(0.028), Vector3(0.0, 0.39, 0.0), Vector3.ZERO, 0.006))
+		var parts := [
+			PropKit.pt("2a2d40", ShapeKit.capsule(0.09, 0.32), Vector3(0.0, 0.16, 0.0)),
+			PropKit.pt("ffffff", ShapeKit.sphere(0.075, 0.22, 12), Vector3(0.0, 0.14, -0.04), Vector3.ZERO, 0.0),
+			PropKit.pt("ffb020", ShapeKit.cone(0.024, 0.06, 6), Vector3(0.0, 0.26, -0.1), Vector3(-PI * 0.5, 0.0, 0.0), 0.006),
+			PropKit.pt("ffffff", ShapeKit.sphere(0.02), Vector3(-0.03, 0.29, -0.075), Vector3.ZERO, 0.0),
+			PropKit.pt("ffffff", ShapeKit.sphere(0.02), Vector3(0.03, 0.29, -0.075), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.011), Vector3(-0.03, 0.29, -0.092), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.011), Vector3(0.03, 0.29, -0.092), Vector3.ZERO, 0.0),
+			PropKit.pt("ffb020", ShapeKit.sphere(0.035, 0.016, 6), Vector3(-0.04, 0.006, -0.03), Vector3.ZERO, 0.006),
+			PropKit.pt("ffb020", ShapeKit.sphere(0.035, 0.016, 6), Vector3(0.04, 0.006, -0.03), Vector3.ZERO, 0.006),
+			PropKit.pt("2a2d40", ShapeKit.capsule(0.02, 0.13, 6), Vector3(0.095, 0.16, 0.0), Vector3(0.0, 0.0, 0.35), 0.008),
+			PropKit.pt("2a2d40", ShapeKit.capsule(0.02, 0.13, 6), Vector3(-0.095, 0.16, 0.0), Vector3(0.0, 0.0, -0.35), 0.008),
+		]
+		parts.append_array(extra)
+		var penguin := PropKit.model("penguin_%d" % (i % 3), parts)
+		_actor(penguin, _tick_waddle, {"index": i, "count": count, "gap": 0.42, "speed": 0.32, "step_rate": 7.0, "waddle": 0.22})
+	_fall("snowflake", false, 30, 0.15, [Color("ffffff"), Color("e2f2ff"), Color("b8dcff")], 0.45, Vector3(0.2, 0.0, 0.0), 100.0)
+
+
+## A column walker with a side-to-side waddle on top of its step.
+func _tick_waddle(actor: Dictionary, t: float, delta: float) -> void:
+	_tick_column(actor, t, delta)
+	(actor["node"] as Node3D).rotation.z = sin(t * float(actor["step_rate"]) * 0.5 + float(actor["index"])) * float(actor["waddle"])
+
+
+# Nature: an ant trail marching round your rim, each ant carrying a leaf twice its size.
+func _ant_trail() -> void:
+	var count := 5 if reduced else 8
+	var leaf := PackedVector2Array([Vector2(0.0, -0.1), Vector2(0.06, -0.03), Vector2(0.05, 0.05), Vector2(0.0, 0.11), Vector2(-0.05, 0.05), Vector2(-0.06, -0.03)])
+	for i in count:
+		var parts := [
+			PropKit.pt("7a2e1c", ShapeKit.sphere(0.045, 0.04, 10), Vector3(0.0, 0.06, -0.075), Vector3.ZERO, 0.01),
+			PropKit.pt("7a2e1c", ShapeKit.sphere(0.035, 0.03, 10), Vector3(0.0, 0.06, 0.0), Vector3.ZERO, 0.01),
+			PropKit.pt("7a2e1c", ShapeKit.sphere(0.06, 0.05, 10), Vector3(0.0, 0.065, 0.09), Vector3.ZERO, 0.01),
+			PropKit.pt("ffffff", ShapeKit.sphere(0.014), Vector3(0.022, 0.075, -0.11), Vector3.ZERO, 0.0),
+			PropKit.pt("ffffff", ShapeKit.sphere(0.014), Vector3(-0.022, 0.075, -0.11), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.cylinder(0.005, 0.005, 0.08, 4), Vector3(0.02, 0.1, -0.11), Vector3(-0.8, 0.0, -0.3), 0.0),
+			PropKit.pt("1d1736", ShapeKit.cylinder(0.005, 0.005, 0.08, 4), Vector3(-0.02, 0.1, -0.11), Vector3(-0.8, 0.0, 0.3), 0.0),
+		]
+		for side: float in [-1.0, 1.0]:
+			for k in 3:
+				parts.append(PropKit.pt("1d1736", ShapeKit.cylinder(0.006, 0.006, 0.1, 4), Vector3(0.045 * side, 0.03, -0.04 + k * 0.04), Vector3(0.0, 0.0, 1.0 * side), 0.0))
+		var key := "ant"
+		if i > 0:
+			key = "ant_leaf_%d" % (i % 2)
+			parts.append(PropKit.pt("5fc84a" if i % 2 == 0 else "8ad06a", ShapeKit.prism(leaf, 0.012, 0.0), Vector3(0.0, 0.2, -0.03), Vector3(-0.5, 0.0, 0.3), 0.008))
+			parts.append(PropKit.pt("3a7a3a", ShapeKit.cylinder(0.006, 0.006, 0.09, 4), Vector3(0.0, 0.11, -0.07), Vector3(0.4, 0.0, 0.0), 0.0))
+		var holder := Node3D.new()
+		var ant := PropKit.model(key, parts)
+		ant.scale = Vector3.ONE * 1.35
+		holder.add_child(ant)
+		_actor(holder, _tick_column, {"index": i, "count": count, "gap": 0.48, "speed": 0.34, "step_rate": 16.0})
+
+
+# Halloween: a witch on her broom zooms over your half past a pale moon, cackling, with bats.
+func _witch_moon() -> void:
+	var moon := PropKit.model("halloween_moon", [
+		PropKit.pt("fff1b0|g0.6", ShapeKit.cylinder(0.6, 0.6, 0.04, 36), Vector3.ZERO, Vector3(PI * 0.5, 0.0, 0.0), 0.016),
+		PropKit.pt("efd77a|g0.4", ShapeKit.cylinder(0.12, 0.12, 0.05, 16), Vector3(-0.2, 0.18, 0.0), Vector3(PI * 0.5, 0.0, 0.0), 0.0),
+		PropKit.pt("efd77a|g0.4", ShapeKit.cylinder(0.08, 0.08, 0.05, 14), Vector3(0.2, -0.22, 0.0), Vector3(PI * 0.5, 0.0, 0.0), 0.0),
+		PropKit.pt("efd77a|g0.4", ShapeKit.cylinder(0.06, 0.06, 0.05, 12), Vector3(0.26, 0.15, 0.0), Vector3(PI * 0.5, 0.0, 0.0), 0.0),
+	])
+	moon.position = Vector3(-HALF_X - 1.7, 2.9, 1.2)
+	moon.rotation = Vector3(-0.45, 0.35, 0.0)  # Facing up at the camera.
+	add_child(moon)
+	var witch := PropKit.model("broom_witch", [
+		PropKit.pt("8a5a2a", ShapeKit.cylinder(0.018, 0.018, 1.0, 6), Vector3.ZERO, Vector3(0.0, 0.0, PI * 0.5)),
+		PropKit.pt("c8a066", ShapeKit.cone(0.1, 0.3, 10), Vector3(-0.6, 0.0, 0.0), Vector3(0.0, 0.0, PI * 0.5)),
+		PropKit.pt("e8a020", ShapeKit.torus(0.035, 0.05, 10, 4), Vector3(-0.47, 0.0, 0.0), Vector3(0.0, 0.0, PI * 0.5), 0.0),
+		PropKit.pt("3a2a5a", ShapeKit.cone(0.14, 0.36, 12), Vector3(0.0, 0.2, 0.0), Vector3(0.0, 0.0, 0.15)),
+		PropKit.pt("7dd06a", ShapeKit.sphere(0.075, -1.0, 12), Vector3(0.04, 0.43, 0.0)),
+		PropKit.pt("1d1736", ShapeKit.sphere(0.014), Vector3(0.1, 0.45, 0.035), Vector3.ZERO, 0.0),
+		PropKit.pt("1d1736", ShapeKit.sphere(0.014), Vector3(0.1, 0.45, -0.035), Vector3.ZERO, 0.0),
+		PropKit.pt("7dd06a", ShapeKit.cone(0.02, 0.07, 6), Vector3(0.12, 0.42, 0.0), Vector3(0.0, 0.0, -PI * 0.5), 0.006),
+		PropKit.pt("3a2a5a", ShapeKit.cylinder(0.16, 0.16, 0.015, 16), Vector3(0.03, 0.48, 0.0)),
+		PropKit.pt("3a2a5a", ShapeKit.cone(0.075, 0.26, 10), Vector3(-0.03, 0.62, 0.0), Vector3(0.0, 0.0, 0.5)),
+		PropKit.pt("ff7a12", ShapeKit.torus(0.065, 0.08, 12, 4), Vector3(0.03, 0.5, 0.0), Vector3.ZERO, 0.0),
+	])
+	var sparks := FxTextures.particles("sparkle", false, _scaled(20), 0.9, 0.16)
+	sparks.local_coords = false
+	sparks.position = Vector3(-0.7, 0.0, 0.0)
+	sparks.spread = 180.0
+	sparks.initial_velocity_max = 0.2
+	sparks.gravity = Vector3(0.0, -0.4, 0.0)
+	sparks.color_ramp = FxTextures.gradient([Color("b05cff"), Color("7dff5a"), Color("ff7a12")])
+	sparks.emitting = true
+	witch.add_child(sparks)
+	witch.visible = false
+	_actor(witch, _tick_witch, {"trail": sparks, "laughed": -1})
+	_flock("bat")
+	_fog(8, [Color("6a4a9a", 0.0), Color("5a3a8a", 0.25), Color("3a2a5a", 0.0)], 0.3)
+
+
+func _tick_witch(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var cycle := 14.0 if reduced else 9.0
+	var lap := floori(t / cycle)
+	var k := fposmod(t, cycle) / 5.0
+	node.visible = k <= 1.0
+	(actor["trail"] as CPUParticles3D).emitting = node.visible
+	if not node.visible:
+		return
+	var dir := 1.0 if lap % 2 == 0 else -1.0
+	node.position = Vector3(lerpf(-8.0, 8.0, k) * dir, 3.0 + sin(k * TAU) * 0.35, 2.4)
+	node.basis = Basis(Vector3.UP, 0.0 if dir > 0.0 else PI).scaled(Vector3.ONE * 1.5)
+	node.rotation.z = cos(k * TAU) * 0.15
+	if k > 0.42 and int(actor["laughed"]) != lap:
+		actor["laughed"] = lap
+		_pop_word("HEE HEE HEE!", Color("b05cff"), node.position + Vector3(0.0, 0.9, 0.0))
+
+
+# Pasko: glowing parols hanging on strings over your half, and gentle snow.
+func _parol_lights() -> void:
+	var star := InsigniaFactory.star_polygon(5, 0.2, 0.09)
+	var core := InsigniaFactory.star_polygon(5, 0.1, 0.045)
+	for row in 2:
+		var z := 1.0 + row * 2.0
+		var cord := []
+		for i in 10:
+			var x0 := lerpf(-HALF_X - 0.6, HALF_X + 0.6, i / 10.0)
+			var x1 := lerpf(-HALF_X - 0.6, HALF_X + 0.6, (i + 1) / 10.0)
+			var a := Vector3(x0, _sag(x0), z)
+			var b := Vector3(x1, _sag(x1), z)
+			cord.append(PropKit.pt("2f8f4e", ShapeKit.cylinder(0.01, 0.01, (b - a).length(), 4), (a + b) * 0.5,
+				Vector3(0, 0, atan2(b.y - a.y, b.x - a.x) - PI / 2.0), 0.0))
+		add_child(PropKit.model("parol_cord_%d" % row, cord))
+		for i in 5:
+			var x := lerpf(-3.6, 3.6, i / 4.0) + (0.4 if row == 1 else 0.0)
+			var tone: String = ["e8344e", "2f6bd8", "27a85a", "ff8a1f", "b05cff"][(i + row * 2) % 5]
+			var parol := PropKit.model("parol_" + tone, [
+				PropKit.pt("ffd23f", ShapeKit.cylinder(0.008, 0.008, 0.12, 4), Vector3(0.0, -0.06, 0.0), Vector3.ZERO, 0.0),
+				PropKit.pt(tone + "|g0.5", ShapeKit.torus(0.2, 0.235, 28, 5), Vector3(0.0, -0.33, 0.0), Vector3(PI * 0.5, 0.0, 0.0), 0.01),
+				PropKit.pt("ffd23f|g0.9", ShapeKit.prism(star, 0.06, 0.008), Vector3(0.0, -0.33, 0.0), Vector3.ZERO, 0.012),
+				PropKit.pt("fff6c8|g1.4", ShapeKit.prism(core, 0.075, 0.0), Vector3(0.0, -0.33, 0.0), Vector3.ZERO, 0.0),
+				PropKit.pt(tone, ShapeKit.capsule(0.012, 0.2, 5), Vector3(-0.07, -0.62, 0.0), Vector3(0.0, 0.0, -0.15), 0.006),
+				PropKit.pt("ffd23f", ShapeKit.capsule(0.012, 0.24, 5), Vector3(0.0, -0.64, 0.0), Vector3.ZERO, 0.006),
+				PropKit.pt(tone, ShapeKit.capsule(0.012, 0.2, 5), Vector3(0.07, -0.62, 0.0), Vector3(0.0, 0.0, 0.15), 0.006),
+			])
+			parol.position = Vector3(x, _sag(x), z)
+			parol.rotation.x = -0.6  # Leaning back to face the camera above.
+			parol.scale = Vector3.ONE * 1.25
+			_actor(parol, _tick_hanging, {"phase": i * 1.3 + row, "amount": 0.08})
+	_twinkle(24, 0.16, [Color("ffffff"), Color("fff1b0"), Color("ffcf3f")], Vector3(0.0, 2.6, 2.0), Vector3(HALF_X, 0.6, 2.0))
+	_fall("snowflake", false, 36, 0.15, [Color("ffffff"), Color("e2f2ff"), Color("b8dcff")], 0.45, Vector3(0.15, 0.0, 0.0), 100.0)
+
+
+# Lunar New Year: a festival dragon held up on poles, dancing round your rim.
+func _dragon_dance() -> void:
+	var count := 6 if reduced else 9
+	var red := "e8282e"
+	for i in count:
+		var holder := Node3D.new()
+		var carrier := _person("dragon_carrier_%d" % (i % 2), "ffcf3f" if i % 2 == 0 else red, "ffd6b0", [
+			PropKit.pt("1d1736", ShapeKit.sphere(0.065, 0.05, 10), Vector3(0.0, 0.345, 0.01)),
+		], [PropKit.pt("8a5a2a", ShapeKit.cylinder(0.01, 0.01, 0.42, 5), Vector3(0.06, 0.42, -0.02), Vector3.ZERO, 0.0)])
+		holder.add_child(carrier)
+		var segment: Node3D
+		if i == 0:
+			segment = PropKit.model("dance_dragon_head", [
+				PropKit.pt(red, ShapeKit.sphere(0.13, 0.2, 16), Vector3.ZERO),
+				PropKit.pt(red, ShapeKit.box(Vector3(0.14, 0.09, 0.18), 0.04, 0.02), Vector3(0.0, -0.02, -0.14)),
+				PropKit.pt("ffcf3f", ShapeKit.cone(0.025, 0.14, 6), Vector3(0.05, 0.12, 0.04), Vector3(0.6, 0.0, -0.2)),
+				PropKit.pt("ffcf3f", ShapeKit.cone(0.025, 0.14, 6), Vector3(-0.05, 0.12, 0.04), Vector3(0.6, 0.0, 0.2)),
+				PropKit.pt("ffffff", ShapeKit.sphere(0.035), Vector3(0.06, 0.05, -0.09), Vector3.ZERO, 0.008),
+				PropKit.pt("ffffff", ShapeKit.sphere(0.035), Vector3(-0.06, 0.05, -0.09), Vector3.ZERO, 0.008),
+				PropKit.pt("1d1736", ShapeKit.sphere(0.016), Vector3(0.065, 0.055, -0.12), Vector3.ZERO, 0.0),
+				PropKit.pt("1d1736", ShapeKit.sphere(0.016), Vector3(-0.065, 0.055, -0.12), Vector3.ZERO, 0.0),
+				PropKit.pt("ffffff", ShapeKit.sphere(0.06, 0.04, 10), Vector3(0.0, -0.08, -0.12), Vector3.ZERO, 0.008),
+				PropKit.pt("ffcf3f", ShapeKit.torus(0.1, 0.14, 16, 4), Vector3(0.0, 0.0, 0.06), Vector3(PI * 0.5, 0.0, 0.0), 0.0),
+				PropKit.pt("27a85a", ShapeKit.capsule(0.012, 0.12, 5), Vector3(0.06, -0.06, -0.2), Vector3(-1.2, 0.0, -0.4), 0.0),
+				PropKit.pt("27a85a", ShapeKit.capsule(0.012, 0.12, 5), Vector3(-0.06, -0.06, -0.2), Vector3(-1.2, 0.0, 0.4), 0.0),
+			])
+		else:
+			var main := red if i % 2 == 1 else "ffcf3f"
+			var trim := "ffcf3f" if i % 2 == 1 else red
+			var body := [
+				PropKit.pt(main, ShapeKit.sphere(0.1, 0.16, 14), Vector3.ZERO),
+				PropKit.pt(trim, ShapeKit.cone(0.03, 0.09, 6), Vector3(0.0, 0.1, 0.0), Vector3(0.3, 0.0, 0.0)),
+				PropKit.pt("ffffff", ShapeKit.torus(0.09, 0.105, 14, 3), Vector3.ZERO, Vector3(PI * 0.5, 0.0, 0.0), 0.0),
+			]
+			if i == count - 1:
+				body.append(PropKit.pt(trim, ShapeKit.cone(0.07, 0.18, 8), Vector3(0.0, 0.03, 0.14), Vector3(PI * 0.6, 0.0, 0.0)))
+			segment = PropKit.model("dance_dragon_body_%s%s" % [main, "_tail" if i == count - 1 else ""], body)
+		segment.position = Vector3(0.06, 0.66, -0.02)
+		holder.add_child(segment)
+		_actor(holder, _tick_dance, {"index": i, "count": count, "gap": 0.32, "speed": 0.42, "step_rate": 9.0, "segment": segment})
+	_fall("coin", false, 10, 0.16, [Color("fff1b0"), Color("ffcf3f"), Color("d4a017")], 0.45, Vector3.ZERO, 260.0)
+
+
+func _tick_dance(actor: Dictionary, t: float, delta: float) -> void:
+	_tick_column(actor, t, delta)
+	var i := float(actor["index"])
+	var segment: Node3D = actor["segment"]
+	segment.position.y = 0.62 + sin(t * 4.0 - i * 0.8) * 0.12
+	segment.rotation.x = cos(t * 4.0 - i * 0.8) * 0.3
+
+
+# Valentine's: pairs of doves flying heart-shaped loops, trailing little hearts.
+func _love_doves() -> void:
+	var body := [
+		PropKit.pt("ffffff", ShapeKit.capsule(0.05, 0.22), Vector3.ZERO, Vector3(PI / 2.0, 0.0, 0.0)),
+		PropKit.pt("ffffff", ShapeKit.sphere(0.05), Vector3(0.0, 0.04, -0.11)),
+		PropKit.pt("ff9ec7", ShapeKit.cone(0.018, 0.05, 6), Vector3(0.0, 0.04, -0.17), Vector3(-PI / 2.0, 0.0, 0.0), 0.0),
+		PropKit.pt("1d1736", ShapeKit.sphere(0.01), Vector3(0.03, 0.06, -0.14), Vector3.ZERO, 0.0),
+		PropKit.pt("1d1736", ShapeKit.sphere(0.01), Vector3(-0.03, 0.06, -0.14), Vector3.ZERO, 0.0),
+		PropKit.pt("ffffff", ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.06, 0.12), Vector2(-0.06, 0.12)]), 0.01, 0.0), Vector3(0.0, 0.0, 0.1), Vector3(-PI / 2.0, 0.0, 0.0), 0.01),
+	]
+	var wing := [PropKit.pt("f2eef8", ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.05), Vector2(-0.24, 0.02), Vector2(-0.2, -0.04), Vector2(0.0, -0.05)]), 0.012, 0.002), Vector3.ZERO, Vector3(-PI / 2.0, 0.0, 0.0), 0.01)]
+	for i in (2 if reduced else 4):
+		var parts := _winged("dove", body, wing, 0.045)
+		var root: Node3D = parts["root"]
+		root.scale = Vector3.ONE * 2.8
+		var hearts := FxTextures.particles("heart", false, _scaled(10), 1.2, 0.14)
+		hearts.local_coords = false
+		hearts.spread = 180.0
+		hearts.initial_velocity_max = 0.15
+		hearts.gravity = Vector3(0.0, -0.3, 0.0)
+		hearts.color_ramp = FxTextures.gradient([Color("ff6f9f"), Color("ff9ec7"), Color("ffd6e6")])
+		hearts.emitting = true
+		root.add_child(hearts)
+		var pair := floori(i / 2.0)
+		_actor(root, _tick_dove, {"left": parts["left"], "right": parts["right"], "phase": (i % 2) * 0.35 + pair * PI,
+			"center": Vector3(-1.7 + pair * 3.4, 2.4, 1.8 + pair * 0.6)})
+
+
+func _tick_dove(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var u := t * 0.55 + float(actor["phase"])
+	var pos := _heart_path(u, actor["center"])
+	node.position = pos
+	_face_along(node, _heart_path(u + 0.03, actor["center"]) - pos)
+	_flap(actor, t, 16.0, 0.7)
+
+
+static func _heart_path(u: float, center: Vector3) -> Vector3:
+	var x := 16.0 * pow(sin(u), 3.0)
+	var y := 13.0 * cos(u) - 5.0 * cos(2.0 * u) - 2.0 * cos(3.0 * u) - cos(4.0 * u)
+	return center + Vector3(x * 0.08, y * 0.055, sin(u) * 0.4)
+
+
+# Summer: saranggola kites flying high over your half, tails dancing, strings down to your rim.
+func _kites() -> void:
+	var looks := [["ff3d7f", "ffcf3f"], ["3d8bff", "ffffff"], ["27c98f", "ff8a1f"]]
+	for i in (2 if reduced else 3):
+		var look: Array = looks[i]
+		var kite := PropKit.model("saranggola_%d" % i, [
+			PropKit.pt(look[0], ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.42), Vector2(0.0, 0.0), Vector2(0.3, 0.06)]), 0.015, 0.0), Vector3.ZERO),
+			PropKit.pt(look[1], ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.42), Vector2(-0.3, 0.06), Vector2(0.0, 0.0)]), 0.015, 0.0), Vector3.ZERO),
+			PropKit.pt(look[1], ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.0, -0.36), Vector2(0.3, 0.06)]), 0.015, 0.0), Vector3.ZERO),
+			PropKit.pt(look[0], ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.0), Vector2(-0.3, 0.06), Vector2(0.0, -0.36)]), 0.015, 0.0), Vector3.ZERO),
+			PropKit.pt("8a5a2a", ShapeKit.cylinder(0.008, 0.008, 0.78, 4), Vector3(0.0, 0.03, 0.012), Vector3.ZERO, 0.0),
+			PropKit.pt("8a5a2a", ShapeKit.cylinder(0.008, 0.008, 0.6, 4), Vector3(0.0, 0.06, 0.012), Vector3(0.0, 0.0, PI * 0.5), 0.0),
+		])
+		var anchor := Vector3([-3.8, 0.6, 3.8][i], RIM_Y, RIM_Z)
+		var home := Vector3([-3.4, 0.2, 3.5][i], [3.0, 3.6, 3.2][i], [2.6, 3.1, 2.4][i])
+		var tail: Array = []
+		for k in 6:
+			var bow := PropKit.model("kite_bow_" + look[1], [
+				PropKit.pt(look[1], ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.06, 0.035), Vector2(0.06, -0.035)]), 0.01, 0.0), Vector3.ZERO, Vector3.ZERO, 0.008),
+				PropKit.pt(look[1], ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.0), Vector2(-0.06, -0.035), Vector2(-0.06, 0.035)]), 0.01, 0.0), Vector3.ZERO, Vector3.ZERO, 0.008),
+			])
+			bow.scale = Vector3.ONE * 1.3
+			add_child(bow)
+			tail.append(bow)
+		var line := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.008
+		cyl.bottom_radius = 0.008
+		cyl.height = 1.0
+		cyl.radial_segments = 4
+		cyl.rings = 1
+		line.mesh = cyl
+		line.material_override = PropKit.material("f6efe0")
+		line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(line)
+		kite.scale = Vector3.ONE * 1.3
+		_actor(kite, _tick_kite, {"home": home, "anchor": anchor, "tail": tail, "line": line, "phase": i * 2.2})
+	_flock("gull")
+
+
+func _tick_kite(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var ph: float = actor["phase"]
+	var pos: Vector3 = (actor["home"] as Vector3) + Vector3(sin(t * 0.35 + ph) * 0.9, sin(t * 0.9 + ph) * 0.22, sin(t * 0.27 + ph) * 0.3)
+	node.position = pos
+	node.rotation = Vector3(-0.4, 0.0, sin(t * 0.7 + ph) * 0.3)
+	var tail: Array = actor["tail"]
+	var bottom := pos + node.basis * Vector3(0.0, -0.36, 0.0)
+	for k in tail.size():
+		var bow: Node3D = tail[k]
+		bow.position = bottom + Vector3(sin(t * 3.0 - k * 0.7 + ph) * 0.04 * (k + 1), -0.16 - k * 0.16, 0.05 * k)
+		bow.rotation.z = sin(t * 3.0 - k * 0.7) * 0.5
+	var anchor: Vector3 = actor["anchor"]
+	var line: MeshInstance3D = actor["line"]
+	var d := anchor - pos
+	var axis := d.normalized()
+	var side := axis.cross(Vector3.FORWARD)
+	if side.length() < 0.01:
+		side = Vector3.RIGHT
+	side = side.normalized()
+	line.position = (anchor + pos) * 0.5
+	line.basis = Basis(side, axis * d.length(), side.cross(axis).normalized())
+
+
+# Town Fiesta: higantes, giant papier-mache puppets, parading round your rim behind a drummer.
+func _higantes() -> void:
+	var looks := [["e8344e", "ffcf3f", "1d1736"], ["3d8bff", "ffffff", "5a3a24"], ["27c98f", "ff8ec0", "1d1736"]]
+	var count := 2 if reduced else 3
+	var drum := [PropKit.pt("ffffff", ShapeKit.cylinder(0.07, 0.07, 0.08, 14), Vector3(0.0, 0.14, -0.09), Vector3(PI / 2.0, 0.0, 0.0)),
+		PropKit.pt("e8344e", ShapeKit.torus(0.06, 0.075, 14, 4), Vector3(0.0, 0.14, -0.09), Vector3(PI / 2.0, 0.0, 0.0), 0.0)]
+	var drummer := _person("fiesta_drummer", "ffcf3f", "c8946a", [PropKit.pt("e8c890", ShapeKit.cone(0.11, 0.06, 14), Vector3(0.0, 0.38, 0.0))], drum)
+	_actor(drummer, _tick_column, {"index": 0, "count": count + 1, "gap": 0.75, "speed": 0.34, "step_rate": 8.0})
+	for i in count:
+		var look: Array = looks[i]
+		var giant := PropKit.model("higante_%d" % i, [
+			PropKit.pt(look[0], ShapeKit.cone(0.17, 0.4, 16), Vector3(0.0, 0.2, 0.0)),
+			PropKit.pt(look[1], ShapeKit.torus(0.12, 0.16, 16, 4), Vector3(0.0, 0.08, 0.0), Vector3.ZERO, 0.0),
+			PropKit.pt(look[1], ShapeKit.torus(0.06, 0.09, 14, 4), Vector3(0.0, 0.3, 0.0), Vector3.ZERO, 0.0),
+			PropKit.pt(look[0], ShapeKit.capsule(0.06, 0.16, 10), Vector3(0.0, 0.38, 0.0)),
+			PropKit.pt("c8946a", ShapeKit.capsule(0.022, 0.2, 6), Vector3(0.09, 0.32, -0.01), Vector3(0.0, 0.0, -0.9)),
+			PropKit.pt("c8946a", ShapeKit.capsule(0.022, 0.2, 6), Vector3(-0.09, 0.32, -0.01), Vector3(0.0, 0.0, 0.9)),
+			PropKit.pt("e8b890", ShapeKit.sphere(0.14, -1.0, 16), Vector3(0.0, 0.58, 0.0)),
+			PropKit.pt(look[2], ShapeKit.sphere(0.145, 0.13, 14), Vector3(0.0, 0.64, 0.025), Vector3.ZERO, 0.0),
+			PropKit.pt("ffffff", ShapeKit.sphere(0.03), Vector3(0.05, 0.6, -0.12), Vector3.ZERO, 0.0),
+			PropKit.pt("ffffff", ShapeKit.sphere(0.03), Vector3(-0.05, 0.6, -0.12), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.016), Vector3(0.05, 0.6, -0.145), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.016), Vector3(-0.05, 0.6, -0.145), Vector3.ZERO, 0.0),
+			PropKit.pt("ff6f6f", ShapeKit.sphere(0.024), Vector3(0.085, 0.545, -0.11), Vector3.ZERO, 0.0),
+			PropKit.pt("ff6f6f", ShapeKit.sphere(0.024), Vector3(-0.085, 0.545, -0.11), Vector3.ZERO, 0.0),
+			PropKit.pt("c8341c", ShapeKit.capsule(0.012, 0.07, 6), Vector3(0.0, 0.53, -0.135), Vector3(0.0, 0.0, PI * 0.5), 0.0),
+			PropKit.pt("e8c890", ShapeKit.cylinder(0.22, 0.22, 0.02, 20), Vector3(0.0, 0.73, 0.0)),
+			PropKit.pt("e8c890", ShapeKit.cone(0.13, 0.1, 16), Vector3(0.0, 0.79, 0.0)),
+			PropKit.pt(look[1], ShapeKit.torus(0.12, 0.14, 16, 3), Vector3(0.0, 0.75, 0.0), Vector3.ZERO, 0.0),
+		])
+		var holder := Node3D.new()
+		giant.scale = Vector3.ONE * 0.95
+		holder.add_child(giant)
+		_actor(holder, _tick_waddle, {"index": i + 1, "count": count + 1, "gap": 0.75, "speed": 0.34, "step_rate": 5.0, "waddle": 0.12})
+	var confetti := FxTextures.particles("square", false, _scaled(24), 1.4, 0.06)
+	confetti.local_coords = false
+	confetti.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	confetti.emission_sphere_radius = 0.2
+	confetti.direction = Vector3.UP
+	confetti.spread = 40.0
+	confetti.initial_velocity_min = 1.0
+	confetti.initial_velocity_max = 1.6
+	confetti.gravity = Vector3(0.0, -2.0, 0.0)
+	confetti.color_initial_ramp = FxTextures.rainbow()
+	confetti.angular_velocity_min = -400.0
+	confetti.angular_velocity_max = 400.0
+	confetti.position = Vector3(0.0, 0.5, 0.0)
+	confetti.emitting = true
+	drummer.add_child(confetti)
+	_fall("square", false, 20, 0.1, [Color.WHITE, Color.WHITE, Color.WHITE], 0.6, Vector3(0.3, 0.0, 0.0), 540.0).color_initial_ramp = FxTextures.rainbow()
+
+
+# Harvest: turkeys strolling round your rim, pecking as they go, under falling leaves.
+func _turkey_stroll() -> void:
+	var feather := PackedVector2Array([Vector2(0.0, -0.02), Vector2(0.04, 0.05), Vector2(0.045, 0.15), Vector2(0.0, 0.22), Vector2(-0.045, 0.15), Vector2(-0.04, 0.05)])
+	var parts: Array = [
+		PropKit.pt("8a5a2a", ShapeKit.sphere(0.15, 0.24, 14), Vector3(0.0, 0.2, 0.02)),
+		PropKit.pt("6a4020", ShapeKit.sphere(0.1, 0.12, 10), Vector3(0.0, 0.2, 0.08), Vector3.ZERO, 0.0),
+		PropKit.pt("ffb020", ShapeKit.cylinder(0.012, 0.012, 0.1, 6), Vector3(0.05, 0.05, 0.0), Vector3.ZERO, 0.006),
+		PropKit.pt("ffb020", ShapeKit.cylinder(0.012, 0.012, 0.1, 6), Vector3(-0.05, 0.05, 0.0), Vector3.ZERO, 0.006),
+	]
+	var colors := ["c8341c", "ff8a1f", "ffcf3f", "8a5a2a", "ffcf3f", "ff8a1f", "c8341c"]
+	for k in colors.size():
+		var a := lerpf(-1.25, 1.25, k / 6.0)
+		parts.append(PropKit.pt(colors[k], ShapeKit.prism(feather, 0.018, 0.0), Vector3(sin(a) * 0.12, 0.22 + cos(a) * 0.12, 0.14 + 0.004 * k), Vector3(0.0, 0.0, -a), 0.01))
+	var count := 2 if reduced else 4
+	for i in count:
+		var holder := Node3D.new()
+		holder.add_child(PropKit.model("stroll_turkey", parts))
+		var neck := Node3D.new()
+		neck.position = Vector3(0.0, 0.27, -0.08)
+		holder.add_child(neck)
+		neck.add_child(PropKit.model("stroll_turkey_head", [
+			PropKit.pt("a87048", ShapeKit.capsule(0.04, 0.16, 8), Vector3(0.0, 0.06, -0.02), Vector3(-0.3, 0.0, 0.0)),
+			PropKit.pt("e8d0c0", ShapeKit.sphere(0.055), Vector3(0.0, 0.15, -0.05)),
+			PropKit.pt("ffcf3f", ShapeKit.cone(0.022, 0.06, 6), Vector3(0.0, 0.15, -0.12), Vector3(-PI / 2.0, 0.0, 0.0), 0.006),
+			PropKit.pt("e8344e", ShapeKit.capsule(0.016, 0.07, 6), Vector3(0.0, 0.1, -0.1), Vector3.ZERO, 0.006),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.012), Vector3(0.03, 0.17, -0.09), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.012), Vector3(-0.03, 0.17, -0.09), Vector3.ZERO, 0.0),
+		]))
+		_actor(holder, _tick_turkey, {"index": i, "count": count, "gap": 0.75, "speed": 0.3, "step_rate": 7.0, "neck": neck})
+	_fall("leaf", false, 18, 0.26, [Color("ffc93c"), Color("ff8a1f"), Color("d6401c")], 0.55, Vector3(0.6, 0.0, 0.0), 240.0)
+
+
+func _tick_turkey(actor: Dictionary, t: float, delta: float) -> void:
+	_tick_column(actor, t, delta)
+	var k := fposmod(t * 0.9 + float(actor["index"]) * 1.3, 2.0)
+	(actor["neck"] as Node3D).rotation.x = (sin((k - 1.4) / 0.6 * PI) * 0.9) if k > 1.4 else 0.0

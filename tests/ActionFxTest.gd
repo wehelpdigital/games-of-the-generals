@@ -167,4 +167,5 @@ func _check_ambience() -> void:
 	await frames(3)
 	var left: Node = board.get("_ambience_nodes").get(Ranks.WHITE)
 	check(left == null or not is_instance_valid(left), "switching to no ambience removes it")
-	check(not board.get_children().any(func(n: Node) -> bool: return n is AmbienceFX and not n.is_queued_for_deletion()), "no ambience node is left behind")
+	var stray := board.get_children().filter(func(n: Node) -> bool: return n is AmbienceFX and not n.is_queued_for_deletion() and n != board.get("_ambience_nodes").get(Ranks.BLACK)).map(func(n: Node) -> String: return "%s (%s)" % [n.name, n.get("style")])
+	check(stray.is_empty(), "no ambience node is left behind on your side %s" % [stray])

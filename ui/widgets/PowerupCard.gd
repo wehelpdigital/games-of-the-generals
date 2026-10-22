@@ -19,6 +19,7 @@ const HOLO := preload("res://ui/widgets/powerup_card_holo.gdshader")
 const BACK_SHIELD := preload("res://assets/brand/layers/shield.png")
 const BACK_STAR := preload("res://assets/brand/layers/star.png")
 const COMPACT_WIDTH := 120.0
+const MIN_FONT_SIZE := 6  ## Small cards in wide theme fonts shrink their text this far before clipping.
 
 static var _art_cache: Dictionary = {}
 
@@ -270,7 +271,8 @@ func _regions() -> Dictionary:
 	var banner := Rect2(inner.position.x + pad, inner.position.y + pad, inner.size.x - pad * 2.0, h * 0.1)
 	var art_top := banner.end.y + pad * 0.7
 	var art_w := inner.size.x - pad * 2.0
-	var art := Rect2(inner.position.x + pad, art_top, art_w, art_w * 0.75)
+	# Small cards (a hand row) trade a little art height for rules text that stays readable.
+	var art := Rect2(inner.position.x + pad, art_top, art_w, art_w * (0.75 if w >= 150.0 else 0.62))
 	var type_line := Rect2(art.position.x, art.end.y + pad * 0.6, art_w, h * 0.068)
 	var rules := Rect2(art.position.x, type_line.end.y + pad * 0.6, art_w, inner.end.y - pad - (type_line.end.y + pad * 0.6))
 	return {"m": m, "inner": inner, "banner": banner, "art": art, "type": type_line, "rules": rules, "radius": radius,
@@ -299,10 +301,7 @@ func _layout() -> void:
 	_badge.visible = showing and badge != ""
 	if _badge.visible:
 		var ribbon: Rect2 = r["ribbon"]
-		_badge.text = badge
-		_badge.position = ribbon.position
-		_badge.size = ribbon.size
-		_fit(_badge, badge, int(clampf(ribbon.size.y * 0.62, 7.0, 22.0)), ribbon.size.x * 0.9)
+		_fit_line(_badge, badge, int(clampf(ribbon.size.y * 0.62, 7.0, 22.0)), Rect2(ribbon.position + Vector2(ribbon.size.x * 0.05, 0), ribbon.size * Vector2(0.9, 1)))
 	_name.visible = showing
 	_type.visible = showing and not compact
 	_rules.visible = showing and not compact
@@ -311,23 +310,27 @@ func _layout() -> void:
 		_name.text = str(info.get("name", id))
 		if compact:
 			_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			_fit_block(_name, int(clampf(cs.x * 0.16, 7.0, 18.0)), Rect2(banner.position + banner.size * Vector2(0.04, 0.04), banner.size * Vector2(0.92, 0.92)), 6)
+			_fit_block(_name, int(clampf(cs.x * 0.16, 7.0, 18.0)), Rect2(banner.position + banner.size * Vector2(0.04, 0.04), banner.size * Vector2(0.92, 0.92)), MIN_FONT_SIZE)
 		else:
-			_name.autowrap_mode = TextServer.AUTOWRAP_OFF
+			# One line, shrunk to fit; a long name in a wide font may take two smaller lines instead.
 			var gem_room := banner.size.y * 0.9
-			_name.position = banner.position + Vector2(gem_room * 0.25, 0)
-			_name.size = Vector2(banner.size.x - gem_room * 1.15, banner.size.y)
-			_fit(_name, _name.text, int(clampf(cs.x * 0.082, 8.0, 30.0)), _name.size.x)
+			var plate := Rect2(banner.position + Vector2(gem_room * 0.25, 0), Vector2(banner.size.x - gem_room * 1.15, banner.size.y))
+			var largest := int(clampf(cs.x * 0.082, 8.0, 30.0))
+			_name.autowrap_mode = TextServer.AUTOWRAP_OFF
+			var single := _fit_line(_name, _name.text, largest, plate)
+			if single < largest * 0.75 and _name.text.contains(" "):
+				_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				if _fit_block(_name, largest, plate, MIN_FONT_SIZE) <= single:
+					_name.autowrap_mode = TextServer.AUTOWRAP_OFF
+					_fit_line(_name, _name.text, largest, plate)
 		var line: Rect2 = r["type"]
-		_type.position = line.position + Vector2(line.size.y * 0.4, 0)
-		_type.size = Vector2(line.size.x - line.size.y * 0.8, line.size.y)
 		var turn_note := "  ·  USES TURN" if bool(info.get("consumes_turn", false)) else ""
-		_type.text = "%s  ·  %s%s" % [PowerupLibrary.KIND_LABELS[PowerupLibrary.kind(id)].to_upper(),
-			PowerupLibrary.RARITY_LABELS[PowerupLibrary.rarity(id)].to_upper(), turn_note]
-		_fit(_type, _type.text, int(clampf(cs.x * 0.05, 8.0, 15.0)), _type.size.x)
+		_fit_line(_type, "%s  ·  %s%s" % [PowerupLibrary.KIND_LABELS[PowerupLibrary.kind(id)].to_upper(),
+			PowerupLibrary.RARITY_LABELS[PowerupLibrary.rarity(id)].to_upper(), turn_note], int(clampf(cs.x * 0.05, 8.0, 15.0)),
+			Rect2(line.position + Vector2(line.size.y * 0.4, 0), Vector2(line.size.x - line.size.y * 0.8, line.size.y)))
 		var box: Rect2 = r["rules"]
 		_rules.text = str(info.get("desc", ""))
-		_fit_block(_rules, int(clampf(cs.x * 0.064, 8.0, 20.0)), Rect2(box.position + box.size * Vector2(0.05, 0.05), box.size * Vector2(0.9, 0.9)), 7)
+		_fit_block(_rules, int(clampf(cs.x * 0.064, 8.0, 20.0)), Rect2(box.position + box.size * Vector2(0.05, 0.05), box.size * Vector2(0.9, 0.9)), MIN_FONT_SIZE)
 	var holo := _holo.material as ShaderMaterial
 	holo.set_shader_parameter("size", cs)
 	holo.set_shader_parameter("radius", r["radius"])
@@ -336,17 +339,25 @@ func _layout() -> void:
 	face.queue_redraw()
 
 
-## Shrinks a label's font until `text` fits `width`.
-func _fit(label: Label, text: String, max_size: int, width: float) -> void:
+## Puts a one-line label on `rect`, its font shrunk until `text` fits the width and the line (as
+## the label measures it, theme font and emoji fallback included) fits the height: a label is never
+## shorter than its line, so an oversized line would hang over whatever lies below. Returns the size.
+func _fit_line(label: Label, text: String, max_size: int, rect: Rect2) -> int:
+	label.text = text
 	var font: Font = label.get_theme_font("font")
 	var font_size := max_size
-	while font_size > 8 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+	while font_size > MIN_FONT_SIZE:
+		label.add_theme_font_size_override("font_size", font_size)
+		if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= rect.size.x and label.get_combined_minimum_size().y <= rect.size.y:
+			break
 		font_size -= 1
 	label.add_theme_font_size_override("font_size", font_size)
+	_place(label, rect)
+	return font_size
 
 
-## Places a wrapping label in `box`, shrinking its font until the text fits.
-func _fit_block(label: Label, max_size: int, box: Rect2, min_size := 8) -> void:
+## Places a wrapping label in `box`, shrinking its font until the text fits. Returns the size.
+func _fit_block(label: Label, max_size: int, box: Rect2, min_size := 8) -> int:
 	var font: Font = label.get_theme_font("font")
 	var spacing := label.get_theme_constant("line_spacing")
 	var font_size := max_size
@@ -359,8 +370,17 @@ func _fit_block(label: Label, max_size: int, box: Rect2, min_size := 8) -> void:
 	label.add_theme_font_size_override("font_size", font_size)
 	# Clipping keeps a wrapping label from growing to its old (bigger) text before the refit.
 	label.clip_text = true
-	label.position = box.position
-	label.size = box.size
+	_place(label, box)
+	return font_size
+
+
+## Sets a label on `rect`, kept centred on it should its text still be taller than the rect.
+func _place(label: Label, rect: Rect2) -> void:
+	label.position = rect.position
+	label.size = rect.size
+	var tall := label.get_combined_minimum_size().y
+	if tall > rect.size.y:
+		label.position.y = rect.get_center().y - tall / 2.0
 
 
 func _draw_face() -> void:

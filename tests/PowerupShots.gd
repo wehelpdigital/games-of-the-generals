@@ -41,6 +41,7 @@ func _ready() -> void:
 	await _shot("01g_library_a_to_z", 0.6)
 	binder._cycle_sort()
 	binder._cycle_sort()
+	await _hand_row_shots(ui)
 
 	GameOptions.ask(ui, {"title": "Play vs AI", "confirm": "Start"}, func(_mode: String) -> void: pass)
 	await _shot("01e_picker", 0.8)
@@ -235,6 +236,59 @@ func _ready() -> void:
 		bar._raise(bar._cards.values()[0])
 		await _shot("10_portrait_inspect", 0.8)
 	finish()
+
+
+## The binder's "Your hand" row: every card's name, type line and rules sit inside their own strips
+## (none hangs over the line below), with long names, in wide theme fonts, on desktop and phone widths.
+func _hand_row_shots(ui: UIRoot) -> void:
+	var long_names: Array[String] = ["counter_surveillance", "generals_presence", "prisoner_exchange", "chain_of_command", "colonels_command"]
+	var window := get_window().size
+	for pass_name: String in ["desktop", "phone"]:
+		if pass_name == "phone":
+			get_window().size = Vector2i(390, 844)
+		for theme: String in ["candy", "pixel", "royal", "tactical", "wood", "ink"]:
+			ui.apply_ui_theme(theme, false)
+			await frames(3)
+			var binder: Node = ui.screen("powerups")
+			binder._selected = long_names.duplicate()
+			binder._refresh()
+			await frames(3)
+			binder._page["scroll"].scroll_vertical = 0
+			var tray: Array = binder._tray.get_children().filter(func(c: Node) -> bool: return c is PowerupCard)
+			check(tray.size() == 5 and tray.all(func(c: PowerupCard) -> bool: return _text_fits(c)),
+				"%s, %s: hand-row card text stays in its strips" % [pass_name, theme])
+			var grid: Array = binder._cards.values().filter(func(c: PowerupCard) -> bool: return c.id in long_names)
+			check(grid.all(func(c: PowerupCard) -> bool: return _text_fits(c)), "%s, %s: binder card text stays in its strips" % [pass_name, theme])
+			if theme in ["candy", "pixel", "royal"]:
+				await _shot("01h_hand_row_%s_%s" % [pass_name, theme], 0.6)
+	ui.apply_ui_theme("candy", false)
+	get_window().size = window
+	await frames(3)
+	var binder: Node = ui.screen("powerups")
+	binder._selected = GameSession.powerups.active_slots()
+	binder._refresh()
+
+
+## Whether each of a card's labels lies inside its region (a line taller than its strip would hang
+## over the next one).
+func _text_fits(card: PowerupCard) -> bool:
+	var r: Dictionary = card._regions()
+	for pair: Array in [[card._name, r["banner"]], [card._type, r["type"]], [card._rules, r["rules"]]]:
+		var label: Label = pair[0]
+		var rect: Rect2 = pair[1]
+		if not label.visible or rect.size == Vector2.ZERO:
+			continue
+		var bottom := label.position.y + maxf(label.size.y, label.get_combined_minimum_size().y)
+		if label.position.y < rect.position.y - 1.0 or bottom > rect.end.y + 1.0:
+			return false
+		if label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+			# Every wrapped line shows: none is clipped off the bottom.
+			var font: Font = label.get_theme_font("font")
+			var size := label.get_theme_font_size("font_size")
+			var lines := font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, label.size.x, size)
+			if lines.y > label.size.y + 1.0:
+				return false
+	return true
 
 
 func _reload() -> void:

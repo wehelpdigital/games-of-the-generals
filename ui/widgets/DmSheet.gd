@@ -37,7 +37,6 @@ func _init() -> void:
 func _ready() -> void:
 	var narrow := UiScale.narrow(self)
 	AppTheme.set_card_padding(self, narrow)
-	var view := get_viewport().get_visible_rect().size
 	var box := AppTheme.vbox(10)
 	add_child(box)
 
@@ -61,7 +60,6 @@ func _ready() -> void:
 	box.add_child(head)
 
 	_chat = ChatView.new()
-	_chat.custom_minimum_size.y = clampf(view.y * 0.45, 220.0, 460.0)
 	box.add_child(_chat)
 	_note = ProfileUi.note("Loading messages...", 15)
 	box.add_child(_note)
@@ -80,7 +78,8 @@ func _ready() -> void:
 	var row := AppTheme.hbox(6)
 	var emoji_button := AppTheme.button("", "Ghost", func() -> void:
 		_gifs.visible = false
-		_emoji.visible = not _emoji.visible, 46)
+		_emoji.visible = not _emoji.visible
+		_fit(), 46)
 	emoji_button.icon = EmojiPicker.icon("smile")
 	emoji_button.add_theme_constant_override("icon_max_width", 24)
 	emoji_button.tooltip_text = "Emoji"
@@ -88,7 +87,8 @@ func _ready() -> void:
 	row.add_child(emoji_button)
 	_gif_button = ChatView.gif_button(func() -> void:
 		_emoji.visible = false
-		_gifs.visible = not _gifs.visible)
+		_gifs.visible = not _gifs.visible
+		_fit())
 	_gif_button.visible = false
 	row.add_child(_gif_button)
 	_field = AppTheme.field("Message %s..." % str(user.get("username", "your friend")))
@@ -102,6 +102,7 @@ func _ready() -> void:
 	row.add_child(_send)
 	box.add_child(row)
 
+	_fit()
 	Social.direct_message.connect(_on_message)
 	Social.open_dm_user = int(user.get("id", 0))
 	tree_exiting.connect(func() -> void:
@@ -109,6 +110,18 @@ func _ready() -> void:
 			Social.open_dm_user = 0)
 	_load()
 	_gif_button.visible = await Social.gifs_enabled()
+
+
+## The conversation takes about half the screen, less while a picker is open, so the sheet with
+## the input row always fits (phones in landscape included).
+func _fit() -> void:
+	var view := get_viewport().get_visible_rect().size
+	var picker := 0.0
+	if _gifs.visible:
+		picker = 270.0
+	elif _emoji.visible:
+		picker = 180.0
+	_chat.custom_minimum_size.y = clampf(view.y * 0.45 - picker, 96.0, 460.0)
 
 
 func _load() -> void:
@@ -158,12 +171,14 @@ func _submit() -> void:
 	if res.ok:
 		_field.text = ""
 		_emoji.visible = false
+		_fit()
 	elif res.error != "":
 		ui.toast(res.error, AppTheme.RED)
 
 
 func _send_gif(gif: Dictionary) -> void:
 	_gifs.visible = false
+	_fit()
 	var res: Dictionary = await Social.send_dm_gif(int(user.get("id", 0)), gif)
 	if not res.ok and res.error != "":
 		ui.toast(res.error, AppTheme.RED)

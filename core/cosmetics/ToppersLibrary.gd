@@ -9,6 +9,10 @@ extends RefCounted
 ## A flag item's "cloth" says which kind of cloth it flies: a waving flag (the default), a portrait
 ## banner hanging from an arm, a tall feather flag, or a country's flag (CountryFlags; "country"
 ## fixes which one).
+##
+## Besides STYLES there is a flag for every country (styles() builds them from CountryFlags):
+## "topper_country_<code>" ("gb-sct" as "gb_sct"), each always flying its own country. The
+## Philippines keeps its own item, the Philippine Flag.
 
 const STYLES := {
 	"topper_flag_wood": {"name": "Field Flag", "rarity": "common", "collection": "military_classic", "kind": "flag", "desc": "A wooden pole for a flag you design yourself: shape, colours, emblem or your own picture.",
@@ -17,9 +21,9 @@ const STYLES := {
 		"swatch": [Color("c7d0db"), Color("3d8bff"), Color("1d1736")]},
 	"topper_flag_gold": {"name": "Golden Banner", "rarity": "epic", "collection": "royal_gold", "kind": "flag", "desc": "A gold pole crowned with a star, for a flag worth saluting.",
 		"swatch": [Color("ffd54a"), Color("e0a520"), Color("8b5cf6")]},
-	"topper_flag_philippines": {"name": "Philippine Flag", "rarity": "common", "collection": "military_classic", "kind": "flag", "cloth": "country", "country": "ph", "desc": "The sun and three stars, flying proud on a white pole crowned with a golden sun.",
+	"topper_flag_philippines": {"name": "Philippine Flag", "rarity": "common", "collection": "country_flags", "kind": "flag", "cloth": "country", "country": "ph", "region": "Asia", "tags": "Philippines Pilipinas Pinas ph", "desc": "The sun and three stars, flying proud on a white pole crowned with a golden sun.",
 		"swatch": [Color("0038a8"), Color("ce1126"), Color("fcd116"), Color("ffffff")]},
-	"topper_flag_world": {"name": "World Flags", "rarity": "rare", "collection": "military_classic", "kind": "flag", "cloth": "country", "desc": "Fly any country's flag: pick from 254 nations and territories, and switch whenever you like.",
+	"topper_flag_world": {"name": "World Flags", "rarity": "rare", "collection": "country_flags", "kind": "flag", "cloth": "country", "tags": "country countries nation world", "desc": "Fly any country's flag: pick from 254 nations and territories, and switch whenever you like.",
 		"swatch": [Color("3d8bff"), Color("e8344e"), Color("ffd23f"), Color("27c98f")]},
 	"topper_banner_hall": {"name": "Hall Banner", "rarity": "rare", "collection": "royal_gold", "kind": "flag", "cloth": "banner", "desc": "A tall portrait banner hanging from a golden arm. Upload your own picture, or design it: shape, colours, emblem.",
 		"swatch": [Color("8b5cf6"), Color("ffcf3f"), Color("1d1736")]},
@@ -146,6 +150,9 @@ const STYLES := {
 }
 
 const MAX_SLOTS := 3
+const COUNTRY_PREFIX := "topper_country_"
+## Regions the country flags are grouped by (CountryFlags' regions; Antarctica counts as Other).
+const REGIONS := ["Asia", "Europe", "Africa", "Americas", "Oceania", "Other"]
 const BANNER_ARM_X := 0.36  ## Hall Banner: where the banner hangs along the arm, and the arm's height.
 const BANNER_ARM_Y := 1.5
 const FEATHER_TOP := 1.47  ## Feather Flag: the height of the cloth's top corner beside the pole.
@@ -153,25 +160,59 @@ const OUTLINE := 0.022
 const INK := Color("1d1736")
 
 static var _baked: Dictionary = {}     # "slug/index" -> ShapeKit.bake result
+static var _all: Dictionary = {}       # STYLES plus the country flags (styles())
 static var _materials: Dictionary = {}
 
 
+## Every topper: STYLES, then a flag for each country (the shop's catalogue reads this).
+static func styles() -> Dictionary:
+	if _all.is_empty():
+		_all = STYLES.duplicate()
+		for code: String in CountryFlags.codes():
+			if code == STYLES["topper_flag_philippines"]["country"]:
+				continue
+			var name := CountryFlags.name_of(code)
+			var region := region_of_country(code)
+			_all[country_slug(code)] = {"name": "%s Flag" % name, "rarity": "common", "collection": "country_flags",
+				"kind": "flag", "cloth": "country", "country": code, "region": region,
+				"tags": "%s %s %s" % [CountryFlags.aliases_of(code), region, code],
+				"desc": "The flag of %s, flying on a white pole with a golden ball on top." % name,
+				"swatch": CountryFlags.colors_of(code)}
+	return _all
+
+
+## The country flag item for a country code ("gb-sct" -> "topper_country_gb_sct").
+static func country_slug(code: String) -> String:
+	return COUNTRY_PREFIX + code.replace("-", "_")
+
+
+## A flag that always flies one country (the country flag items and the Philippine Flag).
+static func is_country_item(slug: String) -> bool:
+	return country_of(slug) != ""
+
+
+## The shop and My Board region a country is grouped under.
+static func region_of_country(code: String) -> String:
+	var region := CountryFlags.region_of(code)
+	return region if region in REGIONS else "Other"
+
+
 static func exists(slug: String) -> bool:
-	return STYLES.has(slug)
+	return styles().has(slug)
 
 
 static func kind_of(slug: String) -> String:
-	return str(STYLES.get(slug, {}).get("kind", "object"))
+	return str(styles().get(slug, {}).get("kind", "object"))
 
 
 ## The cloth a flag item flies: "flag", "banner", "feather" or "country" (see FlagFactory.FORMS).
 static func form_of(slug: String) -> String:
-	return str(STYLES.get(slug, {}).get("cloth", "flag"))
+	return str(styles().get(slug, {}).get("cloth", "flag"))
 
 
 ## The country a flag item always flies ("" when the player picks, or for other cloths).
 static func country_of(slug: String) -> String:
-	return str(STYLES.get(slug, {}).get("country", ""))
+	return str(styles().get(slug, {}).get("country", ""))
 
 
 ## A flag slot's design made valid for its topper: a shape of the topper's cloth, and its fixed
@@ -183,8 +224,9 @@ static func flag_design(slug: String, design: Variant) -> Dictionary:
 	return d
 
 
-static func flag_slugs() -> Array:
-	return STYLES.keys().filter(func(s: String) -> bool: return kind_of(s) == "flag")
+## Flag items, without the country flags unless `countries`.
+static func flag_slugs(countries := false) -> Array:
+	return styles().keys().filter(func(s: String) -> bool: return kind_of(s) == "flag" and (countries or not s.begins_with(COUNTRY_PREFIX)))
 
 
 static func object_slugs() -> Array:
@@ -200,7 +242,7 @@ static func sanitize(config: Variant) -> Dictionary:
 		for raw: Variant in raw_slots:
 			if slots.size() >= MAX_SLOTS:
 				break
-			if not raw is Dictionary or not STYLES.has(str(raw.get("slug", ""))):
+			if not raw is Dictionary or not exists(str(raw.get("slug", ""))):
 				continue
 			var slug := str(raw["slug"])
 			var slot := {"kind": kind_of(slug), "slug": slug}
@@ -215,7 +257,7 @@ static func random_config() -> Dictionary:
 	var slots: Array = []
 	for i in randi_range(1, MAX_SLOTS):
 		if randf() < 0.35:
-			var flag: String = flag_slugs().pick_random()
+			var flag: String = flag_slugs(randf() < 0.4).pick_random()
 			slots.append({"kind": "flag", "slug": flag, "flag": flag_design(flag, FlagFactory.random_design(form_of(flag)))})
 		else:
 			slots.append({"kind": "object", "slug": object_slugs().pick_random()})
@@ -330,6 +372,8 @@ static func _pot(color: String, radius := 0.2, height := 0.26, soil := "5a3a24")
 # --- Toys ----------------------------------------------------------------------------------------
 
 static func _spec(slug: String) -> Dictionary:
+	if slug.begins_with(COUNTRY_PREFIX):
+		return _country_pole(slug)
 	match slug:
 		"topper_flag_wood", "topper_flag_steel", "topper_flag_gold":
 			return _flag_pole(slug)

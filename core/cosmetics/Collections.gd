@@ -81,6 +81,8 @@ const LIST := {
 		"blurb": "Gold, jade, gems, a golden banner and the champion's trophy."},
 	"toys_fun": {"name": "Toys & Fun", "color": Color("ff8a1f"),
 		"blurb": "Dice, rubber ducks, party poppers, parades and a clown horn."},
+	"country_flags": {"name": "Flags of the World", "color": Color("1f5fbf"), "cover": ["topper", "topper_flag_philippines"], "no_set": true,
+		"blurb": "Fly your country's colours: a flag for every nation and territory, or World Flags to switch any time."},
 	"classics": {"name": "Classics", "color": Color("8a5a3a"),
 		"blurb": "The originals: toy-box wood, marble, the classic plaque and the comic POW!"},
 }
@@ -90,7 +92,7 @@ const ORDER := ["great_wave", "treasure_seas", "samurai_ronin", "ninja_clan", "c
 	"ancient_egypt", "greek_gods", "philippine_myths", "comic_hero", "zombie_outbreak", "magical_sparkle",
 	"concert_stage", "street_graffiti", "fantasy_kingdom", "anime_power"]
 const STYLES := ["sakura_blossom", "lava_fire", "ocean_water", "ice_snow", "nature_garden", "sky_weather", "spooky",
-	"cute_candy", "military_classic", "royal_gold", "toys_fun", "classics"]
+	"cute_candy", "military_classic", "royal_gold", "toys_fun", "country_flags", "classics"]
 ## Categories a whole look wears (taunts aren't worn; toppers fill the three spots).
 const LOOK_CATEGORIES := ["arena", "board", "territory", "chip", "shape", "icons", "aura", "glow", "move", "trail", "kill", "ambience"]
 
@@ -166,8 +168,12 @@ static func spotlight(today := {}) -> String:
 	return all[posmod(day, all.size())]
 
 
-## The picture that stands for the collection: its arena, else its board, else its first item.
+## The picture that stands for the collection: its own pick, else its arena, else its board, else
+## its first item.
 static func cover(slug: String) -> Array:
+	var chosen: Variant = LIST.get(slug, {}).get("cover")
+	if chosen is Array:
+		return chosen
 	var all := items(slug)
 	for category: String in ["arena", "board", "ambience", "chip"]:
 		for pair: Array in all:

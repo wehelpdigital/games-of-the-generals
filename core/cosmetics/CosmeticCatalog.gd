@@ -25,7 +25,8 @@ const CATEGORIES := [
 	{"key": "taunt", "label": "Taunts", "blurb": "Throw these at your opponent's side during a match. Tap Throw! to try one."},
 ]
 
-## Category key -> [script path, constant name].
+## Category key -> [script path, constant name], or [script path, constant name, static method] when the
+## library builds some items at runtime (the method returns them all).
 const SOURCES := {
 	"ui_theme": ["res://core/ui_themes/UiThemes.gd", "THEMES"],
 	"arena": ["res://core/cosmetics/ArenaLibrary.gd", "ARENAS"],
@@ -43,7 +44,7 @@ const SOURCES := {
 	"finale": ["res://core/cosmetics/FinaleFX.gd", "STYLES"],
 	"entrance": ["res://core/cosmetics/EntranceStyles.gd", "STYLES"],
 	"ambience": ["res://core/cosmetics/AmbienceFX.gd", "STYLES"],
-	"topper": ["res://core/cosmetics/ToppersLibrary.gd", "STYLES"],
+	"topper": ["res://core/cosmetics/ToppersLibrary.gd", "STYLES", "styles"],
 	"taunt": ["res://core/cosmetics/TauntFX.gd", "STYLES"],
 }
 
@@ -58,9 +59,9 @@ static func items(category: String) -> Dictionary:
 		return _cache[category]
 	var found: Dictionary = {}
 	var source: Array = SOURCES.get(category, [])
-	if source.size() == 2 and ResourceLoader.exists(source[0]):
+	if source.size() >= 2 and ResourceLoader.exists(source[0]):
 		var script: Script = load(source[0])
-		var value: Variant = script.get_script_constant_map().get(source[1])
+		var value: Variant = script.call(source[2]) if source.size() > 2 else script.get_script_constant_map().get(source[1])
 		if value is Dictionary:
 			found = value
 	_cache[category] = found

@@ -44,6 +44,7 @@ var _sheet_key := ""  # "category/slug" of the open detail sheet, refreshed afte
 var _theme := ""  # The theme shelf open on the Themes tab ("" lists every theme).
 var _carousel := -1  # Featured page: which Featured Board the carousel shows.
 var _carousel_box: VBoxContainer
+var _open_regions: Dictionary = {}  # Country Flags regions the player expanded ("Show all").
 
 
 func _ready() -> void:
@@ -279,7 +280,8 @@ func _rail_button(entry: Dictionary) -> Button:
 func _sample_slug(category: String) -> String:
 	var all := CosmeticCatalog.slugs(category)
 	for slug: String in all:
-		if slug != Loadout.DEFAULTS.get(category, "") and str(CosmeticCatalog.info(category, slug).get("season", "")) == "":
+		if slug != Loadout.DEFAULTS.get(category, "") and str(CosmeticCatalog.info(category, slug).get("season", "")) == "" \
+				and not (category == "topper" and ToppersLibrary.is_country_item(slug)):
 			return slug
 	return all[0] if not all.is_empty() else ""
 
@@ -466,7 +468,54 @@ func _build_category(category: String) -> void:
 	if pairs.is_empty():
 		_content.add_child(AppTheme.label("Coming soon.", "MutedLabel"))
 		return
+	if category == "topper":  # The country flags get their own section, by region.
+		var flags := pairs.filter(_is_country_pair)
+		_content.add_child(_grid_of(pairs.filter(func(pair: Array) -> bool: return not _is_country_pair(pair))))
+		_content.add_child(_section_title("Country Flags", "A flag for every country and territory. Each one always flies its own country."))
+		_country_sections(flags)
+		return
 	_content.add_child(_grid_of(pairs))
+
+
+func _is_country_pair(pair: Array) -> bool:
+	return pair[0] == "topper" and ToppersLibrary.is_country_item(pair[1])
+
+
+## Country flags grouped by region (Asia first, the Philippines first in it). A region shows two
+## rows until "Show all", which adds the rest in place, so 250-odd cards are never built at once.
+func _country_sections(pairs: Array) -> void:
+	var by_region := {}
+	for pair: Array in pairs:
+		var region := str(CosmeticCatalog.info(pair[0], pair[1]).get("region", "Other"))
+		if not by_region.has(region):
+			by_region[region] = []
+		(by_region[region] as Array).append(pair)
+	for region: String in ToppersLibrary.REGIONS:
+		var list: Array = by_region.get(region, [])
+		if list.is_empty():
+			continue
+		list.sort_custom(func(a: Array, b: Array) -> bool:
+			var pa := ToppersLibrary.country_of(a[1]) == "ph"
+			var pb := ToppersLibrary.country_of(b[1]) == "ph"
+			if pa != pb:
+				return pa
+			return str(CosmeticCatalog.info(a[0], a[1]).get("name", "")) < str(CosmeticCatalog.info(b[0], b[1]).get("name", "")))
+		var head := AppTheme.label("%s  ·  %d" % [region, list.size()], "HeadingLabel", 22)
+		_content.add_child(head)
+		var limit := _columns * 2
+		var open: bool = _open_regions.has(region) or list.size() <= limit
+		var grid := _grid_of(list if open else list.slice(0, limit))
+		_content.add_child(grid)
+		if not open:
+			var more := AppTheme.button("Show all %d %s flags" % [list.size(), region], "Ghost", Callable(), 46)
+			more.add_theme_font_size_override("font_size", 16)
+			more.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			more.pressed.connect(func() -> void:
+				_open_regions[region] = true
+				for pair: Array in list.slice(limit):
+					grid.add_child(_card(pair[0], pair[1]))
+				more.queue_free())
+			_content.add_child(more)
 
 
 ## Every item, in any category, whose name, category or description matches the search.
@@ -483,6 +532,7 @@ func _build_search_results() -> void:
 		for slug: String in _shown_slugs(category):
 			var item := CosmeticCatalog.info(category, slug)
 			if str(item.get("name", slug)).to_lower().contains(query) or label.contains(query) or str(item.get("desc", "")).to_lower().contains(query) \
+					or str(item.get("tags", "")).to_lower().contains(query) \
 					or Collections.name_of(Collections.theme_of(category, slug)).to_lower().contains(query):
 				pairs.append([category, slug])
 			if pairs.size() >= 40:
@@ -521,6 +571,10 @@ func _build_theme(tag: String) -> void:
 	var pairs := _theme_items(tag)
 	var owned := pairs.filter(func(pair: Array) -> bool: return Loadout.owns(pair[0], pair[1])).size()
 	_content.add_child(_section_title("All %d items" % pairs.size(), "You own %d of them." % owned if not Loadout.test_mode() else ""))
+	if pairs.any(_is_country_pair):  # Flags of the World: the country flags by region.
+		_content.add_child(_grid_of(pairs.filter(func(pair: Array) -> bool: return not _is_country_pair(pair))))
+		_country_sections(pairs.filter(_is_country_pair))
+		return
 	_content.add_child(_grid_of(pairs))
 
 

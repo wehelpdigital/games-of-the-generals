@@ -414,7 +414,7 @@ func _topper_spots() -> Control:
 		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		spot.add_child(inner)
 		var filled := i < slots.size()
-		var title := AppTheme.label("%d. %s" % [i + 1, ToppersLibrary.STYLES[slots[i]["slug"]]["name"] if filled else "Empty"],
+		var title := AppTheme.label("%d. %s" % [i + 1, ToppersLibrary.styles()[slots[i]["slug"]]["name"] if filled else "Empty"],
 			"", 14, AppTheme.INK if filled else AppTheme.MUTED)
 		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		inner.add_child(title)

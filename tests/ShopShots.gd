@@ -44,6 +44,7 @@ func _ready() -> void:
 	for category: String in ["shape", "move", "entrance", "finale", "kill", "ambience", "topper"]:
 		shop.call("_switch", category)
 		await _shot("shop_%s" % category, 1.0)
+	await _check_country_flags(shop)
 	var shop_search: LineEdit = shop.get("_shop_search")
 	shop_search.text = "snow"
 	shop_search.text_changed.emit("snow")
@@ -120,6 +121,52 @@ func _ready() -> void:
 const FEATURED_KEY := "featured"
 
 
+## Toppers end with a Country Flags section grouped by region (two rows each until Show all), the
+## search knows country names and aliases, and the Themes tab has a Flags of the World shelf.
+func _check_country_flags(shop: Screen) -> void:
+	check(CosmeticCatalog.items("topper").has("topper_country_jp") and CosmeticCatalog.items("topper").has("topper_country_gb_sct")
+		and not CosmeticCatalog.items("topper").has("topper_country_ph"), "a topper per country (the Philippines keeps the Philippine Flag)")
+	shop.call("_switch", "topper")
+	await frames(2)
+	var content := shop.get("_content") as Control
+	var text := _texts(content)
+	check(text.contains("Country Flags") and text.contains("Asia  ·  ") and text.contains("Show all"), "Toppers end with Country Flags by region")
+	var cards := content.find_children("*", "ThumbView", true, false).size()
+	check(cards < 140, "the country flags aren't all built at once (%d cards)" % cards)
+	var title: Control = null
+	for label in content.find_children("*", "Label", true, false):
+		if (label as Label).text == "Country Flags":
+			title = label
+	await frames(2)
+	if title != null:
+		(shop.get("_scroll") as ScrollContainer).scroll_vertical = int(title.get_global_rect().position.y - (shop.get("_scroll") as Control).get_global_rect().position.y)
+	await _shot("shop_country_flags", 1.4)
+	var more: Button = null
+	for b in content.find_children("*", "Button", true, false):
+		if (b as Button).text.begins_with("Show all") and (b as Button).text.contains("Europe"):
+			more = b
+	var found_more := more != null
+	if found_more:
+		more.pressed.emit()  # The button frees itself.
+		await frames(2)
+	check(found_more and _texts(content).contains("Sweden Flag"), "Show all adds the rest of a region")
+	var shop_search: LineEdit = shop.get("_shop_search")
+	for query: String in ["usa", "pilipinas", "scotland"]:
+		shop_search.text = query
+		shop_search.text_changed.emit(query)
+		await frames(2)
+	check(_texts(content).contains("Scotland Flag"), "searching finds countries by name")
+	shop_search.text = "usa"
+	shop_search.text_changed.emit("usa")
+	await _shot("shop_search_country", 1.0)
+	check(_texts(content).contains("United States Flag"), "searching finds countries by alias (USA)")
+	shop_search.text = ""
+	shop_search.text_changed.emit("")
+	shop.call("_open_theme", "country_flags")
+	await _shot("shop_theme_flags", 1.2)
+	check(_texts(content).contains("Flags of the World") and _texts(content).contains("World Flags"), "the Themes tab has a Flags of the World shelf")
+
+
 ## Off-season holidays stay out of the shop: their items, Featured Boards and theme shelves come
 ## back by themselves when the holiday does. Here the server says Halloween is on sale and
 ## Valentine's Day is not, whatever today's date is.
@@ -189,7 +236,8 @@ func _check_themes() -> void:
 			if not Collections.exists(CosmeticCatalog.collection_of(entry["key"], slug)):
 				unknown.append("%s/%s" % [entry["key"], slug])
 	check(unknown.is_empty(), "every item's theme is known %s" % [unknown])
-	var bare: Array = Collections.listed().filter(func(t: String) -> bool: return FeaturedBoards.of_theme(t).is_empty())
+	var bare: Array = Collections.listed().filter(func(t: String) -> bool:
+		return FeaturedBoards.of_theme(t).is_empty() and not Collections.LIST.get(t, {}).get("no_set", false))
 	check(bare.is_empty(), "every theme has a Featured Board %s" % [bare])
 	var broken: Array = []
 	for set_slug: String in FeaturedBoards.all():

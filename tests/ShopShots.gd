@@ -70,6 +70,22 @@ func _ready() -> void:
 	await frames(5)
 	check(not ui.game.visible and (shop.get("_page") as Control).visible, "back to shop: the catalogue covers the screen again")
 
+	# Interface themes: their page, a sheet with Try it, and the whole shop tried on in another theme.
+	shop.call("_switch", "ui_theme")
+	await _shot("shop_ui_theme", 1.0)
+	check(_texts(shop.get("_content") as Control).contains("Neon Cyber"), "the Interface Themes page lists the themes")
+	shop.call("_open_sheet", "ui_theme", "neon")
+	await _shot("shop_ui_theme_sheet", 0.8)
+	check(_texts(ui).contains("Try it") and not _texts(ui).contains("Try on My Board"), "a theme's sheet offers Try it")
+	shop.call("_try_theme", "neon")
+	await _shot("shop_ui_theme_trying", 1.0)
+	shop = ui.screen("shop")  # Rebuilt in the new look.
+	check(AppTheme.theme_id == "neon" and ui.is_trying_ui_theme() and ui.current_name == "shop", "Try it puts the theme on the whole shop")
+	ui.end_ui_theme_trial(false)
+	await frames(3)
+	shop = ui.screen("shop")
+	check(AppTheme.theme_id == UiThemes.DEFAULT and not ui.is_trying_ui_theme(), "Go back restores the theme")
+
 	shop.call("_switch", "seasonal")
 	await _shot("shop_seasonal", 1.2)
 	shop.call("_switch", "extras")
@@ -88,6 +104,10 @@ func _ready() -> void:
 	shop.call("_close_sheet")
 	shop.call("_switch", FEATURED_KEY)
 	await _shot("shop_featured_paid", 0.8)
+	shop.call("_switch", "ui_theme")
+	await _shot("shop_ui_theme_paid", 0.8)
+	var theme_text := _texts(shop.get("_content") as Control)
+	check(theme_text.contains("In use") and theme_text.contains("Buy"), "paid: Cartoon Candy is in use, the others are for sale")
 	Loadout.set("_server_test_mode", null)
 	Loadout.set("_owned", {})
 	ApiManager.token = ""

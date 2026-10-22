@@ -25,7 +25,12 @@ const DEFAULTS := {
 	"shape": "shape_classic",
 	"ambience": "none",
 	"clip": "clip_classic",
+	"ui_theme": "candy",
 }
+## Slots that are the player's own settings rather than part of their board's look (the interface
+## theme, see UiThemes): Randomize and Reset leave them alone, random looks (the practice AI) keep
+## the default, and a player who isn't logged in keeps the one they picked on this device.
+const PERSONAL := ["ui_theme"]
 const RARITY_PRICES := {"common": 300, "rare": 900, "epic": 1800, "legendary": 3000}
 const FLAG_DIR := "user://flags"
 
@@ -46,6 +51,7 @@ func _ready() -> void:
 			if slug is String and _known(category, slug):
 				items[category] = slug
 		items["toppers"] = ToppersLibrary.sanitize(cfg.get_value("loadout", "toppers", {}))
+	items["ui_theme"] = AppTheme.theme_id  # Kept with the settings, where the UI reads it at start.
 	ApiManager.auth_changed.connect(_on_auth_changed)
 	ServerConfig.changed.connect(func() -> void: shop_updated.emit())
 
@@ -54,6 +60,7 @@ func _on_auth_changed(logged_in: bool) -> void:
 	_owned.clear()
 	_shop_loaded = false
 	if logged_in:
+		_adopt_account_theme()
 		_push()
 	refresh_shop()
 
@@ -73,14 +80,16 @@ func equip(category: String, slug: String) -> void:
 
 func reset() -> void:
 	for category: String in DEFAULTS:
-		equip(category, DEFAULTS[category])
+		if not category in PERSONAL:
+			equip(category, DEFAULTS[category])
 	set_toppers({"slots": []})
 
 
 func randomize_all() -> void:
 	var picked := random_loadout(true)
 	for category: String in DEFAULTS:
-		equip(category, picked[category])
+		if not category in PERSONAL:
+			equip(category, picked[category])
 	set_toppers(picked["toppers"])
 
 
@@ -220,6 +229,8 @@ func _enforce_ownership() -> void:
 	if test_mode() or (ApiManager.is_logged_in() and not _shop_loaded):
 		return
 	for category: String in DEFAULTS:
+		if category in PERSONAL and not ApiManager.is_logged_in():
+			continue
 		if not owns(category, items[category]):
 			items[category] = DEFAULTS[category]
 			changed.emit(category, items[category])
@@ -229,12 +240,25 @@ func _enforce_ownership() -> void:
 	_save()
 
 
+## On login the interface theme follows the account: the one saved with it replaces this device's
+## pick (and, like every slot, goes back to Cartoon Candy if the shop says it isn't owned).
+func _adopt_account_theme() -> void:
+	var account: Variant = ApiManager.user.get("loadout")
+	var slug: Variant = account.get("ui_theme") if account is Dictionary else null
+	if slug is String and UiThemes.has(slug) and slug != items["ui_theme"]:
+		items["ui_theme"] = slug
+		_save()
+		changed.emit("ui_theme", slug)
+
+
 # --- Helpers -------------------------------------------------------------------------------------
 
 ## A random full loadout (the practice AI's look, and the Randomize button with `owned_only`).
 static func random_loadout(owned_only := false) -> Dictionary:
 	var picked := _fresh()
 	for category: String in DEFAULTS:
+		if category in PERSONAL:
+			continue
 		var options: Array = CosmeticCatalog.items(category).keys()
 		if owned_only:
 			options = options.filter(func(s: String) -> bool: return Loadout.owns(category, s))

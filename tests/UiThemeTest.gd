@@ -3,8 +3,12 @@ extends SmokeTestBase
 ## 4.5:1 for body text, 3:1 for bold button and title text), that the Theme resource is refilled
 ## in place, that the open screen is rebuilt and reopened where it was while other screens rebuild
 ## when next shown, that a match HUD is left alone until the next match, and that the main screens
-## build without script errors in each theme. Also lists labels whose colour (set in code) is hard
-## to read on their panel, per theme, as notes for the files that colour them.
+## build without script errors in each theme. Then the shop side: every theme is a cosmetic in the
+## "ui_theme" category with Cartoon Candy free, Settings marks the ones you don't own and sends you to
+## the shop, owned ones are worn through Loadout, Try it puts one on and goes back, the account's
+## theme is taken on at login, and a logged-out player keeps a theme picked on the device. Also
+## lists labels whose colour (set in code) is hard to read on their panel, per theme, as notes for
+## the files that colour them.
 ##   godot --headless --path . res://tests/UiThemeTest.tscn [-- --audit]
 
 const SCREENS := ["title", "ai_setup", "auth", "leaderboard", "shop", "my_board", "settings", "how_to_play", "credits"]
@@ -21,7 +25,7 @@ func _ready() -> void:
 	var ui: UIRoot = main.get_node("UI")
 	check(AppTheme.theme_id == UiThemes.DEFAULT, "tests start in Cartoon Candy")
 	check(UiThemes.ORDER.size() >= 7, "%d interface themes" % UiThemes.ORDER.size())
-	var saved: Variant = ui.setting("ui_theme", null)
+	var saved: Variant = ui.setting("ui_theme", "")
 	var shared := AppTheme.get_theme()
 	check(ui.get_tree().root.theme == shared, "the window uses the shared Theme")
 
@@ -57,9 +61,12 @@ func _ready() -> void:
 	# Readable pills: white on mint is too faint, so the pill switches to ink.
 	ui.apply_ui_theme("candy", false)
 	var pill := AppTheme.pill("Saved", AppTheme.MINT)
-	check((pill.get_child(0) as Label).get_theme_color("font_color") == AppTheme.INK, "pills pick readable text")
+	var pill_label := pill.get_child(0) as Label
+	var outlined := pill_label.get_theme_constant("outline_size") > 0
+	check(UiThemes.contrast(pill_label.get_theme_color("font_outline_color" if outlined else "font_color"), AppTheme.MINT) >= (3.0 if outlined else 4.5),
+		"pills read: white on mint gets an ink outline")
 	pill.free()
-	check(ui.setting("ui_theme", null) == saved, "trying themes without saving leaves the setting alone")
+	check(ui.setting("ui_theme", "") == saved, "trying themes without saving leaves the setting alone")
 
 	# Mid-match: the HUD isn't rebuilt under the player; the next match gets the new look.
 	GameSession.start_practice()
@@ -86,9 +93,106 @@ func _ready() -> void:
 	ui.apply_ui_theme("candy", false)
 	await frames(3)
 	check(AppTheme.theme_id == "candy", "back to Cartoon Candy")
+	await _check_shop_side(ui, saved)
 	ApiManager.token = ""
 	ApiManager.user = {}
 	finish()
+
+
+func _check_shop_side(ui: UIRoot, saved: Variant) -> void:
+	var look_before: Dictionary = Loadout.items.duplicate(true)  # Paid-shop checks may reset items.
+	var all := CosmeticCatalog.items("ui_theme")
+	check(UiThemes.ORDER.all(func(id: String) -> bool: return all.has(id) and str(all[id].get("rarity", "")) != "" and str(all[id].get("desc", "")) != ""),
+		"every theme is a shop item with a rarity and a description")
+	check(Loadout.DEFAULTS["ui_theme"] == "candy" and str(all["candy"]["rarity"]) == "common", "Cartoon Candy is the free default")
+	check(UiThemes.ORDER.all(func(id: String) -> bool: return Collections.exists(CosmeticCatalog.collection_of("ui_theme", id))),
+		"every theme sits on a known shop shelf")
+	check(Loadout.random_loadout()["ui_theme"] == Loadout.DEFAULTS["ui_theme"], "random looks leave the interface theme alone")
+
+	# A paid shop: Neon Cyber isn't owned, Tactical Ops is.
+	Loadout.set("_server_test_mode", false)
+	Loadout.set("_owned", {"ui_theme/tactical": true})
+	Loadout.set("_shop_loaded", true)
+	ui.show_screen("settings", {"back": "title"})
+	await frames(3)
+	var settings: Screen = ui.screen("settings")
+	var grid: GridContainer = settings.get("_theme_grid")
+	var locked := grid.get_children().filter(func(tile: Node) -> bool: return _texts(tile).contains("Get in shop"))
+	check(locked.size() == UiThemes.ORDER.size() - 2, "Settings marks the %d themes you don't own" % locked.size())
+	settings.call("_pick_theme", "neon")
+	await frames(3)
+	check(ui.current_name == "shop" and _texts(ui).contains("Neon Cyber") and _texts(ui).contains("Buy"), "Get in shop opens the theme in the shop")
+	check(AppTheme.theme_id == "candy", "an unowned theme isn't put on")
+	ui.show_screen("settings", {"back": "title"})
+	await frames(2)
+	ui.screen("settings").call("_pick_theme", "tactical")
+	await frames(4)
+	check(AppTheme.theme_id == "tactical" and Loadout.items["ui_theme"] == "tactical" and ui.setting("ui_theme", "") == "tactical",
+		"an owned theme is worn, applied and saved on the device")
+
+	# Try it: on, then back; on again, then kept once bought.
+	ui.show_screen("shop", {"category": "ui_theme"})
+	await frames(3)
+	ui.try_ui_theme("royal", {"category": "ui_theme"})
+	await frames(3)
+	check(AppTheme.theme_id == "royal" and ui.is_trying_ui_theme() and _texts(ui).contains("Trying on: Midnight Royal"), "Try it puts the theme on with a bar")
+	check(ui.setting("ui_theme", "") == "tactical" and Loadout.items["ui_theme"] == "tactical", "a theme tried on isn't saved")
+	ui.end_ui_theme_trial(false)
+	await frames(3)
+	check(AppTheme.theme_id == "tactical" and not ui.is_trying_ui_theme(), "Go back restores the worn theme")
+	ui.try_ui_theme("royal", {"category": "ui_theme"})
+	await frames(2)
+	ui.end_ui_theme_trial(true)
+	await frames(2)
+	check(AppTheme.theme_id == "tactical", "an unowned theme can't be kept without buying it")
+	(Loadout.get("_owned") as Dictionary)["ui_theme/royal"] = true
+	ui.try_ui_theme("royal", {"category": "ui_theme"})
+	await frames(2)
+	ui.end_ui_theme_trial(true)
+	await frames(3)
+	check(AppTheme.theme_id == "royal" and Loadout.items["ui_theme"] == "royal" and ui.setting("ui_theme", "") == "royal", "Keep it wears an owned theme")
+
+	# The account's theme is taken on at login.
+	ApiManager.user = {"username": "tester", "loadout": {"ui_theme": "tactical"}}
+	Loadout.call("_adopt_account_theme")
+	await frames(4)
+	check(AppTheme.theme_id == "tactical" and Loadout.items["ui_theme"] == "tactical", "logging in puts on the account's theme")
+
+	# Ownership checks: logged out, a theme picked on this device stays; logged in it must be owned.
+	Loadout.items["ui_theme"] = "neon"
+	ApiManager.token = ""
+	Loadout.call("_enforce_ownership")
+	check(Loadout.items["ui_theme"] == "neon", "logged out, a theme picked on this device stays")
+	ApiManager.token = "offline-test"
+	Loadout.call("_enforce_ownership")
+	await frames(4)
+	check(Loadout.items["ui_theme"] == "candy" and AppTheme.theme_id == "candy", "logged in, a theme the account doesn't own goes back to Cartoon Candy")
+
+	# Leave this device's settings as they were.
+	Loadout.set("_server_test_mode", null)
+	Loadout.set("_owned", {})
+	Loadout.items = look_before
+	Loadout.call("_save")
+	ui.apply_ui_theme(UiThemes.DEFAULT, false)
+	var settings_file: ConfigFile = ui.get("_settings")
+	if str(saved) == "":
+		if settings_file.has_section_key("ui", "ui_theme"):
+			settings_file.erase_section_key("ui", "ui_theme")
+		settings_file.save(UIRoot.SETTINGS_FILE)
+	else:
+		ui.set_setting("ui_theme", saved)
+	await frames(3)
+
+
+## Every label's and button's text under `node`, joined.
+func _texts(node: Node) -> String:
+	var out := ""
+	for child in node.find_children("*", "", true, false):
+		if child is Label:
+			out += (child as Label).text + "\n"
+		elif child is Button:
+			out += (child as Button).text + "\n"
+	return out
 
 
 func _check_palette(id: String) -> void:

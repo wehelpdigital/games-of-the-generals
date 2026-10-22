@@ -6,7 +6,8 @@ extends Screen
 ## cards with a picture or clip and a Buy button, and a detail sheet with Try on My Board (My Board
 ## shows the item on your side without equipping it, and plays the ones that move). Featured
 ## Boards (FeaturedBoards) are whole looks: try them on, wear the pieces you own or buy the set as
-## one bundle.
+## one bundle. Interface themes (UiThemes, category "ui_theme") are tried on the whole interface
+## instead (UIRoot.try_ui_theme) and used straight from the shop.
 ## Prices, ownership and purchases come from the server through Loadout; in test mode everything
 ## is free. Guests are sent to sign up.
 
@@ -14,7 +15,6 @@ const FEATURED := "featured"
 const THEMES := "themes"
 const SEASONAL := "seasonal"
 const EXTRAS := "extras"
-const PAGE_COLOR := Color("f6e8d4")
 const WIDE := 900.0  # From this width (UI pixels) the categories sit in a rail on the left.
 
 var _frame: Control  # Everything; scaled up on portrait phones (ProfileUi.fit).
@@ -55,7 +55,7 @@ func _ready() -> void:
 	_page.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_frame.add_child(_page)
 	var bg := ColorRect.new()
-	bg.color = PAGE_COLOR
+	bg.color = AppTheme.PAGE
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_page.add_child(bg)
 	var margin := MarginContainer.new()
@@ -87,11 +87,7 @@ func _ready() -> void:
 	_board_icon.custom_minimum_size.x = 54
 	_board_icon.tooltip_text = "My Board"
 	var glyph := TileIcon.new("board", Vector2(26, 26))
-	glyph.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	glyph.offset_left = 13
-	glyph.offset_right = -13
-	glyph.offset_top = 8
-	glyph.offset_bottom = -12  # Above the button's thicker bottom lip.
+	ProfileUi.on_face(_board_icon, glyph, 13, 13)  # On the face, above any bottom lip.
 	_board_icon.add_child(glyph)
 	_header.add_child(_board_icon)
 	column.add_child(_header)
@@ -152,6 +148,8 @@ func open(args: Dictionary) -> void:
 	_update_wallet()
 	AppTheme.pop_in(_content)
 	Loadout.refresh_shop()  # Prices and ownership; the cards refresh when it answers.
+	if args.has("item") and not CosmeticCatalog.info(_category, str(args["item"])).is_empty():
+		_open_sheet(_category, str(args["item"]))  # A link to one item (Settings' Get in shop).
 
 
 func close() -> void:
@@ -239,7 +237,9 @@ func _rail_button(entry: Dictionary) -> Button:
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	row.offset_left = 12
 	row.offset_right = -8
-	row.offset_bottom = -4
+	var face := AppTheme.get_theme().get_stylebox("normal", "GhostButton")  # Lit tabs share its margins.
+	row.offset_top = face.content_margin_top - ProfileUi.FACE_PAD
+	row.offset_bottom = -(face.content_margin_bottom - ProfileUi.FACE_PAD)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var glyph: Control
 	match key:
@@ -264,7 +264,9 @@ func _rail_button(entry: Dictionary) -> Button:
 			glyph = picture
 	glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(glyph)
-	var name_label := AppTheme.label(entry["label"], "", 17)
+	var room := 116.0  # Beside the icon on the rail.
+	var wide := AppTheme.heading_font().get_string_size(str(entry["label"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+	var name_label := AppTheme.label(entry["label"], "", clampi(floori(17.0 * room / maxf(wide, 1.0)), 13, 17))  # Long names shrink.
 	name_label.add_theme_font_override("font", AppTheme.heading_font())
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.clip_text = true
@@ -874,7 +876,7 @@ func _card(category: String, slug: String) -> PanelContainer:
 	box.add_child(name_label)
 	if _category != THEMES:
 		var tag := Collections.theme_of(category, slug)
-		var theme_label := AppTheme.label(Collections.name_of(tag), "", 14, Collections.color_of(tag).darkened(0.25))
+		var theme_label := AppTheme.label(Collections.name_of(tag), "", 14, AppTheme.readable_text(Collections.color_of(tag).darkened(0.25)))
 		theme_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		theme_label.clip_text = true
 		box.add_child(theme_label)
@@ -882,7 +884,7 @@ func _card(category: String, slug: String) -> PanelContainer:
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var rarity := str(item.get("rarity", "common"))
 	line.add_child(_dot(_rarity_color(rarity)))
-	var rarity_label := AppTheme.label(rarity.capitalize(), "", 14, _rarity_color(rarity).darkened(0.15))
+	var rarity_label := AppTheme.label(rarity.capitalize(), "", 14, AppTheme.readable_text(_rarity_color(rarity).darkened(0.15)))
 	rarity_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rarity_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS  # Narrow phone cards: "Legend…" beside "3,000 cr".
 	rarity_label.clip_text = true
@@ -907,9 +909,12 @@ func _dot(color: Color) -> Control:
 func _price_label(category: String, slug: String) -> Label:
 	var text := ""
 	var color := AppTheme.INK
-	if Loadout.owns(category, slug):
+	if category == "ui_theme" and slug == AppTheme.theme_id:
+		text = "In use"
+		color = AppTheme.readable_text(AppTheme.MINT.darkened(0.25))
+	elif Loadout.owns(category, slug):
 		text = "Owned"
-		color = AppTheme.MINT.darkened(0.25)
+		color = AppTheme.readable_text(AppTheme.MINT.darkened(0.25))
 	elif not Loadout.available(category, slug):
 		text = "Back %s" % Loadout.returns_text(category, slug)
 		color = AppTheme.MUTED
@@ -923,7 +928,12 @@ func _price_label(category: String, slug: String) -> Label:
 ## The main button: Buy, Owned (opens My Board), Returns on a date, or Log in to buy.
 func _action(category: String, slug: String, height: float) -> Button:
 	var b: Button
-	if Loadout.owns(category, slug):
+	if category == "ui_theme" and Loadout.owns(category, slug):
+		# Interface themes are used from here: the whole interface changes at once.
+		var worn := slug == AppTheme.theme_id and not ui.is_trying_ui_theme()
+		b = AppTheme.button("In use" if worn else "Use", "Ghost", _use_theme.bind(slug), height)
+		b.disabled = worn
+	elif Loadout.owns(category, slug):
 		# Owned: a quiet button, so a page of things you have doesn't shout.
 		b = AppTheme.button("Wear it" if category != "taunt" else "Owned", "Ghost", _use_on_board.bind(category, slug), height)
 		b.disabled = category == "taunt"
@@ -962,7 +972,8 @@ func _buy(category: String, slug: String) -> void:
 	_buying = false
 	var item := CosmeticCatalog.info(category, slug)
 	if res.ok:
-		ui.toast("Unlocked %s! Wear it on My Board." % str(item.get("name", slug)), AppTheme.MINT)
+		var next := "Tap Use to switch to it." if category == "ui_theme" else "Wear it on My Board."
+		ui.toast("Unlocked %s! %s" % [str(item.get("name", slug)), next], AppTheme.MINT)
 	elif res.status == 401:
 		ui.require_login("shop")
 	else:
@@ -978,6 +989,19 @@ func _use_on_board(category: String, slug: String) -> void:
 	if category != "topper":
 		Loadout.equip(category, slug)
 	ui.show_screen("my_board", {"category": category, "place": slug if category == "topper" else ""})
+
+
+## Wears an owned interface theme: the shop comes back in it, on the Interface Themes page.
+func _use_theme(slug: String) -> void:
+	ui.close_dialog()
+	ui.apply_ui_theme(slug, true, {"category": "ui_theme"})
+	Loadout.equip("ui_theme", slug)
+
+
+## Puts an interface theme on for a look; the bar along the bottom keeps it or goes back.
+func _try_theme(slug: String) -> void:
+	ui.close_dialog()
+	ui.try_ui_theme(slug, {"category": "ui_theme"})
 
 
 func _rarity_color(rarity: String) -> Color:
@@ -1025,7 +1049,12 @@ func _open_sheet(category: String, slug: String) -> void:
 	var main := _action(category, slug, 56)
 	main.add_theme_font_size_override("font_size", 21)
 	box.add_child(main)
-	if category != "taunt":  # Taunts aren't worn; their picture plays the throw.
+	if category == "ui_theme":  # Tried on the whole interface, not on the board.
+		if slug != AppTheme.theme_id:
+			var try_theme := AppTheme.button("Try it", "Accent", _try_theme.bind(slug), 50)
+			try_theme.add_theme_font_size_override("font_size", 17)
+			box.add_child(try_theme)
+	elif category != "taunt":  # Taunts aren't worn; their picture plays the throw.
 		var try := AppTheme.button("Try on My Board", "Accent", _try_on_board.bind(category, slug), 50)
 		try.add_theme_font_size_override("font_size", 17)
 		box.add_child(try)

@@ -5,7 +5,8 @@ extends RefCounted
 ##
 ## - colors: ink (text and outlines), paper (cards), surface (rows and fields), muted (secondary
 ##   text), line (panel borders), outline (text outlines), yellow / red (the theme's warning and
-##   error hues), focus (caret and focused field), glow (the title backdrop), title (big titles).
+##   error hues), focus (caret and focused field), glow (the title backdrop), title (big titles),
+##   page (full-screen pages such as the shop; paper a shade darker when missing).
 ## - buttons: background and text colour of each button kind.
 ## - fonts: {path, wght, spacing [top, bottom]} for "heading" (bold UI text: pills, tiles, chips,
 ##   AppTheme.heading_font()), "body" and optionally "display", a wider showpiece face for buttons,
@@ -17,6 +18,9 @@ extends RefCounted
 ##   slanted with a glow; pixel: square with a blocky lip; ink: hand-cut corners with a printed
 ##   shadow), radii, borders and shadows of cards, rows, bars, fields, pills and tooltips.
 ## - dashboard: a tint in DashboardThemes' format for the home screen.
+## - shop info (the "ui_theme" cosmetic category, see CosmeticCatalog): name, desc, rarity (its
+##   price), collection (its shelf on the shop's Themes tab) and swatch. Cartoon Candy is free; the
+##   rest are bought in the shop and worn through Loadout's "ui_theme" slot.
 ##
 ## Content surfaces stay light with dark ink in every theme, so text coloured in code (AppTheme.INK
 ## on cards, light wells, white rows) stays readable; the darker themes carry their mood in the
@@ -31,11 +35,13 @@ const THEMES := {
 	"candy": {
 		"name": "Cartoon Candy",
 		"blurb": "Bright, bouncy and chunky.",
+		"desc": "The original look: bright candy buttons, cream cards and chunky cartoon lettering.",
+		"rarity": "common", "collection": "cute_candy", "swatch": [Color("ff4f8b"), Color("fff8ec"), Color("3d8bff")],
 		"colors": {
 			"ink": Color("1d1736"), "paper": Color("fff8ec"), "surface": Color("ffffff"), "muted": Color("6e678c"),
 			"line": Color("1d1736"), "outline": Color("1d1736"), "yellow": Color("ffcf3f"), "red": Color("ff5a5f"),
 			"silver": Color("b9c2d6"), "focus": Color("ff4f8b"), "glow": Color("fff8ec"), "title": Color("ffffff"),
-			"disabled": Color("c9c4d9"),
+			"disabled": Color("c9c4d9"), "page": Color("f6e8d4"),
 		},
 		"buttons": {
 			"Primary": [Color("ff4f8b"), Color.WHITE], "Secondary": [Color("3d8bff"), Color.WHITE],
@@ -62,6 +68,8 @@ const THEMES := {
 	"tactical": {
 		"name": "Tactical Ops",
 		"blurb": "Olive drab, stencil type, cut corners.",
+		"desc": "Olive drab and sand, stencil lettering and cut-corner buttons, like a field operations console.",
+		"rarity": "epic", "collection": "military_classic", "swatch": [Color("d9741c"), Color("e9e5d3"), Color("4b5a2a")],
 		"colors": {
 			"ink": Color("1b2013"), "paper": Color("e9e5d3"), "surface": Color("f4f1e6"), "muted": Color("545b45"),
 			"line": Color("2b3320"), "outline": Color("141810"), "yellow": Color("c9a227"), "red": Color("a3271c"),
@@ -93,6 +101,8 @@ const THEMES := {
 	"royal": {
 		"name": "Midnight Royal",
 		"blurb": "Midnight blue, ivory and gold leaf.",
+		"desc": "Midnight blue and ivory with gold trim and engraved capitals, fit for a palace war room.",
+		"rarity": "legendary", "collection": "royal_gold", "swatch": [Color("1f2a66"), Color("f7f2e6"), Color("d4a843")],
 		"colors": {
 			"ink": Color("151b3d"), "paper": Color("f7f2e6"), "surface": Color("fffcf5"), "muted": Color("545a7a"),
 			"line": Color("a8842f"), "outline": Color("0d1230"), "yellow": Color("d4a843"), "red": Color("9e1b2f"),
@@ -125,6 +135,8 @@ const THEMES := {
 	"minimal": {
 		"name": "Sleek Minimal",
 		"blurb": "Clean white, crisp type, one blue.",
+		"desc": "Clean white cards, crisp modern type and one calm blue. Nothing in the way.",
+		"rarity": "rare", "collection": "classics", "swatch": [Color("2563eb"), Color("ffffff"), Color("16181d")],
 		"colors": {
 			"ink": Color("16181d"), "paper": Color("ffffff"), "surface": Color("f4f5f7"), "muted": Color("5b616e"),
 			"line": Color("dfe2e8"), "outline": Color("16181d"), "yellow": Color("f5b301"), "red": Color("dc2626"),
@@ -157,6 +169,8 @@ const THEMES := {
 	"neon": {
 		"name": "Neon Cyber",
 		"blurb": "Glowing edges on a midnight grid.",
+		"desc": "Glowing magenta and cyan, slanted buttons and futuristic type on a midnight grid.",
+		"rarity": "legendary", "collection": "cyber_neon", "swatch": [Color("ff2bd6"), Color("0e0a24"), Color("00d8ff")],
 		"colors": {
 			"ink": Color("0e0a24"), "paper": Color("f0eefc"), "surface": Color("fbfaff"), "muted": Color("4b4670"),
 			"line": Color("6c3cff"), "outline": Color("0e0a24"), "yellow": Color("e8ff2b"), "red": Color("d4143c"),
@@ -189,6 +203,8 @@ const THEMES := {
 	"pixel": {
 		"name": "Retro Pixel",
 		"blurb": "Square corners and 8-bit type.",
+		"desc": "Square corners, blocky shadows and 8-bit lettering straight out of an arcade cabinet.",
+		"rarity": "rare", "collection": "toys_fun", "swatch": [Color("e43b44"), Color("f2eee3"), Color("0076b8")],
 		"colors": {
 			"ink": Color("181425"), "paper": Color("f2eee3"), "surface": Color("fffdf6"), "muted": Color("5a5368"),
 			"line": Color("181425"), "outline": Color("181425"), "yellow": Color("feae34"), "red": Color("a22633"),
@@ -219,6 +235,8 @@ const THEMES := {
 	"ink": {
 		"name": "Ink & Paper",
 		"blurb": "Brush lettering on warm parchment.",
+		"desc": "Brush lettering on warm parchment, hand-cut corners and a printed shadow.",
+		"rarity": "rare", "collection": "great_wave", "swatch": [Color("b3261e"), Color("f3ecdc"), Color("1f3a5f")],
 		"colors": {
 			"ink": Color("1e1a17"), "paper": Color("f3ecdc"), "surface": Color("faf6ec"), "muted": Color("5e5549"),
 			"line": Color("1e1a17"), "outline": Color("1e1a17"), "yellow": Color("d9a441"), "red": Color("a3241a"),
@@ -251,6 +269,8 @@ const THEMES := {
 	"wood": {
 		"name": "Wood & Brass",
 		"blurb": "Walnut, polished brass and parchment.",
+		"desc": "Walnut and polished brass with slab-serif lettering, like an old officers' club.",
+		"rarity": "epic", "collection": "steampunk", "swatch": [Color("7a2e1a"), Color("f3e7cc"), Color("c9a24a")],
 		"colors": {
 			"ink": Color("2a1a0c"), "paper": Color("f3e7cc"), "surface": Color("fbf4e2"), "muted": Color("6a5238"),
 			"line": Color("8a6424"), "outline": Color("1e1208"), "yellow": Color("c9a24a"), "red": Color("9b2a1c"),

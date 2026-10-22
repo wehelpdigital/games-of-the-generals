@@ -24,6 +24,7 @@ static var RED := Color("ff5a5f")  ## Errors and danger.
 static var MUTED := Color("6e678c")  ## Secondary text.
 static var SILVER := Color("b9c2d6")
 static var SURFACE := Color("ffffff")  ## Rows and text fields.
+static var PAGE := Color("f6e8d4")  ## Full-screen pages (the shop).
 static var LINE := Color("1d1736")  ## Panel borders.
 static var OUTLINE := Color("1d1736")  ## Outlines and shadows behind light text.
 static var FOCUS := Color("ff4f8b")  ## Focused fields and the caret.
@@ -142,7 +143,7 @@ static func card(kind := "Card") -> PanelContainer:
 
 
 ## A coloured rounded "pill" (status chips, prices, badges). Text that would be hard to read on
-## `bg` switches to ink or white.
+## `bg` gets an ink outline (themes with outlined text) or switches to ink or white.
 static func pill(text: String, bg: Color, fg := Color.WHITE, size := 18) -> PanelContainer:
 	var p := PanelContainer.new()
 	var shape: Dictionary = _spec["shape"]
@@ -152,9 +153,10 @@ static func pill(text: String, bg: Color, fg := Color.WHITE, size := 18) -> Pane
 	style.content_margin_right = 14
 	p.add_theme_stylebox_override("panel", style)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var l := label(text, "", size, readable_on(bg, fg))
+	var l := label(text, "", size)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_font_override("font", heading_font())
+	_pill_text(l, bg, fg)
 	p.add_child(l)
 	return p
 
@@ -163,18 +165,44 @@ static func pill(text: String, bg: Color, fg := Color.WHITE, size := 18) -> Pane
 static func set_pill(p: PanelContainer, text: String, bg: Color, fg := Color.WHITE) -> void:
 	var l := p.get_child(0) as Label
 	l.text = text
-	l.add_theme_color_override("font_color", readable_on(bg, fg))
+	_pill_text(l, bg, fg)
 	var style := p.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
 	style.bg_color = bg
 	p.add_theme_stylebox_override("panel", style)
 
 
-## `preferred` when it is readable on `bg` (3:1, for bold display text), else whichever of ink or
-## white reads better.
-static func readable_on(bg: Color, preferred := Color.WHITE) -> Color:
-	if bg.a < 0.5 or UiThemes.contrast(preferred, bg) >= 3.0:
+## Pill text reads at 4.5:1: light text keeps its colour with an outline in themes that outline
+## text (Cartoon Candy, Retro Pixel), otherwise it turns ink or white.
+static func _pill_text(l: Label, bg: Color, fg: Color) -> void:
+	var outline := 0
+	var color := fg
+	if UiThemes.contrast(fg, bg) < 4.5:
+		if int(_spec["shape"]["text_outline"]) > 0 and UiThemes.contrast(fg, OUTLINE) >= 4.5 and UiThemes.contrast(OUTLINE, bg) >= 3.0:
+			outline = 4 if l.get_theme_font_size("font_size") >= 18 else 3
+		else:
+			color = readable_on(bg, fg, 4.5)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", OUTLINE)
+	l.add_theme_constant_override("outline_size", outline)
+
+
+## `preferred` when it is readable on `bg` (3:1 by default, for bold display text), else whichever
+## of ink or white reads better.
+static func readable_on(bg: Color, preferred := Color.WHITE, ratio := 3.0) -> Color:
+	if bg.a < 0.5 or UiThemes.contrast(preferred, bg) >= ratio:
 		return preferred
 	return INK if UiThemes.contrast(INK, bg) >= UiThemes.contrast(Color.WHITE, bg) else Color.WHITE
+
+
+## `color` darkened (or, on a dark `bg`, lightened) just enough to read as text on `bg`: for
+## coloured captions such as rarities, prices and "Owned".
+static func readable_text(color: Color, bg := PAPER, ratio := 4.5) -> Color:
+	var dark_bg := UiThemes.contrast(bg, Color.BLACK) < UiThemes.contrast(bg, Color.WHITE)
+	for i in 12:
+		if UiThemes.contrast(color, bg) >= ratio:
+			break
+		color = color.lightened(0.15) if dark_bg else color.darkened(0.12)
+	return color
 
 
 ## The theme's button shape in any colour, for buttons coloured in code. `state`: "normal",
@@ -375,6 +403,7 @@ static func _use(id: String) -> void:
 	MUTED = c["muted"]
 	SILVER = c["silver"]
 	SURFACE = c["surface"]
+	PAGE = c.get("page", c["paper"].darkened(0.05))
 	LINE = c["line"]
 	OUTLINE = c["outline"]
 	FOCUS = c["focus"]
@@ -429,7 +458,7 @@ static func _build(spec: Dictionary) -> Theme:
 			theme.set_constant("outline_size", type, shape["text_outline"])
 
 	theme.set_type_variation("CardPanel", "PanelContainer")
-	var card_style := _shape_box(spec, c["paper"], shape["card_radius"], shape["card_border"], c["line"])
+	var card_style := shape_box(spec, c["paper"], shape["card_radius"], shape["card_border"], c["line"])
 	card_style.set_content_margin_all(26)
 	var shadow: Array = shape["card_shadow"]
 	card_style.shadow_color = Color(shape.get("shadow_color", c["outline"]), shadow[0])
@@ -438,14 +467,14 @@ static func _build(spec: Dictionary) -> Theme:
 	theme.set_stylebox("panel", "CardPanel", card_style)
 
 	theme.set_type_variation("RowPanel", "PanelContainer")
-	var row := _shape_box(spec, c["surface"], shape["row_radius"], shape["row_border"], shape.get("row_line", c["line"]))
+	var row := shape_box(spec, c["surface"], shape["row_radius"], shape["row_border"], shape.get("row_line", c["line"]))
 	row.set_content_margin_all(10)
 	row.content_margin_left = 14
 	row.content_margin_right = 12
 	theme.set_stylebox("panel", "RowPanel", row)
 
 	theme.set_type_variation("BarPanel", "PanelContainer")
-	var bar := _shape_box(spec, Color(c["paper"], 0.94), shape["bar_radius"], shape["bar_border"], c["line"])
+	var bar := shape_box(spec, Color(c["paper"], 0.94), shape["bar_radius"], shape["bar_border"], c["line"])
 	bar.set_content_margin_all(8)
 	bar.content_margin_left = 14
 	bar.content_margin_right = 14
@@ -470,7 +499,7 @@ static func _build(spec: Dictionary) -> Theme:
 	theme.set_font_size("font_size", "MutedLabel", 18)
 	theme.set_color("font_color", "MutedLabel", c["muted"])
 
-	var input := _shape_box(spec, c["surface"], shape["field_radius"], shape["field_border"], shape.get("field_line", c["line"]))
+	var input := shape_box(spec, c["surface"], shape["field_radius"], shape["field_border"], shape.get("field_line", c["line"]))
 	input.content_margin_left = 16
 	input.content_margin_right = 16
 	input.content_margin_top = 10
@@ -486,17 +515,17 @@ static func _build(spec: Dictionary) -> Theme:
 	theme.set_color("selection_color", "LineEdit", Color(c["focus"], 0.3))
 
 	var square := shape.get("pixel", false) as bool
-	var scroll_grab := _shape_box(spec, Color(c["ink"], 0.5), 0 if square else 8, 0, c["ink"])
+	var scroll_grab := shape_box(spec, Color(c["ink"], 0.5), 0 if square else 8, 0, c["ink"])
 	scroll_grab.set_content_margin_all(4)
 	theme.set_stylebox("grabber", "VScrollBar", scroll_grab)
 	theme.set_stylebox("grabber_highlight", "VScrollBar", scroll_grab)
 	theme.set_stylebox("grabber_pressed", "VScrollBar", scroll_grab)
-	var scroll_bg := _shape_box(spec, Color(c["ink"], 0.08), 0 if square else 8, 0, c["ink"])
+	var scroll_bg := shape_box(spec, Color(c["ink"], 0.08), 0 if square else 8, 0, c["ink"])
 	scroll_bg.set_content_margin_all(4)
 	theme.set_stylebox("scroll", "VScrollBar", scroll_bg)
 
 	# Tooltips: a dark card with light text (Label's ink colour would vanish on them).
-	var tip := _shape_box(spec, c["ink"], shape["tip_radius"], 3, c["paper"])
+	var tip := shape_box(spec, c["ink"], shape["tip_radius"], 3, c["paper"])
 	tip.content_margin_left = 14
 	tip.content_margin_right = 14
 	tip.content_margin_top = 8
@@ -532,7 +561,7 @@ static func _button_box(spec: Dictionary, bg: Color, state: String, font_size :=
 		"disabled":
 			face = bg.lerp(c.get("disabled", c["silver"].lerp(c["paper"], 0.35)), 0.7)
 	var border: int = shape["button_border"]
-	var s := _shape_box(spec, face, shape["button_radius"], border, shape.get("button_line", c["line"]))
+	var s := shape_box(spec, face, shape["button_radius"], border, shape.get("button_line", c["line"]))
 	var lip: int = shape["lip"]
 	var drop := 0.0  # How far the face moves down when pressed.
 	if style in ["candy", "chamfer", "pixel"] and lip > border:
@@ -574,12 +603,12 @@ static func _candy(bg: Color, pressed: bool) -> StyleBoxFlat:
 
 
 static func _box(bg: Color, radius: int, border: int, border_color: Color) -> StyleBoxFlat:
-	return _shape_box(_spec, bg, radius, border, border_color)
+	return shape_box(_spec, bg, radius, border, border_color)
 
 
-## A flat box in the theme's corner style: round, chamfered (cut corners), hand-cut (uneven
-## corners) or pixel-square without antialiasing.
-static func _shape_box(spec: Dictionary, bg: Color, radius: int, border: int, border_color: Color) -> StyleBoxFlat:
+## A flat box in a theme's corner style (UiThemes.get_spec(id)): round, chamfered (cut corners),
+## hand-cut (uneven corners) or pixel-square without antialiasing.
+static func shape_box(spec: Dictionary, bg: Color, radius: int, border: int, border_color: Color) -> StyleBoxFlat:
 	var shape: Dictionary = spec["shape"]
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg

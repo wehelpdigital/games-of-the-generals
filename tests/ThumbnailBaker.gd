@@ -89,6 +89,9 @@ func _ready() -> void:
 
 
 func _bake(category: String, slug: String) -> void:
+	if category == "ui_theme":
+		await _bake_ui_theme(slug)
+		return
 	var look := Loadout.complete({})
 	var one := [{"id": "a", "side": Ranks.WHITE, "x": 4, "y": 2, "rank": "G5"}]
 	var pieces: Array = one
@@ -189,6 +192,27 @@ func _start_clip(slug: String) -> Array[float]:
 	if slug == ClipStyles.CLASSIC:
 		return [0.45, 0.7, 0.82, 0.86, 0.92, 1.05, 1.25, 1.6]
 	return [0.5, 0.82, 0.96, 1.06, 1.16, 1.3, 1.5, 1.75]
+
+
+## An interface theme: a little mock screen in it (UiThemePreview), drawn at twice the still's size
+## and scaled down like the 3D pictures.
+func _bake_ui_theme(slug: String) -> void:
+	var view := SubViewport.new()
+	view.size = STILL * 2
+	view.size_2d_override = STILL
+	view.size_2d_override_stretch = true
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(view)
+	var preview := UiThemePreview.new(slug)
+	preview.size = Vector2(STILL)
+	view.add_child(preview)
+	for i in 3:
+		await RenderingServer.frame_post_draw
+	var image := view.get_texture().get_image()
+	image.convert(Image.FORMAT_RGBA8)
+	image.resize(STILL.x, STILL.y, Image.INTERPOLATE_LANCZOS)
+	_save(image, "ui_theme", slug)
+	view.queue_free()
 
 
 ## A Featured Board: the whole look on your side with a full army, seen from behind your half so

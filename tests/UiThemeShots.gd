@@ -5,7 +5,8 @@ extends SmokeTestBase
 ## that each button's capitals sit centred on its visible face (above any lip). Real renderer:
 ##   godot --path . --rendering-driver opengl3 --resolution 1280x720 res://tests/UiThemeShots.tscn -- --out=<dir>
 ## Phone: --resolution 390x844 and --device=phone_portrait (adds a "phone_" prefix).
-## --themes=a,b picks themes; --only=<shot prefix> (title, dash, shop, hud, dialog, settings, buttons).
+## --themes=a,b picks themes; --only=<shot prefix> (title, dash, shop, hud, dialog, settings, buttons,
+## locked: Settings in a paid shop, where themes you don't own say Get in shop).
 
 const KINDS := ["Primary", "Secondary", "Accent", "Success", "Danger", "Ghost"]
 const CENTRE_TOLERANCE := 2.0  # Pixels the capitals' middle may sit off the face's middle.
@@ -59,6 +60,20 @@ func _ready() -> void:
 			await frames(3)
 		if _wanted("buttons"):
 			await _buttons(id)
+
+	if _wanted("locked"):
+		ui.apply_ui_theme(UiThemes.DEFAULT, false)
+		Loadout.set("_server_test_mode", false)
+		Loadout.set("_owned", {"ui_theme/minimal": true})
+		Loadout.set("_shop_loaded", true)
+		ui.show_screen("settings", {"back": "dashboard"})
+		await _shot("candy", "locked", 0.9)
+		var locked := 0
+		for tile: Node in (ui.screen("settings").get("_theme_grid") as Node).get_children():
+			locked += 1 if tile.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == "Get in shop") else 0
+		check(locked == UiThemes.ORDER.size() - 2, "paid shop: Settings marks the %d themes you don't own" % locked)
+		Loadout.set("_server_test_mode", null)
+		Loadout.set("_owned", {})
 
 	_log_out()
 	ui.apply_ui_theme(UiThemes.DEFAULT, false)

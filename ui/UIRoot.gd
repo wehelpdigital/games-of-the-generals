@@ -34,6 +34,8 @@ var _cut_in: ClashCutIn
 var _settings := ConfigFile.new()
 var _args := {}  # Screen name -> the args it was last opened with.
 var _stale := {}  # Screens built before the interface theme changed; rebuilt when next shown.
+var _trial_from := ""  # While trying an interface theme on: the one to go back to.
+var _trial_bar: Control
 
 
 func _ready() -> void:
@@ -65,6 +67,7 @@ func _ready() -> void:
 	_settings.load(SETTINGS_FILE)
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), bool(setting("sound_off", false)))
 	GameSession.match_loaded.connect(_on_match_loaded)
+	Loadout.changed.connect(_on_loadout_changed)
 	if WebTextInput.wanted():
 		add_child(WebTextInput.new())  # Reliable phone keyboards for text fields in the browser.
 
@@ -212,13 +215,15 @@ func _on_match_loaded(_view: Dictionary) -> void:
 
 # --- Interface themes ---------------------------------------------------------------------------
 
-## Switches the interface theme (UiThemes) and saves it. The shared Theme restyles every control at
-## once; the open screen is rebuilt and reopened in place (same args and scroll position) so colours
-## its script picked also change, and every other screen is rebuilt the next time it opens. The
-## match HUD waits for the next match.
-func apply_ui_theme(theme_id: String, save := true) -> void:
+## Switches the interface theme (UiThemes) and saves it on this device. The shared Theme restyles
+## every control at once; the open screen is rebuilt and reopened in place (same args, or
+## `reopen`, and scroll position) so colours its script picked also change, and every other screen
+## is rebuilt the next time it opens. The match HUD waits for the next match. Players choose themes
+## through Loadout's "ui_theme" slot (owned ones only), which calls this.
+func apply_ui_theme(theme_id: String, save := true, reopen: Variant = null) -> void:
 	if save:
 		set_setting("ui_theme", theme_id)
+		_close_trial()  # Choosing a theme ends trying one on.
 	AppTheme.apply_theme(theme_id)
 	for screen_name: String in _screens:
 		_stale[screen_name] = true
@@ -230,9 +235,70 @@ func apply_ui_theme(theme_id: String, save := true) -> void:
 		_rebuild_screen(current_name)
 		var fresh: Screen = _screens[current_name]
 		fresh.visible = true
+		if reopen is Dictionary:
+			_args[current_name] = reopen
 		fresh.open(_args.get(current_name, {}))
 		_restore_scroll.call_deferred(fresh, scrolls)
+	if _trial_bar != null:
+		_root.move_child(_trial_bar, _overlay.get_index())  # Still above the rebuilt screen.
 	ui_theme_changed.emit(AppTheme.theme_id)
+
+
+## The shop's Try it: puts a theme on without keeping it. A bar (ThemeTrialBar) offers to keep it,
+## buying it first when needed, or to go back; restarting the game goes back too.
+func try_ui_theme(theme_id: String, reopen := {}) -> void:
+	if _trial_from == "":
+		_trial_from = AppTheme.theme_id
+	if theme_id == _trial_from:
+		end_ui_theme_trial(false)
+		return
+	apply_ui_theme(theme_id, false, reopen)
+	if _trial_bar != null:
+		_trial_bar.queue_free()
+	_trial_bar = ThemeTrialBar.new(self, theme_id)
+	_root.add_child(_trial_bar)
+	_root.move_child(_trial_bar, _overlay.get_index())  # Over the screens, under dialogs and toasts.
+
+
+## Ends a try-on: `keep` wears the theme (it must be owned by then), otherwise the one from before
+## comes back.
+func end_ui_theme_trial(keep: bool) -> void:
+	if _trial_from == "":
+		return
+	var back := _trial_from
+	_close_trial()
+	if keep and Loadout.owns("ui_theme", AppTheme.theme_id):
+		Loadout.equip("ui_theme", AppTheme.theme_id)
+		set_setting("ui_theme", AppTheme.theme_id)
+	else:
+		apply_ui_theme(back, false)
+
+
+func is_trying_ui_theme() -> bool:
+	return _trial_from != ""
+
+
+func _close_trial() -> void:
+	_trial_from = ""
+	if _trial_bar != null:
+		_trial_bar.queue_free()
+		_trial_bar = null
+
+
+## The worn interface theme changed (picked in Settings or the shop, adopted from the account at
+## login, or reset because it isn't owned).
+func _on_loadout_changed(category: String, slug: String) -> void:
+	if category != "ui_theme":
+		return
+	if slug != AppTheme.theme_id:
+		_wear_ui_theme.call_deferred(slug)
+	elif not is_trying_ui_theme():
+		set_setting("ui_theme", slug)
+
+
+func _wear_ui_theme(slug: String) -> void:
+	if slug != AppTheme.theme_id:  # The caller may have applied it already (the shop's Use).
+		apply_ui_theme(slug)
 
 
 func _screen_scripts() -> Dictionary:

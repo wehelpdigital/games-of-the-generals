@@ -55,14 +55,15 @@ func _ready() -> void:
 	body.add_child(AppTheme.button("Credits", "Ghost", func() -> void: ui.show_screen("credits", {"back": "settings"}), 48))
 
 	get_viewport().size_changed.connect(_layout)
+	Loadout.shop_updated.connect(func() -> void:
+		if visible:
+			_fill_themes())  # Bought or logged in: what you own may have changed.
 	_layout()
 
 
 func open(args: Dictionary) -> void:
 	_back = str(args.get("back", _back))  # Coming back from Sound test or Credits keeps the way out.
-	if _theme_grid.get_child_count() == 0:  # Not at boot: the previews load every theme's fonts.
-		for id: String in UiThemes.ORDER:
-			_theme_grid.add_child(_theme_tile(id))
+	_fill_themes()  # Here, not at boot: the previews load every theme's fonts.
 	_layout()
 	_update_graphics_note()
 	AppTheme.pop_in(_page["card"])
@@ -85,17 +86,25 @@ func _go_back() -> void:
 		ui.home()
 
 
+func _fill_themes() -> void:
+	ProfileUi.clear(_theme_grid)
+	for id: String in UiThemes.ORDER:
+		_theme_grid.add_child(_theme_tile(id))
+
+
 ## A live preview of an interface theme: a little card in its paper, border and heading font with
-## three of its buttons. Tapping it switches the whole interface (UIRoot rebuilds this screen).
+## three of its buttons. Tapping one you own switches the whole interface (UIRoot rebuilds this
+## screen); the others are marked Get in shop and open it there.
 func _theme_tile(id: String) -> Button:
 	var spec := UiThemes.get_spec(id)
 	var preview := AppTheme.preview_theme(id)
 	var on := id == AppTheme.theme_id
+	var usable := on or Loadout.owns("ui_theme", id)
 	var tile := Button.new()
 	tile.custom_minimum_size = Vector2(0, 112)
 	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tile.focus_mode = Control.FOCUS_NONE
-	tile.tooltip_text = "%s: %s" % [spec["name"], spec["blurb"]]
+	tile.tooltip_text = "%s: %s" % [spec["name"], spec["blurb"]] if usable else "%s: get it in the shop" % spec["name"]
 	var ring := StyleBoxFlat.new()  # The current theme gets a thick ring; the others a hover hint.
 	ring.draw_center = false
 	ring.set_corner_radius_all(16)
@@ -150,12 +159,23 @@ func _theme_tile(id: String) -> Button:
 		chip.add_child(text)
 		chips.add_child(chip)
 	column.add_child(chips)
+	if not usable:
+		column.modulate.a = 0.45  # Faded, with the way to get it on top.
+		var badge := AppTheme.pill("Get in shop", AppTheme.INK, Color.WHITE, 14)
+		badge.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+		badge.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		badge.grow_vertical = Control.GROW_DIRECTION_BOTH
+		tile.add_child(badge)
 	return tile
 
 
 func _pick_theme(id: String) -> void:
-	if id != AppTheme.theme_id:
-		ui.apply_ui_theme(id)
+	if id == AppTheme.theme_id:
+		return
+	if Loadout.owns("ui_theme", id):
+		Loadout.equip("ui_theme", id)  # UIRoot puts it on (and the account remembers it).
+	else:
+		ui.show_screen("shop", {"category": "ui_theme", "item": id})
 
 
 ## A row of candy buttons where exactly one is lit (like tabs).

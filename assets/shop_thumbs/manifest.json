@@ -638,6 +638,14 @@
 "trail/trail_spray_paint": "e4217703",
 "trail/trail_stardust": "49d1e8e8",
 "trail/trail_thruster": "21568750",
-"trail/trail_warp": "2ec0c460"
+"trail/trail_warp": "2ec0c460",
+"ui_theme/candy": "254728e3",
+"ui_theme/ink": "f2081a36",
+"ui_theme/minimal": "817f11ca",
+"ui_theme/neon": "6fb6c868",
+"ui_theme/pixel": "149f1fbf",
+"ui_theme/royal": "89b8d845",
+"ui_theme/tactical": "9e0db3e1",
+"ui_theme/wood": "db6f93da"
 }
 }

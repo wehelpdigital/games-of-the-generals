@@ -28,7 +28,8 @@ var _right: VBoxContainer
 var _host_row: BoxContainer
 var _list_scroll: ScrollContainer
 var _back_button: Button
-var _side := false  # Landscape side-by-side layout: room rows use their compact form.
+var _side := false  # Landscape side-by-side layout.
+var _compact_rows := false  # Room rows in their compact form (see _layout()).
 var _rooms: Array = []
 
 
@@ -136,8 +137,12 @@ func _layout() -> void:
 		return
 	var view := get_viewport().get_visible_rect().size
 	var side := view.x > view.y and view.y < SHORT_HEIGHT
-	var changed := side != _side
+	# Compact room rows: phones, the landscape right column, and screens too narrow for the full
+	# 680 px card (portrait tablets).
+	var compact := side or UiScale.narrow(self) or view.x < 720.0
+	var changed := compact != _compact_rows
 	_side = side
+	_compact_rows = compact
 	if changed and not _rooms.is_empty():
 		show_rooms(_rooms)
 	_columns.vertical = not side
@@ -151,9 +156,10 @@ func _layout() -> void:
 	_card.custom_minimum_size.x = minf(1000.0 if side else 680.0, view.x - gap * 2.0 - 8.0)  # A little slack inside the page margin.
 
 
-## Room rows in their compact form: on phone-width screens, and in the landscape right column.
+## Room rows in their compact form: on phone-width screens, portrait tablets and in the landscape
+## right column.
 func _compact() -> bool:
-	return _side or UiScale.narrow(self)
+	return _compact_rows
 
 
 func close() -> void:

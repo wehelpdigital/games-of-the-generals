@@ -40,6 +40,11 @@ func _ready() -> void:
 	_test_fifth_wave_intel()
 	_test_fifth_wave_tactics_and_traps()
 	_test_fifth_wave_support()
+	_test_sixth_wave_clock_and_intel()
+	_test_sixth_wave_tactics()
+	_test_sixth_wave_traps()
+	_test_sixth_wave_support()
+	_test_sixth_wave_cards()
 	_test_brain_soak()
 	_test_brain_counter_plans()
 	print("\n%s (%d failure%s)" % ["PASS" if failures == 0 else "FAIL", failures, "" if failures == 1 else "s"])
@@ -1426,7 +1431,7 @@ func _hand(a: LocalArbiter, side: String) -> Array:
 
 func _test_fifth_wave_clock() -> void:
 	print("Fifth wave: clock")
-	check(PowerupLibrary.ids().size() == 163, "the library holds 163 cards")
+	check(PowerupLibrary.ids().size() >= 163, "the library holds the fifth wave's 163 cards")
 	var a := _quiet(45)
 	var spin: int = a.use_powerup(W, "clock_roulette")["result"]["private"]["seconds"]
 	check(spin in [30, -15] and _has_effect(a, B, "opponent", "clock_roulette"), "Clock Roulette spins +30 or -15, in public")
@@ -1761,6 +1766,469 @@ func _test_fifth_wave_support() -> void:
 
 	for id: String in ["clear_signal", "lucky_coin", "lockbox", "insurance", "valor", "deep_cover", "counter_surveillance", "card_counter"]:
 		a = _quiet()
+		var used := a.use_powerup(W, id)
+		check(used["ok"] and used["event"]["public"].is_empty() and a.rules_view(B)["effects"]["opponent"].is_empty() and a.rules_view(B)["revealed"].is_empty(),
+			"%s shows them nothing but its name" % id)
+
+
+# --- The sixth wave (mirrors the server's PowerupGauntletTest) --------------------------------------
+
+## The two Flags plus these pieces: [[side, rank, cell], ...].
+func _field(extra: Array, seconds := 0) -> LocalArbiter:
+	var white: Array = [["FLG", Vector2i(0, 0)]]
+	var black: Array = [["FLG", Vector2i(8, 7)]]
+	for p: Array in extra:
+		(white if p[0] == W else black).append([p[1], p[2]])
+	return board(white, black, seconds)
+
+
+func _test_sixth_wave_clock_and_intel() -> void:
+	print("Sixth wave: clock and intel")
+	check(PowerupLibrary.ids().size() == 222, "the library holds 222 cards")
+	var a := _quiet(45)
+	a.loadouts[W] = ["overtime", "insight"]
+	check(a.use_powerup(W, "overtime")["error"] == "Play another card first.", "Overtime needs a card played before it")
+	a.use_powerup(W, "insight")
+	check(a.use_powerup(W, "overtime")["result"]["private"] == {"seconds": 10} and is_equal_approx(a.time_left(), 55.0), "then pays 10 s for each")
+
+	a = _quiet(45)
+	a.use_powerup(W, "chess_clock")
+	_now += 15.0
+	_shuttle(a, 2)
+	check(a.turn_allotment == 75, "Chess Clock carries the unused seconds over")
+
+	a = _quiet(45)
+	check(not a.use_powerup(W, "pressure_cooker")["ok"], "Pressure Cooker needs you behind")
+	a = _field([[W, "MAJ", Vector2i(4, 2)], [B, "CPT", Vector2i(4, 6)], [B, "PVT", Vector2i(0, 7)], [B, "PVT", Vector2i(1, 7)]], 45)
+	check(a.use_powerup(W, "pressure_cooker")["result"]["private"] == {"turns": 2, "seconds": -10}, "then squeezes 5 s per piece they're ahead")
+	move(a, Vector2i(4, 2), Vector2i(4, 3))
+	check(a.turn_allotment == 35, "off their next turns")
+
+	a = _quiet(45)
+	a.use_powerup(W, "speed_bet")
+	_shuttle(a, 2)
+	check(a.turn_allotment == 65, "Speed Bet pays a quick turn")
+	a = _quiet(45)
+	a.use_powerup(W, "speed_bet")
+	_now += 15.0
+	_shuttle(a, 2)
+	check(a.turn_allotment == 35, "and charges a slow one")
+
+	var field := [[W, "MAJ", Vector2i(4, 2)], [B, "CPT", Vector2i(4, 7)], [B, "PVT", Vector2i(8, 4)]]
+	a = _field(field)
+	var level := id_at(a, Vector2i(4, 7))
+	check(a.use_powerup(W, "compass", {"piece_id": level})["result"]["private"] == {"piece_id": level, "row": true, "column": false}, "Compass: the Flag is in its row")
+	a = _field(field)
+	var above := id_at(a, Vector2i(8, 4))
+	check(a.use_powerup(W, "compass", {"piece_id": above})["result"]["private"] == {"piece_id": above, "row": false, "column": true}, "or in its column")
+
+	a = _quiet()
+	a._mines[B] = [{"x": 1, "y": 5, "from_turn": 1, "until_turn": 10, "kind": "mine"}, {"x": 7, "y": 5, "from_turn": 1, "until_turn": 10, "kind": "tripwire"},
+		{"x": 8, "y": 4, "from_turn": 1, "until_turn": 10, "kind": "spring"}]
+	check(a.use_powerup(W, "survey")["result"]["private"] == {"counts": [1, 0, 2]}, "Survey counts their traps by third")
+
+	a = _field([[W, "PVT", Vector2i(4, 3)], [W, "MAJ", Vector2i(0, 2)], [B, "CPT", Vector2i(4, 4)]])
+	var traced := id_at(a, Vector2i(4, 4))
+	a.use_powerup(W, "tracer", {"piece_id": traced})
+	check(not _has_effect(a, B, "opponent", "tracer"), "Tracer is secret")
+	move(a, Vector2i(0, 2), Vector2i(0, 3))
+	check(move(a, Vector2i(4, 4), Vector2i(4, 3))["clash"]["outcome"] == "attacker" and a.known_rank(W, traced) == "CPT", "and names a tagged piece that survives a clash")
+
+	a = _field([[W, "MAJ", Vector2i(4, 2)], [B, "CPT", Vector2i(4, 4)]])
+	var lookout := id_at(a, Vector2i(4, 2))
+	var walker := id_at(a, Vector2i(4, 4))
+	check(a.use_powerup(W, "spotter", {"piece_id": lookout})["result"]["private"] == {"piece_id": lookout, "turns": 3}, "Spotter")
+	move(a, Vector2i(0, 0), Vector2i(0, 1))
+	move(a, Vector2i(4, 4), Vector2i(4, 3))
+	check(a.rules_view(W)["revealed"].any(func(e: Dictionary) -> bool: return e["piece_id"] == walker and e.get("group") == "officer"), "sees who stops beside it")
+
+	a = _quiet()
+	a.loadouts[W] = ["cards_on_the_table", "insight"]
+	a.loadouts[B] = ["freeze", "census"]
+	check(a.use_powerup(W, "cards_on_the_table")["result"]["private"] == {"cards": ["freeze", "census"]} and a.rules_view(B)["intel"][0]["cards"] == ["insight"],
+		"Cards on the Table shows both hands")
+
+
+func _test_sixth_wave_tactics() -> void:
+	print("Sixth wave: tactics")
+	var a := _field([[W, "MAJ", Vector2i(4, 3)], [B, "CPT", Vector2i(5, 4)], [B, "PVT", Vector2i(7, 6)]])
+	var lunger := id_at(a, Vector2i(4, 3))
+	check(a.validate(W, lunger, Vector2i(4, 3), Vector2i(5, 4)) != "", "no diagonal attacks without Lunge")
+	a.use_powerup(W, "lunge")
+	check(move(a, Vector2i(4, 3), Vector2i(5, 4))["clash"]["outcome"] == "attacker" and a._effect("lunge", W).is_empty(), "Lunge allows one diagonal attack")
+
+	a = _field([[W, "MAJ", Vector2i(4, 2)], [W, "PVT", Vector2i(6, 3)], [B, "CPT", Vector2i(4, 6)]])
+	var hopper := id_at(a, Vector2i(4, 2))
+	a.use_powerup(W, "knight_hop")
+	check(a.validate(W, id_at(a, Vector2i(0, 0)), Vector2i(0, 0), Vector2i(1, 2)) == "The Flag can't jump." and a.validate(W, hopper, Vector2i(4, 2), Vector2i(6, 3)) != "",
+		"Knight Hop: never the Flag, never onto a piece")
+	move(a, Vector2i(4, 2), Vector2i(5, 4))
+	check(_cell_of(a, hopper) == Vector2i(5, 4), "and jumps onto an empty square")
+
+	a = _field([[W, "MAJ", Vector2i(4, 3)], [B, "CPT", Vector2i(4, 4)]])
+	var shoved := a.use_powerup(W, "shove", {"piece_ids": [id_at(a, Vector2i(4, 3)), id_at(a, Vector2i(4, 4))]})
+	check(shoved["result"]["private"]["to"] == {"x": 4, "y": 5} and a.turn == W, "Shove pushes an enemy piece away")
+	a = _field([[W, "MAJ", Vector2i(4, 1)], [B, "CPT", Vector2i(4, 4)], [B, "CPT", Vector2i(4, 6)]])
+	var anchor := id_at(a, Vector2i(4, 1))
+	check(not a.use_powerup(W, "grappling_hook", {"piece_ids": [anchor, id_at(a, Vector2i(4, 6))]})["ok"], "Grappling Hook needs a clear line")
+	var hooked := a.use_powerup(W, "grappling_hook", {"piece_ids": [anchor, id_at(a, Vector2i(4, 4))]})
+	check(hooked["result"]["private"]["to"] == {"x": 4, "y": 2} and a.turn == B, "and pulls the piece up, using the turn")
+
+	a = _field([[W, "MAJ", Vector2i(1, 4)], [B, "CPT", Vector2i(2, 4)], [B, "PVT", Vector2i(6, 4)]])
+	var row := [id_at(a, Vector2i(1, 4)), id_at(a, Vector2i(2, 4)), id_at(a, Vector2i(6, 4))]
+	a.use_powerup(W, "shockwave", {"x": 4, "y": 4})
+	check(row.map(func(id: String) -> Vector2i: return _cell_of(a, id)) == [Vector2i(0, 4), Vector2i(1, 4), Vector2i(7, 4)], "Shockwave pushes a row outward")
+
+	a = _field([[W, "MAJ", Vector2i(3, 4)], [W, "CPT", Vector2i(5, 4)], [B, "PVT", Vector2i(4, 4)], [B, "PVT", Vector2i(7, 6)]])
+	var sandwiched := id_at(a, Vector2i(4, 4))
+	check(a.use_powerup(W, "pincer")["result"]["private"] == {"piece_ids": [sandwiched], "turns": 2}, "Pincer")
+	move(a, Vector2i(0, 0), Vector2i(0, 1))
+	check(a.validate(B, sandwiched, Vector2i(4, 4), Vector2i(4, 5)) == "That piece is frozen.", "freezes a sandwiched piece")
+
+	a = _field([[W, "MAJ", Vector2i(4, 3)], [B, "CPT", Vector2i(4, 4)], [B, "PVT", Vector2i(7, 6)]])
+	var raider := id_at(a, Vector2i(4, 3))
+	a.use_powerup(W, "hit_and_run")
+	check(move(a, Vector2i(4, 3), Vector2i(4, 4)).get("hit_and_run", {}).get("to") == {"x": 4, "y": 3} and _cell_of(a, raider) == Vector2i(4, 3), "Hit and Run springs back after a win")
+
+	a = _quiet()
+	check(a.use_powerup(W, "escort", {"piece_id": id_at(a, Vector2i(4, 2))})["error"] == "You have no Captain on the board.", "Escort needs a Captain")
+	a = _field([[W, "CPT", Vector2i(4, 2)], [W, "PVT", Vector2i(4, 1)], [B, "CPT", Vector2i(4, 6)]])
+	var captain := id_at(a, Vector2i(4, 2))
+	var aide := id_at(a, Vector2i(4, 1))
+	check(a.use_powerup(W, "escort", {"piece_id": aide})["result"]["private"] == {"piece_id": aide, "leader": captain}, "Escort")
+	check(move(a, Vector2i(4, 2), Vector2i(4, 3)).get("escort", {}).get("to") == {"x": 4, "y": 2} and _cell_of(a, aide) == Vector2i(4, 2), "follows its Captain")
+
+	a = _quiet()
+	a.use_powerup(W, "dig_in")
+	check(a.turn == B, "Dig In passes the turn")
+	move(a, Vector2i(4, 6), Vector2i(4, 5))
+	check(a.rules_view(W)["powerups"]["per_turn"] == 4, "for 2 more cards next turn")
+
+	a = _field([[W, "MAJ", Vector2i(4, 3)], [B, "CPT", Vector2i(4, 4)], [B, "PVT", Vector2i(7, 6)]])
+	a.loadouts[W] = ["double_or_nothing"]
+	a.use_powerup(W, "double_or_nothing")
+	check(move(a, Vector2i(4, 3), Vector2i(4, 4))["clash"].get("double_or_nothing") == {"side": W, "result": "won"} and _hand(a, W).size() == 3, "Double or Nothing pays a win")
+	a = _field([[W, "CPT", Vector2i(4, 3)], [W, "PVT", Vector2i(0, 2)], [B, "MAJ", Vector2i(4, 4)]])
+	a.loadouts[W] = ["double_or_nothing", "insight"]
+	a.use_powerup(W, "double_or_nothing")
+	check(move(a, Vector2i(4, 3), Vector2i(4, 4))["clash"]["double_or_nothing"]["result"] == "lost" and _hand(a, W) == ["double_or_nothing"], "and costs a loss")
+
+	a = _field([[W, "PVT", Vector2i(4, 3)], [B, "PVT", Vector2i(4, 4)], [B, "PVT", Vector2i(0, 7)], [B, "PVT", Vector2i(1, 7)], [B, "PVT", Vector2i(2, 7)]])
+	check(a.use_powerup(W, "resistance")["result"]["private"] == {"turns": 3}, "Resistance")
+	var uprising: Dictionary = move(a, Vector2i(4, 3), Vector2i(4, 4))["clash"]
+	check(uprising["outcome"] == "attacker" and uprising.get("resistance") == W, "turns Privates into Sergeants")
+
+	a = board([["FLG", Vector2i(0, 0)], ["PVT", Vector2i(4, 6)], ["MAJ", Vector2i(2, 2)]], [["FLG", Vector2i(4, 7)], ["CPT", Vector2i(0, 6)]])
+	var their_flag := id_at(a, Vector2i(4, 7))
+	check(not a.use_powerup(W, "sapper", {"piece_ids": [id_at(a, Vector2i(2, 2)), their_flag]})["ok"], "Sapper needs a Private next to the target")
+	a.use_powerup(W, "sapper", {"piece_ids": [id_at(a, Vector2i(4, 6)), their_flag]})
+	check(a.is_over() and a.winner == W and a.fallen(W).size() == 1, "and takes even the Flag down with it")
+
+	a = _field([[W, "MAJ", Vector2i(4, 2)], [B, "PVT", Vector2i(4, 4)]])
+	var pawn := id_at(a, Vector2i(4, 4))
+	check(a.use_powerup(W, "sharpshooter", {"piece_ids": [id_at(a, Vector2i(4, 2)), pawn]})["result"]["private"] == {"piece_id": pawn, "hit": true} and not a.pieces.has(pawn),
+		"Sharpshooter drops a Private")
+	a = _field([[W, "MAJ", Vector2i(4, 2)], [B, "CPT", Vector2i(4, 5)]])
+	check(a.use_powerup(W, "sharpshooter", {"piece_ids": [id_at(a, Vector2i(4, 2)), id_at(a, Vector2i(4, 5))]})["result"]["private"]["hit"] == false, "and misses the rest")
+
+	a = _field([[W, "PVT", Vector2i(4, 3)], [B, "CPT", Vector2i(4, 4)]])
+	var goaded := id_at(a, Vector2i(4, 4))
+	a.use_powerup(W, "provoke", {"piece_id": goaded})
+	check(_has_effect(a, B, "opponent", "provoke"), "Provoke is public")
+	move(a, Vector2i(0, 0), Vector2i(0, 1))
+	check(a.validate(B, goaded, Vector2i(4, 4), Vector2i(5, 4)) == "Provoked: that piece may only attack this turn." and a.validate(B, goaded, Vector2i(4, 4), Vector2i(4, 3)) == "",
+		"and the piece may only attack")
+
+	a = _field([[W, "MAJ", Vector2i(2, 2)], [B, "CPT", Vector2i(4, 6)]])
+	a.loadouts[W] = ["supply_cache"]
+	check(not a.use_powerup(W, "supply_cache", {"x": 2, "y": 2})["ok"], "Supply Cache goes in the middle rows")
+	a.use_powerup(W, "supply_cache", {"x": 2, "y": 3})
+	check(_has_effect(a, B, "opponent", "supply_cache"), "for both to see")
+	check(move(a, Vector2i(2, 2), Vector2i(2, 3)).get("cache") == {"x": 2, "y": 3, "side": W} and _hand(a, W).size() == 3, "and pays the first to step on it")
+
+	a = _field([[W, "MAJ", Vector2i(4, 3)], [B, "CPT", Vector2i(4, 4)], [B, "PVT", Vector2i(7, 6)]])
+	a.loadouts[W] = ["spoils_of_war"]
+	check(a.use_powerup(W, "spoils_of_war")["result"]["private"] == {"turns": 3, "cards": 2}, "Spoils of War")
+	check(move(a, Vector2i(4, 3), Vector2i(4, 4))["clash"].get("spoils") == W and _hand(a, W).size() == 2, "pays a card per kill")
+
+
+func _test_sixth_wave_traps() -> void:
+	print("Sixth wave: traps")
+	var a := _quiet()
+	a.use_powerup(W, "ice_patch", {"x": 4, "y": 3})
+	check(_has_effect(a, B, "opponent", "ice"), "Ice Patch is public")
+	var slid := move(a, Vector2i(4, 2), Vector2i(4, 3))
+	check(slid["to"] == {"x": 4, "y": 4} and slid.get("slid") == {"x": 4, "y": 3}, "and slides a piece one square further")
+
+	a = _field([[W, "MAJ", Vector2i(4, 2)], [B, "CPT", Vector2i(4, 5)], [B, "PVT", Vector2i(7, 6)]])
+	var shelled := id_at(a, Vector2i(4, 5))
+	a.use_powerup(W, "barrage", {"x": 4, "y": 5})
+	move(a, Vector2i(4, 2), Vector2i(4, 3))
+	move(a, Vector2i(7, 6), Vector2i(7, 5))
+	move(a, Vector2i(4, 3), Vector2i(4, 2))
+	check(a.validate(B, shelled, Vector2i(4, 5), Vector2i(4, 6)) == "That piece is frozen.", "Barrage lands when your next turn starts")
+
+	a = _field([[W, "MAJ", Vector2i(0, 2)], [B, "CPT", Vector2i(4, 3)]])
+	var deep := id_at(a, Vector2i(4, 3))
+	a.use_powerup(W, "no_retreat")
+	move(a, Vector2i(0, 2), Vector2i(1, 2))
+	check(a.validate(B, deep, Vector2i(4, 3), Vector2i(4, 4)) != "" and a.validate(B, deep, Vector2i(4, 3), Vector2i(5, 3)) == "", "No Retreat holds their pieces on your half")
+
+	a = _field([[W, "MAJ", Vector2i(0, 2)], [B, "CPT", Vector2i(4, 4)]])
+	var faller := id_at(a, Vector2i(4, 4))
+	a.use_powerup(W, "pitfall", {"x": 4, "y": 3})
+	move(a, Vector2i(0, 2), Vector2i(1, 2))
+	var fell := move(a, Vector2i(4, 4), Vector2i(4, 3))
+	check(fell.get("pit", {}).get("x") == 4 and fell["pit"]["y"] == 3 and a.pieces[faller]["y"] == 7, "Pitfall sends a piece back home")
+
+	a = _field([[W, "CPT", Vector2i(4, 3)], [B, "MAJ", Vector2i(4, 4)]])
+	a.use_powerup(W, "fatigue", {"piece_id": id_at(a, Vector2i(4, 4))})
+	check(not _has_effect(a, B, "opponent", "fatigue"), "Fatigue is secret")
+	var tired: Dictionary = move(a, Vector2i(4, 3), Vector2i(4, 4))["clash"]
+	check(tired["outcome"] == "both" and tired.get("fatigue") == B, "and drops a rank in the next clash")
+	a = _field([[W, "CPT", Vector2i(4, 3)], [B, "CPT", Vector2i(4, 4)], [B, "PVT", Vector2i(7, 6)]])
+	a.use_powerup(W, "adrenaline", {"piece_id": id_at(a, Vector2i(4, 3))})
+	var pumped: Dictionary = move(a, Vector2i(4, 3), Vector2i(4, 4))["clash"]
+	check(pumped["outcome"] == "attacker" and pumped.get("adrenaline") == W, "Adrenaline lifts one")
+
+	a = _field([[W, "PVT", Vector2i(4, 3)], [B, "CPT", Vector2i(4, 4)], [B, "PVT", Vector2i(3, 3)]])
+	var killer := id_at(a, Vector2i(4, 4))
+	var bystander := id_at(a, Vector2i(3, 3))
+	a.use_powerup(W, "dead_mans_switch")
+	move(a, Vector2i(0, 0), Vector2i(0, 1))
+	check(move(a, Vector2i(4, 4), Vector2i(4, 3))["clash"].get("dead_mans_switch") == W, "Dead Man's Switch")
+	var frozen: Array = a._effects.filter(func(e: Dictionary) -> bool: return e["type"] == "freeze").map(func(e: Dictionary) -> String: return e["piece_id"])
+	frozen.sort()
+	var expected := [killer, bystander]
+	expected.sort()
+	check(frozen == expected, "freezes the killer and its neighbours")
+
+	var lull := [[W, "MAJ", Vector2i(4, 3)], [B, "CPT", Vector2i(4, 5)], [B, "PVT", Vector2i(7, 6)]]
+	a = _field(lull)
+	var sleeper := id_at(a, Vector2i(4, 5))
+	check(a.use_powerup(W, "lullaby", {"piece_id": sleeper})["result"]["private"] == {"piece_id": sleeper, "turns": 3}, "Lullaby")
+	move(a, Vector2i(0, 0), Vector2i(0, 1))
+	check(a.validate(B, sleeper, Vector2i(4, 5), Vector2i(4, 6)) == "That piece is frozen.", "puts a piece to sleep")
+	a = _field(lull)
+	sleeper = id_at(a, Vector2i(4, 5))
+	a.use_powerup(W, "lullaby", {"piece_id": sleeper})
+	check(move(a, Vector2i(4, 3), Vector2i(4, 4)).get("woke") == [sleeper] and a.validate(B, sleeper, Vector2i(4, 5), Vector2i(4, 6)) == "", "until you come close")
+
+	a = _quiet()
+	a.loadouts[W] = ["intercept"]
+	a.loadouts[B] = ["insight"]
+	a.use_powerup(W, "intercept")
+	move(a, Vector2i(4, 2), Vector2i(4, 3))
+	check(a.use_powerup(B, "insight")["event"].get("intercepted", false) and _hand(a, W) == ["intercept", "insight"], "Intercept copies their next card")
+
+	a = _quiet(45)
+	a.loadouts[W] = ["trojan_horse"]
+	a.loadouts[B] = []
+	var disguise: String = a.use_powerup(W, "trojan_horse")["result"]["private"]["card"]
+	check(a.rules_view(B)["powerups"]["mine"] == [{"id": disguise, "used": false}], "Trojan Horse looks like a real card")
+	move(a, Vector2i(4, 2), Vector2i(4, 3))
+	check(a.use_powerup(B, disguise)["result"]["private"] == {"trojan": true} and is_equal_approx(a.time_left(), 25.0), "and is a dud that costs 20 s")
+
+	a = _field([[W, "MAJ", Vector2i(4, 3)], [B, "SPY", Vector2i(4, 4)]])
+	a.use_powerup(W, "spy_patrol")
+	move(a, Vector2i(0, 0), Vector2i(0, 1))
+	check(a.validate(B, id_at(a, Vector2i(4, 4)), Vector2i(4, 4), Vector2i(4, 3)) == "A Spy Patrol is out: Spies can't attack this turn.", "Spy Patrol stops Spy attacks")
+
+	a = _quiet()
+	a.loadouts[B] = ["insight"]
+	check(a.use_powerup(W, "arson")["result"]["private"] == {"card": "insight"} and _hand(a, B).is_empty(), "Arson burns a card in their hand")
+
+	a = _field([[W, "PVT", Vector2i(4, 3)], [B, "MAJ", Vector2i(4, 4)]])
+	var biter := id_at(a, Vector2i(4, 4))
+	a.use_powerup(W, "bait", {"piece_id": id_at(a, Vector2i(4, 3))})
+	check(_has_effect(a, B, "opponent", "bait"), "Bait is public")
+	move(a, Vector2i(0, 0), Vector2i(0, 1))
+	check(move(a, Vector2i(4, 4), Vector2i(4, 3))["clash"].get("bait") == W and not a._effect("freeze", B, biter).is_empty(), "and sticks the piece that bites")
+
+	a = _quiet()
+	a.use_powerup(W, "wildfire", {"x": 6, "y": 4})
+	move(a, Vector2i(4, 2), Vector2i(4, 3))
+	check(a._effects.filter(func(e: Dictionary) -> bool: return e["type"] == "wildfire").size() == 2 and a.is_blocked(Vector2i(6, 4)), "Wildfire spreads on their turn")
+
+	a = _quiet()
+	a.loadouts[W] = ["hand_swap", "insight"]
+	a.loadouts[B] = ["census", "freeze"]
+	check(a.use_powerup(W, "hand_swap")["result"]["private"] == {"gave": ["insight"], "took": ["census", "freeze"]} and _hand(a, W) == ["hand_swap", "census", "freeze"]
+		and _hand(a, B) == ["insight"], "Hand Swap trades unplayed cards")
+
+	a = _field([[W, "MAJ", Vector2i(4, 3)], [B, "SPY", Vector2i(4, 4)], [B, "PVT", Vector2i(7, 6)]])
+	var turncoat := id_at(a, Vector2i(4, 4))
+	a.use_powerup(W, "double_cross")
+	move(a, Vector2i(0, 0), Vector2i(0, 1))
+	var crossed: Dictionary = move(a, Vector2i(4, 4), Vector2i(4, 3))["clash"]
+	var recruit: String = str(crossed.get("piece", {}).get("id", ""))
+	check(crossed.get("double_cross") == W and a.pieces.get(recruit, {}).get("side") == W and a.pieces.get(recruit, {}).get("rank") == "SPY"
+		and _cell_of(a, recruit) == Vector2i(4, 4) and not a.pieces.has(turncoat), "Double Cross turns an attacking Spy")
+
+
+func _test_sixth_wave_support() -> void:
+	print("Sixth wave: support")
+	var a := _field([[W, "MAJ", Vector2i(4, 2)], [W, "CPT", Vector2i(2, 2)], [B, "CPT", Vector2i(4, 6)]])
+	var major := id_at(a, Vector2i(4, 2))
+	var captain := id_at(a, Vector2i(2, 2))
+	a._reveal(B, {"piece_id": major, "rank": "MAJ", "source": "spy_card"})
+	a._reveal(B, {"piece_id": captain, "rank": "CPT", "source": "spy_card"})
+	check(a.use_powerup(W, "scramble")["result"]["private"] == {"count": 2} and [a.known_rank(B, major), a.known_rank(B, captain)] == ["CPT", "MAJ"],
+		"Scramble deals their known ranks out again")
+
+	a = _field([[W, "MAJ", Vector2i(4, 3)], [B, "COL", Vector2i(4, 4)]])
+	var planner := id_at(a, Vector2i(4, 3))
+	var colonel := id_at(a, Vector2i(4, 4))
+	a.use_powerup(W, "battle_plan")
+	var plan: Dictionary = move(a, Vector2i(4, 3), Vector2i(4, 4))["clash"]
+	check(plan["outcome"] == "bounce" and plan.get("battle_plan") == W and a.known_rank(W, colonel) == "COL" and _cell_of(a, planner) == Vector2i(4, 3),
+		"Battle Plan calls off a losing Major")
+
+	a = _quiet()
+	a.loadouts[W] = ["freeze"]
+	a.loadouts[B] = ["deflector"]
+	var shielded := id_at(a, Vector2i(4, 6))
+	move(a, Vector2i(4, 2), Vector2i(4, 3))
+	a.use_powerup(B, "deflector")
+	move(a, Vector2i(4, 6), Vector2i(4, 5))
+	check(a.use_powerup(W, "freeze", {"piece_id": shielded})["result"]["private"] == {"deflected": true} and _hand(a, B) == ["deflector", "freeze"] and not a.is_frozen(B, shielded),
+		"Deflector turns their card into yours")
+
+	a = _quiet()
+	a.loadouts[W] = ["investment"]
+	check(a.use_powerup(W, "investment")["result"]["private"] == {"turns": 4, "cards": 2}, "Investment")
+	_shuttle(a, 6)
+	check(_hand(a, W).size() == 1, "waits")
+	move(a, Vector2i(4, 3), Vector2i(4, 2))
+	move(a, Vector2i(4, 5), Vector2i(4, 6))
+	check(_hand(a, W).size() == 3, "and pays out four turns later")
+
+	a = _quiet()
+	check(not a.use_powerup(W, "body_double")["ok"], "Body Double needs an enemy next to your Flag")
+	a = _field([[W, "MAJ", Vector2i(4, 2)], [B, "CPT", Vector2i(1, 0)]])
+	var flag := id_at(a, Vector2i(0, 0))
+	var stand_in := id_at(a, Vector2i(4, 2))
+	check(a.use_powerup(W, "body_double")["result"]["private"] == {"piece_ids": [flag, stand_in]} and [a.pieces[flag]["rank"], a.pieces[stand_in]["rank"]] == ["MAJ", "FLG"],
+		"and secretly moves the Flag")
+
+	a = _field([[W, "PVT", Vector2i(4, 3)], [B, "MAJ", Vector2i(4, 4)]])
+	var runner := id_at(a, Vector2i(4, 3))
+	var chaser := id_at(a, Vector2i(4, 4))
+	a.use_powerup(W, "escape_tunnel", {"piece_id": runner})
+	move(a, Vector2i(0, 0), Vector2i(0, 1))
+	check(move(a, Vector2i(4, 4), Vector2i(4, 3))["clash"].get("escaped") == [runner] and a.pieces[runner]["y"] == 0 and _cell_of(a, chaser) == Vector2i(4, 3),
+		"Escape Tunnel saves a piece to the back row")
+
+	a = _quiet()
+	var bridge := id_at(a, Vector2i(4, 2))
+	a._add_effect("roadblock", W, B, {"x": 4, "y": 3, "from_turn": 1, "to_turn": 3})
+	check(a.validate(W, bridge, Vector2i(4, 2), Vector2i(4, 3)) != "", "a roadblock bars the way")
+	a.use_powerup(W, "pontoon")
+	check(a.validate(W, bridge, Vector2i(4, 2), Vector2i(4, 3)) == "", "Pontoon crosses it")
+
+	a = _quiet()
+	a.loadouts[W] = ["reserve", "insight"]
+	var spare: String = a.use_powerup(W, "reserve")["result"]["private"]["card"]
+	check(_hand(a, W) == ["reserve", "insight"], "Reserve sets a card aside")
+	a.use_powerup(W, "insight")
+	check(_hand(a, W) == ["reserve", "insight", spare], "until your hand is empty")
+
+	a = board([["FLG", Vector2i(4, 1)], ["PVT", Vector2i(4, 2)], ["PVT", Vector2i(0, 2)]], [["FLG", Vector2i(8, 7)], ["G5", Vector2i(4, 3)]])
+	var colors := id_at(a, Vector2i(4, 1))
+	check(a.use_powerup(W, "rally_to_the_colors")["result"]["private"] == {"piece_id": colors, "turns": 3} and a.known_rank(B, colors) == "FLG", "Rally to the Colors shows them your Flag")
+	move(a, Vector2i(0, 2), Vector2i(0, 3))
+	var stand: Dictionary = move(a, Vector2i(4, 3), Vector2i(4, 2))["clash"]
+	check(stand["outcome"] == "defender" and stand.get("colors") == W, "and its neighbours hold")
+
+
+func _test_sixth_wave_cards() -> void:
+	print("Sixth wave: hand and card warfare")
+	var a := _quiet()
+	a.loadouts[W] = ["glimpse"]
+	a.loadouts[B] = ["insight", "census", "freeze"]
+	var peeked: Array = a.use_powerup(W, "glimpse")["result"]["private"]["cards"]
+	check(peeked.size() == 2 and peeked.all(func(card: String) -> bool: return card in ["insight", "census", "freeze"]), "Glimpse peeks at two cards")
+
+	a = _quiet()
+	a.loadouts[W] = ["foresight"]
+	a.loadouts[B] = ["supply_drop"]
+	var foreseen: String = a.use_powerup(W, "foresight")["result"]["private"]["card"]
+	move(a, Vector2i(4, 2), Vector2i(4, 3))
+	check(a.use_powerup(B, "supply_drop")["result"]["private"]["card"] == foreseen, "Foresight picks their next draw")
+
+	a = _quiet()
+	a.loadouts[W] = ["toll_booth"]
+	a.loadouts[B] = ["insight"]
+	a.use_powerup(W, "toll_booth")
+	check(_has_effect(a, B, "opponent", "toll_booth"), "Toll Booth is public")
+	move(a, Vector2i(4, 2), Vector2i(4, 3))
+	check(a.use_powerup(B, "insight")["event"].get("toll", false) and a.turn == W, "and their first card ends the turn")
+
+	a = _quiet()
+	a.loadouts[W] = ["reshuffle"]
+	a.loadouts[B] = ["insight", "census"]
+	check(a.use_powerup(W, "reshuffle")["result"]["private"] == {"count": 2} and _hand(a, B).size() == 2
+		and not _hand(a, B).any(func(card: String) -> bool: return card in ["insight", "census"]), "Reshuffle redeals their hand")
+
+	a = _quiet()
+	a.loadouts[W] = ["borrow"]
+	a.loadouts[B] = ["insight"]
+	check(a.use_powerup(W, "borrow")["result"]["private"] == {"card": "insight"} and _hand(a, B) == ["insight"], "Borrow copies their card")
+	a.use_powerup(W, "insight")
+	move(a, Vector2i(4, 2), Vector2i(4, 3))
+	check(_hand(a, W) == ["borrow", "insight"], "for this turn")
+
+	a = _quiet()
+	a.loadouts[W] = ["card_duel", "rapid_fire"]
+	a.loadouts[B] = ["insight"]
+	check(a.use_powerup(W, "card_duel")["result"]["private"] == {"mine": "rapid_fire", "theirs": "insight", "winner": W}
+		and _hand(a, W) == ["card_duel", "rapid_fire", "insight"] and _hand(a, B).is_empty(), "Card Duel lets the rarer card win")
+
+	a = _field([[W, "MAJ", Vector2i(4, 3)], [B, "CPT", Vector2i(4, 4)], [B, "PVT", Vector2i(7, 6)]])
+	a.loadouts[W] = ["ante", "insight"]
+	a.loadouts[B] = ["census"]
+	check(a.use_powerup(W, "ante")["result"]["private"] == {"cards": ["insight", "census"]} and _has_effect(a, B, "opponent", "ante") and _hand(a, B).is_empty(),
+		"Ante puts a card of each in a pot")
+	check(move(a, Vector2i(4, 3), Vector2i(4, 4))["clash"].get("ante") == W and _hand(a, W) == ["ante", "insight", "census"], "for the first to take a piece")
+
+	a = _quiet()
+	a.loadouts[W] = ["backfire"]
+	a.loadouts[B] = ["spy_card"]
+	a.use_powerup(W, "backfire")
+	check(a.rules_view(B)["effects"]["opponent"].is_empty(), "Backfire is secret")
+	move(a, Vector2i(4, 2), Vector2i(4, 3))
+	check(a.use_powerup(B, "spy_card")["result"]["private"]["backfired"]["played"] == "spy_card" and a.rules_view(W)["revealed"].size() == 1
+		and a.rules_view(B)["revealed"].is_empty(), "and turns their card around")
+	a = _quiet()
+	a.loadouts[W] = ["backfire"]
+	a.loadouts[B] = ["freeze"]
+	a.use_powerup(W, "backfire")
+	move(a, Vector2i(4, 2), Vector2i(4, 3))
+	a.use_powerup(B, "freeze", {"piece_id": id_at(a, Vector2i(4, 3))})
+	check(a._effects.filter(func(e: Dictionary) -> bool: return e["type"] == "freeze").map(func(e: Dictionary) -> String: return e["side"]) == [B], "a card aimed at you hits them")
+	a = _quiet()
+	a.loadouts[W] = ["backfire"]
+	a.loadouts[B] = ["roadblock"]
+	a.use_powerup(W, "backfire")
+	move(a, Vector2i(4, 2), Vector2i(4, 3))
+	check(a.use_powerup(B, "roadblock", {"x": 1, "y": 1})["result"]["private"]["backfired"].get("fizzled", false)
+		and not a._effects.any(func(e: Dictionary) -> bool: return e["type"] == "roadblock"), "one that can't turn around fizzles")
+
+	a = _quiet()
+	a.loadouts[W] = ["mimicry"]
+	a.loadouts[B] = ["time_extension"]
+	a.use_powerup(W, "mimicry")
+	move(a, Vector2i(4, 2), Vector2i(4, 3))
+	check(a.use_powerup(B, "time_extension")["result"]["private"]["mimicked"]["played"] == "time_extension", "Mimicry")
+	var extended: Array = a._effects.filter(func(e: Dictionary) -> bool: return e["type"] == "time_extension").map(func(e: Dictionary) -> String: return e["side"])
+	extended.sort()
+	check(extended == [B, W], "lets their card work for you too")
+
+	for id: String in ["double_or_nothing", "dead_mans_switch", "double_cross", "deflector", "investment", "reserve", "survey", "backfire", "mimicry",
+			"foresight", "intercept", "glimpse", "battle_plan"]:
+		a = _quiet()
+		a.loadouts[W] = [id]
+		a.loadouts[B] = ["insight"]
 		var used := a.use_powerup(W, id)
 		check(used["ok"] and used["event"]["public"].is_empty() and a.rules_view(B)["effects"]["opponent"].is_empty() and a.rules_view(B)["revealed"].is_empty(),
 			"%s shows them nothing but its name" % id)

@@ -1,6 +1,6 @@
 class_name PowerupLibrary
 extends RefCounted
-## Every powerup a player can bring into a match: 163 cards, all open to every player. Before each
+## Every powerup a player can bring into a match: 222 cards, all open to every player. Before each
 ## game the players choose powerups off, Select (their own 5 picks) or Random (5 dealt from the
 ## whole library); each is usable once per match, on their own turn.
 ## Mirrors config/powerups.php on the server, which referees online matches; LocalArbiter applies
@@ -29,6 +29,7 @@ const TARGET_OWN_PIECE_AND_STEP_CELL := "own_piece_and_step_cell"
 const TARGET_OWN_AND_ADJACENT_ENEMY := "own_and_adjacent_enemy_piece"
 const TARGET_TWO_ENEMY := "two_enemy_pieces"
 const TARGET_OWN_PIECE_AND_FRONT_CELL := "own_piece_and_front_cell"
+const TARGET_EMPTY_MIDDLE_CELL := "empty_middle_cell"
 
 const MAX_SLOTS := 5
 const MAX_PER_TURN := 2
@@ -141,6 +142,54 @@ const MINE_BOOTS_TURNS := 6
 const FIREWALL_TURNS := 2
 const DEEP_COVER_TURNS := 6
 const ROYAL_GUARD_TURNS := 6
+const OVERTIME_SECONDS := 10
+const OVERTIME_MAX := 60
+const CHESS_CLOCK_MAX := 60
+const PRESSURE_COOKER_SECONDS := 5
+const PRESSURE_COOKER_MAX := 25
+const PRESSURE_COOKER_TURNS := 2
+const SPEED_BET_WINDOW := 10
+const SPEED_BET_WIN := 20
+const SPEED_BET_LOSS := 10
+const TRACER_TURNS := 6
+const SPOTTER_TURNS := 3
+const GRAPPLE_RANGE := 4
+const SHARPSHOOTER_RANGE := 3
+const DIG_IN_EXTRA := 2
+const DOUBLE_OR_NOTHING_TURNS := 6
+const DOUBLE_OR_NOTHING_CARDS := 2
+const RESISTANCE_MARGIN := 3
+const RESISTANCE_TURNS := 3
+const CACHE_CARDS := 2
+const CACHE_TURNS := 10
+const SPOILS_TURNS := 3
+const SPOILS_CARDS := 2
+const ICE_TURNS := 10
+const BARRAGE_TURNS := 1
+const NO_RETREAT_TURNS := 2
+const PITFALL_TURNS := 10
+const FATIGUE_TURNS := 6
+const DEAD_MANS_SWITCH_TURNS := 6
+const DEAD_MANS_SWITCH_FREEZE := 1
+const LULLABY_TURNS := 3
+const INTERCEPT_TURNS := 3
+const TROJAN_SECONDS := 20
+const SPY_PATROL_TURNS := 2
+const BAIT_TURNS := 6
+const BAIT_FREEZE := 2
+const WILDFIRE_SPREADS := 3
+const DOUBLE_CROSS_TURNS := 6
+const ADRENALINE_TURNS := 6
+const BATTLE_PLAN_TURNS := 3
+const DEFLECTOR_TURNS := 6
+const INVESTMENT_TURNS := 4
+const INVESTMENT_CARDS := 2
+const ESCAPE_TUNNEL_TURNS := 6
+const COLORS_TURNS := 3
+const GLIMPSE_CARDS := 2
+const TOLL_BOOTH_TURNS := 2
+const BACKFIRE_TURNS := 3
+const MIMICRY_TURNS := 3
 ## Demotion: the rank one step down.
 const DEMOTE := {"G5": "G4", "G4": "G3", "G3": "G2", "G2": "G1", "G1": "COL", "COL": "LTC", "LTC": "MAJ", "MAJ": "CPT",
 	"CPT": "1LT", "1LT": "2LT", "2LT": "SGT", "SGT": "PVT"}
@@ -148,17 +197,21 @@ const DEMOTE := {"G5": "G4", "G4": "G3", "G3": "G2", "G2": "G1", "G1": "COL", "C
 const WHEEL := ["time", "card", "intel", "exposed", "lost", "nothing"]
 ## Embargo: the cards it stops, those that bring new cards into a hand.
 const GAINERS := [
+	"borrow", "card_duel", "investment", "reserve", "hand_swap",
 	"supply_drop", "pickpocket", "mulligan", "card_swap", "war_bonds", "late_bloomer", "salvage",
 	"lend_lease", "quick_draw", "care_package",
 ]
 ## Purge: the boosts it ends (those that add time end only while they add some).
 const PURGEABLE := [
+	"chess_clock", "speed_bet", "lunge", "knight_hop", "hit_and_run", "escort", "dig_in", "resistance",
+	"spoils_of_war", "pontoon", "rally_to_the_colors",
 	"time_extension", "time_steal", "overclock", "time_bank", "second_wind", "last_second", "quick_step",
 	"haste", "morale_boost", "last_stand", "rapid_fire", "shield_wall", "high_ground", "firewall",
 	"momentum", "momentum_bonus", "clock_roulette", "lucky_wheel",
 ]
 ## What Wildcard, Echo and Copycat never replay: cards that reshuffle hands, replay other cards or do nothing.
 const NOT_REPLAYABLE := [
+	"borrow", "card_duel", "ante", "reshuffle", "hand_swap", "investment", "reserve",
 	"wildcard", "recall", "supply_drop", "echo", "copycat", "bluff", "mulligan", "card_swap", "pickpocket",
 	"rapid_fire", "dispel",
 	"war_bonds", "late_bloomer", "salvage", "lend_lease", "quick_draw", "care_package", "lucky_wheel",
@@ -175,6 +228,15 @@ const BLUFF_POOL := [
 	"gauge", "hot_or_cold", "sentry_report", "counter_surveillance", "lantern", "clear_signal",
 	"graveyard_shift", "line_up", "roll_call", "card_counter", "quick_draw", "lucky_coin", "lockbox",
 	"insurance", "mine_boots", "valor", "chain_of_command", "deep_cover", "royal_guard",
+	"compass", "survey", "tracer", "spotter", "double_or_nothing", "fatigue", "dead_mans_switch",
+	"intercept", "double_cross", "adrenaline", "battle_plan", "deflector", "investment", "escape_tunnel",
+	"reserve", "glimpse", "foresight", "backfire", "mimicry",
+]
+## What can't Backfire (or be Mimicked): cards on the running clock or the move, replays and the
+## traps themselves.
+const NOT_REVERSIBLE := [
+	"fresh_clock", "time_loan", "overtime", "chess_clock", "speed_bet", "double_march", "haste", "lunge",
+	"knight_hop", "hit_and_run", "pontoon", "rapid_fire", "echo", "bluff", "backfire", "mimicry", "dig_in",
 ]
 
 ## `pick` is what the targeting UI asks for, in order: "own_piece", "enemy_piece", "home_cell"
@@ -183,7 +245,8 @@ const BLUFF_POOL := [
 ## of a column), "diagonal_cell" (empty, diagonally next to the piece picked first), "leap_cell"
 ## (empty, just beyond a piece next to the piece picked first), "step_cell" (empty, next to the piece
 ## picked first), "sprint_cell" (empty, 1 or 2 squares straight from your Flag), "front_cell"
-## (empty, the enemy's half off their back row). `kind` is the card type: clock,
+## (empty, the enemy's half off their back row), "middle_cell" (empty, the two middle rows). `kind`
+## is the card type: clock,
 ## intel, tactics, trap or support. `rarity`: common, rare, epic, legendary.
 const POWERUPS := {
 	# Clock
@@ -221,6 +284,14 @@ const POWERUPS := {
 		"desc": "Their next turn lasts only as long as you take for this one (10 s at least)."},
 	"tariff": {"name": "Tariff", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "clock", "rarity": "rare",
 		"desc": "For their next 3 turns, each card they play costs them 10 s of clock."},
+	"overtime": {"name": "Overtime", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "clock", "rarity": "common",
+		"desc": "+10 s on this turn for every card you've played so far (60 s at most)."},
+	"chess_clock": {"name": "Chess Clock", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "clock", "rarity": "rare",
+		"desc": "The time you don't use this turn carries over to your next (60 s at most)."},
+	"pressure_cooker": {"name": "Pressure Cooker", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "clock", "rarity": "rare",
+		"desc": "Only when behind: their next 2 turns lose 5 s per piece they're ahead (25 s at most)."},
+	"speed_bet": {"name": "Speed Bet", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "clock", "rarity": "common",
+		"desc": "End this turn within 10 s: +20 s next turn. Slower: -10 s."},
 	# Intel
 	"spy_card": {"name": "Spy Card", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "intel", "rarity": "common",
 		"desc": "Reveals the rank of one random enemy piece you haven't identified. Only you see it."},
@@ -306,6 +377,20 @@ const POWERUPS := {
 		"desc": "Both players learn where the other's 5-star General stands."},
 	"showdown": {"name": "Showdown", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "intel", "rarity": "epic",
 		"desc": "Endgame only: each side learns the groups of 3 of the other's pieces (never the Flag)."},
+	"compass": {"name": "Compass", "target": TARGET_ENEMY_PIECE, "consumes_turn": false, "pick": ["enemy_piece"], "kind": "intel", "rarity": "rare",
+		"desc": "Pick an enemy piece: is their Flag in its row, its column, both or neither?"},
+	"survey": {"name": "Survey", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "intel", "rarity": "common",
+		"desc": "Count their hidden traps in the left, middle and right thirds."},
+	"tracer": {"name": "Tracer", "target": TARGET_ENEMY_PIECE, "consumes_turn": false, "pick": ["enemy_piece"], "kind": "intel", "rarity": "rare",
+		"desc": "Secret: tag an enemy piece: if it survives its next clash, you learn its rank."},
+	"spotter": {"name": "Spotter", "target": TARGET_OWN_PIECE, "consumes_turn": false, "pick": ["own_piece"], "kind": "intel", "rarity": "rare",
+		"desc": "Secret: for 3 turns, enemy pieces stopping next to it show you their rank group."},
+	"cards_on_the_table": {"name": "Cards on the Table", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "intel", "rarity": "common",
+		"desc": "Both players see each other's unplayed cards."},
+	"glimpse": {"name": "Glimpse", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "intel", "rarity": "common",
+		"desc": "See 2 random unplayed cards in their hand."},
+	"foresight": {"name": "Foresight", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "intel", "rarity": "rare",
+		"desc": "See the next card they'll draw: their next draw is that card."},
 	# Tactics
 	"retreat": {"name": "Tactical Retreat", "target": TARGET_OWN_PIECE, "consumes_turn": true, "pick": ["own_piece"], "kind": "tactics", "rarity": "common",
 		"desc": "One of your pieces falls back up to 2 squares toward your back row. Uses your turn."},
@@ -375,6 +460,44 @@ const POWERUPS := {
 		"desc": "Needs your Sergeant: enemy pieces next to it can't attack next turn."},
 	"bounty": {"name": "Bounty", "target": TARGET_ENEMY_PIECE, "consumes_turn": false, "pick": ["enemy_piece"], "kind": "tactics", "rarity": "rare",
 		"desc": "Put a price on an enemy piece: take it down for 2 random cards."},
+	"lunge": {"name": "Lunge", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "tactics", "rarity": "rare",
+		"desc": "This turn one of your pieces may step or attack diagonally."},
+	"knight_hop": {"name": "Knight Hop", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "tactics", "rarity": "rare",
+		"desc": "This turn one piece may jump in an L onto an empty square (never the Flag)."},
+	"shove": {"name": "Shove", "target": TARGET_OWN_AND_ADJACENT_ENEMY, "consumes_turn": false, "pick": ["own_piece", "enemy_piece"], "kind": "tactics", "rarity": "common",
+		"desc": "Your piece shoves an enemy piece next to it one square away."},
+	"grappling_hook": {"name": "Grappling Hook", "target": TARGET_OWN_AND_ENEMY, "consumes_turn": true, "pick": ["own_piece", "enemy_piece"], "kind": "tactics", "rarity": "rare",
+		"desc": "Pull an enemy piece in a straight line (2 to 4 squares) up next to yours. Uses your turn."},
+	"shockwave": {"name": "Shockwave", "target": TARGET_ANY_CELL, "consumes_turn": false, "pick": ["any_cell"], "kind": "tactics", "rarity": "epic",
+		"desc": "Every piece in that square's row is pushed one square away from it."},
+	"pincer": {"name": "Pincer", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "tactics", "rarity": "rare",
+		"desc": "Enemy pieces caught between two of yours freeze for 2 turns."},
+	"hit_and_run": {"name": "Hit and Run", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "tactics", "rarity": "common",
+		"desc": "This turn, a winning attacker springs back to where it came from."},
+	"escort": {"name": "Escort", "target": TARGET_OWN_PIECE, "consumes_turn": false, "pick": ["own_piece"], "kind": "tactics", "rarity": "rare",
+		"desc": "Needs your Captain: a piece next to it follows when the Captain moves this turn."},
+	"dig_in": {"name": "Dig In", "target": TARGET_NONE, "consumes_turn": true, "pick": [], "kind": "tactics", "rarity": "common",
+		"desc": "Pass this turn; play 2 more cards next turn."},
+	"double_or_nothing": {"name": "Double or Nothing", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "tactics", "rarity": "rare",
+		"desc": "Secret: your next attack wins you 2 cards, or loses you one."},
+	"resistance": {"name": "Resistance", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "tactics", "rarity": "epic",
+		"desc": "Only when 3+ behind: for 3 turns your Privates fight as Sergeants."},
+	"sapper": {"name": "Sapper", "target": TARGET_OWN_AND_ADJACENT_ENEMY, "consumes_turn": true, "pick": ["own_piece", "enemy_piece"], "kind": "tactics", "rarity": "legendary",
+		"desc": "Your Private blows up with the enemy piece next to it. Uses your turn."},
+	"sharpshooter": {"name": "Sharpshooter", "target": TARGET_OWN_AND_ENEMY, "consumes_turn": false, "pick": ["own_piece", "enemy_piece"], "kind": "tactics", "rarity": "rare",
+		"desc": "Shoot an enemy piece 2-3 squares away in a line: a Private falls; anything else, a miss."},
+	"provoke": {"name": "Provoke", "target": TARGET_ENEMY_PIECE, "consumes_turn": false, "pick": ["enemy_piece"], "kind": "tactics", "rarity": "rare",
+		"desc": "An enemy piece next to yours may only attack on its next turn."},
+	"supply_cache": {"name": "Supply Cache", "target": TARGET_EMPTY_MIDDLE_CELL, "consumes_turn": false, "pick": ["middle_cell"], "kind": "tactics", "rarity": "rare",
+		"desc": "Drop a cache in the middle rows: the first to step on it gets 2 cards."},
+	"spoils_of_war": {"name": "Spoils of War", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "tactics", "rarity": "rare",
+		"desc": "For 3 turns, each enemy piece your attacks take gives you a card (2 at most)."},
+	"borrow": {"name": "Borrow", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "tactics", "rarity": "rare",
+		"desc": "Copy a random card from their hand for this turn only."},
+	"card_duel": {"name": "Card Duel", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "tactics", "rarity": "rare",
+		"desc": "Both reveal a random card: the rarer one takes the other."},
+	"ante": {"name": "Ante", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "tactics", "rarity": "rare",
+		"desc": "Both put a random card in a pot: the next to take a piece wins both."},
 	# Traps
 	"jammer": {"name": "Jammer", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "common",
 		"desc": "Your opponent can't chat or taunt for 2 minutes."},
@@ -432,6 +555,44 @@ const POWERUPS := {
 		"desc": "One enemy piece drops a rank. Privates, Spies and the Flag shrug it off."},
 	"last_gasp": {"name": "Last Gasp", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "legendary",
 		"desc": "Only with 5 or fewer pieces: enemy pieces next to yours freeze for 2 turns."},
+	"ice_patch": {"name": "Ice Patch", "target": TARGET_EMPTY_CELL, "consumes_turn": false, "pick": ["empty_cell"], "kind": "trap", "rarity": "common",
+		"desc": "Ice a square: a piece that steps on it slides one more square."},
+	"barrage": {"name": "Barrage", "target": TARGET_ANY_CELL, "consumes_turn": false, "pick": ["any_cell"], "kind": "trap", "rarity": "epic",
+		"desc": "Mark an area: when your next turn starts, every piece there freezes."},
+	"no_retreat": {"name": "No Retreat", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "rare",
+		"desc": "For their next 2 turns, their pieces on your half can't step back."},
+	"pitfall": {"name": "Pitfall", "target": TARGET_EMPTY_OWN_CELL, "consumes_turn": false, "pick": ["half_cell"], "kind": "trap", "rarity": "rare",
+		"desc": "Hide a pit: the first enemy piece in it goes back to its back row."},
+	"fatigue": {"name": "Fatigue", "target": TARGET_ENEMY_PIECE, "consumes_turn": false, "pick": ["enemy_piece"], "kind": "trap", "rarity": "rare",
+		"desc": "Secret: an enemy piece fights one rank lower in its next clash."},
+	"dead_mans_switch": {"name": "Dead Man's Switch", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "rare",
+		"desc": "Secret: when your next piece falls, the enemy pieces on and around it freeze."},
+	"lullaby": {"name": "Lullaby", "target": TARGET_ENEMY_PIECE, "consumes_turn": false, "pick": ["enemy_piece"], "kind": "trap", "rarity": "common",
+		"desc": "An enemy piece sleeps for 3 turns, unless one of yours comes next to it."},
+	"intercept": {"name": "Intercept", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "rare",
+		"desc": "Secret: their next card is copied into your hand."},
+	"trojan_horse": {"name": "Trojan Horse", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "epic",
+		"desc": "Slip them a fake card: playing it costs them 20 s and does nothing."},
+	"spy_patrol": {"name": "Spy Patrol", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "rare",
+		"desc": "For their next 2 turns, their Spies can't attack."},
+	"arson": {"name": "Arson", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "rare",
+		"desc": "Burn a random unplayed card in their hand."},
+	"bait": {"name": "Bait", "target": TARGET_OWN_PIECE, "consumes_turn": false, "pick": ["own_piece"], "kind": "trap", "rarity": "common",
+		"desc": "Mark a piece as bait: the first piece to attack it freezes for 2 turns."},
+	"wildfire": {"name": "Wildfire", "target": TARGET_EMPTY_CELL, "consumes_turn": false, "pick": ["empty_cell"], "kind": "trap", "rarity": "epic",
+		"desc": "Start a fire that spreads for 3 turns. Nobody can enter burning squares."},
+	"hand_swap": {"name": "Hand Swap", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "legendary",
+		"desc": "Trade your unplayed cards for theirs."},
+	"double_cross": {"name": "Double Cross", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "epic",
+		"desc": "Secret: for 6 turns, a Spy attacking you defects to your side."},
+	"toll_booth": {"name": "Toll Booth", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "rare",
+		"desc": "For their next 2 turns, their first card each turn ends their turn."},
+	"reshuffle": {"name": "Reshuffle", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "rare",
+		"desc": "Replace every unplayed card in their hand with a random one."},
+	"backfire": {"name": "Backfire", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "epic",
+		"desc": "Secret: their next card works for you instead, or fizzles."},
+	"mimicry": {"name": "Mimicry", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "trap", "rarity": "rare",
+		"desc": "Secret: their next card also works for you."},
 	# Support
 	"fortify": {"name": "Fortify", "target": TARGET_OWN_PIECE, "consumes_turn": false, "pick": ["own_piece"], "kind": "support", "rarity": "rare",
 		"desc": "A hidden shield on one of your pieces. The next attack on it bounces off. Lasts 6 of your turns."},
@@ -517,6 +678,26 @@ const POWERUPS := {
 		"desc": "Secret: for 6 turns, enemy intel calls your Spies Privates."},
 	"royal_guard": {"name": "Royal Guard", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "support", "rarity": "epic",
 		"desc": "Needs your 5-star General. Secret: for 6 turns, a Spy that attacks it loses."},
+	"scramble": {"name": "Scramble", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "support", "rarity": "rare",
+		"desc": "Shuffle the ranks they know for your pieces among those pieces."},
+	"adrenaline": {"name": "Adrenaline", "target": TARGET_OWN_PIECE, "consumes_turn": false, "pick": ["own_piece"], "kind": "support", "rarity": "rare",
+		"desc": "Secret: one of your pieces fights one rank higher in its next clash."},
+	"battle_plan": {"name": "Battle Plan", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "support", "rarity": "rare",
+		"desc": "Needs your Major. Secret: a losing Major attack bounces and names the defender."},
+	"deflector": {"name": "Deflector", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "support", "rarity": "epic",
+		"desc": "Secret: the next enemy card aimed at your pieces fizzles, and you get a copy."},
+	"investment": {"name": "Investment", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "support", "rarity": "common",
+		"desc": "Secret: 2 random cards join your hand in 4 turns."},
+	"body_double": {"name": "Body Double", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "support", "rarity": "legendary",
+		"desc": "Enemy next to your Flag? It secretly trades ranks with another piece."},
+	"escape_tunnel": {"name": "Escape Tunnel", "target": TARGET_OWN_PIECE, "consumes_turn": false, "pick": ["own_piece"], "kind": "support", "rarity": "rare",
+		"desc": "Secret: the next time that piece would fall, it escapes to your back row."},
+	"pontoon": {"name": "Pontoon", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "support", "rarity": "common",
+		"desc": "This turn your steps ignore Roadblocks, wire, Floods and fires."},
+	"reserve": {"name": "Reserve", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "support", "rarity": "common",
+		"desc": "Secret: a spare card joins your hand once your hand is empty."},
+	"rally_to_the_colors": {"name": "Rally to the Colors", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "support", "rarity": "epic",
+		"desc": "Reveal your Flag: for 3 turns, your pieces next to it win when attacked."},
 }
 
 ## Card types: [light, dark] frame colours, the label, and an emblem glyph for icons without their own.

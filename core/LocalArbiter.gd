@@ -18,20 +18,30 @@ const VISIBLE_EFFECTS := ["time_extension", "time_squeeze", "quick_step", "freez
 	"last_second", "morale_boost", "barbed_wire", "flood", "bunker", "radio_silence", "time_loan", "second_wind",
 	"last_stand", "red_tape", "rapid_fire", "shield_wall", "hold_the_line", "high_ground", "clock_roulette",
 	"sudden_death", "momentum", "momentum_bonus", "mirror_clock", "tariff", "lucky_wheel", "drill_sergeant", "bounty",
-	"padlock", "embargo", "keep_out", "firewall"]
+	"padlock", "embargo", "keep_out", "firewall", "chess_clock", "pressure_cooker", "speed_bet", "lunge", "knight_hop",
+	"hit_and_run", "escort", "dig_in", "resistance", "spoils_of_war", "supply_cache", "ice", "barrage", "no_retreat",
+	"lullaby", "spy_patrol", "bait", "wildfire", "pontoon", "rally_to_the_colors", "provoke", "toll_booth", "ante"]
 ## Effects that change a turn's seconds by their `seconds` (Blitz halves it, Overclock doubles it,
 ## CAP_EFFECTS cap it).
 const CLOCK_EFFECTS := ["time_extension", "time_squeeze", "time_steal", "time_bank", "time_loan", "second_wind",
-	"clock_roulette", "momentum_bonus", "lucky_wheel"]
+	"clock_roulette", "momentum_bonus", "lucky_wheel", "chess_clock", "pressure_cooker", "speed_bet"]
 ## Effects that cap a turn's seconds at their `seconds`: Hurry Up, Sudden Death, Mirror Clock (once its
 ## turn is timed).
 const CAP_EFFECTS := ["hurry_up", "sudden_death", "mirror_clock"]
 ## Cleanse: the opponent's effects on the user it ends.
 const CLEANSABLE := ["freeze", "time_squeeze", "hurry_up", "blitz", "time_steal", "ceasefire", "radio_silence",
-	"red_tape", "sabotage", "hold_the_line"]
-## Effects that bar squares: Roadblock and Barbed Wire one square ({x, y}), Flood a whole column ({x}).
-const BARRIER_EFFECTS := ["roadblock", "barbed_wire", "flood"]
+	"red_tape", "sabotage", "hold_the_line", "padlock", "embargo", "tariff", "drill_sergeant", "mirror_clock",
+	"pressure_cooker", "no_retreat", "lullaby", "provoke", "spy_patrol"]
+## Effects that bar squares: Roadblock, Barbed Wire and Wildfire one square ({x, y}), Flood a whole
+## column ({x}).
+const BARRIER_EFFECTS := ["roadblock", "barbed_wire", "flood", "wildfire"]
 const DIRECTIONS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+## The targets that pick an enemy piece (a Deflector catches those).
+const ENEMY_TARGETS := ["enemy_piece", "own_and_enemy_piece", "two_adjacent_enemy_pieces", "own_and_adjacent_enemy_piece",
+	"two_enemy_pieces"]
+## Adrenaline: the rank a piece fights with one step up (a 5-star General stays one).
+const PROMOTE := {"PVT": "SGT", "SGT": "2LT", "2LT": "1LT", "1LT": "CPT", "CPT": "MAJ", "MAJ": "LTC", "LTC": "COL",
+	"COL": "G1", "G1": "G2", "G2": "G3", "G3": "G4", "G4": "G5", "G5": "G5"}
 
 var pieces: Dictionary = {}  # id -> {id, side, rank, x, y}
 var turn := Ranks.WHITE
@@ -58,6 +68,8 @@ var used := {Ranks.WHITE: [], Ranks.BLACK: []}
 var _used_log := {Ranks.WHITE: [], Ranks.BLACK: []}  # play order, for Recall, Echo and Copycat
 var _shown_as := {Ranks.WHITE: {}, Ranks.BLACK: {}}  # card -> the card a Bluff showed the opponent
 var _fleeting := {Ranks.WHITE: [], Ranks.BLACK: []}  # Quick Draw: unplayed cards held only for this turn
+var _trojans := {Ranks.WHITE: [], Ranks.BLACK: []}   # Trojan Horse: duds in the hand, shown as real cards
+var _next_draw := {Ranks.WHITE: "", Ranks.BLACK: ""}  # Foresight: the card the side's next draw hands it
 
 var _pending_flag: Dictionary = {}  # {id, side} while a flag waits out the reply on the goal row
 var _next_id := 0
@@ -98,6 +110,8 @@ func set_loadout(side: String, ids: Array) -> void:
 	_used_log[side] = []
 	_shown_as[side] = {}
 	_fleeting[side] = []
+	_trojans[side] = []
+	_next_draw[side] = ""
 
 
 func is_over() -> bool:
@@ -157,35 +171,55 @@ func legal_moves(side: String) -> Array[Dictionary]:
 
 
 ## "" when a piece of `side` may step from `from` to `to` right now (MoveRules on the server): one
-## square orthogonally, or a 2-square straight dash under Haste (never over a piece or a barrier);
-## never onto its own piece or a barred square (Roadblock, Barbed Wire, Flood), no attack on a piece
-## in a Bunker, no attacks during a Ceasefire, and none by a piece a Drill Sergeant pinned.
+## square orthogonally, a 2-square straight dash under Haste (never over a piece or a barrier), a
+## diagonal step under Lunge or a knight's jump onto an empty square under Knight Hop; never onto its
+## own piece or a barred square (Roadblock, Barbed Wire, Flood, fire; a Pontoon crosses them), no
+## attack on a piece in a Bunker, no attacks during a Ceasefire, none by a piece a Drill Sergeant
+## pinned and none by a Spy under a Spy Patrol; a provoked piece may only attack, and No Retreat stops
+## steps back on the enemy's half.
 func step_problem(side: String, from: Vector2i, to: Vector2i) -> String:
 	if not Ranks.in_bounds(to):
 		return "That square is off the board."
 	var delta := to - from
+	var t: int = _turns[side]
 	var dash := (absi(delta.x) == 2 and delta.y == 0) or (absi(delta.y) == 2 and delta.x == 0)
-	if absi(delta.x) + absi(delta.y) != 1 and not (dash and has_haste(side)):
+	var lunge := absi(delta.x) == 1 and absi(delta.y) == 1 and not _effect("lunge", side, "", t).is_empty()
+	var hop := absi(delta.x) * absi(delta.y) == 2 and not _effect("knight_hop", side, "", t).is_empty()
+	var bridged := not _effect("pontoon", side, "", t).is_empty()
+	if absi(delta.x) + absi(delta.y) != 1 and not (dash and has_haste(side)) and not lunge and not hop:
 		return "Pieces move one square forward, back or sideways."
 	if dash:
 		var middle := from + delta / 2
-		if not piece_at(middle).is_empty() or is_blocked(middle):
+		if not piece_at(middle).is_empty() or (is_blocked(middle) and not bridged):
 			return "Haste can't jump over pieces or roadblocks."
+	var mover := piece_at(from)
 	var target := piece_at(to)
+	if hop and (not target.is_empty() or mover.get("rank") == "FLG"):
+		return "The Flag can't jump." if mover.get("rank") == "FLG" else "A Knight Hop lands on an empty square."
 	if not target.is_empty() and target["side"] == side:
 		return "You can't capture your own piece."
 	if not target.is_empty() and is_bunkered(target["id"]):
 		return "That piece is safe in a bunker."
-	if int(_effect("hold_the_line", side, "", _turns[side]).get("y", -1)) == to.y:
+	if int(_effect("hold_the_line", side, "", t).get("y", -1)) == to.y:
 		return "They're holding the line: you can't move onto their back row this turn."
-	match barrier_at(to):
+	var barrier := "" if bridged else barrier_at(to)
+	match barrier:
 		"roadblock":
 			return "A roadblock stands on that square."
 		"barbed_wire":
 			return "Barbed wire bars that square."
 		"flood":
 			return "That column is flooded."
-	if not target.is_empty() and not _effect("drill_sergeant", side, str(piece_at(from).get("id", "")), _turns[side]).is_empty():
+		"wildfire":
+			return "That square is on fire."
+	if target.is_empty() and not mover.is_empty() and not _effect("provoke", side, mover["id"], t).is_empty():
+		return "Provoked: that piece may only attack this turn."
+	var back := delta.y < 0 if side == Ranks.WHITE else delta.y > 0
+	if back and not is_own_half(side, from) and not _effect("no_retreat", side, "", t).is_empty():
+		return "No retreat: your pieces on their half can't step back this turn."
+	if not target.is_empty() and mover.get("rank") == "SPY" and not _effect("spy_patrol", side, "", t).is_empty():
+		return "A Spy Patrol is out: Spies can't attack this turn."
+	if not target.is_empty() and not mover.is_empty() and not _effect("drill_sergeant", side, mover["id"], t).is_empty():
 		return "A Drill Sergeant has that piece pinned: it can't attack this turn."
 	if not target.is_empty() and in_ceasefire(side):
 		return "Ceasefire: you can't attack this turn."
@@ -226,8 +260,13 @@ func apply(piece_id: String, to: Vector2i, auto := "") -> Dictionary:
 	if auto == "":
 		timeouts[side] = 0
 	var hidden := hides_moves_of(side)
-	if absi(to.x - from.x) + absi(to.y - from.y) == 2:
+	var delta := to - from
+	if (absi(delta.x) == 2 and delta.y == 0) or (absi(delta.y) == 2 and delta.x == 0):
 		_consume("haste", side)
+	elif absi(delta.x) == 1 and absi(delta.y) == 1:
+		_consume("lunge", side)
+	elif absi(delta.x) * absi(delta.y) == 2:
+		_consume("knight_hop", side)
 	if _smoke == side:
 		# The opponent keeps seeing this army as it stands now until their turn ends.
 		_smoke = ""
@@ -236,18 +275,24 @@ func apply(piece_id: String, to: Vector2i, auto := "") -> Dictionary:
 
 	var clash: Variant = null
 	var removed: Array = []
+	var extras := {}
+	var landed := to
 	if target.is_empty():
 		_place(piece, to)
+		landed = _slide(piece, from, to)
+		if landed != to:
+			extras["slid"] = {"x": to.x, "y": to.y}
 	else:
 		var fight := _clash(piece, target, to)
 		clash = fight[0]
 		removed = fight[1]
-	var tripped := _trip_mine(side, piece_id, to, clash, removed, from)
+	var tripped := _trip_mine(side, piece_id, landed, clash, removed, from)
 	clash = tripped[0]
 	removed = tripped[1]
 	var trap: Dictionary = tripped[2]
 	var caught := _overwatch(side, piece_id)
 	_wiretap(side, piece_id)
+	extras.merge(_after_move(side, piece_id, from, landed, clash))
 	_eliminated.append_array(removed)
 	_last_moved[side] = piece_id
 
@@ -263,13 +308,14 @@ func apply(piece_id: String, to: Vector2i, auto := "") -> Dictionary:
 
 	var result := {
 		"match_id": 0, "move_number": move_number, "type": "move" if clash == null else "clash", "side": side,
-		"piece_id": piece_id, "from": {"x": from.x, "y": from.y}, "to": {"x": to.x, "y": to.y}, "clash": clash,
+		"piece_id": piece_id, "from": {"x": from.x, "y": from.y}, "to": {"x": landed.x, "y": landed.y}, "clash": clash,
 		"turn": null if is_over() else turn, "timer": timer(),
 	}
 	if auto != "":
 		result["auto"] = true
 		result[auto] = true
 	result.merge(trap)
+	result.merge(extras)
 	if not caught.is_empty():
 		result["overwatch"] = caught
 	if hidden:
@@ -293,7 +339,8 @@ static func redact(result: Dictionary, viewer: String) -> Dictionary:
 		return result
 	var concealed := {}
 	for key: String in result:
-		if not key in ["piece_id", "from", "to", "clash", "hidden_from_opponent", "quicksand", "tripwire", "overwatch", "spring"]:
+		if not key in ["piece_id", "from", "to", "clash", "hidden_from_opponent", "quicksand", "tripwire", "overwatch", "spring",
+				"pit", "slid", "hit_and_run", "escort", "woke", "cache"]:
 			concealed[key] = result[key]
 	# The viewer's own traps report what they caught without saying which piece.
 	if result.get("quicksand") is Dictionary:
@@ -304,6 +351,8 @@ static func redact(result: Dictionary, viewer: String) -> Dictionary:
 		concealed["overwatch"] = {"turns": result["overwatch"]["turns"]}
 	if result.get("spring") is Dictionary:
 		concealed["spring"] = {"x": result["spring"]["x"], "y": result["spring"]["y"]}
+	if result.get("pit") is Dictionary:
+		concealed["pit"] = {"x": result["pit"]["x"], "y": result["pit"]["y"]}
 	var clash: Variant = result.get("clash")
 	if clash is Dictionary:
 		var defender: Variant = clash.get("defender_id")
@@ -479,15 +528,56 @@ func use_powerup(side: String, id: String, target := {}) -> Dictionary:
 		return _fail("Embargo! You can't play cards that add cards to a hand this turn.")
 	if used_this_turn(side) >= per_turn_limit(side, _turns[side]):
 		return _fail("You can't use another powerup this turn.")
+	# A Trojan slipped in by the opponent is a dud: no Counterspell needed, no effect, seconds lost.
+	var trojan: bool = _trojans[side].has(id)
 	# An opponent's Counterspell eats the card (never a Dispel): spent, no effect, the turn goes on.
-	var countered := id != "dispel" and _consume("counterspell", side)
-	var outcome := {"private": {"countered": true}, "public": {"countered": true}} if countered else _apply_powerup(id, side, target)
+	var countered := not trojan and id != "dispel" and _consume("counterspell", side)
+	# Backfire: the card works for the opponent instead.
+	var backfire := not trojan and not countered and _spring_trap("backfire", side)
+	var outcome: Dictionary
+	if trojan:
+		outcome = {"private": {"trojan": true}, "public": {"trojan": true}, "ends_turn": false}
+	elif countered:
+		outcome = {"private": {"countered": true}, "public": {"countered": true}, "ends_turn": false}
+	elif backfire:
+		outcome = _reverse(id, side)
+		outcome["private"] = {"backfired": outcome["private"]}
+		outcome["public"] = {"backfired": outcome["public"]}
+	else:
+		outcome = _apply_powerup(id, side, target)
 	if outcome.has("error"):
 		return _fail(outcome["error"])
+	var ends_turn: bool = outcome.get("ends_turn", PowerupLibrary.consumes_turn(id))
+	# Mimicry: the card also works for the opponent.
+	var mimic := _reverse(id, side) if not trojan and not countered and not backfire and _spring_trap("mimicry", side) else {}
+	if not mimic.is_empty() and not mimic["public"].get("fizzled", false):
+		outcome["removed"] = outcome.get("removed", []) + mimic.get("removed", [])
+		for part: String in ["private", "public"]:
+			var told: Dictionary = outcome.get(part, {}).duplicate()
+			told["mimicked"] = mimic["public"].duplicate(true)
+			outcome[part] = told
+	# Toll Booth: the first card of the turn uses the turn up.
+	var tolled := not ends_turn and used_this_turn(side) == 0 and not _effect("toll_booth", side, "", _turns[side]).is_empty()
+	if tolled:
+		ends_turn = true
 
 	used[side].append(id)
 	_used_log[side].append(id)
 	_usage = {"side": side, "turn": _turns[side], "count": used_this_turn(side) + 1}
+	if trojan:
+		_cut_clock(PowerupLibrary.TROJAN_SECONDS)
+	# Intercept: the opponent gets a copy of the card.
+	var intercept := _effect("intercept", side, "", _turns[side])
+	if not intercept.is_empty():
+		_effects.erase(intercept)
+		if not loadouts[Ranks.opponent(side)].has(id):
+			_give_card(Ranks.opponent(side), id)
+	# Cards that eliminate pieces (Sapper, Sharpshooter): the fallen count like a clash's.
+	var removed: Array = outcome.get("removed", [])
+	var losses := {} if removed.is_empty() else _after_losses(removed)
+	_eliminated.append_array(removed)
+	var captured: Array = removed.filter(func(gone: Dictionary) -> bool: return gone["rank"] == "FLG")
+	_release_reserve(side)
 	# Insurance: a countered card comes back to the hand.
 	var insured := countered and _consume("insurance", side)
 	if insured:
@@ -495,13 +585,14 @@ func use_powerup(side: String, id: String, target := {}) -> Dictionary:
 		_fleeting[side].erase(id)
 		outcome["private"]["insured"] = true
 		outcome["public"]["insured"] = true
-	var tariff := _tariff(side, PowerupLibrary.consumes_turn(id) and not countered)
+	var tariff := _tariff(side, ends_turn)
 	var shown: String = outcome.get("shown_as", id)  # A Bluff shows the opponent another card.
 	if shown != id:
 		_shown_as[side][id] = shown
-	var ends_turn := PowerupLibrary.consumes_turn(id) and not countered
 	var lifted := false
-	if ends_turn:
+	if not captured.is_empty():
+		_finish(Ranks.opponent(captured[0]["side"]), "flag_captured")
+	elif ends_turn:
 		move_number += 1
 		timeouts[side] = 0
 		lifted = _end_turn(side)
@@ -513,6 +604,12 @@ func use_powerup(side: String, id: String, target := {}) -> Dictionary:
 		event["countered"] = true
 	if tariff > 0:
 		event["tariff"] = tariff
+	if not intercept.is_empty():
+		event["intercepted"] = true
+	if tolled:
+		event["toll"] = true
+	if not losses.is_empty():
+		event["losses"] = losses
 	return {"ok": true, "error": "", "result": {"id": id, "private": outcome.get("private", {})}, "event": event,
 		"ends_turn": ends_turn, "forget": outcome.get("forget", [])}
 
@@ -543,9 +640,11 @@ func is_fleeting(side: String, id: String) -> bool:
 	return _fleeting[side].has(id) and not used[side].has(id)
 
 
-## How many powerups `side` may play in that turn of its own: one under Red Tape, two more with Rapid Fire.
+## How many powerups `side` may play in that turn of its own: one under Red Tape, two more after a
+## Dig In and with Rapid Fire.
 func per_turn_limit(side: String, at_turn: int) -> int:
 	var limit := 1 if not _effect("red_tape", side, "", at_turn).is_empty() else PowerupLibrary.MAX_PER_TURN
+	limit += PowerupLibrary.DIG_IN_EXTRA if not _effect("dig_in", side, "", at_turn).is_empty() else 0
 	return limit + (PowerupLibrary.RAPID_FIRE_EXTRA if not _effect("rapid_fire", side, "", at_turn).is_empty() else 0)
 
 
@@ -563,8 +662,9 @@ func used_this_turn(side: String) -> int:
 	return int(_usage["count"]) if _usage["side"] == side and _usage["turn"] == _turns[side] else 0
 
 
+## Frozen (Freeze, Blizzard, traps...) or asleep (Lullaby): the piece can't move this turn of its side.
 func is_frozen(side: String, piece_id: String) -> bool:
-	return not _effect("freeze", side, piece_id, _turns[side]).is_empty()
+	return not _effect("freeze", side, piece_id, _turns[side]).is_empty() or not _effect("lullaby", side, piece_id, _turns[side]).is_empty()
 
 
 func is_sabotaged(side: String) -> bool:
@@ -581,12 +681,12 @@ func in_ceasefire(side: String) -> bool:
 	return not _effect("ceasefire", side, "", _turns[side]).is_empty()
 
 
-## A Roadblock or Barbed Wire stands on the square, or its column is flooded: no piece may enter it.
+## A Roadblock, Barbed Wire or fire stands on the square, or its column is flooded: no piece may enter it.
 func is_blocked(cell: Vector2i) -> bool:
 	return barrier_at(cell) != ""
 
 
-## The barrier on the square ("roadblock", "barbed_wire" or "flood"), or "".
+## The barrier on the square ("roadblock", "barbed_wire", "wildfire" or "flood"), or "".
 func barrier_at(cell: Vector2i) -> String:
 	for e: Dictionary in _effects:
 		if e["type"] in BARRIER_EFFECTS and e["x"] == cell.x and (e["type"] == "flood" or e["y"] == cell.y):
@@ -616,7 +716,7 @@ func blocked_cells(side := "") -> Array:
 		for x in Ranks.COLS:
 			cells.append(Vector2i(x, int(held["y"])))
 	for e: Dictionary in _effects:
-		if e["type"] in ["roadblock", "barbed_wire"]:
+		if e["type"] in ["roadblock", "barbed_wire", "wildfire"]:
 			cells.append(Vector2i(e["x"], e["y"]))
 		elif e["type"] == "flood":
 			for y in Ranks.ROWS:
@@ -714,6 +814,9 @@ static func back_row(side: String) -> int:
 
 ## {private, public, forget} on success, {error} when the target doesn't fit.
 func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
+	var deflected := _deflected(id, side, target)
+	if not deflected.is_empty():
+		return deflected
 	var enemy := Ranks.opponent(side)
 	var now_turn: int = _turns[side]
 	var next: int = _turns[enemy] + 1
@@ -1217,7 +1320,7 @@ func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
 		"morale_boost":
 			return _window(id, side, side, now_turn, PowerupLibrary.MORALE_BOOST_TURNS)
 		"earthquake":
-			_effects = _effects.filter(func(e: Dictionary) -> bool: return not e["type"] in BARRIER_EFFECTS + ["bunker", "freeze"])
+			_effects = _effects.filter(func(e: Dictionary) -> bool: return not e["type"] in BARRIER_EFFECTS + ["bunker", "freeze", "lullaby", "ice"])
 			_mines = {Ranks.WHITE: [], Ranks.BLACK: []}
 			return {}
 		"rewind":
@@ -1361,13 +1464,10 @@ func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
 			_revealed[enemy] = _revealed[enemy].filter(func(e: Dictionary) -> bool: return e["piece_id"] != officer["id"])
 			return {"private": {"piece_id": officer["id"], "rank": officer["rank"]}, "forget": [officer["id"]]}
 		"supply_drop":
-			var pool: Array = PowerupLibrary.ids().filter(func(card: String) -> bool:
-				return card != "supply_drop" and not loadouts[side].has(card))
-			if pool.is_empty():
+			var dropped := _draw(side, 1, ["supply_drop"])
+			if dropped.is_empty():
 				return {"error": "There is nothing left to drop."}
-			var card: String = pool.pick_random()
-			loadouts[side].append(card)
-			return {"private": {"card": card}}
+			return {"private": {"card": dropped[0]}}
 		"time_loan":
 			if turn_paused or turn_seconds <= 0 or turn_deadline <= 0.0:
 				return {"error": "Your clock isn't running this turn."}
@@ -1570,8 +1670,8 @@ func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
 			if loot.is_empty():
 				return {"error": "They have no card you could take."}
 			var card: String = loot.pick_random()
-			loadouts[enemy].remove_at(loadouts[enemy].find(card))
-			loadouts[side].append(card)
+			_take_card(enemy, card)
+			_give_card(side, card)
 			return {"private": {"card": card}, "public": {"card": card}}
 		"generals_presence":
 			if _own_rank(side, "G5").is_empty():
@@ -1868,8 +1968,7 @@ func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
 					var losable: Array = _unplayed(side).filter(func(card: String) -> bool: return card != "lucky_wheel")
 					if not losable.is_empty():
 						prize = {"card": losable.pick_random()}
-						loadouts[side].erase(prize["card"])
-						_fleeting[side].erase(prize["card"])
+						_take_card(side, prize["card"])
 			if prize.is_empty():
 				outcome = "nothing"
 			var wheel_private := {"outcome": outcome}
@@ -2017,17 +2116,16 @@ func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
 			if shared.is_empty():
 				return {"error": "There is nothing left to share."}
 			var gift: String = shared.pick_random()
-			loadouts[side].append(gift)
-			loadouts[enemy].append(gift)
+			_give_card(side, gift)
+			_give_card(enemy, gift)
 			return {"private": {"card": gift}, "public": {"card": gift}}
 		"lend_lease":
 			var lendable: Array = _unplayed(side).filter(func(card: String) -> bool: return card != "lend_lease" and not loadouts[enemy].has(card))
 			if lendable.is_empty():
 				return {"error": "You have no card you could lend."}
 			var lent: String = lendable.pick_random()
-			loadouts[side].erase(lent)
-			_fleeting[side].erase(lent)
-			loadouts[enemy].append(lent)
+			_take_card(side, lent)
+			_give_card(enemy, lent)
 			var repaid := _draw(side, PowerupLibrary.LEND_LEASE_CARDS, ["lend_lease", lent])
 			return {"private": {"gave": lent, "cards": repaid}, "public": {"gave": lent, "count": repaid.size()}}
 		"salvage":
@@ -2038,7 +2136,7 @@ func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
 			if scrap.is_empty():
 				return {"error": "They have played no card you could salvage."}
 			var salvaged: String = scrap.pick_random()
-			loadouts[side].append(salvaged)
+			_give_card(side, salvaged)
 			return {"private": {"card": salvaged}, "public": {"card": salvaged}}
 		"bug_sweep":
 			var bugs: Array = []
@@ -2091,7 +2189,779 @@ func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
 				_reveal(Ranks.opponent(back["side"]), {"piece_id": freed["id"], "rank": back["rank"], "source": "prisoner_exchange"})
 				exchanged.append({"id": freed["id"], "side": back["side"], "x": back["x"], "y": back["y"], "rank": back["rank"]})
 			return {"private": {"pieces": exchanged}, "public": {"pieces": exchanged.duplicate(true)}}
+	return _apply_sixth(id, side, target)
+
+
+## The sixth wave: hand and card warfare, new moves, terrain, rank boosts and wagers.
+func _apply_sixth(id: String, side: String, target: Dictionary) -> Dictionary:
+	var enemy := Ranks.opponent(side)
+	var now_turn: int = _turns[side]
+	var next: int = _turns[enemy] + 1
+	match id:
+		"overtime":
+			if turn_paused or turn_seconds <= 0 or turn_deadline <= 0.0:
+				return {"error": "Your clock isn't running this turn."}
+			var extra := mini(PowerupLibrary.OVERTIME_MAX, PowerupLibrary.OVERTIME_SECONDS * played_count(side))
+			if extra == 0:
+				return {"error": "Play another card first."}
+			turn_deadline += float(extra)
+			turn_allotment += extra
+			return {"private": {"seconds": extra}, "public": {"seconds": extra}}
+		"chess_clock", "lunge", "knight_hop", "hit_and_run", "pontoon":
+			return _window(id, side, side, now_turn, 1)
+		"pressure_cooker":
+			var ahead := _behind(side)
+			if ahead < 1:
+				return {"error": _behind_error(1)}
+			return _window(id, enemy, side, next, PowerupLibrary.PRESSURE_COOKER_TURNS,
+				-mini(PowerupLibrary.PRESSURE_COOKER_MAX, PowerupLibrary.PRESSURE_COOKER_SECONDS * ahead))
+		"speed_bet":
+			_add_effect("speed_bet", side, side, {"from_turn": now_turn, "to_turn": now_turn, "at": floori(now())})
+			return {"private": {"window": PowerupLibrary.SPEED_BET_WINDOW}, "public": {"window": PowerupLibrary.SPEED_BET_WINDOW}}
+		"compass":
+			var marked := _enemy_piece(side, target)
+			if marked.is_empty():
+				return {"error": _enemy_error(side, target.get("piece_id"))}
+			var seen := marked
+			for candidate: Dictionary in _enemies_seen_by(side):
+				if candidate["id"] == marked["id"]:
+					seen = candidate
+			var flag := _seen_flag(side)
+			if flag.is_empty():
+				return {"error": "The enemy Flag is not on the board."}
+			var bearing := {"piece_id": marked["id"], "row": int(flag["y"]) == int(seen["y"]), "column": int(flag["x"]) == int(seen["x"])}
+			var noted := bearing.duplicate()
+			noted.merge({"type": "compass", "move_number": move_number})
+			_intel[side].append(noted)
+			return {"private": bearing}
+		"survey":
+			var counts := [0, 0, 0]
+			for m: Dictionary in _mines[enemy]:
+				counts[floori(int(m["x"]) * 3.0 / Ranks.COLS)] += 1
+			_intel[side].append({"type": "survey", "counts": counts.duplicate(), "move_number": move_number})
+			return {"private": {"counts": counts}}
+		"tracer", "fatigue", "lullaby":
+			var tagged := _enemy_piece(side, target)
+			if tagged.is_empty():
+				return {"error": _enemy_error(side, target.get("piece_id"))}
+			var span: int = {"tracer": PowerupLibrary.TRACER_TURNS, "fatigue": PowerupLibrary.FATIGUE_TURNS, "lullaby": PowerupLibrary.LULLABY_TURNS}[id]
+			_add_effect(id, enemy, side, {"piece_id": tagged["id"], "from_turn": next, "to_turn": next + span - 1})
+			var tag := {"piece_id": tagged["id"], "turns": span}
+			return {"private": tag, "public": tag.duplicate() if id == "lullaby" else {}}
+		"spotter", "adrenaline", "escape_tunnel", "bait":
+			var guarded := _own_piece(side, target)
+			if guarded.is_empty():
+				return {"error": "Pick one of your pieces."}
+			var span: int = {"spotter": PowerupLibrary.SPOTTER_TURNS, "adrenaline": PowerupLibrary.ADRENALINE_TURNS,
+				"escape_tunnel": PowerupLibrary.ESCAPE_TUNNEL_TURNS, "bait": PowerupLibrary.BAIT_TURNS}[id]
+			_add_effect(id, side, side, {"piece_id": guarded["id"], "from_turn": now_turn + 1, "to_turn": now_turn + span})
+			var guard := {"piece_id": guarded["id"], "turns": span}
+			return {"private": guard, "public": guard.duplicate() if id == "bait" else {}}
+		"cards_on_the_table":
+			if _lockbox(enemy):
+				return _lockboxed()
+			var theirs := _unplayed(enemy)
+			var mine: Array = _unplayed(side).filter(func(card: String) -> bool: return card != "cards_on_the_table")
+			_intel[side].append({"type": "cards_on_the_table", "cards": theirs.duplicate(), "move_number": move_number})
+			_intel[enemy].append({"type": "cards_on_the_table", "cards": mine.duplicate(), "move_number": move_number})
+			return {"private": {"cards": theirs}, "public": {"cards": mine}}
+		"glimpse":
+			if _lockbox(enemy):
+				return _lockboxed()
+			var hand := _unplayed(enemy)
+			if hand.is_empty():
+				return {"error": "They have no unplayed card."}
+			hand.shuffle()
+			var peeked: Array = hand.slice(0, PowerupLibrary.GLIMPSE_CARDS)
+			_intel[side].append({"type": "glimpse", "cards": peeked.duplicate(), "move_number": move_number})
+			return {"private": {"cards": peeked}}
+		"foresight":
+			var upcoming: Array = PowerupLibrary.ids().filter(func(card: String) -> bool: return card != "foresight" and not loadouts[enemy].has(card))
+			if upcoming.is_empty():
+				return {"error": "There is nothing left for them to draw."}
+			var foreseen: String = upcoming.pick_random()
+			_next_draw[enemy] = foreseen
+			_intel[side].append({"type": "foresight", "card": foreseen, "move_number": move_number})
+			return {"private": {"card": foreseen}}
+		"shove":
+			var pair := _own_and_enemy(side, target, "Pick one of your pieces and an enemy piece next to it.")
+			if pair.has("error"):
+				return pair
+			var pusher: Dictionary = pair["mine"]
+			var pushed: Dictionary = pair["enemy"]
+			if absi(pusher["x"] - pushed["x"]) + absi(pusher["y"] - pushed["y"]) != 1:
+				return {"error": "Pick one of your pieces and an enemy piece next to it."}
+			var dest := Vector2i(pushed["x"] * 2 - pusher["x"], pushed["y"] * 2 - pusher["y"])
+			if not _landing(side, dest):
+				return {"error": "There is no room to shove that piece."}
+			return _relocate(pushed, dest)
+		"grappling_hook":
+			var pair := _own_and_enemy(side, target, "Pick one of your pieces and an enemy piece in line with it.")
+			if pair.has("error"):
+				return pair
+			var step := _line_step(pair["mine"], pair["enemy"], PowerupLibrary.GRAPPLE_RANGE)
+			var dest := Vector2i(pair["mine"]["x"], pair["mine"]["y"]) + step
+			if step == Vector2i.ZERO or not _landing(side, dest):
+				return {"error": "Pick an enemy piece 2 to 4 squares away in a straight line, with nothing in between."}
+			return _relocate(pair["enemy"], dest)
+		"sharpshooter":
+			var pair := _own_and_enemy(side, target, "Pick one of your pieces and an enemy piece in line with it.")
+			if pair.has("error"):
+				return pair
+			var aimed: Dictionary = pair["enemy"]
+			if _line_step(pair["mine"], aimed, PowerupLibrary.SHARPSHOOTER_RANGE) == Vector2i.ZERO:
+				return {"error": "Pick an enemy piece 2 or 3 squares away in a straight line, with nothing in between."}
+			var hit: bool = aimed["rank"] == "PVT"
+			var shot := {"piece_id": aimed["id"], "hit": hit}
+			_intel[side].append({"type": "sharpshooter", "piece_id": aimed["id"], "hit": hit, "move_number": move_number})
+			if not hit:
+				return {"private": shot, "public": shot.duplicate()}
+			pieces.erase(aimed["id"])
+			_drop_effects_on(aimed["id"])
+			return {"private": shot, "public": shot.duplicate(), "removed": [aimed.duplicate()]}
+		"sapper":
+			var pair := _own_and_enemy(side, target, "Pick one of your Privates and an enemy piece next to it.")
+			if pair.has("error"):
+				return pair
+			var charge: Dictionary = pair["mine"]
+			var blown: Dictionary = pair["enemy"]
+			if charge["rank"] != "PVT" or absi(charge["x"] - blown["x"]) + absi(charge["y"] - blown["y"]) != 1:
+				return {"error": "Pick one of your Privates and an enemy piece next to it."}
+			for gone: Dictionary in [charge, blown]:
+				pieces.erase(gone["id"])
+				_drop_effects_on(gone["id"])
+			var blast := {"piece_ids": [charge["id"], blown["id"]]}
+			return {"private": blast, "public": blast.duplicate(true), "removed": [charge.duplicate(), blown.duplicate()]}
+		"shockwave":
+			var center := _cell(target)
+			if center == Vector2i(-1, -1):
+				return {"error": "Pick a square on the board."}
+			var row: Array = pieces.values().filter(func(p: Dictionary) -> bool: return p["y"] == center.y and p["x"] != center.x)
+			row.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return absi(a["x"] - center.x) > absi(b["x"] - center.x))
+			var pushed: Array = []
+			for p: Dictionary in row:
+				var to := Vector2i(p["x"] + (1 if p["x"] > center.x else -1), center.y)
+				if not Ranks.in_bounds(to) or not piece_at(to).is_empty() or is_blocked(to):
+					continue
+				pushed.append({"id": p["id"], "from": {"x": p["x"], "y": center.y}, "to": {"x": to.x, "y": to.y}})
+				_place(p, to)
+			if pushed.is_empty():
+				return {"error": "Nothing in that row can be pushed."}
+			_drop_pending_flag(pushed.map(func(m: Dictionary) -> String: return m["id"]))
+			var wave := {"x": center.x, "y": center.y, "pieces": pushed}
+			return {"private": wave, "public": wave.duplicate(true)}
+		"pincer":
+			var mine_at := func(x: int, y: int) -> bool: return piece_at(Vector2i(x, y)).get("side", "") == side
+			var caught: Array = []
+			for seen: Dictionary in _enemies_seen_by(side):
+				var x := int(seen["x"])
+				var y := int(seen["y"])
+				if not pieces.has(seen["id"]) or not ((mine_at.call(x - 1, y) and mine_at.call(x + 1, y)) or (mine_at.call(x, y - 1) and mine_at.call(x, y + 1))):
+					continue
+				_add_effect("freeze", enemy, side, {"piece_id": seen["id"], "from_turn": next, "to_turn": next + PowerupLibrary.FREEZE_TURNS - 1})
+				caught.append(seen["id"])
+			if caught.is_empty():
+				return {"error": "No enemy piece is caught between two of yours."}
+			var pinch := {"piece_ids": caught, "turns": PowerupLibrary.FREEZE_TURNS}
+			return {"private": pinch, "public": pinch.duplicate(true)}
+		"escort":
+			var captains := _side_pieces(side).filter(func(p: Dictionary) -> bool: return p["rank"] == "CPT")
+			if captains.is_empty():
+				return {"error": "You have no Captain on the board."}
+			var follower := _own_piece(side, target)
+			if follower.is_empty():
+				return {"error": "Pick one of your pieces."}
+			var leaders := captains.filter(func(c: Dictionary) -> bool: return absi(c["x"] - follower["x"]) + absi(c["y"] - follower["y"]) == 1)
+			if follower["rank"] == "FLG":
+				return {"error": "Pick a piece that isn't your Flag."}
+			if leaders.is_empty():
+				return {"error": "Pick a piece next to your Captain."}
+			_add_effect("escort", side, side, {"piece_id": follower["id"], "leader": leaders[0]["id"], "from_turn": now_turn, "to_turn": now_turn})
+			var escort := {"piece_id": follower["id"], "leader": leaders[0]["id"]}
+			return {"private": escort, "public": escort.duplicate()}
+		"dig_in":
+			return _window(id, side, side, now_turn + 1, 1)
+		"double_or_nothing", "dead_mans_switch", "double_cross", "deflector":
+			var span: int = {"double_or_nothing": PowerupLibrary.DOUBLE_OR_NOTHING_TURNS, "dead_mans_switch": PowerupLibrary.DEAD_MANS_SWITCH_TURNS,
+				"double_cross": PowerupLibrary.DOUBLE_CROSS_TURNS, "deflector": PowerupLibrary.DEFLECTOR_TURNS}[id]
+			var secret := _window(id, side, side, now_turn + 1, span)
+			secret["public"] = {}
+			return secret
+		"resistance":
+			if _behind(side) < PowerupLibrary.RESISTANCE_MARGIN:
+				return {"error": _behind_error(PowerupLibrary.RESISTANCE_MARGIN)}
+			return _window(id, side, side, now_turn, PowerupLibrary.RESISTANCE_TURNS)
+		"provoke":
+			var goaded := _enemy_piece(side, target)
+			if goaded.is_empty():
+				return {"error": _enemy_error(side, target.get("piece_id"))}
+			if not _side_pieces(side).any(func(p: Dictionary) -> bool: return absi(p["x"] - goaded["x"]) + absi(p["y"] - goaded["y"]) == 1):
+				return {"error": "Pick an enemy piece standing next to one of yours."}
+			_add_effect("provoke", enemy, side, {"piece_id": goaded["id"], "from_turn": next, "to_turn": next})
+			var taunt := {"piece_id": goaded["id"], "turns": 1}
+			return {"private": taunt, "public": taunt.duplicate()}
+		"supply_cache":
+			var spot := _cell(target)
+			if spot == Vector2i(-1, -1):
+				return {"error": "Pick a square on the board."}
+			var taken := _effects.any(func(e: Dictionary) -> bool: return e["type"] == "supply_cache" and e["x"] == spot.x and e["y"] == spot.y)
+			if not is_middle_row(spot.y) or not piece_at(spot).is_empty() or is_blocked(spot) or taken:
+				return {"error": "Pick an empty square in the two middle rows."}
+			_add_effect("supply_cache", side, side, {"x": spot.x, "y": spot.y, "from_turn": now_turn + 1, "to_turn": now_turn + PowerupLibrary.CACHE_TURNS})
+			var cache := {"x": spot.x, "y": spot.y, "cards": PowerupLibrary.CACHE_CARDS}
+			return {"private": cache, "public": cache.duplicate()}
+		"spoils_of_war":
+			_add_effect("spoils_of_war", side, side, {"from_turn": now_turn, "to_turn": now_turn + PowerupLibrary.SPOILS_TURNS - 1, "left": PowerupLibrary.SPOILS_CARDS})
+			var spoils := {"turns": PowerupLibrary.SPOILS_TURNS, "cards": PowerupLibrary.SPOILS_CARDS}
+			return {"private": spoils, "public": spoils.duplicate()}
+		"borrow":
+			if _lockbox(enemy):
+				return _lockboxed()
+			var lendable: Array = _unplayed(enemy).filter(func(card: String) -> bool: return not loadouts[side].has(card))
+			if lendable.is_empty():
+				return {"error": "They have no card you could borrow."}
+			var borrowed: String = lendable.pick_random()
+			_give_card(side, borrowed, true)
+			return {"private": {"card": borrowed}, "public": {"card": borrowed}}
+		"card_duel":
+			if _lockbox(enemy):
+				return _lockboxed()
+			var stakes := _stakes(side, ["card_duel"])
+			if stakes.is_empty():
+				return {"error": "Both players need an unplayed card."}
+			var mine_rarity := PowerupLibrary.RARITIES.find(PowerupLibrary.rarity(stakes[0]))
+			var their_rarity := PowerupLibrary.RARITIES.find(PowerupLibrary.rarity(stakes[1]))
+			var victor := side if mine_rarity > their_rarity else (enemy if mine_rarity < their_rarity else "")
+			if victor != "":
+				var prize: String = stakes[1] if victor == side else stakes[0]
+				_take_card(Ranks.opponent(victor), prize)
+				if not loadouts[victor].has(prize):
+					_give_card(victor, prize)
+			var duel := {"mine": stakes[0], "theirs": stakes[1], "winner": null}
+			if victor != "":
+				duel["winner"] = victor
+			return {"private": duel, "public": duel.duplicate()}
+		"ante":
+			if _lockbox(enemy):
+				return _lockboxed()
+			var stakes := _stakes(side, ["ante"])
+			if stakes.is_empty():
+				return {"error": "Both players need an unplayed card."}
+			_take_card(side, stakes[0])
+			_take_card(enemy, stakes[1])
+			_add_effect("ante", side, side, {"cards": stakes.duplicate()})
+			return {"private": {"cards": stakes}, "public": {"cards": stakes.duplicate()}}
+		"ice_patch":
+			var rink := _cell(target)
+			if rink == Vector2i(-1, -1):
+				return {"error": "Pick a square on the board."}
+			var iced := _effects.any(func(e: Dictionary) -> bool: return e["type"] == "ice" and e["x"] == rink.x and e["y"] == rink.y)
+			if not piece_at(rink).is_empty() or is_blocked(rink) or iced:
+				return {"error": "Pick an empty square."}
+			_add_effect("ice", side, side, {"x": rink.x, "y": rink.y, "from_turn": now_turn + 1, "to_turn": now_turn + PowerupLibrary.ICE_TURNS})
+			var patch := {"x": rink.x, "y": rink.y, "turns": PowerupLibrary.ICE_TURNS}
+			return {"private": patch, "public": patch.duplicate()}
+		"barrage":
+			var mark := _cell(target)
+			if mark == Vector2i(-1, -1):
+				return {"error": "Pick a square on the board."}
+			_add_effect("barrage", side, side, {"x": mark.x, "y": mark.y, "from_turn": now_turn + 1, "to_turn": now_turn + 1})
+			return {"private": {"x": mark.x, "y": mark.y}, "public": {"x": mark.x, "y": mark.y}}
+		"no_retreat", "spy_patrol", "toll_booth":
+			var span: int = {"no_retreat": PowerupLibrary.NO_RETREAT_TURNS, "spy_patrol": PowerupLibrary.SPY_PATROL_TURNS,
+				"toll_booth": PowerupLibrary.TOLL_BOOTH_TURNS}[id]
+			return _window(id, enemy, side, next, span)
+		"pitfall":
+			return _bury(side, target, now_turn, "pit", PowerupLibrary.PITFALL_TURNS)
+		"intercept", "backfire", "mimicry":
+			var span: int = {"intercept": PowerupLibrary.INTERCEPT_TURNS, "backfire": PowerupLibrary.BACKFIRE_TURNS,
+				"mimicry": PowerupLibrary.MIMICRY_TURNS}[id]
+			var trap := _window(id, enemy, side, next, span)
+			trap["public"] = {}
+			return trap
+		"trojan_horse":
+			if _lockbox(enemy):
+				return _lockboxed()
+			var disguises: Array = PowerupLibrary.ids().filter(func(card: String) -> bool: return card != "trojan_horse" and not loadouts[enemy].has(card))
+			if disguises.is_empty():
+				return {"error": "There is no card left to disguise it as."}
+			var disguise: String = disguises.pick_random()
+			_give_card(enemy, disguise, false, true)
+			return {"private": {"card": disguise}}
+		"arson":
+			if _lockbox(enemy):
+				return _lockboxed()
+			var hand := _unplayed(enemy)
+			if hand.is_empty():
+				return {"error": "They have no unplayed card to burn."}
+			var burnt: String = hand.pick_random()
+			_take_card(enemy, burnt)
+			return {"private": {"card": burnt}, "public": {"card": burnt}}
+		"wildfire":
+			var spark := _cell(target)
+			if spark == Vector2i(-1, -1):
+				return {"error": "Pick a square on the board."}
+			if not piece_at(spark).is_empty() or is_blocked(spark):
+				return {"error": "Pick an empty square."}
+			_add_effect("wildfire", enemy, side, {"x": spark.x, "y": spark.y, "from_turn": next, "to_turn": next + PowerupLibrary.WILDFIRE_SPREADS - 1})
+			_effects[-1]["fire"] = _effects[-1]["seq"]
+			var blaze := {"x": spark.x, "y": spark.y, "turns": PowerupLibrary.WILDFIRE_SPREADS}
+			return {"private": blaze, "public": blaze.duplicate()}
+		"hand_swap":
+			if _lockbox(enemy):
+				return _lockboxed()
+			var traded := _swap_hands(side, enemy, ["hand_swap"])
+			return {"private": {"gave": traded[0], "took": traded[1]}, "public": {"gave": traded[0].size(), "took": traded[1].size()}}
+		"reshuffle":
+			if _lockbox(enemy):
+				return _lockboxed()
+			var hand := _unplayed(enemy)
+			if hand.is_empty():
+				return {"error": "They have no unplayed card."}
+			for card: String in hand:
+				var pool: Array = PowerupLibrary.ids().filter(func(other: String) -> bool: return not loadouts[enemy].has(other))
+				_replace_slot(enemy, card, pool.pick_random())
+			return {"private": {"count": hand.size()}, "public": {"count": hand.size()}}
+		"scramble":
+			var known: Array = []
+			for p: Dictionary in _side_pieces(side):
+				var rank := known_rank(enemy, p["id"])
+				if rank != "":
+					known.append([p["id"], rank])
+			if known.size() < 2:
+				return {"error": "They know fewer than 2 of your ranks."}
+			known.shuffle()
+			for i in known.size():
+				_reveal(enemy, {"piece_id": known[i][0], "rank": known[(i + 1) % known.size()][1], "source": "scramble"})
+			return {"private": {"count": known.size()}, "public": {"count": known.size()}}
+		"battle_plan":
+			if _own_rank(side, "MAJ").is_empty():
+				return {"error": "You have no Major on the board."}
+			var plan := _window(id, side, side, now_turn + 1, PowerupLibrary.BATTLE_PLAN_TURNS)
+			plan["public"] = {}
+			return plan
+		"investment":
+			_add_effect("investment", side, side, {"from_turn": now_turn + PowerupLibrary.INVESTMENT_TURNS, "to_turn": now_turn + PowerupLibrary.INVESTMENT_TURNS})
+			return {"private": {"turns": PowerupLibrary.INVESTMENT_TURNS, "cards": PowerupLibrary.INVESTMENT_CARDS}}
+		"body_double":
+			var flag := _own_rank(side, "FLG")
+			if flag.is_empty():
+				return {"error": "Your Flag is not on the board."}
+			if not _enemy_adjacent(Vector2i(flag["x"], flag["y"]), side):
+				return {"error": "Only when an enemy piece stands next to your Flag."}
+			var waiting := str(_pending_flag.get("id", ""))
+			var doubles := _side_pieces(side).filter(func(p: Dictionary) -> bool:
+				return p["id"] != flag["id"] and p["id"] != waiting and p["y"] != Ranks.goal_row(side) and known_rank(enemy, p["id"]) == "")
+			if doubles.is_empty() or flag["id"] == waiting:
+				return {"error": "No piece of yours could stand in for the Flag."}
+			var double: Dictionary = doubles.pick_random()
+			var stand_in: String = double["rank"]
+			double["rank"] = flag["rank"]
+			flag["rank"] = stand_in
+			_forget(enemy, [flag["id"], double["id"]])
+			return {"private": {"piece_ids": [flag["id"], double["id"]]}, "forget": [flag["id"], double["id"]]}
+		"reserve":
+			if not _effect("reserve", side).is_empty():
+				return {"error": "You already have a card in reserve."}
+			var spares: Array = PowerupLibrary.ids().filter(func(card: String) -> bool: return card != "reserve" and not loadouts[side].has(card))
+			if spares.is_empty():
+				return {"error": "There is nothing left to set aside."}
+			var spare: String = spares.pick_random()
+			_add_effect("reserve", side, side, {"card": spare})
+			return {"private": {"card": spare}}
+		"rally_to_the_colors":
+			var colors := _own_rank(side, "FLG")
+			if colors.is_empty():
+				return {"error": "Your Flag is not on the board."}
+			_add_effect("rally_to_the_colors", side, side, {"from_turn": now_turn, "to_turn": now_turn + PowerupLibrary.COLORS_TURNS - 1})
+			_reveal(enemy, {"piece_id": colors["id"], "rank": "FLG", "source": "rally_to_the_colors"})
+			var rally := {"piece_id": colors["id"], "turns": PowerupLibrary.COLORS_TURNS}
+			return {"private": rally, "public": rally.duplicate()}
 	return {"error": "That powerup does not exist."}
+
+
+## Backfire and Mimicry: the card `side` just played works for its opponent instead (or as well). A
+## card aimed at an enemy piece hits a random piece of `side`'s own, a card on one's own piece lands on
+## a random piece of the opponent's; anything else that needs a target, uses the turn or works on the
+## running clock can't, and fizzles. The parts are the turned-around play's, as {played, result}.
+func _reverse(id: String, side: String) -> Dictionary:
+	var other := Ranks.opponent(side)
+	var fizzled := {"private": {"played": id, "fizzled": true}, "public": {"played": id, "fizzled": true}, "ends_turn": false}
+	var aim: String = PowerupLibrary.info(id).get("target", "")
+	if not aim in [PowerupLibrary.TARGET_NONE, PowerupLibrary.TARGET_ENEMY_PIECE, PowerupLibrary.TARGET_OWN_PIECE] \
+			or PowerupLibrary.consumes_turn(id) or id in PowerupLibrary.NOT_REVERSIBLE:
+		return fizzled
+	var target := {}
+	if aim != PowerupLibrary.TARGET_NONE:
+		var owner := side if aim == PowerupLibrary.TARGET_ENEMY_PIECE else other
+		var open: Array = _side_pieces(owner).filter(func(p: Dictionary) -> bool: return _effect("camouflage", owner, p["id"]).is_empty())
+		if open.is_empty():
+			return fizzled
+		target = {"piece_id": open.pick_random()["id"]}
+	var outcome := _apply_powerup(id, other, target)
+	if outcome.has("error"):
+		return fizzled
+	var result: Dictionary = outcome.get("public", {})
+	return {"private": {"played": id, "result": result}, "public": {"played": id, "result": result.duplicate(true)},
+		"forget": outcome.get("forget", []), "ends_turn": false, "removed": outcome.get("removed", [])}
+
+
+## Deflector: a card aimed at one of the opponent's pieces (one it could really target) is spent for
+## nothing, and the opponent gets a copy. {} when nothing deflects it.
+func _deflected(id: String, side: String, target: Dictionary) -> Dictionary:
+	var enemy := Ranks.opponent(side)
+	if not PowerupLibrary.info(id).get("target", "") in ENEMY_TARGETS:
+		return {}
+	var ids: Array = []
+	if target.get("piece_id") is String:
+		ids.append(target["piece_id"])
+	if target.get("piece_ids") is Array:
+		ids.append_array(target["piece_ids"].filter(func(pid: Variant) -> bool: return pid is String))
+	var hit := ids.any(func(pid: String) -> bool: return pieces.has(pid) and pieces[pid]["side"] == enemy and _effect("camouflage", enemy, pid).is_empty())
+	if not hit or not _effect("firewall", side, "", _turns[side]).is_empty() or not _consume("deflector", enemy):
+		return {}
+	if not loadouts[enemy].has(id):
+		_give_card(enemy, id)
+	return {"private": {"deflected": true}, "public": {"deflected": true}, "ends_turn": false}
+
+
+## A secret trap on `side`'s cards (Backfire, Mimicry) goes off: true if one was waiting.
+func _spring_trap(type: String, side: String) -> bool:
+	var trap := _effect(type, side, "", _turns[side])
+	if trap.is_empty():
+		return false
+	_effects.erase(trap)
+	return true
+
+
+## Seconds off the running turn's clock, never below a few seconds left (Tariff, a Trojan).
+func _cut_clock(seconds: int) -> void:
+	if turn_paused or turn_deadline <= 0.0:
+		return
+	turn_deadline = maxf(turn_deadline - float(seconds), minf(turn_deadline, now() + float(PowerupLibrary.TARIFF_FLOOR)))
+
+
+## A card joins `side`'s hand, unplayed: a fleeting one only until its turn ends, a Trojan a dud.
+func _give_card(side: String, card: String, fleeting := false, trojan := false) -> void:
+	loadouts[side].append(card)
+	_fleeting[side].erase(card)
+	_trojans[side].erase(card)
+	if fleeting:
+		_fleeting[side].append(card)
+	if trojan:
+		_trojans[side].append(card)
+
+
+## An unplayed card leaves `side`'s hand.
+func _take_card(side: String, card: String) -> void:
+	loadouts[side].erase(card)
+	_fleeting[side].erase(card)
+	_trojans[side].erase(card)
+
+
+## A random unplayed card of each player's (`side`'s not in `except`) for a duel or a pot, or [] when
+## either has none.
+func _stakes(side: String, except: Array) -> Array:
+	var mine: Array = _unplayed(side).filter(func(card: String) -> bool: return not except.has(card))
+	var theirs := _unplayed(Ranks.opponent(side))
+	if mine.is_empty() or theirs.is_empty():
+		return []
+	return [mine.pick_random(), theirs.pick_random()]
+
+
+## Hand Swap: the two sides' unplayed cards change hands (a Trojan or a fleeting card stays one),
+## except a card the other side already holds (and `except`). Returns [the cards `a` gave, took].
+func _swap_hands(a: String, b: String, except: Array) -> Array:
+	var give: Array = _unplayed(a).filter(func(card: String) -> bool: return not except.has(card) and not loadouts[b].has(card))
+	var take: Array = _unplayed(b).filter(func(card: String) -> bool: return not loadouts[a].has(card))
+	var moves: Array = []
+	for pair: Array in [[a, b, give], [b, a, take]]:
+		for card: String in pair[2]:
+			moves.append([pair[1], card, _fleeting[pair[0]].has(card), _trojans[pair[0]].has(card)])
+			_take_card(pair[0], card)
+	for move: Array in moves:
+		_give_card(move[0], move[1], move[2], move[3])
+	return [give, take]
+
+
+## The user's piece and the enemy piece from `target.piece_ids`: {mine, enemy}, or {error}.
+func _own_and_enemy(side: String, target: Dictionary, message: String) -> Dictionary:
+	var ids: Variant = target.get("piece_ids")
+	if not ids is Array or ids.size() != 2 or not ids[0] is String or not ids[1] is String or ids[0] == ids[1]:
+		return {"error": message}
+	var mine := _own_piece(side, {"piece_id": ids[0]})
+	if mine.is_empty():
+		return {"error": "Pick one of your pieces."}
+	var theirs := _enemy_piece(side, {"piece_id": ids[1]})
+	if theirs.is_empty():
+		return {"error": _enemy_error(side, ids[1])}
+	return {"mine": mine, "enemy": theirs}
+
+
+## The unit step from `from` toward `to` when they share a row or column 2 to `reach` squares apart
+## with only empty, open squares between; zero otherwise.
+func _line_step(from: Dictionary, to: Dictionary, reach: int) -> Vector2i:
+	var delta := Vector2i(to["x"] - from["x"], to["y"] - from["y"])
+	var distance := absi(delta.x) + absi(delta.y)
+	if (delta.x != 0 and delta.y != 0) or distance < 2 or distance > reach:
+		return Vector2i.ZERO
+	var step := Vector2i(signi(delta.x), signi(delta.y))
+	for i in range(1, distance):
+		var cell := Vector2i(from["x"], from["y"]) + step * i
+		if not piece_at(cell).is_empty() or is_blocked(cell):
+			return Vector2i.ZERO
+	return step
+
+
+## Where `side`'s card may put an enemy piece: an empty, open square off `side`'s back row.
+func _landing(side: String, cell: Vector2i) -> bool:
+	return Ranks.in_bounds(cell) and cell.y != back_row(side) and piece_at(cell).is_empty() and not is_blocked(cell)
+
+
+## The two middle rows (Supply Cache).
+static func is_middle_row(y: int) -> bool:
+	return y * 2 == Ranks.ROWS - 2 or y * 2 == Ranks.ROWS
+
+
+## Effects on a piece that left the board.
+func _drop_effects_on(piece_id: String) -> void:
+	_effects = _effects.filter(func(e: Dictionary) -> bool: return str(e.get("piece_id", "")) != piece_id)
+
+
+## `viewer` forgets everything it learned about those pieces.
+func _forget(viewer: String, ids: Array) -> void:
+	_revealed[viewer] = _revealed[viewer].filter(func(e: Dictionary) -> bool: return not ids.has(e["piece_id"]))
+
+
+## The rank a piece fights a clash with: Resistance makes a Private a Sergeant, Adrenaline lifts a
+## rank by one and Fatigue lowers it by one (each spent on use). The causes land in `tags`.
+func _fighting_rank(piece: Dictionary, tags: Dictionary) -> String:
+	var side: String = piece["side"]
+	var rank: String = piece["rank"]
+	if rank == "PVT" and not _effect("resistance", side, "", _turns[side]).is_empty():
+		rank = "SGT"
+		tags["resistance"] = side
+	if PROMOTE.has(rank) and _consume("adrenaline", side, piece["id"]):
+		rank = PROMOTE[rank]
+		tags["adrenaline"] = side
+	if PowerupLibrary.DEMOTE.has(rank) and _consume("fatigue", side, piece["id"]):
+		rank = PowerupLibrary.DEMOTE[rank]
+		tags["fatigue"] = side
+	return rank
+
+
+## Rally to the Colors: the defender stands next to its own Flag while its side's rally lasts.
+func _rallied(defender: Dictionary) -> bool:
+	var side: String = defender["side"]
+	if _effect("rally_to_the_colors", side, "", _turns[side]).is_empty():
+		return false
+	var flag := _own_rank(side, "FLG")
+	return not flag.is_empty() and absi(flag["x"] - defender["x"]) + absi(flag["y"] - defender["y"]) == 1
+
+
+## Escape Tunnel: a piece about to be eliminated escapes to a random empty, open square of its back
+## row instead. True if it did.
+func _escape(piece: Dictionary) -> bool:
+	var side: String = piece["side"]
+	var row := back_row(side)
+	var room: Array = range(Ranks.COLS).filter(func(x: int) -> bool: return piece_at(Vector2i(x, row)).is_empty() and not is_blocked(Vector2i(x, row)))
+	if room.is_empty() or not _consume("escape_tunnel", side, piece["id"]):
+		return false
+	_place(piece, Vector2i(room.pick_random(), row))
+	return true
+
+
+## Double Cross: the attacking Spy is called off and joins the defender's army on its square with a
+## new id; its old side is told what it is.
+func _turn_coat(spy: Dictionary, defender: Dictionary) -> Array:
+	var side: String = defender["side"]
+	var cell := Vector2i(spy["x"], spy["y"])
+	pieces.erase(spy["id"])
+	_drop_effects_on(spy["id"])
+	_forget(side, [spy["id"]])
+	var turned := _add_piece(side, "SPY", cell)
+	_reveal(Ranks.opponent(side), {"piece_id": turned["id"], "rank": "SPY", "source": "double_cross"})
+	return [{"defender_id": defender["id"], "outcome": "defender", "eliminated": [spy["id"]], "double_cross": side,
+		"piece": {"id": turned["id"], "x": cell.x, "y": cell.y}}, []]
+
+
+## After a clash: a baited defender sticks its surviving attacker, Double or Nothing pays or costs
+## cards, Spoils of War pays a card for a fallen defender, and a traced piece that survived tells its
+## rank. The clash keys to report.
+func _clash_rewards(attacker: Dictionary, defender: Dictionary, outcome: String, defender_fell: bool) -> Dictionary:
+	var attacker_side: String = attacker["side"]
+	var defender_side: String = defender["side"]
+	var report := {}
+	if _consume("bait", defender_side, defender["id"]):
+		report["bait"] = defender_side
+		if pieces.has(attacker["id"]):
+			var next: int = _turns[attacker_side] + 1
+			_add_effect("freeze", attacker_side, defender_side, {"piece_id": attacker["id"], "from_turn": next, "to_turn": next + PowerupLibrary.BAIT_FREEZE - 1})
+	if _consume("double_or_nothing", attacker_side):
+		var result: String = {"attacker": "won", "defender": "lost", "both": "tie"}[outcome]
+		report["double_or_nothing"] = {"side": attacker_side, "result": result}
+		if result == "won":
+			_draw(attacker_side, PowerupLibrary.DOUBLE_OR_NOTHING_CARDS)
+		elif result == "lost" and not _unplayed(attacker_side).is_empty():
+			_take_card(attacker_side, _unplayed(attacker_side).pick_random())
+	var spoils := _effect("spoils_of_war", attacker_side, "", _turns[attacker_side]) if defender_fell else {}
+	if not spoils.is_empty():
+		_draw(attacker_side, 1)
+		if int(spoils["left"]) > 1:
+			spoils["left"] = int(spoils["left"]) - 1
+		else:
+			_effects.erase(spoils)
+		report["spoils"] = attacker_side
+	for fighter: Dictionary in [attacker, defender]:
+		var tracer := _effect("tracer", fighter["side"], fighter["id"]) if pieces.has(fighter["id"]) else {}
+		if not tracer.is_empty():
+			_effects.erase(tracer)
+			_reveal(tracer["by"], {"piece_id": fighter["id"], "rank": _apparent_rank(pieces[fighter["id"]]), "source": "tracer"})
+	return report
+
+
+## Ice: a plain step that ends on an Ice Patch slides one square further the same way, if that square
+## is empty and open. The square the piece ends on.
+func _slide(piece: Dictionary, from: Vector2i, to: Vector2i) -> Vector2i:
+	var delta := to - from
+	var iced := _effects.any(func(e: Dictionary) -> bool: return e["type"] == "ice" and e["x"] == to.x and e["y"] == to.y)
+	var further := to + Vector2i(signi(delta.x), signi(delta.y))
+	if not iced or (delta.x != 0 and delta.y != 0 and absi(delta.x) != absi(delta.y)) \
+			or not Ranks.in_bounds(further) or not piece_at(further).is_empty() or is_blocked(further):
+		return to
+	_place(piece, further)
+	return further
+
+
+## After a move: Hit and Run springs a winning attacker back, an Escort follows its Captain, sleepers
+## next to the mover wake, Spotters see who stops beside them, and a Supply Cache goes to the side
+## whose piece now stands on it. The result keys to add.
+func _after_move(side: String, piece_id: String, from: Vector2i, landed: Vector2i, clash: Variant) -> Dictionary:
+	var extras := {}
+	var mover: Dictionary = pieces.get(piece_id, {})
+	var t: int = _turns[side]
+	if clash != null and not mover.is_empty() and Vector2i(mover["x"], mover["y"]) == landed and piece_at(from).is_empty() \
+			and not is_blocked(from) and not _effect("hit_and_run", side, "", t).is_empty():
+		_consume("hit_and_run", side)
+		_place(mover, from)
+		extras["hit_and_run"] = {"piece_id": piece_id, "to": {"x": from.x, "y": from.y}}
+	var escort := _effect("escort", side, "", t)
+	var follower: Dictionary = pieces.get(str(escort.get("piece_id", "")), {})
+	if not escort.is_empty() and escort["leader"] == piece_id and not mover.is_empty() and Vector2i(mover["x"], mover["y"]) != from \
+			and not follower.is_empty() and piece_at(from).is_empty() and not is_frozen(side, follower["id"]) \
+			and absi(follower["x"] - from.x) + absi(follower["y"] - from.y) == 1:
+		_effects.erase(escort)
+		extras["escort"] = {"piece_id": follower["id"], "from": {"x": follower["x"], "y": follower["y"]}, "to": {"x": from.x, "y": from.y}}
+		_place(follower, from)
+	var woke: Array = []
+	if not mover.is_empty():
+		var near := func(other: Dictionary) -> bool: return absi(other["x"] - mover["x"]) + absi(other["y"] - mover["y"]) == 1
+		for e: Dictionary in _effects.duplicate():
+			var sleeper: Dictionary = pieces.get(str(e.get("piece_id", "")), {}) if e["type"] == "lullaby" and e["by"] == side else {}
+			if not sleeper.is_empty() and near.call(sleeper):
+				_effects.erase(e)
+				woke.append(sleeper["id"])
+			var spotter: Dictionary = pieces.get(str(e.get("piece_id", "")), {}) if e["type"] == "spotter" and e["side"] != side else {}
+			if not spotter.is_empty() and near.call(spotter):
+				_note_group(e["side"], mover, "spotter")
+	if not woke.is_empty():
+		extras["woke"] = woke
+	for e: Dictionary in _effects.duplicate():
+		var standing := piece_at(Vector2i(e["x"], e["y"])) if e["type"] == "supply_cache" else {}
+		if not standing.is_empty() and standing["side"] == side:
+			_effects.erase(e)
+			_draw(side, PowerupLibrary.CACHE_CARDS)
+			extras["cache"] = {"x": e["x"], "y": e["y"], "side": side}
+	return extras
+
+
+## `side`'s turn ends: Mirror Clock caps the opponent's mirrored turn at the seconds this one took (a
+## few at least), Chess Clock carries the seconds left over to `side`'s next turn and a Speed Bet pays
+## or costs seconds on it.
+func _settle_clocks(side: String) -> void:
+	var at := now()
+	var took := ceili(at - _turn_started)
+	var left := 0 if turn_paused or turn_deadline <= 0.0 else maxi(0, floori(turn_deadline) - floori(at))
+	var next: int = _turns[side] + 1
+	for e: Dictionary in _effects.duplicate():
+		if e["by"] != side or e.has("seconds"):
+			continue
+		match e["type"]:
+			"mirror_clock":
+				e["seconds"] = maxi(PowerupLibrary.MIRROR_CLOCK_MIN, took)
+			"chess_clock":
+				if mini(PowerupLibrary.CHESS_CLOCK_MAX, left) > 0:
+					e.merge({"from_turn": next, "to_turn": next, "seconds": mini(PowerupLibrary.CHESS_CLOCK_MAX, left)}, true)
+				else:
+					_effects.erase(e)
+			"speed_bet":
+				var fast := floori(at) - int(e["at"]) <= PowerupLibrary.SPEED_BET_WINDOW
+				e.merge({"from_turn": next, "to_turn": next, "seconds": PowerupLibrary.SPEED_BET_WIN if fast else -PowerupLibrary.SPEED_BET_LOSS}, true)
+
+
+## What happens when `side`'s turn starts: Sleeper Agents wake, Investments pay out, Barrages land,
+## fires spread and a Reserve card joins an empty hand.
+func _start_of_turn(side: String) -> void:
+	_wake_sleepers(side)
+	var t: int = _turns[side]
+	for e: Dictionary in _effects.duplicate():
+		if e["side"] != side or int(e.get("from_turn", t + 1)) > t:
+			continue
+		if e["type"] == "investment":
+			_effects.erase(e)
+			_draw(side, PowerupLibrary.INVESTMENT_CARDS)
+		elif e["type"] == "barrage":
+			_effects.erase(e)
+			_land_barrage(e)
+	_spread_fires(side)
+	_release_reserve(side)
+
+
+## Barrage: every piece in the 3x3 area is frozen for its owner's next turn (the barrage's owner is
+## starting its turn, so its own pieces lose this one).
+func _land_barrage(barrage: Dictionary) -> void:
+	var owner: String = barrage["by"]
+	for p: Dictionary in pieces.values():
+		if absi(p["x"] - int(barrage["x"])) > 1 or absi(p["y"] - int(barrage["y"])) > 1:
+			continue
+		var from: int = _turns[p["side"]] if p["side"] == owner else _turns[p["side"]] + 1
+		_add_effect("freeze", p["side"], owner, {"piece_id": p["id"], "from_turn": from, "to_turn": from + PowerupLibrary.BARRAGE_TURNS - 1})
+
+
+## Wildfire: at the start of the burning side's turn each fire spreads to a random empty, open square
+## next to one of its squares.
+func _spread_fires(side: String) -> void:
+	var fires := {}
+	for e: Dictionary in _effects:
+		if e["type"] == "wildfire" and e["side"] == side:
+			if not fires.has(e["fire"]):
+				fires[e["fire"]] = []
+			fires[e["fire"]].append(e)
+	for fire: Variant in fires:
+		var squares: Array = fires[fire]
+		var spots := {}
+		for square: Dictionary in squares:
+			for dir: Vector2i in DIRECTIONS:
+				var cell := Vector2i(square["x"], square["y"]) + dir
+				if Ranks.in_bounds(cell) and piece_at(cell).is_empty() and not is_blocked(cell):
+					spots[cell] = true
+		if spots.is_empty():
+			continue
+		var spread: Vector2i = spots.keys().pick_random()
+		var first: Dictionary = squares[0]
+		_add_effect("wildfire", side, first["by"], {"x": spread.x, "y": spread.y, "fire": first["fire"], "from_turn": first["from_turn"], "to_turn": first["to_turn"]})
+
+
+## Reserve: its card joins the hand once `side` has no other unplayed card.
+func _release_reserve(side: String) -> void:
+	var reserve := _effect("reserve", side)
+	if reserve.is_empty() or not _unplayed(side).is_empty():
+		return
+	_effects.erase(reserve)
+	if loadouts[side].has(reserve["card"]):
+		_draw(side, 1)
+	else:
+		_give_card(side, reserve["card"])
 
 
 ## A turn-window effect: Time Extension, Time Squeeze, Quick Step, Sabotage.
@@ -2155,7 +3025,7 @@ func _effects_view(viewer: String) -> Dictionary:
 	var theirs: Array = []
 	for e: Dictionary in _effects:
 		var shown := {"type": e["type"], "side": e["side"]}
-		for key: String in ["piece_id", "seconds", "x", "y", "left", "card"]:
+		for key: String in ["piece_id", "seconds", "x", "y", "left", "card", "leader", "cards"]:
 			if e.has(key):
 				shown[key] = e[key]
 		if e.has("to_turn"):
@@ -2203,25 +3073,29 @@ func _replay(card: String, side: String) -> Dictionary:
 		"public": {"played": card, "result": inner.get("public", {})}, "forget": inner.get("forget", [])}
 
 
-## Random cards `side` doesn't hold join its hand, unplayed (fleeting ones only until its turn ends).
-## Fewer when the library runs out.
+## Random cards `side` doesn't hold join its hand, unplayed (fleeting ones only until its turn ends),
+## the first one Foresight's if it set one aside. Fewer when the library runs out.
 func _draw(side: String, count: int, except: Array = [], fleeting := false) -> Array:
 	var drawn: Array = []
 	for i in count:
 		var pool: Array = PowerupLibrary.ids().filter(func(card: String) -> bool: return not loadouts[side].has(card) and not except.has(card))
+		var foreseen: String = _next_draw[side]
+		_next_draw[side] = ""
 		if pool.is_empty():
 			break
-		var card: String = pool.pick_random()
-		loadouts[side].append(card)
-		if fleeting:
-			_fleeting[side].append(card)
+		# Foresight picked this draw already (unless the side came to hold it meanwhile).
+		var card: String = foreseen if pool.has(foreseen) else pool.pick_random()
+		_give_card(side, card, fleeting)
 		drawn.append(card)
 	return drawn
 
 
-## An unplayed card in the hand becomes another (Mulligan, Card Swap); a fleeting slot stays fleeting.
+## An unplayed card in the hand becomes another (Mulligan, Card Swap, Reshuffle); a fleeting slot stays
+## fleeting, a Trojan becomes a real card.
 func _replace_slot(side: String, card: String, with: String) -> void:
 	loadouts[side][loadouts[side].find(card)] = with
+	_trojans[side].erase(card)
+	_trojans[side].erase(with)
 	if _fleeting[side].has(card):
 		_fleeting[side].erase(card)
 		_fleeting[side].append(with)
@@ -2288,7 +3162,7 @@ func _tariff(side: String, ends_turn: bool) -> int:
 	var tax := _effect("tariff", side, "", _turns[side])
 	if tax.is_empty() or ends_turn or turn_paused or turn_deadline <= 0.0:
 		return 0
-	turn_deadline = maxf(turn_deadline - float(tax["seconds"]), minf(turn_deadline, now() + float(PowerupLibrary.TARIFF_FLOOR)))
+	_cut_clock(int(tax["seconds"]))
 	return int(tax["seconds"])
 
 
@@ -2302,8 +3176,10 @@ func _momentum_bonus(side: String) -> void:
 		bonus["seconds"] = int(bonus["seconds"]) + PowerupLibrary.MOMENTUM_SECONDS
 
 
-## Pieces just eliminated: a Bounty on one pays its hunter cards; a fallen 5-star General under Chain
-## of Command hands its rank to its side's 4-star General. The clash keys to report.
+## Pieces just eliminated: a Bounty on one pays its hunter cards; an Ante pot goes to the side that
+## took it; a Dead Man's Switch freezes the enemy pieces on and around the square it fell on; a fallen
+## 5-star General under Chain of Command hands its rank to its side's 4-star General. The clash keys
+## to report.
 func _after_losses(removed: Array) -> Dictionary:
 	var report := {}
 	for gone: Dictionary in removed:
@@ -2312,6 +3188,23 @@ func _after_losses(removed: Array) -> Dictionary:
 			_effects.erase(bounty)
 			_draw(bounty["by"], PowerupLibrary.BOUNTY_CARDS)
 			report["bounty"] = bounty["by"]
+		# Ante: the first side to eliminate an enemy piece takes the pot.
+		for e: Dictionary in _effects.duplicate():
+			if e["type"] != "ante":
+				continue
+			_effects.erase(e)
+			var taker := Ranks.opponent(gone["side"])
+			for card: String in e["cards"]:
+				if not loadouts[taker].has(card):
+					_give_card(taker, card)
+			report["ante"] = taker
+		if _consume("dead_mans_switch", gone["side"]):
+			report["dead_mans_switch"] = gone["side"]
+			var foe := Ranks.opponent(gone["side"])
+			var after: int = _turns[foe] + 1
+			for near: Dictionary in _side_pieces(foe):
+				if absi(near["x"] - gone["x"]) + absi(near["y"] - gone["y"]) <= 1:
+					_add_effect("freeze", foe, gone["side"], {"piece_id": near["id"], "from_turn": after, "to_turn": after + PowerupLibrary.DEAD_MANS_SWITCH_FREEZE - 1})
 		if gone["rank"] != "G5" or not _consume("chain_of_command", gone["side"]):
 			continue
 		var heir := _own_rank(gone["side"], "G4")
@@ -2504,17 +3397,36 @@ func _march_first(side: String) -> String:
 	return str(_march["first"]) if not _march.is_empty() and _march["side"] == side else ""
 
 
-## Resolve an attack. Fortify bounces it; a Trench wins the defender a tie; Morale Boost wins the
-## attacker one; Rally Cry turns a tie into a win; a Booby Trap takes a winning attacker down with
-## the defender; Second Chance saves a piece that would fall (it stays where it stood, so the
-## attacker only advances onto a square that emptied). Returns [clash payload, removed pieces].
+## Resolve an attack. Fortify bounces it; Double Cross turns an attacking Spy; Resistance, Adrenaline
+## and Fatigue change the ranks that fight; Royal Guard beats a Spy attacking the 5-star General and
+## Rally to the Colors wins for a defender next to its Flag; Battle Plan calls off a Major's losing
+## attack; a Trench wins the defender a tie; Morale Boost wins the attacker one; Rally Cry turns a tie
+## into a win; a Booby Trap takes a winning attacker down with the defender; Second Chance saves a
+## piece that would fall where it stood, an Escape Tunnel sends it to its back row (the attacker
+## only advances onto a square that emptied). Then Vengeance, Momentum, Valor, Bait, Double or
+## Nothing, Spoils of War, Tracers, Bounties, Antes, Dead Man's Switches and Chain of Command.
+## Returns [clash payload, removed pieces].
 func _clash(attacker: Dictionary, defender: Dictionary, to: Vector2i) -> Array:
 	var attacker_side: String = attacker["side"]
 	var defender_side: String = defender["side"]
 	if _consume("fortify", defender_side, defender["id"]):
 		return [{"defender_id": defender["id"], "outcome": "bounce", "eliminated": []}, []]
-	var guarded: bool = attacker["rank"] == "SPY" and defender["rank"] == "G5" and not _effect("royal_guard", defender_side).is_empty()
-	var outcome := "defender" if guarded else Ranks.resolve_clash(attacker["rank"], defender["rank"])
+	# Double Cross: a Spy attacking turns coat instead.
+	if attacker["rank"] == "SPY" and _consume("double_cross", defender_side):
+		return _turn_coat(attacker, defender)
+	# Resistance, Adrenaline and Fatigue change the ranks the two fight with.
+	var tags := {}
+	var attack_rank := _fighting_rank(attacker, tags)
+	var defend_rank := _fighting_rank(defender, tags)
+	var guarded: bool = attack_rank == "SPY" and defend_rank == "G5" and not _effect("royal_guard", defender_side).is_empty()
+	var colors: bool = not guarded and defender["rank"] != "FLG" and _rallied(defender)
+	var outcome := "defender" if guarded or colors else Ranks.resolve_clash(attack_rank, defend_rank)
+	# Battle Plan: the Major's losing attack is called off and names the defender.
+	if outcome == "defender" and attacker["rank"] == "MAJ" and _consume("battle_plan", attacker_side):
+		_reveal(attacker_side, {"piece_id": defender["id"], "rank": _apparent_rank(defender), "source": "battle_plan"})
+		var called_off := {"defender_id": defender["id"], "outcome": "bounce", "eliminated": [], "battle_plan": attacker_side}
+		called_off.merge(tags)
+		return [called_off, []]
 	var rally := ""
 	var trench := false
 	var morale := false
@@ -2555,13 +3467,17 @@ func _clash(attacker: Dictionary, defender: Dictionary, to: Vector2i) -> Array:
 	var doomed: Array = {"attacker": [defender], "defender": [attacker], "both": [defender, attacker]}[outcome]
 	var removed: Array = []
 	var saved: Array = []
+	var escaped: Array = []
 	for piece: Dictionary in doomed:
 		if _consume("second_chance", piece["side"]):
 			saved.append(piece["id"])
+		elif _escape(piece):
+			escaped.append(piece["id"])
 		else:
 			pieces.erase(piece["id"])
 			removed.append(piece.duplicate())
-	if outcome == "attacker" and not pieces.has(defender["id"]) and pieces.has(attacker["id"]):
+	# The attacker advances onto the square it won, if it emptied (a saved defender stays put).
+	if outcome == "attacker" and piece_at(to).is_empty() and pieces.has(attacker["id"]):
 		_place(attacker, to)
 	# Vengeance: the piece that beat one of the avenger's pieces is stuck.
 	var loser: Dictionary = {"attacker": defender, "defender": attacker}.get(outcome, {})
@@ -2582,6 +3498,7 @@ func _clash(attacker: Dictionary, defender: Dictionary, to: Vector2i) -> Array:
 	if valor:
 		pieces[attacker["id"]]["rank"] = promoted
 		_revealed[defender_side] = _revealed[defender_side].filter(func(e: Dictionary) -> bool: return e["piece_id"] != attacker["id"])
+	var rewards := _clash_rewards(attacker, defender, outcome, defender_fell)
 	clash_log.append({
 		"move_number": move_number, "outcome": outcome,
 		"attacker": {"id": attacker["id"], "side": attacker_side, "rank": attacker["rank"]},
@@ -2608,6 +3525,12 @@ func _clash(attacker: Dictionary, defender: Dictionary, to: Vector2i) -> Array:
 		clash["momentum"] = attacker_side
 	if valor:
 		clash["valor"] = attacker_side
+	if colors:
+		clash["colors"] = defender_side
+	if not escaped.is_empty():
+		clash["escaped"] = escaped
+	clash.merge(tags)
+	clash.merge(rewards)
 	clash.merge(_after_losses(removed))
 	return [clash, removed]
 
@@ -2655,11 +3578,19 @@ func _trip_mine(side: String, piece_id: String, cell: Vector2i, clash: Variant, 
 		var back := from if Ranks.in_bounds(from) and piece_at(from).is_empty() else cell
 		_place(piece, back)
 		return [clash, removed, {"spring": {"x": cell.x, "y": cell.y, "piece_id": piece_id, "to": {"x": back.x, "y": back.y}}}]
+	if trap.get("kind", "mine") == "pit":
+		var row := back_row(side)
+		var room: Array = range(Ranks.COLS).filter(func(x: int) -> bool: return piece_at(Vector2i(x, row)).is_empty() and not is_blocked(Vector2i(x, row)))
+		var home := Vector2i(room.pick_random(), row) if not room.is_empty() else cell
+		_place(piece, home)
+		return [clash, removed, {"pit": {"x": cell.x, "y": cell.y, "piece_id": piece_id, "to": {"x": home.x, "y": home.y}}}]
 	if clash == null:
 		clash = {"defender_id": null, "outcome": "mine", "eliminated": []}
 	clash["mine"] = {"x": cell.x, "y": cell.y}
 	if _consume("second_chance", side):
 		clash["saved"] = clash.get("saved", []) + [piece_id]
+	elif _escape(piece):
+		clash["escaped"] = clash.get("escaped", []) + [piece_id]
 	else:
 		pieces.erase(piece_id)
 		removed.append(piece.duplicate())
@@ -2694,13 +3625,11 @@ func _end_turn(side: String) -> bool:
 		if pieces.has(pending["id"]):
 			_finish(pending["side"], "flag_reached")
 			return false
-	# Mirror Clock: the opponent's mirrored turn gets as many seconds as this one took.
-	for e: Dictionary in _effects:
-		if e["type"] == "mirror_clock" and e["by"] == side and not e.has("seconds"):
-			e["seconds"] = maxi(PowerupLibrary.MIRROR_CLOCK_MIN, ceili(now() - _turn_started))
+	_settle_clocks(side)
 	for card: String in _fleeting[side]:
 		if not used[side].has(card):
 			loadouts[side].erase(card)
+			_trojans[side].erase(card)
 	_fleeting[side] = []
 	var lifted := false
 	if not _fog.is_empty() and _fog["side"] != side and _turns[side] >= int(_fog["until_turn"]):
@@ -2735,7 +3664,7 @@ func _begin_turn(side: String) -> void:
 	_effects = _effects.filter(func(e: Dictionary) -> bool:
 		return e["side"] != side or not e.has("to_turn") or int(e["to_turn"]) >= t)
 	_mines[side] = _mines[side].filter(func(m: Dictionary) -> bool: return int(m["until_turn"]) >= t)
-	_wake_sleepers(side)
+	_start_of_turn(side)
 	_turn_started = now()
 	if turn_seconds <= 0 or is_over():
 		turn_deadline = 0.0

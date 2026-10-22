@@ -691,9 +691,9 @@ static func _px_cowhide(u: float, v: float, _x: int, _y: int) -> int:
 	var wv := v + 0.08 * (_fbm(u, v, 4, 2, 9) - 0.5)
 	var f := _fbm(fposmod(wu, 1.0), fposmod(wv, 1.0), 3, 4, 71)
 	var hair := 0.96 + 0.06 * (_vn(u * 2.0, v, 96, 5) - 0.5)
-	if f > 0.555:
+	if f > 0.53:
 		return _px(1, hair)
-	if f > 0.54:
+	if f > 0.515:
 		return _px(_code(0, 1, 2), hair)
 	return _px(0, hair)
 

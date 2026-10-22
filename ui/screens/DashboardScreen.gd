@@ -186,12 +186,8 @@ func _build_header() -> void:
 	_reward_button = ProfileUi.colored_button("", AppTheme.PAPER, AppTheme.INK, _open_daily, 44)
 	_reward_button.custom_minimum_size.x = 52
 	_reward_button.tooltip_text = "Daily reward"
-	var gift := TextureRect.new()
-	gift.texture = EmojiPicker.texture("1f389")
-	gift.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	gift.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	gift.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ProfileUi.on_face(_reward_button, gift, 10, 10, 0.0)
+	var gift := TileIcon.new("gift", Vector2(26, 26))  # The theme's own gift (stocking, pumpkin, red envelope...).
+	ProfileUi.on_face(_reward_button, gift, 12, 12, 0.0)
 	_reward_button.add_child(gift)
 	_reward_badge = UnreadBadge.new()
 	_reward_button.add_child(_reward_badge)

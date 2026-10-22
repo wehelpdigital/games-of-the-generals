@@ -5,7 +5,6 @@ extends RefCounted
 ##
 ##     DailyRewardPopup.open(ui)
 
-const EMOJI_GIFT := "1f389"
 
 
 static func open(ui: UIRoot) -> void:
@@ -76,12 +75,7 @@ static func _day_card(day: Dictionary) -> PanelContainer:
 	column.add_child(label)
 	var icon_holder := CenterContainer.new()
 	if day.get("item") is Dictionary:
-		var gift := TextureRect.new()
-		gift.texture = EmojiPicker.texture(EMOJI_GIFT)
-		gift.custom_minimum_size = Vector2(38, 38)
-		gift.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		gift.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon_holder.add_child(gift)
+		icon_holder.add_child(TileIcon.new("gift", Vector2(38, 38)))  # The interface theme's gift.
 	else:
 		icon_holder.add_child(CoinIcon.new(36))
 	column.add_child(icon_holder)

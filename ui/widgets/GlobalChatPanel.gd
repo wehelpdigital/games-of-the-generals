@@ -40,12 +40,8 @@ func _init() -> void:
 	var box := AppTheme.vbox(10)
 	add_child(box)
 	var header := AppTheme.hbox(8)
-	var icon := TextureRect.new()
-	icon.texture = EmojiPicker.icon("chat")
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.custom_minimum_size = Vector2(28, 28)
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var icon := TileIcon.new("chat", Vector2(28, 28))  # In the interface theme's icon style.
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(icon)
 	var title := AppTheme.label("Global Chat", "HeadingLabel", 26)
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS  # Wide theme fonts on phones.

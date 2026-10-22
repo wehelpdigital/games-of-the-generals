@@ -111,7 +111,7 @@ func _title_card(board: Dictionary) -> PanelContainer:
 		var bg := AppTheme.PURPLE.lightened(0.1 if state == "hover" else 0.0)
 		if state == "disabled":
 			bg = Color("c9c4d9")
-		var style := ProfileUi.candy(bg, state == "pressed", 14)
+		var style := ProfileUi.candy(bg, state == "pressed")
 		style.content_margin_top = 6
 		style.content_margin_bottom = 8
 		picker.add_theme_stylebox_override(state, style)

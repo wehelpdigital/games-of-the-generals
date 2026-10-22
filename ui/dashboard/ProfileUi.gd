@@ -8,6 +8,7 @@ extends RefCounted
 const PHONE_WIDTH := 600.0
 ## Below this width (UI pixels) rows drop secondary columns and pages trim their padding.
 const NARROW := 520.0
+const FACE_PAD := 7.0  ## The padding AppTheme keeps between a button face and its text.
 
 ## Set by fit(): true on phone-width screens, so row builders can keep to the essentials.
 static var narrow := false
@@ -41,10 +42,7 @@ static func overlay(ui: UIRoot, card: Control, max_width := 480.0, backdrop: Con
 ## A candy button in any colour (AppTheme only has the named kinds).
 static func colored_button(text: String, bg: Color, fg := Color.WHITE, action := Callable(), height := 52.0) -> Button:
 	var b := AppTheme.button(text, "Primary", action, height)
-	b.add_theme_stylebox_override("normal", candy(bg, false))
-	b.add_theme_stylebox_override("hover", candy(bg.lightened(0.12), false))
-	b.add_theme_stylebox_override("pressed", candy(bg.darkened(0.06), true))
-	b.add_theme_stylebox_override("disabled", candy(bg.lerp(Color("c9c4d9"), 0.7), false))
+	paint_button(b, bg)
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(state, fg)
 	if fg != Color.WHITE:
@@ -52,36 +50,39 @@ static func colored_button(text: String, bg: Color, fg := Color.WHITE, action :=
 	return b
 
 
-static func candy(bg: Color, pressed: bool, radius := 18) -> StyleBoxFlat:
-	var s := box(bg, radius, 3, AppTheme.INK)
-	s.border_width_bottom = 3 if pressed else 7
-	s.content_margin_left = 18
-	s.content_margin_right = 18
-	# Text sits on the face above the thick bottom lip, and a little higher still because the
-	# heading font's capitals ride high in their line box: centred by the numbers looks low.
-	s.content_margin_top = 11.0 if pressed else 7.0
-	s.content_margin_bottom = 13.0
-	return s
+## The interface theme's button face in any colour (a candy lip, flat, chamfered... per theme).
+static func candy(bg: Color, pressed: bool) -> StyleBoxFlat:
+	return AppTheme.button_style(bg, "pressed" if pressed else "normal")
 
 
+## Colours a button in the theme's button shape, for every state.
+static func paint_button(b: Button, bg: Color) -> void:
+	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		b.add_theme_stylebox_override(state, AppTheme.button_style(bg, state))
+
+
+## Lays `content` over a button's face: inside its border and above its bottom lip, as the theme
+## places text, and `lift` px higher because icon-and-caption stacks look low when centred by
+## the numbers. Call it after the button has its styles.
+static func on_face(b: Button, content: Control, left := 0.0, right := 0.0, lift := 2.0) -> void:
+	var s := b.get_theme_stylebox("normal")
+	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	content.offset_left = left
+	content.offset_right = -right
+	content.offset_top = s.content_margin_top - FACE_PAD - lift
+	content.offset_bottom = -(s.content_margin_bottom - FACE_PAD) - lift
+
+
+## A panel box in the theme's corner style (round, chamfered, hand-cut or pixel).
 static func box(bg: Color, radius: int, border: int, border_color := AppTheme.INK) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.set_corner_radius_all(radius)
-	s.set_border_width_all(border)
-	s.border_color = border_color
-	s.anti_aliasing = true
-	return s
+	return AppTheme._box(bg, radius, border, border_color)
 
 
 ## A big play button: a chunky title with a smaller line under it.
 static func play_button(title: String, subtitle: String, bg: Color, action: Callable, height := 76.0, icon := "") -> Button:
 	var b := colored_button("", bg, Color.WHITE, action, height)
 	var row := AppTheme.hbox(12)
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	row.offset_left = 18
-	row.offset_right = -14
-	row.offset_bottom = -10  # Centred on the face above the lip, nudged up for the font (see candy).
+	on_face(b, row, 18, 14)
 	row.alignment = BoxContainer.ALIGNMENT_BEGIN
 	var compact := height < 70.0
 	if icon != "":
@@ -114,9 +115,7 @@ static func tile(title: String, icon: String, bg: Color, action: Callable) -> Bu
 	b.custom_minimum_size.x = 96
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var column := AppTheme.vbox(2)
-	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	column.offset_top = 5
-	column.offset_bottom = -14  # Centred on the face above the lip (see candy).
+	on_face(b, column)
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	var glyph := TileIcon.new(icon, Vector2(38, 38))
 	glyph.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -145,6 +144,11 @@ static func heading(text: String, size := 30) -> Label:
 
 ## Small caps label above a section ("NEXT RANK", "HOMETOWN").
 static func eyebrow(text: String, color := AppTheme.MUTED) -> Label:
+	# Small bold caps on a card: bright accents are darkened until they read (WCAG AA on paper).
+	for i in 8:
+		if UiThemes.contrast(color, AppTheme.PAPER) >= 4.5:
+			break
+		color = color.darkened(0.12)
 	var l := AppTheme.label(text.to_upper(), "", 14, color)
 	l.add_theme_font_override("font", AppTheme.heading_font())
 	return l

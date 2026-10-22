@@ -49,10 +49,7 @@ func setup(ui_root: UIRoot) -> void:
 
 func set_colors(theme: Dictionary) -> void:
 	add_theme_stylebox_override("panel", DashboardThemes.card_style(theme))
-	var accent: Color = theme["accent"]
-	_button.add_theme_stylebox_override("normal", ProfileUi.candy(accent, false))
-	_button.add_theme_stylebox_override("hover", ProfileUi.candy(accent.lightened(0.12), false))
-	_button.add_theme_stylebox_override("pressed", ProfileUi.candy(accent.darkened(0.06), true))
+	ProfileUi.paint_button(_button, theme["accent"])
 
 
 func refresh() -> void:

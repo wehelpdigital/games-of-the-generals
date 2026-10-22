@@ -95,9 +95,7 @@ func _open_popup() -> void:
 
 
 func _paint(bg: Color, fg: Color) -> void:
-	_button.add_theme_stylebox_override("normal", ProfileUi.candy(bg, false))
-	_button.add_theme_stylebox_override("hover", ProfileUi.candy(bg.lightened(0.12), false))
-	_button.add_theme_stylebox_override("pressed", ProfileUi.candy(bg.darkened(0.06), true))
+	ProfileUi.paint_button(_button, bg)
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		_button.add_theme_color_override(state, fg)
 	_button.add_theme_constant_override("outline_size", 0 if fg != Color.WHITE else 6)

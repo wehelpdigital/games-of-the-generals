@@ -188,11 +188,7 @@ func _build_header() -> void:
 	gift.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	gift.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	gift.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gift.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	gift.offset_left = 10
-	gift.offset_right = -10
-	gift.offset_top = 7
-	gift.offset_bottom = -11  # Above the button's thicker bottom lip.
+	ProfileUi.on_face(_reward_button, gift, 10, 10, 0.0)
 	_reward_button.add_child(gift)
 	_reward_badge = UnreadBadge.new()
 	_reward_button.add_child(_reward_badge)
@@ -200,11 +196,7 @@ func _build_header() -> void:
 	_logout_button.custom_minimum_size.x = 52
 	_logout_button.tooltip_text = "Log out"
 	var door := TileIcon.new("logout", Vector2(26, 26))
-	door.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	door.offset_left = 12
-	door.offset_right = -12
-	door.offset_top = 9
-	door.offset_bottom = -13  # Above the button's thicker bottom lip.
+	ProfileUi.on_face(_logout_button, door, 12, 12, 0.0)
 	_logout_button.add_child(door)
 
 	_logo_holder = Control.new()
@@ -511,7 +503,10 @@ func _put(node: Control, parent: Control, index := -1) -> void:
 # --- Data and theme ------------------------------------------------------------------------------
 
 func _apply_theme() -> void:
-	_theme = DashboardThemes.resolve(ServerConfig.get_value("dashboard_theme", "classic"), ServerConfig.get_value("dashboard_palette"))
+	var server_theme := str(ServerConfig.get_value("dashboard_theme", "classic"))
+	_theme = DashboardThemes.resolve(server_theme, ServerConfig.get_value("dashboard_palette"))
+	if server_theme == "classic" and AppTheme.theme_id != UiThemes.DEFAULT:
+		_theme.merge(UiThemes.dashboard(), true)  # No event theme on: the interface theme's own tint.
 	_tint.texture = DashboardThemes.tint_texture(_theme)
 	_ambient.set_style(_theme["deco"], _theme["accent"], _theme["accent2"])
 	for card: PanelContainer in [_play_card, _tiles_card]:

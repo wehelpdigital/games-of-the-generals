@@ -2968,6 +2968,127 @@ func _decor_toy_room() -> void:
 			_put(col, _cyl(0.15, 0.15, 0.14, 8), at + Vector3(cos(yaw) * (k - 0.5) * 0.42, GROUND_Y + 0.49, -sin(yaw) * (k - 0.5) * 0.42))
 
 
+# --- Moon Base -----------------------------------------------------------------------------------
+
+func _decor_moon_base() -> void:
+	# A base on the moon: habitat domes linked by tubes, a lander on its pad, a six-wheeled rover,
+	# solar arrays, a radar dish, an antenna mast and an astronaut out for a walk, crater rims and
+	# boulders all round, and Earth hanging in the black sky.
+	var hull := _toon("mb_hull", Color("e8ecf4"), 0.06)
+	var grey := _toon("mb_grey", Color("8a8e98"), 0.05)
+	var window := _glow("mb_window", Color("7ae8ff"), 1.6)
+	var domes := [Vector3(-9.0, 0, -22.0), Vector3(5.0, 0, -25.0), Vector3(18.0, 0, -17.0)]
+	var sizes := [4.6, 5.6, 3.8]
+	for k in domes.size():
+		var at: Vector3 = domes[k]
+		var r: float = sizes[k]
+		_put(grey, _cyl(r + 0.3, r + 0.4, 0.6, 24), at + Vector3(0, GROUND_Y + 0.3, 0))
+		_put(hull, _lathe(PackedVector2Array([Vector2(r, 0.0), Vector2(r * 0.97, r * 0.25), Vector2(r * 0.87, r * 0.5), Vector2(r * 0.7, r * 0.72),
+			Vector2(r * 0.45, r * 0.9), Vector2(0.0, r)]), 20), at + Vector3(0, GROUND_Y + 0.6, 0))
+		_put(window, _torus(r * 0.9, r * 0.94, 32), at + Vector3(0, GROUND_Y + 0.6 + r * 0.42, 0), 0.0, Vector3(1.0, 0.6, 1.0))
+		var face := Vector3(-at.x, 0, -at.z).normalized()
+		_put(grey, _box(Vector3(1.6, 2.2, 1.4)), at + face * (r - 0.1) + Vector3(0, GROUND_Y + 1.7, 0), atan2(face.x, face.z))
+		_put(window, _box(Vector3(0.9, 0.5, 0.1)), at + face * (r + 0.62) + Vector3(0, GROUND_Y + 2.3, 0), atan2(face.x, face.z))
+		_put(grey, _cyl(0.08, 0.1, 2.0, 5), at + Vector3(0, GROUND_Y + 0.6 + r + 1.0, 0))
+		_put(_glow("mb_blink", Color("ff4a3a"), 2.0), _sphere(0.18), at + Vector3(0, GROUND_Y + 0.6 + r + 2.1, 0))
+	for k in domes.size() - 1:
+		var a: Vector3 = domes[k]
+		var b: Vector3 = domes[k + 1]
+		var y := Vector3(0, GROUND_Y + 1.3, 0)
+		_strut(hull, a + y, b + y, 0.75, 10)
+		var dir := (b - a).normalized()
+		var len := a.distance_to(b)
+		for i in range(1, 6):
+			_put(grey, _torus(0.7, 0.88, 12), a + dir * len * i / 6.0 + y, atan2(dir.x, dir.z), Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	# The landing pad and the lander standing on it.
+	var pad := Vector3(18.0, 0, 3.0)
+	_put(_toon("mb_pad", Color("5a5e68"), 0.05), _frustum8(4.4, 4.0, 0.3), pad + Vector3(0, GROUND_Y + 0.15, 0))
+	var marker := _glow("mb_marker", Color("ffcf3f"), 1.6)
+	_put(marker, _torus(3.2, 3.45, 32), pad + Vector3(0, GROUND_Y + 0.31, 0), 0.0, Vector3(1.0, 0.15, 1.0))
+	_put(marker, _box(Vector3(2.6, 0.04, 0.5)), pad + Vector3(0, GROUND_Y + 0.32, 0))
+	_put(marker, _box(Vector3(0.5, 0.04, 2.6)), pad + Vector3(0, GROUND_Y + 0.32, 0))
+	var gold := _toon("mb_foil", Color("e8b84a"), 0.05)
+	_put(gold, _frustum8(1.5, 1.3, 1.4), pad + Vector3(0, GROUND_Y + 1.6, 0))
+	_put(hull, _box(Vector3(1.8, 1.4, 1.6)), pad + Vector3(0, GROUND_Y + 3.0, 0), 0.4)
+	_put(window, _box(Vector3(0.6, 0.4, 0.1)), pad + Vector3(-0.32, GROUND_Y + 3.2, -0.74), 0.4)
+	_put(_toon("mb_nozzle", Color("3a3a44"), 0.04), _cyl(0.3, 0.6, 0.7, 10), pad + Vector3(0, GROUND_Y + 0.75, 0))
+	for k in 4:
+		var a := PI / 4.0 + k * PI / 2.0
+		var out := Vector3(cos(a), 0, sin(a))
+		_strut(grey, pad + out * 1.2 + Vector3(0, GROUND_Y + 1.8, 0), pad + out * 2.4 + Vector3(0, GROUND_Y + 0.4, 0), 0.08, 5)
+		_put(grey, _cyl(0.35, 0.4, 0.12, 8), pad + out * 2.45 + Vector3(0, GROUND_Y + 0.37, 0))
+	_put(hull, _lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.4, 0.08), Vector2(0.6, 0.2)]), 10), pad + Vector3(0.5, GROUND_Y + 3.9, 0.3), 0.0, Vector3.ONE, Vector3(-0.6, 0, 0))
+	# The rover, six wheels and a mast camera.
+	var rover := Vector3(-15.0, 0, 5.0)
+	var rf := Vector3(0.6, 0, 0.8).normalized()
+	var rs := Vector3(rf.z, 0, -rf.x)
+	var ryaw := atan2(rf.x, rf.z)
+	var tyre := _toon("mb_tyre", Color("3a3a44"), 0.04)
+	for z: float in [-1.0, 0.0, 1.0]:
+		for x: float in [-1.0, 1.0]:
+			_put(tyre, _cyl(0.38, 0.38, 0.3, 10), _at(rover, rf, rs, Vector3(x, 0.38, z)), ryaw, Vector3.ONE, Vector3(0, 0, PI / 2.0))
+	_put(hull, _box(Vector3(1.7, 0.6, 2.6)), _at(rover, rf, rs, Vector3(0, 0.9, 0)), ryaw)
+	_put(_toon("mb_panel", Color("2a3a8a"), 0.03), _box(Vector3(2.6, 0.06, 1.6)), _at(rover, rf, rs, Vector3(0, 1.28, -0.4)), ryaw)
+	_put(grey, _cyl(0.06, 0.07, 1.3, 5), _at(rover, rf, rs, Vector3(0.5, 1.9, 0.9)))
+	_put(grey, _box(Vector3(0.5, 0.3, 0.3)), _at(rover, rf, rs, Vector3(0.5, 2.6, 0.95)), ryaw)
+	_put(window, _box(Vector3(0.3, 0.14, 0.05)), _at(rover, rf, rs, Vector3(0.5, 2.62, 1.12)), ryaw)
+	# Solar arrays, the radar dish and an antenna mast.
+	var cell := _toon("mb_cells", Color("2a3a8a"), 0.04)
+	var grid := _toon("mb_cell_lines", Color("6a7ad8"), 0.0)
+	for at in _arc_ring(7, 23.0, 29.0, 0.4, PI - 0.4):
+		var yaw := atan2(at.x, at.z)
+		_put(grey, _cyl(0.1, 0.12, 1.6, 5), at + Vector3(0, GROUND_Y + 0.8, 0))
+		_put(cell, _box(Vector3(4.0, 0.08, 2.0)), at + Vector3(0, GROUND_Y + 1.7, 0), yaw, Vector3.ONE, Vector3(-0.55, 0, 0))
+		for i in 3:
+			_put(grid, _box(Vector3(0.05, 0.1, 2.0)), at + Vector3(cos(yaw), 0, -sin(yaw)) * (-1.0 + i) + Vector3(0, GROUND_Y + 1.72, 0), yaw, Vector3.ONE, Vector3(-0.55, 0, 0))
+	for at in _arc_ring(6, 23.0, 29.0, PI + 0.9, TAU - 0.9):
+		var yaw := atan2(at.x, at.z)
+		_put(grey, _cyl(0.1, 0.12, 1.6, 5), at + Vector3(0, GROUND_Y + 0.8, 0))
+		_put(cell, _box(Vector3(4.0, 0.08, 2.0)), at + Vector3(0, GROUND_Y + 1.7, 0), yaw, Vector3.ONE, Vector3(-0.55, 0, 0))
+	var radar := Vector3(-22.0, 0, -13.0)
+	_put(grey, _cyl(0.35, 0.5, 4.0, 8), radar + Vector3(0, GROUND_Y + 2.0, 0))
+	_put(hull, _lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(1.2, 0.2), Vector2(2.3, 0.75), Vector2(2.6, 1.0)]), 18), radar + Vector3(0.4, GROUND_Y + 4.2, 0.3),
+		0.0, Vector3.ONE, Vector3(-0.7, 0, 0.3))
+	_strut(grey, radar + Vector3(0.4, GROUND_Y + 4.4, 0.3), radar + Vector3(0.9, GROUND_Y + 6.0, 1.4), 0.06, 4)
+	var mast := Vector3(28.0, 0, -6.0)
+	for k in 3:
+		var a := TAU * k / 3.0
+		_strut(grey, mast + Vector3(cos(a) * 0.6, GROUND_Y, sin(a) * 0.6), mast + Vector3(0, GROUND_Y + 11.0, 0), 0.07, 4)
+	_put(_glow("mb_blink", Color("ff4a3a"), 2.0), _sphere(0.22), mast + Vector3(0, GROUND_Y + 11.2, 0))
+	# An astronaut out for a walk.
+	var walker := Vector3(-3.5, 0, -11.5)
+	var suit := _toon("mb_suit", Color("f4f4f8"), 0.04)
+	_put(suit, _capsule(0.42, 1.3), walker + Vector3(0, GROUND_Y + 1.15, 0))
+	_put(suit, _sphere(0.42), walker + Vector3(0, GROUND_Y + 2.05, 0))
+	_put(_glow("mb_visor", Color("ffc84a"), 1.2), _sphere(0.3), walker + Vector3(0, GROUND_Y + 2.05, 0.3), 0.0, Vector3(1.0, 0.8, 0.6))
+	_put(grey, _box(Vector3(0.7, 0.8, 0.35)), walker + Vector3(0, GROUND_Y + 1.35, -0.4))
+	for side: float in [-1.0, 1.0]:
+		_put(suit, _capsule(0.16, 0.8), walker + Vector3(side * 0.28, GROUND_Y + 0.35, 0))
+		_put(suit, _capsule(0.13, 0.75), walker + Vector3(side * 0.55, GROUND_Y + 1.3, 0.1), 0.0, Vector3.ONE, Vector3(0, 0, side * 0.5))
+	# Crater rims, boulders and far ridges.
+	var rim := _toon("mb_rim", Color("a8a8b0"), 0.05)
+	for at in _ring(9, 30.0, 46.0):
+		var r := _rng.randf_range(3.0, 7.0)
+		_put(rim, _torus(r, r + 1.2, 24), at + Vector3(0, GROUND_Y + 0.1, 0), 0.0, Vector3(1.0, 0.7, 1.0))
+	var boulder := _toon("mb_boulder", Color("9a9aa2"), 0.05)
+	for at in _arc_ring(14, 9.0, 18.0, 0.0, TAU):
+		if not _in_front(at) or at.length() > 12.0:
+			_put(boulder, _sphere(1.0), at + Vector3(0, GROUND_Y + 0.1, 0), _rng.randf() * TAU, _vary(0.6, 0.35, 0.5))
+	var ridge := _toon("mb_ridge", Color("7a7a84"), 0.0)
+	for at in _ring(16, 60.0, 80.0):
+		var h := _rng.randf_range(4.0, 11.0)
+		_put(ridge, _lathe(PackedVector2Array([Vector2(h * 2.4, 0), Vector2(h * 1.4, h * 0.5), Vector2(h * 0.5, h * 0.9), Vector2(0, h)]), 10), at + Vector3(0, GROUND_Y, 0))
+	# Earth in the black sky.
+	var earth := Vector3(-30.0, 13.0, -105.0)
+	_put(_glow("mb_ocean", Color("3a8aff"), 1.1), _sphere(11.0), earth)
+	var land := _glow("mb_land", Color("5ac86a"), 1.1)
+	for spec: Array in [[Vector3(-4.0, 3.0, 7.0), 4.5], [Vector3(5.0, -2.0, 7.5), 3.5], [Vector3(1.0, 7.0, 6.0), 3.0], [Vector3(-6.0, -5.0, 6.0), 2.6]]:
+		_put(land, _sphere(spec[1]), earth + (spec[0] as Vector3).normalized() * 9.4, 0.0, Vector3(1.0, 1.0, 0.5))
+	var clouds := _glow("mb_clouds", Color("ffffff"), 1.2)
+	for spec: Array in [[Vector3(0.0, 5.0, 9.6), 5.0], [Vector3(-7.0, -1.0, 7.6), 3.6], [Vector3(6.0, 2.0, 8.4), 3.2]]:
+		_put(clouds, _sphere(spec[1]), earth + spec[0], 0.0, Vector3(1.0, 0.3, 0.25))
+
+
 func _particles(preset: String) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX

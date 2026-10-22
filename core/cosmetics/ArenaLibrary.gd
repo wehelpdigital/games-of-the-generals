@@ -451,6 +451,15 @@ const ARENAS := {
 		"ground": {"pattern": 15, "a": Color("c8904a"), "b": Color("a8743a"), "c": Color("e8344e"), "glow": Color("3a7ad6")},
 		"particles": "dust",
 	},
+	"moon_base": {
+		"name": "Moon Base", "rarity": "epic", "collection": "space_opera",
+		"desc": "A base on the moon: habitat domes linked by tubes, a lander on its pad, a six-wheeled rover, solar arrays, a radar dish and an astronaut out for a walk among the craters, with Earth hanging in the black sky.",
+		"swatch": [Color("e8ecf4"), Color("8a8a90"), Color("3a8aff")],
+		"sky": "space", "ambient": Color("d0d4e8"), "ambient_energy": 0.62,
+		"light": Color("ffffff"), "light_energy": 0.27,
+		"ground": {"pattern": 16, "a": Color("b8b8bc"), "b": Color("8a8a90"), "c": Color("6a6a70"), "scale": 0.5},
+		"particles": "stardust",
+	},
 }
 
 

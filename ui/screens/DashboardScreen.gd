@@ -107,6 +107,7 @@ func _ready() -> void:
 			_season_card.refresh())
 	Economy.daily_changed.connect(_paint_reward)
 	Social.friends_changed.connect(_paint_friends)
+	Social.dms_changed.connect(_paint_friends)
 	ApiManager.auth_changed.connect(func(logged_in: bool) -> void:
 		if visible and not logged_in:
 			ui.home())
@@ -679,7 +680,8 @@ func _paint_reward() -> void:
 
 func _paint_friends() -> void:
 	if _friends_badge and is_instance_valid(_friends_badge):
-		_friends_badge.set_count((Social.friends.get("incoming", []) as Array).size())
+		# Friend requests waiting plus unread direct messages.
+		_friends_badge.set_count((Social.friends.get("incoming", []) as Array).size() + Social.dm_unread_total())
 
 
 func _open_daily() -> void:

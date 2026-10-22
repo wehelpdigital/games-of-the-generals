@@ -35,7 +35,8 @@ const TIMEOUT_GRACE := 2.0  ## The server settles a turn only this long after it
 var kind := Kind.NONE
 var practice_level := SalpakanAI.Difficulty.MEDIUM  ## Last AI difficulty, for "Play again".
 var practice_mode := PowerupLibrary.MODE_SELECT     ## Last practice powerup mode, for "Play again".
-var ai_loadout: Dictionary = {}  ## The practice AI's random cosmetics, so you see what opponents see.
+var ai_loadout: Dictionary = {}  ## The practice AI's look (AiLooks): a whole themed set, dressed up.
+var _next_ai_loadout: Dictionary = {}  # Picked ahead by prepare_practice(), so its shaders can warm first.
 var match_view: Dictionary = {}
 var version := 0
 var powerups: PowerupLoadout  ## The player's 5 picks for Select games, and what their rank unlocked.
@@ -906,6 +907,13 @@ func _clean_target(target: Dictionary) -> Dictionary:
 
 # --- Offline practice against the AI (local arbiter, no server) -------------------------------
 
+## Picks the look the next practice AI at `level` will wear and returns it (start_practice uses it),
+## so the UI can show it and warm it up first.
+func prepare_practice(level: SalpakanAI.Difficulty) -> Dictionary:
+	_next_ai_loadout = AiLooks.pick(level)
+	return _next_ai_loadout
+
+
 ## The player is white and moves first; the AI plays black. Same clock and powerups as online.
 ## Offline game against the AI. `mode` is the powerup mode chosen before the game: "off" (none
 ## for either side), "select" (your 5 picks) or "random" (5 dealt from what you've unlocked). With
@@ -917,9 +925,10 @@ func start_practice(level: SalpakanAI.Difficulty = SalpakanAI.Difficulty.MEDIUM,
 	kind = Kind.PRACTICE
 	practice_level = level
 	practice_mode = mode
-	# Below High graphics (browsers, phones) the AI wears the default look the title already showed:
-	# a random look would compile new shaders with the game frozen as the match starts.
-	ai_loadout = Loadout.random_loadout() if Graphics.live_showcase() else {}
+	# The AI shows off a whole themed set. In browsers the UI warms its shaders first (prepare_practice
+	# and Game3D.prewarm_look behind the opponent card), so the match doesn't freeze as it starts.
+	ai_loadout = _next_ai_loadout if not _next_ai_loadout.is_empty() else AiLooks.pick(level)
+	_next_ai_loadout = {}
 	_ai = SalpakanAI.new(Ranks.BLACK, level)
 	_ai_heard = {}
 	_arbiter = LocalArbiter.new()

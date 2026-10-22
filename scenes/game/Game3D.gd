@@ -452,6 +452,7 @@ func _on_graphics_changed() -> void:
 signal warmed_up
 
 var warmed := false  ## True once the first scene has been drawn (the web warm-up is over).
+var _compiled: Dictionary = {}  # Shader keys drawn this session (by _warm_up and prewarm_look).
 
 
 ## In the browser the first frame would compile every shader on screen at once: tens of seconds
@@ -473,7 +474,7 @@ func _warm_up() -> void:
 		keys_of[node] = _shader_keys(node)
 		for key: String in keys_of[node]:
 			all_keys[key] = true
-	var seen := {}
+	var seen := _compiled  # Kept: later warm-ups (prewarm_look) skip what this one drew.
 	while not pending.is_empty():
 		var waiting: Array[GeometryInstance3D] = []
 		var revealed_new := false
@@ -517,6 +518,73 @@ func _warm_up_effects(done: int, total: int) -> void:
 		await RenderingServer.frame_post_draw
 	_show_attract_board()
 	_report_warm_up(total, total)
+
+
+## Browsers: draws a look's materials before it's worn, a few at a time, so wearing it doesn't
+## freeze the page while its shaders compile (see _warm_up). Stand-ins for `side`'s pieces (blank and
+## with a rank), its tiles, toppers, decors, board glow and ambience are built small in front of the
+## camera (behind whatever UI covers the screen), each new material shown for the first time on a frame
+## of its own, then removed.
+## Calls `on_progress(done, total)`. Returns at once where shaders compile quickly (High graphics).
+func prewarm_look(look: Dictionary, side: String, on_progress := Callable()) -> void:
+	if Graphics.live_showcase() or DisplayServer.get_name() == "headless":
+		return  # Headless draws no frames to wait for.
+	var full := Loadout.complete(look)
+	var stand := Node3D.new()
+	stand.name = "LookWarmUp"
+	add_child(stand)
+	var eye := rig.camera.global_transform
+	stand.global_position = eye.origin - eye.basis.z * 6.0
+	stand.scale = Vector3.ONE * 0.2
+	for rank: String in ["", "G5"]:
+		var piece := Piece3D.new()
+		piece.icon_pack = str(full["icons"])
+		piece.aura_style = str(full["aura"])
+		piece.trail_style = str(full["trail"])
+		piece.shape = ChipShapes.slug_or_default(str(full["shape"]))
+		piece.setup("warm_" + rank, side, rank, false, str(full["chip"]))
+		stand.add_child(piece)
+	for part: String in ["tile_a", "tile_b"]:
+		var tile := MeshInstance3D.new()
+		tile.mesh = (board._tile_sets["%s/%s" % [side, part]] as MeshInstance3D).mesh
+		var m := CosmeticLibrary.territory_material(str(full["territory"]), part)
+		tile.material_override = m if m else CosmeticLibrary.board_material(board.board_theme, part)
+		stand.add_child(tile)
+	var toppers := Toppers3D.new()
+	stand.add_child(toppers)
+	toppers.configure(side, full["toppers"], "", false, board.board_theme)
+	var decors := Decors3D.new()
+	stand.add_child(decors)
+	decors.configure(side, full["decors"], [])
+	for fx: Node3D in [BoardGlowFX.create(side, str(full["glow"]), Board3D.FRAME_TOP), AmbienceFX.create(side, str(full["ambience"]))]:
+		if fx:
+			stand.add_child(fx)
+	await get_tree().process_frame  # Some parts set their materials a frame after they're added.
+	var pending: Array[GeometryInstance3D] = []
+	var fresh_keys := {}
+	for node in _geometry_under(stand):
+		var fresh: Array = _shader_keys(node).filter(func(k: String) -> bool: return not _compiled.has(k))
+		if not fresh.is_empty():
+			node.visible = false  # Shown in turn below (parents come before their children).
+			pending.append(node)
+			for key: String in fresh:
+				fresh_keys[key] = true
+	var total := fresh_keys.size()
+	var done := 0
+	for node in pending:
+		if not is_instance_valid(node):
+			continue
+		var fresh: Array = _shader_keys(node).filter(func(k: String) -> bool: return not _compiled.has(k))
+		if fresh.is_empty():
+			continue  # An earlier node had the same materials.
+		node.visible = true
+		for key: String in fresh:
+			_compiled[key] = true
+		done += fresh.size()
+		await RenderingServer.frame_post_draw
+		if on_progress.is_valid():
+			on_progress.call(done, total)
+	stand.queue_free()
 
 
 func _report_warm_up(done: int, total: int) -> void:

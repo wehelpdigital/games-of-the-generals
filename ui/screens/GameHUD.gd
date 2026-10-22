@@ -802,7 +802,7 @@ func _show_cancelled_card(was: String) -> void:
 func _play_again(practice: bool) -> void:
 	ui.close_dialog()
 	if practice:
-		GameSession.start_practice(GameSession.practice_level)
+		AiIntroCard.start(ui, GameSession.practice_level, GameSession.practice_mode)  # A new look each match.
 	else:
 		GameSession.leave()
 		ui.game.show_attract()

@@ -68,4 +68,4 @@ func _start(level: int) -> void:
 		"title": "Play vs %s" % title,
 		"subtitle": "With powerups on, the AI gets 5 random ones too.",
 		"confirm": "Start",
-	}, func(mode: String) -> void: GameSession.start_practice(level as SalpakanAI.Difficulty, mode))
+	}, func(mode: String) -> void: AiIntroCard.start(ui, level, mode))  # The AI's look first, then the match.

@@ -524,7 +524,9 @@ func _arrange_header() -> void:
 	# Phones: the first row holds the photo, name, bell, settings and log-out, so slimmer buttons.
 	for b: Button in [_bell_button, _settings_button, _logout_button, _reward_button]:
 		b.custom_minimum_size.x = 46.0 if _portrait or _phone_landscape else 52.0
-	_xp_bar.custom_minimum_size.x = 72.0 if _portrait else (120.0 if _phone_landscape else 190.0)
+	# SE-sized landscape phones: a shorter XP bar, so the coin credits button fits the row.
+	var landscape_xp := 96.0 if _frame.size.x < 800.0 else 120.0
+	_xp_bar.custom_minimum_size.x = 72.0 if _portrait else (landscape_xp if _phone_landscape else 190.0)
 	# Phones: slimmer side padding on the credits and guild buttons, so the XP bar beside them
 	# keeps its room (wide theme fonts too).
 	for b: Button in [_credits_button, _guild_button]:

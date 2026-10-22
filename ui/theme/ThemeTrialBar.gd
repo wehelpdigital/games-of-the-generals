@@ -61,14 +61,14 @@ func _place() -> void:
 
 func _refresh() -> void:
 	if Loadout.owns("ui_theme", _id):
-		_main.text = "Keep it"
 		_main.theme_type_variation = "SuccessButton"
+		EconomyUi.coin_button_text(_main, "Keep it")
 	elif not ApiManager.is_logged_in():
-		_main.text = "Log in to buy"
 		_main.theme_type_variation = "SecondaryButton"
+		EconomyUi.coin_button_text(_main, "Log in to buy")
 	else:
-		_main.text = "Buy · %s" % AppTheme.num(Loadout.price("ui_theme", _id))
-		_main.theme_type_variation = "PrimaryButton"
+		_main.theme_type_variation = "PrimaryButton"  # Before the words: the coin text takes its look.
+		EconomyUi.coin_button_text(_main, "Buy  ·  %s %s" % [EconomyUi.COIN, AppTheme.num(Loadout.price("ui_theme", _id))])
 	_main.disabled = _buying
 
 

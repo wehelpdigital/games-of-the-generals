@@ -11,7 +11,7 @@ var _count: Label
 var _grid: GridContainer
 var _picker: EmojiPicker
 var _send: Button
-var _credits: Label
+var _credits: PanelContainer
 var _themes: Array = []
 var _theme := "classic"
 var _group := ButtonGroup.new()
@@ -34,7 +34,7 @@ func _ready() -> void:
 	header.add_child(icon)
 	header.add_child(AppTheme.label("Shoutout", "HeadingLabel"))
 	header.add_child(AppTheme.spacer())
-	_credits = AppTheme.label("", "MutedLabel", 16)
+	_credits = EconomyUi.coin_pill(0, AppTheme.GOLD, AppTheme.INK, 15)  # Your credits.
 	_credits.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(_credits)
 	box.add_child(header)
@@ -182,7 +182,7 @@ func _swatch(entry: Dictionary) -> Button:
 	var price_row := AppTheme.hbox()
 	price_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	var paid := _price(entry) > 0
-	price_row.add_child(AppTheme.pill(_price_text(entry), AppTheme.GOLD if paid else AppTheme.MINT, AppTheme.INK if paid else Color.WHITE, 13))
+	price_row.add_child(EconomyUi.coin_pill(_price(entry), AppTheme.GOLD, AppTheme.INK, 13) if paid else AppTheme.pill("FREE", AppTheme.MINT, Color.WHITE, 13))
 	column.add_child(price_row)
 	b.add_child(column)
 	b.toggled.connect(_on_swatch_toggled.bind(slug))
@@ -210,7 +210,7 @@ func _price(entry: Dictionary) -> int:
 
 func _price_text(entry: Dictionary) -> String:
 	var price := _price(entry)
-	return "FREE" if price <= 0 else "%s credits" % AppTheme.num(price)
+	return "FREE" if price <= 0 else "%s %s" % [EconomyUi.COIN, AppTheme.num(price)]
 
 
 func _current_entry() -> Dictionary:
@@ -225,11 +225,12 @@ func _update_preview() -> void:
 	_count.text = "%d/%d" % [_field.text.length(), Social.MAX_SHOUTOUT_LENGTH]
 	var me: Dictionary = ApiManager.user if ApiManager.is_logged_in() else {"username": "You"}
 	_preview.preview({"user": me, "message": text if text != "" else PLACEHOLDER, "theme": _theme})
-	_send.text = "Send Shoutout  ·  %s" % _price_text(_current_entry())
+	EconomyUi.coin_button_text(_send, "Send Shoutout  ·  %s" % _price_text(_current_entry()))
 
 
 func _update_credits() -> void:
-	_credits.text = ("%s credits" % AppTheme.num(ApiManager.user.get("credits", 0))) if ApiManager.is_logged_in() else ""
+	_credits.visible = ApiManager.is_logged_in()
+	EconomyUi.set_coin_pill(_credits, int(ApiManager.user.get("credits", 0)))
 
 
 func _confirm_send() -> void:
@@ -239,7 +240,7 @@ func _confirm_send() -> void:
 		return
 	var price := _price(_current_entry())
 	if price > 0:
-		ui.confirm("Send this shoutout for %s credits?" % AppTheme.num(price), "Send it!", _send_now, false)
+		ui.confirm("Send this shoutout for %s %s?" % [EconomyUi.COIN, AppTheme.num(price)], "Send it!", _send_now, false)
 	else:
 		_send_now()
 

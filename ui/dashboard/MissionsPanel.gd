@@ -155,7 +155,7 @@ func _claim(id: int, button: Button) -> void:
 	if _ui:
 		DailyRewardPopup.fly_coins(_ui, from, 6)
 		Sfx.play(_ui, "coins")
-		_ui.toast("+%s credits  -  %s" % [ProfileUi.grouped(mission.get("credits", 0)), str(mission.get("title", ""))], AppTheme.MINT)
+		_ui.toast("%s +%s  -  %s" % [EconomyUi.COIN, ProfileUi.grouped(mission.get("credits", 0)), str(mission.get("title", ""))], AppTheme.MINT)
 
 
 func _reroll(id: int) -> void:

@@ -191,6 +191,7 @@ func _build_header() -> void:
 	_guild_button = ProfileUi.small_button("Guild", "Success", _open_guild, 44)
 	_credits_button = ProfileUi.colored_button("0", AppTheme.GOLD, AppTheme.INK, func() -> void: ui.show_screen("shop"), 44)
 	_credits_button.add_theme_font_size_override("font_size", 18)
+	EconomyUi.coin_button(_credits_button, 22)
 	_credits_button.tooltip_text = "Credits - visit the shop"
 	for state: String in ["normal", "hover", "pressed", "disabled"]:  # Its gold styles, for _slim().
 		_credits_button.set_meta("wide_" + state, _credits_button.get_theme_stylebox(state))
@@ -649,8 +650,7 @@ func _refresh_profile() -> void:
 	if title != "":
 		_rank_label.text += "  -  " + title
 	_show_xp()
-	# Phones drop the "cr": the gold button already says credits, and the row must fit.
-	_credits_button.text = ProfileUi.grouped(Profile.credits()) + ("" if _portrait or _phone_landscape else " cr")
+	_credits_button.text = ProfileUi.grouped(Profile.credits())  # The coin on it says credits.
 	var guild := Profile.my_guild()
 	if guild.is_empty():
 		_guild_button.text = "Guilds"

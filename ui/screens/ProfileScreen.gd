@@ -96,7 +96,7 @@ func _render() -> void:
 			[rate, "Win rate", AppTheme.BLUE], [ProfileUi.grouped(played), "Games", AppTheme.INK],
 			[ProfileUi.grouped(Profile.stat("ranked_wins")), "Ranked wins", AppTheme.PURPLE],
 			[ProfileUi.grouped(Profile.credits()), "Credits", AppTheme.BRONZE]]:
-		stats.add_child(ProfileUi.stat_tile(spec[0], spec[1], spec[2]))
+		stats.add_child(ProfileUi.stat_tile(spec[0], spec[1], spec[2], spec[1] == "Credits"))
 	_body.add_child(stats)
 
 	_body.add_child(_guild_card())

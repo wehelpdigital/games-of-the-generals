@@ -186,8 +186,7 @@ func _open_create() -> void:
 			tag_field.text = upper
 			tag_field.caret_column = caret)
 	box.add_child(tag_field)
-	var price := AppTheme.label("Guild Charter: checking price...", "", 18)
-	price.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var price := EconomyUi.coin_text("Guild Charter: checking price...", 18)
 	box.add_child(price)
 	var error := AppTheme.label("", "", 16, AppTheme.RED)
 	error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -206,11 +205,11 @@ func _open_create() -> void:
 	var cost := await Profile.charter_price()
 	if is_instance_valid(price):
 		if cost <= 0:
-			price.text = "Guild Charter: FREE (test mode)"
+			EconomyUi.set_coin_text(price, "Guild Charter: FREE (test mode)", 18)
 		else:
-			price.text = "Guild Charter: %s credits (you have %s)" % [ProfileUi.grouped(cost), ProfileUi.grouped(Profile.credits())]
+			EconomyUi.set_coin_text(price, "Guild Charter: {coin} %s  (you have {coin} %s)" % [ProfileUi.grouped(cost), ProfileUi.grouped(Profile.credits())], 18)
 			if Profile.credits() < cost:
-				price.add_theme_color_override("font_color", AppTheme.RED)
+				price.add_theme_color_override("default_color", AppTheme.RED)
 
 
 func _create(name_field: LineEdit, tag_field: LineEdit, error: Label, button: Button) -> void:

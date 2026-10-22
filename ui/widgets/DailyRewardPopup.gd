@@ -110,9 +110,12 @@ static func _claim(ui: UIRoot, button: Button, result: VBoxContainer, today_card
 	for connection in button.pressed.get_connections():
 		button.pressed.disconnect(connection["callable"])
 	button.pressed.connect(ui.close_dialog)
-	var line := AppTheme.label("+%s credits!" % ProfileUi.grouped(reward.get("credits", 0)), "TitleLabel", 34)
-	line.add_theme_color_override("font_color", AppTheme.GOLD)
-	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var said := "%s +%s!" % [EconomyUi.COIN, ProfileUi.grouped(reward.get("credits", 0))]
+	var words := AppTheme.label("", "TitleLabel", 34)
+	words.add_theme_color_override("font_color", AppTheme.GOLD)
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var line := EconomyUi.coin_text_like(words, said)
+	words.free()
 	result.add_child(line)
 	AppTheme.pop_in(line)
 	if reward.get("item") is Dictionary:

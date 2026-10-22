@@ -9,7 +9,7 @@ const EMOJI_GIFT := "1f389"
 var _ui: UIRoot
 var _row: HBoxContainer
 var _icon: TextureRect
-var _text: Label
+var _text: RichTextLabel
 var _button: Button
 var _timer: Timer
 
@@ -30,11 +30,11 @@ func _init() -> void:
 	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_row.add_child(_icon)
-	_text = AppTheme.label("", "", 17)
-	_text.add_theme_font_override("font", AppTheme.heading_font())
+	_text = EconomyUi.coin_text("", 17)  # Rich text: the reward shows the coin.
+	_text.add_theme_font_override("normal_font", AppTheme.heading_font())
 	_text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Wraps on phones instead of widening the card.
+	# Wraps on phones instead of widening the card.
 	_text.custom_minimum_size.x = 140
 	_row.add_child(_text)
 	_button = ProfileUi.colored_button("Claim", AppTheme.PINK, Color.WHITE, _open_popup, 40)
@@ -71,7 +71,7 @@ func _render() -> void:
 	if daily.get("claimed_today", false):
 		_icon.texture = EmojiPicker.texture(EMOJI_FIRE)
 		var left := EconomyUi.time_left(str(daily.get("next_reset_at", "")))
-		_text.text = "%d-day streak  -  next reward in %s" % [maxi(1, streak), left] if left != "" else "%d-day streak!" % maxi(1, streak)
+		EconomyUi.set_coin_text(_text, "%d-day streak  -  next reward in %s" % [maxi(1, streak), left] if left != "" else "%d-day streak!" % maxi(1, streak), 17)
 		_button.text = "Calendar"
 		_paint(AppTheme.PAPER, AppTheme.INK)
 		_timer.start()
@@ -81,7 +81,7 @@ func _render() -> void:
 		for day: Dictionary in daily.get("calendar", []):
 			if day.get("today", false):
 				credits = int(day.get("credits", 0))
-		_text.text = "Daily reward ready!  Day %d: %s credits" % [int(daily.get("day", 1)), ProfileUi.grouped(credits)]
+		EconomyUi.set_coin_text(_text, "Daily reward ready!  Day %d: %s %s" % [int(daily.get("day", 1)), EconomyUi.COIN, ProfileUi.grouped(credits)], 17)
 		_button.text = "Claim"
 		_paint(AppTheme.PINK, Color.WHITE)
 		_timer.stop()

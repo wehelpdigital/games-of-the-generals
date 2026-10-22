@@ -117,6 +117,11 @@ func _ready() -> void:
 	check(listed.contains("Country flags  ·  254") and listed.contains("Asia  ·  53"), "My Board lists the country flags by region")
 	var tiles := items.find_children("*", "ThumbView", true, false).size()
 	check(tiles < ToppersLibrary.STYLES.size() + 80, "only one region of flags is built (%d tiles)" % tiles)
+	for label in items.find_children("*", "Label", true, false):  # Scroll to the country flags for the shot.
+		if (label as Label).text.begins_with("Country flags"):
+			await frames(2)
+			(board.get("_items_scroll") as ScrollContainer).scroll_vertical = int((label as Control).position.y + (label.get_parent() as Control).position.y)
+	await _shot("board_flags_by_region", 0.8)
 	board.set("_flag_query", "japan")
 	board.call("_refresh_items")
 	await frames(2)

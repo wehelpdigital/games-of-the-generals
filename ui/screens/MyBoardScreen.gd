@@ -120,12 +120,9 @@ func _ready() -> void:
 	_footer = AppTheme.hbox(8)
 	for spec: Array in [["Randomize", "Secondary", _randomize], ["Reset", "Ghost", _reset], ["Get more", "Primary", _get_more]]:
 		var b := AppTheme.button(spec[0], spec[1], spec[2], 44)
+		# Wide theme fonts are set smaller, so the three still share a phone's width.
 		b.add_theme_font_size_override("font_size", roundi(16 * AppTheme.display_scale()))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		# Wide theme fonts would still push the locker off a phone screen: the words give way instead.
-		b.clip_text = true
-		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		b.custom_minimum_size.x = 64
 		_footer.add_child(b)
 	box.add_child(_footer)
 
@@ -173,6 +170,18 @@ func close() -> void:
 
 # --- Layout --------------------------------------------------------------------------------------
 
+## A wide theme font could push Randomize, Reset and Get more past the locker's edge: they share
+## the row by how long each word is, and only a word that can't fit then gives way (ellipsis).
+func _fit_footer() -> void:
+	for node in _footer.get_children():
+		var b := node as Button
+		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		b.custom_minimum_size.x = 56.0
+		var font_size := b.get_theme_font_size("font_size")
+		b.size_flags_stretch_ratio = b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 34.0
+
+
 ## Back, the MY BOARD pill, the centre-view button and Shop. `compact` (phones) slims them so
 ## they share a phone's width.
 func _build_top(compact: bool) -> void:
@@ -208,6 +217,7 @@ func _layout() -> void:
 	var narrow := view.x < ProfileUi.NARROW
 	if narrow != _top_compact:
 		_build_top(narrow)
+	_fit_footer()
 	_top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE, Control.PRESET_MODE_MINSIZE, 14)
 	AppTheme.set_card_padding(_panel, narrow or _portrait)
 	_fold_button.visible = _portrait
@@ -457,7 +467,17 @@ func _tile(category: String, slug: String) -> Button:
 	column.offset_right = -6
 	column.offset_top = 6
 	column.offset_bottom = -9
-	var picture := ThumbView.new(category, slug, roundf(_tile_width * 0.56), item.get("swatch", []))
+	var picture: Control
+	if category == "topper" and ToppersLibrary.is_country_item(slug):  # The flag itself reads best this small.
+		var flag := TextureRect.new()
+		flag.texture = CountryFlags.texture(ToppersLibrary.country_of(slug))
+		flag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		flag.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		flag.custom_minimum_size.y = roundf(_tile_width * 0.56)
+		flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		picture = flag
+	else:
+		picture = ThumbView.new(category, slug, roundf(_tile_width * 0.56), item.get("swatch", []))
 	column.add_child(picture)
 	var label_text := "Default" if slug == Loadout.DEFAULTS.get(category) and category in ["arena", "board", "chip", "icons", "shape", "territory", "kill"] \
 		else ("None" if slug == "none" else str(item.get("name", slug.capitalize())))

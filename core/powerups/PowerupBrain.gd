@@ -18,7 +18,7 @@ const POOL := ["spy_card", "intel_leak", "recon_drone", "fortify", "scout_report
 	"bunker", "field_medic", "commission", "supply_drop", "second_wind", "hunch", "sleeper_agent", "spy_network",
 	"underdog", "static", "last_stand", "rapid_fire", "copycat", "gambit", "card_swap", "spring_trap", "red_tape",
 	"bluff", "blizzard", "vengeance", "pickpocket", "generals_presence", "shield_wall", "hold_the_line", "high_ground",
-	"cleanse", "mulligan", "rally_the_fallen", "dispel"]
+	"cleanse", "mulligan", "rally_the_fallen", "dispel", "demolition", "minesweeper"]
 ## What a Rookie may be dealt: the simple common cards.
 const ROOKIE_POOL := ["time_extension", "time_squeeze", "spy_card", "insight", "intel_leak", "sonar_ping",
 	"spy_alarm", "jammer", "roadblock", "retreat", "census", "heat_map", "coin_flip", "barbed_wire",
@@ -295,9 +295,45 @@ static func _plan(id: String, arbiter: LocalArbiter, side: String, ai: SalpakanA
 			for p: Dictionary in mine:
 				if p["rank"] == "SPY" and _touching(p, enemy):
 					return {"id": id}
-		"static", "vengeance", "red_tape", "rapid_fire", "copycat", "bluff", "card_swap", "pickpocket", "mulligan", "dispel":
+		"static", "vengeance", "red_tape", "rapid_fire", "copycat", "bluff", "card_swap", "pickpocket":
 			if turn >= 4 and randf() < 0.2:
 				return {"id": id}
+		"mulligan":
+			# Redraw cards it can't make use of (handed over by Card Swap, Pickpocket...).
+			var dead: Array = arbiter.loadouts[side].filter(func(card: String) -> bool:
+				return card != id and not arbiter.used[side].has(card) and not POOL.has(card))
+			if not dead.is_empty() or (turn >= 8 and randf() < 0.1):
+				return {"id": id}
+		"dispel":
+			# They showed a Counterspell: clear it before playing something that matters.
+			if arbiter.shown_used(Ranks.opponent(side)).has("counterspell") and randf() < 0.5:
+				return {"id": id}
+		"demolition":
+			# Blow up the opponent's barrier or bunker right in front of our pieces.
+			for e: Dictionary in arbiter.rules_view(side)["effects"]["opponent"]:
+				var spots: Array = []
+				match str(e.get("type")):
+					"roadblock", "barbed_wire":
+						spots = [Vector2i(int(e["x"]), int(e["y"]))]
+					"flood":
+						spots = range(Ranks.ROWS).map(func(y: int) -> Vector2i: return Vector2i(int(e["x"]), y))
+					"bunker":
+						var shelter: Dictionary = arbiter.pieces.get(str(e.get("piece_id")), {})
+						spots = [] if shelter.is_empty() else [Vector2i(shelter["x"], shelter["y"])]
+				for spot: Vector2i in spots:
+					if mine.any(func(p: Dictionary) -> bool: return absi(p["x"] - spot.x) + absi(p["y"] - spot.y) == 1):
+						return {"id": id, "target": {"x": spot.x, "y": spot.y}}
+		"minesweeper":
+			# Sweep ahead of our most advanced piece once it nears their half.
+			if turn >= 6 and randf() < 0.35:
+				var forward := 1 if side == Ranks.WHITE else -1
+				var lead := {}
+				for p: Dictionary in mine:
+					if p["rank"] != "FLG" and (lead.is_empty() or p["y"] * forward > lead["y"] * forward):
+						lead = p
+				var ahead: int = lead.get("y", -9) + forward * 2
+				if not lead.is_empty() and Ranks.in_bounds(Vector2i(lead["x"], ahead)) and not LocalArbiter.is_own_half(side, Vector2i(lead["x"], ahead)):
+					return {"id": id, "target": {"x": lead["x"], "y": ahead}}
 		"gambit":
 			# Trade a Private for two enemy ranks.
 			for p: Dictionary in mine:
@@ -329,7 +365,10 @@ static func _plan(id: String, arbiter: LocalArbiter, side: String, ai: SalpakanA
 					if arbiter.piece_at(cell).is_empty() and not arbiter.is_blocked(cell):
 						return {"id": id, "target": {"x": cell.x, "y": cell.y}}
 		"cleanse":
-			if not arbiter.observation(side)["frozen"].is_empty():
+			# Thaw our pieces or shake off the opponent's clock cuts and silences.
+			var on_us: Array = arbiter.rules_view(side)["effects"]["opponent"].filter(func(e: Dictionary) -> bool:
+				return str(e.get("side")) == side and str(e.get("type")) in LocalArbiter.CLEANSABLE)
+			if not arbiter.observation(side)["frozen"].is_empty() or on_us.size() >= 2:
 				return {"id": id}
 	return {}
 

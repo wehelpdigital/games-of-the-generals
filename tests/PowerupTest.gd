@@ -37,6 +37,7 @@ func _ready() -> void:
 	_test_fourth_wave_tactics()
 	_test_fourth_wave_traps_and_support()
 	_test_brain_soak()
+	_test_brain_counter_plans()
 	print("\n%s (%d failure%s)" % ["PASS" if failures == 0 else "FAIL", failures, "" if failures == 1 else "s"])
 	get_tree().quit(0 if failures == 0 else 1)
 
@@ -1369,3 +1370,46 @@ func _test_fourth_wave_traps_and_support() -> void:
 	a._add_effect("counterspell", W, B, {})
 	check(a.use_powerup(W, "dispel")["result"]["private"] == {"found": true} and not a.use_powerup(W, "spy_card")["result"]["private"].has("countered"),
 		"Dispel can't be countered and clears the Counterspell")
+
+
+## The AI's plan for `card` (alone in black's hand) within a few tries, or {}.
+func _black_plan(a: LocalArbiter, card: String, ai: SalpakanAI) -> Dictionary:
+	a.loadouts[B] = [card]
+	a.used[B] = []
+	for i in 40:
+		var plan := PowerupBrain.choose(a, B, ai)
+		if not plan.is_empty():
+			return plan
+	return {}
+
+
+func _test_brain_counter_plans() -> void:
+	print("AI counter-cards")
+	var a := _quiet()
+	move(a, Vector2i(4, 2), Vector2i(4, 3))
+	var ai := SalpakanAI.new(B, SalpakanAI.Difficulty.MEDIUM)
+	ai.begin(a.observation(B))
+	check(_black_plan(a, "dispel", ai).is_empty(), "no Dispel without a Counterspell shown")
+	a.used[W] = ["counterspell"]
+	a.loadouts[W] = ["counterspell"]
+	check(_black_plan(a, "dispel", ai).get("id") == "dispel", "Dispel once they showed a Counterspell")
+
+	a.loadouts[B] = ["mulligan", "flank", "teleport"]
+	check(PowerupBrain.choose(a, B, ai).get("id") == "mulligan", "Mulligan when holding cards it can't use")
+
+	var b1 := id_at(a, Vector2i(4, 6))
+	check(_black_plan(a, "cleanse", ai).is_empty(), "no Cleanse with nothing on it")
+	a._add_effect("freeze", B, W, {"piece_id": b1, "from_turn": 0, "to_turn": 9})
+	check(_black_plan(a, "cleanse", ai).get("id") == "cleanse", "Cleanse when a piece is frozen")
+
+	a._add_effect("roadblock", B, W, {"x": 4, "y": 5, "from_turn": 0, "to_turn": 9})
+	check(_black_plan(a, "demolition", ai).get("target") == {"x": 4, "y": 5}, "Demolition on the roadblock in front of it")
+
+	a = board([["FLG", Vector2i(0, 0)], ["MAJ", Vector2i(4, 2)]], [["FLG", Vector2i(8, 7)], ["CPT", Vector2i(4, 4)]])
+	a.move_number = 10
+	move(a, Vector2i(4, 2), Vector2i(3, 2))
+	ai = SalpakanAI.new(B, SalpakanAI.Difficulty.MEDIUM)
+	ai.begin(a.observation(B))
+	check(_black_plan(a, "minesweeper", ai).get("target") == {"x": 4, "y": 2}, "Minesweeper sweeps ahead of its lead piece")
+	var hunch := _black_plan(a, "hunch", ai)
+	check(hunch.get("id") == "hunch" and hunch["target"]["piece_id"] == id_at(a, Vector2i(3, 2)), "Hunch asks about an unknown enemy")

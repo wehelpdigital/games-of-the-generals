@@ -5,7 +5,9 @@ extends Node
 ## at two to three times the size and scaled down, so the pictures stay crisp on big and high-DPI
 ## screens. Re-run after adding or changing items, then publish them to the website
 ## (tools/publish_thumbs.py) and re-import:
-##   godot --path . --rendering-driver opengl3 --resolution 480x240 res://tests/ThumbnailBaker.tscn -- --bake [--only=<category>] [--slug=<slug>] [--seasonal] [--missing]
+##   godot --path . --rendering-driver opengl3 --resolution 480x240 res://tests/ThumbnailBaker.tscn -- --bake [--only=<category>] [--slug=<slug>[,<slug>...]] [--prefix=<slug prefix>] [--quality=<0..1>] [--seasonal] [--missing]
+## `--slug` takes several slugs and `--prefix` a whole family (e.g. topper_country_), so a big batch is
+## one run; `--quality` overrides the stills' WebP quality (simple pictures like flags stay small).
 ## `--featured` bakes the Featured Boards' whole-board pictures instead (featured/<slug>.webp).
 ##   godot --headless --path . --import
 
@@ -24,6 +26,9 @@ var _game: Game3D
 var _camera: Camera3D
 var _only := ""
 var _slug := ""
+var _slugs: Array = []  # --slug=a,b,c
+var _prefix := ""  # --prefix: every slug that starts with it.
+var _quality := -1.0  # --quality: the stills' WebP quality instead of STILL_QUALITY.
 var _count := 0
 var _seasonal := false  # --seasonal: only the holiday collections' items.
 var _missing := false  # --missing: only items without a picture yet.
@@ -40,6 +45,11 @@ func _ready() -> void:
 			_only = arg.trim_prefix("--only=")
 		elif arg.begins_with("--slug="):
 			_slug = arg.trim_prefix("--slug=")
+			_slugs = Array(_slug.split(","))
+		elif arg.begins_with("--prefix="):
+			_prefix = arg.trim_prefix("--prefix=")
+		elif arg.begins_with("--quality="):
+			_quality = float(arg.trim_prefix("--quality="))
 		elif arg == "--seasonal":
 			_seasonal = true
 		elif arg == "--missing":
@@ -66,7 +76,7 @@ func _ready() -> void:
 	if _featured:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("%s/featured" % OUT))
 		for slug: String in FeaturedBoards.all():
-			if _slug == "" or slug == _slug:
+			if _slugs.is_empty() or slug in _slugs:
 				await _bake_featured(slug)
 		print("baked %d pictures" % _count)
 		get_tree().quit()
@@ -77,7 +87,9 @@ func _ready() -> void:
 			continue
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("%s/%s" % [OUT, category]))
 		for slug: String in CosmeticCatalog.slugs(category):
-			if _slug != "" and slug != _slug:
+			if not _slugs.is_empty() and not slug in _slugs:
+				continue
+			if _prefix != "" and not slug.begins_with(_prefix):
 				continue
 			if _seasonal and str(CosmeticCatalog.info(category, slug).get("season", "")) == "":
 				continue
@@ -415,7 +427,7 @@ func _grab_async(size: Vector2i) -> Image:
 func _save(image: Image, category: String, slug: String) -> void:
 	var file := ShopThumbs.path(category, slug)
 	image.convert(Image.FORMAT_RGB8)  # Opaque: no alpha plane in the file.
-	image.save_webp(ProjectSettings.globalize_path(file), true, CLIP_QUALITY if ShopThumbs.is_clip(category) else STILL_QUALITY)
+	image.save_webp(ProjectSettings.globalize_path(file), true, CLIP_QUALITY if ShopThumbs.is_clip(category) else (_quality if _quality > 0.0 else STILL_QUALITY))
 	# Kept as-is in the export (decoded by ShopThumbs), not imported as a texture.
 	var import := FileAccess.open(ProjectSettings.globalize_path(file + ".import"), FileAccess.WRITE)
 	import.store_string("[remap]\n\nimporter=\"keep\"\n")

@@ -110,6 +110,21 @@ Source files mixed into each sound (none = fully synthesized).
 | coins | x/junkala/j512/General Sounds/Coins/sfx_coin_double3.wav |
 | daily_reward | x/junkala/j512/General Sounds/Coins/sfx_coin_cluster5.wav |
 | defeat | none (synthesized) |
+| entrance_bats | none (synthesized) |
+| entrance_beam | none (synthesized) |
+| entrance_comet | none (synthesized) |
+| entrance_dig | none (synthesized) |
+| entrance_drop | none (synthesized) |
+| entrance_hearts | none (synthesized) |
+| entrance_lanterns | none (synthesized) |
+| entrance_march | none (synthesized) |
+| entrance_parachute | none (synthesized) |
+| entrance_party | none (synthesized) |
+| entrance_rise | none (synthesized) |
+| entrance_snow | none (synthesized) |
+| entrance_spin | none (synthesized) |
+| entrance_stamp | none (synthesized) |
+| entrance_warp | x/k_digital/Audio/phaserUp2.ogg |
 | equip_arena | none (synthesized) |
 | equip_board | x/k_casino/Audio/chips-stack-2.ogg, x/k_impact/Audio/impactWood_medium_000.ogg |
 | equip_chip | x/k_casino/Audio/chips-stack-1.ogg |
@@ -126,6 +141,23 @@ Source files mixed into each sound (none = fully synthesized).
 | equip_sweet | none (synthesized) |
 | equip_territory | none (synthesized) |
 | equip_water | none (synthesized) |
+| finale_balloons | none (synthesized) |
+| finale_cheer | none (synthesized) |
+| finale_confetti | none (synthesized) |
+| finale_conga | none (synthesized) |
+| finale_dragon | none (synthesized) |
+| finale_fiesta | none (synthesized) |
+| finale_fireworks | x/junkala/j512/Explosions/Medium Length/sfx_exp_medium5.wav |
+| finale_fizz | none (synthesized) |
+| finale_ghosts | none (synthesized) |
+| finale_gifts | none (synthesized) |
+| finale_hearts | none (synthesized) |
+| finale_midnight | x/junkala/j512/Explosions/Medium Length/sfx_exp_medium5.wav |
+| finale_parade | none (synthesized) |
+| finale_rainbow | none (synthesized) |
+| finale_supernova | none (synthesized) |
+| finale_trophy | none (synthesized) |
+| finale_wave | none (synthesized) |
 | flag_capture | x/junkala/j512/General Sounds/Fanfares/sfx_sounds_fanfare2.wav |
 | kill_airstrike | x/junkala/j512/Explosions/Medium Length/sfx_exp_medium7.wav |
 | kill_anvil_drop | x/k_impact/Audio/impactBell_heavy_001.ogg, x/k_impact/Audio/impactMetal_heavy_003.ogg |

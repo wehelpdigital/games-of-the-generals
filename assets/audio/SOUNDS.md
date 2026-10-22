@@ -293,8 +293,40 @@ difference between the first and last 50 ms).
 | move_firecracker | sfx | trail | 0.76 | -6.4 | -19.0 | 8.8 |  |
 | move_lantern | sfx | trail | 0.91 | -11.2 | -19.0 | 8.2 |  |
 | move_slide | sfx | trail | 0.32 | -5.3 | -19.0 | 6.3 |  |
+| finale_cheer | sfx | game | 1.75 | -1.0 | -16.2 | 18.4 |  |
+| finale_confetti | sfx | game | 1.64 | -9.5 | -16.0 | 15.4 |  |
+| finale_balloons | sfx | game | 1.98 | -6.8 | -16.0 | 9.6 |  |
+| finale_fireworks | sfx | game | 3.36 | -8.8 | -16.0 | 27.3 |  |
+| finale_conga | sfx | game | 2.25 | -10.3 | -16.0 | 13.6 |  |
+| finale_wave | sfx | game | 2.43 | -2.0 | -16.0 | 20.9 |  |
+| finale_parade | sfx | game | 2.33 | -10.5 | -16.0 | 18.0 |  |
+| finale_fizz | sfx | game | 1.91 | -3.8 | -16.0 | 13.4 |  |
+| finale_trophy | sfx | game | 2.28 | -7.2 | -16.0 | 15.5 |  |
+| finale_rainbow | sfx | game | 2.03 | -5.9 | -16.0 | 17.4 |  |
+| finale_supernova | sfx | game | 1.97 | -11.1 | -16.0 | 15.5 |  |
+| finale_dragon | sfx | game | 2.42 | -6.7 | -16.0 | 25.0 |  |
+| finale_gifts | sfx | game | 2.19 | -3.4 | -16.0 | 17.5 |  |
+| finale_ghosts | sfx | game | 1.94 | -12.7 | -16.0 | 11.9 |  |
+| finale_hearts | sfx | game | 1.85 | -7.6 | -16.0 | 11.2 |  |
+| finale_midnight | sfx | game | 3.36 | -8.2 | -16.0 | 28.5 |  |
+| finale_fiesta | sfx | game | 2.37 | -10.3 | -16.0 | 20.7 |  |
+| entrance_drop | sfx | game | 1.27 | -4.2 | -16.0 | 9.5 |  |
+| entrance_rise | sfx | game | 1.12 | -10.7 | -16.0 | 8.9 |  |
+| entrance_party | sfx | game | 1.27 | -3.6 | -16.0 | 10.7 |  |
+| entrance_march | sfx | game | 1.24 | -10.5 | -16.0 | 8.5 |  |
+| entrance_spin | sfx | game | 1.29 | -5.1 | -16.0 | 14.2 |  |
+| entrance_parachute | sfx | game | 1.26 | -5.3 | -16.0 | 15.1 |  |
+| entrance_dig | sfx | game | 1.26 | -3.9 | -16.0 | 10.9 |  |
+| entrance_stamp | sfx | game | 1.35 | -6.0 | -16.0 | 14.0 |  |
+| entrance_beam | sfx | game | 1.40 | -8.4 | -16.0 | 10.4 |  |
+| entrance_warp | sfx | game | 0.73 | -9.1 | -16.0 | 8.1 |  |
+| entrance_comet | sfx | game | 1.25 | -5.2 | -16.0 | 13.3 |  |
+| entrance_snow | sfx | game | 1.49 | -4.7 | -16.0 | 12.4 |  |
+| entrance_bats | sfx | game | 1.29 | -11.3 | -16.0 | 11.2 |  |
+| entrance_hearts | sfx | game | 1.68 | -6.7 | -16.0 | 11.5 |  |
+| entrance_lanterns | sfx | game | 1.40 | -10.1 | -16.0 | 15.7 |  |
 
-Total: 285 files, 7.45 MB.
+Total: 317 files, 7.92 MB.
 
 ## Shop items
 
@@ -601,6 +633,48 @@ Which sound each item plays and why (listed, keyword or category default).
 | clip_ufo_abduction | UFO Abduction | clash_hit | category default |
 | clip_wave_wipeout | Wave Wipeout | clash_hit | category default |
 | clip_wizard_fireball | Wizard Fireball | clash_hit | category default |
+
+### entrance
+
+| Item | Name | Sound | Rule |
+|---|---|---|---|
+| entrance_bats | Bat Swarm | entrance_bats | listed |
+| entrance_beam | Beam Down | entrance_beam | listed |
+| entrance_comet | Meteor Landing | entrance_comet | listed |
+| entrance_dig | Dig Out | entrance_dig | listed |
+| entrance_drop | Drop In | entrance_drop | listed |
+| entrance_hearts | Love Drop | entrance_hearts | listed |
+| entrance_lanterns | Lantern Rise | entrance_lanterns | listed |
+| entrance_march | March In | entrance_march | listed |
+| entrance_parachute | Parachute Drop | entrance_parachute | listed |
+| entrance_party | Pop-Out Party | entrance_party | listed |
+| entrance_rise | Rise Up | entrance_rise | listed |
+| entrance_snow | Snow Drift | entrance_snow | listed |
+| entrance_spin | Spin In | entrance_spin | listed |
+| entrance_stamp | Comic Stamp | entrance_stamp | listed |
+| entrance_warp | Warp In | entrance_warp | listed |
+
+### finale
+
+| Item | Name | Sound | Rule |
+|---|---|---|---|
+| finale_balloons | Balloon Release | finale_balloons | listed |
+| finale_banderitas | Banderitas | finale_fiesta | listed |
+| finale_confetti | Confetti Cannons | finale_confetti | listed |
+| finale_conga | Conga Line | finale_conga | listed |
+| finale_dragon_dance | Dragon Dance | finale_dragon | listed |
+| finale_fireworks | Fireworks | finale_fireworks | listed |
+| finale_fizz | Sparkle Fizz | finale_fizz | listed |
+| finale_ghost_parade | Ghost Parade | finale_ghosts | listed |
+| finale_gift_pop | Gift Pop | finale_gifts | listed |
+| finale_jump | Victory Hop | finale_cheer | listed |
+| finale_love_rain | Love Rain | finale_hearts | listed |
+| finale_midnight | Midnight Countdown | finale_midnight | listed |
+| finale_parade | Victory Parade | finale_parade | listed |
+| finale_rainbow | Rainbow Arc | finale_rainbow | listed |
+| finale_supernova | Supernova | finale_supernova | listed |
+| finale_trophy | Trophy Rise | finale_trophy | listed |
+| finale_wave | Stadium Wave | finale_wave | listed |
 
 ### glow
 

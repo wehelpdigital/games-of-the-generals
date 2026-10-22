@@ -1,8 +1,10 @@
 class_name EmojiPicker
 extends PanelContainer
-## Grid of chat emoji. The game fonts have no colour emoji, so chat text keeps plain Unicode and
-## the known emoji are drawn as Twemoji pictures (CC BY 4.0, see assets/emoji/CREDITS.md):
-## `bbcode()` turns a message into RichTextLabel markup with inline [img] tags.
+## Grid of chat emoji. Chat text keeps plain Unicode. Every interface font falls back to a colour
+## Twemoji font (color_font(), assets/fonts/emoji), so text fields and labels show real emoji even
+## where the platform has no emoji font (the web build). Chat lines still draw the known emoji as
+## Twemoji pictures (CC BY 4.0, see assets/emoji/CREDITS.md): `bbcode()` turns a message into
+## RichTextLabel markup with inline [img] tags.
 ##
 ##     var picker := EmojiPicker.new()
 ##     picker.picked.connect(func(emoji: String) -> void: field.insert_text_at_caret(emoji))
@@ -33,7 +35,10 @@ const VISIBLE_ROWS := 4  # The rest scrolls, so the picker never crowds out the 
 const BUTTON_SIZE := 34
 const VARIATION_SELECTOR := 0xFE0F
 
+const COLOR_FONT := "res://assets/fonts/emoji/TwemojiMozilla.ttf"
+
 static var _known: Dictionary = {}  # code point -> hex
+static var _color_font: Font
 
 
 func _init() -> void:
@@ -85,6 +90,23 @@ func _emoji_button(hex: String) -> TextureButton:
 
 static func char_of(hex: String) -> String:
 	return String.chr(hex.hex_to_int())
+
+
+## The colour emoji font (COLR Twemoji, single code points), loaded once.
+static func color_font() -> Font:
+	if _color_font == null:
+		_color_font = load(COLOR_FONT)
+	return _color_font
+
+
+## Adds the colour emoji font as the last fallback of `font` (once), so it can draw emoji.
+static func with_emoji(font: Font) -> Font:
+	var emoji := color_font()
+	if font != null and emoji != null and font != emoji and not font.fallbacks.has(emoji):
+		var list: Array[Font] = font.fallbacks.duplicate()
+		list.append(emoji)
+		font.fallbacks = list
+	return font
 
 
 static func texture(hex: String) -> Texture2D:

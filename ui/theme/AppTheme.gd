@@ -653,7 +653,7 @@ static func _font(spec: Dictionary, role: String) -> Font:
 	var weight := int(f.get("wght", 0))
 	var spacing: Array = f.get("spacing", [0, 0])
 	if path == "res://assets/fonts/Fredoka.ttf":
-		return CosmeticLibrary.display_font(weight if weight > 0 else 650)
+		return EmojiPicker.with_emoji(CosmeticLibrary.display_font(weight if weight > 0 else 650))
 	var key := "%s|%d|%d|%d" % [path, weight, spacing[0], spacing[1]]
 	if _fonts.has(key):
 		return _fonts[key]
@@ -666,7 +666,9 @@ static func _font(spec: Dictionary, role: String) -> Font:
 			variation.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
 		variation.spacing_top = spacing[0]
 		variation.spacing_bottom = spacing[1]
-		variation.fallbacks = [CosmeticLibrary.display_font()]
+		variation.fallbacks = [EmojiPicker.with_emoji(CosmeticLibrary.display_font()), EmojiPicker.color_font()]
 		font = variation
+	else:
+		font = EmojiPicker.with_emoji(base)  # Every interface font can draw emoji (text fields, chat).
 	_fonts[key] = font
 	return font

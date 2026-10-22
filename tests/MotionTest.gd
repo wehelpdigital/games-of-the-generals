@@ -6,24 +6,31 @@ extends SmokeTestBase
 ## puts the winner's pieces back, a tap skips it, and a game over plays the winner's finale. Deploy
 ## entrances (EntranceStyles): each side's army arrives once per match in its own style, within its
 ## time, with the board taking no input meanwhile, and every piece ends in place.
-##   godot --headless --path . res://tests/MotionTest.tscn
+##   godot --headless --path . res://tests/MotionTest.tscn [-- --only=move|finale|entrance]
 
 const SLACK := 0.12  ## Frames and the board's own queue on top of the tween itself.
 
 
 func _ready() -> void:
+	var only := ""  # --only=move|finale|entrance: just that category's checks.
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--only="):
+			only = arg.trim_prefix("--only=")
 	await boot()
 	var game: Game3D = main.get_node("Game3D")
 	var board := game.board
-	_check_catalogue()
-	await _check_moves(board)
-	_check_loadouts(game)
-	_check_reduced(board)
-	_check_finale_catalogue()
-	await _check_finales(board)
-	await _check_game_over(game)
-	_check_entrance_catalogue()
-	await _check_entrances(game)
+	if only in ["", "move"]:
+		_check_catalogue()
+		await _check_moves(board)
+		_check_loadouts(game)
+		_check_reduced(board)
+	if only in ["", "finale"]:
+		_check_finale_catalogue()
+		await _check_finales(board)
+		await _check_game_over(game)
+	if only in ["", "entrance"]:
+		_check_entrance_catalogue()
+		await _check_entrances(game)
 	finish()
 
 

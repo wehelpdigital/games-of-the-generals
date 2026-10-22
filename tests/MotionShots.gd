@@ -3,7 +3,7 @@ extends SmokeTestBase
 ## moments through a sideways move (x 4 to x 5 on row 2, seen from the side). Victory finales: one
 ## row per finale, six moments over the white half. Deploy entrances: one row per entrance, six
 ## moments as the white army arrives. Finales and entrances use the match camera. Real renderer:
-##   godot --path . --rendering-driver opengl3 --resolution 1280x720 res://tests/MotionShots.tscn -- --out=<dir> [--only=<slug>] [--kind=move|finale|entrance]
+##   godot --path . --rendering-driver opengl3 --resolution 1280x720 res://tests/MotionShots.tscn -- --out=<dir> [--only=<slug>[,<slug>...]] [--kind=move|finale|entrance]
 
 const CELL := Vector2i(256, 240)
 const MOMENTS := [0.0, 0.15, 0.3, 0.45, 0.6, 0.78, 1.02]  ## Shares of the move's time.
@@ -11,6 +11,7 @@ const ROWS := 6
 
 var _out := "user://motion"
 var _only := ""
+var _picked: Array = []  # --only=a,b,c
 var _kind := ""
 
 
@@ -20,6 +21,7 @@ func _ready() -> void:
 			_out = arg.trim_prefix("--out=")
 		elif arg.begins_with("--only="):
 			_only = arg.trim_prefix("--only=")
+			_picked = Array(_only.split(","))
 		elif arg.begins_with("--kind="):
 			_kind = arg.trim_prefix("--kind=")
 	DirAccess.make_dir_recursive_absolute(_out)
@@ -54,7 +56,7 @@ func _ready() -> void:
 	camera.fov = 40.0
 	camera.global_position = middle + Vector3(0.0, 0.7, 3.0)
 	camera.look_at(middle, Vector3.UP)
-	var slugs: Array = CosmeticCatalog.slugs("move").filter(func(s: String) -> bool: return _only == "" or s == _only)
+	var slugs: Array = CosmeticCatalog.slugs("move").filter(func(s: String) -> bool: return _only == "" or s in _picked)
 	var sheet: Image = null
 	var row := 0
 	var page := 0
@@ -114,7 +116,7 @@ func _finales(game: Game3D, camera: Camera3D) -> void:
 	await get_tree().create_timer(0.5).timeout
 	var moments := [0.2, 0.55, 0.9, 1.3, 1.75, 2.25]
 	var cell := Vector2i(320, 180)
-	var slugs: Array = CosmeticCatalog.slugs("finale").filter(func(s: String) -> bool: return _only == "" or s == _only)
+	var slugs: Array = CosmeticCatalog.slugs("finale").filter(func(s: String) -> bool: return _only == "" or s in _picked)
 	var sheet: Image = null
 	var row := 0
 	var page := 0
@@ -165,7 +167,7 @@ func _entrances(game: Game3D) -> void:
 				army.append({"id": "w%d_%d" % [x, y], "side": Ranks.WHITE, "x": x, "y": y, "rank": ranks[(x + y) % ranks.size()]})
 	var moments := [0.1, 0.35, 0.6, 0.85, 1.1, 1.45]
 	var cell := Vector2i(320, 180)
-	var slugs: Array = CosmeticCatalog.slugs("entrance").filter(func(s: String) -> bool: return _only == "" or s == _only)
+	var slugs: Array = CosmeticCatalog.slugs("entrance").filter(func(s: String) -> bool: return _only == "" or s in _picked)
 	var sheet: Image = null
 	var row := 0
 	var page := 0

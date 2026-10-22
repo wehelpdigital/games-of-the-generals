@@ -47,7 +47,9 @@ func _ready() -> void:
 
 
 ## Menu backdrop: both armies on display (enemy ranks hidden) and a slow orbiting camera.
-func show_attract() -> void:
+## `dressed_rival` false keeps the other army in the plain default look (My Board, so the
+## player's own look is the only one on show).
+func show_attract(dressed_rival := true) -> void:
 	_formation_match = -1
 	board.entrances_enabled = false
 	board.set_mode(Board3D.Mode.SPECTATE, Ranks.WHITE, false)
@@ -56,7 +58,7 @@ func show_attract() -> void:
 	_view_key = ""
 	# A random "rival" so menus show combos. Not in the browser: every new look compiles shaders
 	# with the page frozen (see Graphics), so there the rival wears the default look.
-	_opponent_loadout = Loadout.random_loadout() if Graphics.live_showcase() else {}
+	_opponent_loadout = Loadout.random_loadout() if dressed_rival and Graphics.live_showcase() else {}
 	refresh_cosmetics()
 	_show_attract_board()
 

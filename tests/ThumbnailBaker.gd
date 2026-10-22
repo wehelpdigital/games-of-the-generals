@@ -32,7 +32,7 @@ var _prefix := ""  # --prefix: every slug that starts with it.
 var _quality := -1.0  # --quality: the stills' WebP quality instead of STILL_QUALITY.
 var _contrast := 1.0  # --contrast: contrast and saturation boost for the saved pictures.
 ## Finales whose effects are small: their pictures come in closer.
-const CLOSE_FINALES := ["finale_fizz", "finale_gift_pop", "finale_wave"]
+const CLOSE_FINALES := ["finale_fizz", "finale_gift_pop", "finale_wave", "finale_take_a_bow", "finale_zombie_shuffle", "finale_vanish"]
 var _count := 0
 var _seasonal := false  # --seasonal: only the holiday collections' items.
 var _missing := false  # --missing: only items without a picture yet.

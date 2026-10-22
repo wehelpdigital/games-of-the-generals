@@ -65,7 +65,115 @@ const STYLES := {
 		"swatch": [Color("1b1440"), Color("ffcf3f"), Color("ffffff")]},
 	"finale_banderitas": {"name": "Banderitas", "rarity": "rare", "season": "fiesta", "act": "fiesta",
 		"desc": "Fiesta time! Colourful buntings flutter down while your army dances.",
-		"swatch": [Color("ff4f8b"), Color("ffd23f"), Color("27c98f"), Color("3d8bff")]},
+		"swatch": [Color("ff4f8b"), Color("ffd23f"), Color("27c98f"), Color("3d8bff")]},	# --- Wave 1 ---
+	"finale_take_a_bow": {"name": "Take a Bow", "rarity": "common", "collection": "classics", "act": "bow",
+		"desc": "Your army bows to the crowd in two graceful waves while roses rain down.",
+		"swatch": [Color("ffd1dc"), Color("ff4f7b"), Color("c8102e")]},
+	"finale_bubble_party": {"name": "Bubble Party", "rarity": "common", "collection": "cute_candy", "act": "bubbles",
+		"desc": "Bubbles everywhere! They rise from your half and pop while your pieces bob along.",
+		"swatch": [Color("e8f8ff"), Color("ffc2e0"), Color("b8f3ff")]},
+	"finale_paper_planes": {"name": "Paper Planes", "rarity": "common", "collection": "sky_weather", "act": "planes",
+		"desc": "Your pieces launch paper planes that loop and glide away over the board.",
+		"swatch": [Color("ffffff"), Color("8fd8ff"), Color("ffe14d")]},
+	"finale_hat_toss": {"name": "Hat Toss", "rarity": "common", "collection": "wild_west", "act": "hats",
+		"desc": "Yee-haw! Cowboy hats fly into the air as a tumbleweed rolls on by.",
+		"swatch": [Color("c0641e"), Color("8a5a2a"), Color("e8c98a")]},
+	"finale_high_score": {"name": "High Score", "rarity": "rare", "collection": "arcade_8bit", "act": "highscore",
+		"desc": "HIGH SCORE! Your pieces jump in chunky pixel steps as 1UPs and coins pop out.",
+		"swatch": [Color("1fae6a"), Color("ffd23f"), Color("1d1736")]},
+	"finale_laurel": {"name": "Laurel Crown", "rarity": "rare", "collection": "greek_gods", "act": "laurel",
+		"desc": "A giant laurel wreath descends over your army as leaves drift down from on high.",
+		"swatch": [Color("7ab04a"), Color("ffcf3f"), Color("f4f1ea")]},
+	"finale_fireflies": {"name": "Firefly Lights", "rarity": "rare", "collection": "philippine_myths", "act": "fireflies",
+		"desc": "Hundreds of fireflies rise from your half and blink around your swaying pieces.",
+		"swatch": [Color("1d2a3a"), Color("e8ff7a"), Color("7ad6a0")]},
+	"finale_comic_pow": {"name": "POW! WOW!", "rarity": "rare", "collection": "comic_hero", "act": "pow",
+		"desc": "POW! BAM! WOW! Comic bursts pop up all over your half with every jump.",
+		"swatch": [Color("ffe14d"), Color("e8344e"), Color("1d1736")]},
+	"finale_zombie_shuffle": {"name": "Zombie Shuffle", "rarity": "rare", "collection": "zombie_outbreak", "act": "shuffle",
+		"desc": "Your army does the zombie shuffle, lurching in time through a creeping green fog.",
+		"swatch": [Color("9acd5a"), Color("6a9a2a"), Color("3a2f4a")]},
+	"finale_garden": {"name": "Garden Bloom", "rarity": "rare", "collection": "nature_garden", "act": "garden",
+		"desc": "Flowers spring up all around your army in a shower of petals.",
+		"swatch": [Color("ff7ab0"), Color("ffd23f"), Color("3fa85a")]},
+	"finale_medal": {"name": "Medal Ceremony", "rarity": "rare", "collection": "military_classic", "act": "medal",
+		"desc": "A giant medal swings down on its ribbon and your army salutes.",
+		"swatch": [Color("ffcf3f"), Color("e8344e"), Color("2f6bd8")]},
+	"finale_full_moon": {"name": "Full Moon", "rarity": "rare", "collection": "spooky", "act": "moon",
+		"desc": "A huge full moon rises over the board as bats flutter across it.",
+		"swatch": [Color("fff6c8"), Color("5a3a9a"), Color("1d1030")]},
+	"finale_banners": {"name": "Royal Banners", "rarity": "rare", "collection": "fantasy_kingdom", "act": "banners",
+		"desc": "Heraldic banners rise up over the board and your army bows to the kingdom.",
+		"swatch": [Color("6a4ad6"), Color("ffcf3f"), Color("e8344e")]},
+	"finale_blossom_storm": {"name": "Blossom Storm", "rarity": "rare", "collection": "sakura_blossom", "act": "blossom",
+		"desc": "A whirlwind of cherry petals spins round your army as it bows.",
+		"swatch": [Color("ffe3ee"), Color("ff9ec7"), Color("ff6f9f")]},
+	"finale_vanish": {"name": "Smoke and Shadows", "rarity": "rare", "collection": "ninja_clan", "act": "ninja",
+		"desc": "Smoke bombs! Your pieces vanish one by one and reappear with a spin as shuriken fly past.",
+		"swatch": [Color("f4f1ff"), Color("6e678c"), Color("1d1736")]},
+	"finale_disco": {"name": "Disco Ball", "rarity": "epic", "collection": "synthwave", "act": "disco",
+		"desc": "A mirror ball drops in and scatters colour while your army hits the dance floor.",
+		"swatch": [Color("e8ecff"), Color("e83a9a"), Color("3ad6ff")]},
+	"finale_tinikling": {"name": "Tinikling", "rarity": "epic", "collection": "pinoy_life", "act": "tinikling",
+		"desc": "Clap, clap, tap! Bamboo poles clap in front of your army as it hops in time to the dance.",
+		"swatch": [Color("e8c98a"), Color("5fbf5a"), Color("e8344e"), Color("ffd23f")]},
+	"finale_kaiju_stomp": {"name": "Giant Footsteps", "rarity": "epic", "collection": "kaiju_attack", "act": "kaiju",
+		"desc": "STOMP. STOMP. A giant foot shakes the board and your army bounces with every step.",
+		"swatch": [Color("4a8a3a"), Color("fff6e0"), Color("e8541c")]},
+	"finale_treasure": {"name": "Treasure Chest", "rarity": "epic", "collection": "treasure_seas", "act": "treasure",
+		"desc": "A treasure chest rises in front of your army and bursts open in a fountain of gold.",
+		"swatch": [Color("8a5a2a"), Color("ffcf3f"), Color("1f7fae")]},
+	"finale_neon_sign": {"name": "Neon Victory", "rarity": "epic", "collection": "cyber_neon", "act": "neon",
+		"desc": "A neon sign flickers on over the board: VICTORY! Your army bounces to the beat.",
+		"swatch": [Color("1b1440"), Color("ff2bd6"), Color("3ad6ff")]},
+	"finale_airship": {"name": "Airship Flyby", "rarity": "epic", "collection": "steampunk", "act": "airship",
+		"desc": "A brass airship drifts over your army, scattering streamers and spinning cogs.",
+		"swatch": [Color("c8a060"), Color("a8742a"), Color("6b3e22")]},
+	"finale_aurora": {"name": "Northern Lights", "rarity": "epic", "collection": "ice_snow", "act": "aurora",
+		"desc": "Curtains of green and violet light ripple over the board as snow falls.",
+		"swatch": [Color("1b2a4a"), Color("4dffb0"), Color("b84dff")]},
+	"finale_thunder": {"name": "Thunder Strike", "rarity": "epic", "collection": "norse_vikings", "act": "thunder",
+		"desc": "Lightning strikes again and again around your army as runes drift in the air.",
+		"swatch": [Color("1d2a4a"), Color("bfeaff"), Color("ffe14d")]},
+	"finale_pyramid": {"name": "Golden Pyramid", "rarity": "epic", "collection": "ancient_egypt", "act": "pyramid",
+		"desc": "A golden pyramid rises over the board in the sun's rays and your army bows before it.",
+		"swatch": [Color("ffcf3f"), Color("e0a520"), Color("2a6ab0")]},
+	"finale_breakdance": {"name": "Breakdance Battle", "rarity": "epic", "collection": "street_graffiti", "act": "breakdance",
+		"desc": "Head spins and toprocks in clouds of spray paint. Your crew wins the battle.",
+		"swatch": [Color("ee5a1a"), Color("3ad6ff"), Color("ffd23f")]},
+	"finale_pinata": {"name": "Piñata Smash", "rarity": "epic", "collection": "toys_fun", "act": "pinata",
+		"desc": "Whack, whack... SMASH! A star piñata bursts over your army in a rain of candy.",
+		"swatch": [Color("ff5a5f"), Color("ffd23f"), Color("3d8bff"), Color("27c98f")]},
+	"finale_volcano": {"name": "Volcano Eruption", "rarity": "epic", "collection": "lava_fire", "act": "volcano",
+		"desc": "A volcano rises over the board and erupts, raining glowing lava and embers.",
+		"swatch": [Color("3a2a2a"), Color("ff7a1a"), Color("ffe14d")]},
+	"finale_power_aura": {"name": "Power Aura", "rarity": "epic", "collection": "anime_power", "act": "aura",
+		"desc": "Your whole army powers up in blazing auras and a pillar of light splits the sky.",
+		"swatch": [Color("fff6c8"), Color("ffd23f"), Color("e8402c")]},
+	"finale_whale": {"name": "Whale Breach", "rarity": "legendary", "collection": "ocean_water", "act": "whale",
+		"desc": "A giant whale breaches out of the board in a huge arc, spouting, and splashes back down.",
+		"swatch": [Color("3d6bd6"), Color("dfe8ff"), Color("1fa0c8")]},
+	"finale_coronation": {"name": "Coronation", "rarity": "legendary", "collection": "royal_gold", "act": "coronation",
+		"desc": "A giant jewelled crown descends over your army in a shower of gold.",
+		"swatch": [Color("ffd54a"), Color("e8344e"), Color("3d8bff"), Color("6a1a3a")]},
+	"finale_snowman": {"name": "Snowman Build", "rarity": "epic", "season": "christmas", "act": "snowman",
+		"desc": "Plop, plop, plop! A snowman builds itself in front of your army, hat, scarf and all.",
+		"swatch": [Color("ffffff"), Color("e63946"), Color("1d1736")]},
+	"finale_pumpkin_patch": {"name": "Pumpkin Patch", "rarity": "rare", "season": "halloween", "act": "pumpkins",
+		"desc": "Glowing jack-o'-lanterns pop up all around your army. Boo!",
+		"swatch": [Color("ff8a1f"), Color("ffcf3f"), Color("2b1740")]},
+	"finale_red_envelopes": {"name": "Red Envelopes", "rarity": "rare", "season": "lunar_new_year", "act": "envelopes",
+		"desc": "Lucky red envelopes flutter down over your army with a jingle of gold.",
+		"swatch": [Color("d62828"), Color("ffcf3f"), Color("8a1c1c")]},
+	"finale_sun_and_stars": {"name": "Sun and Stars", "rarity": "rare", "season": "kalayaan", "act": "sunstars",
+		"desc": "A golden sun and three stars rise over the board in a storm of confetti.",
+		"swatch": [Color("ffcf3f"), Color("0038a8"), Color("ce1126"), Color("ffffff")]},
+	"finale_autumn_wind": {"name": "Autumn Wind", "rarity": "rare", "season": "thanksgiving", "act": "autumn",
+		"desc": "A gust of autumn leaves sweeps across the board and your army jumps into the piles.",
+		"swatch": [Color("ff8a1f"), Color("c8401c"), Color("ffcf3f")]},
+	"finale_beach_balls": {"name": "Beach Balls", "rarity": "rare", "season": "summer", "act": "beach",
+		"desc": "Beach balls bounce across your half under the summer sun.",
+		"swatch": [Color("ffffff"), Color("ff5a5f"), Color("3d8bff"), Color("ffd23f")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -582,3 +690,1316 @@ func _act_hearts() -> void:
 			_after(0.3 + i * 0.05, func() -> void:
 				if is_instance_valid(piece):
 					_burst("heart", Vector3(piece.position.x, 0.8, piece.position.z), 6, [Color("ffc2d8"), Color("ff3b6e")], 1.4, 1.0, 1.0, 0.2, 50.0))
+
+
+# --- More helpers ----------------------------------------------------------------------------------
+
+## A point from the middle of the winner's half toward the middle of the board (and past it).
+func _toward_middle(dist: float) -> Vector3:
+	return _center + Vector3(0.0, 0.0, -dist * _back)
+
+
+## Props are built facing +z (the white winner's camera): this turns one to face the winner.
+func _face(node: Node3D) -> void:
+	node.rotation.y = 0.0 if _back > 0.0 else PI
+
+
+## Pops `node` up from nothing after `delay`.
+func _grow(node: Node3D, delay: float, time := 0.3, size := Vector3.ONE) -> void:
+	node.scale = Vector3.ONE * 0.01
+	var t := _tween()
+	t.tween_interval(delay)
+	t.tween_property(node, "scale", size, time).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Moves `node` along `path` (u 0..1 -> position) over `time` after `delay`, nose (+z) first if
+## `steer`.
+func _fly(node: Node3D, path: Callable, delay: float, time: float, steer := false) -> void:
+	var t := _tween()
+	t.tween_interval(delay)
+	t.tween_method(func(u: float) -> void:
+		if not is_instance_valid(node):
+			return
+		var at: Vector3 = path.call(u)
+		node.position = at
+		if steer:
+			var ahead: Vector3 = path.call(minf(u + 0.02, 1.0))
+			if u < 0.98 and ahead.distance_to(at) > 0.0005:
+				node.look_at(global_transform * ahead, Vector3.UP, true), 0.0, 1.0, time)
+
+
+## Big comic-style text (a Label3D facing the winner).
+func _label(text: String, color: Color, outline: Color, height: float) -> Label3D:
+	var label := Label3D.new()
+	label.text = text
+	label.font = CosmeticLibrary.display_font()
+	label.font_size = 96
+	label.pixel_size = height / 96.0
+	label.outline_size = 22
+	label.modulate = color
+	label.outline_modulate = outline
+	label.double_sided = false
+	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return label
+
+
+## A glowing column of light over `at` that fades out (lightning, a spotlight, an energy pillar).
+func _flash(at: Vector3, color: Color, time: float, width := 0.8, height := 4.0) -> void:
+	var beam := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(width, height)
+	beam.mesh = q
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	m.albedo_texture = FxTextures.texture("beam")
+	m.albedo_color = color
+	beam.material_override = m
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	beam.position = at + Vector3(0.0, height * 0.5, 0.0)
+	add_child(beam)
+	var t := _tween()
+	t.tween_property(m, "albedo_color:a", 0.0, time).from(1.0)
+
+
+## A gradient that picks one of `colors` per particle (no blends between them).
+func _palette(colors: Array) -> Gradient:
+	var g := Gradient.new()
+	g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	var offsets := PackedFloat32Array()
+	var list := PackedColorArray()
+	for i in colors.size():
+		offsets.append(float(i) / colors.size())
+		list.append(colors[i])
+	g.offsets = offsets
+	g.colors = list
+	return g
+
+
+## A quick shiver, as if the board just shook.
+func _shake(piece: Piece3D, delay: float) -> void:
+	if not is_instance_valid(piece):
+		return
+	var rig := piece.rig()
+	var t := _tween()
+	t.tween_interval(delay)
+	for k in 4:
+		t.tween_property(rig, "rotation:z", 0.12 * (1.0 if k % 2 == 0 else -1.0) * (1.0 - k * 0.2), 0.04)
+	t.tween_property(rig, "rotation:z", 0.0, 0.05)
+
+
+## A bow toward the other side and back up.
+func _bow(piece: Piece3D, delay: float, depth := 0.55, hold := 0.12) -> void:
+	if not is_instance_valid(piece):
+		return
+	var rig := piece.rig()
+	var t := _tween()
+	t.tween_interval(delay)
+	t.tween_property(rig, "rotation:x", -depth, 0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	t.tween_interval(hold)
+	t.tween_property(rig, "rotation:x", 0.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Pieces' spots as emission points (one emitter for the whole army).
+func _army_points(height: float) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	for piece: Piece3D in _pieces:
+		if is_instance_valid(piece):
+			points.append(Vector3(piece.position.x, height, piece.position.z) - _center)
+	return points
+
+
+# --- More acts -------------------------------------------------------------------------------------
+
+func _act_bow() -> void:
+	for pass_index in 2:
+		for piece: Piece3D in _pieces:
+			_bow(piece, 0.15 + pass_index * 1.15 + (piece.position.x + 4.0) * 0.06, 0.75)
+	_rain("petal", 46, [Color("ffd1dc"), Color("ff4f7b"), Color("c8102e")], 2.3, 0.2, false, -1.0)
+	_after(0.5, func() -> void:
+		_burst("sparkle", _center + Vector3(0.0, 1.2, 0.0), 24, [Color.WHITE, Color("ffe58a")], 2.2, -1.0, 1.0, 0.18))
+
+
+func _act_bubbles() -> void:
+	var p := _particles("bubble", 70, 2.0, 0.2, [Color("ffffff"), Color("e8f8ff"), Color("ffc2e0", 0.6)], _center + Vector3(0.0, 0.2, 0.0))
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(4.2, 0.1, 1.6)
+	p.direction = Vector3.UP
+	p.spread = 25.0
+	p.initial_velocity_min = 0.6
+	p.initial_velocity_max = 1.4
+	p.gravity = Vector3(0.0, 0.5, 0.0)
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 1.7
+	p.scale_amount_curve = FxTextures.curve([Vector2(0.0, 0.3), Vector2(0.2, 1.0), Vector2(0.9, 1.0), Vector2(1.0, 0.0)])
+	p.emitting = true
+	_after(2.0, func() -> void: p.emitting = false)
+	for k in 7:
+		_after(0.5 + k * 0.27, func() -> void:
+			_burst("ring", _center + Vector3(randf_range(-3.5, 3.5), randf_range(1.2, 2.6), randf_range(-1.0, 1.0)), 2,
+				[Color.WHITE, Color("e8f8ff", 0.3)], 0.0, 0.0, 0.3, 0.4))
+	for i in _pieces.size():
+		_sway(_pieces[i], i * 0.03, 5, 0.45, 0.12, 0.14)
+
+
+func _act_planes() -> void:
+	var colors := ["ffffff", "ffe14d", "8fd8ff"]
+	var picked: Array = []
+	for i in range(0, _pieces.size(), 2):
+		picked.append(_pieces[i])
+	picked = picked.slice(0, 8)
+	for i in picked.size():
+		var piece: Piece3D = picked[i]
+		var color: String = colors[i % colors.size()]
+		var plane := _prop("finale_paper_plane_%s" % color, [
+			PropKit.pt(color, ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.26), Vector2(-0.2, -0.17), Vector2(-0.01, -0.13)]), 0.012, 0.004), Vector3.ZERO, Vector3(PI / 2.0, 0.0, 0.0)),
+			PropKit.pt(color, ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.26), Vector2(0.01, -0.13), Vector2(0.2, -0.17)]), 0.012, 0.004), Vector3.ZERO, Vector3(PI / 2.0, 0.0, 0.0)),
+			PropKit.pt("e8344e", ShapeKit.prism(PackedVector2Array([Vector2(0.26, 0.0), Vector2(-0.17, 0.0), Vector2(-0.12, -0.07)]), 0.012, 0.004), Vector3.ZERO, Vector3(0.0, -PI / 2.0, 0.0)),
+		])
+		var start := Vector3(piece.position.x, 0.75, piece.position.z)
+		plane.position = start
+		var turn := 1.0 if i % 2 == 0 else -1.0
+		var launch := 0.12 + i * 0.11
+		var path := func(u: float) -> Vector3:
+			# Up in a wide, looping glide over the army.
+			var a := u * TAU * 0.9 * turn
+			return start + Vector3(sin(a) * 1.6, 0.25 + 1.5 * sin(minf(u * 1.4, 1.0) * PI * 0.5) + 0.25 * sin(u * TAU * 2.0), -(1.0 - cos(a)) * 1.1 * _back)
+		_grow(plane, launch, 0.15, Vector3.ONE * 1.7)
+		_fly(plane, path, launch, 2.3 - launch, true)
+		_hop(piece, maxf(launch - 0.12, 0.0), 0.3, 0.32)
+	_rain("sparkle", 18, [Color("ffffff"), Color("bfeaff")], 2.0, 0.12, false, -0.4)
+
+
+func _act_hats() -> void:
+	var picked: Array = []
+	for i in range(1, _pieces.size(), 2):
+		picked.append(_pieces[i])
+	for i in mini(picked.size(), 7):
+		var piece: Piece3D = picked[i]
+		var hat := _prop("finale_cowboy_hat", [
+			PropKit.pt("a0642a", ShapeKit.lathe(PackedVector2Array([Vector2(0.34, 0.05), Vector2(0.3, 0.02), Vector2(0.2, 0.0), Vector2(0.2, 0.0)]), 20), Vector3.ZERO),
+			PropKit.pt("a0642a", ShapeKit.cylinder(0.14, 0.18, 0.2, 16), Vector3(0.0, 0.1, 0.0)),
+			PropKit.pt("1d1736", ShapeKit.torus(0.15, 0.19, 18, 5), Vector3(0.0, 0.03, 0.0), Vector3.ZERO, 0.0),
+		])
+		var from := Vector3(piece.position.x, 0.7, piece.position.z)
+		hat.position = from
+		var delay := 0.1 + i * 0.12
+		var top := randf_range(2.0, 2.8)
+		var drift := Vector3(randf_range(-0.6, 0.6), 0.0, randf_range(-0.5, 0.2))
+		var spins := randf_range(2.0, 3.0) * (1.0 if i % 2 == 0 else -1.0)
+		_grow(hat, delay, 0.12)
+		var t := _tween()
+		t.tween_interval(delay)
+		t.tween_method(func(u: float) -> void:
+			hat.position = from + drift * u + Vector3(0.0, top * 4.0 * u * (1.0 - u), 0.0)
+			hat.rotation = Vector3(0.6 * sin(u * TAU * 1.5), spins * TAU * u, 0.3 * sin(u * TAU)), 0.0, 1.0, 1.5)
+		_hop(piece, delay, 0.45, 0.4)
+	# A tumbleweed rolls across in front of the army.
+	var weed := _prop("finale_tumbleweed", [
+		PropKit.pt("c89a5a", ShapeKit.sphere(0.28, -1.0, 12), Vector3.ZERO),
+		PropKit.pt("8a5a2a", ShapeKit.torus(0.24, 0.3, 16, 4), Vector3.ZERO, Vector3(0.6, 0.0, 0.0), 0.0),
+		PropKit.pt("8a5a2a", ShapeKit.torus(0.24, 0.3, 16, 4), Vector3.ZERO, Vector3(0.0, 0.0, 1.2), 0.0),
+		PropKit.pt("8a5a2a", ShapeKit.torus(0.24, 0.3, 16, 4), Vector3.ZERO, Vector3(1.4, 0.5, 0.0), 0.0),
+	])
+	var lane := _toward_middle(1.5).z
+	_fly(weed, func(u: float) -> Vector3: return Vector3(lerpf(-5.5, 5.5, u), 0.28 + 0.35 * absf(sin(u * PI * 4.0)), lane), 0.2, 2.2)
+	var roll := _tween()
+	roll.tween_property(weed, "rotation:z", -TAU * 3.0, 2.4).from(0.0)
+	_rain("puff", 12, [Color("f6e7c8", 0.7), Color("d9b98a", 0.3)], 2.0, 0.3, false, 0.2)
+
+
+func _act_highscore() -> void:
+	# Blocky 8-bit jumps: the height snaps from step to step, no in-betweens.
+	for i in _pieces.size():
+		var rig := (_pieces[i] as Piece3D).rig()
+		var t := _tween()
+		t.tween_interval(0.1 + (i % 3) * 0.1)
+		for jump in 2:
+			for y: float in [0.16, 0.32, 0.44, 0.32, 0.16, 0.0]:
+				t.tween_callback(func() -> void: rig.position.y = y)
+				t.tween_interval(0.075)
+			t.tween_interval(0.25)
+	var title := _label("HIGH SCORE!", Color("4dffb0"), Color("1d1736"), 0.55)
+	title.position = _toward_middle(1.6) + Vector3(0.0, 2.3, 0.0)
+	_face(title)
+	add_child(title)
+	_grow(title, 0.3, 0.25)
+	var blink := _tween()
+	blink.tween_interval(0.6)
+	for k in 6:
+		blink.tween_callback(func() -> void: title.modulate = Color("ffd23f") if k % 2 == 0 else Color("4dffb0"))
+		blink.tween_interval(0.2)
+	for k in 5:
+		var piece: Piece3D = _pieces[(k * 3 + 1) % _pieces.size()]
+		var up := _label("1UP", Color("ffd23f"), Color("1d1736"), 0.3)
+		up.position = Vector3(piece.position.x, 1.0, piece.position.z)
+		_face(up)
+		add_child(up)
+		up.scale = Vector3.ONE * 0.01
+		var t := _tween()
+		t.tween_interval(0.35 + k * 0.3)
+		t.tween_property(up, "scale", Vector3.ONE, 0.01)
+		t.tween_callback(func() -> void:
+			_burst("coin", up.position, 6, [Color("fff1b0"), Color("ffcf3f")], 2.0, -4.0, 0.8, 0.16, 50.0))
+		t.tween_property(up, "position:y", 1.9, 0.6)
+		t.parallel().tween_property(up, "modulate:a", 0.0, 0.6).set_delay(0.2)
+	var squares := _rain("square", 50, [Color.WHITE, Color.WHITE], 2.2, 0.14, false, -1.4)
+	squares.color_initial_ramp = _palette([Color("ff4d6d"), Color("4dffb0"), Color("6f8bff"), Color("ffd23f")])
+	squares.angle_min = 0.0
+	squares.angle_max = 0.0
+	squares.angular_velocity_min = 0.0
+	squares.angular_velocity_max = 0.0
+
+
+func _act_laurel() -> void:
+	var parts := [PropKit.pt("6b8a3a", ShapeKit.torus(0.84, 0.94, 40, 6), Vector3.ZERO)]
+	var leaf := PackedVector2Array()
+	for k in 12:
+		var a := TAU * k / 12.0
+		leaf.append(Vector2(cos(a) * 0.075, sin(a) * 0.17))
+	var shape := ShapeKit.prism(leaf, 0.025, 0.008)
+	for i in 22:
+		var a := TAU * i / 22.0
+		for ring: float in [-1.0, 1.0]:
+			var basis := Basis(Vector3.UP, -a) * Basis(Vector3.UP, ring * 0.45) * Basis(Vector3.RIGHT, PI / 2.0)
+			parts.append(PropKit.pt("7ab04a" if (i + int(ring > 0.0)) % 2 == 0 else "5a8a2a", shape,
+				Vector3(cos(a), 0.0, sin(a)) * (0.89 + ring * 0.09), basis.get_euler(), 0.012))
+	parts.append(PropKit.pt("e8344e", ShapeKit.box(Vector3(0.12, 0.4, 0.03), 0.03, 0.01), Vector3(-0.08, -0.15, 0.95), Vector3(0.0, 0.0, 0.35)))
+	parts.append(PropKit.pt("e8344e", ShapeKit.box(Vector3(0.12, 0.4, 0.03), 0.03, 0.01), Vector3(0.08, -0.15, 0.95), Vector3(0.0, 0.0, -0.35)))
+	var wreath := _prop("finale_laurel_wreath", parts)
+	var rest := _center + Vector3(0.0, 2.1, -0.3 * _back)
+	wreath.position = rest + Vector3(0.0, 3.0, 0.0)
+	wreath.scale = Vector3.ONE * 1.5
+	wreath.rotation = Vector3(0.45 * _back, 0.0, 0.0)  # Tipped toward the winner, so it reads as a ring.
+	var t := _tween()
+	t.tween_property(wreath, "position", rest, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	t.tween_property(wreath, "position:y", rest.y + 0.12, 0.6).set_trans(Tween.TRANS_SINE)
+	t.tween_property(wreath, "position:y", rest.y, 0.6).set_trans(Tween.TRANS_SINE)
+	_after(0.9, func() -> void:
+		_burst("sparkle", rest, 30, [Color("ffffff"), Color("fff6c8"), Color("ffcf3f")], 2.6, -0.6, 1.0, 0.18)
+		_burst("glow_ring", rest, 1, [Color("ffffff"), Color("ffcf3f", 0.3)], 0.0, 0.0, 0.6, 2.4))
+	_rain("leaf", 40, [Color("b8e07a"), Color("7ab04a"), Color("5a8a2a")], 2.3, 0.18, false, -0.8)
+	for i in _pieces.size():
+		_hop(_pieces[i], 0.95 + i * 0.03, 0.42)
+
+
+func _act_fireflies() -> void:
+	var p := FxTextures.particles("sparkle", false, _amount(130), 2.0, 0.34 * PARTICLE_SCALE)
+	p.local_coords = false
+	p.position = _center + Vector3(0.0, 0.25, 0.0)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(4.4, 0.2, 1.8)
+	p.direction = Vector3.UP
+	p.spread = 40.0
+	p.initial_velocity_min = 0.25
+	p.initial_velocity_max = 0.7
+	p.gravity = Vector3(0.0, 0.2, 0.0)
+	p.tangential_accel_min = -0.6
+	p.tangential_accel_max = 0.6
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.3
+	# Blinking: bright, dim, bright, gone.
+	p.color_ramp = FxTextures.gradient([Color("f4ff8a"), Color("c8e830"), Color("6a9a2a", 0.3), Color("d8f040"), Color("8ac43a", 0.35), Color("c8e830"), Color("6a9a2a", 0.0)], false)
+	p.emitting = true
+	add_child(p)
+	_after(2.0, func() -> void: p.emitting = false)
+	# The swarm gathers into a glowing ring over the army, then scatters.
+	_after(1.0, func() -> void:
+		var ring := _burst("sparkle", _center + Vector3(0.0, 1.9, 0.0), 50, [Color("f4ff8a"), Color("c8e830"), Color("6a9a2a", 0.0)], 2.4, 0.3, 1.3, 0.26, 180.0)
+		ring.flatness = 0.9
+		_burst("glow_ring", _center + Vector3(0.0, 1.9, 0.0), 1, [Color("fbffd0"), Color("c8e830", 0.3)], 0.0, 0.0, 0.9, 3.0))
+	for i in _pieces.size():
+		_sway(_pieces[i], i * 0.05, 4, 0.55, 0.1, 0.08)
+
+
+func _act_pow() -> void:
+	var words := ["POW!", "WOW!", "BAM!", "YES!", "ZAP!", "WIN!"]
+	for k in words.size():
+		_after(0.15 + k * 0.33, func() -> void:
+			var at := _center + Vector3(randf_range(-3.0, 3.0) if k > 0 else 0.0, randf_range(1.3, 2.0), randf_range(-0.8, 0.6) * _back)
+			var color := "ffe14d" if k % 2 == 0 else "ff8ac0"
+			var burst := _prop("finale_comic_burst_%s" % color, [
+				PropKit.pt(color, ShapeKit.prism(InsigniaFactory.star_polygon(12, 0.78, 0.52), 0.06, 0.02), Vector3.ZERO, Vector3.ZERO, 0.03),
+			])
+			burst.position = at
+			_face(burst)
+			burst.rotation.z = randf_range(-0.3, 0.3)
+			var word := _label(str(words[k]), Color("e8344e") if k % 2 == 0 else Color("2f6bd8"), Color("ffffff"), 0.42)
+			word.position = Vector3(0.0, 0.0, 0.05)
+			burst.add_child(word)
+			_grow(burst, 0.0, 0.18)
+			_burst("star", at, 12, [Color("ffffff"), Color("ffe14d"), Color("ff8a1f")], 3.0, -2.0, 0.6, 0.14)
+			for piece: Piece3D in _pieces:
+				if absf(piece.position.x - at.x) < 1.6:
+					_hop(piece, 0.0, 0.32, 0.3))
+	_rain("streak", 20, [Color("ffffff"), Color("ffe14d")], 2.0, 0.3, false, -2.0)
+
+
+func _act_shuffle() -> void:
+	for piece: Piece3D in _pieces:
+		var rig := piece.rig()
+		var t := _tween()
+		t.tween_interval(randf_range(0.0, 0.12))
+		t.tween_property(rig, "rotation:x", -0.28, 0.25)  # Hunched toward the other side.
+		for beat in 6:
+			var dir := 1.0 if beat % 2 == 0 else -1.0
+			t.tween_property(rig, "rotation:z", 0.26 * dir, 0.17).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			t.parallel().tween_property(rig, "position:x", 0.08 * dir, 0.17)
+			t.parallel().tween_property(rig, "position:y", 0.08, 0.1).set_ease(Tween.EASE_OUT)
+			t.tween_property(rig, "position:y", 0.0, 0.17).set_ease(Tween.EASE_IN)
+		t.tween_property(rig, "rotation", Vector3.ZERO, 0.2)
+		t.parallel().tween_property(rig, "position:x", 0.0, 0.2)
+	var fog := _particles("puff", 44, 2.0, 0.75, [Color("d4f5a0", 0.0), Color("9acd5a", 0.6), Color("4a6a2a", 0.0)], _center + Vector3(0.0, 0.15, 0.0))
+	fog.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	fog.emission_box_extents = Vector3(4.6, 0.05, 1.9)
+	fog.direction = Vector3(1.0, 0.1, 0.0)
+	fog.spread = 30.0
+	fog.initial_velocity_min = 0.2
+	fog.initial_velocity_max = 0.5
+	fog.gravity = Vector3(0.0, 0.05, 0.0)
+	fog.scale_amount_curve = FxTextures.curve([Vector2(0.0, 0.5), Vector2(0.5, 1.2), Vector2(1.0, 0.9)])
+	fog.emitting = true
+	_after(2.0, func() -> void: fog.emitting = false)
+	for i in 8:
+		var hand := _prop("finale_zombie_hand", _hand_parts())
+		# Out of the empty ground just in front of the army.
+		hand.position = _toward_middle(1.5 + (0.25 if i % 2 == 0 else -0.1)) + Vector3(lerpf(-3.8, 3.8, i / 7.0), -0.7, 0.0)
+		_face(hand)
+		var t := _tween()
+		t.tween_interval(0.2 + i * 0.1)
+		t.tween_property(hand, "position:y", 0.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.tween_callback(func() -> void:
+			_burst("puff", hand.position + Vector3(0.0, 0.1, 0.0), 6, [Color("c4a878"), Color("8a6a3e", 0.5)], 1.0, -1.5, 0.6, 0.22))
+		for wave in 3:
+			t.tween_property(hand, "rotation:z", 0.3 * (1.0 if wave % 2 == 0 else -1.0), 0.22).set_trans(Tween.TRANS_SINE)
+		t.tween_property(hand, "rotation:z", 0.0, 0.2)
+
+
+func _hand_parts() -> Array:
+	var parts := [
+		PropKit.pt("6a5a8a", ShapeKit.cylinder(0.09, 0.1, 0.2, 10), Vector3(0.0, 0.1, 0.0)),
+		PropKit.pt("8acd5a", ShapeKit.cylinder(0.065, 0.075, 0.35, 10), Vector3(0.0, 0.35, 0.0)),
+		PropKit.pt("8acd5a", ShapeKit.box(Vector3(0.18, 0.17, 0.07), 0.04, 0.02), Vector3(0.0, 0.58, 0.0)),
+		PropKit.pt("8acd5a", ShapeKit.capsule(0.025, 0.13, 8), Vector3(-0.1, 0.62, 0.0), Vector3(0.0, 0.0, 0.7)),
+	]
+	for k in 4:
+		parts.append(PropKit.pt("8acd5a", ShapeKit.capsule(0.024, 0.15 - absf(k - 1.5) * 0.02, 8), Vector3(-0.06 + k * 0.04, 0.72, 0.0), Vector3(0.0, 0.0, 0.08 - k * 0.05)))
+	return parts
+
+
+func _act_garden() -> void:
+	var colors := ["ff7ab0", "ffd23f", "b84dff", "ff8a1f"]
+	for i in 12:
+		var color: String = colors[i % colors.size()]
+		var flower := _prop("finale_flower_%s" % color, _flower_parts(color))
+		var x := lerpf(-4.0, 4.0, (i % 6) / 5.0) + (0.5 if i < 6 else -0.5)
+		flower.position = _center + Vector3(x, 0.0, (0.5 if i < 6 else -1.5) * _back + randf_range(-0.15, 0.15))
+		flower.rotation.y = randf_range(-0.6, 0.6)
+		var t := _tween()
+		flower.scale = Vector3(0.9, 0.01, 0.9)
+		t.tween_interval(0.15 + i * 0.09)
+		t.tween_property(flower, "scale", Vector3.ONE * 1.5, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.tween_callback(func() -> void:
+			_burst("petal", flower.position + Vector3(0.0, 1.0, 0.0), 6, [Color.WHITE, Color(color)], 1.2, -0.8, 0.9, 0.14))
+	_rain("flower", 26, [Color("ffffff"), Color("ffd1ea"), Color("ffe58a")], 2.2, 0.16, false, -0.6)
+	for i in _pieces.size():
+		_sway(_pieces[i], 0.2 + i * 0.03, 4, 0.5, 0.14, 0.08)
+
+
+func _flower_parts(color: String) -> Array:
+	var parts := [
+		PropKit.pt("3fa85a", ShapeKit.cylinder(0.025, 0.03, 0.6, 6), Vector3(0.0, 0.3, 0.0), Vector3.ZERO, 0.012),
+		PropKit.pt("5fbf5a", ShapeKit.sphere(0.1, 0.03, 10), Vector3(0.09, 0.25, 0.0), Vector3(0.0, 0.0, -0.5), 0.01),
+		PropKit.pt("ffd23f" if color != "ffd23f" else "ff8a1f", ShapeKit.sphere(0.07), Vector3(0.0, 0.66, 0.04), Vector3.ZERO, 0.012),
+	]
+	for k in 6:
+		var a := TAU * k / 6.0
+		parts.append(PropKit.pt(color, ShapeKit.sphere(0.075, 0.05, 10), Vector3(cos(a) * 0.11, 0.66 + sin(a) * 0.11, 0.0), Vector3(PI / 2.0, 0.0, 0.0), 0.012))
+	return parts
+
+
+func _act_medal() -> void:
+	var medal := _prop("finale_medal", [
+		PropKit.pt("e8344e", ShapeKit.box(Vector3(0.18, 1.1, 0.03), 0.02, 0.01), Vector3(-0.18, -0.55, 0.0)),
+		PropKit.pt("ffffff", ShapeKit.box(Vector3(0.18, 1.1, 0.03), 0.02, 0.01), Vector3(0.0, -0.55, 0.0)),
+		PropKit.pt("2f6bd8", ShapeKit.box(Vector3(0.18, 1.1, 0.03), 0.02, 0.01), Vector3(0.18, -0.55, 0.0)),
+		PropKit.pt("ffcf3f", ShapeKit.cylinder(0.5, 0.5, 0.1, 32), Vector3(0.0, -1.5, 0.0), Vector3(PI / 2.0, 0.0, 0.0)),
+		PropKit.pt("e0a520", ShapeKit.torus(0.44, 0.52, 32, 6), Vector3(0.0, -1.5, 0.04), Vector3(PI / 2.0, 0.0, 0.0), 0.0),
+		PropKit.pt("fff1b0", ShapeKit.prism(InsigniaFactory.star_polygon(5, 0.3, 0.13), 0.06, 0.02), Vector3(0.0, -1.5, 0.06)),
+	])
+	var rest := _toward_middle(1.2) + Vector3(0.0, 3.2, 0.0)
+	medal.position = rest + Vector3(0.0, 3.0, 0.0)
+	medal.scale = Vector3.ONE * 1.3
+	_face(medal)
+	var t := _tween()
+	t.tween_property(medal, "position", rest, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# Swinging on its ribbon.
+	t.tween_property(medal, "rotation:z", 0.22, 0.35).set_trans(Tween.TRANS_SINE)
+	t.tween_property(medal, "rotation:z", -0.16, 0.45).set_trans(Tween.TRANS_SINE)
+	t.tween_property(medal, "rotation:z", 0.08, 0.4).set_trans(Tween.TRANS_SINE)
+	t.tween_property(medal, "rotation:z", 0.0, 0.3).set_trans(Tween.TRANS_SINE)
+	_after(0.6, func() -> void:
+		_burst("sparkle", rest + Vector3(0.0, -1.95, 0.0), 30, [Color("ffffff"), Color("fff1b0"), Color("ffcf3f")], 2.6, -0.8, 1.0, 0.18))
+	for piece: Piece3D in _pieces:
+		var rig := piece.rig()
+		var s := _tween()
+		s.tween_interval(0.5)
+		s.tween_property(rig, "rotation:x", 0.16, 0.15)  # Standing to attention.
+		s.tween_interval(0.9)
+		s.tween_property(rig, "rotation:x", 0.0, 0.15)
+		_hop(piece, 1.75 + randf_range(0.0, 0.2), 0.4)
+	_rain("star", 22, [Color("ffffff"), Color("ffe58a")], 2.0, 0.14, false, -0.6)
+
+
+func _act_moon() -> void:
+	var moon := _prop("finale_full_moon", [
+		PropKit.pt("fff6c8|g0.5", ShapeKit.sphere(1.25, -1.0, 32), Vector3.ZERO, Vector3.ZERO, 0.03),
+		PropKit.pt("e8dcb0", ShapeKit.sphere(0.25, 0.08, 12), Vector3(-0.4, 0.35, 1.13), Vector3(PI / 2.0 - 0.3, 0.0, 0.3), 0.0),
+		PropKit.pt("e8dcb0", ShapeKit.sphere(0.18, 0.06, 12), Vector3(0.45, -0.2, 1.15), Vector3(PI / 2.0 + 0.15, 0.0, -0.35), 0.0),
+		PropKit.pt("e8dcb0", ShapeKit.sphere(0.13, 0.05, 12), Vector3(0.1, 0.65, 1.07), Vector3(PI / 2.0 - 0.5, 0.0, 0.0), 0.0),
+	])
+	var rest := _toward_middle(4.0) + Vector3(0.0, 1.9, 0.0)
+	moon.position = rest - Vector3(0.0, 3.0, 0.0)
+	_face(moon)
+	var t := _tween()
+	t.tween_property(moon, "position", rest, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	var bats := _particles("bat", 22, 1.6, 0.28, [Color("4a2a6e"), Color("2b1740")], rest + Vector3(-4.5, -0.6, 1.0 * _back))
+	bats.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	bats.emission_box_extents = Vector3(0.3, 0.8, 0.6)
+	bats.direction = Vector3(1.0, 0.15, 0.0)
+	bats.spread = 15.0
+	bats.initial_velocity_min = 4.0
+	bats.initial_velocity_max = 6.0
+	bats.gravity = Vector3(0.0, 0.4, 0.0)
+	bats.angle_min = 0.0
+	bats.angle_max = 0.0
+	bats.emitting = false
+	_after(0.7, func() -> void: bats.emitting = true)
+	_after(2.1, func() -> void: bats.emitting = false)
+	var mist := _particles("puff", 24, 2.0, 0.5, [Color("e3d6ff", 0.0), Color("8b5cf6", 0.35), Color("2b1740", 0.0)], _center + Vector3(0.0, 0.15, 0.0))
+	mist.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	mist.emission_box_extents = Vector3(4.6, 0.05, 1.9)
+	mist.initial_velocity_min = 0.1
+	mist.initial_velocity_max = 0.3
+	mist.emitting = true
+	_after(2.0, func() -> void: mist.emitting = false)
+	for i in _pieces.size():
+		_sway(_pieces[i], 0.3 + i * 0.03, 4, 0.5, 0.18, 0.05)
+
+
+func _act_banners() -> void:
+	var colors := ["6a4ad6", "e8344e", "2f6bd8"]
+	for k in 3:
+		var color: String = colors[k]
+		var banner := _prop("finale_banner_%s" % color, [
+			PropKit.pt("8a5a2a", ShapeKit.cylinder(0.04, 0.05, 2.7, 8), Vector3(0.0, 1.35, 0.0)),
+			PropKit.pt("ffcf3f", ShapeKit.sphere(0.09), Vector3(0.0, 2.75, 0.0)),
+			PropKit.pt("8a5a2a", ShapeKit.cylinder(0.025, 0.025, 0.9, 6), Vector3(0.0, 2.55, 0.06), Vector3(0.0, 0.0, PI / 2.0)),
+			PropKit.pt(color, ShapeKit.prism(PackedVector2Array([Vector2(-0.4, 0.0), Vector2(0.4, 0.0), Vector2(0.4, -1.3), Vector2(0.0, -1.6), Vector2(-0.4, -1.3)]), 0.03, 0.01), Vector3(0.0, 2.52, 0.08)),
+			PropKit.pt("ffcf3f", ShapeKit.prism(InsigniaFactory.regular_polygon(4, 0.22), 0.03, 0.01), Vector3(0.0, 1.8, 0.11)),
+			PropKit.pt("ffcf3f", ShapeKit.box(Vector3(0.8, 0.06, 0.02), 0.01, 0.005), Vector3(0.0, 1.32, 0.1), Vector3.ZERO, 0.0),
+		])
+		banner.position = _toward_middle(2.6) + Vector3(float(k - 1) * 3.2, 0.0, 0.0)
+		_face(banner)
+		banner.scale = Vector3(1.0, 0.01, 1.0)
+		var t := _tween()
+		t.tween_interval(0.1 + k * 0.15)
+		t.tween_property(banner, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.tween_property(banner, "rotation:z", 0.04, 0.5).set_trans(Tween.TRANS_SINE)
+		t.tween_property(banner, "rotation:z", -0.04, 0.6).set_trans(Tween.TRANS_SINE)
+		t.tween_property(banner, "rotation:z", 0.0, 0.4).set_trans(Tween.TRANS_SINE)
+	_rain("sparkle", 30, [Color("ffffff"), Color("fff1b0"), Color("ffcf3f")], 2.2, 0.14, false, -0.6)
+	for piece: Piece3D in _pieces:
+		_bow(piece, 0.6 + (piece.position.x + 4.0) * 0.03, 0.5, 0.25)
+		_hop(piece, 1.75 + randf_range(0.0, 0.15), 0.38)
+
+
+func _act_blossom() -> void:
+	var p := _particles("petal", 150, 2.0, 0.24, [Color("ffffff"), Color("ffd1e1"), Color("ff9ec7"), Color("ff6f9f", 0.0)], _center + Vector3(0.0, 0.4, 0.0))
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	p.emission_ring_axis = Vector3.UP
+	p.emission_ring_radius = 3.6
+	p.emission_ring_inner_radius = 1.5
+	p.emission_ring_height = 0.4
+	p.direction = Vector3.UP
+	p.spread = 20.0
+	p.initial_velocity_min = 0.6
+	p.initial_velocity_max = 1.2
+	p.gravity = Vector3(0.0, 0.3, 0.0)
+	p.tangential_accel_min = 5.0
+	p.tangential_accel_max = 7.0
+	p.radial_accel_min = -1.2
+	p.radial_accel_max = -0.6
+	p.angular_velocity_min = -300.0
+	p.angular_velocity_max = 300.0
+	p.emitting = true
+	_after(2.0, func() -> void: p.emitting = false)
+	_rain("petal", 30, [Color("ffe3ee"), Color("ffb3d1"), Color("ff8fb8")], 2.2, 0.18, false, -0.7)
+	for piece: Piece3D in _pieces:
+		_bow(piece, 0.3 + (piece.position.x + 4.0) * 0.05, 0.45, 0.3)
+		_sway(piece, 1.4, 2, 0.5, 0.1, 0.06)
+
+
+func _act_ninja() -> void:
+	for piece: Piece3D in _pieces:
+		var rig := piece.rig()
+		var at := Vector3(piece.position.x, 0.4, piece.position.z)
+		var gone := 0.15 + (piece.position.x + 4.0) * 0.07
+		var t := _tween()
+		t.tween_interval(gone)
+		t.tween_callback(func() -> void:
+			_burst("puff", at, 8, [Color("ffffff"), Color("c9c2dd", 0.8), Color("6e678c", 0.3)], 1.0, 0.6, 0.7, 0.3))
+		t.tween_property(rig, "scale", Vector3.ONE * 0.01, 0.08)
+		t.tween_interval(0.55)
+		t.tween_callback(func() -> void:
+			_burst("puff", at, 6, [Color("ffffff"), Color("c9c2dd", 0.8), Color("6e678c", 0.3)], 0.8, 0.6, 0.6, 0.26))
+		t.tween_property(rig, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.parallel().tween_property(rig, "rotation:y", TAU, 0.3).from(0.0)
+	# Shuriken zipping across.
+	for k in 4:
+		_after(0.3 + k * 0.42, func() -> void:
+			var star := _particles("star", 1, 0.7, 0.2, [Color("e9e4f5"), Color("6e678c")], _center + Vector3(-5.0 * (1.0 if k % 2 == 0 else -1.0), randf_range(0.6, 1.4), randf_range(-1.0, 1.0)))
+			star.one_shot = true
+			star.direction = Vector3(1.0 if k % 2 == 0 else -1.0, 0.0, 0.0)
+			star.spread = 0.0
+			star.initial_velocity_min = 14.0
+			star.initial_velocity_max = 14.0
+			star.angular_velocity_min = 900.0
+			star.angular_velocity_max = 900.0
+			star.emitting = true)
+
+
+func _act_disco() -> void:
+	var ball := _prop("finale_disco_ball", [
+		PropKit.pt("e8ecff", ShapeKit.frustum(10, 0.48, 0.34, 0.24, 0.0), Vector3(0.0, 0.12, 0.0)),
+		PropKit.pt("c9d0f0", ShapeKit.frustum(10, 0.34, 0.48, 0.24, PI / 10.0), Vector3(0.0, -0.12, 0.0)),
+		PropKit.pt("e8ecff", ShapeKit.frustum(10, 0.34, 0.12, 0.16, PI / 10.0), Vector3(0.0, 0.32, 0.0)),
+		PropKit.pt("c9d0f0", ShapeKit.frustum(10, 0.12, 0.34, 0.16, 0.0), Vector3(0.0, -0.32, 0.0)),
+		PropKit.pt("c0c8d8", ShapeKit.cylinder(0.02, 0.02, 3.0, 6), Vector3(0.0, 1.9, 0.0), Vector3.ZERO, 0.0),
+	])
+	var top := _toward_middle(1.0) + Vector3(0.0, 2.3, 0.0)
+	ball.position = top + Vector3(0.0, 3.0, 0.0)
+	ball.scale = Vector3.ONE * 1.6
+	var t := _tween()
+	t.tween_property(ball, "position", top, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var spin := _tween()
+	spin.tween_property(ball, "rotation:y", TAU * 2.0, DURATION).from(0.0)
+	# Spots of coloured light thrown off the ball.
+	var spots := FxTextures.particles("dot", true, _amount(70), 1.0, 0.28 * PARTICLE_SCALE)
+	spots.local_coords = false
+	spots.position = top
+	spots.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	spots.emission_sphere_radius = 0.7
+	spots.direction = Vector3(0.0, -0.4, 0.0)
+	spots.spread = 180.0
+	spots.initial_velocity_min = 2.5
+	spots.initial_velocity_max = 4.0
+	spots.gravity = Vector3.ZERO
+	spots.color_ramp = FxTextures.gradient([Color.WHITE, Color(1, 1, 1, 0.8)])
+	spots.color_initial_ramp = FxTextures.rainbow()
+	spots.emitting = false
+	add_child(spots)
+	_after(0.45, func() -> void: spots.emitting = true)
+	_after(2.2, func() -> void: spots.emitting = false)
+	# Floor lights flash under the dancers.
+	for k in 7:
+		_after(0.5 + k * 0.28, func() -> void:
+			var piece: Piece3D = _pieces[randi() % _pieces.size()]
+			var floor_light := _burst("glow_ring", Vector3(piece.position.x, 0.05, piece.position.z), 1, [Color.WHITE, Color(PARTY[k % PARTY.size()], 0.3)], 0.0, 0.0, 0.4, 0.9)
+			floor_light.color_initial_ramp = _palette([PARTY[k % PARTY.size()]]))
+	for i in _pieces.size():
+		var piece: Piece3D = _pieces[i]
+		if i % 2 == 0:
+			_sway(piece, 0.5, 6, 0.33, 0.2, 0.1)
+		else:
+			var rig := piece.rig()
+			var d := _tween()
+			d.tween_interval(0.5)
+			for beat in 3:
+				d.tween_property(rig, "rotation:y", PI * (1.0 if beat % 2 == 0 else 0.0), 0.33).set_trans(Tween.TRANS_BACK)
+				d.parallel().tween_property(rig, "position:y", 0.2, 0.16).set_ease(Tween.EASE_OUT)
+				d.parallel().tween_property(rig, "position:y", 0.0, 0.17).set_delay(0.16).set_ease(Tween.EASE_IN)
+				d.tween_interval(0.3)
+			d.tween_property(rig, "rotation:y", 0.0, 0.1)
+
+
+func _act_tinikling() -> void:
+	# Two bamboo poles lie across the front of the army and clap together in time.
+	var mid := _toward_middle(1.25)
+	var parts := [PropKit.pt("a8c850", ShapeKit.cylinder(0.075, 0.075, 9.2, 12), Vector3.ZERO, Vector3(0.0, 0.0, PI / 2.0))]
+	for k in 11:
+		parts.append(PropKit.pt("6b8a2a", ShapeKit.torus(0.065, 0.088, 12, 4), Vector3(-4.5 + k * 0.9, 0.0, 0.0), Vector3(0.0, 0.0, PI / 2.0), 0.0))
+	var poles: Array[Node3D] = []
+	for side: float in [-1.0, 1.0]:
+		var pole := _prop("finale_bamboo_pole", parts)
+		pole.position = mid + Vector3(0.0, 0.09, side * 0.38)
+		poles.append(pole)
+		_grow(pole, 0.0, 0.2)
+	const BEAT := 0.36
+	for k in 6:
+		var clap := 0.25 + k * BEAT
+		for p in 2:
+			var pole := poles[p]
+			var out := (mid.z + (-1.0 if p == 0 else 1.0) * 0.38)
+			var shut := (mid.z + (-1.0 if p == 0 else 1.0) * 0.07)
+			var t := _tween()
+			t.tween_interval(clap)
+			t.tween_property(pole, "position:z", shut, BEAT * 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			t.tween_property(pole, "position:z", out, BEAT * 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_after(clap + BEAT * 0.4, func() -> void:
+			_burst("puff", mid + Vector3(randf_range(-3.0, 3.0), 0.1, 0.0), 5, [Color("f6e7c8"), Color("d9b98a", 0.4)], 0.8, 0.4, 0.5, 0.2))
+		for i in _pieces.size():
+			_hop(_pieces[i], clap + BEAT * 0.15 + (i % 2) * 0.02, 0.26, BEAT * 0.8)
+	_rain("square", 60, [Color.WHITE, Color.WHITE], 2.2, 0.14, true, -1.0)
+
+
+func _act_kaiju() -> void:
+	var foot := _prop("finale_kaiju_foot", [
+		PropKit.pt("4a8a3a", ShapeKit.box(Vector3(1.4, 0.6, 1.5), 0.3, 0.18), Vector3(0.0, 0.3, 0.0)),
+		PropKit.pt("4a8a3a", ShapeKit.sphere(0.3), Vector3(-0.45, 0.24, 0.72)),
+		PropKit.pt("4a8a3a", ShapeKit.sphere(0.32), Vector3(0.0, 0.26, 0.8)),
+		PropKit.pt("4a8a3a", ShapeKit.sphere(0.3), Vector3(0.45, 0.24, 0.72)),
+		PropKit.pt("fff6e0", ShapeKit.cone(0.1, 0.28, 8), Vector3(-0.47, 0.2, 1.0), Vector3(PI / 2.0, 0.0, 0.0)),
+		PropKit.pt("fff6e0", ShapeKit.cone(0.11, 0.3, 8), Vector3(0.0, 0.22, 1.1), Vector3(PI / 2.0, 0.0, 0.0)),
+		PropKit.pt("fff6e0", ShapeKit.cone(0.1, 0.28, 8), Vector3(0.47, 0.2, 1.0), Vector3(PI / 2.0, 0.0, 0.0)),
+		PropKit.pt("4a8a3a", ShapeKit.cylinder(0.55, 0.62, 4.0, 16), Vector3(0.0, 2.5, -0.2)),
+		PropKit.pt("2f6a2a", ShapeKit.torus(0.55, 0.66, 16, 6), Vector3(0.0, 1.2, -0.2), Vector3.ZERO, 0.0),
+	])
+	var at := _toward_middle(3.4)
+	foot.position = at + Vector3(0.0, 7.0, 0.0)
+	_face(foot)
+	foot.scale = Vector3.ONE * 1.25
+	var t := _tween()
+	t.tween_interval(0.12)
+	for stomp in 2:
+		var land := 0.12 + stomp * 1.0
+		t.tween_property(foot, "position:y", at.y, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		t.tween_interval(0.3)
+		t.tween_property(foot, "position:y", at.y + (3.5 if stomp == 0 else 8.0), 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_after(land + 0.24, func() -> void:
+			var ring := _burst("glow_ring", at + Vector3(0.0, 0.1, 0.0), 2, [Color("fff6e0"), Color("c4a878", 0.3)], 0.0, 0.0, 0.7, 2.6)
+			ring.scale_amount_curve = FxTextures.curve([Vector2(0.0, 0.2), Vector2(1.0, 2.0)])
+			_burst("puff", at + Vector3(0.0, 0.2, 0.0), 26, [Color("f0e2c4"), Color("c4a878", 0.7), Color("8a6a3e", 0.3)], 3.0, 0.4, 1.0, 0.4, 80.0)
+			for piece: Piece3D in _pieces:
+				_hop(piece, randf_range(0.02, 0.1), 0.55, 0.42)
+				_shake(piece, 0.45))
+	_rain("puff", 10, [Color("f0e2c4", 0.6), Color("c4a878", 0.2)], 2.0, 0.3, false, -0.4)
+
+
+func _act_treasure() -> void:
+	var chest := _prop("finale_treasure_chest", [
+		PropKit.pt("8a5a2a", ShapeKit.box(Vector3(0.9, 0.48, 0.6), 0.05, 0.02), Vector3(0.0, 0.24, 0.0)),
+		PropKit.pt("ffcf3f", ShapeKit.box(Vector3(0.92, 0.06, 0.62), 0.02, 0.01), Vector3(0.0, 0.08, 0.0), Vector3.ZERO, 0.0),
+		PropKit.pt("ffcf3f", ShapeKit.box(Vector3(0.92, 0.06, 0.62), 0.02, 0.01), Vector3(0.0, 0.42, 0.0), Vector3.ZERO, 0.0),
+		PropKit.pt("ffcf3f", ShapeKit.box(Vector3(0.12, 0.16, 0.05), 0.02, 0.01), Vector3(0.0, 0.4, 0.31)),
+		PropKit.pt("ffe58a|g0.8", ShapeKit.box(Vector3(0.82, 0.04, 0.52), 0.02, 0.01), Vector3(0.0, 0.47, 0.0), Vector3.ZERO, 0.0),
+	])
+	var lid := PropKit.model("finale_treasure_lid", [
+		PropKit.pt("8a5a2a", ShapeKit.cylinder(0.3, 0.3, 0.9, 16), Vector3(0.0, 0.0, 0.3), Vector3(0.0, 0.0, PI / 2.0)),
+		PropKit.pt("ffcf3f", ShapeKit.torus(0.28, 0.33, 16, 5), Vector3(0.38, 0.0, 0.3), Vector3(0.0, 0.0, PI / 2.0), 0.0),
+		PropKit.pt("ffcf3f", ShapeKit.torus(0.28, 0.33, 16, 5), Vector3(-0.38, 0.0, 0.3), Vector3(0.0, 0.0, PI / 2.0), 0.0),
+	])
+	lid.position = Vector3(0.0, 0.48, -0.3)  # Hinged along the back edge.
+	lid.scale = Vector3(1.0, 0.45, 1.0)
+	chest.add_child(lid)
+	var at := _toward_middle(1.3)
+	chest.position = at - Vector3(0.0, 0.8, 0.0)
+	_face(chest)
+	chest.scale = Vector3.ONE * 1.8
+	var t := _tween()
+	t.tween_property(chest, "position:y", at.y, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_interval(0.15)
+	t.tween_property(lid, "rotation:x", -1.9, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var coins := _particles("coin", 70, 1.2, 0.2, [Color("fff1b0"), Color("ffcf3f"), Color("d4a017")], at + Vector3(0.0, 0.95, 0.0))
+	coins.direction = Vector3(0.0, 1.0, 0.25 * _back)
+	coins.spread = 28.0
+	coins.initial_velocity_min = 3.0
+	coins.initial_velocity_max = 4.6
+	coins.gravity = Vector3(0.0, -6.0, 0.0)
+	coins.angular_velocity_min = -400.0
+	coins.angular_velocity_max = 400.0
+	coins.emitting = false
+	_after(0.6, func() -> void:
+		coins.emitting = true
+		_burst("glow_ring", at + Vector3(0.0, 0.8, 0.0), 1, [Color("ffffff"), Color("ffcf3f", 0.3)], 0.0, 0.0, 0.6, 2.2)
+		_burst("sparkle", at + Vector3(0.0, 0.9, 0.0), 30, [Color("ffffff"), Color("fff1b0"), Color("ffcf3f")], 3.0, -1.0, 1.0, 0.18))
+	_after(1.9, func() -> void: coins.emitting = false)
+	for i in _pieces.size():
+		_hop(_pieces[i], 0.65 + i * 0.03, 0.45)
+		_hop(_pieces[i], 1.5 + i * 0.03, 0.35)
+
+
+func _act_neon() -> void:
+	var sign_board := _prop("finale_neon_sign", [
+		PropKit.pt("3a3350", ShapeKit.cylinder(0.05, 0.05, 1.5, 8), Vector3(-1.3, 0.75, -0.05)),
+		PropKit.pt("3a3350", ShapeKit.cylinder(0.05, 0.05, 1.5, 8), Vector3(1.3, 0.75, -0.05)),
+		PropKit.pt("1b1440", ShapeKit.box(Vector3(3.3, 1.0, 0.08), 0.12, 0.03), Vector3(0.0, 1.95, 0.0)),
+		PropKit.pt("ff2bd6|g2.0", ShapeKit.box(Vector3(3.1, 0.05, 0.04), 0.02, 0.01), Vector3(0.0, 2.38, 0.05), Vector3.ZERO, 0.0),
+		PropKit.pt("ff2bd6|g2.0", ShapeKit.box(Vector3(3.1, 0.05, 0.04), 0.02, 0.01), Vector3(0.0, 1.52, 0.05), Vector3.ZERO, 0.0),
+		PropKit.pt("ff2bd6|g2.0", ShapeKit.box(Vector3(0.05, 0.9, 0.04), 0.02, 0.01), Vector3(-1.53, 1.95, 0.05), Vector3.ZERO, 0.0),
+		PropKit.pt("ff2bd6|g2.0", ShapeKit.box(Vector3(0.05, 0.9, 0.04), 0.02, 0.01), Vector3(1.53, 1.95, 0.05), Vector3.ZERO, 0.0),
+		PropKit.pt("3ad6ff|g2.0", ShapeKit.box(Vector3(2.4, 0.04, 0.04), 0.02, 0.01), Vector3(0.0, 1.66, 0.05), Vector3.ZERO, 0.0),
+	])
+	var word := _label("VICTORY!", Color("ff9ae6"), Color("ff2bd6"), 0.62)
+	word.position = Vector3(0.0, 2.0, 0.07)
+	sign_board.add_child(word)
+	sign_board.position = _toward_middle(2.5)
+	_face(sign_board)
+	sign_board.scale = Vector3(1.0, 0.01, 1.0)
+	var t := _tween()
+	t.tween_property(sign_board, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# The tube sputters on.
+	word.visible = false
+	for blink: Array in [[true, 0.08], [false, 0.06], [true, 0.05], [false, 0.12], [true, 0.0]]:
+		t.tween_callback(func() -> void: word.visible = blink[0])
+		t.tween_interval(blink[1])
+	t.tween_callback(func() -> void:
+		_burst("square", sign_board.position + Vector3(0.0, 2.0, 0.2 * _back), 30, [Color("e8fbff"), Color("3ad6ff"), Color("ff2bd6", 0.3)], 3.0, -1.0, 0.8, 0.14))
+	for i in _pieces.size():
+		for beat in 4:
+			_hop(_pieces[i], 0.7 + beat * 0.42 + (i % 2) * 0.21, 0.22, 0.3)
+	_rain("streak", 30, [Color("ff2bd6"), Color("3ad6ff")], 2.2, 0.25, false, -2.2)
+
+
+func _act_airship() -> void:
+	var ship := _prop("finale_airship", [
+		PropKit.pt("c8a060", ShapeKit.capsule(0.55, 2.6, 20), Vector3.ZERO, Vector3(0.0, 0.0, PI / 2.0)),
+		PropKit.pt("e8c06a", ShapeKit.torus(0.52, 0.6, 24, 5), Vector3(0.6, 0.0, 0.0), Vector3(0.0, 0.0, PI / 2.0), 0.0),
+		PropKit.pt("e8c06a", ShapeKit.torus(0.52, 0.6, 24, 5), Vector3(-0.6, 0.0, 0.0), Vector3(0.0, 0.0, PI / 2.0), 0.0),
+		PropKit.pt("a8742a", ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.0), Vector2(-0.5, 0.0), Vector2(-0.5, 0.5)]), 0.04, 0.012), Vector3(-1.05, 0.25, 0.0)),
+		PropKit.pt("a8742a", ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.0), Vector2(-0.5, 0.0), Vector2(-0.5, 0.5)]), 0.04, 0.012), Vector3(-1.05, -0.25, 0.0), Vector3(PI, 0.0, 0.0)),
+		PropKit.pt("6b3e22", ShapeKit.box(Vector3(0.9, 0.26, 0.42), 0.06, 0.03), Vector3(0.0, -0.78, 0.0)),
+		PropKit.pt("ffe58a|g0.8", ShapeKit.box(Vector3(0.7, 0.08, 0.44), 0.02, 0.01), Vector3(0.0, -0.74, 0.0), Vector3.ZERO, 0.0),
+		PropKit.pt("3a3350", ShapeKit.cylinder(0.012, 0.012, 0.32, 4), Vector3(-0.35, -0.55, 0.0), Vector3(0.0, 0.0, 0.3), 0.0),
+		PropKit.pt("3a3350", ShapeKit.cylinder(0.012, 0.012, 0.32, 4), Vector3(0.35, -0.55, 0.0), Vector3(0.0, 0.0, -0.3), 0.0),
+	])
+	var propeller := PropKit.model("finale_airship_prop", [
+		PropKit.pt("c0c8d8", ShapeKit.box(Vector3(0.06, 0.5, 0.02), 0.02, 0.01), Vector3.ZERO),
+		PropKit.pt("c0c8d8", ShapeKit.box(Vector3(0.06, 0.5, 0.02), 0.02, 0.01), Vector3.ZERO, Vector3(PI / 2.0, 0.0, 0.0)),
+	])
+	propeller.position = Vector3(-0.52, -0.78, 0.0)
+	propeller.rotation.y = PI / 2.0
+	ship.add_child(propeller)
+	var spin := _tween()
+	spin.tween_property(propeller, "rotation:z", TAU * 8.0, DURATION).from(0.0)
+	var lane := _toward_middle(0.9).z
+	_fly(ship, func(u: float) -> Vector3: return Vector3(lerpf(-6.5, 6.5, u), 2.7 + 0.12 * sin(u * TAU * 2.0), lane), 0.0, 2.5)
+	var cogs := FxTextures.particles("gear", false, _amount(26), 1.4, 0.16 * PARTICLE_SCALE)
+	cogs.local_coords = false
+	cogs.position = Vector3(0.0, -0.9, 0.0)
+	cogs.direction = Vector3.DOWN
+	cogs.spread = 30.0
+	cogs.initial_velocity_min = 0.5
+	cogs.initial_velocity_max = 1.2
+	cogs.gravity = Vector3(0.0, -2.0, 0.0)
+	cogs.angular_velocity_min = -300.0
+	cogs.angular_velocity_max = 300.0
+	cogs.color_ramp = FxTextures.gradient([Color("fff1b0"), Color("e8c06a"), Color("a8742a")])
+	cogs.emitting = true
+	ship.add_child(cogs)
+	_rain("streak", 40, [Color("e8344e"), Color("ffd23f"), Color("e8c06a")], 2.2, 0.28, false, -1.0)
+	for piece: Piece3D in _pieces:
+		var rig := piece.rig()
+		var t := _tween()
+		t.tween_interval(randf_range(0.2, 0.5))
+		t.tween_property(rig, "rotation:x", 0.3, 0.3)  # Looking up at it.
+		t.tween_interval(1.2)
+		t.tween_property(rig, "rotation:x", 0.0, 0.3)
+
+
+func _act_aurora() -> void:
+	var p := CPUParticles3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1.0, 3.4)
+	p.mesh = q
+	p.material_override = FxTextures.particle_material("beam", false)
+	p.amount = _amount(40)
+	p.lifetime = 1.6
+	p.local_coords = false
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.position = _toward_middle(3.4) + Vector3(0.0, 2.6, 0.0)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(5.0, 0.3, 0.6)
+	p.direction = Vector3(1.0, 0.0, 0.0)
+	p.spread = 10.0
+	p.initial_velocity_min = 0.3
+	p.initial_velocity_max = 0.8
+	p.gravity = Vector3.ZERO
+	p.scale_amount_min = 0.7
+	p.scale_amount_max = 1.3
+	p.scale_amount_curve = FxTextures.curve([Vector2(0.0, 0.4), Vector2(0.5, 1.0), Vector2(1.0, 0.6)])
+	p.color_ramp = FxTextures.gradient([Color("4dffb0", 0.0), Color("4dffb0", 0.85), Color("3ad6ff", 0.7), Color("b84dff", 0.5), Color("b84dff", 0.0)], false)
+	p.emitting = true
+	add_child(p)
+	_after(2.1, func() -> void: p.emitting = false)
+	_rain("snowflake", 44, [Color("ffffff"), Color("e6f6ff")], 2.2, 0.14, false, -0.6)
+	_after(0.4, func() -> void:
+		_burst("sparkle", _toward_middle(3.0) + Vector3(0.0, 3.0, 0.0), 30, [Color("ffffff"), Color("d6fff0")], 2.0, 0.0, 1.6, 0.14))
+	for piece: Piece3D in _pieces:
+		var rig := piece.rig()
+		var t := _tween()
+		t.tween_interval(randf_range(0.1, 0.4))
+		t.tween_property(rig, "rotation:x", 0.3, 0.4).set_trans(Tween.TRANS_SINE)
+		t.tween_interval(1.1)
+		t.tween_property(rig, "rotation:x", 0.0, 0.4).set_trans(Tween.TRANS_SINE)
+		_sway(piece, 0.5, 3, 0.55, 0.08, 0.0)
+
+
+func _act_thunder() -> void:
+	for k in 6:
+		_after(0.12 + k * 0.38, func() -> void:
+			var at := _center + Vector3(lerpf(-3.6, 3.6, fmod(k * 0.37 + 0.1, 1.0)), 0.0, randf_range(-0.8, 0.8) - 1.6 * _back)
+			_flash(at, Color("cfeeff"), 0.4, 0.9, 5.0)
+			_burst("bolt", at + Vector3(0.0, 1.4, 0.0), 4, [Color.WHITE, Color("fffbd1"), Color("6fd3ff")], 0.5, 0.0, 0.35, 0.8)
+			_burst("puff", at + Vector3(0.0, 0.2, 0.0), 10, [Color("ffffff"), Color("d9e8ff", 0.7), Color("8fa8d6", 0.3)], 1.8, 0.4, 0.7, 0.3, 80.0)
+			for piece: Piece3D in _pieces:
+				if absf(piece.position.x - at.x) < 1.3:
+					_hop(piece, 0.02, 0.4, 0.34))
+	_rain("rune", 26, [Color("e8f8ff"), Color("6fd3ff"), Color("3a5bff")], 2.2, 0.18, false, -0.5)
+
+
+func _act_pyramid() -> void:
+	var corner := sqrt(2.0)
+	var parts := [
+		PropKit.pt("ffcf3f", ShapeKit.frustum(4, 1.5 * corner, 0.14 * corner, 1.9, PI / 4.0), Vector3(0.0, 0.95, 0.0)),
+		PropKit.pt("fff6c8|g1.4", ShapeKit.frustum(4, 0.14 * corner, 0.0, 0.24, PI / 4.0), Vector3(0.0, 2.02, 0.0)),
+	]
+	for y: float in [0.45, 0.95, 1.45]:
+		var r := lerpf(1.5, 0.14, y / 1.9) + 0.012
+		parts.append(PropKit.pt("e0a520", ShapeKit.frustum(4, r * corner, (r - 0.04) * corner, 0.05, PI / 4.0), Vector3(0.0, y, 0.0), Vector3.ZERO, 0.0))
+	var pyramid := _prop("finale_golden_pyramid", parts)
+	var at := _toward_middle(3.6)
+	pyramid.position = at - Vector3(0.0, 2.3, 0.0)
+	var t := _tween()
+	t.tween_property(pyramid, "position:y", at.y, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_after(0.1, func() -> void:
+		_burst("puff", at + Vector3(0.0, 0.2, 0.0), 24, [Color("fbe8b0"), Color("e8c06a", 0.6), Color("b88a3a", 0.2)], 2.4, 0.3, 1.0, 0.4, 85.0))
+	var rays := _particles("sun", 1, 1.8, 2.4, [Color("fff6c8", 0.0), Color("ffe58a", 0.8), Color("ffcf3f", 0.0)], at + Vector3(0.0, 2.2, -0.3 * _back))
+	rays.one_shot = true
+	rays.gravity = Vector3.ZERO
+	rays.initial_velocity_min = 0.0
+	rays.initial_velocity_max = 0.0
+	rays.angular_velocity_min = 25.0
+	rays.angular_velocity_max = 25.0
+	rays.emitting = false
+	_after(0.7, func() -> void: rays.emitting = true)
+	_rain("sparkle", 36, [Color("ffffff"), Color("fff1b0"), Color("ffcf3f")], 2.2, 0.14, false, -0.6)
+	for piece: Piece3D in _pieces:
+		_bow(piece, 0.9 + (piece.position.x + 4.0) * 0.03, 0.6, 0.3)
+
+
+func _act_breakdance() -> void:
+	for i in _pieces.size():
+		var piece: Piece3D = _pieces[i]
+		var rig := piece.rig()
+		if i % 4 == 1:
+			# A head spin: up, over onto its head, spin, and back on its feet.
+			var t := _tween()
+			t.tween_interval(0.2 + (i % 3) * 0.1)
+			t.tween_property(rig, "position:y", 0.5, 0.15).set_ease(Tween.EASE_OUT)
+			t.tween_property(rig, "rotation:x", PI, 0.15)
+			t.parallel().tween_property(rig, "position:y", 0.68, 0.15)
+			t.tween_property(rig, "rotation:y", TAU * 4.0, 1.2).from(0.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			t.tween_property(rig, "rotation:x", 0.0, 0.15)
+			t.parallel().tween_property(rig, "position:y", 0.3, 0.15)
+			t.tween_property(rig, "position:y", 0.0, 0.12).set_ease(Tween.EASE_IN)
+		else:
+			# Toprock: side steps with a lean on the beat.
+			var t := _tween()
+			t.tween_interval(randf_range(0.0, 0.15))
+			for beat in 6:
+				var dir := 1.0 if beat % 2 == 0 else -1.0
+				t.tween_property(rig, "rotation:z", 0.2 * dir, 0.17).set_trans(Tween.TRANS_BACK)
+				t.parallel().tween_property(rig, "position:x", 0.1 * dir, 0.17)
+				t.parallel().tween_property(rig, "position:y", 0.12, 0.09).set_ease(Tween.EASE_OUT)
+				t.tween_property(rig, "position:y", 0.0, 0.17).set_ease(Tween.EASE_IN)
+			t.tween_property(rig, "rotation:z", 0.0, 0.15)
+			t.parallel().tween_property(rig, "position:x", 0.0, 0.15)
+	for k in 6:
+		_after(0.25 + k * 0.32, func() -> void:
+			var spray := _burst("puff", _center + Vector3(randf_range(-3.5, 3.5), randf_range(0.8, 1.6), randf_range(-1.0, 1.0)), 12,
+				[Color.WHITE, Color(1, 1, 1, 0.5)], 1.6, 0.0, 0.9, 0.34, 180.0)
+			spray.color_initial_ramp = _palette([Color("ee5a1a"), Color("3ad6ff"), Color("ffd23f"), Color("ff2bd6"), Color("27c98f")]))
+	_rain("note", 22, [Color("ffffff"), Color("ffd23f"), Color("ee5a1a")], 2.2, 0.26, false, 0.5)
+
+
+func _act_pinata() -> void:
+	var colors := ["ff5a5f", "ffd23f", "3d8bff", "27c98f", "b84dff"]
+	var parts := [
+		PropKit.pt("c8a060", ShapeKit.cylinder(0.012, 0.012, 2.0, 4), Vector3(0.0, 1.0, 0.0), Vector3.ZERO, 0.0),
+		PropKit.pt("ff8ac0", ShapeKit.sphere(0.42), Vector3(0.0, -0.45, 0.0)),
+	]
+	for k in 5:
+		var a := PI / 2.0 + TAU * k / 5.0
+		var dir := Vector3(cos(a), sin(a), 0.0)
+		parts.append(PropKit.pt(colors[k], ShapeKit.cone(0.16, 0.42, 12), Vector3(0.0, -0.45, 0.0) + dir * 0.5, Vector3(0.0, 0.0, a - PI / 2.0)))
+		parts.append(PropKit.pt("fff6e0", ShapeKit.box(Vector3(0.04, 0.22, 0.01), 0.01, 0.004), Vector3(0.0, -0.45, 0.0) + dir * 0.78, Vector3(0.0, 0.0, a - PI / 2.0), 0.0))
+	var pinata := _prop("finale_pinata", parts)
+	var rest := _toward_middle(1.0) + Vector3(0.0, 2.3, 0.0)
+	pinata.position = rest + Vector3(0.0, 2.0, 0.0)
+	pinata.scale = Vector3.ONE * 1.6
+	_face(pinata)
+	var t := _tween()
+	t.tween_property(pinata, "position", rest, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# Two whacks: it swings and shudders.
+	for whack in 2:
+		t.tween_property(pinata, "rotation:z", 0.35 * (1.0 if whack == 0 else -1.0), 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		t.tween_property(pinata, "rotation:z", 0.0, 0.33).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	t.tween_property(pinata, "scale", Vector3.ONE * 1.9, 0.08)
+	t.tween_property(pinata, "scale", Vector3.ONE * 0.01, 0.06)
+	var hitter: Piece3D = _pieces[_pieces.size() / 2]
+	_hop(hitter, 0.25, 0.9, 0.4)
+	_hop(hitter, 0.7, 0.9, 0.4)
+	for k in 2:
+		_after(0.45 + k * 0.45, func() -> void:
+			_burst("square", rest + Vector3(0.0, -0.7, 0.0), 10, [Color.WHITE], 1.4, -3.0, 0.6, 0.12, 120.0, true))
+	_after(1.32, func() -> void:
+		var candy := rest + Vector3(0.0, -0.7, 0.0)
+		_burst("candy_cane", candy, 18, [Color.WHITE, Color.WHITE], 4.0, -5.0, 1.2, 0.22, 140.0)
+		_burst("square", candy, 50, [Color.WHITE], 4.0, -5.0, 1.2, 0.14, 160.0, true)
+		_burst("star", candy, 20, [Color("ffffff"), Color("ffe14d")], 3.4, -3.0, 1.0, 0.2, 160.0)
+		_burst("coin", candy, 14, [Color("fff1b0"), Color("ffcf3f")], 3.6, -5.0, 1.1, 0.18, 140.0)
+		for piece: Piece3D in _pieces:
+			_hop(piece, randf_range(0.05, 0.2), 0.45))
+
+
+func _act_volcano() -> void:
+	var volcano := _prop("finale_volcano", [
+		PropKit.pt("5a3a3a", ShapeKit.frustum(9, 1.7, 0.55, 1.6, 0.0), Vector3(0.0, 0.8, 0.0)),
+		PropKit.pt("3a2a2a", ShapeKit.frustum(9, 1.75, 1.6, 0.25, 0.35), Vector3(0.0, 0.12, 0.0)),
+		PropKit.pt("ff7a1a|g1.6", ShapeKit.cylinder(0.5, 0.5, 0.06, 16), Vector3(0.0, 1.6, 0.0), Vector3.ZERO, 0.0),
+		PropKit.pt("ff7a1a|g1.4", ShapeKit.box(Vector3(0.14, 0.9, 0.05), 0.04, 0.01), Vector3(0.25, 1.15, 0.9), Vector3(-0.6, 0.0, -0.15), 0.0),
+		PropKit.pt("ff7a1a|g1.4", ShapeKit.box(Vector3(0.12, 0.7, 0.05), 0.04, 0.01), Vector3(-0.45, 1.05, 0.85), Vector3(-0.6, 0.0, 0.25), 0.0),
+	])
+	var at := _toward_middle(3.8)
+	volcano.position = at - Vector3(0.0, 1.8, 0.0)
+	_face(volcano)
+	var t := _tween()
+	t.tween_property(volcano, "position:y", at.y, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	var top := at + Vector3(0.0, 1.7, 0.0)
+	var fire := _particles("flame", 50, 0.9, 0.42, [Color("fff3a8"), Color("ff8a1f"), Color("e8341c", 0.0)], top)
+	fire.direction = Vector3.UP
+	fire.spread = 18.0
+	fire.initial_velocity_min = 3.0
+	fire.initial_velocity_max = 5.0
+	fire.gravity = Vector3(0.0, -2.0, 0.0)
+	fire.emitting = false
+	_after(0.7, func() -> void:
+		fire.emitting = true
+		_burst("puff", top, 20, [Color("8a7a7a"), Color("4a3a3a", 0.6), Color("2a1a1a", 0.2)], 2.0, 1.0, 1.4, 0.5, 60.0))
+	_after(2.0, func() -> void: fire.emitting = false)
+	# Glowing lava blobs flung out over the board.
+	for k in 7:
+		var blob := _prop("finale_lava_blob", [PropKit.pt("ff7a1a|g1.6", ShapeKit.sphere(0.13), Vector3.ZERO, Vector3.ZERO, 0.015)])
+		blob.position = top
+		var land := _center + Vector3(lerpf(-3.6, 3.6, k / 6.0), 0.1, randf_range(-1.2, 0.6))
+		var peak := randf_range(1.6, 2.6)
+		var delay := 0.75 + k * 0.12
+		blob.scale = Vector3.ONE * 0.01
+		_grow(blob, delay, 0.08)
+		_fly(blob, func(u: float) -> Vector3: return top.lerp(land, u) + Vector3(0.0, peak * 4.0 * u * (1.0 - u), 0.0), delay, 0.6)
+		_after(delay + 0.6, func() -> void:
+			if is_instance_valid(blob):
+				blob.visible = false
+			_burst("flame", land, 8, [Color("fff3a8"), Color("ff8a1f"), Color("e8341c", 0.0)], 1.4, 1.5, 0.6, 0.24))
+	_rain("sparkle", 30, [Color("fff3a8"), Color("ff8a1f"), Color("e8341c")], 2.2, 0.12, false, -0.4)
+	for i in _pieces.size():
+		_hop(_pieces[i], 0.8 + i * 0.03, 0.4)
+		_hop(_pieces[i], 1.6 + i * 0.03, 0.3)
+
+
+func _act_aura() -> void:
+	var p := _particles("flame", 140, 0.6, 0.3, [Color("fff6c8"), Color("ffd23f"), Color("ff8a1f", 0.0)], _center)
+	p.material_override = FxTextures.particle_material("flame", true)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_POINTS
+	p.emission_points = _army_points(0.2)
+	p.direction = Vector3.UP
+	p.spread = 25.0
+	p.initial_velocity_min = 1.2
+	p.initial_velocity_max = 2.2
+	p.gravity = Vector3(0.0, 1.0, 0.0)
+	p.emitting = false
+	_after(0.2, func() -> void: p.emitting = true)
+	_after(2.0, func() -> void: p.emitting = false)
+	_after(1.0, func() -> void:
+		_flash(_center, Color("fff1b0"), 1.0, 2.2, 7.0)
+		var ring := _burst("glow_ring", _center + Vector3(0.0, 0.1, 0.0), 2, [Color("ffffff"), Color("ffd23f", 0.3)], 0.0, 0.0, 0.8, 3.0)
+		ring.scale_amount_curve = FxTextures.curve([Vector2(0.0, 0.2), Vector2(1.0, 2.6)])
+		_burst("sparkle", _center + Vector3(0.0, 1.5, 0.0), 40, [Color("ffffff"), Color("ffe58a"), Color("ff8a1f")], 4.0, -0.5, 1.0, 0.2))
+	for piece: Piece3D in _pieces:
+		var rig := piece.rig()
+		var t := _tween()
+		t.tween_interval(randf_range(0.1, 0.3))
+		t.tween_method(func(u: float) -> void:
+			rig.position = Vector3(0.03 * sin(u * 90.0) * (1.0 - u), 0.3 * sin(minf(u * 1.6, 1.0) * PI * 0.5), 0.0)
+			rig.scale = Vector3.ONE * (1.0 + 0.05 * sin(u * 40.0)), 0.0, 1.0, 1.4)
+		t.tween_property(rig, "position", Vector3.ZERO, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		t.parallel().tween_property(rig, "scale", Vector3.ONE, 0.3)
+
+
+func _act_whale() -> void:
+	var whale := _prop("finale_whale", [
+		PropKit.pt("3d6bd6", ShapeKit.capsule(0.62, 3.0, 20), Vector3.ZERO, Vector3(0.0, 0.0, PI / 2.0)),
+		PropKit.pt("dfe8ff", ShapeKit.capsule(0.5, 2.4, 16), Vector3(0.15, -0.2, 0.0), Vector3(0.0, 0.0, PI / 2.0)),
+		PropKit.pt("3d6bd6", ShapeKit.cone(0.32, 0.9, 12), Vector3(-1.85, 0.05, 0.0), Vector3(0.0, 0.0, PI / 2.0)),
+		PropKit.pt("3d6bd6", ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.0), Vector2(-0.45, 0.55), Vector2(-0.6, 0.4), Vector2(-0.25, 0.0), Vector2(-0.6, -0.4), Vector2(-0.45, -0.55)]), 0.06, 0.02),
+			Vector3(-2.2, 0.05, 0.0), Vector3(PI / 2.0, 0.0, 0.0)),
+		PropKit.pt("3d6bd6", ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.0), Vector2(-0.4, -0.15), Vector2(-0.25, 0.08)]), 0.04, 0.012), Vector3(0.6, -0.35, 0.55), Vector3(0.6, 0.4, -0.5)),
+		PropKit.pt("3d6bd6", ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.0), Vector2(-0.4, -0.15), Vector2(-0.25, 0.08)]), 0.04, 0.012), Vector3(0.6, -0.35, -0.55), Vector3(-0.6, -0.4, -0.5)),
+		PropKit.pt("1d1736", ShapeKit.sphere(0.07), Vector3(1.05, 0.12, 0.5), Vector3.ZERO, 0.0),
+		PropKit.pt("1d1736", ShapeKit.sphere(0.07), Vector3(1.05, 0.12, -0.5), Vector3.ZERO, 0.0),
+		PropKit.pt("1d1736", ShapeKit.box(Vector3(0.7, 0.025, 1.05), 0.01, 0.005), Vector3(1.3, -0.12, 0.0), Vector3(0.0, 0.0, -0.25), 0.0),
+	])
+	var lane := _toward_middle(3.0).z
+	whale.scale = Vector3.ONE * 1.1
+	var path := func(u: float) -> Vector3:
+		return Vector3(lerpf(-3.6, 3.6, u), -2.6 + 5.8 * sin(u * PI), lane)
+	_fly(whale, path, 0.0, 2.3)
+	var pitch := _tween()
+	pitch.tween_property(whale, "rotation:z", -1.0, 2.3).from(1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	var splash := func(x: float) -> void:
+		var at := Vector3(x, 0.1, lane)
+		_burst("bubble", at, 30, [Color("ffffff"), Color("c8f2ff"), Color("6fb8ff", 0.4)], 4.0, -5.0, 1.2, 0.24, 60.0)
+		_burst("puff", at, 16, [Color("ffffff"), Color("e8f8ff", 0.7)], 2.4, -1.0, 0.9, 0.42, 80.0)
+		var ring := _burst("ring", at, 2, [Color("ffffff"), Color("c8f2ff", 0.2)], 0.0, 0.0, 0.8, 2.0)
+		ring.scale_amount_curve = FxTextures.curve([Vector2(0.0, 0.2), Vector2(1.0, 2.2)])
+		for piece: Piece3D in _pieces:
+			_hop(piece, randf_range(0.02, 0.12), 0.35, 0.34)
+	_after(0.18, func() -> void: splash.call(-2.9))
+	_after(1.95, func() -> void: splash.call(2.9))
+	# A spout at the top of the leap.
+	_after(1.0, func() -> void:
+		var spout := _burst("bubble", whale.position + Vector3(0.2, 0.8, 0.0), 26, [Color("ffffff"), Color("c8f2ff"), Color("6fb8ff", 0.0)], 3.2, -3.0, 1.0, 0.16, 18.0)
+		spout.direction = Vector3.UP)
+	_rain("bubble", 30, [Color("ffffff"), Color("c8f2ff")], 2.2, 0.12, false, -1.4)
+
+
+func _act_coronation() -> void:
+	var parts := [
+		PropKit.pt("ffcf3f", ShapeKit.lathe(PackedVector2Array([Vector2(0.9, 0.0), Vector2(0.95, 0.42), Vector2(0.95, 0.42), Vector2(0.85, 0.42), Vector2(0.82, 0.05)]), 40), Vector3.ZERO),
+		PropKit.pt("e0a520", ShapeKit.torus(0.88, 1.0, 40, 6), Vector3(0.0, 0.04, 0.0), Vector3.ZERO, 0.02),
+		PropKit.pt("8a1c3a", ShapeKit.sphere(0.8, 0.5, 24), Vector3(0.0, 0.3, 0.0), Vector3.ZERO, 0.0),
+	]
+	var point := ShapeKit.prism(PackedVector2Array([Vector2(-0.24, 0.0), Vector2(0.24, 0.0), Vector2(0.0, 0.5)]), 0.06, 0.02)
+	for i in 6:
+		var a := TAU * i / 6.0
+		var out := Vector3(cos(a), 0.0, sin(a))
+		var facing := Basis(Vector3.UP, PI / 2.0 - a) * Basis(Vector3.RIGHT, 0.12)
+		parts.append(PropKit.pt("ffcf3f", point, out * 0.9 + Vector3(0.0, 0.4, 0.0), facing.get_euler()))
+		parts.append(PropKit.pt("fff1b0", ShapeKit.sphere(0.07), out * 0.95 + Vector3(0.0, 0.92, 0.0)))
+		var gem := Vector3(cos(a + TAU / 12.0), 0.0, sin(a + TAU / 12.0))
+		parts.append(PropKit.pt("e8344e|g0.4" if i % 2 == 0 else "3d8bff|g0.4", ShapeKit.sphere(0.09, 0.1, 12), gem * 0.95 + Vector3(0.0, 0.22, 0.0)))
+	parts.append(PropKit.pt("ffcf3f", ShapeKit.sphere(0.12), Vector3(0.0, 0.85, 0.0)))
+	var crown := _prop("finale_coronation_crown", parts)
+	var rest := _center + Vector3(0.0, 2.0, -0.4 * _back)
+	var tilt := Node3D.new()  # Tipped toward the winner; the crown spins inside it.
+	tilt.rotation.x = 0.35 * _back
+	tilt.position = rest + Vector3(0.0, 4.0, 0.0)
+	add_child(tilt)
+	remove_child(crown)
+	tilt.add_child(crown)
+	var t := _tween()
+	t.tween_property(tilt, "position", rest, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	var spin := _tween()
+	spin.tween_property(crown, "rotation:y", TAU * 0.75, DURATION).from(0.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_after(0.9, func() -> void:
+		_burst("glow_ring", rest, 2, [Color("ffffff"), Color("ffcf3f", 0.3)], 0.0, 0.0, 0.8, 3.2)
+		_burst("sparkle", rest, 50, [Color("ffffff"), Color("fff1b0"), Color("ffcf3f")], 3.6, -1.0, 1.2, 0.2)
+		_burst("star", rest, 20, [Color("ffffff"), Color("ffcf3f")], 2.8, -1.4, 1.1, 0.22))
+	_rain("coin", 40, [Color("fff1b0"), Color("ffcf3f"), Color("d4a017")], 2.2, 0.18, false, -1.8)
+	_rain("sparkle", 30, [Color("ffffff"), Color("ffe58a")], 2.2, 0.12, false, -0.6)
+	for piece: Piece3D in _pieces:
+		_bow(piece, 0.95 + (piece.position.x + 4.0) * 0.04, 0.55, 0.15)
+
+
+func _act_snowman() -> void:
+	var at := _toward_middle(1.3)
+	var bottom := _prop("finale_snowman_bottom", [PropKit.pt("ffffff", ShapeKit.sphere(0.5, -1.0, 24), Vector3.ZERO)])
+	var middle := _prop("finale_snowman_middle", [
+		PropKit.pt("ffffff", ShapeKit.sphere(0.37, -1.0, 24), Vector3.ZERO),
+		PropKit.pt("e63946", ShapeKit.torus(0.26, 0.36, 24, 8), Vector3(0.0, 0.3, 0.0), Vector3(0.15, 0.0, 0.0)),
+		PropKit.pt("e63946", ShapeKit.box(Vector3(0.1, 0.32, 0.04), 0.03, 0.01), Vector3(0.22, 0.16, 0.24), Vector3(0.0, 0.0, 0.25)),
+		PropKit.pt("1d1736", ShapeKit.sphere(0.05), Vector3(0.0, 0.08, 0.36), Vector3.ZERO, 0.0),
+		PropKit.pt("1d1736", ShapeKit.sphere(0.05), Vector3(0.0, -0.1, 0.36), Vector3.ZERO, 0.0),
+		PropKit.pt("6b3e22", ShapeKit.cylinder(0.025, 0.02, 0.7, 6), Vector3(0.55, 0.15, 0.0), Vector3(0.0, 0.0, -1.0)),
+		PropKit.pt("6b3e22", ShapeKit.cylinder(0.025, 0.02, 0.7, 6), Vector3(-0.55, 0.15, 0.0), Vector3(0.0, 0.0, 1.0)),
+	])
+	var head := _prop("finale_snowman_head", [
+		PropKit.pt("ffffff", ShapeKit.sphere(0.27, -1.0, 24), Vector3.ZERO),
+		PropKit.pt("ff8a1f", ShapeKit.cone(0.05, 0.24, 8), Vector3(0.0, 0.0, 0.36), Vector3(PI / 2.0, 0.0, 0.0)),
+		PropKit.pt("1d1736", ShapeKit.sphere(0.04), Vector3(-0.09, 0.08, 0.24), Vector3.ZERO, 0.0),
+		PropKit.pt("1d1736", ShapeKit.sphere(0.04), Vector3(0.09, 0.08, 0.24), Vector3.ZERO, 0.0),
+		PropKit.pt("1d1736", ShapeKit.cylinder(0.28, 0.28, 0.04, 20), Vector3(0.0, 0.24, 0.0)),
+		PropKit.pt("1d1736", ShapeKit.cylinder(0.18, 0.19, 0.3, 20), Vector3(0.0, 0.4, 0.0)),
+		PropKit.pt("e63946", ShapeKit.cylinder(0.191, 0.195, 0.06, 20), Vector3(0.0, 0.29, 0.0), Vector3.ZERO, 0.0),
+	])
+	var stack := [[bottom, 0.45, 0.1], [middle, 1.12, 0.55], [head, 1.66, 1.0]]
+	for entry: Array in stack:
+		var ball: Node3D = entry[0]
+		var y: float = entry[1]
+		var delay: float = entry[2]
+		ball.position = at + Vector3(0.0, y + 4.0, 0.0)
+		_face(ball)
+		var t := _tween()
+		t.tween_interval(delay)
+		t.tween_property(ball, "position:y", at.y + y, 0.32).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		_after(delay + 0.12, func() -> void:
+			_burst("snowflake", at + Vector3(0.0, y - 0.3, 0.0), 14, [Color("ffffff"), Color("e6f6ff")], 2.2, -1.0, 0.8, 0.16, 120.0)
+			for piece: Piece3D in _pieces:
+				if absf(piece.position.x) < 2.5:
+					_hop(piece, 0.0, 0.3, 0.3))
+	_rain("snowflake", 50, [Color("ffffff"), Color("e6f6ff")], 2.3, 0.15, false, -0.7)
+	_after(1.6, func() -> void:
+		_burst("sparkle", at + Vector3(0.0, 1.8, 0.0), 26, [Color("ffffff"), Color("ffe58a"), Color("e63946")], 2.4, -0.8, 1.0, 0.18))
+
+
+func _act_pumpkins() -> void:
+	for i in 10:
+		var pumpkin := _prop("finale_jack_o_lantern", _pumpkin_parts())
+		var x := lerpf(-4.0, 4.0, (i % 5) / 4.0) + (0.5 if i < 5 else -0.5)
+		pumpkin.position = _center + Vector3(x, 0.0, (0.5 if i < 5 else -1.5) * _back)
+		_face(pumpkin)
+		pumpkin.rotation.y += randf_range(-0.4, 0.4)
+		_grow(pumpkin, 0.15 + i * 0.12, 0.3, Vector3.ONE * randf_range(1.3, 1.6))
+	var bats := _particles("bat", 20, 1.6, 0.26, [Color("4a2a6e"), Color("2b1740")], _center + Vector3(0.0, 0.8, 0.0))
+	bats.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	bats.emission_box_extents = Vector3(3.5, 0.3, 1.5)
+	bats.direction = Vector3.UP
+	bats.spread = 60.0
+	bats.initial_velocity_min = 1.0
+	bats.initial_velocity_max = 2.0
+	bats.gravity = Vector3(0.0, 0.5, 0.0)
+	bats.emitting = false
+	_after(0.8, func() -> void: bats.emitting = true)
+	_after(2.0, func() -> void: bats.emitting = false)
+	for i in _pieces.size():
+		_sway(_pieces[i], 0.2 + i * 0.03, 4, 0.5, 0.18, 0.1)
+
+
+func _pumpkin_parts() -> Array:
+	var parts := [PropKit.pt("ff8a1f", ShapeKit.sphere(0.26, 0.38, 20), Vector3(0.0, 0.22, 0.0), Vector3.ZERO, 0.0)]
+	for k in 6:
+		var a := TAU * k / 6.0
+		parts.append(PropKit.pt("ff8a1f", ShapeKit.sphere(0.16, 0.4, 14), Vector3(cos(a) * 0.15, 0.22, sin(a) * 0.15)))
+	parts.append(PropKit.pt("4a6b2a", ShapeKit.cylinder(0.03, 0.045, 0.14, 8), Vector3(0.02, 0.46, 0.0), Vector3(0.0, 0.0, -0.3), 0.012))
+	var eye := ShapeKit.prism(PackedVector2Array([Vector2(-0.05, -0.03), Vector2(0.05, -0.03), Vector2(0.0, 0.05)]), 0.02, 0.006)
+	parts.append(PropKit.pt("ffcf3f|g1.6", eye, Vector3(-0.09, 0.28, 0.29), Vector3.ZERO, 0.0))
+	parts.append(PropKit.pt("ffcf3f|g1.6", eye, Vector3(0.09, 0.28, 0.29), Vector3.ZERO, 0.0))
+	parts.append(PropKit.pt("ffcf3f|g1.6", ShapeKit.prism(PackedVector2Array([Vector2(-0.12, 0.02), Vector2(-0.06, -0.04), Vector2(0.0, 0.0), Vector2(0.06, -0.04), Vector2(0.12, 0.02), Vector2(0.0, -0.08)]), 0.02, 0.006),
+		Vector3(0.0, 0.15, 0.3), Vector3.ZERO, 0.0))
+	return parts
+
+
+func _act_envelopes() -> void:
+	for i in 12:
+		var envelope := _prop("finale_red_envelope", [
+			PropKit.pt("d62828", ShapeKit.box(Vector3(0.3, 0.42, 0.03), 0.02, 0.01), Vector3.ZERO),
+			PropKit.pt("ffcf3f", ShapeKit.prism(PackedVector2Array([Vector2(-0.15, 0.21), Vector2(0.15, 0.21), Vector2(0.0, 0.08)]), 0.01, 0.003), Vector3(0.0, 0.0, 0.02), Vector3.ZERO, 0.0),
+			PropKit.pt("ffcf3f", ShapeKit.cylinder(0.04, 0.04, 0.01, 12), Vector3(0.0, 0.08, 0.026), Vector3(PI / 2.0, 0.0, 0.0), 0.0),
+		])
+		var from := _center + Vector3(randf_range(-4.0, 4.0), randf_range(3.6, 4.6), randf_range(-1.5, 1.2))
+		var to := Vector3(from.x + randf_range(-0.6, 0.6), randf_range(0.3, 0.9), from.z)
+		var delay := randf_range(0.0, 0.7)
+		envelope.position = from
+		_fly(envelope, func(u: float) -> Vector3: return from.lerp(to, u) + Vector3(0.35 * sin(u * TAU * 1.5), 0.0, 0.0), delay, 1.6)
+		var t := _tween()
+		t.tween_interval(delay)
+		t.tween_method(func(u: float) -> void:
+			envelope.rotation = Vector3(0.5 * sin(u * TAU * 2.0), u * TAU * 1.5, 0.4 * cos(u * TAU * 1.5)), 0.0, 1.0, 1.6)
+	for k in 4:
+		_after(0.5 + k * 0.4, func() -> void:
+			_burst("coin", _center + Vector3(randf_range(-3.0, 3.0), 0.8, randf_range(-1.0, 1.0)), 12, [Color("fff1b0"), Color("ffcf3f")], 2.8, -5.0, 0.9, 0.18, 60.0)
+			_burst("sparkle", _center + Vector3(randf_range(-3.0, 3.0), 1.0, randf_range(-1.0, 1.0)), 14, [Color("ffffff"), Color("ffcf3f"), Color("d62828")], 2.4, -2.0, 0.6, 0.14))
+	for i in _pieces.size():
+		_hop(_pieces[i], 0.4 + i * 0.04, 0.4)
+		_hop(_pieces[i], 1.4 + i * 0.03, 0.3)
+
+
+func _act_sunstars() -> void:
+	var parts := [PropKit.pt("ffcf3f|g0.8", ShapeKit.cylinder(0.62, 0.62, 0.08, 32), Vector3.ZERO, Vector3(PI / 2.0, 0.0, 0.0))]
+	var ray := ShapeKit.prism(PackedVector2Array([Vector2(-0.12, 0.0), Vector2(0.12, 0.0), Vector2(0.0, 0.5)]), 0.06, 0.02)
+	var small := ShapeKit.prism(PackedVector2Array([Vector2(-0.05, 0.0), Vector2(0.05, 0.0), Vector2(0.0, 0.3)]), 0.05, 0.015)
+	for i in 8:
+		var a := TAU * i / 8.0
+		for k: float in [-1.0, 0.0, 1.0]:
+			var b := a + k * 0.16
+			parts.append(PropKit.pt("ffcf3f|g0.8", ray if k == 0.0 else small, Vector3(sin(b), cos(b), 0.0) * 0.64, Vector3(0.0, 0.0, -b)))
+	var sun := _prop("finale_kalayaan_sun", parts)
+	var rest := _toward_middle(3.6) + Vector3(0.0, 2.1, 0.0)
+	sun.position = rest - Vector3(0.0, 2.5, 0.0)
+	_face(sun)
+	var t := _tween()
+	t.tween_property(sun, "position", rest, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	var turn := _tween()
+	turn.tween_method(func(u: float) -> void:
+		sun.rotation.z = u * PI * 0.5, 0.0, 1.0, DURATION)
+	for k in 3:
+		var star := _prop("finale_kalayaan_star", [PropKit.pt("ffcf3f|g0.6", ShapeKit.prism(InsigniaFactory.star_polygon(5, 0.32, 0.13), 0.06, 0.02), Vector3.ZERO)])
+		var a := PI / 2.0 + TAU * k / 3.0
+		star.position = rest + Vector3(cos(a) * 1.7 * _back, sin(a) * 1.1, 0.2 * _back)
+		_face(star)
+		_grow(star, 0.8 + k * 0.2, 0.25)
+	var confetti := _rain("square", 70, [Color.WHITE, Color.WHITE], 2.2, 0.14, false, -1.2)
+	confetti.color_initial_ramp = _palette([Color("0038a8"), Color("ce1126"), Color("ffcf3f"), Color("ffffff")])
+	for piece: Piece3D in _pieces:
+		var rig := piece.rig()
+		var s := _tween()
+		s.tween_interval(0.6)
+		s.tween_property(rig, "rotation:x", 0.18, 0.15)  # Salute.
+		s.tween_interval(0.7)
+		s.tween_property(rig, "rotation:x", 0.0, 0.15)
+		_hop(piece, 1.7 + randf_range(0.0, 0.2), 0.42)
+
+
+func _act_autumn() -> void:
+	var gust := _particles("leaf", 110, 1.6, 0.28, [Color.WHITE, Color.WHITE], _center + Vector3(-5.5 * _back, 1.0, 0.0))
+	gust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	gust.emission_box_extents = Vector3(0.3, 1.0, 2.0)
+	gust.direction = Vector3(_back, 0.2, 0.0)
+	gust.spread = 20.0
+	gust.initial_velocity_min = 4.0
+	gust.initial_velocity_max = 7.0
+	gust.gravity = Vector3(0.0, -0.8, 0.0)
+	gust.angular_velocity_min = -400.0
+	gust.angular_velocity_max = 400.0
+	gust.color_initial_ramp = _palette([Color("ff8a1f"), Color("c8401c"), Color("ffcf3f"), Color("8a4a1e")])
+	gust.color_ramp = FxTextures.gradient([Color.WHITE, Color.WHITE])
+	gust.emitting = true
+	_after(1.9, func() -> void: gust.emitting = false)
+	for piece: Piece3D in _pieces:
+		var land := 0.5 + (piece.position.x + 4.0) * 0.08
+		_hop(piece, land - 0.4, 0.5, 0.42)
+		_after(land, func() -> void:
+			var pile := _burst("leaf", Vector3(piece.position.x, 0.2, piece.position.z), 8, [Color.WHITE, Color.WHITE], 1.6, -2.5, 0.8, 0.16, 70.0)
+			pile.color_initial_ramp = _palette([Color("ff8a1f"), Color("c8401c"), Color("ffcf3f")]))
+
+
+func _act_beach() -> void:
+	for k in 4:
+		var ball := _prop("finale_beach_ball", [
+			PropKit.pt("ffffff", ShapeKit.sphere(0.42, -1.0, 24), Vector3.ZERO),
+			PropKit.pt("ff5a5f", ShapeKit.torus(0.34, 0.44, 28, 6), Vector3.ZERO, Vector3(PI / 2.0, 0.0, 0.0), 0.0),
+			PropKit.pt("3d8bff", ShapeKit.torus(0.34, 0.44, 28, 6), Vector3.ZERO, Vector3(PI / 2.0, PI / 2.0, 0.0), 0.0),
+			PropKit.pt("ffd23f", ShapeKit.torus(0.34, 0.44, 28, 6), Vector3.ZERO, Vector3.ZERO, 0.0),
+		])
+		var dir := 1.0 if k % 2 == 0 else -1.0
+		var lane := _center.z + lerpf(-1.4, 1.4, k / 3.0) * _back
+		var delay := k * 0.15
+		ball.position = Vector3(-5.5 * dir, 0.3, lane)
+		_fly(ball, func(u: float) -> Vector3: return Vector3(lerpf(-5.5, 5.5, u) * dir, 0.42 + 1.1 * absf(sin(u * PI * 3.0)), lane), delay, 2.3 - delay)
+		var roll := _tween()
+		roll.tween_interval(delay)
+		roll.tween_property(ball, "rotation", Vector3(TAU * 2.0, TAU, -TAU * 3.0 * dir), 2.3 - delay)
+	var sun := _particles("sun", 1, 2.2, 2.0, [Color("fff6c8", 0.0), Color("ffe58a", 0.7), Color("ffcf3f", 0.0)], _toward_middle(4.0) + Vector3(0.0, 3.0, 0.0))
+	sun.one_shot = true
+	sun.gravity = Vector3.ZERO
+	sun.initial_velocity_min = 0.0
+	sun.initial_velocity_max = 0.0
+	sun.angular_velocity_min = 20.0
+	sun.angular_velocity_max = 20.0
+	sun.emitting = true
+	_rain("bubble", 20, [Color("ffffff"), Color("c8f2ff")], 2.0, 0.12, false, -0.6)
+	for i in _pieces.size():
+		_sway(_pieces[i], i * 0.04, 5, 0.42, 0.16, 0.14)

@@ -147,7 +147,7 @@ func _idle(board: Board3D) -> void:
 
 func _check_finale_catalogue() -> void:
 	var styles := CosmeticCatalog.items("finale")
-	check(styles.size() >= 15, "Victory Finales lists %d finales" % styles.size())
+	check(styles.size() >= 40, "Victory Finales lists %d finales" % styles.size())
 	check(Loadout.DEFAULTS.get("finale") == FinaleFX.DEFAULT and styles.has(FinaleFX.DEFAULT), "the Victory Hop is the free default")
 	var methods := {}
 	for m: Dictionary in (FinaleFX as Script).get_script_method_list():
@@ -201,6 +201,25 @@ func _check_finales(board: Board3D) -> void:
 		if board.get_node("Pieces").get_child_count() != board.pieces.size():
 			moved.append("%s (extra nodes among the pieces)" % slug)
 		await get_tree().create_timer(0.2).timeout
+	await get_tree().create_timer(1.8).timeout
+	var left := board.get_children().filter(func(n: Node) -> bool: return n is FinaleFX and not n.is_queued_for_deletion())
+	check(left.is_empty(), "every finale cleans up after itself (%d left)" % left.size())
+	# Skipped mid-way, with its props up: the pieces are back in place at once.
+	var unskipped: Array[String] = []
+	for slug: String in ["finale_coronation", "finale_breakdance", "finale_vanish", "finale_kaiju_stomp", "finale_power_aura"]:
+		if not FinaleFX.STYLES.has(slug):
+			continue
+		var running := FinaleFX.play(board, Ranks.WHITE, slug)
+		await get_tree().create_timer(0.9).timeout
+		running.skip()
+		await frames(2)
+		for piece: Piece3D in board.pieces.values():
+			var rig := piece.rig()
+			if rig.position.length() > 0.001 or (rig.scale - Vector3.ONE).length() > 0.001 or rig.rotation.length() > 0.001:
+				unskipped.append(slug)
+				break
+		await get_tree().create_timer(1.7).timeout
+	check(unskipped.is_empty(), "a skipped finale puts the pieces back at once%s" % ("" if unskipped.is_empty() else ": " + ", ".join(unskipped)))
 	check(slow.is_empty(), "every finale ends within %.1fs%s" % [FinaleFX.DURATION, "" if slow.is_empty() else ": " + ", ".join(slow)])
 	check(moved.is_empty(), "the winner's pieces end where they were, upright%s" % ("" if moved.is_empty() else ": " + ", ".join(moved)))
 	# A tap skips it.
@@ -230,8 +249,11 @@ func _check_game_over(game: Game3D) -> void:
 	game.call("_on_game_over", {"winner": winner, "pieces": [], "you_won": false})
 	await get_tree().create_timer(0.6).timeout
 	check(game.finale_running(), "a game over starts the winner's finale")
-	var playing := game.board.get_node_or_null("Finale") as FinaleFX
-	check(playing != null and playing.slug == "finale_fireworks" and playing.side == winner, "it is the winner's own finale")
+	# The game's own finale (another one may still be fading out on the board under the same name).
+	await wait_until(func() -> bool: return is_instance_valid(game.get("_finale")) and (game.get("_finale") as FinaleFX).is_running(), 3.0)
+	var playing: FinaleFX = game.get("_finale") if is_instance_valid(game.get("_finale")) else null
+	check(playing != null and playing.slug == "finale_fireworks" and playing.side == winner,
+		"it is the winner's own finale (%s)" % (playing.slug if playing != null else "none playing"))
 	var began := Time.get_ticks_msec() / 1000.0
 	await game.finale_finished
 	check(Time.get_ticks_msec() / 1000.0 - began <= FinaleFX.DURATION + 0.2, "the game-over card waits at most the finale's time")

@@ -3,6 +3,7 @@
 `SFX` and `LOOPS` map a sound name to a builder (no arguments, returns mono float32 at SR).
 `MUSIC` lists the tracks. `ITEMS` maps each shop item (category -> slug) to a sound name;
 `KEYWORDS` and `DEFAULTS` give later items a fitting sound without editing this file.
+`THEME_MUSIC` lists the music themes' tracks, which the website serves (core/audio/MusicThemes.gd).
 
 Kill effects start when the effect starts: action kills wind up and hit at the impact time the
 effect reports (KillFX.ACTIONS[...].impact), which is the delay used for the hit layer here.
@@ -508,6 +509,84 @@ PACK_SOURCES = {
     "digital": ("Digital Audio", "Kenney", "https://kenney.nl/assets/digital-audio"),
     "junkala": ("The Essential Retro Video Game Sound Effects Collection [512 sounds]", "Juhani Junkala (SubspaceAudio)", "https://opengameart.org/content/512-sound-effects-8-bit-style"),
 }
+
+
+# --- Music themes ----------------------------------------------------------------------------------
+# The tracks of the music themes players pick in Settings (core/audio/MusicThemes.gd). They are not
+# in the game download: build_audio.py writes them to assets/audio/themes (ignored by Godot and git)
+# and tools/publish_music.py copies them to the website, which serves them next to the web build.
+#
+# name -> (source file relative to --themes-src, loop). loop is "whole" for a file that already
+# loops, or (start, end) in seconds: a section whose end joins back to its start, crossfaded over a
+# second at the seam (found with build_audio.py --find-loops; the build aligns it to the sample).
+
+THEME_MUSIC = {
+    "chiptune_stage_select": ("chiptune_adventures/unzipped/Juhani Junkala [Chiptune Adventures] 4. Stage Select.ogg", "whole"),
+    "chiptune_stage_1": ("chiptune_adventures/unzipped/Juhani Junkala [Chiptune Adventures] 1. Stage 1.ogg", "whole"),
+    "chiptune_stage_2": ("chiptune_adventures/unzipped/Juhani Junkala [Chiptune Adventures] 2. Stage 2.ogg", "whole"),
+    "lofi_laundry_on_the_wire": ("holizna_lofi_chill/laundry_on_the_wire.ogg", (8.89, 92.90)),
+    "lofi_poor_but_happy": ("holizna_happy_lofi/poor_but_happy.ogg", (35.29, 109.97)),
+    "lofi_new_shoes": ("holizna_happy_lofi/new_shoes.ogg", (28.31, 112.31)),
+    "jazz_study_and_relax": ("incompetech/Study And Relax.mp3", (19.46, 126.13)),
+    "jazz_sidewalk_shade": ("incompetech/Sidewalk Shade.mp3", (3.60, 78.60)),
+    "jazz_local_forecast": ("incompetech/Local Forecast - Elevator.mp3", (2.72, 84.66)),
+    "orchestra_thaxted": ("incompetech/Thaxted.mp3", (58.05, 125.41)),
+    "orchestra_heroic_age": ("incompetech/Heroic Age.mp3", (15.86, 82.31)),
+    "orchestra_five_armies": ("incompetech/Five Armies.mp3", (59.93, 148.54)),
+    "tropical_tiki_bar_mixer": ("incompetech/Tiki Bar Mixer.mp3", (56.82, 145.43)),
+    "tropical_island_meet_and_greet": ("incompetech/Island Meet and Greet.mp3", (29.91, 125.90)),
+    "tropical_beachfront_celebration": ("incompetech/Beachfront Celebration.mp3", (59.95, 139.95)),
+    "space_1990": ("incompetech/Space 1990.mp3", (47.37, 133.86)),
+    "space_voxel_revolution": ("incompetech/Voxel Revolution.mp3", (23.36, 102.05)),
+    "space_mesmerizing_galaxy": ("incompetech/Mesmerizing Galaxy Loop.mp3", "whole"),
+    "cartoon_sneaky_snitch": ("incompetech/Sneaky Snitch.mp3", (52.55, 118.75)),
+    "cartoon_quirky_dog": ("incompetech/Quirky Dog.mp3", (28.56, 115.33)),
+    "cartoon_jaunty_gumption": ("incompetech/Jaunty Gumption.mp3", (5.25, 110.46)),
+}
+THEME_KBPS = 64
+
+_KEVIN = "Kevin MacLeod (incompetech.com)"
+_INCOMPETECH = "https://incompetech.com/music/royalty-free/index.html?isrc="
+_JUNKALA = ("Juhani Junkala (SubspaceAudio)", "CC0 1.0", "https://opengameart.org/content/4-chiptunes-adventure")
+_LOFI_CHILL = ("HoliznaCC0", "CC0 1.0", "https://opengameart.org/content/lo-fi-and-chill-collection")
+_LOFI_HAPPY = ("HoliznaCC0", "CC0 1.0", "https://opengameart.org/content/happy-lo-fi-lofi-collection")
+
+# name -> (title, author, licence, source page). Every licence was checked on the track's own page.
+THEME_SOURCES = {
+    "chiptune_stage_select": ("Stage Select", *_JUNKALA),
+    "chiptune_stage_1": ("Stage 1", *_JUNKALA),
+    "chiptune_stage_2": ("Stage 2", *_JUNKALA),
+    "lofi_laundry_on_the_wire": ("Laundry On The Wire", *_LOFI_CHILL),
+    "lofi_poor_but_happy": ("Poor, But Happy", *_LOFI_HAPPY),
+    "lofi_new_shoes": ("New Shoes", *_LOFI_HAPPY),
+    "jazz_study_and_relax": ("Study And Relax", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1900030"),
+    "jazz_sidewalk_shade": ("Sidewalk Shade", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1200103"),
+    "jazz_local_forecast": ("Local Forecast - Elevator", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1300012"),
+    "orchestra_thaxted": ("Thaxted (Holst)", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1100051"),
+    "orchestra_heroic_age": ("Heroic Age", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1100848"),
+    "orchestra_five_armies": ("Five Armies", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1100875"),
+    "tropical_tiki_bar_mixer": ("Tiki Bar Mixer", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN2000006"),
+    "tropical_island_meet_and_greet": ("Island Meet and Greet", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN2000004"),
+    "tropical_beachfront_celebration": ("Beachfront Celebration", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1200022"),
+    "space_1990": ("Space 1990", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1200108"),
+    "space_voxel_revolution": ("Voxel Revolution", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN2000025"),
+    "space_mesmerizing_galaxy": ("Mesmerizing Galaxy", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN2300011"),
+    "cartoon_sneaky_snitch": ("Sneaky Snitch", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1100772"),
+    "cartoon_quirky_dog": ("Quirky Dog", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1500053"),
+    "cartoon_jaunty_gumption": ("Jaunty Gumption", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1300017"),
+}
+
+LICENCE_URLS = {"CC0 1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/"}
+
+
+def attribution(name):
+    """The credit line for a theme track, in the form its licence asks for."""
+    title, author, licence, url = THEME_SOURCES[name]
+    if licence == "CC BY 4.0" and author == _KEVIN:
+        return (f'"{title}" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: '
+                f"By Attribution 4.0, {LICENCE_URLS[licence]}")
+    return f'"{title}" by {author}, {url} ({licence})'
 
 
 # --- Which shop item plays which sound -----------------------------------------------------------

@@ -3168,5 +3168,215 @@
   "rms": -15.99999993550766,
   "kb": 15.73046875,
   "seam": ""
+ },
+ {
+  "name": "chiptune_stage_select",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 21.333356009070293,
+  "peak": -2.9267436265945435,
+  "rms": -16.2,
+  "kb": 168.830078125,
+  "seam": "jump 0.0000, level +12.2 dB"
+ },
+ {
+  "name": "chiptune_stage_1",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 41.1428798185941,
+  "peak": -4.204604625701904,
+  "rms": -16.0,
+  "kb": 312.408203125,
+  "seam": "jump 0.0000, level +11.4 dB"
+ },
+ {
+  "name": "chiptune_stage_2",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 56.10390022675737,
+  "peak": -5.384957790374756,
+  "rms": -16.0,
+  "kb": 406.8232421875,
+  "seam": "jump 0.0000, level +16.8 dB"
+ },
+ {
+  "name": "lofi_laundry_on_the_wire",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 84.0,
+  "peak": -1.0122000426054,
+  "rms": -18.3,
+  "kb": 573.6064453125,
+  "seam": "jump 0.0025, level -0.2 dB, seam match 1.00"
+ },
+ {
+  "name": "lofi_poor_but_happy",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 74.67006802721089,
+  "peak": -7.058181166648865,
+  "rms": -16.0,
+  "kb": 488.32421875,
+  "seam": "jump 0.0017, level -2.5 dB, seam match 0.77"
+ },
+ {
+  "name": "lofi_new_shoes",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 84.0,
+  "peak": -5.414014458656311,
+  "rms": -16.0,
+  "kb": 603.490234375,
+  "seam": "jump 0.0058, level +0.5 dB, seam match 1.00"
+ },
+ {
+  "name": "jazz_study_and_relax",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 106.66666666666667,
+  "peak": -2.4573951959609985,
+  "rms": -16.1,
+  "kb": 697.580078125,
+  "seam": "jump 0.0044, level +0.8 dB, seam match 1.00"
+ },
+ {
+  "name": "jazz_sidewalk_shade",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 75.00002267573696,
+  "peak": -1.0967929661273956,
+  "rms": -16.0,
+  "kb": 548.2275390625,
+  "seam": "jump 0.0018, level -3.3 dB, seam match 0.54"
+ },
+ {
+  "name": "jazz_local_forecast",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 81.95126984126985,
+  "peak": -1.0121994465589523,
+  "rms": -19.1,
+  "kb": 616.2578125,
+  "seam": "jump 0.0446, level +1.3 dB, seam match 0.46"
+ },
+ {
+  "name": "orchestra_thaxted",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 67.36267573696145,
+  "peak": -1.8669489026069641,
+  "rms": -16.1,
+  "kb": 428.603515625,
+  "seam": "jump 0.0017, level -0.4 dB, seam match 0.56"
+ },
+ {
+  "name": "orchestra_heroic_age",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 66.43913832199547,
+  "peak": -3.7835434079170227,
+  "rms": -16.1,
+  "kb": 500.45703125,
+  "seam": "jump 0.0327, level -0.9 dB, seam match 0.18"
+ },
+ {
+  "name": "orchestra_five_armies",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 88.59832199546486,
+  "peak": -5.691244006156921,
+  "rms": -16.2,
+  "kb": 622.7578125,
+  "seam": "jump 0.0033, level -0.7 dB, seam match 0.51"
+ },
+ {
+  "name": "tropical_tiki_bar_mixer",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 88.61403628117914,
+  "peak": -1.5118035674095154,
+  "rms": -16.1,
+  "kb": 756.8583984375,
+  "seam": "jump 0.0007, level -0.4 dB, seam match 0.56"
+ },
+ {
+  "name": "tropical_island_meet_and_greet",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 95.99986394557823,
+  "peak": -1.7304079234600067,
+  "rms": -16.1,
+  "kb": 785.9921875,
+  "seam": "jump 0.0300, level +0.5 dB, seam match 0.55"
+ },
+ {
+  "name": "tropical_beachfront_celebration",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 80.0,
+  "peak": -6.864424347877502,
+  "rms": -16.1,
+  "kb": 659.8759765625,
+  "seam": "jump 0.0014, level -6.6 dB, seam match 0.94"
+ },
+ {
+  "name": "space_1990",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 86.48648526077098,
+  "peak": -3.434320390224457,
+  "rms": -16.0,
+  "kb": 627.1669921875,
+  "seam": "jump 0.0086, level -0.4 dB, seam match 0.81"
+ },
+ {
+  "name": "space_voxel_revolution",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 78.68843537414966,
+  "peak": -4.021350741386414,
+  "rms": -16.1,
+  "kb": 545.2880859375,
+  "seam": "jump 0.0006, level +16.2 dB, seam match 0.74"
+ },
+ {
+  "name": "space_mesmerizing_galaxy",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 92.9173015873016,
+  "peak": -5.845606327056885,
+  "rms": -16.1,
+  "kb": 619.80859375,
+  "seam": "jump 0.0000, level +1.2 dB"
+ },
+ {
+  "name": "cartoon_sneaky_snitch",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 66.20707482993197,
+  "peak": -1.0122000426054,
+  "rms": -18.5,
+  "kb": 464.388671875,
+  "seam": "jump 0.0025, level -3.8 dB, seam match 0.96"
+ },
+ {
+  "name": "cartoon_quirky_dog",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 86.77968253968254,
+  "peak": -7.277129292488098,
+  "rms": -16.1,
+  "kb": 682.1982421875,
+  "seam": "jump 0.0175, level -2.2 dB, seam match 0.94"
+ },
+ {
+  "name": "cartoon_jaunty_gumption",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 105.20512471655329,
+  "peak": -6.280500888824463,
+  "rms": -16.1,
+  "kb": 857.25390625,
+  "seam": "jump 0.0006, level -4.0 dB, seam match 0.72"
  }
 ]

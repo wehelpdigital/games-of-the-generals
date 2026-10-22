@@ -325,8 +325,29 @@ difference between the first and last 50 ms).
 | entrance_bats | sfx | game | 1.29 | -11.3 | -16.0 | 11.2 |  |
 | entrance_hearts | sfx | game | 1.68 | -6.7 | -16.0 | 11.5 |  |
 | entrance_lanterns | sfx | game | 1.40 | -10.1 | -16.0 | 15.7 |  |
+| chiptune_stage_select | theme | music theme | 21.33 | -2.9 | -16.2 | 168.8 | jump 0.0000, level +12.2 dB |
+| chiptune_stage_1 | theme | music theme | 41.14 | -4.2 | -16.0 | 312.4 | jump 0.0000, level +11.4 dB |
+| chiptune_stage_2 | theme | music theme | 56.10 | -5.4 | -16.0 | 406.8 | jump 0.0000, level +16.8 dB |
+| lofi_laundry_on_the_wire | theme | music theme | 84.00 | -1.0 | -18.3 | 573.6 | jump 0.0025, level -0.2 dB, seam match 1.00 |
+| lofi_poor_but_happy | theme | music theme | 74.67 | -7.1 | -16.0 | 488.3 | jump 0.0017, level -2.5 dB, seam match 0.77 |
+| lofi_new_shoes | theme | music theme | 84.00 | -5.4 | -16.0 | 603.5 | jump 0.0058, level +0.5 dB, seam match 1.00 |
+| jazz_study_and_relax | theme | music theme | 106.67 | -2.5 | -16.1 | 697.6 | jump 0.0044, level +0.8 dB, seam match 1.00 |
+| jazz_sidewalk_shade | theme | music theme | 75.00 | -1.1 | -16.0 | 548.2 | jump 0.0018, level -3.3 dB, seam match 0.54 |
+| jazz_local_forecast | theme | music theme | 81.95 | -1.0 | -19.1 | 616.3 | jump 0.0446, level +1.3 dB, seam match 0.46 |
+| orchestra_thaxted | theme | music theme | 67.36 | -1.9 | -16.1 | 428.6 | jump 0.0017, level -0.4 dB, seam match 0.56 |
+| orchestra_heroic_age | theme | music theme | 66.44 | -3.8 | -16.1 | 500.5 | jump 0.0327, level -0.9 dB, seam match 0.18 |
+| orchestra_five_armies | theme | music theme | 88.60 | -5.7 | -16.2 | 622.8 | jump 0.0033, level -0.7 dB, seam match 0.51 |
+| tropical_tiki_bar_mixer | theme | music theme | 88.61 | -1.5 | -16.1 | 756.9 | jump 0.0007, level -0.4 dB, seam match 0.56 |
+| tropical_island_meet_and_greet | theme | music theme | 96.00 | -1.7 | -16.1 | 786.0 | jump 0.0300, level +0.5 dB, seam match 0.55 |
+| tropical_beachfront_celebration | theme | music theme | 80.00 | -6.9 | -16.1 | 659.9 | jump 0.0014, level -6.6 dB, seam match 0.94 |
+| space_1990 | theme | music theme | 86.49 | -3.4 | -16.0 | 627.2 | jump 0.0086, level -0.4 dB, seam match 0.81 |
+| space_voxel_revolution | theme | music theme | 78.69 | -4.0 | -16.1 | 545.3 | jump 0.0006, level +16.2 dB, seam match 0.74 |
+| space_mesmerizing_galaxy | theme | music theme | 92.92 | -5.8 | -16.1 | 619.8 | jump 0.0000, level +1.2 dB |
+| cartoon_sneaky_snitch | theme | music theme | 66.21 | -1.0 | -18.5 | 464.4 | jump 0.0025, level -3.8 dB, seam match 0.96 |
+| cartoon_quirky_dog | theme | music theme | 86.78 | -7.3 | -16.1 | 682.2 | jump 0.0175, level -2.2 dB, seam match 0.94 |
+| cartoon_jaunty_gumption | theme | music theme | 105.21 | -6.3 | -16.1 | 857.3 | jump 0.0006, level -4.0 dB, seam match 0.72 |
 
-Total: 317 files, 7.92 MB.
+Total: 317 files, 7.92 MB in the game; 21 music theme tracks, 11.69 MB, served by the website.
 
 ## Shop items
 
@@ -409,7 +430,7 @@ Which sound each item plays and why (listed, keyword or category default).
 | fjord_longhouse | Fjord Longhouse | equip_arena | category default |
 | frontier_town | Frontier Town | equip_arena | category default |
 | frozen_tundra | Frozen Tundra | equip_arena | category default |
-| great_wave_coast | Great Wave Coast | equip_water | keyword 'wave' |
+| great_wave_coast | Great Wave of Kanagawa | equip_water | keyword 'wave' |
 | halftone_city | Halftone City | equip_arena | category default |
 | harvest_farm | Harvest Farm | equip_arena | category default |
 | haunted_grove | Haunted Grove | equip_spooky | keyword 'haunt' |
@@ -633,6 +654,148 @@ Which sound each item plays and why (listed, keyword or category default).
 | clip_ufo_abduction | UFO Abduction | clash_hit | category default |
 | clip_wave_wipeout | Wave Wipeout | clash_hit | category default |
 | clip_wizard_fireball | Wizard Fireball | clash_hit | category default |
+
+### decor
+
+| Item | Name | Sound | Rule |
+|---|---|---|---|
+| decor_alarm_clock | Alarm Clock | (silent) | category default |
+| decor_antique_globe | Antique Globe | (silent) | category default |
+| decor_arcade_stick | Arcade Stick | (silent) | category default |
+| decor_astronaut | Astronaut Figure | (silent) | category default |
+| decor_bahay_kubo | Bahay Kubo | (silent) | category default |
+| decor_banderitas_post | Banderitas Post | (silent) | category default |
+| decor_banig_mat | Banig Mat | (silent) | category default |
+| decor_bankers_lamp | Banker's Lamp | (silent) | category default |
+| decor_bilao_kakanin | Bilao of Kakanin | (silent) | category default |
+| decor_binoculars | Binoculars | (silent) | category default |
+| decor_birthday_cake | Birthday Cake | (silent) | category default |
+| decor_book_stack | Stack of Books | (silent) | category default |
+| decor_bookends | Bookends | (silent) | category default |
+| decor_broken_column | Broken Column | (silent) | category default |
+| decor_bubble_tea | Bubble Tea | (silent) | category default |
+| decor_building_blocks | Building Blocks | (silent) | category default |
+| decor_buko_juice | Buko Juice | (silent) | category default |
+| decor_cactus_trio | Cactus Trio | (silent) | category default |
+| decor_candelabra | Candelabra | (silent) | category default |
+| decor_candle_trio | Candle Trio | (silent) | category default |
+| decor_candy_bucket | Trick-or-Treat Bucket | (silent) | category default |
+| decor_capiz_lamp | Capiz Lamp | (silent) | category default |
+| decor_castle_model | Castle Model | (silent) | category default |
+| decor_chess_clock | Chess Clock | (silent) | category default |
+| decor_cocoa_mug | Cocoa with Marshmallows | (silent) | category default |
+| decor_coffee_mug | Morning Coffee | (silent) | category default |
+| decor_comic_stack | Comic Stack | (silent) | category default |
+| decor_compass | Brass Compass | (silent) | category default |
+| decor_cookie_plate | Cookie Plate | (silent) | category default |
+| decor_corn_basket | Corn Basket | (silent) | category default |
+| decor_countdown_clock | Countdown Clock | (silent) | category default |
+| decor_cowboy_boots | Cowboy Boots | (silent) | category default |
+| decor_crystal_cluster | Crystal Cluster | (silent) | category default |
+| decor_cupcake_stand | Cupcake Stand | (silent) | category default |
+| decor_desk_fan | Electric Fan | (silent) | category default |
+| decor_desk_lamp | Desk Lamp | (silent) | category default |
+| decor_dice_tower | Dice Tower | (silent) | category default |
+| decor_donut_box | Box of Donuts | (silent) | category default |
+| decor_drinking_horn | Drinking Horn | (silent) | category default |
+| decor_field_phone | Field Telephone | (silent) | category default |
+| decor_field_radio | Field Radio | (silent) | category default |
+| decor_firefly_jar | Firefly Jar | (silent) | category default |
+| decor_flag_cup | Kalayaan Flag Cup | (silent) | category default |
+| decor_fruit_bowl | Fruit Bowl | (silent) | category default |
+| decor_game_console | Retro Console | (silent) | category default |
+| decor_gear_clock | Gear Clock | (silent) | category default |
+| decor_gift_stack | Gift Stack | (silent) | category default |
+| decor_gingerbread_house | Gingerbread House | (silent) | category default |
+| decor_globe | Desk Globe | (silent) | category default |
+| decor_goldfish_bowl | Goldfish Bowl | (silent) | category default |
+| decor_halo_halo | Halo-Halo | (silent) | category default |
+| decor_hamster_wheel | Hamster Wheel | (silent) | category default |
+| decor_harvest_pie | Harvest Pie | (silent) | category default |
+| decor_headphones | Headphones | (silent) | category default |
+| decor_heart_box | Heart Box of Chocolates | (silent) | category default |
+| decor_helmet_crate | Helmet on a Crate | (silent) | category default |
+| decor_hourglass | Hourglass | (silent) | category default |
+| decor_inkwell | Inkwell & Quill | (silent) | category default |
+| decor_jeepney_diecast | Jeepney Diecast | (silent) | category default |
+| decor_jerrycan | Jerrycan | (silent) | category default |
+| decor_kabuto_stand | Helmet Stand | (silent) | category default |
+| decor_kalesa_toy | Kalesa | (silent) | category default |
+| decor_lantern_pair | Red Lantern Pair | (silent) | category default |
+| decor_laptop | Laptop | (silent) | category default |
+| decor_love_letters | Love Letters | (silent) | category default |
+| decor_lucky_bamboo | Lucky Bamboo | (silent) | category default |
+| decor_magnifier | Magnifying Glass | (silent) | category default |
+| decor_marching_drum | Marching Drum | (silent) | category default |
+| decor_mecha_bust | Mecha Bust | (silent) | category default |
+| decor_medal_case | Medal Case | (silent) | category default |
+| decor_microphone | Stage Microphone | (silent) | category default |
+| decor_milkshake | Milkshake | (silent) | category default |
+| decor_mini_sphinx | Mini Sphinx | (silent) | category default |
+| decor_mushroom_log | Mushroom Log | (silent) | category default |
+| decor_napping_cat | Napping Cat | (silent) | category default |
+| decor_napping_dog | Napping Dog | (silent) | category default |
+| decor_neon_sign | Neon Sign | (silent) | category default |
+| decor_oil_lantern | Oil Lantern | (silent) | category default |
+| decor_old_camera | Vintage Camera | (silent) | category default |
+| decor_open_book | Open Book | (silent) | category default |
+| decor_orchid | Orchid | (silent) | category default |
+| decor_orrery | Solar System Model | (silent) | category default |
+| decor_pandesal_basket | Pandesal Basket | (silent) | category default |
+| decor_paper_boat | Paper Boat | (silent) | category default |
+| decor_party_hats | Party Hats | (silent) | category default |
+| decor_pencil_cup | Pencil Cup | (silent) | category default |
+| decor_periscope | Periscope | (silent) | category default |
+| decor_pin_map | Map with Pins | (silent) | category default |
+| decor_pine_bonsai | Pine Bonsai | (silent) | category default |
+| decor_pinwheel | Pinwheel | (silent) | category default |
+| decor_pizza_box | Pizza Night | (silent) | category default |
+| decor_popcorn | Popcorn Bucket | (silent) | category default |
+| decor_potted_fern | Potted Fern | (silent) | category default |
+| decor_pumpkin_candles | Pumpkin & Candles | (silent) | category default |
+| decor_puzzle_cube | Puzzle Cube | (silent) | category default |
+| decor_ramen_bowl | Ramen Bowl | (silent) | category default |
+| decor_rc_car | RC Car | (silent) | category default |
+| decor_record_player | Record Player | (silent) | category default |
+| decor_retro_radio | Retro Radio | (silent) | category default |
+| decor_retro_tv | Old TV | (silent) | category default |
+| decor_robot_kit | Robot Kit | (silent) | category default |
+| decor_salakot | Salakot on a Stand | (silent) | category default |
+| decor_sand_bucket | Sand Bucket | (silent) | category default |
+| decor_sandbags | Sandbag Wall | (silent) | category default |
+| decor_sari_sari | Sari-Sari Store | (silent) | category default |
+| decor_seashell_jar | Seashell Jar | (silent) | category default |
+| decor_ship_bottle | Ship in a Bottle | (silent) | category default |
+| decor_shuriken_board | Shuriken Board | (silent) | category default |
+| decor_shuttle_model | Space Shuttle Model | (silent) | category default |
+| decor_signal_lamp | Signal Lantern | (silent) | category default |
+| decor_skull_candle | Skull Candle | (silent) | category default |
+| decor_soda_can | Fizzy Soda | (silent) | category default |
+| decor_sorbetes_cart | Sorbetes Cart | (silent) | category default |
+| decor_specimen_jar | Specimen Jar | (silent) | category default |
+| decor_spellbook | Spellbook | (silent) | category default |
+| decor_spinning_top | Spinning Top | (silent) | category default |
+| decor_succulent_tray | Succulent Tray | (silent) | category default |
+| decor_sunflower_vase | Sunflower Vase | (silent) | category default |
+| decor_sungka | Sungka Board | (silent) | category default |
+| decor_supply_crate | Supply Crate | (silent) | category default |
+| decor_sushi_board | Sushi Board | (silent) | category default |
+| decor_synth | Little Synth | (silent) | category default |
+| decor_tabletop_tree | Tabletop Christmas Tree | (silent) | category default |
+| decor_taho_cup | Taho Cup | (silent) | category default |
+| decor_tangerines | Lucky Tangerines | (silent) | category default |
+| decor_tea_set | Tea Cup & Saucer | (silent) | category default |
+| decor_terrarium | Terrarium | (silent) | category default |
+| decor_toy_soldiers | Toy Soldier Squad | (silent) | category default |
+| decor_toy_train | Toy Train | (silent) | category default |
+| decor_treasure_scroll | Treasure Map Scroll | (silent) | category default |
+| decor_tricycle_toy | Tricycle Toy | (silent) | category default |
+| decor_trophy_shelf | Trophy Shelf | (silent) | category default |
+| decor_tulips | Tulips | (silent) | category default |
+| decor_turon_plate | Turon Plate | (silent) | category default |
+| decor_turtle_tank | Turtle Tank | (silent) | category default |
+| decor_typewriter | Typewriter | (silent) | category default |
+| decor_ufo_lamp | UFO Lamp | (silent) | category default |
 
 ### entrance
 
@@ -973,6 +1136,259 @@ Which sound each item plays and why (listed, keyword or category default).
 | topper_coffee_mug | Coffee Mug | topper_clink | keyword 'mug' |
 | topper_comic_burst | Comic Burst | topper_pop | category default |
 | topper_cornucopia | Cornucopia | topper_pop | category default |
+| topper_country_ad | Andorra Flag | topper_flag | keyword 'flag' |
+| topper_country_ae | United Arab Emirates Flag | topper_flag | keyword 'flag' |
+| topper_country_af | Afghanistan Flag | topper_flag | keyword 'flag' |
+| topper_country_ag | Antigua and Barbuda Flag | topper_flag | keyword 'flag' |
+| topper_country_ai | Anguilla Flag | topper_flag | keyword 'flag' |
+| topper_country_al | Albania Flag | topper_flag | keyword 'flag' |
+| topper_country_am | Armenia Flag | topper_flag | keyword 'flag' |
+| topper_country_ao | Angola Flag | topper_flag | keyword 'flag' |
+| topper_country_aq | Antarctica Flag | topper_flag | keyword 'flag' |
+| topper_country_ar | Argentina Flag | topper_flag | keyword 'flag' |
+| topper_country_as | American Samoa Flag | topper_flag | keyword 'flag' |
+| topper_country_at | Austria Flag | topper_flag | keyword 'flag' |
+| topper_country_au | Australia Flag | topper_flag | keyword 'flag' |
+| topper_country_aw | Aruba Flag | topper_flag | keyword 'flag' |
+| topper_country_ax | Aland Islands Flag | topper_flag | keyword 'flag' |
+| topper_country_az | Azerbaijan Flag | topper_flag | keyword 'flag' |
+| topper_country_ba | Bosnia and Herzegovina Flag | topper_flag | keyword 'flag' |
+| topper_country_bb | Barbados Flag | topper_flag | keyword 'flag' |
+| topper_country_bd | Bangladesh Flag | topper_flag | keyword 'flag' |
+| topper_country_be | Belgium Flag | topper_flag | keyword 'flag' |
+| topper_country_bf | Burkina Faso Flag | topper_flag | keyword 'flag' |
+| topper_country_bg | Bulgaria Flag | topper_flag | keyword 'flag' |
+| topper_country_bh | Bahrain Flag | topper_flag | keyword 'flag' |
+| topper_country_bi | Burundi Flag | topper_flag | keyword 'flag' |
+| topper_country_bj | Benin Flag | topper_flag | keyword 'flag' |
+| topper_country_bl | Saint Barthélemy Flag | topper_flag | keyword 'flag' |
+| topper_country_bm | Bermuda Flag | topper_flag | keyword 'flag' |
+| topper_country_bn | Brunei Flag | topper_flag | keyword 'flag' |
+| topper_country_bo | Bolivia Flag | topper_flag | keyword 'flag' |
+| topper_country_bq | Caribbean Netherlands Flag | topper_flag | keyword 'flag' |
+| topper_country_br | Brazil Flag | topper_flag | keyword 'flag' |
+| topper_country_bs | Bahamas Flag | topper_flag | keyword 'flag' |
+| topper_country_bt | Bhutan Flag | topper_flag | keyword 'flag' |
+| topper_country_bv | Bouvet Island Flag | topper_flag | keyword 'flag' |
+| topper_country_bw | Botswana Flag | topper_flag | keyword 'flag' |
+| topper_country_by | Belarus Flag | topper_flag | keyword 'flag' |
+| topper_country_bz | Belize Flag | topper_flag | keyword 'flag' |
+| topper_country_ca | Canada Flag | topper_flag | keyword 'flag' |
+| topper_country_cc | Cocos Islands Flag | topper_flag | keyword 'flag' |
+| topper_country_cd | Democratic Republic of the Congo Flag | topper_flag | keyword 'flag' |
+| topper_country_cf | Central African Republic Flag | topper_flag | keyword 'flag' |
+| topper_country_cg | Republic of the Congo Flag | topper_flag | keyword 'flag' |
+| topper_country_ch | Switzerland Flag | topper_flag | keyword 'flag' |
+| topper_country_ci | Côte d'Ivoire Flag | topper_flag | keyword 'flag' |
+| topper_country_ck | Cook Islands Flag | topper_flag | keyword 'flag' |
+| topper_country_cl | Chile Flag | topper_flag | keyword 'flag' |
+| topper_country_cm | Cameroon Flag | topper_flag | keyword 'flag' |
+| topper_country_cn | China Flag | topper_flag | keyword 'flag' |
+| topper_country_co | Colombia Flag | topper_flag | keyword 'flag' |
+| topper_country_cr | Costa Rica Flag | topper_flag | keyword 'flag' |
+| topper_country_cu | Cuba Flag | topper_flag | keyword 'flag' |
+| topper_country_cv | Cabo Verde Flag | topper_flag | keyword 'flag' |
+| topper_country_cw | Curaçao Flag | topper_flag | keyword 'flag' |
+| topper_country_cx | Christmas Island Flag | topper_flag | keyword 'flag' |
+| topper_country_cy | Cyprus Flag | topper_flag | keyword 'flag' |
+| topper_country_cz | Czechia Flag | topper_flag | keyword 'flag' |
+| topper_country_de | Germany Flag | topper_flag | keyword 'flag' |
+| topper_country_dj | Djibouti Flag | topper_flag | keyword 'flag' |
+| topper_country_dk | Denmark Flag | topper_flag | keyword 'flag' |
+| topper_country_dm | Dominica Flag | topper_flag | keyword 'flag' |
+| topper_country_do | Dominican Republic Flag | topper_flag | keyword 'flag' |
+| topper_country_dz | Algeria Flag | topper_flag | keyword 'flag' |
+| topper_country_ec | Ecuador Flag | topper_flag | keyword 'flag' |
+| topper_country_ee | Estonia Flag | topper_flag | keyword 'flag' |
+| topper_country_eg | Egypt Flag | topper_flag | keyword 'flag' |
+| topper_country_eh | Western Sahara Flag | topper_flag | keyword 'flag' |
+| topper_country_er | Eritrea Flag | topper_flag | keyword 'flag' |
+| topper_country_es | Spain Flag | topper_flag | keyword 'flag' |
+| topper_country_et | Ethiopia Flag | topper_flag | keyword 'flag' |
+| topper_country_fi | Finland Flag | topper_flag | keyword 'flag' |
+| topper_country_fj | Fiji Flag | topper_flag | keyword 'flag' |
+| topper_country_fk | Falkland Islands Flag | topper_flag | keyword 'flag' |
+| topper_country_fm | Micronesia Flag | topper_flag | keyword 'flag' |
+| topper_country_fo | Faroe Islands Flag | topper_flag | keyword 'flag' |
+| topper_country_fr | France Flag | topper_flag | keyword 'flag' |
+| topper_country_ga | Gabon Flag | topper_flag | keyword 'flag' |
+| topper_country_gb | United Kingdom Flag | topper_flag | keyword 'flag' |
+| topper_country_gb_eng | England Flag | topper_flag | keyword 'flag' |
+| topper_country_gb_nir | Northern Ireland Flag | topper_flag | keyword 'flag' |
+| topper_country_gb_sct | Scotland Flag | topper_flag | keyword 'flag' |
+| topper_country_gb_wls | Wales Flag | topper_flag | keyword 'flag' |
+| topper_country_gd | Grenada Flag | topper_flag | keyword 'flag' |
+| topper_country_ge | Georgia Flag | topper_flag | keyword 'flag' |
+| topper_country_gf | French Guiana Flag | topper_flag | keyword 'flag' |
+| topper_country_gg | Guernsey Flag | topper_flag | keyword 'flag' |
+| topper_country_gh | Ghana Flag | topper_flag | keyword 'flag' |
+| topper_country_gi | Gibraltar Flag | topper_flag | keyword 'flag' |
+| topper_country_gl | Greenland Flag | topper_flag | keyword 'flag' |
+| topper_country_gm | Gambia Flag | topper_flag | keyword 'flag' |
+| topper_country_gn | Guinea Flag | topper_flag | keyword 'flag' |
+| topper_country_gp | Guadeloupe Flag | topper_flag | keyword 'flag' |
+| topper_country_gq | Equatorial Guinea Flag | topper_flag | keyword 'flag' |
+| topper_country_gr | Greece Flag | topper_flag | keyword 'flag' |
+| topper_country_gs | South Georgia Flag | topper_flag | keyword 'flag' |
+| topper_country_gt | Guatemala Flag | topper_flag | keyword 'flag' |
+| topper_country_gu | Guam Flag | topper_flag | keyword 'flag' |
+| topper_country_gw | Guinea-Bissau Flag | topper_flag | keyword 'flag' |
+| topper_country_gy | Guyana Flag | topper_flag | keyword 'flag' |
+| topper_country_hk | Hong Kong Flag | topper_flag | keyword 'flag' |
+| topper_country_hm | Heard Island and McDonald Islands Flag | topper_flag | keyword 'flag' |
+| topper_country_hn | Honduras Flag | topper_flag | keyword 'flag' |
+| topper_country_hr | Croatia Flag | topper_flag | keyword 'flag' |
+| topper_country_ht | Haiti Flag | topper_flag | keyword 'flag' |
+| topper_country_hu | Hungary Flag | topper_flag | keyword 'flag' |
+| topper_country_id | Indonesia Flag | topper_flag | keyword 'flag' |
+| topper_country_ie | Ireland Flag | topper_flag | keyword 'flag' |
+| topper_country_il | Israel Flag | topper_flag | keyword 'flag' |
+| topper_country_im | Isle of Man Flag | topper_flag | keyword 'flag' |
+| topper_country_in | India Flag | topper_flag | keyword 'flag' |
+| topper_country_io | British Indian Ocean Territory Flag | topper_flag | keyword 'flag' |
+| topper_country_iq | Iraq Flag | topper_flag | keyword 'flag' |
+| topper_country_ir | Iran Flag | topper_flag | keyword 'flag' |
+| topper_country_is | Iceland Flag | topper_flag | keyword 'flag' |
+| topper_country_it | Italy Flag | topper_flag | keyword 'flag' |
+| topper_country_je | Jersey Flag | topper_flag | keyword 'flag' |
+| topper_country_jm | Jamaica Flag | topper_flag | keyword 'flag' |
+| topper_country_jo | Jordan Flag | topper_flag | keyword 'flag' |
+| topper_country_jp | Japan Flag | topper_flag | keyword 'flag' |
+| topper_country_ke | Kenya Flag | topper_flag | keyword 'flag' |
+| topper_country_kg | Kyrgyzstan Flag | topper_flag | keyword 'flag' |
+| topper_country_kh | Cambodia Flag | topper_flag | keyword 'flag' |
+| topper_country_ki | Kiribati Flag | topper_flag | keyword 'flag' |
+| topper_country_km | Comoros Flag | topper_flag | keyword 'flag' |
+| topper_country_kn | Saint Kitts and Nevis Flag | topper_flag | keyword 'flag' |
+| topper_country_kp | North Korea Flag | topper_flag | keyword 'flag' |
+| topper_country_kr | South Korea Flag | topper_flag | keyword 'flag' |
+| topper_country_kw | Kuwait Flag | topper_flag | keyword 'flag' |
+| topper_country_ky | Cayman Islands Flag | topper_flag | keyword 'flag' |
+| topper_country_kz | Kazakhstan Flag | topper_flag | keyword 'flag' |
+| topper_country_la | Laos Flag | topper_flag | keyword 'flag' |
+| topper_country_lb | Lebanon Flag | topper_flag | keyword 'flag' |
+| topper_country_lc | Saint Lucia Flag | topper_flag | keyword 'flag' |
+| topper_country_li | Liechtenstein Flag | topper_flag | keyword 'flag' |
+| topper_country_lk | Sri Lanka Flag | topper_flag | keyword 'flag' |
+| topper_country_lr | Liberia Flag | topper_flag | keyword 'flag' |
+| topper_country_ls | Lesotho Flag | topper_flag | keyword 'flag' |
+| topper_country_lt | Lithuania Flag | topper_flag | keyword 'flag' |
+| topper_country_lu | Luxembourg Flag | topper_flag | keyword 'flag' |
+| topper_country_lv | Latvia Flag | topper_flag | keyword 'flag' |
+| topper_country_ly | Libya Flag | topper_flag | keyword 'flag' |
+| topper_country_ma | Morocco Flag | topper_flag | keyword 'flag' |
+| topper_country_mc | Monaco Flag | topper_flag | keyword 'flag' |
+| topper_country_md | Moldova Flag | topper_flag | keyword 'flag' |
+| topper_country_me | Montenegro Flag | topper_flag | keyword 'flag' |
+| topper_country_mf | Saint Martin Flag | topper_flag | keyword 'flag' |
+| topper_country_mg | Madagascar Flag | topper_flag | keyword 'flag' |
+| topper_country_mh | Marshall Islands Flag | topper_flag | keyword 'flag' |
+| topper_country_mk | North Macedonia Flag | topper_flag | keyword 'flag' |
+| topper_country_ml | Mali Flag | topper_flag | keyword 'flag' |
+| topper_country_mm | Myanmar Flag | topper_flag | keyword 'flag' |
+| topper_country_mn | Mongolia Flag | topper_flag | keyword 'flag' |
+| topper_country_mo | Macau Flag | topper_flag | keyword 'flag' |
+| topper_country_mp | Northern Mariana Islands Flag | topper_flag | keyword 'flag' |
+| topper_country_mq | Martinique Flag | topper_flag | keyword 'flag' |
+| topper_country_mr | Mauritania Flag | topper_flag | keyword 'flag' |
+| topper_country_ms | Montserrat Flag | topper_flag | keyword 'flag' |
+| topper_country_mt | Malta Flag | topper_flag | keyword 'flag' |
+| topper_country_mu | Mauritius Flag | topper_flag | keyword 'flag' |
+| topper_country_mv | Maldives Flag | topper_flag | keyword 'flag' |
+| topper_country_mw | Malawi Flag | topper_flag | keyword 'flag' |
+| topper_country_mx | Mexico Flag | topper_flag | keyword 'flag' |
+| topper_country_my | Malaysia Flag | topper_flag | keyword 'flag' |
+| topper_country_mz | Mozambique Flag | topper_flag | keyword 'flag' |
+| topper_country_na | Namibia Flag | topper_flag | keyword 'flag' |
+| topper_country_nc | New Caledonia Flag | topper_flag | keyword 'flag' |
+| topper_country_ne | Niger Flag | topper_flag | keyword 'flag' |
+| topper_country_nf | Norfolk Island Flag | topper_flag | keyword 'flag' |
+| topper_country_ng | Nigeria Flag | topper_flag | keyword 'flag' |
+| topper_country_ni | Nicaragua Flag | topper_flag | keyword 'flag' |
+| topper_country_nl | Netherlands Flag | topper_flag | keyword 'flag' |
+| topper_country_no | Norway Flag | topper_flag | keyword 'flag' |
+| topper_country_np | Nepal Flag | topper_flag | keyword 'flag' |
+| topper_country_nr | Nauru Flag | topper_flag | keyword 'flag' |
+| topper_country_nu | Niue Flag | topper_flag | keyword 'flag' |
+| topper_country_nz | New Zealand Flag | topper_flag | keyword 'flag' |
+| topper_country_om | Oman Flag | topper_flag | keyword 'flag' |
+| topper_country_pa | Panama Flag | topper_flag | keyword 'flag' |
+| topper_country_pe | Peru Flag | topper_flag | keyword 'flag' |
+| topper_country_pf | French Polynesia Flag | topper_flag | keyword 'flag' |
+| topper_country_pg | Papua New Guinea Flag | topper_flag | keyword 'flag' |
+| topper_country_pk | Pakistan Flag | topper_flag | keyword 'flag' |
+| topper_country_pl | Poland Flag | topper_flag | keyword 'flag' |
+| topper_country_pm | Saint Pierre and Miquelon Flag | topper_flag | keyword 'flag' |
+| topper_country_pn | Pitcairn Flag | topper_flag | keyword 'flag' |
+| topper_country_pr | Puerto Rico Flag | topper_flag | keyword 'flag' |
+| topper_country_ps | Palestine Flag | topper_flag | keyword 'flag' |
+| topper_country_pt | Portugal Flag | topper_flag | keyword 'flag' |
+| topper_country_pw | Palau Flag | topper_flag | keyword 'flag' |
+| topper_country_py | Paraguay Flag | topper_flag | keyword 'flag' |
+| topper_country_qa | Qatar Flag | topper_flag | keyword 'flag' |
+| topper_country_re | Réunion Flag | topper_flag | keyword 'flag' |
+| topper_country_ro | Romania Flag | topper_flag | keyword 'flag' |
+| topper_country_rs | Serbia Flag | topper_flag | keyword 'flag' |
+| topper_country_ru | Russia Flag | topper_flag | keyword 'flag' |
+| topper_country_rw | Rwanda Flag | equip_sweet | keyword 'wand' |
+| topper_country_sa | Saudi Arabia Flag | topper_flag | keyword 'flag' |
+| topper_country_sb | Solomon Islands Flag | topper_flag | keyword 'flag' |
+| topper_country_sc | Seychelles Flag | topper_flag | keyword 'flag' |
+| topper_country_sd | Sudan Flag | topper_flag | keyword 'flag' |
+| topper_country_se | Sweden Flag | topper_flag | keyword 'flag' |
+| topper_country_sg | Singapore Flag | topper_flag | keyword 'flag' |
+| topper_country_sh | Saint Helena Flag | topper_flag | keyword 'flag' |
+| topper_country_si | Slovenia Flag | topper_flag | keyword 'flag' |
+| topper_country_sj | Svalbard and Jan Mayen Flag | topper_flag | keyword 'flag' |
+| topper_country_sk | Slovakia Flag | topper_flag | keyword 'flag' |
+| topper_country_sl | Sierra Leone Flag | topper_flag | keyword 'flag' |
+| topper_country_sm | San Marino Flag | topper_flag | keyword 'flag' |
+| topper_country_sn | Senegal Flag | topper_flag | keyword 'flag' |
+| topper_country_so | Somalia Flag | topper_flag | keyword 'flag' |
+| topper_country_sr | Suriname Flag | topper_flag | keyword 'flag' |
+| topper_country_ss | South Sudan Flag | topper_flag | keyword 'flag' |
+| topper_country_st | Sao Tome and Principe Flag | topper_flag | keyword 'flag' |
+| topper_country_sv | El Salvador Flag | topper_flag | keyword 'flag' |
+| topper_country_sx | Sint Maarten Flag | topper_flag | keyword 'flag' |
+| topper_country_sy | Syria Flag | topper_flag | keyword 'flag' |
+| topper_country_sz | Eswatini Flag | topper_flag | keyword 'flag' |
+| topper_country_tc | Turks and Caicos Islands Flag | topper_flag | keyword 'flag' |
+| topper_country_td | Chad Flag | topper_flag | keyword 'flag' |
+| topper_country_tf | French Southern Territories Flag | topper_flag | keyword 'flag' |
+| topper_country_tg | Togo Flag | topper_flag | keyword 'flag' |
+| topper_country_th | Thailand Flag | topper_flag | keyword 'flag' |
+| topper_country_tj | Tajikistan Flag | topper_flag | keyword 'flag' |
+| topper_country_tk | Tokelau Flag | topper_flag | keyword 'flag' |
+| topper_country_tl | Timor-Leste Flag | topper_flag | keyword 'flag' |
+| topper_country_tm | Turkmenistan Flag | topper_flag | keyword 'flag' |
+| topper_country_tn | Tunisia Flag | topper_flag | keyword 'flag' |
+| topper_country_to | Tonga Flag | topper_flag | keyword 'flag' |
+| topper_country_tr | Türkiye Flag | topper_flag | keyword 'flag' |
+| topper_country_tt | Trinidad and Tobago Flag | topper_flag | keyword 'flag' |
+| topper_country_tv | Tuvalu Flag | topper_flag | keyword 'flag' |
+| topper_country_tw | Taiwan Flag | topper_flag | keyword 'flag' |
+| topper_country_tz | Tanzania Flag | topper_flag | keyword 'flag' |
+| topper_country_ua | Ukraine Flag | topper_flag | keyword 'flag' |
+| topper_country_ug | Uganda Flag | topper_flag | keyword 'flag' |
+| topper_country_um | U.S. Minor Outlying Islands Flag | topper_flag | keyword 'flag' |
+| topper_country_us | United States Flag | topper_flag | keyword 'flag' |
+| topper_country_uy | Uruguay Flag | topper_flag | keyword 'flag' |
+| topper_country_uz | Uzbekistan Flag | topper_flag | keyword 'flag' |
+| topper_country_va | Vatican City Flag | topper_flag | keyword 'flag' |
+| topper_country_vc | Saint Vincent and the Grenadines Flag | topper_flag | keyword 'flag' |
+| topper_country_ve | Venezuela Flag | topper_flag | keyword 'flag' |
+| topper_country_vg | British Virgin Islands Flag | topper_flag | keyword 'flag' |
+| topper_country_vi | U.S. Virgin Islands Flag | topper_flag | keyword 'flag' |
+| topper_country_vn | Vietnam Flag | topper_flag | keyword 'flag' |
+| topper_country_vu | Vanuatu Flag | topper_flag | keyword 'flag' |
+| topper_country_wf | Wallis and Futuna Flag | topper_flag | keyword 'flag' |
+| topper_country_ws | Samoa Flag | topper_flag | keyword 'flag' |
+| topper_country_xk | Kosovo Flag | topper_flag | keyword 'flag' |
+| topper_country_ye | Yemen Flag | topper_flag | keyword 'flag' |
+| topper_country_yt | Mayotte Flag | topper_flag | keyword 'flag' |
+| topper_country_za | South Africa Flag | topper_flag | keyword 'flag' |
+| topper_country_zm | Zambia Flag | topper_flag | keyword 'flag' |
+| topper_country_zw | Zimbabwe Flag | topper_flag | keyword 'flag' |
 | topper_cowboy_hat | Cowboy Hat | topper_pop | category default |
 | topper_crystal_ball | Crystal Ball | topper_chime | keyword 'crystal' |
 | topper_dino | Dino Buddy | topper_animal | keyword 'dino' |
@@ -1076,12 +1492,35 @@ Which sound each item plays and why (listed, keyword or category default).
 
 | Item | Name | Sound | Rule |
 |---|---|---|---|
+| bahay_kubo | Bahay Kubo | equip_icons | category default |
+| blueprint | Blueprint | equip_icons | category default |
+| bubblegum | Bubblegum Pink | equip_icons | category default |
 | candy | Cartoon Candy | equip_icons | category default |
+| capiz_narra | Capiz & Narra | equip_icons | category default |
+| chalkboard | Chalkboard | equip_icons | category default |
+| comic | Comic Book | equip_icons | category default |
+| deep_space | Deep Space | equip_icons | category default |
+| fiesta | Fiesta | equip_icons | category default |
+| frost | Frost | equip_icons | category default |
+| harvest_table | Harvest Table | equip_icons | category default |
+| holly_jolly | Holly Jolly | equip_icons | category default |
 | ink | Ink & Paper | equip_icons | category default |
+| jeepney | Jeepney | equip_icons | category default |
+| kawaii | Kawaii Pastel | equip_icons | category default |
 | minimal | Sleek Minimal | equip_icons | category default |
 | neon | Neon Cyber | equip_icons | category default |
+| ocean_breeze | Ocean Breeze | equip_icons | category default |
+| pinoy_pop | Pinoy Pop | equip_icons | category default |
 | pixel | Retro Pixel | equip_icons | category default |
+| red_lantern | Red Lantern | equip_icons | category default |
 | royal | Midnight Royal | equip_icons | category default |
+| sampaguita | Sampaguita | equip_icons | category default |
+| spooky_night | Spooky Night | equip_icons | category default |
+| spring_bloom | Spring Bloom | equip_icons | category default |
+| starfighter | Starfighter Ace | equip_icons | category default |
+| starship | Starship Console | equip_icons | category default |
+| strawberry | Strawberry Milk | equip_icons | category default |
+| sweetheart | Sweetheart | equip_icons | category default |
 | tactical | Tactical Ops | equip_icons | category default |
 | wood | Wood & Brass | equip_icons | category default |
 

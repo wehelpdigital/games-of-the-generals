@@ -2,9 +2,10 @@
 
 Every sound in the game is either CC0 1.0 (public domain: free for any use, no credit required) from the
 sources below, or synthesized by `tools/audio/sfxlib.py` (original, no licence needed). Many sounds mix both.
-Credit is given here anyway, with thanks.
+Credit is given here anyway, with thanks. The music themes players can pick in Settings add tracks under
+CC0 1.0 and CC BY 4.0 (credit required: the lines below, also shown on the game's Credits screen).
 
-Licence text: https://creativecommons.org/publicdomain/zero/1.0/
+Licence texts: https://creativecommons.org/publicdomain/zero/1.0/ and https://creativecommons.org/licenses/by/4.0/
 
 ## Sound effect packs
 
@@ -32,6 +33,53 @@ Licence text: https://creativecommons.org/publicdomain/zero/1.0/
 | music/match_a.ogg | Two Simple Game Music Loops: levelmusicloop-tigrun | qubodup | CC0 1.0 | https://opengameart.org/content/two-simple-game-music-loops |
 | music/match_b.ogg | Happy Adventure (Loop) | TinyWorlds | CC0 1.0 | https://opengameart.org/content/happy-adventure-loop |
 | music/match_c.ogg | Short Loops Background Music Pack: Just Saying Tho | hernandack | CC0 1.0 | https://opengameart.org/content/short-loops-background-music-pack |
+
+## Music themes
+
+Served by the website next to the web build (play/music/<name>.ogg, published by `tools/publish_music.py`),
+not shipped in the game. Each is a section of the track, looped, with its loudness evened out.
+
+| File | Track | Author | Licence | Source |
+|---|---|---|---|---|
+| themes/chiptune_stage_select.ogg | Stage Select | Juhani Junkala (SubspaceAudio) | CC0 1.0 | https://opengameart.org/content/4-chiptunes-adventure |
+| themes/chiptune_stage_1.ogg | Stage 1 | Juhani Junkala (SubspaceAudio) | CC0 1.0 | https://opengameart.org/content/4-chiptunes-adventure |
+| themes/chiptune_stage_2.ogg | Stage 2 | Juhani Junkala (SubspaceAudio) | CC0 1.0 | https://opengameart.org/content/4-chiptunes-adventure |
+| themes/lofi_laundry_on_the_wire.ogg | Laundry On The Wire | HoliznaCC0 | CC0 1.0 | https://opengameart.org/content/lo-fi-and-chill-collection |
+| themes/lofi_poor_but_happy.ogg | Poor, But Happy | HoliznaCC0 | CC0 1.0 | https://opengameart.org/content/happy-lo-fi-lofi-collection |
+| themes/lofi_new_shoes.ogg | New Shoes | HoliznaCC0 | CC0 1.0 | https://opengameart.org/content/happy-lo-fi-lofi-collection |
+| themes/jazz_study_and_relax.ogg | Study And Relax | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900030 |
+| themes/jazz_sidewalk_shade.ogg | Sidewalk Shade | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200103 |
+| themes/jazz_local_forecast.ogg | Local Forecast - Elevator | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300012 |
+| themes/orchestra_thaxted.ogg | Thaxted (Holst) | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100051 |
+| themes/orchestra_heroic_age.ogg | Heroic Age | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100848 |
+| themes/orchestra_five_armies.ogg | Five Armies | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100875 |
+| themes/tropical_tiki_bar_mixer.ogg | Tiki Bar Mixer | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN2000006 |
+| themes/tropical_island_meet_and_greet.ogg | Island Meet and Greet | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN2000004 |
+| themes/tropical_beachfront_celebration.ogg | Beachfront Celebration | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200022 |
+| themes/space_1990.ogg | Space 1990 | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200108 |
+| themes/space_voxel_revolution.ogg | Voxel Revolution | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN2000025 |
+| themes/space_mesmerizing_galaxy.ogg | Mesmerizing Galaxy | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN2300011 |
+| themes/cartoon_sneaky_snitch.ogg | Sneaky Snitch | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100772 |
+| themes/cartoon_quirky_dog.ogg | Quirky Dog | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500053 |
+| themes/cartoon_jaunty_gumption.ogg | Jaunty Gumption | Kevin MacLeod (incompetech.com) | CC BY 4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300017 |
+
+Attribution (CC BY 4.0):
+
+- "Study And Relax" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+- "Sidewalk Shade" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+- "Local Forecast - Elevator" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+- "Thaxted (Holst)" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+- "Heroic Age" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+- "Five Armies" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+- "Tiki Bar Mixer" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+- "Island Meet and Greet" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+- "Beachfront Celebration" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+- "Space 1990" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+- "Voxel Revolution" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+- "Mesmerizing Galaxy" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+- "Sneaky Snitch" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+- "Quirky Dog" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+- "Jaunty Gumption" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
 
 ## Per sound
 

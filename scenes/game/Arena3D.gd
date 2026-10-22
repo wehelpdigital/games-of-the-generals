@@ -1914,6 +1914,176 @@ func _decor_sari_sari_street() -> void:
 	_put(dog, _tube([nap + Vector3(0.6, GROUND_Y + 0.3, -0.1), nap + Vector3(0.9, GROUND_Y + 0.4, 0.2), nap + Vector3(0.7, GROUND_Y + 0.5, 0.45)], 0.06, 5, 0.4), Vector3.ZERO)
 
 
+# --- Fiesta Plaza --------------------------------------------------------------------------------
+
+## A higante: a giant festival puppet with a wide robe, waving arms and a big friendly head.
+func _higante(at: Vector3, robe: String, trim: String, skin: String, hair: String, cheek: String, ink: String) -> void:
+	var f := Vector3(-at.x, 0, -at.z).normalized()
+	var s := Vector3(f.z, 0, -f.x)
+	_put(robe, _lathe(PackedVector2Array([Vector2(1.4, 0.0), Vector2(1.25, 1.0), Vector2(0.9, 2.6), Vector2(0.62, 3.6), Vector2(0.0, 3.8)]), 14), at + Vector3(0, GROUND_Y, 0))
+	_put(trim, _torus(1.18, 1.42, 18), at + Vector3(0, GROUND_Y + 0.5, 0))
+	_put(trim, _torus(0.5, 0.75, 14), at + Vector3(0, GROUND_Y + 3.6, 0))
+	for side: float in [-1.0, 1.0]:
+		var shoulder := at + Vector3(0, GROUND_Y + 3.3, 0) + s * side * 0.7
+		var hand := shoulder + s * side * 1.4 + Vector3(0, 0.9 + side * 0.3, 0) + f * 0.3
+		_put(robe, _tube([shoulder, shoulder + s * side * 0.8 + Vector3(0, 0.2, 0), hand], 0.24, 6, 0.8), Vector3.ZERO)
+		_put(skin, _sphere(0.24), hand)
+	var head := at + Vector3(0, GROUND_Y + 4.75, 0)
+	_put(skin, _sphere(1.0), head, 0.0, Vector3(1.0, 1.08, 1.0))
+	_put(hair, _sphere(1.04), head + Vector3(0, 0.25, 0) - f * 0.12, 0.0, Vector3(1.0, 0.82, 1.0))
+	var whiskers := absf(at.x) > 16.0
+	for side: float in [-1.0, 1.0]:
+		_put(_toon("fp_eye_white", Color("fffaf0"), 0.0), _sphere(0.17), head + f * 0.88 + s * side * 0.33 + Vector3(0, 0.1, 0), 0.0, Vector3(1.0, 1.15, 0.6))
+		_put(ink, _sphere(0.09), head + f * 0.97 + s * side * 0.33 + Vector3(0, 0.08, 0))
+		_put(ink, _tube([head + f * 0.86 + s * side * 0.18 + Vector3(0, 0.38, 0), head + f * 0.84 + s * side * 0.36 + Vector3(0, 0.45, 0),
+			head + f * 0.78 + s * side * 0.52 + Vector3(0, 0.4, 0)], 0.045, 4), Vector3.ZERO)
+		_put(cheek, _sphere(0.13), head + f * 0.84 + s * side * 0.56 + Vector3(0, -0.24, 0), 0.0, Vector3(1.0, 0.7, 0.5))
+		if whiskers:
+			_put(hair, _tube([head + f * 0.98 + Vector3(0, -0.3, 0), head + f * 0.94 + s * side * 0.3 + Vector3(0, -0.36, 0),
+				head + f * 0.84 + s * side * 0.5 + Vector3(0, -0.24, 0)], 0.07, 5, 0.4), Vector3.ZERO)
+	_put(skin, _sphere(0.16), head + f * 1.0 + Vector3(0, -0.12, 0), 0.0, Vector3(0.9, 1.1, 1.0))
+	_put(_toon("fp_mouth", Color("c8342d"), 0.0), _tube([head + f * 0.88 + s * -0.2 + Vector3(0, -0.5, 0), head + f * 0.95 + Vector3(0, -0.58, 0),
+		head + f * 0.88 + s * 0.2 + Vector3(0, -0.5, 0)], 0.05, 4), Vector3.ZERO)
+
+
+func _decor_fiesta_plaza() -> void:
+	# The town plaza on fiesta day: an old stone church with a bell tower across the square, giant
+	# higante puppets, a bandstand, food stalls, banderitas everywhere and confetti in the air.
+	var stone := _toon("fp_stone", Color("e6d8bc"), 0.07)
+	var trim := _toon("fp_trim", Color("c8b088"), 0.05)
+	var dark := _toon("fp_dark", Color("4a342a"), 0.04)
+	var o := Vector3(-3.0, 0, -38.0)
+	var f := Vector3(0, 0, 1)
+	var s := Vector3(1, 0, 0)
+	_put(stone, _box(Vector3(16.0, 13.0, 3.0)), _at(o, f, s, Vector3(0, 6.5, 0)))
+	_put(stone, _slab(PackedVector2Array([Vector2(-8.0, 0.0), Vector2(8.0, 0.0), Vector2(0.0, 4.6)]), 3.0, 0.05), _at(o, f, s, Vector3(0, 13.4, 0)))
+	_put(trim, _box(Vector3(17.0, 0.55, 3.5)), _at(o, f, s, Vector3(0, 13.2, 0)))
+	_put(trim, _box(Vector3(16.4, 0.45, 3.3)), _at(o, f, s, Vector3(0, 6.9, 0)))
+	for x: float in [-7.4, -3.1, 3.1, 7.4]:
+		_put(trim, _box(Vector3(0.9, 12.6, 0.4)), _at(o, f, s, Vector3(x, 6.4, 1.6)))
+	_put(dark, _box(Vector3(3.2, 4.4, 0.2)), _at(o, f, s, Vector3(0, 2.2, 1.55)))
+	_put(dark, _cyl(1.6, 1.6, 0.2, 16), _at(o, f, s, Vector3(0, 4.4, 1.55)), 0.0, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	_put(trim, _torus(1.6, 2.05, 20), _at(o, f, s, Vector3(0, 4.4, 1.5)), 0.0, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	for x: float in [-5.3, 5.3]:
+		_put(dark, _box(Vector3(1.2, 1.8, 0.2)), _at(o, f, s, Vector3(x, 9.4, 1.55)))
+		_put(dark, _cyl(0.6, 0.6, 0.2, 12), _at(o, f, s, Vector3(x, 10.3, 1.55)), 0.0, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	_put(_glow("fp_oculus", Color("ffc85a"), 1.2), _cyl(1.1, 1.1, 0.2, 18), _at(o, f, s, Vector3(0, 15.0, 1.55)), 0.0, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	_put(trim, _torus(1.1, 1.45, 20), _at(o, f, s, Vector3(0, 15.0, 1.5)), 0.0, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	for k in 3:
+		_put(trim, _box(Vector3(7.0 - k * 1.0, 0.3, 1.0)), _at(o, f, s, Vector3(0, 0.15 + k * 0.3, 2.0 + (2 - k) * 0.9)))
+	# The bell tower: three tiers, arched openings and a bell, under a dome.
+	var tower := _at(o, f, s, Vector3(11.5, 0.0, 0.0))
+	_put(stone, _box(Vector3(5.0, 14.5, 5.0)), tower + Vector3(0, 7.25, 0))
+	_put(trim, _box(Vector3(5.6, 0.5, 5.6)), tower + Vector3(0, 14.6, 0))
+	_put(stone, _box(Vector3(4.2, 5.0, 4.2)), tower + Vector3(0, 17.3, 0))
+	for k in 4:
+		var a := k * PI / 2.0
+		var out := Vector3(sin(a), 0, cos(a))
+		_put(dark, _box(Vector3(1.6, 2.6, 0.2)), tower + out * 2.05 + Vector3(0, 17.0, 0), a)
+		_put(dark, _cyl(0.8, 0.8, 0.2, 12), tower + out * 2.05 + Vector3(0, 18.3, 0), a, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	_put(_toon("fp_bell", Color("d8a03a"), 0.04), _lathe(PackedVector2Array([Vector2(0.75, 0.0), Vector2(0.62, 0.25), Vector2(0.42, 0.9), Vector2(0.3, 1.1), Vector2(0.0, 1.15)]), 12),
+		tower + Vector3(0, 16.4, 0))
+	_put(trim, _box(Vector3(4.8, 0.45, 4.8)), tower + Vector3(0, 19.95, 0))
+	_put(stone, _box(Vector3(3.3, 2.6, 3.3)), tower + Vector3(0, 21.5, 0))
+	_put(_toon("fp_dome", Color("c86a3a"), 0.05), _lathe(PackedVector2Array([Vector2(2.0, 0.0), Vector2(1.85, 0.8), Vector2(1.3, 1.7), Vector2(0.5, 2.3), Vector2(0.0, 2.45)]), 14),
+		tower + Vector3(0, 22.8, 0))
+	_put(trim, _sphere(0.35), tower + Vector3(0, 25.5, 0))
+	# The bandstand: an octagon with white columns and a red pagoda roof.
+	var white := _toon("fp_white", Color("f6f2e8"), 0.05)
+	var band := Vector3(19.0, 0, -13.0)
+	_put(white, _frustum8(3.4, 3.1, 1.0), band + Vector3(0, GROUND_Y + 0.5, 0))
+	for k in 8:
+		var a := TAU * k / 8.0
+		_put(white, _cyl(0.14, 0.16, 2.8, 6), band + Vector3(cos(a) * 2.7, GROUND_Y + 2.4, sin(a) * 2.7))
+		var b := TAU * (k + 0.5) / 8.0
+		if k != 3:
+			_put(white, _box(Vector3(0.1, 0.5, 2.0)), band + Vector3(cos(b) * 2.55, GROUND_Y + 1.35, sin(b) * 2.55), b)
+	_put(_toon("fp_roof", Color("c8342d"), 0.06), _lathe(PackedVector2Array([Vector2(3.8, 0.0), Vector2(3.1, 0.55), Vector2(1.6, 1.5), Vector2(0.35, 2.3), Vector2(0.0, 2.6)]), 16),
+		band + Vector3(0, GROUND_Y + 3.75, 0))
+	_put(_toon("fp_gold", Color("ffcf3f"), 0.04), _sphere(0.3), band + Vector3(0, GROUND_Y + 6.5, 0))
+	# Higantes: giant festival puppets round the square.
+	var skin := _toon("fp_skin", Color("e8b48a"), 0.05)
+	var hair := _toon("fp_hair", Color("2a1a14"), 0.05)
+	var cheek := _toon("fp_cheek", Color("ff8a8a"), 0.0)
+	var ink := _toon("fp_ink", Color("1d1736"), 0.0)
+	var robes := [[Color("ff3d7f"), Color("ffcf3f")], [Color("2fb8ff"), Color("ffffff")], [Color("27c98f"), Color("ff8a1f")], [Color("8a4ad6"), Color("ffcf3f")]]
+	var spots := [Vector3(-15.0, 0, -14.0), Vector3(-18.5, 0, 4.0), Vector3(17.0, 0, 5.0), Vector3(8.0, 0, -17.0)]
+	for k in spots.size():
+		_higante(spots[k], _toon("fp_robe_%d" % k, robes[k][0], 0.05), _toon("fp_robe_trim_%d" % k, robes[k][1], 0.04), skin, hair, cheek, ink)
+	# Food stalls with striped awnings.
+	var awnings := [_toon("fp_awning_r", Color("ff3d7f"), 0.03), _toon("fp_awning_w", Color("fff6e8"), 0.03), _toon("fp_awning_y", Color("ffcf3f"), 0.03),
+		_toon("fp_awning_g", Color("27c98f"), 0.03)]
+	var counter := _toon("fp_counter", Color("b8743a"), 0.04)
+	var goods := [_toon("fp_good_a", Color("ff8a1f"), 0.03), _toon("fp_good_b", Color("e8342c"), 0.03), _toon("fp_good_c", Color("ffe08a"), 0.03)]
+	var stalls := [Vector3(-12.0, 0, -20.0), Vector3(12.0, 0, -22.0), Vector3(-22.0, 0, -5.0), Vector3(23.0, 0, -2.0)]
+	for n in stalls.size():
+		var at: Vector3 = stalls[n]
+		var sf := Vector3(-at.x, 0, -at.z).normalized()
+		var ss := Vector3(sf.z, 0, -sf.x)
+		var yaw := atan2(sf.x, sf.z)
+		_put(counter, _box(Vector3(3.0, 1.0, 1.0)), _at(at, sf, ss, Vector3(0, 0.5, 0.4)), yaw)
+		for x: float in [-1.4, 1.4]:
+			for z: float in [-0.6, 0.8]:
+				_put(counter, _cyl(0.06, 0.06, 2.6, 5), _at(at, sf, ss, Vector3(x, 1.3, z)))
+		for k in 6:
+			_put(awnings[1] if k % 2 == 1 else awnings[[0, 2, 3, 0][n]], _box(Vector3(0.52, 0.08, 1.9)), _at(at, sf, ss, Vector3(-1.3 + k * 0.52, 2.65, 0.2)), yaw,
+				Vector3.ONE, Vector3(-0.2, 0, 0))
+		for k in 5:
+			_put(goods[k % goods.size()], _sphere(0.18), _at(at, sf, ss, Vector3(-1.0 + k * 0.5, 1.15, 0.5)))
+	# Bamboo poles strung with banderitas round the plaza, palms behind.
+	var bamboo := _toon("fp_bamboo", Color("c8b060"), 0.04)
+	var rope := _toon("fp_rope", Color("6a4a2a"), 0.0)
+	var flags := [_toon("fp_flag_r", Color("ff3d7f"), 0.0), _toon("fp_flag_y", Color("ffcf3f"), 0.0), _toon("fp_flag_b", Color("2fb8ff"), 0.0),
+		_toon("fp_flag_g", Color("27c98f"), 0.0), _toon("fp_flag_o", Color("ff8a1f"), 0.0)]
+	var poles: Array = []
+	for k in 12:
+		var a := TAU * k / 12.0 + 0.13
+		var at := Vector3(cos(a), 0, sin(a)) * 14.0
+		if _off_tables(at, 0.6) and not _in_front(at):
+			_put(bamboo, _cyl(0.1, 0.13, 6.4, 6), at + Vector3(0, GROUND_Y + 3.2, 0))
+			poles.append(at)
+	for k in poles.size():
+		var a: Vector3 = poles[k]
+		var b: Vector3 = poles[(k + 1) % poles.size()]
+		if a.distance_to(b) < 12.0:
+			_bunting(a + Vector3(0, GROUND_Y + 6.0, 0), b + Vector3(0, GROUND_Y + 6.0, 0), 0.9, rope, flags, 12)
+	for k in poles.size():
+		var a: Vector3 = poles[k]
+		if a.z < -6.0:
+			_bunting(a + Vector3(0, GROUND_Y + 5.8, 0), o + Vector3(a.x * 0.4, GROUND_Y + 12.5, 1.5), 2.4, rope, flags, 18)
+	var trunk := _toon("fp_palm", Color("a8783a"), 0.04)
+	var frond := _toon("fp_frond", Color("3fa04a"), 0.04)
+	var nut := _toon("fp_nut", Color("6a4a22"), 0.03)
+	for at in _ring(12, 26.0, 34.0):
+		if not _in_front(at) and absf(at.x - o.x) > 12.0:
+			_palm(at, _rng.randf_range(5.0, 7.0), trunk, frond, nut)
+	# Old stone-and-wood houses round the square, capiz windows upstairs under tile roofs.
+	var lower := _toon("fp_house_stone", Color("d8c8a8"), 0.06)
+	var upper := [_toon("fp_house_wood", Color("a8643a"), 0.06), _toon("fp_house_wood_b", Color("8a4a2a"), 0.06)]
+	var pane := _toon("fp_capiz", Color("f4ead2"), 0.0)
+	var tile := _toon("fp_tile_roof", Color("c8643a"), 0.06)
+	var h := 0
+	for at in _ring(18, 36.0, 42.0):
+		if _in_front(at) or absf(at.x - o.x) < 13.0 and at.z < -25.0:
+			continue
+		var yaw := atan2(at.x, at.z)
+		var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+		var hs := Vector3(-hf.z, 0, hf.x)
+		var w := _rng.randf_range(6.0, 8.0)
+		_put(lower, _box(Vector3(w, 3.0, 5.0)), at + Vector3(0, GROUND_Y + 1.5, 0), yaw)
+		_put(upper[h % 2], _box(Vector3(w + 0.6, 2.8, 5.8)), at + Vector3(0, GROUND_Y + 4.4, 0) + hf * 0.3, yaw)
+		for k in 4:
+			_put(pane, _box(Vector3(w * 0.18, 1.5, 0.08)), _at(at, hf, hs, Vector3(-w * 0.33 + k * w * 0.22, 4.4, 3.22)), yaw)
+		_put(lower, _box(Vector3(1.4, 2.2, 0.08)), _at(at, hf, hs, Vector3(0, 1.1, 2.52)), yaw)
+		_put(tile, _cyl(0.0, w * 0.82, 2.4, 4), at + Vector3(0, GROUND_Y + 7.0, 0) + hf * 0.3, yaw + PI / 4.0, Vector3(1.0, 1.0, 0.75))
+		h += 1
+
+
+## An eight-sided frustum, flat-shaded (bandstand bases, plinths).
+func _frustum8(bottom: float, top: float, height: float) -> ArrayMesh:
+	return ShapeKit._frustum(8, bottom, top, height, PI / 8.0)
+
+
 func _particles(preset: String) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
@@ -2070,6 +2240,27 @@ func _particles(preset: String) -> CPUParticles3D:
 			texture = _dot_texture()
 			colors.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
 			colors.colors = PackedColorArray([Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.22), Color(1, 1, 1, 0.0)])
+		"confetti":
+			p.amount = 120
+			p.lifetime = 8.0
+			p.position.y = 9.0
+			p.direction = Vector3(0.15, -1.0, 0.0)
+			p.initial_velocity_min = 0.6
+			p.initial_velocity_max = 1.2
+			p.gravity = Vector3(0.0, -0.2, 0.0)
+			p.angle_min = 0.0
+			p.angle_max = 360.0
+			p.angular_velocity_min = -200.0
+			p.angular_velocity_max = 200.0
+			quad.size = Vector2(0.15, 0.1)
+			texture = null
+			var party := Gradient.new()
+			party.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+			party.offsets = PackedFloat32Array([0.0, 0.2, 0.4, 0.6, 0.8])
+			party.colors = PackedColorArray([Color("ff3d7f"), Color("ffcf3f"), Color("2fb8ff"), Color("27c98f"), Color("ff8a1f")])
+			p.color_initial_ramp = party
+			colors.set_color(0, Color(1, 1, 1, 1))
+			colors.set_color(1, Color(1, 1, 1, 0.0))
 		"stardust":
 			p.amount = 90
 			p.lifetime = 6.0

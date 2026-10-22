@@ -382,6 +382,16 @@ const ARENAS := {
 		"ground": {"pattern": 13, "a": Color("ccc8c0"), "b": Color("bcb8b0"), "c": Color("8e8a82")},
 		"particles": "",
 	},
+	"fiesta_plaza": {
+		"name": "Fiesta Plaza", "rarity": "legendary", "season": "fiesta",
+		"desc": "The town plaza on fiesta day: an old stone church with its bell tower across the square, giant higante puppets, a bandstand, food stalls, banderitas everywhere and confetti in the air.",
+		"swatch": [Color("ff3d7f"), Color("ffcf3f"), Color("c8744a")],
+		"sky": [Color("3fa0ff"), Color("fff2d8"), Color("e8c8a0")], "ambient": Color("f8ecdc"), "ambient_energy": 0.64,
+		"light": Color("fff4dc"), "light_energy": 0.27,
+		"fog": Color("f6e8d4"), "fog_range": Vector2(55.0, 150.0),
+		"ground": {"pattern": 14, "a": Color("c8744a"), "b": Color("b0603a"), "c": Color("6a3a22"), "glow": Color("efe0c0")},
+		"particles": "confetti",
+	},
 }
 
 

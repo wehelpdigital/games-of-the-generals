@@ -23,7 +23,7 @@ const PLATE_INNER := {"circle": [0.72, Vector2(0.5, 0.5)], "ring": [0.68, Vector
 const GLYPHS := ["cart", "bolt", "trophy", "shield", "person", "ranks", "share", "gear", "logout", "swords", "users",
 	"robot", "globe", "pin", "camera", "lock", "check", "crown", "star", "center", "board", "gift", "chat", "alert", "megaphone",
 	"arena", "territory", "chip", "shape", "icons", "aura", "glow", "trail", "kill", "clip", "ambience", "topper", "taunt",
-	"move", "entrance", "finale", "ui_theme", "crate", "rocket", "planet", "satellite", "sack", "stocking", "candy_gear", "bell", "cauldron", "bats", "pumpkin",
+	"move", "entrance", "finale", "ui_theme", "decor", "crate", "rocket", "planet", "satellite", "sack", "stocking", "candy_gear", "bell", "cauldron", "bats", "pumpkin",
 	"witch_hat", "jeepney", "sari_sari", "banderitas", "hearts", "heart_bag", "cute_trophy", "cute_star", "basket", "pie",
 	"lantern", "red_envelope", "egg", "flower"]
 ## Shop categories -> glyph (My Board's category toggles, the shop rail).

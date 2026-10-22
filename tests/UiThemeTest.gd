@@ -216,6 +216,8 @@ func _texts(node: Node) -> String:
 			out += (child as Label).text + "\n"
 		elif child is Button:
 			out += (child as Button).text + "\n"
+		elif child is RichTextLabel:  # Coin words on buttons (EconomyUi.coin_button_text).
+			out += (child as RichTextLabel).get_parsed_text() + "\n"
 	return out
 
 

@@ -16,6 +16,10 @@ const INK := Color("1d1736")  ## Outline colour: a deep plum reads softer than b
 
 ## frame: outer platform; bed: the grid lines between tiles; divider: the centre line;
 ## glow: emission on bed/divider; tile_pattern / pattern_glow: optional procedural tile texture.
+## Coloured patterns (LookPatterns: a jeepney panel, capiz panes, a parol...) take their colours from
+## pattern_colors and may light up some of them (glow_slots, glow_energy); pattern_scale overrides
+## the tiles' 0.5. frame_pattern / frame_colors / frame_scale texture the frame the same way, and
+## tile_shine makes the tiles glossy.
 const BOARD_THEMES := {
 	"board_mahogany": {
 		"name": "Mahogany Wood", "rarity": "common", "collection": "classics", "desc": "Warm toy-box wood with a sunny centre line.",
@@ -316,10 +320,203 @@ const BOARD_THEMES := {
 		"divider": Color("ffcf3f"), "glow": 0.0, "tile_pattern": "bricks",
 		"sky_top": Color("3f8cff"), "sky_horizon": Color("ffe1c4"), "ambient": Color("dccfee"),
 	},
+	# --- Wave 4: coloured pattern boards (LookPatterns) ---
+	"board_jeepney": {
+		"name": "Jeepney Art", "rarity": "legendary", "collection": "pinoy_life", "desc": "Mirror-chrome trim, racing stripes and stars, straight off a jeepney's side.",
+		"swatch": [Color("c8d0dc"), Color("e8342c"), Color("ffcf3f"), Color("2f6bd8")],
+		"frame": Color("c8d0dc"), "bed": Color("a8201c"), "tile_a": Color("fff6e6"), "tile_b": Color("dff0ff"),
+		"divider": Color("ffcf3f"), "glow": 0.0, "tile_pattern": "jeepney",
+		"pattern_colors": [Color("e8342c"), Color("ffcf3f"), Color("2f6bd8"), Color("ff8a1f"), Color("c9d2dc")],
+		"frame_pattern": "chrome", "frame_colors": [Color("3a7ad6"), Color("e8f2ff"), Color("2a2a3a"), Color("8a6a4a")], "frame_scale": 1.8,
+	},
+	"board_capiz": {
+		"name": "Capiz Windows", "rarity": "epic", "collection": "pinoy_life", "desc": "Pearly capiz-shell panes in a carved narra lattice, softly lit like a window at dusk.",
+		"swatch": [Color("6b4226"), Color("fff4e2"), Color("f6e8d0"), Color("ffcf6a")],
+		"frame": Color("6b4226"), "bed": Color("3a2414"), "tile_a": Color("ead8bc"), "tile_b": Color("e4d2b8"),
+		"divider": Color("ffcf6a"), "glow": 0.5, "tile_pattern": "capiz",
+		"pattern_colors": [Color("6b4226"), Color("c89a90"), Color("d9a441")], "glow_slots": [0], "glow_energy": 0.12,
+		"frame_pattern": "woodgrain", "frame_colors": [Color("4a2a14")],
+	},
+	"board_baldosa": {
+		"name": "Baldosa Tiles", "rarity": "rare", "collection": "pinoy_life", "desc": "Old-house cement tiles: rust-red flowers and charcoal rings that join up across the floor.",
+		"swatch": [Color("f2e6cc"), Color("b8442e"), Color("2e2a2a"), Color("3f7a5a")],
+		"frame": Color("8a3a2a"), "bed": Color("2e2a2a"), "tile_a": Color("f2e6cc"), "tile_b": Color("ece0c4"),
+		"divider": Color("d9a441"), "glow": 0.0, "tile_pattern": "baldosa",
+		"pattern_colors": [Color("b8442e"), Color("2e2a2a"), Color("3f7a5a")],
+	},
+	"board_halo_halo": {
+		"name": "Halo-Halo", "rarity": "common", "collection": "pinoy_life", "desc": "Shaved ice piled with ube, red beans, leche flan and jelly cubes.",
+		"swatch": [Color("8a4ad6"), Color("f4f8ff"), Color("ffcf3f"), Color("4fc06a")],
+		"frame": Color("8a4ad6"), "bed": Color("5a2a8a"), "tile_a": Color("f4f8ff"), "tile_b": Color("e8f0ff"),
+		"divider": Color("ffcf3f"), "glow": 0.0, "tile_pattern": "halo",
+		"pattern_colors": [Color("8a4ad6"), Color("8a1f2a"), Color("ffcf3f"), Color("4fc06a"), Color("c8742a")],
+	},
+	"board_parol": {
+		"name": "Parol Lights", "rarity": "epic", "season": "christmas", "desc": "A glowing star lantern in every square, in gold and teal across the board.",
+		"swatch": [Color("1a1640"), Color("ffcf3f"), Color("ff3d7f"), Color("4dffd6")],
+		"frame": Color("2a1f5a"), "bed": Color("120c2a"), "tile_a": Color("1e1846"), "tile_b": Color("1a1640"),
+		"divider": Color("ffcf3f"), "glow": 1.2, "tile_pattern": "parol",
+		"pattern_colors": [Color("ffcf3f"), Color("ff3d7f"), Color("ffd27a"), Color("4dffd6"), Color("ff7a3d")],
+		"glow_slots": [1, 2, 3, 4, 5, 7], "glow_energy": 1.3,
+	},
+	"board_fireworks": {
+		"name": "Fireworks Night", "rarity": "epic", "season": "new_year", "desc": "Midnight squares, every one bursting with a firework.",
+		"swatch": [Color("141236"), Color("ff4f7b"), Color("ffcf3f"), Color("4dd6ff")],
+		"frame": Color("2a2a3a"), "bed": Color("0d0a1c"), "tile_a": Color("18163a"), "tile_b": Color("141236"),
+		"divider": Color("ff4f7b"), "glow": 1.4, "tile_pattern": "burst",
+		"pattern_colors": [Color("ff4f7b"), Color("ffcf3f"), Color("4dd6ff"), Color("8cff6a")], "glow_slots": [1, 2, 3, 4, 7], "glow_energy": 1.5,
+	},
+	"board_chocolate_box": {
+		"name": "Chocolate Box", "rarity": "rare", "season": "valentines", "desc": "A box of truffles in fluted cups, dark and milk, with pink drizzle.",
+		"swatch": [Color("b81d3a"), Color("4a2a1a"), Color("e8c890"), Color("ff9ec7")],
+		"frame": Color("b81d3a"), "bed": Color("5a0f1e"), "tile_a": Color("e8c890"), "tile_b": Color("dcb878"),
+		"divider": Color("ffcf3f"), "glow": 0.0, "tile_pattern": "truffle",
+		"pattern_colors": [Color("4a2a1a"), Color("ff9ec7"), Color("d62f3a"), Color("a8683a")],
+	},
+	"board_lucky_coins": {
+		"name": "Lucky Coins", "rarity": "rare", "season": "lunar_new_year", "desc": "Gold coins with square holes on red lacquer, for a prosperous year.",
+		"swatch": [Color("d49a1a"), Color("c8241e"), Color("ffcf3f"), Color("7a0f0f")],
+		"frame": Color("d49a1a"), "bed": Color("7a0f0f"), "tile_a": Color("c8241e"), "tile_b": Color("b81d1d"),
+		"divider": Color("ffe08a"), "glow": 0.0, "tile_pattern": "coin",
+		"pattern_colors": [Color("ffcf3f"), Color("b8861a")],
+	},
+	"board_banderitas": {
+		"name": "Banderitas", "rarity": "rare", "season": "fiesta", "desc": "Strings of paper flags flutter over every square for the town fiesta.",
+		"swatch": [Color("2fb8ff"), Color("fff3d6"), Color("ff3d7f"), Color("ffcf3f")],
+		"frame": Color("2fb8ff"), "bed": Color("1a5a8a"), "tile_a": Color("fff3d6"), "tile_b": Color("fffaea"),
+		"divider": Color("ff3d7f"), "glow": 0.0, "tile_pattern": "banderitas",
+		"pattern_colors": [Color("ff3d7f"), Color("ffcf3f"), Color("2fb8ff"), Color("27c98f")],
+	},
+	"board_war_table": {
+		"name": "War Table", "rarity": "rare", "collection": "military_classic", "desc": "A general's map table: contour lines, lakes, a grid to plan by and a red front line.",
+		"swatch": [Color("5a4a2a"), Color("e8dcae"), Color("8ab8d8"), Color("c8342d")],
+		"frame": Color("6a5030"), "bed": Color("2a2414"), "tile_a": Color("e8dcae"), "tile_b": Color("e0d4a4"),
+		"divider": Color("c8342d"), "glow": 0.0, "tile_pattern": "topo",
+		"pattern_colors": [Color("8a5a2a"), Color("c8b07a"), Color("7a8a9a"), Color("8ab8d8")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("3e2c16")],
+	},
+	"board_rose_window": {
+		"name": "Rose Window", "rarity": "legendary", "collection": "fantasy_kingdom", "desc": "Glowing stained-glass rose windows set in carved grey stone.",
+		"swatch": [Color("6a6470"), Color("d62f3a"), Color("2f5fd6"), Color("ffcf3f")],
+		"frame": Color("6a6470"), "bed": Color("2a2830"), "tile_a": Color("b8b2a8"), "tile_b": Color("aaa49a"),
+		"divider": Color("ffcf3f"), "glow": 0.6, "tile_pattern": "rose",
+		"pattern_colors": [Color("d62f3a"), Color("2f5fd6"), Color("27a86a"), Color("ffcf3f"), Color("a24ad6")],
+		"glow_slots": [1, 2, 3, 4, 5, 7], "glow_energy": 1.0,
+	},
+	"board_honeycomb": {
+		"name": "Honeycomb", "rarity": "rare", "collection": "nature_garden", "desc": "Glossy golden honey in waxy cells, some of them capped.",
+		"swatch": [Color("8a5a1a"), Color("e8a020"), Color("ffe08a"), Color("ffd060")],
+		"frame": Color("8a5a1a"), "bed": Color("4a2e0a"), "tile_a": Color("e8a020"), "tile_b": Color("dc9418"),
+		"divider": Color("ffe08a"), "glow": 0.0, "tile_pattern": "honeycomb", "tile_shine": 0.45,
+		"pattern_colors": [Color("ffe08a"), Color("ffd060")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("5a3a10")],
+	},
+	"board_grand_piano": {
+		"name": "Grand Piano", "rarity": "epic", "collection": "concert_stage", "desc": "Ivory and ebony keys on a glossy black lid, with a red felt centre line.",
+		"swatch": [Color("15121c"), Color("fffaf0"), Color("1d1736"), Color("b8282e")],
+		"frame": Color("15121c"), "bed": Color("0a080e"), "tile_a": Color("fffaf0"), "tile_b": Color("f4efe4"),
+		"divider": Color("b8282e"), "glow": 0.0, "tile_pattern": "piano", "tile_shine": 0.4,
+		"pattern_colors": [Color("1d1736"), Color("5a5470"), Color("b8282e")],
+	},
+	"board_arcade_carpet": {
+		"name": "Arcade Carpet", "rarity": "epic", "collection": "arcade_8bit", "desc": "Dark arcade carpet scattered with glowing neon squiggles, rings and bolts.",
+		"swatch": [Color("1a1238"), Color("ff3dd0"), Color("2ef6ff"), Color("ffd23f")],
+		"frame": Color("2f2a6a"), "bed": Color("0e0a22"), "tile_a": Color("1a1238"), "tile_b": Color("160f30"),
+		"divider": Color("ff3dd0"), "glow": 1.6, "tile_pattern": "carpet",
+		"pattern_colors": [Color("ff3dd0"), Color("2ef6ff"), Color("ffd23f"), Color("7dff5a")], "glow_slots": [1, 2, 3, 4], "glow_energy": 1.2,
+	},
+	"board_kapow": {
+		"name": "Kapow Burst", "rarity": "rare", "collection": "comic_hero", "desc": "Every square goes off like a comic panel: rays, a burst and a bang!",
+		"swatch": [Color("3d8bff"), Color("ffe14d"), Color("e8341c"), Color("ffb020")],
+		"frame": Color("3d8bff"), "bed": Color("1d1736"), "tile_a": Color("ffe14d"), "tile_b": Color("fff36b"),
+		"divider": Color("e8341c"), "glow": 0.0, "tile_pattern": "sunburst",
+		"pattern_colors": [Color("ffb020"), Color("e8341c"), Color("fff6a8")],
+	},
+	"board_clockwork": {
+		"name": "Clockwork", "rarity": "legendary", "collection": "steampunk", "desc": "Brass and copper gears on dark iron plates, framed in walnut.",
+		"swatch": [Color("8a5a2a"), Color("3a2e2a"), Color("d8a03a"), Color("3fbfa0")],
+		"frame": Color("7a4a24"), "bed": Color("1a120e"), "tile_a": Color("3a2e2a"), "tile_b": Color("33282a"),
+		"divider": Color("3fbfa0"), "glow": 0.6, "tile_pattern": "gears",
+		"pattern_colors": [Color("d8a03a"), Color("a8742a"), Color("c8743a")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("4a2a12")],
+	},
+	"board_ooze_lab": {
+		"name": "Ooze Lab", "rarity": "epic", "collection": "zombie_outbreak", "desc": "White lab tiles splattered with glowing green ooze. Don't step in it.",
+		"swatch": [Color("4a5a4a"), Color("eef2f0"), Color("8cff3a"), Color("9be15d")],
+		"frame": Color("4a5a4a"), "bed": Color("2a302a"), "tile_a": Color("eef2f0"), "tile_b": Color("e2e8e4"),
+		"divider": Color("9be15d"), "glow": 1.0, "tile_pattern": "splat",
+		"pattern_colors": [Color("8cff3a"), Color("b8c4c0")], "glow_slots": [1], "glow_energy": 0.9,
+	},
+	"board_toy_bricks": {
+		"name": "Toy Bricks", "rarity": "common", "collection": "toys_fun", "desc": "Shiny studded plastic bricks in red and yellow.",
+		"swatch": [Color("2f6bd8"), Color("e8342c"), Color("ffcf1f"), Color("ffffff")],
+		"frame": Color("2f6bd8"), "bed": Color("1d3a8a"), "tile_a": Color("e8342c"), "tile_b": Color("ffcf1f"),
+		"divider": Color("ffffff"), "glow": 0.0, "tile_pattern": "studs", "tile_shine": 0.35,
+	},
+	"board_cloud_nine": {
+		"name": "Cloud Nine", "rarity": "common", "collection": "sky_weather", "desc": "Puffy clouds drifting across a bright blue sky.",
+		"swatch": [Color("8fd0ff"), Color("7ec8ff"), Color("ffffff"), Color("ffcf3f")],
+		"frame": Color("eef6ff"), "bed": Color("3a8ad8"), "tile_a": Color("7ec8ff"), "tile_b": Color("6ab8f4"),
+		"divider": Color("ffcf3f"), "glow": 0.0, "tile_pattern": "clouds",
+		"pattern_colors": [Color("ffffff"), Color("cfe0f2")],
+	},
+	"board_snowflake": {
+		"name": "Snowflake Lace", "rarity": "rare", "collection": "ice_snow", "desc": "A crisp snowflake on every icy square.",
+		"swatch": [Color("eaf6ff"), Color("8fd0f4"), Color("ffffff"), Color("4a8ac8")],
+		"frame": Color("eaf6ff"), "bed": Color("4a8ac8"), "tile_a": Color("8fd0f4"), "tile_b": Color("7fc4ee"),
+		"divider": Color("ffffff"), "glow": 0.4, "tile_pattern": "snowflake",
+		"pattern_colors": [Color("ffffff"), Color("bfe9ff")],
+	},
+	"board_blossom_path": {
+		"name": "Blossom Path", "rarity": "rare", "collection": "sakura_blossom", "desc": "Cream stones strewn with cherry blossoms, framed in dark cherry wood.",
+		"swatch": [Color("7a4a3a"), Color("fff2e8"), Color("ffb3d1"), Color("ff6f9f")],
+		"frame": Color("7a4a3a"), "bed": Color("4a2a22"), "tile_a": Color("fff2e8"), "tile_b": Color("ffe8dc"),
+		"divider": Color("ff6f9f"), "glow": 0.0, "tile_pattern": "blossoms",
+		"pattern_colors": [Color("ffb3d1"), Color("ff6f9f"), Color("ffd23f")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("5a3022")],
+	},
+	"board_parquet": {
+		"name": "Chevron Parquet", "rarity": "common", "collection": "classics", "desc": "Warm oak slats laid in a chevron floor, in a walnut frame.",
+		"swatch": [Color("6b3e22"), Color("d8a060"), Color("c89050"), Color("ffe066")],
+		"frame": Color("6b3e22"), "bed": Color("3a2414"), "tile_a": Color("d8a060"), "tile_b": Color("c89050"),
+		"divider": Color("ffe066"), "glow": 0.0, "tile_pattern": "chevron",
+		"pattern_colors": [Color("5a3a22"), Color("b07a40")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("4a2a14")],
+	},
+	"board_spider_web": {
+		"name": "Spider Web", "rarity": "rare", "collection": "spooky", "desc": "Silvery cobwebs over dark stone, and somebody with orange eyes waiting in them.",
+		"swatch": [Color("3a2a50"), Color("2a1f3e"), Color("d8d4ea"), Color("ff8a2a")],
+		"frame": Color("3a2a50"), "bed": Color("120c1e"), "tile_a": Color("2a1f3e"), "tile_b": Color("251b38"),
+		"divider": Color("ff8a2a"), "glow": 0.8, "tile_pattern": "web",
+		"pattern_colors": [Color("d8d4ea"), Color("ff8a2a")], "glow_slots": [2], "glow_energy": 2.0,
+	},
+	"board_aurora": {
+		"name": "Northern Lights", "rarity": "epic", "collection": "ice_snow", "desc": "Curtains of green, teal and violet light over a starry night.",
+		"swatch": [Color("1d2a4a"), Color("4dff9a"), Color("3ad6ff"), Color("b84dff")],
+		"frame": Color("1d2a4a"), "bed": Color("0a1024"), "tile_a": Color("0f1636"), "tile_b": Color("0c1230"),
+		"divider": Color("4dff9a"), "glow": 1.0, "tile_pattern": "aurora",
+		"pattern_colors": [Color("4dff9a"), Color("3ad6ff"), Color("b84dff")], "glow_slots": [1, 2, 3, 7], "glow_energy": 1.1, "pattern_scale": 0.25,
+	},
+	"board_graffiti": {
+		"name": "Graffiti Wall", "rarity": "epic", "collection": "street_graffiti", "desc": "A concrete wall tagged with bubbly spray paint, drips and all.",
+		"swatch": [Color("2a2a2a"), Color("c9ccd2"), Color("ff3bd6"), Color("4dffb0")],
+		"frame": Color("2a2a2a"), "bed": Color("1a1a1a"), "tile_a": Color("c9ccd2"), "tile_b": Color("bcc0c8"),
+		"divider": Color("4dffb0"), "glow": 0.0, "tile_pattern": "graffiti",
+		"pattern_colors": [Color("ff3bd6"), Color("b0b4bc"), Color("4dffb0"), Color("ffd23f")],
+	},
+	"board_rattan": {
+		"name": "Rattan Cane", "rarity": "rare", "collection": "classics", "desc": "Woven cane webbing, like a grandparent's favourite rattan chair.",
+		"swatch": [Color("8a5a2a"), Color("e8c888"), Color("4a3420"), Color("c8342d")],
+		"frame": Color("8a5a2a"), "bed": Color("2a1a0e"), "tile_a": Color("e8c888"), "tile_b": Color("dcbb78"),
+		"divider": Color("c8342d"), "glow": 0.0, "tile_pattern": "rattan",
+		"pattern_colors": [Color("4a3420")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("5a3a1a")],
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
-## both halves. "default" keeps the board theme's own tiles.
+## both halves. "default" keeps the board theme's own tiles. Coloured patterns work as on boards
+## (pattern_colors, glow_slots, glow_energy, pattern_scale).
 const TERRITORIES := {
 	"default": {
 		"name": "Board default", "rarity": "common", "collection": "classics", "desc": "Your half matches the board theme.",
@@ -525,7 +722,8 @@ const TERRITORIES := {
 ## Each skin has a light team (white) and a dark team (black) so sides read at a glance.
 ## body: the plaque; base: team accent stand; ink: emblem; label / label_outline: rank text;
 ## shine: toon highlight strength; glow: emission on the body; pattern / pattern_glow: procedural
-## texture; outline / outline_glow: coloured (neon) outline instead of ink.
+## texture (coloured LookPatterns ones take pattern_colors, glow_slots, glow_energy, pattern_scale);
+## outline / outline_glow: coloured (neon) outline instead of ink.
 const PIECE_SKINS := {
 	"pieces_classic_wood": {
 		"name": "Classic Wooden Tokens", "rarity": "common", "collection": "classics", "desc": "Cream and plum toy blocks.",
@@ -818,10 +1016,16 @@ static func board_material(slug: String, part: String) -> Material:
 	var m: StandardMaterial3D
 	match part:
 		"tile_a", "tile_b":
-			m = toon(theme[part])
-			_apply_pattern(m, theme.get("tile_pattern", ""), theme.get("pattern_glow"), true, 0.5)
+			m = toon(theme[part], theme.get("tile_shine", 0.0))
+			if theme.get("tile_shine", 0.0) > 0.0:
+				m.rim_enabled = false  # Flat tiles at a grazing angle would wash out.
+			_apply_pattern(m, theme.get("tile_pattern", ""), theme.get("pattern_glow"), true, 0.5, theme[part], theme)
 		"frame":
 			m = toon(theme[part])
+			var frame_pattern: String = theme.get("frame_pattern", "")
+			if frame_pattern != "":
+				_apply_pattern(m, frame_pattern, null, true, 0.5, theme[part],
+					{"pattern_colors": theme.get("frame_colors", []), "pattern_scale": theme.get("frame_scale", 0.5)})
 		"bed", "divider":
 			m = toon(theme[part])
 			if theme["glow"] > 0.0:
@@ -848,7 +1052,7 @@ static func territory_material(slug: String, part: String) -> Material:
 	var m := toon(info[part], info.get("shine", 0.0))
 	if info.get("shine", 0.0) > 0.0:
 		m.rim_enabled = false  # Flat tiles at a grazing angle would wash out.
-	_apply_pattern(m, info.get("pattern", ""), info.get("pattern_glow"), true, 0.5)
+	_apply_pattern(m, info.get("pattern", ""), info.get("pattern_glow"), true, 0.5, info[part], info)
 	_materials[key] = m
 	return m
 
@@ -868,7 +1072,7 @@ static func piece_material(slug: String, side: String, part: String) -> Material
 				m.emission_enabled = true
 				m.emission = glow
 				m.emission_energy_multiplier = 0.55
-			_apply_pattern(m, skin.get("pattern", ""), skin.get("pattern_glow"), false, 1.6)
+			_apply_pattern(m, skin.get("pattern", ""), skin.get("pattern_glow"), false, 1.6, skin["body"], skin)
 		"base":
 			m = toon(skin["base"], skin["shine"] * 0.5)
 			if skin.has("outline"):
@@ -989,9 +1193,13 @@ static func polka_floor_material(color: Color) -> StandardMaterial3D:
 
 ## Adds a seamless procedural texture. Plain patterns tint the albedo; glowing ones (cracks,
 ## specks, panel_glow) add an emission map in `glow` colour. World-space triplanar mapping keeps
-## board patterns continuous across tiles; pieces map in object space.
-static func _apply_pattern(m: StandardMaterial3D, pattern: String, glow: Variant, world: bool, scale: float) -> void:
+## board patterns continuous across tiles; pieces map in object space. Coloured patterns
+## (LookPatterns) paint the surface's own colour `base` with the item's pattern_colors (`info`).
+static func _apply_pattern(m: StandardMaterial3D, pattern: String, glow: Variant, world: bool, scale: float, base := Color.WHITE, info := {}) -> void:
 	if pattern == "":
+		return
+	if LookPatterns.has(pattern):
+		_apply_motif(m, pattern, base, info, world, info.get("pattern_scale", scale))
 		return
 	var emissive := pattern in ["cracks", "specks", "panel_glow", "circuit"]
 	var tex := pattern_texture(pattern)
@@ -1007,6 +1215,26 @@ static func _apply_pattern(m: StandardMaterial3D, pattern: String, glow: Variant
 			m.albedo_texture = pattern_texture("circuit_board")
 	else:
 		m.albedo_texture = tex
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = world
+	m.uv1_scale = Vector3.ONE * scale
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+
+## A coloured LookPatterns texture: the albedo carries the colours (the material's own colour goes
+## white), and glow_slots light those colours up through an emission mask. Same material features
+## as the grey patterns above, so no new shader to compile.
+static func _apply_motif(m: StandardMaterial3D, pattern: String, base: Color, info: Dictionary, world: bool, scale: float) -> void:
+	var palette: Array = info.get("pattern_colors", [])
+	m.albedo_color = Color.WHITE
+	m.albedo_texture = LookPatterns.texture(pattern, base, palette)
+	var slots: Array = info.get("glow_slots", [])
+	if not slots.is_empty():
+		m.emission_enabled = true
+		m.emission = Color.WHITE
+		m.emission_energy_multiplier = info.get("glow_energy", 1.0)
+		m.emission_texture = LookPatterns.glow_texture(pattern, base, palette, slots)
+		m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 	m.uv1_triplanar = true
 	m.uv1_world_triplanar = world
 	m.uv1_scale = Vector3.ONE * scale

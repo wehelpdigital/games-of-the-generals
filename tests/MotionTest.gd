@@ -241,12 +241,9 @@ func _check_game_over(game: Game3D) -> void:
 	game.set_showcase({})
 
 
-const ENTRANCE_KINDS := ["drop", "drift", "stamp", "spin", "meteor", "parachute", "rise", "dig", "pop", "warp", "beam", "march"]
-
-
 func _check_entrance_catalogue() -> void:
 	var styles := CosmeticCatalog.items("entrance")
-	check(styles.size() >= 12, "Deploy Entrances lists %d entrances" % styles.size())
+	check(styles.size() >= 40, "Deploy Entrances lists %d entrances" % styles.size())
 	check(Loadout.DEFAULTS.get("entrance") == EntranceStyles.DEFAULT and styles.has(EntranceStyles.DEFAULT), "Drop In is the free default")
 	var problems: Array[String] = []
 	var seasonal := 0
@@ -255,7 +252,7 @@ func _check_entrance_catalogue() -> void:
 		for key: String in ["name", "rarity", "desc", "swatch", "kind"]:
 			if not item.has(key):
 				problems.append("%s has no %s" % [slug, key])
-		if not str(item.get("kind", "")) in ENTRANCE_KINDS:
+		if not str(item.get("kind", "")) in EntranceStyles.KINDS:
 			problems.append("%s: unknown kind %s" % [slug, item.get("kind", "")])
 		if not SoundIndex.SFX.has(Audio.item_sound("entrance", slug)):
 			problems.append("%s: no sound" % slug)
@@ -265,12 +262,17 @@ func _check_entrance_catalogue() -> void:
 				problems.append("%s: unknown season %s" % [slug, item["season"]])
 		if item.has("collection") and not Collections.exists(str(item["collection"])):
 			problems.append("%s: unknown collection %s" % [slug, item["collection"]])
+		if item.has("stream") and not TrailFX.STYLES.has(str(item["stream"])):
+			problems.append("%s: unknown trail %s" % [slug, item["stream"]])
+		if EntranceStyles.duration(slug) > 2.0:
+			problems.append("%s takes %.2fs" % [slug, EntranceStyles.duration(slug)])
 	check(problems.is_empty(), "every entrance has its fields, kind, sound and tags%s" % ("" if problems.is_empty() else ": " + "; ".join(problems)))
 	check(seasonal >= 4, "%d holiday entrances" % seasonal)
 
 
-## Each entrance with both armies arriving: in time, no input meanwhile, everything in place, and
-## only once per match (a refresh doesn't replay it).
+## Each entrance with both armies arriving: in time, no input meanwhile, everything in place, its
+## props gone soon after, and only once per match (a refresh doesn't replay it). skip() lands an
+## army at once.
 func _check_entrances(game: Game3D) -> void:
 	var board := game.board
 	board.set_mode(Board3D.Mode.SETUP, Ranks.WHITE, true)
@@ -282,6 +284,7 @@ func _check_entrances(game: Game3D) -> void:
 	var slow: Array[String] = []
 	var off: Array[String] = []
 	var open_input: Array[String] = []
+	var leftovers: Array[String] = []
 	for slug: String in CosmeticCatalog.slugs("entrance"):
 		board.sync_pieces([])
 		await _idle(board)
@@ -295,7 +298,7 @@ func _check_entrances(game: Game3D) -> void:
 			open_input.append(slug)
 		await _idle(board)
 		var took := Time.get_ticks_msec() / 1000.0 - began
-		if took > EntranceStyles.duration() + SLACK:
+		if took > EntranceStyles.duration(slug) + SLACK:
 			slow.append("%s %.2fs" % [slug, took])
 		await get_tree().create_timer(0.05).timeout
 		for piece: Piece3D in board.pieces.values():
@@ -304,9 +307,37 @@ func _check_entrances(game: Game3D) -> void:
 			if not piece.visible or rig.position.length() > 0.001 or (rig.scale - Vector3.ONE).length() > 0.001 or rig.rotation.length() > 0.001 					or Vector2(piece.position.x - home.x, piece.position.z - home.z).length() > 0.001 or (piece.side == Ranks.BLACK and piece.rank != ""):
 				off.append(slug)
 				break
-	check(slow.is_empty(), "every entrance lands within %.1fs%s" % [EntranceStyles.duration(), "" if slow.is_empty() else ": " + ", ".join(slow)])
+		# Carriers drive or fly off the far side; then nothing the entrance added is left.
+		await get_tree().create_timer(0.75).timeout
+		if _entrance_props(board) > 0:
+			leftovers.append(slug)
+	check(slow.is_empty(), "every entrance lands in its time (%.1fs, carriers %.2fs)%s" % [EntranceStyles.duration(), EntranceStyles.duration("entrance_jeepney"),
+		"" if slow.is_empty() else ": " + ", ".join(slow)])
 	check(open_input.is_empty(), "the board takes no input while an army arrives%s" % ("" if open_input.is_empty() else ": " + ", ".join(open_input)))
 	check(off.is_empty(), "every piece ends visible, upright and on its tile, enemies blank%s" % ("" if off.is_empty() else ": " + ", ".join(off)))
+	check(leftovers.is_empty(), "no entrance leaves props behind%s" % ("" if leftovers.is_empty() else ": " + ", ".join(leftovers)))
+	# Skipped halfway (carrier and riders in flight): every piece stands in place at once, props gone.
+	var skipped: Array[String] = []
+	for slug: String in ["entrance_jeepney", "entrance_parachute", "entrance_rappel", "entrance_cannon", "entrance_hologram"]:
+		board.sync_pieces([])
+		await _idle(board)
+		board.reset_entrances()
+		board.set_entrance(Ranks.WHITE, slug)
+		board.sync_pieces(armies)
+		await get_tree().create_timer(0.6).timeout
+		EntranceStyles.skip(board)
+		await frames(2)
+		for piece: Piece3D in board.pieces.values():
+			var rig := piece.rig()
+			var home := Board3D.cell_to_local(piece.cell)
+			if not piece.visible or not rig.visible or rig.position.length() > 0.001 or (rig.scale - Vector3.ONE).length() > 0.001 \
+					or Vector2(piece.position.x - home.x, piece.position.z - home.z).length() > 0.001:
+				skipped.append(slug)
+				break
+		if _entrance_props(board) > 0:
+			skipped.append("%s (props left)" % slug)
+		await _idle(board)
+	check(skipped.is_empty(), "a skipped entrance lands every piece at once%s" % ("" if skipped.is_empty() else ": " + ", ".join(skipped)))
 	# A refresh of the same match doesn't replay it.
 	var began := Time.get_ticks_msec() / 1000.0
 	board.sync_pieces(armies)
@@ -319,3 +350,12 @@ func _check_entrances(game: Game3D) -> void:
 	game.set_showcase({})
 	board.entrances_enabled = false
 	board.set_mode(Board3D.Mode.SPECTATE, Ranks.WHITE, false)
+
+
+## Nodes an entrance added (carriers, beams, parachutes, ropes...) still on the board or a piece.
+func _entrance_props(board: Board3D) -> int:
+	var count := 0
+	for node in board.find_children("*", "", true, false):
+		if str(node.name).contains(EntranceStyles.PROP) and not node.is_queued_for_deletion():
+			count += 1
+	return count

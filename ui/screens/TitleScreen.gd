@@ -185,7 +185,7 @@ func _refresh_account() -> void:
 		_account.add_child(AppTheme.pill(str(user.get("username", "General")), AppTheme.PURPLE))
 		var view := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(1280, 720)
 		if view.x >= 700.0 and view.y >= 560.0:  # Phones keep just the name, gear and log-out.
-			_account.add_child(AppTheme.pill("ELO %s" % AppTheme.num(user.get("elo", 1200)), AppTheme.BLUE))
+			_account.add_child(AppTheme.pill("ELO %s" % AppTheme.num(user.get("elo", 1200)), AppTheme.BLUE.darkened(0.2)))  # 4.5:1 with white.
 			_account.add_child(AppTheme.pill("%s credits" % AppTheme.num(user.get("credits", 0)), AppTheme.GOLD, AppTheme.INK))
 		_account.add_child(AppTheme.button("Log out", "Ghost", _logout, 44))
 	else:

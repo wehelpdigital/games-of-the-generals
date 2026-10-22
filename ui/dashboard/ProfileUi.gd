@@ -61,6 +61,15 @@ static func paint_button(b: Button, bg: Color) -> void:
 		b.add_theme_stylebox_override(state, AppTheme.button_style(bg, state))
 
 
+## Narrower side padding on a button coloured with paint_button() (tight rows, wide theme fonts).
+static func slim_sides(b: Button, px := 12) -> void:
+	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		var style := b.get_theme_stylebox(state).duplicate() as StyleBox
+		style.content_margin_left = px
+		style.content_margin_right = px
+		b.add_theme_stylebox_override(state, style)
+
+
 ## Lays `content` over a button's face: inside its border and above its bottom lip, as the theme
 ## places text, and `lift` px higher because icon-and-caption stacks look low when centred by
 ## the numbers. Call it after the button has its styles.

@@ -36,10 +36,11 @@ func _init() -> void:
 	_text = AppTheme.label("", "", 17)
 	_text.add_theme_font_override("font", AppTheme.heading_font())
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text.custom_minimum_size.x = 140
+	_text.custom_minimum_size.x = 110
 	_words.add_child(_text)
 	_go = ProfileUi.colored_button("Boot Camp", AppTheme.PURPLE, Color.WHITE, _open, 40)
 	_go.add_theme_font_size_override("font_size", 17)
+	ProfileUi.slim_sides(_go, 14)  # Keeps the strip from widening the home's middle column.
 	_go.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(_go)
 	_close = ProfileUi.small_button("x", "Ghost", _dismiss, 40)

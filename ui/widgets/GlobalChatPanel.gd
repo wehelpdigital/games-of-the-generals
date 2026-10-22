@@ -5,6 +5,8 @@ extends PanelContainer
 ## "Log in to chat" button instead of the input row. It folds down to its header (folded by
 ## default on phones); while folded, a badge counts new messages from others.
 
+const MIN_HEIGHT := 320.0  ## Tall enough for a few messages; the home stretches it to fill its column.
+
 var ui: UIRoot
 
 var _live: PanelContainer
@@ -26,13 +28,9 @@ var _folded_once := false
 
 func _init() -> void:
 	theme_type_variation = "CardPanel"
-	custom_minimum_size = Vector2(300, 440)
+	custom_minimum_size = Vector2(300, MIN_HEIGHT)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var style := StyleBoxFlat.new()
-	style.bg_color = AppTheme.PAPER
-	style.set_corner_radius_all(24)
-	style.set_border_width_all(4)
-	style.border_color = AppTheme.INK
+	var style := ProfileUi.box(AppTheme.PAPER, 24, 4)  # In the interface theme's corner style.
 	style.set_content_margin_all(16)
 	style.shadow_color = Color(AppTheme.INK, 0.3)
 	style.shadow_offset = Vector2(0, 6)
@@ -49,7 +47,11 @@ func _init() -> void:
 	icon.custom_minimum_size = Vector2(28, 28)
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	header.add_child(icon)
-	header.add_child(AppTheme.label("Global Chat", "HeadingLabel", 26))
+	var title := AppTheme.label("Global Chat", "HeadingLabel", 26)
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS  # Wide theme fonts on phones.
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.custom_minimum_size.x = 60
+	header.add_child(title)
 	_online_box = AppTheme.hbox(5)
 	_online_box.visible = false
 	_online_box.tooltip_text = "Players active in the last few minutes"
@@ -67,8 +69,7 @@ func _init() -> void:
 	_online.add_theme_color_override("font_color", AppTheme.MINT.darkened(0.3))
 	_online.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_online_box.add_child(_online)
-	header.add_child(_online_box)
-	header.add_child(AppTheme.spacer())
+	header.add_child(_online_box)  # The title takes the free room, so this sits by the status pill.
 	_live = AppTheme.pill("OFFLINE", AppTheme.MUTED, Color.WHITE, 13)
 	_live.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(_live)
@@ -81,9 +82,7 @@ func _init() -> void:
 	box.add_child(header)
 
 	var well := PanelContainer.new()
-	var well_style := StyleBoxFlat.new()
-	well_style.bg_color = Color("f3ead9")
-	well_style.set_corner_radius_all(16)
+	var well_style := ProfileUi.box(AppTheme.PAPER.darkened(0.05), 16, 0)
 	well_style.set_content_margin_all(8)
 	well.add_theme_stylebox_override("panel", well_style)
 	well.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -165,7 +164,7 @@ func set_collapsed(collapsed: bool) -> void:
 		_badge.set_count(0)
 		_chat.scroll_to_end()
 	_fold.text = "Open" if collapsed else "Hide"
-	custom_minimum_size.y = 0.0 if collapsed else 440.0
+	custom_minimum_size.y = 0.0 if collapsed else MIN_HEIGHT
 	size_flags_vertical = Control.SIZE_SHRINK_BEGIN if collapsed else Control.SIZE_EXPAND_FILL
 
 

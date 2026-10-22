@@ -179,6 +179,8 @@ func _build_header() -> void:
 	_credits_button = ProfileUi.colored_button("0", AppTheme.GOLD, AppTheme.INK, func() -> void: ui.show_screen("shop"), 44)
 	_credits_button.add_theme_font_size_override("font_size", 18)
 	_credits_button.tooltip_text = "Credits - visit the shop"
+	for state: String in ["normal", "hover", "pressed", "disabled"]:  # Its gold styles, for _slim().
+		_credits_button.set_meta("wide_" + state, _credits_button.get_theme_stylebox(state))
 	_settings_button = ui.gear_button("dashboard") if ui else Button.new()
 	_reward_button = ProfileUi.colored_button("", AppTheme.PAPER, AppTheme.INK, _open_daily, 44)
 	_reward_button.custom_minimum_size.x = 52
@@ -456,6 +458,10 @@ func _arrange_header() -> void:
 	_names.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _portrait else Control.SIZE_FILL
 	_names.custom_minimum_size.x = 96.0 if _portrait else 190.0
 	_xp_bar.custom_minimum_size.x = 72.0 if _portrait else 190.0
+	# Phones: slimmer side padding on the credits and guild buttons, so the XP bar beside them
+	# keeps its room (wide theme fonts too).
+	for b: Button in [_credits_button, _guild_button]:
+		_slim(b, _portrait)
 	if _portrait:
 		# Phones: name, settings and log-out on the first row; XP, credits and guild on the second.
 		_put(_settings_button, _row1)
@@ -481,6 +487,19 @@ func _arrange_header() -> void:
 		_put(_logout_button, _row1)
 		_row2.visible = false
 		_logo_holder.custom_minimum_size = Vector2(110, 64)
+
+
+## Narrows a button's side padding, or puts the normal padding back. Starts from the styles kept
+## in its "wide_<state>" meta (buttons coloured in code) or else from its theme variation.
+func _slim(b: Button, slim: bool) -> void:
+	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		var key := "wide_" + state
+		var style: StyleBox = b.get_meta(key) if b.has_meta(key) else AppTheme.get_theme().get_stylebox(state, b.theme_type_variation)
+		if slim:
+			style = style.duplicate()
+			style.content_margin_left = 10
+			style.content_margin_right = 10
+		b.add_theme_stylebox_override(state, style)
 
 
 func _header_spacer() -> Control:
@@ -570,6 +589,7 @@ func _refresh_profile() -> void:
 	else:
 		_guild_button.text = "[%s]" % str(guild.get("tag", "?"))
 		_guild_button.theme_type_variation = "SuccessButton"
+	_slim(_guild_button, _portrait)
 	_guild_button.visible = ui.has_screen("guilds")
 
 

@@ -1054,7 +1054,10 @@ const packsFromGlyphs = {
 
 // --- Writer -------------------------------------------------------------------------------------
 
-const PACKS = { samurai, space, knights, neon, candy, pirates, ocean, safari, ...packsFromGlyphs };
+// The second set, drawn from scratch in more_icon_packs.js with these same helpers.
+const morePacks = require('./more_icon_packs.js')({ fmt, P, fill, ink, shape, stroke, circ, ell, rect, polar, circlePath, lw, radial, gloss,
+  starPoints, faceted, mysteryMark, circleMedal, pennant, INK, GOLD, SILVER });
+const PACKS = { samurai, space, knights, neon, candy, pirates, ocean, safari, ...packsFromGlyphs, ...morePacks };
 
 function draw(pack, rank) {
   gradId = 0;  // Gradient ids only need to be unique within one file.

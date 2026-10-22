@@ -216,7 +216,7 @@ static func look_items(slug: String) -> Array:
 	for category: String in LOOK_CATEGORIES:
 		if best.has(category):
 			worn.append(best[category])
-	worn.append_array(toppers.slice(0, ToppersLibrary.MAX_SLOTS))
+	worn.append_array(toppers.slice(0, 3))  # A look brings three toppers; the other spots stay the player's.
 	return worn
 
 

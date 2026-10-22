@@ -105,6 +105,7 @@ func _ready() -> void:
 	game.rig.camera.make_current()
 	await _shot("cloths_overview", 0.3)
 	_cloth_sheet(photo)
+	await _nine_a_side(game)
 
 	# Flag design sheet: every shape and pattern, a few emblems.
 	var sheet := Image.create_empty(1344, 864, false, Image.FORMAT_RGBA8)
@@ -158,6 +159,63 @@ func _cloth_sheet(photo: Image) -> void:
 		col += 1
 	sheet.save_png("%s/cloth_sheet.png" % _out)
 	print("saved cloth sheet")
+
+
+## Nine toppers a side (18 on the board): the default view from both seats, eye level (your back
+## ones shrink under your line of sight), and the frame time with and without them.
+func _nine_a_side(game: Game3D) -> void:
+	var mine := ["topper_cactus", "topper_flag_philippines", "topper_banner_hall", "topper_trophy", "topper_country_jp",
+		"topper_feather_flag", "topper_lucky_cat", "topper_country_br", "topper_teddy"]
+	var theirs := ["topper_rocket", "topper_country_us", "topper_dino", "topper_snow_globe", "topper_flag_world",
+		"topper_toy_robot", "topper_country_kr", "topper_bonsai", "topper_lava_lamp"]
+	var slots := func(picks: Array) -> Array:
+		var out: Array = []
+		for i in picks.size():
+			out.append({"kind": ToppersLibrary.kind_of(picks[i]), "slug": picks[i], "spot": ToppersLibrary.SPOT_ORDER[i]})
+		return out
+	for node in main.find_children("*", "", true, false):  # The title's showcase would re-dress the board.
+		if node is FeatureShowcase:
+			node.process_mode = Node.PROCESS_MODE_DISABLED
+	Loadout.set_toppers({"slots": []})
+	game._opponent_loadout = {}
+	game.set_showcase({})  # Our own loadout on our side (not the menu's showcase look).
+	game.rig.camera.make_current()
+	game.rig.set_side(Ranks.WHITE)
+	game.rig.reset_view()
+	var bare := await _frame_ms(120)
+	Loadout.set_toppers({"slots": slots.call(mine)})
+	game._opponent_loadout = {"toppers": {"slots": slots.call(theirs)}}
+	game.refresh_cosmetics()
+	await _shot("nine_default", 1.2)
+	var full := await _frame_ms(120)
+	print("frame time: %.2f ms bare, %.2f ms with 18 toppers" % [bare, full])
+	game.rig.set("_target_pitch", -5.0)
+	game.rig.set("_target_distance", 9.0)
+	await _shot("nine_eye_level", 1.6)
+	var eye_level := game.rig.camera.global_transform
+	game.rig.reset_view()
+	await get_tree().create_timer(1.2).timeout
+	# The rival's seat: the same shots turned half a turn round the board.
+	var rival := Camera3D.new()
+	rival.fov = game.rig.camera.fov
+	game.add_child(rival)
+	var turn := Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+	rival.global_transform = turn * game.rig.camera.global_transform
+	rival.make_current()
+	await _shot("nine_from_rival", 1.0)
+	rival.global_transform = turn * eye_level
+	await _shot("nine_from_rival_eye_level", 1.6)
+	game.rig.camera.make_current()
+	rival.queue_free()
+
+
+## Average frame time (ms) over `count` frames.
+func _frame_ms(count: int) -> float:
+	await get_tree().process_frame
+	var start := Time.get_ticks_usec()
+	for i in count:
+		await get_tree().process_frame
+	return (Time.get_ticks_usec() - start) / 1000.0 / count
 
 
 ## A stand-in "uploaded photo": sky gradient, sun and hills.

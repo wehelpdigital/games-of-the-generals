@@ -1,7 +1,7 @@
 class_name ToppersLibrary
 extends RefCounted
 ## Table toppers: little toys, plants and flags a player puts beside their half of the board (up to
-## three, see Toppers3D). The opponent sees them too. Every toy is built from primitives (ShapeKit)
+## nine, at the SPOTS along its left and right rims and behind its back row; see Toppers3D). The opponent sees them too. Every toy is built from primitives (ShapeKit)
 ## in flat toon colours with an ink outline, baked once and shared; moving parts are separate nodes
 ## tagged with an "anim" meta that Toppers3D plays (sway, spin, bob, wave...).
 ##
@@ -149,7 +149,18 @@ const STYLES := {
 		"swatch": [Color("c4c9d6"), Color("2f4fae"), Color("c8342d")]},
 }
 
-const MAX_SLOTS := 3
+const MAX_SLOTS := 9
+## Where toppers stand, in white's frame (+Z toward white's camera): three along the left rim, three
+## along the right (1 nearest the back corner), three behind the back row. Saved with each slot.
+const SPOTS := {
+	"L1": Vector3(-5.62, 0, 4.5), "L2": Vector3(-5.62, 0, 3.0), "L3": Vector3(-5.62, 0, 1.5),
+	"R1": Vector3(5.62, 0, 4.5), "R2": Vector3(5.62, 0, 3.0), "R3": Vector3(5.62, 0, 1.5),
+	"B1": Vector3(-3.36, 0, 5.62), "B2": Vector3(0.0, 0, 5.62), "B3": Vector3(3.36, 0, 5.62),
+}
+## Slots without a spot (older loadouts) take the free spots in this order; the first three are
+## where the old three toppers stood.
+const SPOT_ORDER := ["L2", "R2", "R3", "L3", "B2", "L1", "R1", "B1", "B3"]
+const SPOT_NAMES := {"L": "Left", "R": "Right", "B": "Back"}
 const COUNTRY_PREFIX := "topper_country_"
 ## Regions the country flags are grouped by (CountryFlags' regions; Antarctica counts as Other).
 const REGIONS := ["Asia", "Europe", "Africa", "Americas", "Oceania", "Other"]
@@ -233,10 +244,12 @@ static func object_slugs() -> Array:
 	return STYLES.keys().filter(func(s: String) -> bool: return kind_of(s) == "object")
 
 
-## A valid `toppers` loadout value: {slots: [{kind, slug, flag?}]} with at most three known items
-## (flag designs normalised).
+## A valid `toppers` loadout value: {slots: [{kind, slug, spot, flag?}]} with at most nine known
+## items, each at its own spot (unplaced ones take the free spots in SPOT_ORDER), flag designs
+## normalised.
 static func sanitize(config: Variant) -> Dictionary:
 	var slots: Array = []
+	var used := {}
 	var raw_slots: Variant = config.get("slots") if config is Dictionary else null
 	if raw_slots is Array:
 		for raw: Variant in raw_slots:
@@ -246,16 +259,48 @@ static func sanitize(config: Variant) -> Dictionary:
 				continue
 			var slug := str(raw["slug"])
 			var slot := {"kind": kind_of(slug), "slug": slug}
+			var spot := str(raw.get("spot", ""))
+			if SPOTS.has(spot) and not used.has(spot):
+				slot["spot"] = spot
+				used[spot] = true
 			if slot["kind"] == "flag":
 				slot["flag"] = flag_design(slug, raw.get("flag", {}))
 			slots.append(slot)
+	for slot: Dictionary in slots:
+		if not slot.has("spot"):
+			for spot: String in SPOT_ORDER:
+				if not used.has(spot):
+					slot["spot"] = spot
+					used[spot] = true
+					break
 	return {"slots": slots}
 
 
-## One to three random toppers (practice opponents, Randomize).
+## The first spot no slot uses ("" when all nine are taken).
+static func free_spot(slots: Array) -> String:
+	var used := {}
+	for slot: Dictionary in slots:
+		used[str(slot.get("spot", ""))] = true
+	for spot: String in SPOT_ORDER:
+		if not used.has(spot):
+			return spot
+	return ""
+
+
+## "Left 2", "Back 1"...
+static func spot_name(spot: String) -> String:
+	return "%s %s" % [SPOT_NAMES.get(spot.left(1), spot), spot.substr(1)] if spot.length() == 2 else spot
+
+
+## Behind the back row (Toppers3D shrinks these when they'd hide your pieces).
+static func is_back_spot(spot: String) -> bool:
+	return spot.begins_with("B")
+
+
+## One to four random toppers (practice opponents, Randomize): a few spots, never all nine.
 static func random_config() -> Dictionary:
 	var slots: Array = []
-	for i in randi_range(1, MAX_SLOTS):
+	for i in randi_range(1, 4):
 		if randf() < 0.35:
 			var flag: String = flag_slugs(randf() < 0.4).pick_random()
 			slots.append({"kind": "flag", "slug": flag, "flag": flag_design(flag, FlagFactory.random_design(form_of(flag)))})

@@ -118,10 +118,10 @@ func frame(shot: String) -> void:
 			_target_pitch = -34.0
 			_target_distance = 7.6
 			_target_pan = Vector2(0.0, 2.7)
-		"toppers":
-			_target_pitch = -32.0
-			_target_distance = 12.5
-			_target_pan = Vector2(0.0, 2.4)
+		"toppers":  # High enough that the spots behind the back row show whole (Toppers3D).
+			_target_pitch = -46.0
+			_target_distance = 12.0
+			_target_pan = Vector2(0.0, 2.9)
 		"sky":
 			_target_pitch = -30.0
 			_target_distance = 14.5

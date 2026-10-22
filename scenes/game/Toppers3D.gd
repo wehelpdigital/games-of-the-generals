@@ -1,15 +1,18 @@
 class_name Toppers3D
 extends Node3D
-## Up to three table toppers beside one player's half of the board, each on a little pedestal
-## bolted to the board frame (outside the playing area, so they never cover a cell). Built from the
-## loadout's `toppers` value ({slots: [{kind, slug, flag?}]}); both players see both sets. Toy
+## Up to nine table toppers beside one player's half of the board, each on a little pedestal
+## bolted to the board frame (outside the playing area, so they never cover a cell): along the left
+## and right rims and behind the back row (ToppersLibrary.SPOTS). Built from the loadout's
+## `toppers` value ({slots: [{kind, slug, spot, flag?}]}); both players see both sets. The ones
+## behind the back row shrink while the owner's camera looks low across them, so they never hide
+## that player's back row. Meshes and materials are shared between toppers. Toy
 ## parts animate here (ToppersLibrary "anim" metas); flag cloth waves in its shader. Cloths read
 ## the right way round from both sides: the back face shows a copy with the picture and emblem
 ## pre-flipped (national flags show their true mirror image, like real ones).
 
-## Pedestal spots in white's frame (+Z is white's side); black's set is turned half a turn.
-const SPOTS := [Vector3(-5.62, 0, 3.0), Vector3(5.62, 0, 3.0), Vector3(5.62, 0, 1.25)]
 const TOY_SCALE := 1.3
+const BACK_ROW_Z := 3.92  ## The owner's back row (board-local z), whose pieces the back spots must not hide.
+const PIECE_FOOT := 0.12  ## Where the back row's pieces stand: a back topper stays below the sightline to it.
 
 var side := Ranks.WHITE
 
@@ -17,6 +20,7 @@ var _key := ""
 var _theme := CosmeticLibrary.DEFAULT_BOARD
 var _pedestals: Array[MeshInstance3D] = []
 var _anims: Array[Dictionary] = []  # {node, anim, base}
+var _backs: Array[Dictionary] = []  # Back-spot toppers: {node, spot: Vector3, height}
 var _time := 0.0
 
 static var _pedestal_geo: Dictionary
@@ -38,9 +42,9 @@ func configure(for_side: String, config: Dictionary, guild_logo_url: String, loc
 		child.queue_free()
 	_anims.clear()
 	_pedestals.clear()
-	var slots: Array = ToppersLibrary.sanitize(config)["slots"]
-	for i in slots.size():
-		_build_slot(SPOTS[i], slots[i], guild_logo_url, local_images)
+	_backs.clear()
+	for slot: Dictionary in ToppersLibrary.sanitize(config)["slots"]:
+		_build_slot(str(slot["spot"]), slot, guild_logo_url, local_images)
 
 
 func set_board_theme(slug: String) -> void:
@@ -56,36 +60,69 @@ func _process(delta: float) -> void:
 		var node: Node3D = entry["node"]
 		if is_instance_valid(node):
 			node.transform = entry["base"] * _pose(entry["anim"])
+	if not _backs.is_empty():
+		_duck_back_toppers(delta)
 
 
-func _build_slot(spot: Vector3, slot: Dictionary, guild_logo_url: String, local_images: bool) -> void:
-	var outward := signf(spot.x)
+## Behind your own back row, a topper sits between your camera and your pieces. While the camera
+## looks low across it (tilted toward eye level), it shrinks to stay under the line of sight from
+## the camera to the foot of the back row (vanishing if it must), and grows back as the view rises.
+## The other player's camera never looks across them, so for them they stay full size.
+func _duck_back_toppers(delta: float) -> void:
+	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var eye := to_local(camera.global_position) if camera != null else Vector3(0, 99, 99)
+	var w := 1.0 - exp(-10.0 * delta)
+	for entry in _backs:
+		var node: Node3D = entry["node"]
+		if not is_instance_valid(node):
+			continue
+		var spot: Vector3 = entry["spot"]
+		var target := 1.0
+		if eye.z > spot.z + 0.2:  # Our camera, behind the back edge.
+			# Height of the sightline from the eye to the back row's feet, where the topper stands.
+			var over := PIECE_FOOT + (eye.y - PIECE_FOOT) * (spot.z - BACK_ROW_Z) / maxf(eye.z - BACK_ROW_Z, 0.01)
+			target = clampf((over - Board3D.FRAME_TOP - 0.05) / float(entry["height"]), 0.0, 1.0)
+		var scale := lerpf(node.scale.x, target, w)
+		node.scale = Vector3.ONE * maxf(scale, 0.001)
+		node.visible = scale > 0.05
+
+
+func _build_slot(spot_id: String, slot: Dictionary, guild_logo_url: String, local_images: bool) -> void:
+	var spot: Vector3 = ToppersLibrary.SPOTS[spot_id]
+	var back := ToppersLibrary.is_back_spot(spot_id)
+	var outward := signf(spot.x) if spot.x != 0.0 else 1.0
 	var holder := Node3D.new()
 	holder.position = Vector3(spot.x, Board3D.FRAME_TOP, spot.z)
 	add_child(holder)
-	_add_pedestal(holder, outward)
+	_add_pedestal(holder, outward, back)
 
 	var slug: String = slot["slug"]
 	var toy := ToppersLibrary.create(slug)
-	holder.add_child(toy)
+	if back:  # A node of its own to shrink, so the toy keeps its own scale.
+		var duck := Node3D.new()
+		holder.add_child(duck)
+		duck.add_child(toy)
+		_backs.append({"node": duck, "spot": spot, "height": 1.75 if slot["kind"] == "flag" else 1.35})
+	else:
+		holder.add_child(toy)
 	if slot["kind"] == "flag":
 		if ToppersLibrary.form_of(slug) in ["banner", "feather"] and outward < 0.0:
 			toy.rotation.y = PI  # Their arm or bend reaches outward, away from the board.
 		_add_flag(toy, slug, slot.get("flag", {}), outward, guild_logo_url, local_images)
 	else:
-		toy.rotation.y = -outward * 0.45  # Turn a little toward the board.
+		toy.rotation.y = 0.0 if back else -outward * 0.45  # Turn a little toward the board (back ones face you).
 		toy.scale = Vector3.ONE * TOY_SCALE
 	_collect_anims(toy)
 
 
-func _add_pedestal(holder: Node3D, outward: float) -> void:
+func _add_pedestal(holder: Node3D, outward: float, back := false) -> void:
 	if _pedestal_geo.is_empty():
 		_pedestal_geo = ShapeKit.bake([
 			ShapeKit.part("frame", ShapeKit.cylinder(0.44, 0.4, 0.12, 32), ShapeKit.at(Vector3(0, -0.06, 0))),
 			ShapeKit.part("frame", ShapeKit.box(Vector3(0.5, 0.3, 0.1), 0.06, 0.02), ShapeKit.at(Vector3(-0.5, -0.06, 0), ShapeKit.FLAT)),
 		])
 	var base := Node3D.new()
-	base.rotation.y = 0.0 if outward > 0.0 else PI  # Bracket toward the board.
+	base.rotation.y = -PI / 2.0 if back else (0.0 if outward > 0.0 else PI)  # Bracket toward the board.
 	holder.add_child(base)
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = _pedestal_geo["mesh"]

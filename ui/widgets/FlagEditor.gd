@@ -55,12 +55,12 @@ func _ready() -> void:
 	_preview.custom_minimum_size = Vector2(0, {"banner": 220, "feather": 240, "country": 100}.get(_form, 150))
 	_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	add_child(_preview)
-
-	if _form == "country":
+	if _form == "country":  # Search and flags first (a phone's sheet is short); the pick flies on the board.
 		_build_country_picker()
+		add_child(_preview)
 		_refresh()
 		return
+	add_child(_preview)
 
 	_section("Shape")
 	var shape_keys := FlagFactory.shapes(_form)
@@ -70,6 +70,7 @@ func _ready() -> void:
 	for key: String in ["color", "color2"]:
 		var b := AppTheme.button("Main" if key == "color" else "Accent", "Ghost", _set_target.bind(key), 38)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_give_way(b, 64.0)
 		_target_buttons[key] = b
 		targets.add_child(b)
 	_custom_color = ColorPickerButton.new()
@@ -110,6 +111,8 @@ func _ready() -> void:
 	pictures.add_child(upload)
 	var clear := AppTheme.button("Remove", "Ghost", _clear_picture, 44)
 	pictures.add_child(clear)
+	for b: Button in [upload, clear]:
+		_give_way(b, 90.0)
 	add_child(pictures)
 	_guild_toggle = CheckButton.new()
 	_guild_toggle.text = "Use my guild logo"
@@ -178,6 +181,14 @@ func _filter_countries(query: String) -> void:
 
 func _pick_country(code: String) -> void:
 	_update({"country": code})
+
+
+## Wide theme fonts (pixel, neon...) would widen the locker past a phone screen: the words give
+## way (ellipsis) instead.
+func _give_way(b: Button, min_width: float) -> void:
+	b.clip_text = true
+	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	b.custom_minimum_size.x = min_width
 
 
 func _section(title: String) -> void:

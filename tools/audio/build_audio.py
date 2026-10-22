@@ -49,7 +49,7 @@ MUSIC_LUFS = -16.0
 
 
 def group_of(name):
-    for prefix, g in (("ui_", "ui"), ("kill_", "kill"), ("taunt_", "taunt"), ("trail_", "trail"), ("aura_", "aura"),
+    for prefix, g in (("ui_", "ui"), ("kill_", "kill"), ("taunt_", "taunt"), ("trail_", "trail"), ("move_", "trail"), ("aura_", "aura"),
                       ("topper_", "topper"), ("equip_", "equip")):
         if name.startswith(prefix):
             return g

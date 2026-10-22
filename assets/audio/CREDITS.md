@@ -184,6 +184,29 @@ Source files mixed into each sound (none = fully synthesized).
 | kill_wave_crash | none (synthesized) |
 | kill_wizard_fireball | x/junkala/j512/Explosions/Short/sfx_exp_short_soft5.wav, x/k_digital/Audio/phaserUp3.ogg |
 | match_start | none (synthesized) |
+| move_bounce | none (synthesized) |
+| move_broom | none (synthesized) |
+| move_comet | none (synthesized) |
+| move_firecracker | none (synthesized) |
+| move_flip | none (synthesized) |
+| move_glide | none (synthesized) |
+| move_heart | none (synthesized) |
+| move_hover | none (synthesized) |
+| move_jelly | none (synthesized) |
+| move_lantern | none (synthesized) |
+| move_march | none (synthesized) |
+| move_ninja | none (synthesized) |
+| move_rocket | none (synthesized) |
+| move_skate | none (synthesized) |
+| move_sleigh | none (synthesized) |
+| move_slide | none (synthesized) |
+| move_spin | none (synthesized) |
+| move_stomp | none (synthesized) |
+| move_swirl | none (synthesized) |
+| move_teleport | none (synthesized) |
+| move_tiptoe | none (synthesized) |
+| move_zigzag | none (synthesized) |
+| move_zip | none (synthesized) |
 | piece_move | x/k_casino/Audio/card-slide-2.ogg, x/k_impact/Audio/impactWood_light_003.ogg |
 | piece_pickup | x/k_casino/Audio/chip-lay-1.ogg |
 | piece_place | x/k_impact/Audio/impactWood_light_002.ogg |

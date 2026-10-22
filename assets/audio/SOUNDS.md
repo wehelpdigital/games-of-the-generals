@@ -270,8 +270,31 @@ difference between the first and last 50 ms).
 | taunt_gum_splat | sfx | taunt | 1.90 | -5.0 | -14.0 | 10.8 |  |
 | taunt_jelly_wobble | sfx | taunt | 1.79 | -7.8 | -14.0 | 9.5 |  |
 | taunt_popcorn_pop | sfx | taunt | 2.46 | -1.4 | -14.0 | 14.9 |  |
+| move_bounce | sfx | trail | 0.48 | -14.3 | -19.0 | 4.6 |  |
+| move_tiptoe | sfx | trail | 0.35 | -4.9 | -19.0 | 4.4 |  |
+| move_march | sfx | trail | 0.32 | -10.5 | -19.0 | 5.2 |  |
+| move_stomp | sfx | trail | 0.57 | -13.8 | -19.0 | 6.3 |  |
+| move_spin | sfx | trail | 0.62 | -6.1 | -19.0 | 7.5 |  |
+| move_flip | sfx | trail | 0.42 | -15.1 | -19.0 | 4.4 |  |
+| move_glide | sfx | trail | 0.59 | -7.5 | -19.0 | 8.2 |  |
+| move_skate | sfx | trail | 0.61 | -10.4 | -19.0 | 6.3 |  |
+| move_jelly | sfx | trail | 0.39 | -12.2 | -19.0 | 4.5 |  |
+| move_zigzag | sfx | trail | 0.25 | -12.5 | -19.0 | 4.8 |  |
+| move_swirl | sfx | trail | 0.66 | -8.8 | -19.0 | 7.5 |  |
+| move_teleport | sfx | trail | 0.56 | -12.3 | -19.0 | 6.7 |  |
+| move_rocket | sfx | trail | 0.73 | -9.2 | -19.0 | 9.0 |  |
+| move_ninja | sfx | trail | 0.42 | -6.9 | -19.0 | 6.2 |  |
+| move_zip | sfx | trail | 0.44 | -15.3 | -19.0 | 5.2 |  |
+| move_hover | sfx | trail | 0.54 | -11.9 | -19.0 | 5.7 |  |
+| move_comet | sfx | trail | 0.96 | -9.4 | -19.0 | 8.9 |  |
+| move_sleigh | sfx | trail | 0.58 | -7.5 | -19.0 | 6.6 |  |
+| move_broom | sfx | trail | 0.64 | -8.2 | -19.0 | 7.9 |  |
+| move_heart | sfx | trail | 0.56 | -10.5 | -19.0 | 5.5 |  |
+| move_firecracker | sfx | trail | 0.76 | -6.4 | -19.0 | 8.8 |  |
+| move_lantern | sfx | trail | 0.91 | -11.2 | -19.0 | 8.2 |  |
+| move_slide | sfx | trail | 0.32 | -5.3 | -19.0 | 6.3 |  |
 
-Total: 262 files, 7.31 MB.
+Total: 285 files, 7.45 MB.
 
 ## Shop items
 
@@ -703,6 +726,35 @@ Which sound each item plays and why (listed, keyword or category default).
 | kill_wave_crash | Wave Crash | kill_wave_crash | listed |
 | kill_wizard_fireball | Wizard's Fireball | kill_wizard_fireball | listed |
 
+### move
+
+| Item | Name | Sound | Rule |
+|---|---|---|---|
+| move_bounce | Bounce | move_bounce | listed |
+| move_broom | Broomstick | move_broom | listed |
+| move_comet | Comet Leap | move_comet | listed |
+| move_firecracker | Firecracker Hop | move_firecracker | listed |
+| move_flip | Front Flip | move_flip | listed |
+| move_glide | Feather Glide | move_glide | listed |
+| move_heart | Heart Float | move_heart | listed |
+| move_hop | Hop | piece_move | category default |
+| move_hover | Hover Disc | move_hover | listed |
+| move_jelly | Jelly Wobble | move_jelly | listed |
+| move_lantern | Lantern Drift | move_lantern | listed |
+| move_march | Quick March | move_march | listed |
+| move_ninja | Ninja Dash | move_ninja | listed |
+| move_rocket | Rocket Boost | move_rocket | listed |
+| move_skate | Ice Skate | move_skate | listed |
+| move_sleigh | Sleigh Ride | move_sleigh | listed |
+| move_slide | Slide | move_slide | listed |
+| move_spin | Spin Jump | move_spin | listed |
+| move_stomp | Stomp | move_stomp | listed |
+| move_swirl | Swirl | move_swirl | listed |
+| move_teleport | Teleport Poof | move_teleport | listed |
+| move_tiptoe | Tiptoe Sneak | move_tiptoe | listed |
+| move_zigzag | Zigzag | move_zigzag | listed |
+| move_zip | Cartoon Zip | move_zip | listed |
+
 ### shape
 
 | Item | Name | Sound | Rule |
@@ -835,6 +887,7 @@ Which sound each item plays and why (listed, keyword or category default).
 |---|---|---|---|
 | topper_amphora | Amphora | topper_pop | category default |
 | topper_arcade_cabinet | Arcade Cabinet | equip_digital | keyword 'arcade' |
+| topper_banner_hall | Hall Banner | topper_flag | keyword 'banner' |
 | topper_bonsai | Bonsai | topper_rustle | keyword 'bonsai' |
 | topper_boombox | Boombox | equip_digital | keyword 'boombox' |
 | topper_bunny | Egg Bunny | topper_animal | keyword 'bunny' |
@@ -849,9 +902,12 @@ Which sound each item plays and why (listed, keyword or category default).
 | topper_cowboy_hat | Cowboy Hat | topper_pop | category default |
 | topper_crystal_ball | Crystal Ball | topper_chime | keyword 'crystal' |
 | topper_dino | Dino Buddy | topper_animal | keyword 'dino' |
+| topper_feather_flag | Feather Flag | topper_flag | keyword 'flag' |
 | topper_flag_gold | Golden Banner | topper_flag | keyword 'flag' |
+| topper_flag_philippines | Philippine Flag | topper_flag | keyword 'flag' |
 | topper_flag_steel | Steel Standard | topper_flag | keyword 'flag' |
 | topper_flag_wood | Field Flag | topper_flag | keyword 'flag' |
+| topper_flag_world | World Flags | topper_flag | keyword 'flag' |
 | topper_holo_cat | Holo Cat | topper_animal | keyword 'cat' |
 | topper_jack_o_lantern | Jack-o'-Lantern | topper_spooky | keyword 'jack' |
 | topper_jeepney | Jeepney | topper_pop | category default |
@@ -941,4 +997,17 @@ Which sound each item plays and why (listed, keyword or category default).
 | trail_stardust | Stardust | trail_stars | listed |
 | trail_thruster | Thruster Burn | trail_thruster | listed |
 | trail_warp | Warp Streaks | trail_warp | listed |
+
+### ui_theme
+
+| Item | Name | Sound | Rule |
+|---|---|---|---|
+| candy | Cartoon Candy | equip_icons | category default |
+| ink | Ink & Paper | equip_icons | category default |
+| minimal | Sleek Minimal | equip_icons | category default |
+| neon | Neon Cyber | equip_icons | category default |
+| pixel | Retro Pixel | equip_icons | category default |
+| royal | Midnight Royal | equip_icons | category default |
+| tactical | Tactical Ops | equip_icons | category default |
+| wood | Wood & Brass | equip_icons | category default |
 

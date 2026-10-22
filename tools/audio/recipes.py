@@ -254,6 +254,30 @@ SFX = {
     "taunt_jelly_wobble": lambda: throw(mix(boing(240, 0.7), (boing(200, 0.5), 0.3, -6), (plop(260), 0, -6))),
     "taunt_popcorn_pop": lambda: throw(mix(*[(pop(500 + 90 * (i % 5), 0.05), 0.1 + 0.12 * i, -2 - (i % 3)) for i in range(12)])),
     "taunt_generic": lambda: throw(splat(0.3, 0.8)),
+    # Move styles (short and quiet like trails: they replace the plain move sound on every move).
+    "move_slide": lambda: mix(whoosh(0.32, 260, 1100), (bandpass(noise(0.3, "pink"), 900, 2600) * env_exp(0.3, 0.12), 0.0, -10)),
+    "move_bounce": lambda: mix(boing(260, 0.28), (boing(300, 0.22), 0.26, -3)),
+    "move_tiptoe": lambda: repeat_at(pop(1500, 0.035), [0.0, 0.16, 0.32], [-2, -4, -3]),
+    "move_march": lambda: mix(drum(140, 0.12, 0.4), (drum(120, 0.12, 0.4), 0.2, -1)),
+    "move_stomp": lambda: mix((whoosh(0.25, 300, 900), 0, -8), (thud(55, 0.35), 0.22, 0), (crunch(0.2, 5), 0.23, -8)),
+    "move_spin": lambda: mix(swirl(0.45, 500, 1800, 9.0), (twinkle(0.3, 3, 6), 0.32, -8)),
+    "move_flip": lambda: mix(zwoop(0.32, 380, 1500), (pop(900, 0.06), 0.36, -4)),
+    "move_glide": lambda: fade(whoosh(0.6, 250, 900), 0.08, 0.2),
+    "move_skate": lambda: mix(hiss(0.45, 4000) * env_swell(0.45, 0.5), (bell(2637, 0.3, 0.6), 0.32, -10)),
+    "move_jelly": lambda: mix(plop(300), (boing(330, 0.35), 0.04, -2)),
+    "move_zigzag": lambda: chip8([784, 1046.5, 784, 1046.5], 0.06),
+    "move_swirl": lambda: mix(swirl(0.55, 600, 2000, 6.0), (arpeggio([1568, 2093, 2637], 0.06, 0.35), 0.2, -8)),
+    "move_teleport": lambda: mix(poof(0.25), (zwoop(0.25, 1800, 600), 0.05, -8), (twinkle(0.3, 3, 6), 0.26, -6), (poof(0.25), 0.3, -2)),
+    "move_rocket": lambda: mix(fire_whoosh(0.55), (thud(70, 0.25), 0.48, -6)),
+    "move_ninja": lambda: mix(poof(0.2), (whoosh(0.18, 1500, 6000), 0.05, -2), (poof(0.2), 0.22, -4)),
+    "move_zip": lambda: mix(slide_whistle(500, 1600, 0.16), (whoosh(0.2, 1500, 5000), 0.16, -2), (squeak(2600, 0.08), 0.36, -6)),
+    "move_hover": lambda: mix(beam_hum(0.55, 150) * env_swell(0.55, 0.5), (zwoop(0.35, 300, 900), 0, -10)),
+    "move_comet": lambda: mix(whoosh(0.5, 400, 3000), (arpeggio([1568, 2093, 2637, 3136], 0.05, 0.45), 0.36, -6)),
+    "move_sleigh": lambda: sleigh_bells(0.6, rate=9.0),
+    "move_broom": lambda: mix(whoosh(0.55, 350, 1400), (twinkle(0.4, 4, 5), 0.25, -6)),
+    "move_heart": lambda: mix(arpeggio([1046.5, 1318.5, 1568], 0.08, 0.4), (pop(900, 0.07), 0.45, -4)),
+    "move_firecracker": lambda: mix((whoosh(0.25, 600, 2400), 0, -8), (crackle(0.4, 160), 0.36, -2), (pop(700, 0.06), 0.36, 0)),
+    "move_lantern": lambda: mix(fade(whoosh(0.5, 300, 900), 0.06, 0.2), (bell(1318.5, 0.5, 0.4), 0.42, -6)),
     # Move trails (short and quiet: they play on every move).
     "trail_whoosh": lambda: whoosh(0.35, 500, 2500),
     "trail_speed": lambda: whoosh(0.25, 1200, 5000),
@@ -485,6 +509,11 @@ ITEMS = {
         "spitball", "foghorn", "whoopee_cushion", "duck_shower", "fish_slap", "ink_pot", "lightning_zap", "anvil_drop",
         "piano_drop", "ufo_beam", "tiny_tornado", "bee_swarm", "slime_bucket", "gum_splat", "jelly_wobble", "popcorn_pop",
     ]},
+    "move": {s: s for s in [
+        "move_slide", "move_bounce", "move_tiptoe", "move_march", "move_stomp", "move_spin", "move_flip", "move_glide",
+        "move_skate", "move_jelly", "move_zigzag", "move_swirl", "move_teleport", "move_rocket", "move_ninja", "move_zip",
+        "move_hover", "move_comet", "move_sleigh", "move_broom", "move_heart", "move_firecracker", "move_lantern",
+    ]},
     "trail": {
         "none": "",
         "trail_autumn_leaves": "trail_leaves", "trail_bat_swarm": "trail_flutter", "trail_bubbles": "trail_bubbles",
@@ -623,9 +652,10 @@ KEYWORDS["glow"] = KEYWORDS["aura"] + KEYWORDS["glow"]
 
 DEFAULTS = {
     "kill": "kill_generic", "taunt": "taunt_generic", "clip": "clash_hit", "trail": "trail_whoosh", "ambience": "amb_breeze",
+    "move": "piece_move",
     "aura": "aura_shimmer", "glow": "aura_shimmer", "topper": "topper_pop", "arena": "equip_arena",
     "board": "equip_board", "territory": "equip_territory", "chip": "equip_chip", "shape": "equip_shape",
-    "icons": "equip_icons",
+    "icons": "equip_icons", "ui_theme": "equip_icons",
 }
 
 # Labels for the Sound test screen.

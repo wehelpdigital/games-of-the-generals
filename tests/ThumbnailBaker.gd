@@ -304,6 +304,8 @@ func _topper_slot(slug: String) -> Dictionary:
 	var slot := {"kind": ToppersLibrary.kind_of(slug), "slug": slug}
 	if slot["kind"] == "flag":
 		slot["flag"] = FlagFactory.DEFAULT_DESIGN.duplicate()
+		if slug == "topper_flag_world":
+			slot["flag"]["country"] = "br"  # Not the Philippines, so it doesn't look like the Philippine Flag.
 	return slot
 
 
@@ -343,7 +345,10 @@ func _frame_camera(category: String, slug := "") -> void:
 			# Where the throw lands: the empty middle tile of the white half.
 			_aim(Vector3(0.0, 3.7, 3.5), Vector3(0.0, 0.25, 1.4), 34.0)
 		"topper":
-			_aim(Vector3(-4.5, 1.15, 4.9), Vector3(-5.62, 0.5, 3.0), 30.0)
+			if ToppersLibrary.kind_of(slug) == "flag":
+				_aim(Vector3(-4.2, 1.3, 5.75), Vector3(-5.9, 0.98, 3.0), 30.0)  # Flags: the pole and the whole cloth.
+			else:
+				_aim(Vector3(-4.5, 1.15, 4.9), Vector3(-5.62, 0.5, 3.0), 30.0)
 		"ambience":
 			_aim(Vector3(0.0, 4.2, 7.4), Vector3(0.0, 0.9, 1.7), 52.0)
 		_:

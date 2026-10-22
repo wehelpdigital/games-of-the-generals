@@ -1186,14 +1186,16 @@ const THEMES := {
 
 ## Icon families: glyph name -> the family's own version (TileIcon draws both).
 const ICON_VARIANTS := {
-	"space": {"cart": "crate", "swords": "rocket", "trophy": "planet", "globe": "satellite"},
-	"christmas": {"cart": "sack", "gift": "stocking", "gear": "candy_gear", "crown": "bell"},
-	"halloween": {"cart": "cauldron", "users": "bats", "gift": "pumpkin", "crown": "witch_hat"},
-	"filipino": {"swords": "jeepney", "cart": "sari_sari", "crown": "banderitas"},
-	"cute": {"users": "hearts", "cart": "heart_bag", "trophy": "cute_trophy", "crown": "cute_star", "star": "cute_star"},
+	"space": {"cart": "crate", "swords": "rocket", "trophy": "planet", "globe": "satellite", "entrance": "rocket"},
+	"christmas": {"cart": "sack", "gift": "stocking", "gear": "candy_gear", "crown": "bell", "finale": "bell"},
+	"halloween": {"cart": "cauldron", "users": "bats", "gift": "pumpkin", "crown": "witch_hat", "entrance": "bats",
+		"finale": "pumpkin"},
+	"filipino": {"swords": "jeepney", "cart": "sari_sari", "crown": "banderitas", "finale": "banderitas"},
+	"cute": {"users": "hearts", "cart": "heart_bag", "trophy": "cute_trophy", "crown": "cute_star", "star": "cute_star",
+		"finale": "hearts"},
 	"harvest": {"cart": "basket", "gift": "pie"},
-	"lunar": {"cart": "lantern", "gift": "red_envelope"},
-	"spring": {"gift": "egg", "star": "flower"},
+	"lunar": {"cart": "lantern", "gift": "red_envelope", "finale": "lantern"},
+	"spring": {"gift": "egg", "star": "flower", "finale": "flower"},
 }
 
 static var _icon_styles := {}
@@ -1233,7 +1235,9 @@ static func icon_style(id: String) -> Dictionary:
 	style["dark"] = (style["ink"] as Color).lerp(Color("4a3d6b"), 0.35)
 	# On a dark plate glyphs are outlined in the plate's rim colour and dark accents lighten.
 	if style["plate"] != "" and (style["plate_fill"] as Color).get_luminance() < 0.35:
-		style["plate_ink"] = style["plate_line"] if (style["plate_line"] as Color).get_luminance() > 0.35 else style["fill"]
+		var rim: Color = style["plate_line"]
+		# A light rim outlines the glyph; with a dark rim a mid tone reads on both plate and fill.
+		style["plate_ink"] = rim if rim.get_luminance() > 0.35 else (style["fill"] as Color).lerp(style["ink"], 0.55)
 		for key: String in ["gold", "yellow", "blue", "red", "pink", "silver", "sky", "green"]:
 			if (style[key] as Color).get_luminance() < 0.45:
 				style["plate_" + key] = (style[key] as Color).lightened(0.45)

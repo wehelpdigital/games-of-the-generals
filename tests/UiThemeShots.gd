@@ -212,8 +212,11 @@ func _icons(id: String) -> void:
 	for name: String in ICONS.slice(0, per_row * 2 if per_row == 8 else 12):
 		small.add_child(TileIcon.new(name, Vector2(26, 26)))
 	page.add_child(small)
-	var categories := AppTheme.hbox(6)
-	for category: String in TileIcon.CATEGORY_ICONS.keys().slice(0, 14 if per_row == 8 else 9):
+	var categories := HFlowContainer.new()
+	categories.add_theme_constant_override("h_separation", 6)
+	categories.add_theme_constant_override("v_separation", 6)
+	categories.custom_minimum_size.x = per_row * 72.0
+	for category: String in TileIcon.CATEGORY_ICONS:
 		categories.add_child(TileIcon.new(TileIcon.category_icon(category), Vector2(34, 34)))
 	page.add_child(categories)
 	await frames(3)

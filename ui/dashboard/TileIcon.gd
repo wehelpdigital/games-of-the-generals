@@ -23,13 +23,14 @@ const PLATE_INNER := {"circle": [0.72, Vector2(0.5, 0.5)], "ring": [0.68, Vector
 const GLYPHS := ["cart", "bolt", "trophy", "shield", "person", "ranks", "share", "gear", "logout", "swords", "users",
 	"robot", "globe", "pin", "camera", "lock", "check", "crown", "star", "center", "board", "gift", "chat",
 	"arena", "territory", "chip", "shape", "icons", "aura", "glow", "trail", "kill", "clip", "ambience", "topper", "taunt",
-	"crate", "rocket", "planet", "satellite", "sack", "stocking", "candy_gear", "bell", "cauldron", "bats", "pumpkin",
+	"move", "entrance", "finale", "ui_theme", "crate", "rocket", "planet", "satellite", "sack", "stocking", "candy_gear", "bell", "cauldron", "bats", "pumpkin",
 	"witch_hat", "jeepney", "sari_sari", "banderitas", "hearts", "heart_bag", "cute_trophy", "cute_star", "basket", "pie",
 	"lantern", "red_envelope", "egg", "flower"]
 ## Shop categories -> glyph (My Board's category toggles, the shop rail).
 const CATEGORY_ICONS := {"arena": "arena", "board": "board", "territory": "territory", "chip": "chip",
 	"shape": "shape", "icons": "icons", "aura": "aura", "glow": "glow", "trail": "trail", "kill": "kill",
-	"clip": "clip", "ambience": "ambience", "topper": "topper", "taunt": "taunt", "ui_theme": "star"}
+	"clip": "clip", "ambience": "ambience", "topper": "topper", "taunt": "taunt", "move": "move",
+	"entrance": "entrance", "finale": "finale", "ui_theme": "ui_theme"}
 
 var icon := ""
 var fill := Color(0, 0, 0, 0)  ## The glyph's main colour; transparent: the theme's.
@@ -262,6 +263,32 @@ func _glyph(glyph: String) -> void:
 			_poly([Vector2(0.1, 0.56), Vector2(0.9, 0.56), Vector2(0.8, 0.86), Vector2(0.2, 0.86)], "gold")
 			_poly(_ellipse(Vector2(0.5, 0.58), Vector2(0.38, 0.28), PI, TAU, _steps()))
 			_disc(Vector2(0.5, 0.26), 0.08, "red")
+		"move":  # A dashed path ending in an arrow.
+			_disc(Vector2(0.18, 0.8), 0.1)
+			for dash: Array in [[Vector2(0.28, 0.7), Vector2(0.38, 0.6)], [Vector2(0.46, 0.52), Vector2(0.56, 0.42)]]:
+				_line(dash, 1.4)
+			_poly([Vector2(0.58, 0.24), Vector2(0.92, 0.08), Vector2(0.76, 0.42)], "yellow")
+		"entrance":  # A piece floating down under a parachute.
+			for x: float in [0.12, 0.36, 0.64, 0.88]:
+				_line([Vector2(x, 0.4), Vector2(0.5, 0.74)], 0.6)
+			_poly(_ellipse(Vector2(0.5, 0.42), Vector2(0.42, 0.32), PI, TAU, _steps()), "red")
+			_line([Vector2(0.36, 0.42), Vector2(0.4, 0.12)], 0.5)
+			_line([Vector2(0.64, 0.42), Vector2(0.6, 0.12)], 0.5)
+			_disc(Vector2(0.5, 0.82), 0.12)
+		"finale":  # Fireworks: a burst of rays with coloured tips.
+			var tips := ["red", "yellow", "blue", "green", "pink", "gold", "sky", "red"]
+			for i in 8:
+				var a := TAU * i / 8.0 - PI / 2.0
+				_line([Vector2(0.5, 0.46) + Vector2.from_angle(a) * 0.14, Vector2(0.5, 0.46) + Vector2.from_angle(a) * 0.36], 1.1)
+				_disc(Vector2(0.5, 0.46) + Vector2.from_angle(a) * 0.4, 0.06, tips[i], 0.6)
+			_poly(_star(Vector2(0.5, 0.46), 0.13, 0.06, 5), "gold", 0.6)
+			_line([Vector2(0.5, 0.62), Vector2(0.46, 0.8), Vector2(0.52, 0.96)], 0.7)
+		"ui_theme":  # A painter's palette.
+			_oval(Vector2(0.5, 0.52), Vector2(0.44, 0.36))
+			_arc(Vector2(0.66, 0.7), 0.07, 0.8)
+			for dab: Array in [[Vector2(0.3, 0.42), "pink"], [Vector2(0.48, 0.3), "blue"], [Vector2(0.68, 0.36), "yellow"],
+					[Vector2(0.3, 0.64), "green"]]:
+				_disc(dab[0], 0.08, dab[1], 0.6)
 		# --- Family versions --------------------------------------------------------------------
 		"crate":  # Space shop: a holo crate.
 			_poly([Vector2(0.12, 0.24), Vector2(0.88, 0.24), Vector2(0.88, 0.88), Vector2(0.12, 0.88)])

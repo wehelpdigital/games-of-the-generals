@@ -1,0 +1,3 @@
+Source: https://github.com/google/fonts/tree/main/ofl/sniglet (Google Fonts)
+File: Sniglet-ExtraBold.ttf
+Licence: SIL Open Font License 1.1 (see OFL.txt)

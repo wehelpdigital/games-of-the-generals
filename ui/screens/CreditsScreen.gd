@@ -29,8 +29,10 @@ const SECTIONS := [
 	]],
 	["Fonts", [
 		"Lilita One and Fredoka, from Google Fonts under the SIL Open Font Licence 1.1.",
-		"Interface theme fonts: Alfa Slab One, Barlow, Bitter, Black Ops One, Cinzel, Exo 2, Kaushan Script, Lora, "
-			+ "Manrope, Orbitron and Pixelify Sans, from Google Fonts under the SIL Open Font Licence 1.1.",
+		"Interface theme fonts: Alfa Slab One, Architects Daughter, Bangers, Barlow, Berkshire Swash, Bitter, "
+			+ "Black Ops One, Bungee, Cinzel, Comfortaa, Creepster, Exo 2, Gochi Hand, Kaushan Script, Lora, Manrope, "
+			+ "Orbitron, Pacifico, Pixelify Sans, Share Tech Mono and Sniglet, from Google Fonts under the SIL Open "
+			+ "Font Licence 1.1.",
 	]],
 	["Data", [
 		"Philippine regions, provinces and towns from the PSA's Philippine Standard Geographic Code, "

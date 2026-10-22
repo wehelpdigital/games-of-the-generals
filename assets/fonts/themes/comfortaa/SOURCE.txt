@@ -1,0 +1,3 @@
+Source: https://github.com/google/fonts/tree/main/ofl/comfortaa (Google Fonts)
+File: Comfortaa-Variable.ttf (upstream name: Comfortaa[wght].ttf, variable weight axis)
+Licence: SIL Open Font License 1.1 (see OFL.txt)

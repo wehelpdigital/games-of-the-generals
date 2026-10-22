@@ -71,7 +71,9 @@ func _ready() -> void:
 		var locked := 0
 		for tile: Node in (ui.screen("settings").get("_theme_grid") as Node).get_children():
 			locked += 1 if tile.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == "Get in shop") else 0
-		check(locked == UiThemes.ORDER.size() - 2, "paid shop: Settings marks the %d themes you don't own" % locked)
+		check(locked == UiThemes.GROUPS[0]["themes"].size() - 2, "paid shop: Settings marks the %d Classic themes you don't own" % locked)
+		ui.screen("settings").call("_show_group", "seasonal")
+		await _shot("candy", "locked_seasonal", 0.6)
 		Loadout.set("_server_test_mode", null)
 		Loadout.set("_owned", {})
 

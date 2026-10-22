@@ -11,6 +11,8 @@ var _back := "home"
 var _page: Dictionary
 var _graphics_note: Label
 var _theme_grid: GridContainer
+var _group := ""  # The UiThemes group whose themes the picker shows.
+var _group_buttons := {}
 var _choices: Array[Button] = []  # Graphics and text size buttons, slimmed on phones.
 
 
@@ -19,14 +21,19 @@ func _ready() -> void:
 	var body: VBoxContainer = _page["body"]
 
 	body.add_child(ProfileUi.eyebrow("Interface theme"))
+	var groups := HFlowContainer.new()  # Classic, Space, Cute...: one group of tiles at a time.
+	groups.add_theme_constant_override("h_separation", 8)
+	groups.add_theme_constant_override("v_separation", 8)
+	for group: Dictionary in UiThemes.GROUPS:
+		var b := AppTheme.button(group["label"], "Ghost", _show_group.bind(group["key"]), 42)
+		b.add_theme_font_size_override("font_size", roundi(17 * AppTheme.display_scale()))
+		_group_buttons[group["key"]] = b
+		groups.add_child(b)
+	body.add_child(_hover_room(groups))
 	_theme_grid = GridContainer.new()
 	_theme_grid.add_theme_constant_override("h_separation", 12)
 	_theme_grid.add_theme_constant_override("v_separation", 12)  # Tiles are added on first open.
-	var room := MarginContainer.new()  # Room for the ring around the current theme.
-	for side: String in ["left", "right", "top", "bottom"]:
-		room.add_theme_constant_override("margin_" + side, 6)
-	room.add_child(_theme_grid)
-	body.add_child(room)
+	body.add_child(_hover_room(_theme_grid))
 	body.add_child(ProfileUi.wrap("The look of menus, buttons and cards on this device.", 15, AppTheme.MUTED))
 
 	body.add_child(ProfileUi.eyebrow("Graphics"))
@@ -87,9 +94,28 @@ func _go_back() -> void:
 
 
 func _fill_themes() -> void:
+	if _group == "":
+		_group = UiThemes.group_of(AppTheme.theme_id)  # Open on the worn theme's group.
+	ProfileUi.select_tab(_group_buttons, _group)
 	ProfileUi.clear(_theme_grid)
-	for id: String in UiThemes.ORDER:
-		_theme_grid.add_child(_theme_tile(id))
+	for group: Dictionary in UiThemes.GROUPS:
+		if group["key"] == _group:
+			for id: String in group["themes"]:
+				_theme_grid.add_child(_theme_tile(id))
+
+
+func _show_group(key: String) -> void:
+	_group = key
+	_fill_themes()
+
+
+## Room around `box` inside the scroll box: for hovered buttons to grow and the current theme's ring.
+func _hover_room(box: Control) -> MarginContainer:
+	var room := MarginContainer.new()
+	for side: String in ["left", "right", "top", "bottom"]:
+		room.add_theme_constant_override("margin_" + side, 6)
+	room.add_child(box)
+	return room
 
 
 ## A live preview of an interface theme: a little card in its paper, border and heading font with
@@ -161,7 +187,8 @@ func _theme_tile(id: String) -> Button:
 	column.add_child(chips)
 	if not usable:
 		column.modulate.a = 0.45  # Faded, with the way to get it on top.
-		var badge := AppTheme.pill("Get in shop", AppTheme.INK, Color.WHITE, 14)
+		var on_sale := Loadout.available("ui_theme", id)  # Holiday themes sell during their holiday.
+		var badge := AppTheme.pill("Get in shop" if on_sale else "Back %s" % Loadout.returns_text("ui_theme", id), AppTheme.INK, Color.WHITE, 14)
 		badge.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
 		badge.grow_horizontal = Control.GROW_DIRECTION_BOTH
 		badge.grow_vertical = Control.GROW_DIRECTION_BOTH

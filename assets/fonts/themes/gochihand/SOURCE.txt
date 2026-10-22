@@ -1,0 +1,3 @@
+Source: https://github.com/google/fonts/tree/main/ofl/gochihand (Google Fonts)
+File: GochiHand-Regular.ttf
+Licence: SIL Open Font License 1.1 (see OFL.txt)

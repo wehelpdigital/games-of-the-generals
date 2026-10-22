@@ -16,18 +16,35 @@ extends RefCounted
 ##   Fonts are OFL (assets/fonts/themes/<family>/OFL.txt and SOURCE.txt).
 ## - shape: button style (candy: chunky with a bottom lip; flat; chamfer: cut corners; skew:
 ##   slanted with a glow; pixel: square with a blocky lip; ink: hand-cut corners with a printed
-##   shadow), radii, borders and shadows of cards, rows, bars, fields, pills and tooltips.
+##   shadow), radii, borders and shadows of cards, rows, bars, fields, pills and tooltips;
+##   button_glow (buttons glow in their own colour), card_edge (a thick left edge on cards).
 ## - dashboard: a tint in DashboardThemes' format for the home screen.
 ## - shop info (the "ui_theme" cosmetic category, see CosmeticCatalog): name, desc, rarity (its
-##   price), collection (its shelf on the shop's Themes tab) and swatch. Cartoon Candy is free; the
-##   rest are bought in the shop and worn through Loadout's "ui_theme" slot.
+##   price), collection (its shelf on the shop's Themes tab) or season (a holiday from Seasons: on
+##   sale only then, kept all year by owners) and swatch. Cartoon Candy is free; the rest are bought
+##   in the shop and worn through Loadout's "ui_theme" slot.
+##
+## Every look is our own: no franchise names, logos, insignia or signature screen layouts.
 ##
 ## Content surfaces stay light with dark ink in every theme, so text coloured in code (AppTheme.INK
 ## on cards, light wells, white rows) stays readable; the darker themes carry their mood in the
 ## buttons, borders, fonts and a dark backdrop glow.
 
 const DEFAULT := "candy"
-const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood"]
+## Settings shows the themes in these groups (each theme in exactly one).
+const GROUPS := [
+	{"key": "classic", "label": "Classic", "themes": ["candy", "minimal", "pixel", "ink", "wood", "royal", "tactical"]},
+	{"key": "space", "label": "Space", "themes": ["neon", "deep_space", "starship", "starfighter"]},
+	{"key": "cute", "label": "Cute", "themes": ["bubblegum", "kawaii", "strawberry"]},
+	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
+	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
+	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
+]
+const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
+	"deep_space", "starship", "starfighter", "bubblegum", "kawaii", "strawberry",
+	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
+	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
+	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -300,6 +317,835 @@ const THEMES := {
 			"accent": Color("c9a24a"), "accent2": Color("7a2e1a"), "card": Color("f3e7cc"),
 		},
 	},
+	"deep_space": {
+		"name": "Deep Space",
+		"blurb": "Starfield navy with a holo-cyan glow.",
+		"desc": "Starfield navy, holo-cyan glow and sleek rounded panels, like the bridge of a far-flung explorer.",
+		"rarity": "legendary", "collection": "space_opera", "swatch": [Color("1fb6d6"), Color("0b1530"), Color("ffd166")],
+		"colors": {
+			"ink": Color("0b1530"), "paper": Color("eef4fb"), "surface": Color("f8fbff"),
+			"muted": Color("4a5875"), "line": Color("2a6f97"), "outline": Color("0b1530"),
+			"yellow": Color("ffd166"), "red": Color("c0263d"), "silver": Color("b8c4d6"),
+			"focus": Color("1a9fbd"), "glow": Color("0b1530"), "title": Color("e8fbff"),
+		},
+		"buttons": {
+			"Primary": [Color("1fb6d6"), Color("0b1530")], "Secondary": [Color("25407a"), Color("eef4fb")],
+			"Accent": [Color("ffd166"), Color("0b1530")], "Success": [Color("2fbf8f"), Color("0b1530")],
+			"Danger": [Color("e5484d"), Color("0b1530")], "Ghost": [Color("eef4fb"), Color("0b1530")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "orbitron/Orbitron-Variable.ttf", "wght": 700, "scale": 0.8},
+			"heading": {"path": FONTS + "exo2/Exo2-Variable.ttf", "wght": 700},
+			"body": {"path": FONTS + "exo2/Exo2-Variable.ttf", "wght": 500},
+		},
+		"shape": {
+			"button": "flat", "button_radius": 16, "button_border": 1, "button_line": Color("8fd6e6"),
+			"lip": 0, "text_outline": 0, "button_glow": true, "card_radius": 20, "card_border": 2,
+			"card_shadow": [0.4, Vector2.ZERO, 12], "shadow_color": Color("1fb6d6"), "row_radius": 12,
+			"row_border": 1, "row_line": Color("b9d6e6"), "bar_radius": 16, "bar_border": 1,
+			"field_radius": 12, "field_border": 1, "pill_radius": 999, "pill_border": 1, "tip_radius": 10,
+			"title_outline": 10, "title_shadow": [0.9, 3], "title_shadow_color": Color("1fb6d6"),
+		},
+		"dashboard": {
+			"label": "Deep Space", "deco": "stars",
+			"tint_top": Color("050a1a"), "tint_top_a": 0.78, "tint_bottom": Color("12305a"),
+			"tint_bottom_a": 0.6, "accent": Color("1fb6d6"), "accent2": Color("ffd166"),
+			"card": Color("eef4fb"),
+		},
+	},
+	"starship": {
+		"name": "Starship Console",
+		"blurb": "Amber, lilac and steel console bars.",
+		"desc": "Rounded console bars in amber, lilac and steel with readout lettering, from a starship bridge of our own.",
+		"rarity": "epic", "collection": "space_opera", "swatch": [Color("f2a93b"), Color("b48ad6"), Color("1a1c2c")],
+		"colors": {
+			"ink": Color("1a1c2c"), "paper": Color("eceaf4"), "surface": Color("f7f6fb"),
+			"muted": Color("4f5168"), "line": Color("5b5f7a"), "outline": Color("1a1c2c"),
+			"yellow": Color("f2a93b"), "red": Color("a8261e"), "silver": Color("b9bccb"),
+			"focus": Color("9b6bc4"), "glow": Color("1a1c2c"), "title": Color("f2a93b"),
+		},
+		"buttons": {
+			"Primary": [Color("f2a93b"), Color("1a1c2c")], "Secondary": [Color("b48ad6"), Color("1a1c2c")],
+			"Accent": [Color("e8c26a"), Color("1a1c2c")], "Success": [Color("6fbf9a"), Color("1a1c2c")],
+			"Danger": [Color("e06a5a"), Color("1a1c2c")], "Ghost": [Color("eceaf4"), Color("1a1c2c")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "sharetechmono/ShareTechMono-Regular.ttf", "scale": 0.88, "nudge": -1.3},
+			"heading": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
+			"body": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
+		},
+		"shape": {
+			"button": "flat", "button_radius": 22, "button_border": 0, "lip": 0, "text_outline": 0,
+			"ghost_border": 2, "card_radius": 24, "card_border": 2, "card_edge": 12,
+			"card_shadow": [0.35, Vector2(0, 6), 4], "row_radius": 14, "row_border": 2, "bar_radius": 18,
+			"bar_border": 2, "field_radius": 12, "field_border": 2, "pill_radius": 999, "pill_border": 0,
+			"tip_radius": 12, "title_outline": 10, "title_shadow": [0.6, 4],
+		},
+		"dashboard": {
+			"label": "Starship Console", "deco": "stars",
+			"tint_top": Color("141522"), "tint_top_a": 0.75, "tint_bottom": Color("2b2440"),
+			"tint_bottom_a": 0.6, "accent": Color("f2a93b"), "accent2": Color("b48ad6"),
+			"card": Color("eceaf4"),
+		},
+	},
+	"starfighter": {
+		"name": "Starfighter Ace",
+		"blurb": "Pilot orange and white, stencil type.",
+		"desc": "Flight-suit white and pilot orange with stencil lettering and angled panels, ready to scramble.",
+		"rarity": "epic", "collection": "space_opera", "swatch": [Color("ff6a13"), Color("f5f3ef"), Color("3b4a5c")],
+		"colors": {
+			"ink": Color("1c1f24"), "paper": Color("f5f3ef"), "surface": Color("ffffff"),
+			"muted": Color("545a63"), "line": Color("1c1f24"), "outline": Color("1c1f24"),
+			"yellow": Color("ffc23d"), "red": Color("b42318"), "silver": Color("b8bec7"),
+			"focus": Color("e85d0c"), "glow": Color("1c1f24"), "title": Color("ffffff"),
+		},
+		"buttons": {
+			"Primary": [Color("ff6a13"), Color("1c1f24")], "Secondary": [Color("3b4a5c"), Color("ffffff")],
+			"Accent": [Color("ffc23d"), Color("1c1f24")], "Success": [Color("3a8a4a"), Color("ffffff")],
+			"Danger": [Color("b42318"), Color("ffffff")], "Ghost": [Color("f5f3ef"), Color("1c1f24")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "blackopsone/BlackOpsOne-Regular.ttf", "scale": 0.88, "nudge": -1.0},
+			"heading": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
+			"body": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
+		},
+		"shape": {
+			"button": "chamfer", "button_radius": 10, "button_border": 2, "lip": 6, "text_outline": 0,
+			"chamfer": "diagonal", "card_radius": 16, "card_border": 3,
+			"card_shadow": [0.5, Vector2(0, 6), 1], "row_radius": 8, "row_border": 2, "bar_radius": 10,
+			"bar_border": 2, "field_radius": 6, "field_border": 2, "pill_radius": 4, "pill_border": 2,
+			"tip_radius": 4, "title_outline": 12, "title_shadow": [0.7, 5],
+		},
+		"dashboard": {
+			"label": "Starfighter Ace", "deco": "stars",
+			"tint_top": Color("1c1f24"), "tint_top_a": 0.55, "tint_bottom": Color("3b4a5c"),
+			"tint_bottom_a": 0.5, "accent": Color("ff6a13"), "accent2": Color("ffc23d"),
+			"card": Color("f5f3ef"),
+		},
+	},
+	"bubblegum": {
+		"name": "Bubblegum Pink",
+		"blurb": "Pink, white and cherry, extra chunky.",
+		"desc": "Pink, white and cherry with extra chunky, extra round buttons. Pop!",
+		"rarity": "rare", "collection": "cute_candy", "swatch": [Color("ff4fa3"), Color("fff0f6"), Color("c2185b")],
+		"colors": {
+			"ink": Color("3a1030"), "paper": Color("fff0f6"), "surface": Color("ffffff"),
+			"muted": Color("7a4466"), "line": Color("3a1030"), "outline": Color("3a1030"),
+			"yellow": Color("ffd166"), "red": Color("b0144f"), "silver": Color("e3c6d6"),
+			"focus": Color("ff4fa3"), "glow": Color("ffe3f0"), "title": Color("ffffff"),
+		},
+		"buttons": {
+			"Primary": [Color("ff4fa3"), Color("ffffff")], "Secondary": [Color("c2185b"), Color("ffffff")],
+			"Accent": [Color("ffd166"), Color("3a1030")], "Success": [Color("3cc9a3"), Color("ffffff")],
+			"Danger": [Color("e0245e"), Color("ffffff")], "Ghost": [Color("fff0f6"), Color("3a1030")],
+		},
+		"fonts": {
+			"heading": {"path": "res://assets/fonts/LilitaOne-Regular.ttf"},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 26, "button_border": 3, "lip": 7, "text_outline": 6,
+			"card_radius": 34, "card_border": 4, "card_shadow": [0.35, Vector2(0, 8), 2], "row_radius": 22,
+			"row_border": 3, "bar_radius": 26, "bar_border": 3, "field_radius": 22, "field_border": 3,
+			"pill_radius": 999, "pill_border": 3, "tip_radius": 16, "title_outline": 16,
+			"title_shadow": [0.6, 6],
+		},
+		"dashboard": {
+			"label": "Bubblegum Pink", "deco": "confetti",
+			"tint_top": Color("ffc4dc"), "tint_top_a": 0.4, "tint_bottom": Color("fff0f6"),
+			"tint_bottom_a": 0.75, "accent": Color("ff4fa3"), "accent2": Color("c2185b"),
+			"card": Color("fff0f6"),
+		},
+	},
+	"kawaii": {
+		"name": "Kawaii Pastel",
+		"blurb": "Lavender, mint and peach, very round.",
+		"desc": "Lavender, mint and peach in soft, very round shapes with bouncy lettering.",
+		"rarity": "rare", "collection": "magical_sparkle", "swatch": [Color("c9b3f5"), Color("9fe3c9"), Color("ffc9a8")],
+		"colors": {
+			"ink": Color("3b2f57"), "paper": Color("f7f2ff"), "surface": Color("fffdff"),
+			"muted": Color("655986"), "line": Color("8f7fbf"), "outline": Color("3b2f57"),
+			"yellow": Color("ffe08a"), "red": Color("a8264d"), "silver": Color("d6cfe6"),
+			"focus": Color("8f6fd0"), "glow": Color("f7f2ff"), "title": Color("ffffff"),
+		},
+		"buttons": {
+			"Primary": [Color("c9b3f5"), Color("3b2f57")], "Secondary": [Color("9fe3c9"), Color("3b2f57")],
+			"Accent": [Color("ffc9a8"), Color("3b2f57")], "Success": [Color("8fd9b6"), Color("3b2f57")],
+			"Danger": [Color("f28ba8"), Color("3b2f57")], "Ghost": [Color("f7f2ff"), Color("3b2f57")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "sniglet/Sniglet-ExtraBold.ttf", "scale": 0.82},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 999, "button_border": 2, "button_line": Color("8f7fbf"),
+			"lip": 6, "text_outline": 0, "card_radius": 36, "card_border": 2,
+			"card_shadow": [0.3, Vector2(0, 8), 6], "shadow_color": Color("a58bd9"), "row_radius": 24,
+			"row_border": 2, "bar_radius": 28, "bar_border": 2, "field_radius": 24, "field_border": 2,
+			"pill_radius": 999, "pill_border": 2, "tip_radius": 18, "title_outline": 12,
+			"title_shadow": [0.4, 4],
+		},
+		"dashboard": {
+			"label": "Kawaii Pastel", "deco": "petals",
+			"tint_top": Color("e6dcff"), "tint_top_a": 0.4, "tint_bottom": Color("f7f2ff"),
+			"tint_bottom_a": 0.75, "accent": Color("c9b3f5"), "accent2": Color("9fe3c9"),
+			"card": Color("f7f2ff"),
+		},
+	},
+	"strawberry": {
+		"name": "Strawberry Milk",
+		"blurb": "Milky pink, strawberry red, leaf green.",
+		"desc": "Milky pink with strawberry red and a sprig of leaf green, finished in a sweet script.",
+		"rarity": "rare", "collection": "cute_candy", "swatch": [Color("e5485f"), Color("fff5f3"), Color("5aa65a")],
+		"colors": {
+			"ink": Color("3d1a24"), "paper": Color("fff5f3"), "surface": Color("ffffff"),
+			"muted": Color("74505b"), "line": Color("c9707f"), "outline": Color("3d1a24"),
+			"yellow": Color("ffe0a3"), "red": Color("b3203a"), "silver": Color("ecd3d6"),
+			"focus": Color("e5485f"), "glow": Color("fff5f3"), "title": Color("ffffff"),
+			"title_outline": Color("b3203a"),
+		},
+		"buttons": {
+			"Primary": [Color("e5485f"), Color("ffffff")], "Secondary": [Color("5aa65a"), Color("3d1a24")],
+			"Accent": [Color("ffe0a3"), Color("3d1a24")], "Success": [Color("3f8f5c"), Color("ffffff")],
+			"Danger": [Color("b3203a"), Color("ffffff")], "Ghost": [Color("fff5f3"), Color("3d1a24")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "pacifico/Pacifico-Regular.ttf", "scale": 0.86, "spacing": [-7, -6], "nudge": 2.4},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 20, "button_border": 2, "button_line": Color("9c2a3c"),
+			"lip": 6, "text_outline": 0, "card_radius": 26, "card_border": 3,
+			"card_shadow": [0.25, Vector2(0, 8), 6], "shadow_color": Color("e5485f"), "row_radius": 18,
+			"row_border": 2, "bar_radius": 22, "bar_border": 2, "field_radius": 18, "field_border": 2,
+			"pill_radius": 999, "pill_border": 2, "tip_radius": 14, "title_outline": 10,
+			"title_shadow": [0.35, 4],
+		},
+		"dashboard": {
+			"label": "Strawberry Milk", "deco": "petals",
+			"tint_top": Color("ffd1da"), "tint_top_a": 0.4, "tint_bottom": Color("fff5f3"),
+			"tint_bottom_a": 0.75, "accent": Color("e5485f"), "accent2": Color("5aa65a"),
+			"card": Color("fff5f3"),
+		},
+	},
+	"holly_jolly": {
+		"name": "Holly Jolly",
+		"blurb": "Red, green and gold, with snow.",
+		"desc": "Berry red, pine green and gold trim with swashy lettering and falling snow. Maligayang Pasko!",
+		"rarity": "epic", "season": "christmas", "swatch": [Color("c8102e"), Color("1e6b3a"), Color("f2c14e")],
+		"colors": {
+			"ink": Color("1f2a1c"), "paper": Color("fbf7ee"), "surface": Color("ffffff"),
+			"muted": Color("565b4e"), "line": Color("b8862b"), "outline": Color("1a1410"),
+			"yellow": Color("f2c14e"), "red": Color("b3121f"), "silver": Color("c8cdc4"),
+			"focus": Color("c8102e"), "glow": Color("fbf7ee"), "title": Color("ffffff"),
+			"title_outline": Color("7a0d16"),
+		},
+		"buttons": {
+			"Primary": [Color("c8102e"), Color("ffffff")], "Secondary": [Color("1e6b3a"), Color("ffffff")],
+			"Accent": [Color("f2c14e"), Color("1f2a1c")], "Success": [Color("2f7f48"), Color("ffffff")],
+			"Danger": [Color("8e0c1a"), Color("ffffff")], "Ghost": [Color("fbf7ee"), Color("1f2a1c")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "berkshireswash/BerkshireSwash-Regular.ttf", "scale": 0.92, "nudge": 0.5},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 14, "button_border": 3, "button_line": Color("b8862b"),
+			"lip": 7, "text_outline": 0, "card_radius": 20, "card_border": 4,
+			"card_shadow": [0.4, Vector2(0, 8), 3], "row_radius": 14, "row_border": 2,
+			"row_line": Color("d9c9a3"), "bar_radius": 18, "bar_border": 3, "field_radius": 14,
+			"field_border": 2, "pill_radius": 999, "pill_border": 2, "tip_radius": 12, "title_outline": 14,
+			"title_shadow": [0.5, 5],
+		},
+		"dashboard": {
+			"label": "Holly Jolly", "deco": "snow",
+			"tint_top": Color("7a0d16"), "tint_top_a": 0.35, "tint_bottom": Color("1e6b3a"),
+			"tint_bottom_a": 0.4, "accent": Color("c8102e"), "accent2": Color("1e6b3a"),
+			"card": Color("fbf7ee"),
+		},
+	},
+	"spooky_night": {
+		"name": "Spooky Night",
+		"blurb": "Midnight purple and pumpkin orange.",
+		"desc": "Midnight purple and pumpkin orange with wobbly corners, dripping lettering and bats. For Halloween and Undas.",
+		"rarity": "epic", "season": "halloween", "swatch": [Color("ff7a12"), Color("1d1230"), Color("9b5de5")],
+		"colors": {
+			"ink": Color("1d1230"), "paper": Color("f4eefa"), "surface": Color("fdfbff"),
+			"muted": Color("5a4d70"), "line": Color("3a2263"), "outline": Color("120a20"),
+			"yellow": Color("ffb547"), "red": Color("a8102a"), "silver": Color("c9c0d8"),
+			"focus": Color("e86a0a"), "glow": Color("1d1230"), "title": Color("ffb547"),
+			"title_outline": Color("120a20"),
+		},
+		"buttons": {
+			"Primary": [Color("ff7a12"), Color("1d1230")], "Secondary": [Color("5a2d91"), Color("f4eefa")],
+			"Accent": [Color("ffb547"), Color("1d1230")], "Success": [Color("4fa36b"), Color("1d1230")],
+			"Danger": [Color("c21f3a"), Color("ffffff")], "Ghost": [Color("f4eefa"), Color("1d1230")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "creepster/Creepster-Regular.ttf", "scale": 1.04},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+		},
+		"shape": {
+			"button": "ink", "button_radius": 10, "button_border": 2, "lip": 0, "text_outline": 0,
+			"button_shadow": [0.7, Vector2(3, 3), 1], "card_radius": 18, "card_border": 3,
+			"card_shadow": [0.7, Vector2(5, 6), 1], "hand_cut": true, "row_radius": 12, "row_border": 2,
+			"bar_radius": 14, "bar_border": 2, "field_radius": 8, "field_border": 2, "pill_radius": 999,
+			"pill_border": 2, "tip_radius": 8, "title_outline": 12, "title_shadow": [0.7, 5],
+			"title_shadow_color": Color("5a2d91"),
+		},
+		"dashboard": {
+			"label": "Spooky Night", "deco": "bats",
+			"tint_top": Color("120a20"), "tint_top_a": 0.75, "tint_bottom": Color("3a2263"),
+			"tint_bottom_a": 0.6, "accent": Color("ff7a12"), "accent2": Color("9b5de5"),
+			"card": Color("f4eefa"),
+		},
+	},
+	"harvest_table": {
+		"name": "Harvest Table",
+		"blurb": "Amber, maple and falling leaves.",
+		"desc": "Warm amber and maple with swashy lettering and falling leaves, set for a harvest feast.",
+		"rarity": "rare", "season": "thanksgiving", "swatch": [Color("c8641e"), Color("fbf1e2"), Color("7a3b12")],
+		"colors": {
+			"ink": Color("2e1a0e"), "paper": Color("fbf1e2"), "surface": Color("fffaf2"),
+			"muted": Color("6b4f36"), "line": Color("7a4a1f"), "outline": Color("241307"),
+			"yellow": Color("f0b13b"), "red": Color("a3301c"), "silver": Color("cdbfa8"),
+			"focus": Color("c8641e"), "glow": Color("fbf1e2"), "title": Color("fff4dc"),
+			"title_outline": Color("5a2e12"),
+		},
+		"buttons": {
+			"Primary": [Color("c8641e"), Color("ffffff")], "Secondary": [Color("7a3b12"), Color("fff4dc")],
+			"Accent": [Color("f0b13b"), Color("2e1a0e")], "Success": [Color("5a7a2a"), Color("ffffff")],
+			"Danger": [Color("a3301c"), Color("ffffff")], "Ghost": [Color("fbf1e2"), Color("2e1a0e")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "berkshireswash/BerkshireSwash-Regular.ttf", "scale": 0.92, "nudge": 0.5},
+			"heading": {"path": FONTS + "bitter/Bitter-Variable.ttf", "wght": 800},
+			"body": {"path": FONTS + "bitter/Bitter-Variable.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 12, "button_border": 3, "button_line": Color("7a4a1f"),
+			"lip": 7, "text_outline": 0, "card_radius": 16, "card_border": 3,
+			"card_shadow": [0.45, Vector2(0, 8), 3], "row_radius": 10, "row_border": 2,
+			"row_line": Color("d6b58a"), "bar_radius": 12, "bar_border": 3, "field_radius": 10,
+			"field_border": 2, "pill_radius": 999, "pill_border": 2, "tip_radius": 10, "title_outline": 14,
+			"title_shadow": [0.6, 6],
+		},
+		"dashboard": {
+			"label": "Harvest Table", "deco": "autumn",
+			"tint_top": Color("c8641e"), "tint_top_a": 0.3, "tint_bottom": Color("7a3b12"),
+			"tint_bottom_a": 0.45, "accent": Color("c8641e"), "accent2": Color("f0b13b"),
+			"card": Color("fbf1e2"),
+		},
+	},
+	"sweetheart": {
+		"name": "Sweetheart",
+		"blurb": "Rose pink and wine red, with hearts.",
+		"desc": "Rose pink and wine red with a love-letter script and hearts floating up. Happy Valentine's!",
+		"rarity": "rare", "season": "valentines", "swatch": [Color("e8326a"), Color("fff3f6"), Color("8c1d40")],
+		"colors": {
+			"ink": Color("3b0d1f"), "paper": Color("fff3f6"), "surface": Color("ffffff"),
+			"muted": Color("744759"), "line": Color("8c1d40"), "outline": Color("3b0d1f"),
+			"yellow": Color("ffd6a5"), "red": Color("b0103a"), "silver": Color("e8c9d3"),
+			"focus": Color("e8326a"), "glow": Color("fff3f6"), "title": Color("ffffff"),
+			"title_outline": Color("8c1d40"),
+		},
+		"buttons": {
+			"Primary": [Color("e8326a"), Color("ffffff")], "Secondary": [Color("8c1d40"), Color("ffffff")],
+			"Accent": [Color("ffd6a5"), Color("3b0d1f")], "Success": [Color("23896d"), Color("ffffff")],
+			"Danger": [Color("b0103a"), Color("ffffff")], "Ghost": [Color("fff3f6"), Color("3b0d1f")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "pacifico/Pacifico-Regular.ttf", "scale": 0.86, "spacing": [-7, -6], "nudge": 2.4},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 26, "button_border": 2, "button_line": Color("8c1d40"),
+			"lip": 6, "text_outline": 0, "card_radius": 30, "card_border": 3,
+			"card_shadow": [0.3, Vector2(0, 8), 6], "shadow_color": Color("e8326a"), "row_radius": 20,
+			"row_border": 2, "row_line": Color("e8b3c3"), "bar_radius": 24, "bar_border": 2,
+			"field_radius": 20, "field_border": 2, "pill_radius": 999, "pill_border": 2, "tip_radius": 14,
+			"title_outline": 10, "title_shadow": [0.35, 4], "title_shadow_color": Color("e8326a"),
+		},
+		"dashboard": {
+			"label": "Sweetheart", "deco": "hearts",
+			"tint_top": Color("ffb3c8"), "tint_top_a": 0.45, "tint_bottom": Color("fff3f6"),
+			"tint_bottom_a": 0.75, "accent": Color("e8326a"), "accent2": Color("8c1d40"),
+			"card": Color("fff3f6"),
+		},
+	},
+	"red_lantern": {
+		"name": "Red Lantern",
+		"blurb": "Lantern red and gold, brush lettering.",
+		"desc": "Lantern red and lucky gold with brush lettering and glowing lanterns, for the Lunar New Year.",
+		"rarity": "epic", "season": "lunar_new_year", "swatch": [Color("c81e1e"), Color("fdf3e3"), Color("e8b43a")],
+		"colors": {
+			"ink": Color("2a0a0a"), "paper": Color("fdf3e3"), "surface": Color("fffaf0"),
+			"muted": Color("6e4a3a"), "line": Color("b8862b"), "outline": Color("2a0a0a"),
+			"yellow": Color("f2c14e"), "red": Color("a8201a"), "silver": Color("d8c7a8"),
+			"focus": Color("c81e1e"), "glow": Color("5a0e0e"), "title": Color("ffd76a"),
+			"title_outline": Color("5a0e0e"),
+		},
+		"buttons": {
+			"Primary": [Color("c81e1e"), Color("ffe6a0")], "Secondary": [Color("7a1010"), Color("ffe6a0")],
+			"Accent": [Color("e8b43a"), Color("2a0a0a")], "Success": [Color("2e7d4f"), Color("ffffff")],
+			"Danger": [Color("8a0f0f"), Color("ffffff")], "Ghost": [Color("fdf3e3"), Color("2a0a0a")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "kaushanscript/KaushanScript-Regular.ttf", "spacing": [-5, -4]},
+			"heading": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 700, "spacing": [-1, -1]},
+			"body": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 600, "spacing": [-1, -1]},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 10, "button_border": 3, "button_line": Color("b8862b"),
+			"lip": 7, "text_outline": 0, "card_radius": 14, "card_border": 4,
+			"card_shadow": [0.5, Vector2(0, 8), 3], "row_radius": 10, "row_border": 2,
+			"row_line": Color("e3c78a"), "bar_radius": 12, "bar_border": 3, "field_radius": 10,
+			"field_border": 2, "pill_radius": 999, "pill_border": 2, "tip_radius": 10, "title_outline": 12,
+			"title_shadow": [0.6, 5],
+		},
+		"dashboard": {
+			"label": "Red Lantern", "deco": "lanterns",
+			"tint_top": Color("5a0e0e"), "tint_top_a": 0.55, "tint_bottom": Color("c81e1e"),
+			"tint_bottom_a": 0.35, "accent": Color("c81e1e"), "accent2": Color("e8b43a"),
+			"card": Color("fdf3e3"),
+		},
+	},
+	"spring_bloom": {
+		"name": "Spring Bloom",
+		"blurb": "Blossom pink and fresh leaf green.",
+		"desc": "Blossom pink and fresh leaf green with petals on the breeze. For Easter and the start of summer.",
+		"rarity": "rare", "season": "summer", "swatch": [Color("f28cb1"), Color("f8fbef"), Color("7fbf5a")],
+		"colors": {
+			"ink": Color("25311f"), "paper": Color("f8fbef"), "surface": Color("ffffff"),
+			"muted": Color("53604a"), "line": Color("5f8f4e"), "outline": Color("25311f"),
+			"yellow": Color("ffe066"), "red": Color("a82a37"), "silver": Color("cfd8c4"),
+			"focus": Color("d9608c"), "glow": Color("f8fbef"), "title": Color("ffffff"),
+			"title_outline": Color("4a6b3a"),
+		},
+		"buttons": {
+			"Primary": [Color("f28cb1"), Color("25311f")], "Secondary": [Color("7fbf5a"), Color("25311f")],
+			"Accent": [Color("ffe066"), Color("25311f")], "Success": [Color("3f8a3a"), Color("ffffff")],
+			"Danger": [Color("d9475a"), Color("25311f")], "Ghost": [Color("f8fbef"), Color("25311f")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "sniglet/Sniglet-ExtraBold.ttf", "scale": 0.82},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 999, "button_border": 2, "button_line": Color("5f8f4e"),
+			"lip": 6, "text_outline": 0, "card_radius": 28, "card_border": 3,
+			"card_shadow": [0.25, Vector2(0, 8), 4], "shadow_color": Color("5f8f4e"), "row_radius": 20,
+			"row_border": 2, "row_line": Color("b9d3a3"), "bar_radius": 22, "bar_border": 2,
+			"field_radius": 20, "field_border": 2, "pill_radius": 999, "pill_border": 2, "tip_radius": 14,
+			"title_outline": 12, "title_shadow": [0.4, 4],
+		},
+		"dashboard": {
+			"label": "Spring Bloom", "deco": "petals",
+			"tint_top": Color("ffd6e5"), "tint_top_a": 0.35, "tint_bottom": Color("f8fbef"),
+			"tint_bottom_a": 0.7, "accent": Color("f28cb1"), "accent2": Color("7fbf5a"),
+			"card": Color("f8fbef"),
+		},
+	},
+	"fiesta": {
+		"name": "Fiesta",
+		"blurb": "Banderitas colours and a festive script.",
+		"desc": "Banderitas pink, teal and sunshine yellow with a festive script and bunting overhead. Mabuhay ang fiesta!",
+		"rarity": "rare", "collection": "philippine_myths", "swatch": [Color("ff3d7f"), Color("00a6a6"), Color("ffcf3f")],
+		"colors": {
+			"ink": Color("21183a"), "paper": Color("fff8ea"), "surface": Color("ffffff"),
+			"muted": Color("5e5677"), "line": Color("21183a"), "outline": Color("21183a"),
+			"yellow": Color("ffcf3f"), "red": Color("c21d4b"), "silver": Color("d5cde6"),
+			"focus": Color("ff3d7f"), "glow": Color("fff8ea"), "title": Color("ffffff"),
+		},
+		"buttons": {
+			"Primary": [Color("ff3d7f"), Color("ffffff")], "Secondary": [Color("00a6a6"), Color("ffffff")],
+			"Accent": [Color("ffcf3f"), Color("21183a")], "Success": [Color("27a35a"), Color("ffffff")],
+			"Danger": [Color("c21d4b"), Color("ffffff")], "Ghost": [Color("fff8ea"), Color("21183a")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "pacifico/Pacifico-Regular.ttf", "scale": 0.86, "spacing": [-7, -6], "nudge": 2.4},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 16, "button_border": 3, "lip": 7, "text_outline": 5,
+			"card_radius": 22, "card_border": 4, "card_shadow": [0.35, Vector2(0, 8), 2], "row_radius": 16,
+			"row_border": 3, "bar_radius": 20, "bar_border": 3, "field_radius": 14, "field_border": 3,
+			"pill_radius": 999, "pill_border": 3, "tip_radius": 12, "title_outline": 14,
+			"title_shadow": [0.6, 6],
+		},
+		"dashboard": {
+			"label": "Fiesta", "deco": "bunting",
+			"tint_top": Color("fff1c7"), "tint_top_a": 0.3, "tint_bottom": Color("fff8ea"),
+			"tint_bottom_a": 0.7, "accent": Color("ff3d7f"), "accent2": Color("00a6a6"),
+			"card": Color("fff8ea"),
+		},
+	},
+	"jeepney": {
+		"name": "Jeepney",
+		"blurb": "Chrome trim, bold paint, sign lettering.",
+		"desc": "Chrome trim, bold paint and hand-sign lettering, straight off the King of the Road.",
+		"rarity": "epic", "collection": "philippine_myths", "swatch": [Color("e11d48"), Color("c0c7d0"), Color("1d4ed8")],
+		"colors": {
+			"ink": Color("14181f"), "paper": Color("eef1f4"), "surface": Color("fbfcfd"),
+			"muted": Color("4b5563"), "line": Color("14181f"), "outline": Color("14181f"),
+			"yellow": Color("ffd23f"), "red": Color("b91c1c"), "silver": Color("c0c7d0"),
+			"focus": Color("e11d48"), "glow": Color("eef1f4"), "title": Color("ffd23f"),
+		},
+		"buttons": {
+			"Primary": [Color("e11d48"), Color("ffffff")], "Secondary": [Color("1d4ed8"), Color("ffffff")],
+			"Accent": [Color("ffd23f"), Color("14181f")], "Success": [Color("15803d"), Color("ffffff")],
+			"Danger": [Color("991b1b"), Color("ffffff")], "Ghost": [Color("eef1f4"), Color("14181f")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "bungee/Bungee-Regular.ttf", "scale": 0.78, "nudge": -0.4},
+			"heading": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
+			"body": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 12, "button_border": 3, "button_line": Color("9aa3ae"),
+			"lip": 7, "text_outline": 0, "card_radius": 14, "card_border": 4,
+			"card_shadow": [0.45, Vector2(0, 8), 2], "row_radius": 10, "row_border": 2, "bar_radius": 12,
+			"bar_border": 3, "field_radius": 10, "field_border": 2, "pill_radius": 999, "pill_border": 2,
+			"tip_radius": 10, "title_outline": 12, "title_shadow": [0.7, 5],
+			"title_shadow_color": Color("e11d48"),
+		},
+		"dashboard": {
+			"label": "Jeepney", "deco": "sun",
+			"tint_top": Color("1d4ed8"), "tint_top_a": 0.25, "tint_bottom": Color("eef1f4"),
+			"tint_bottom_a": 0.7, "accent": Color("e11d48"), "accent2": Color("1d4ed8"),
+			"card": Color("eef1f4"),
+		},
+	},
+	"capiz_narra": {
+		"name": "Capiz & Narra",
+		"blurb": "Narra wood and pearly capiz panels.",
+		"desc": "Warm narra wood and pearly capiz-shell panels with engraved capitals, like a grand old ancestral house.",
+		"rarity": "legendary", "collection": "philippine_myths", "swatch": [Color("8a4b22"), Color("f6f1ea"), Color("e0b25a")],
+		"colors": {
+			"ink": Color("2b170c"), "paper": Color("f6f1ea"), "surface": Color("fffdfa"),
+			"muted": Color("6b5444"), "line": Color("b08a6a"), "outline": Color("2b170c"),
+			"yellow": Color("e0b25a"), "red": Color("9b2a1c"), "silver": Color("d8d0c6"),
+			"focus": Color("a0673a"), "glow": Color("3d1f0e"), "title": Color("f6f1ea"),
+			"title_outline": Color("3d1f0e"),
+		},
+		"buttons": {
+			"Primary": [Color("8a4b22"), Color("f6f1ea")], "Secondary": [Color("5c3218"), Color("f6f1ea")],
+			"Accent": [Color("e0b25a"), Color("2b170c")], "Success": [Color("3f6b47"), Color("f6f1ea")],
+			"Danger": [Color("9b2a1c"), Color("f6f1ea")], "Ghost": [Color("f6f1ea"), Color("2b170c")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "cinzel/Cinzel-Variable.ttf", "wght": 800, "scale": 0.86, "spacing": [-2, -2], "nudge": -1.0},
+			"heading": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 700, "spacing": [-1, -1]},
+			"body": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 500, "spacing": [-1, -1]},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 10, "button_border": 2, "button_line": Color("5c3218"),
+			"lip": 6, "text_outline": 0, "card_radius": 14, "card_border": 2,
+			"card_shadow": [0.3, Vector2(0, 6), 10], "row_radius": 10, "row_border": 1,
+			"row_line": Color("d9cdbf"), "bar_radius": 12, "bar_border": 2, "field_radius": 10,
+			"field_border": 1, "field_line": Color("b08a6a"), "pill_radius": 999, "pill_border": 1,
+			"tip_radius": 10, "title_outline": 12, "title_shadow": [0.6, 5],
+		},
+		"dashboard": {
+			"label": "Capiz & Narra", "deco": "fireflies",
+			"tint_top": Color("3d1f0e"), "tint_top_a": 0.6, "tint_bottom": Color("8a4b22"),
+			"tint_bottom_a": 0.35, "accent": Color("8a4b22"), "accent2": Color("e0b25a"),
+			"card": Color("f6f1ea"),
+		},
+	},
+	"sampaguita": {
+		"name": "Sampaguita",
+		"blurb": "Jasmine white and leaf green.",
+		"desc": "Jasmine white and soft leaf green with gentle rounded lettering. Calm, fresh and fragrant.",
+		"rarity": "rare", "collection": "philippine_myths", "swatch": [Color("2f7d43"), Color("fbfdf8"), Color("f3df8a")],
+		"colors": {
+			"ink": Color("1f3324"), "paper": Color("fbfdf8"), "surface": Color("ffffff"),
+			"muted": Color("4d5f4c"), "line": Color("b9d3ae"), "outline": Color("1f3324"),
+			"yellow": Color("f3df8a"), "red": Color("a8323e"), "silver": Color("d5ddd0"),
+			"focus": Color("3f8a4a"), "glow": Color("fbfdf8"), "title": Color("ffffff"),
+			"title_outline": Color("2f6b3a"),
+		},
+		"buttons": {
+			"Primary": [Color("2f7d43"), Color("ffffff")], "Secondary": [Color("6aa86f"), Color("1f3324")],
+			"Accent": [Color("f3df8a"), Color("1f3324")], "Success": [Color("3a8a4c"), Color("ffffff")],
+			"Danger": [Color("a8323e"), Color("ffffff")], "Ghost": [Color("f4f8f0"), Color("1f3324")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "comfortaa/Comfortaa-Variable.ttf", "wght": 700, "scale": 0.86, "nudge": -1.3},
+			"heading": {"path": FONTS + "manrope/Manrope-Variable.ttf", "wght": 800, "spacing": [-3, -2]},
+			"body": {"path": FONTS + "manrope/Manrope-Variable.ttf", "wght": 600, "spacing": [-2, -2]},
+		},
+		"shape": {
+			"button": "flat", "button_radius": 18, "button_border": 0, "lip": 0, "text_outline": 0,
+			"button_shadow": [0.12, Vector2(0, 3), 6], "ghost_border": 1, "card_radius": 24,
+			"card_border": 1, "card_shadow": [0.14, Vector2(0, 10), 16], "row_radius": 14, "row_border": 1,
+			"bar_radius": 18, "bar_border": 1, "field_radius": 12, "field_border": 1,
+			"field_line": Color("a9c49c"), "pill_radius": 999, "pill_border": 0, "tip_radius": 10,
+			"title_outline": 8, "title_shadow": [0.3, 3],
+		},
+		"dashboard": {
+			"label": "Sampaguita", "deco": "fireflies",
+			"tint_top": Color("eef6e9"), "tint_top_a": 0.3, "tint_bottom": Color("fbfdf8"),
+			"tint_bottom_a": 0.75, "accent": Color("2f7d43"), "accent2": Color("f3df8a"),
+			"card": Color("fbfdf8"),
+		},
+	},
+	"pinoy_pop": {
+		"name": "Pinoy Pop",
+		"blurb": "Bold blue, red and sunshine yellow.",
+		"desc": "Bold blue, red and sunshine yellow with chunky lettering, as loud and proud as a street party.",
+		"rarity": "rare", "collection": "philippine_myths", "swatch": [Color("0038a8"), Color("ce1126"), Color("ffd400")],
+		"colors": {
+			"ink": Color("15122b"), "paper": Color("fffaf0"), "surface": Color("ffffff"),
+			"muted": Color("554e6e"), "line": Color("15122b"), "outline": Color("15122b"),
+			"yellow": Color("ffd400"), "red": Color("b80f22"), "silver": Color("d8d4e6"),
+			"focus": Color("0038a8"), "glow": Color("fffaf0"), "title": Color("ffd400"),
+		},
+		"buttons": {
+			"Primary": [Color("0038a8"), Color("ffffff")], "Secondary": [Color("ce1126"), Color("ffffff")],
+			"Accent": [Color("ffd400"), Color("15122b")], "Success": [Color("00a676"), Color("15122b")],
+			"Danger": [Color("9e0b1f"), Color("ffffff")], "Ghost": [Color("fffaf0"), Color("15122b")],
+		},
+		"fonts": {
+			"heading": {"path": "res://assets/fonts/LilitaOne-Regular.ttf"},
+			"body": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
+		},
+		"shape": {
+			"button": "flat", "button_radius": 10, "button_border": 3, "lip": 0, "text_outline": 0,
+			"button_shadow": [1.0, Vector2(4, 4), 1], "card_radius": 14, "card_border": 3,
+			"card_shadow": [1.0, Vector2(6, 6), 1], "row_radius": 10, "row_border": 3, "bar_radius": 12,
+			"bar_border": 3, "field_radius": 10, "field_border": 3, "pill_radius": 999, "pill_border": 3,
+			"tip_radius": 10, "title_outline": 14, "title_shadow": [1.0, 6],
+		},
+		"dashboard": {
+			"label": "Pinoy Pop", "deco": "confetti",
+			"tint_top": Color("0038a8"), "tint_top_a": 0.2, "tint_bottom": Color("fffaf0"),
+			"tint_bottom_a": 0.7, "accent": Color("0038a8"), "accent2": Color("ce1126"),
+			"card": Color("fffaf0"),
+		},
+	},
+	"bahay_kubo": {
+		"name": "Bahay Kubo",
+		"blurb": "Bamboo green and nipa straw.",
+		"desc": "Bamboo green and nipa straw with woven, hand-cut corners, as homey as a little house in the field.",
+		"rarity": "rare", "collection": "philippine_myths", "swatch": [Color("6b8e23"), Color("f7f0d8"), Color("8a6a2a")],
+		"colors": {
+			"ink": Color("2a2410"), "paper": Color("f7f0d8"), "surface": Color("fffbea"),
+			"muted": Color("5e5636"), "line": Color("8a7a3a"), "outline": Color("2a2410"),
+			"yellow": Color("e6c35c"), "red": Color("a0311d"), "silver": Color("d6cfae"),
+			"focus": Color("5f7f1f"), "glow": Color("f7f0d8"), "title": Color("fffbea"),
+			"title_outline": Color("4a4018"),
+		},
+		"buttons": {
+			"Primary": [Color("5f7f1f"), Color("ffffff")], "Secondary": [Color("8a6a2a"), Color("fffbea")],
+			"Accent": [Color("e6c35c"), Color("2a2410")], "Success": [Color("4f7a2a"), Color("ffffff")],
+			"Danger": [Color("a0311d"), Color("ffffff")], "Ghost": [Color("f7f0d8"), Color("2a2410")],
+		},
+		"fonts": {
+			"heading": {"path": FONTS + "bitter/Bitter-Variable.ttf", "wght": 800, "nudge": -0.6},
+			"body": {"path": FONTS + "bitter/Bitter-Variable.ttf", "wght": 500},
+		},
+		"shape": {
+			"button": "ink", "button_radius": 10, "button_border": 2, "lip": 0, "text_outline": 0,
+			"button_shadow": [0.6, Vector2(3, 3), 1], "card_radius": 16, "card_border": 3,
+			"card_shadow": [0.55, Vector2(5, 6), 1], "hand_cut": true, "row_radius": 12, "row_border": 2,
+			"bar_radius": 14, "bar_border": 2, "field_radius": 8, "field_border": 2, "pill_radius": 999,
+			"pill_border": 2, "tip_radius": 8, "title_outline": 12, "title_shadow": [0.5, 4],
+		},
+		"dashboard": {
+			"label": "Bahay Kubo", "deco": "leaves",
+			"tint_top": Color("6b8e23"), "tint_top_a": 0.3, "tint_bottom": Color("f7f0d8"),
+			"tint_bottom_a": 0.7, "accent": Color("6b8e23"), "accent2": Color("e6c35c"),
+			"card": Color("f7f0d8"),
+		},
+	},
+	"comic": {
+		"name": "Comic Book",
+		"blurb": "Bold ink, primary colours, KAPOW.",
+		"desc": "Thick ink outlines, primary colours, hard drop shadows and punchy lettering. KAPOW!",
+		"rarity": "epic", "collection": "comic_hero", "swatch": [Color("ff2e2e"), Color("ffe500"), Color("0066ff")],
+		"colors": {
+			"ink": Color("111111"), "paper": Color("fffdf2"), "surface": Color("ffffff"),
+			"muted": Color("4a4a4a"), "line": Color("111111"), "outline": Color("111111"),
+			"yellow": Color("ffe500"), "red": Color("c4001a"), "silver": Color("d0d0d0"),
+			"focus": Color("0066ff"), "glow": Color("fffdf2"), "title": Color("ffe500"),
+		},
+		"buttons": {
+			"Primary": [Color("ff2e2e"), Color("ffffff")], "Secondary": [Color("0066ff"), Color("ffffff")],
+			"Accent": [Color("ffe500"), Color("111111")], "Success": [Color("00a046"), Color("ffffff")],
+			"Danger": [Color("c4001a"), Color("ffffff")], "Ghost": [Color("fffdf2"), Color("111111")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "bangers/Bangers-Regular.ttf", "scale": 1.12, "nudge": -0.5},
+			"heading": {"path": FONTS + "bangers/Bangers-Regular.ttf"},
+			"body": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
+		},
+		"shape": {
+			"button": "flat", "button_radius": 4, "button_border": 3, "lip": 0, "text_outline": 5,
+			"button_shadow": [1.0, Vector2(4, 4), 1], "card_radius": 4, "card_border": 4,
+			"card_shadow": [1.0, Vector2(7, 7), 1], "row_radius": 4, "row_border": 3, "bar_radius": 4,
+			"bar_border": 3, "field_radius": 4, "field_border": 3, "pill_radius": 4, "pill_border": 3,
+			"tip_radius": 4, "title_outline": 14, "title_shadow": [1.0, 7],
+		},
+		"dashboard": {
+			"label": "Comic Book", "deco": "stars",
+			"tint_top": Color("ffe500"), "tint_top_a": 0.2, "tint_bottom": Color("fffdf2"),
+			"tint_bottom_a": 0.7, "accent": Color("ff2e2e"), "accent2": Color("0066ff"),
+			"card": Color("fffdf2"),
+		},
+	},
+	"chalkboard": {
+		"name": "Chalkboard",
+		"blurb": "Board green, chalk white, hand lettering.",
+		"desc": "Board green and slate with chalk-white hand lettering and notes pinned up in class.",
+		"rarity": "rare", "collection": "classics", "swatch": [Color("2f5d48"), Color("eef1e8"), Color("f4e27a")],
+		"colors": {
+			"ink": Color("1e2b24"), "paper": Color("eef1e8"), "surface": Color("f8faf4"),
+			"muted": Color("4b5951"), "line": Color("2f4a3c"), "outline": Color("13201a"),
+			"yellow": Color("f4e27a"), "red": Color("a0303b"), "silver": Color("c9d1c6"),
+			"focus": Color("2f6b4f"), "glow": Color("1f3b2e"), "title": Color("f4f4ec"),
+			"title_outline": Color("1f3b2e"),
+		},
+		"buttons": {
+			"Primary": [Color("2f5d48"), Color("f4f4ec")], "Secondary": [Color("4a5560"), Color("f4f4ec")],
+			"Accent": [Color("f4e27a"), Color("1e2b24")], "Success": [Color("3a7553"), Color("ffffff")],
+			"Danger": [Color("a0303b"), Color("ffffff")], "Ghost": [Color("eef1e8"), Color("1e2b24")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "gochihand/GochiHand-Regular.ttf", "scale": 1.1, "nudge": -0.3},
+			"heading": {"path": FONTS + "gochihand/GochiHand-Regular.ttf"},
+			"body": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
+		},
+		"shape": {
+			"button": "ink", "button_radius": 8, "button_border": 2, "lip": 0, "text_outline": 0,
+			"button_shadow": [0.35, Vector2(2, 3), 1], "card_radius": 12, "card_border": 2,
+			"card_shadow": [0.35, Vector2(0, 6), 4], "hand_cut": true, "row_radius": 10, "row_border": 2,
+			"bar_radius": 12, "bar_border": 2, "field_radius": 8, "field_border": 2, "pill_radius": 999,
+			"pill_border": 2, "tip_radius": 8, "title_outline": 12, "title_shadow": [0.4, 4],
+		},
+		"dashboard": {
+			"label": "Chalkboard", "deco": "fireflies",
+			"tint_top": Color("1f3b2e"), "tint_top_a": 0.75, "tint_bottom": Color("2f5d48"),
+			"tint_bottom_a": 0.6, "accent": Color("f4e27a"), "accent2": Color("2f5d48"),
+			"card": Color("eef1e8"),
+		},
+	},
+	"blueprint": {
+		"name": "Blueprint",
+		"blurb": "Drafting blue and architect lettering.",
+		"desc": "Drafting-table blues, crisp edges and architect lettering over a glowing grid.",
+		"rarity": "rare", "collection": "classics", "swatch": [Color("1f5fbf"), Color("eaf2fb"), Color("0d2547")],
+		"colors": {
+			"ink": Color("0d2547"), "paper": Color("eaf2fb"), "surface": Color("f7fbff"),
+			"muted": Color("3f5878"), "line": Color("2f5d94"), "outline": Color("0d2547"),
+			"yellow": Color("ffd166"), "red": Color("b3261e"), "silver": Color("bfcde0"),
+			"focus": Color("1f6fd1"), "glow": Color("123a6b"), "title": Color("ffffff"),
+			"title_outline": Color("0d2547"),
+		},
+		"buttons": {
+			"Primary": [Color("1f5fbf"), Color("ffffff")], "Secondary": [Color("0d2547"), Color("ffffff")],
+			"Accent": [Color("ffd166"), Color("0d2547")], "Success": [Color("2a7f50"), Color("ffffff")],
+			"Danger": [Color("b3261e"), Color("ffffff")], "Ghost": [Color("eaf2fb"), Color("0d2547")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "architectsdaughter/ArchitectsDaughter-Regular.ttf", "spacing": [-5, -5], "nudge": -1.2},
+			"heading": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
+			"body": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
+		},
+		"shape": {
+			"button": "flat", "button_radius": 4, "button_border": 2, "button_line": Color("0d2547"),
+			"lip": 0, "text_outline": 0, "button_shadow": [0.25, Vector2(0, 3), 4], "card_radius": 6,
+			"card_border": 2, "card_shadow": [0.3, Vector2(0, 4), 6], "row_radius": 4, "row_border": 1,
+			"bar_radius": 6, "bar_border": 2, "field_radius": 4, "field_border": 2, "pill_radius": 4,
+			"pill_border": 1, "tip_radius": 4, "title_outline": 10, "title_shadow": [0.4, 3],
+		},
+		"dashboard": {
+			"label": "Blueprint", "deco": "neon",
+			"tint_top": Color("123a6b"), "tint_top_a": 0.75, "tint_bottom": Color("1f5fbf"),
+			"tint_bottom_a": 0.5, "accent": Color("1f5fbf"), "accent2": Color("ffd166"),
+			"card": Color("eaf2fb"),
+		},
+	},
+	"ocean_breeze": {
+		"name": "Ocean Breeze",
+		"blurb": "Lagoon teal and warm sand.",
+		"desc": "Lagoon teal and warm sand with smooth pebble buttons and rounded lettering. Beach day!",
+		"rarity": "rare", "collection": "ocean_water", "swatch": [Color("128a9e"), Color("f2fbfb"), Color("ffd98a")],
+		"colors": {
+			"ink": Color("0f2e3a"), "paper": Color("f2fbfb"), "surface": Color("ffffff"),
+			"muted": Color("466270"), "line": Color("3a9aa8"), "outline": Color("0f2e3a"),
+			"yellow": Color("ffd98a"), "red": Color("a82838"), "silver": Color("c4d8dc"),
+			"focus": Color("128a9e"), "glow": Color("e3f6f7"), "title": Color("ffffff"),
+			"title_outline": Color("0f4d5c"),
+		},
+		"buttons": {
+			"Primary": [Color("128a9e"), Color("ffffff")], "Secondary": [Color("0f4d5c"), Color("ffffff")],
+			"Accent": [Color("ffd98a"), Color("0f2e3a")], "Success": [Color("23866a"), Color("ffffff")],
+			"Danger": [Color("d9534f"), Color("0f2e3a")], "Ghost": [Color("f2fbfb"), Color("0f2e3a")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "comfortaa/Comfortaa-Variable.ttf", "wght": 700, "scale": 0.86, "nudge": -1.3},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+		},
+		"shape": {
+			"button": "flat", "button_radius": 24, "button_border": 0, "lip": 0, "text_outline": 0,
+			"button_shadow": [0.2, Vector2(0, 4), 8], "ghost_border": 2, "card_radius": 26,
+			"card_border": 2, "card_shadow": [0.18, Vector2(0, 10), 14], "row_radius": 18, "row_border": 1,
+			"bar_radius": 22, "bar_border": 2, "field_radius": 18, "field_border": 2, "pill_radius": 999,
+			"pill_border": 0, "tip_radius": 14, "title_outline": 10, "title_shadow": [0.3, 3],
+		},
+		"dashboard": {
+			"label": "Ocean Breeze", "deco": "fireflies",
+			"tint_top": Color("1aa3b8"), "tint_top_a": 0.3, "tint_bottom": Color("f2fbfb"),
+			"tint_bottom_a": 0.7, "accent": Color("128a9e"), "accent2": Color("ffd98a"),
+			"card": Color("f2fbfb"),
+		},
+	},
+	"frost": {
+		"name": "Frost",
+		"blurb": "Icy blue, white and crystal edges.",
+		"desc": "Icy blue and snow white with crystal-cut edges and crisp lettering, cool all winter long.",
+		"rarity": "rare", "collection": "ice_snow", "swatch": [Color("2f78c4"), Color("f3f8fd"), Color("9cc3e6")],
+		"colors": {
+			"ink": Color("132a40"), "paper": Color("f3f8fd"), "surface": Color("ffffff"),
+			"muted": Color("46607a"), "line": Color("7fa8cf"), "outline": Color("132a40"),
+			"yellow": Color("ffe9a8"), "red": Color("b3263c"), "silver": Color("c9d6e3"),
+			"focus": Color("2f78c4"), "glow": Color("eaf3fb"), "title": Color("ffffff"),
+			"title_outline": Color("1f4f7a"),
+		},
+		"buttons": {
+			"Primary": [Color("2f78c4"), Color("ffffff")], "Secondary": [Color("7fb3e6"), Color("132a40")],
+			"Accent": [Color("ffe9a8"), Color("132a40")], "Success": [Color("2f8a7a"), Color("ffffff")],
+			"Danger": [Color("c23b52"), Color("ffffff")], "Ghost": [Color("f3f8fd"), Color("132a40")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "manrope/Manrope-Variable.ttf", "wght": 800, "scale": 0.94, "spacing": [-3, -2]},
+			"heading": {"path": FONTS + "manrope/Manrope-Variable.ttf", "wght": 800, "spacing": [-3, -2]},
+			"body": {"path": FONTS + "manrope/Manrope-Variable.ttf", "wght": 600, "spacing": [-2, -2]},
+		},
+		"shape": {
+			"button": "chamfer", "button_radius": 8, "button_border": 2, "button_line": Color("5f8fbf"),
+			"lip": 6, "text_outline": 0, "card_radius": 14, "card_border": 2,
+			"card_shadow": [0.2, Vector2(0, 8), 12], "shadow_color": Color("4f9ae8"), "chamfer": true,
+			"row_radius": 8, "row_border": 1, "bar_radius": 10, "bar_border": 2, "field_radius": 8,
+			"field_border": 2, "pill_radius": 999, "pill_border": 1, "tip_radius": 8, "title_outline": 10,
+			"title_shadow": [0.3, 3],
+		},
+		"dashboard": {
+			"label": "Frost", "deco": "snow",
+			"tint_top": Color("cfe6fb"), "tint_top_a": 0.4, "tint_bottom": Color("f3f8fd"),
+			"tint_bottom_a": 0.75, "accent": Color("2f78c4"), "accent2": Color("9cc3e6"),
+			"card": Color("f3f8fd"),
+		},
+	},
 }
 
 
@@ -310,6 +1156,14 @@ static func has(id: String) -> bool:
 ## The theme with this id, or Cartoon Candy for an unknown one.
 static func get_spec(id: String) -> Dictionary:
 	return THEMES.get(id, THEMES[DEFAULT])
+
+
+## The Settings group (GROUPS) a theme is in.
+static func group_of(id: String) -> String:
+	for group: Dictionary in GROUPS:
+		if id in group["themes"]:
+			return group["key"]
+	return GROUPS[0]["key"]
 
 
 static func display_name(id: String) -> String:

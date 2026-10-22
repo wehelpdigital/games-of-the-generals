@@ -108,6 +108,14 @@ func _check_shop_side(ui: UIRoot, saved: Variant) -> void:
 	check(UiThemes.ORDER.all(func(id: String) -> bool: return Collections.exists(CosmeticCatalog.collection_of("ui_theme", id))),
 		"every theme sits on a known shop shelf")
 	check(Loadout.random_loadout()["ui_theme"] == Loadout.DEFAULTS["ui_theme"], "random looks leave the interface theme alone")
+	var grouped: Array = []
+	for group: Dictionary in UiThemes.GROUPS:
+		grouped.append_array(group["themes"])
+	check(grouped.size() == UiThemes.ORDER.size() and UiThemes.ORDER.all(func(id: String) -> bool: return grouped.count(id) == 1),
+		"Settings groups list every theme once")
+	var seasonal := UiThemes.ORDER.filter(func(id: String) -> bool: return CosmeticCatalog.season_of("ui_theme", id) != "")
+	check(seasonal.size() >= 6 and seasonal.all(func(id: String) -> bool: return Seasons.exists(CosmeticCatalog.season_of("ui_theme", id))),
+		"%d holiday themes, each tagged with a real holiday" % seasonal.size())
 
 	# A paid shop: Neon Cyber isn't owned, Tactical Ops is.
 	Loadout.set("_server_test_mode", false)
@@ -116,9 +124,16 @@ func _check_shop_side(ui: UIRoot, saved: Variant) -> void:
 	ui.show_screen("settings", {"back": "title"})
 	await frames(3)
 	var settings: Screen = ui.screen("settings")
+	check(settings.get("_group") == UiThemes.group_of("candy"), "Settings opens on the worn theme's group")
+	settings.call("_show_group", UiThemes.group_of("tactical"))
 	var grid: GridContainer = settings.get("_theme_grid")
-	var locked := grid.get_children().filter(func(tile: Node) -> bool: return _texts(tile).contains("Get in shop"))
-	check(locked.size() == UiThemes.ORDER.size() - 2, "Settings marks the %d themes you don't own" % locked.size())
+	var shown: Array = []
+	for group: Dictionary in UiThemes.GROUPS:
+		if group["key"] == settings.get("_group"):
+			shown = group["themes"]
+	var expected := shown.filter(func(id: String) -> bool: return not id in ["candy", "tactical"]).size()
+	var locked := grid.get_children().filter(func(tile: Node) -> bool: return _texts(tile).contains("Get in shop") or _texts(tile).contains("Back "))
+	check(grid.get_child_count() == shown.size() and locked.size() == expected, "Settings shows one group and marks the %d themes you don't own" % locked.size())
 	settings.call("_pick_theme", "neon")
 	await frames(3)
 	check(ui.current_name == "shop" and _texts(ui).contains("Neon Cyber") and _texts(ui).contains("Buy"), "Get in shop opens the theme in the shop")

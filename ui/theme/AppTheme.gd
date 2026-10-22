@@ -186,12 +186,15 @@ static func _pill_text(l: Label, bg: Color, fg: Color) -> void:
 	l.add_theme_constant_override("outline_size", outline)
 
 
-## `preferred` when it is readable on `bg` (3:1 by default, for bold display text), else whichever
-## of ink or white reads better.
+## `preferred` when it is readable on `bg` (3:1 by default, for bold display text), else the
+## theme's ink, white or the outline colour, whichever reads first, or black.
 static func readable_on(bg: Color, preferred := Color.WHITE, ratio := 3.0) -> Color:
 	if bg.a < 0.5 or UiThemes.contrast(preferred, bg) >= ratio:
 		return preferred
-	return INK if UiThemes.contrast(INK, bg) >= UiThemes.contrast(Color.WHITE, bg) else Color.WHITE
+	for color: Color in [INK, Color.WHITE, OUTLINE]:
+		if UiThemes.contrast(color, bg) >= ratio:
+			return color
+	return Color.BLACK if UiThemes.contrast(Color.BLACK, bg) >= UiThemes.contrast(Color.WHITE, bg) else Color.WHITE
 
 
 ## `color` darkened (or, on a dark `bg`, lightened) just enough to read as text on `bg`: for
@@ -459,6 +462,7 @@ static func _build(spec: Dictionary) -> Theme:
 
 	theme.set_type_variation("CardPanel", "PanelContainer")
 	var card_style := shape_box(spec, c["paper"], shape["card_radius"], shape["card_border"], c["line"])
+	card_style.border_width_left = shape.get("card_edge", shape["card_border"])  # A console-style edge.
 	card_style.set_content_margin_all(26)
 	var shadow: Array = shape["card_shadow"]
 	card_style.shadow_color = Color(shape.get("shadow_color", c["outline"]), shadow[0])
@@ -579,6 +583,9 @@ static func _button_box(spec: Dictionary, bg: Color, state: String, font_size :=
 		s.expand_margin_right = -5.0
 		s.shadow_color = Color(bg, 0.6 if state == "hover" else 0.45)
 		s.shadow_size = 4 if pressed else 10
+	if shape.get("button_glow", false) and state != "disabled":  # A soft glow in the button's own colour.
+		s.shadow_color = Color(bg, 0.55 if state == "hover" else 0.4)
+		s.shadow_size = 3 if pressed else 8
 	var button_shadow: Array = shape.get("button_shadow", [])
 	if not button_shadow.is_empty() and state != "disabled":
 		s.shadow_color = Color(c["outline"], button_shadow[0])

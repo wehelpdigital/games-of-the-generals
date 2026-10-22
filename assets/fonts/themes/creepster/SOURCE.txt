@@ -1,0 +1,3 @@
+Source: https://github.com/google/fonts/tree/main/ofl/creepster (Google Fonts)
+File: Creepster-Regular.ttf
+Licence: SIL Open Font License 1.1 (see OFL.txt)

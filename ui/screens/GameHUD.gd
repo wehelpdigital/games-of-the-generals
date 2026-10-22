@@ -22,7 +22,7 @@ var _center: VBoxContainer
 var _portrait := false
 var _clips_button: Button
 var _menu_button: Button
-var _reset_view: Button  # Appears while the player has zoomed, panned or turned the board.
+var _reset_view: Button  # Centres the view; lit while the player has zoomed, panned or turned the board.
 var _taunt_button: Button
 var _taunt_menu: VBoxContainer
 var _last_info: Dictionary = {}  # The finished match's game-over info (result card and recap).
@@ -101,9 +101,7 @@ func _ready() -> void:
 	_bar_row = AppTheme.hbox(8)
 	_bar.add_child(_bar_row)
 
-	_reset_view = AppTheme.button("Reset view", "Ghost", func() -> void: ui.game.rig.reset_view(), 44)
-	_reset_view.add_theme_font_size_override("font_size", 17)
-	_reset_view.visible = false
+	_reset_view = ViewResetButton.make(func() -> void: ui.game.rig.reset_view())
 	add_child(_reset_view)
 
 	_build_slots(top, center, corner)
@@ -156,7 +154,7 @@ func open(_args: Dictionary) -> void:
 		ui.game.board.hover_changed.connect(_on_hover)
 	if not ui.game.rig.view_moved.is_connected(_on_view_moved):
 		ui.game.rig.view_moved.connect(_on_view_moved)
-	_reset_view.visible = ui.game.rig.is_moved()
+	ViewResetButton.set_lit(_reset_view, ui.game.rig.is_moved())
 	ui.game.board.clash_presenter = _present_clash
 	_clips_button.text = "Clips: ON" if ui.setting("clash_clips", true) else "Clips: OFF"
 	_last_info = {}
@@ -381,9 +379,7 @@ func _chat_buttons_width() -> float:
 
 
 func _on_view_moved(moved: bool) -> void:
-	_reset_view.visible = moved and visible
-	if moved:
-		AppTheme.pop_in(_reset_view)
+	ViewResetButton.set_lit(_reset_view, moved)
 
 
 ## What sits above the bottom edge: in portrait the powerup icons and the hovered piece's name go
@@ -401,14 +397,12 @@ func _stack_bottom() -> void:
 		var hint_gap := above + (left.get_combined_minimum_size().y + 10.0 if left.get_child_count() > 0 and left.get_child(0).visible else 0.0)
 		_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, hint_gap)
 		# Portrait: bottom-right, just above the chat button (beside the action rows).
-		_reset_view.text = "Reset"
 		_reset_view.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
 		_reset_view.offset_bottom = -(12.0 + 50.0 + 10.0)
 		_reset_view.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		_reset_view.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	else:
 		# Landscape: bottom-left (the powerups own the top-left, the chat the bottom-right).
-		_reset_view.text = "Reset view"
 		_reset_view.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 16)
 		_reset_view.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		left.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 16)

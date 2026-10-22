@@ -4,7 +4,7 @@ extends Control
 ## White shapes with a plum outline, drawn in a unit box scaled to the control.
 ##
 ## Names: cart, bolt, trophy, shield, person, ranks, share, logout, swords, users, robot, globe,
-## pin, camera, lock, check, crown, star, gear, board.
+## pin, camera, lock, check, crown, star, gear, board, center.
 
 var icon := ""
 var fill := Color.WHITE
@@ -110,6 +110,12 @@ func _draw() -> void:
 				Vector2(0.84, 0.82), Vector2(0.16, 0.82)], origin, side, line, AppTheme.GOLD)
 		"star":
 			_shape(_star(Vector2(0.5, 0.54), 0.46, 0.2, 5), origin, side, line, AppTheme.GOLD)
+		"center":  # Centre the view: a target ring with four ticks and a dot.
+			_dot(Vector2(0.5, 0.5), 0.3, origin, side, line)
+			for tick: Array in [[Vector2(0.5, 0.02), Vector2(0.5, 0.2)], [Vector2(0.5, 0.8), Vector2(0.5, 0.98)],
+					[Vector2(0.02, 0.5), Vector2(0.2, 0.5)], [Vector2(0.8, 0.5), Vector2(0.98, 0.5)]]:
+				_stroke(tick, origin, side, line * 1.4)
+			_dot(Vector2(0.5, 0.5), 0.11, origin, side, line, AppTheme.BLUE)
 		"board":
 			_shape([Vector2(0.08, 0.12), Vector2(0.92, 0.12), Vector2(0.92, 0.88), Vector2(0.08, 0.88)], origin, side, line)
 			for x: float in [0.36, 0.64]:  # A 3x3 grid of squares.

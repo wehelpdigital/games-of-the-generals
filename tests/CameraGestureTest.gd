@@ -17,7 +17,7 @@ func _ready() -> void:
 	check(not rig.attract and not rig.is_moved(), "a new match starts in the standard view")
 	var hud: Screen = ui.screen("hud")
 	var reset_button: Button = hud.get("_reset_view")
-	check(not reset_button.visible, "no Reset view button at first")
+	check(reset_button.visible and not ViewResetButton.is_lit(reset_button), "the centre-view button is there, not lit, at first")
 
 	var center := get_viewport().get_visible_rect().size * 0.5
 	var distance: float = rig.get("_target_distance")
@@ -25,11 +25,11 @@ func _ready() -> void:
 	check(rig.get("_target_distance") < distance, "the wheel zooms in")
 	check((rig.get("_target_pan") as Vector2).x > 0.01, "zooming toward a point right of centre shifts the view right")
 	await frames(3)
-	check(rig.is_moved() and reset_button.visible, "the Reset view button appears once the view moves")
+	check(rig.is_moved() and ViewResetButton.is_lit(reset_button), "the centre-view button lights up once the view moves")
 
 	rig.reset_view()
 	await frames(3)
-	check(not rig.is_moved() and not reset_button.visible, "Reset view brings the standard shot back")
+	check(not rig.is_moved() and not ViewResetButton.is_lit(reset_button), "centring brings the standard shot back")
 
 	# Right-drag pans.
 	await _button(MOUSE_BUTTON_RIGHT, true, center, 0)

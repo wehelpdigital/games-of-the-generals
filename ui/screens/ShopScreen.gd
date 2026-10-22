@@ -286,13 +286,28 @@ func _sample_slug(category: String) -> String:
 	return all[0] if not all.is_empty() else ""
 
 
+## The wallet: the coin and your credits, or ALL FREE in test mode.
 func _update_wallet() -> void:
 	var short := _frame != null and _frame.size.x < 700.0  # Phones: keep the header on one line.
+	var credits := int(ApiManager.user.get("credits", 0))
 	if Loadout.test_mode():
+		if _wallet.has_meta("coins"):
+			_swap_wallet(AppTheme.pill("", AppTheme.MINT, AppTheme.INK, 16))
 		AppTheme.set_pill(_wallet, "ALL FREE" if short else "TEST MODE · ALL FREE", AppTheme.MINT)
+	elif _wallet.has_meta("coins"):
+		EconomyUi.set_coin_pill(_wallet, credits)
 	else:
-		var credits := AppTheme.num(ApiManager.user.get("credits", 0))
-		AppTheme.set_pill(_wallet, ("%s cr" if short else "%s credits") % credits, AppTheme.GOLD, AppTheme.INK)
+		_swap_wallet(EconomyUi.coin_pill(credits))
+		_wallet.set_meta("coins", true)
+
+
+func _swap_wallet(pill: PanelContainer) -> void:
+	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var at := _wallet.get_index()
+	_header.add_child(pill)
+	_header.move_child(pill, at)
+	_wallet.queue_free()
+	_wallet = pill
 
 
 func _on_shop_updated() -> void:
@@ -741,7 +756,7 @@ func _board_showcase(slug: String) -> PanelContainer:
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.add_child(title)
 	info.add_child(ProfileUi.wrap(FeaturedBoards.blurb(slug), 16))
-	info.add_child(ProfileUi.wrap(_set_price_text(slug), 16, AppTheme.INK))
+	info.add_child(EconomyUi.coin_text(_set_price_text(slug), 16, AppTheme.INK))
 	var actions := HFlowContainer.new()
 	actions.add_theme_constant_override("h_separation", 8)
 	actions.add_theme_constant_override("v_separation", 8)
@@ -758,7 +773,7 @@ func _set_price_text(slug: String) -> String:
 		return "%d items. Test mode: the whole set is free." % count
 	if FeaturedBoards.owns_all(slug):
 		return "%d items. You own the whole set." % count
-	var text := "Set price %s cr (%s cr one by one)" % [AppTheme.num(FeaturedBoards.set_price(slug)), AppTheme.num(FeaturedBoards.items_value(slug, true))]
+	var text := "Set price %s %s (%s %s one by one)" % [EconomyUi.COIN, ProfileUi.grouped(FeaturedBoards.set_price(slug)), EconomyUi.COIN, ProfileUi.grouped(FeaturedBoards.items_value(slug, true))]
 	var owned := FeaturedBoards.owned_count(slug)
 	return text + (".  You own %d of %d." % [owned, count] if owned > 0 else ".  %d items." % count)
 
@@ -775,7 +790,8 @@ func _board_actions(slug: String, height: float) -> Array:
 		main = AppTheme.button("Returns %s" % Seasons.returns_text(FeaturedBoards.season_of(slug)), "Ghost", Callable(), height)
 		main.disabled = true
 	else:
-		main = AppTheme.button("Buy the set · %s" % AppTheme.num(FeaturedBoards.set_price(slug)), "Primary", _buy_set.bind(slug), height)
+		main = AppTheme.button("Buy the set", "Primary", _buy_set.bind(slug), height)
+		EconomyUi.coin_button_text(main, "Buy the set  ·  %s %s" % [EconomyUi.COIN, ProfileUi.grouped(FeaturedBoards.set_price(slug))])
 		main.disabled = _buying
 	list.append(main)
 	if not FeaturedBoards.owns_all(slug) and FeaturedBoards.owned_count(slug) > 0:
@@ -874,7 +890,7 @@ func _season_banner(occasion: String, linked: bool) -> PanelContainer:
 func _build_extras() -> void:
 	_content.add_child(_section_title("More", "Things you buy for the moment, not for your board."))
 	var charter: Array = Loadout.server_items_of("guild_charter")
-	var charter_price := " · %s credits" % AppTheme.num(charter[0].get("price", 0)) if not charter.is_empty() and not Loadout.test_mode() else ""
+	var charter_price := " · %s %s" % [EconomyUi.COIN, ProfileUi.grouped(charter[0].get("price", 0))] if not charter.is_empty() and not Loadout.test_mode() else ""
 	var grid := GridContainer.new()
 	grid.columns = 1 if ProfileUi.narrow else mini(_columns, 2)
 	grid.add_theme_constant_override("h_separation", 14)
@@ -901,7 +917,11 @@ func _extra_card(title: String, desc: String, color: Color, action: String, scre
 	box.add_child(AppTheme.label(title, "HeadingLabel", 24))
 	var text := AppTheme.label(desc, "MutedLabel", 16)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(text)
+	if desc.contains(EconomyUi.COIN):  # A price: the coin.
+		box.add_child(EconomyUi.coin_text_like(text, desc))
+		text.free()
+	else:
+		box.add_child(text)
 	box.add_child(AppTheme.button(action, "Primary", _open_extra.bind(screen_name), 48))
 	return card
 
@@ -957,7 +977,7 @@ func _card(category: String, slug: String) -> PanelContainer:
 	line.add_child(_dot(_rarity_color(rarity)))
 	var rarity_label := AppTheme.label(rarity.capitalize(), "", 14, AppTheme.readable_text(_rarity_color(rarity).darkened(0.15)))
 	rarity_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rarity_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS  # Narrow phone cards: "Legend…" beside "3,000 cr".
+	rarity_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS  # Narrow phone cards: "Legend…" beside the price.
 	rarity_label.clip_text = true
 	line.add_child(rarity_label)
 	line.add_child(_price_label(category, slug))
@@ -976,8 +996,8 @@ func _dot(color: Color) -> Control:
 	return dot
 
 
-## "900", "Owned", "Free" or "Oct 15" (back on sale), to the right of the rarity.
-func _price_label(category: String, slug: String) -> Label:
+## The coin and "900", "Owned", "In use" or "Back Oct 15" (back on sale), to the right of the rarity.
+func _price_label(category: String, slug: String) -> Control:
 	var text := ""
 	var color := AppTheme.INK
 	if category == "ui_theme" and slug == AppTheme.theme_id:
@@ -990,7 +1010,7 @@ func _price_label(category: String, slug: String) -> Label:
 		text = "Back %s" % Loadout.returns_text(category, slug)
 		color = AppTheme.MUTED
 	else:
-		text = "%s cr" % AppTheme.num(Loadout.price(category, slug))
+		return EconomyUi.coins(Loadout.price(category, slug), 15, color)
 	var label := AppTheme.label(text, "", 15, color)
 	label.add_theme_font_override("font", AppTheme.heading_font())
 	return label
@@ -1015,9 +1035,12 @@ func _action(category: String, slug: String, height: float) -> Button:
 		b = AppTheme.button("Returns %s" % Loadout.returns_text(category, slug), "Ghost", Callable(), height)
 		b.disabled = true
 	else:
-		var buy_text := "Buy" if ProfileUi.narrow and height < 50.0 else "Buy · %s" % AppTheme.num(Loadout.price(category, slug))
-		b = AppTheme.button(buy_text, "Primary", _buy.bind(category, slug), height)
+		b = AppTheme.button("Buy", "Primary", _buy.bind(category, slug), height)
 		b.disabled = _buying
+		b.add_theme_font_size_override("font_size", 17)
+		if not (ProfileUi.narrow and height < 50.0):  # A narrow card's button just says Buy (its price is above).
+			EconomyUi.coin_button_text(b, "Buy  ·  %s %s" % [EconomyUi.COIN, ProfileUi.grouped(Loadout.price(category, slug))])
+		return b
 	b.add_theme_font_size_override("font_size", 17)
 	return b
 
@@ -1064,7 +1087,7 @@ func _use_on_board(category: String, slug: String) -> void:
 	ui.show_screen("my_board", {"category": category, "place": slug if placed else ""})
 
 
-## Wears an owned interface theme: the shop comes back in it, on the Interface Themes page.
+## Wears an owned interface theme: the shop comes back in it, on the Interface page.
 func _use_theme(slug: String) -> void:
 	ui.close_dialog()
 	ui.apply_ui_theme(slug, true, {"category": "ui_theme"})

@@ -1046,7 +1046,9 @@ func _show_try_actions() -> void:
 		action = AppTheme.button("Back %s" % Loadout.returns_text(category, slug), "Ghost", Callable(), 42)
 		action.disabled = true
 	else:
-		action = AppTheme.button("Buy · %s" % AppTheme.num(Loadout.price(category, slug)), "Primary", _buy_tried, 42)
+		action = AppTheme.button("Buy", "Primary", _buy_tried, 42)
+		action.add_theme_font_size_override("font_size", 16)
+		EconomyUi.coin_button_text(action, "Buy  ·  %s %s" % [EconomyUi.COIN, ProfileUi.grouped(Loadout.price(category, slug))])
 		action.disabled = _buying
 	if action != null:
 		action.add_theme_font_size_override("font_size", 16)
@@ -1063,7 +1065,9 @@ func _show_look_actions(slug: String) -> void:
 	if FeaturedBoards.owns_all(slug):
 		buttons.append(AppTheme.button("Wear the set", "Success", _wear_tried, 42))
 	else:
-		var buy := AppTheme.button("Buy the set · %s" % AppTheme.num(FeaturedBoards.set_price(slug)), "Primary", _buy_tried, 42)
+		var buy := AppTheme.button("Buy the set", "Primary", _buy_tried, 42)
+		buy.add_theme_font_size_override("font_size", 16)
+		EconomyUi.coin_button_text(buy, "Buy the set  ·  %s %s" % [EconomyUi.COIN, ProfileUi.grouped(FeaturedBoards.set_price(slug))])
 		buy.disabled = _buying or not FeaturedBoards.available(slug)
 		buttons.append(buy)
 		if FeaturedBoards.owned_count(slug) > 0:

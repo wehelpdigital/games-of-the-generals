@@ -104,6 +104,13 @@ func _ready() -> void:
 	shop.call("_open_sheet", "shape", "shape_coin")
 	await _shot("shop_sheet_owned", 0.8)
 	shop.call("_close_sheet")
+	shop.call("_open_sheet", "shape", "shape_wish_orb")
+	await _shot("shop_sheet_paid", 0.8)
+	shop.call("_try_on_board", "shape", "shape_wish_orb")
+	await _shot("tryon_paid", 1.2)
+	check(_texts(ui.screen("my_board").get("_try_actions") as Control).contains("Buy  ·  "), "paid: the try bar offers Buy with the coin and the price")
+	ui.show_screen("shop")
+	await frames(5)
 	shop.call("_switch", FEATURED_KEY)
 	await _shot("shop_featured_paid", 0.8)
 	shop.call("_switch", "ui_theme")
@@ -244,6 +251,9 @@ func _texts(node: Node) -> String:
 "
 		elif child is Button:
 			out += (child as Button).text + "
+"
+		elif child is RichTextLabel:  # Words with the coin (EconomyUi.coin_text), on buttons too.
+			out += (child as RichTextLabel).get_parsed_text() + "
 "
 	return out
 

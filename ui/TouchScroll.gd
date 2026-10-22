@@ -5,7 +5,7 @@ extends RefCounted
 ## plain controls stop pointer events by default, so a drag that started on one did nothing and
 ## lists of buttons felt stuck on phones. Inside a scroll box those controls pass the events on
 ## (MOUSE_FILTER_PASS): a tap still presses them, and a drag past the scroll box's dead zone
-## scrolls instead (Godot then cancels the press). Controls that read drags or typing themselves
+## (DEADZONE, so a tap's jitter stays a tap) scrolls instead (Godot then cancels the press). Controls that read drags or typing themselves
 ## (text fields, sliders, item lists, scripts with their own _gui_input, controls something
 ## listens to with gui_input) keep stopping events. Rows that open something when tapped use
 ## on_tap(), which ignores taps on the buttons inside them.
@@ -13,6 +13,9 @@ extends RefCounted
 ##     TouchScroll.install(get_tree())  # Once, from the main scene.
 
 const TAP_SLOP := 12.0  ## How far a finger may wander between press and release and still tap.
+## How far a drag goes before a scroll box scrolls (and cancels the press it started on). Godot's
+## default is 0, so a finger's jitter during a tap would scroll and cancel it.
+const DEADZONE := 10
 ## Controls that read drags or typing themselves.
 const KEEP := ["LineEdit", "TextEdit", "Range", "ItemList", "Tree", "GraphEdit", "TabBar"]
 
@@ -80,6 +83,8 @@ static func _on_node_added(node: Node) -> void:
 static func _check(node: Variant) -> void:  # Untyped: the node may be freed before this deferred call.
 	if not is_instance_valid(node):
 		return
+	if node is ScrollContainer and (node as ScrollContainer).scroll_deadzone == 0:
+		(node as ScrollContainer).scroll_deadzone = DEADZONE
 	var c := node as Control
 	if not c.is_inside_tree() or c.mouse_filter != Control.MOUSE_FILTER_STOP:
 		return

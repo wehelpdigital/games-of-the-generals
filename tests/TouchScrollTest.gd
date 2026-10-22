@@ -38,7 +38,7 @@ func _ready() -> void:
 			(start as BaseButton).pressed.disconnect(_count)
 		await _settle(scroll)
 
-	# A tap still presses.
+	# A tap still presses, even when the finger wobbles a few pixels.
 	scroll.scroll_vertical = 0
 	await frames(3)
 	var tap_target := _visible_in(scroll, "Button") as Button
@@ -47,6 +47,9 @@ func _ready() -> void:
 		tap_target.pressed.connect(_count)
 		await _tap(tap_target.get_global_rect().get_center())
 		check(_presses == 1, "a tap on a button in a scroll box still presses it")
+		await _drag(tap_target.get_global_rect().get_center(), Vector2(2, 6))
+		check(_presses == 2, "a tap that wobbles 6 px still presses it (scroll dead zone)")
+		check(scroll.scroll_deadzone >= 8, "scroll boxes have a dead zone (%d)" % scroll.scroll_deadzone)
 		tap_target.pressed.disconnect(_count)
 
 	# A dialog with a scrolling body: the body scrolls when dragged from a list button.

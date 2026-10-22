@@ -392,6 +392,16 @@ const ARENAS := {
 		"ground": {"pattern": 14, "a": Color("c8744a"), "b": Color("b0603a"), "c": Color("6a3a22"), "glow": Color("efe0c0")},
 		"particles": "confetti",
 	},
+	"hidden_lagoon": {
+		"name": "Hidden Lagoon", "rarity": "legendary", "collection": "ocean_water",
+		"desc": "A turquoise lagoon ringed by towering limestone islands draped in jungle. Your table stands on a white sandbar; outrigger bangkas bob nearby, palms lean over an islet and a fisherman's hut stands on stilts.",
+		"swatch": [Color("46c8d0"), Color("aaa69c"), Color("2f8a3a")],
+		"sky": [Color("2fa0ff"), Color("e8fbff"), Color("8fe0e0")], "ambient": Color("e8f8f8"), "ambient_energy": 0.66,
+		"light": Color("fff8e8"), "light_energy": 0.27,
+		"fog": Color("d8f4f8"), "fog_range": Vector2(60.0, 170.0),
+		"ground": {"pattern": 6, "a": Color("5ad8d4"), "b": Color("3cc4cc"), "glow": Color("ffffff"), "glow_strength": 0.42, "scale": 0.7},
+		"particles": "sparkles",
+	},
 }
 
 

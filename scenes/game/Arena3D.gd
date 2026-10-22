@@ -2084,6 +2084,125 @@ func _frustum8(bottom: float, top: float, height: float) -> ArrayMesh:
 	return ShapeKit._frustum(8, bottom, top, height, PI / 8.0)
 
 
+# --- Hidden Lagoon -------------------------------------------------------------------------------
+
+## A flat ring of water (or anything) between radii r0 and r1, facing up.
+func _annulus(r0: float, r1: float, y: float, segments := 48) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in segments:
+		var a0 := TAU * i / segments
+		var a1 := TAU * (i + 1) / segments
+		var d0 := Vector3(cos(a0), 0, sin(a0))
+		var d1 := Vector3(cos(a1), 0, sin(a1))
+		ShapeKit._face(st, [d0 * r0 + Vector3(0, y, 0), d1 * r0 + Vector3(0, y, 0), d1 * r1 + Vector3(0, y, 0)], Vector3.UP)
+		ShapeKit._face(st, [d0 * r0 + Vector3(0, y, 0), d1 * r1 + Vector3(0, y, 0), d0 * r1 + Vector3(0, y, 0)], Vector3.UP)
+	return st.commit()
+
+
+## A limestone karst island: jagged stacked rock, sheer and streaked, with jungle on its ledges and
+## top and a ring of foam at the waterline.
+func _karst(at: Vector3, h: float, r: float, rock: String, streak: String, jungle: Array, foam: String) -> void:
+	var y := GROUND_Y - 0.5
+	var tiers := 5
+	var radius := r
+	var centre := at
+	for k in tiers:
+		var th := h / tiers * _rng.randf_range(0.8, 1.2)
+		var top := radius * _rng.randf_range(0.74, 0.92)
+		_put(rock, ShapeKit._frustum(7, radius, top, th, _rng.randf() * TAU), centre + Vector3(0, y + th * 0.5, 0), 0.0, Vector3.ONE,
+			Vector3(_rng.randf_range(-0.06, 0.06), 0, _rng.randf_range(-0.06, 0.06)))
+		for n in 3:
+			var a := _rng.randf() * TAU
+			_put(streak, _box(Vector3(r * 0.07, th * 0.8, 0.12)), centre + Vector3(cos(a) * (radius + top) * 0.48, y + th * 0.5, sin(a) * (radius + top) * 0.48), a + PI / 2.0)
+		y += th
+		if k > 0:
+			for n in 2:
+				var a := _rng.randf() * TAU
+				var ledge := centre + Vector3(cos(a) * top * 0.78, y, sin(a) * top * 0.78)
+				_put(jungle[(k + n) % jungle.size()], _sphere(top * 0.42), ledge, 0.0, Vector3(1.0, 0.5, 1.0))
+				_put(jungle[(k + n + 1) % jungle.size()], _box(Vector3(0.16, th * 0.9, 0.16)), ledge + Vector3(cos(a), 0, sin(a)) * top * 0.18 + Vector3(0, -th * 0.45, 0))
+		radius = top
+		centre += Vector3(_rng.randf_range(-0.12, 0.12), 0, _rng.randf_range(-0.12, 0.12)) * r
+	_put(jungle[0], _sphere(radius * 1.05), centre + Vector3(0, y, 0), 0.0, Vector3(1.0, 0.45, 1.0))
+	for n in 5:
+		var off := Vector3(_rng.randf_range(-0.55, 0.55), 0, _rng.randf_range(-0.55, 0.55)) * radius
+		_put(jungle[n % jungle.size()], _sphere(radius * _rng.randf_range(0.45, 0.7)), centre + off + Vector3(0, y + radius * 0.25, 0), 0.0, Vector3(1.0, 0.75, 1.0))
+	_put(foam, _torus(r * 0.98, r * 1.12, 20), at + Vector3(0, GROUND_Y + 0.02, 0), 0.0, Vector3(1.0, 0.3, 1.0))
+
+
+## A bangka: a slim outrigger canoe with bamboo floats on curved arms and a little canopy.
+func _bangka(at: Vector3, yaw: float, hull: String, stripe: String, bamboo: String, canopy: String) -> void:
+	var f := Vector3(sin(yaw), 0, cos(yaw))
+	var s := Vector3(cos(yaw), 0, -sin(yaw))
+	var c := at + Vector3(0, GROUND_Y + 0.28, 0)
+	_put(hull, _capsule(0.4, 4.6), c, yaw, Vector3(1.0, 1.0, 0.72), Vector3(PI / 2.0, 0, 0))
+	_put(stripe, _box(Vector3(0.84, 0.1, 3.6)), c + Vector3(0, 0.12, 0), yaw)
+	for end: float in [-1.0, 1.0]:
+		_put(hull, _cyl(0.0, 0.16, 0.6, 5), c + f * end * 2.2 + Vector3(0, 0.3, 0), yaw, Vector3.ONE, Vector3(-end * 0.9, 0, 0))
+	for side: float in [-1.0, 1.0]:
+		_put(bamboo, _cyl(0.09, 0.09, 4.8, 6), c + s * side * 1.9 + Vector3(0, -0.12, 0), yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+		for z: float in [-1.3, 0.0, 1.3]:
+			_put(bamboo, _tube([c + f * z + Vector3(0, 0.15, 0), c + f * z + s * side * 0.95 + Vector3(0, 0.6, 0), c + f * z + s * side * 1.9 + Vector3(0, -0.05, 0)], 0.05, 4), Vector3.ZERO)
+	for x: float in [-0.3, 0.3]:
+		for z: float in [-0.7, 0.5]:
+			_put(bamboo, _cyl(0.03, 0.03, 1.1, 4), c + s * x + f * z + Vector3(0, 0.75, 0))
+	_put(canopy, _box(Vector3(1.0, 0.06, 1.7)), c + f * -0.1 + Vector3(0, 1.32, 0), yaw)
+
+
+func _decor_hidden_lagoon() -> void:
+	# A turquoise lagoon ringed by towering limestone islands draped in jungle, the water deepening
+	# to blue further out. The table stands on a white sandbar; outrigger bangkas bob nearby, palms
+	# lean over a little islet and a fisherman's hut stands on stilts in the shallows.
+	_put(_toon("lg_shallow", Color("46c8d0"), 0.0), _annulus(24.0, 32.0, GROUND_Y + 0.008, 64), Vector3.ZERO)
+	_put(_toon("lg_mid", Color("2aa6c4"), 0.0), _annulus(32.0, 42.0, GROUND_Y + 0.008, 64), Vector3.ZERO)
+	_put(_toon("lg_deep", Color("1f84b0"), 0.0), _annulus(42.0, 170.0, GROUND_Y + 0.008, 64), Vector3.ZERO)
+	var sand := _toon("lg_sand", Color("f8ead0"), 0.05)
+	_put(_toon("lg_wet_sand", Color("e2cfa0"), 0.0), _lathe(PackedVector2Array([Vector2(9.8, -0.3), Vector2(9.3, 0.21)]), 48), Vector3(0, GROUND_Y - 0.2, 0))
+	_put(sand, _lathe(PackedVector2Array([Vector2(9.2, -0.3), Vector2(8.6, 0.12), Vector2(7.8, 0.22), Vector2(0.0, 0.24)]), 48), Vector3(0, GROUND_Y - 0.2, 0))
+	# The limestone islands.
+	var rock := _toon("lg_rock", Color("aaa69c"), 0.08)
+	var streak := _toon("lg_streak", Color("7e7a72"), 0.0)
+	var jungle := [_toon("lg_jungle_a", Color("2f8a3a"), 0.06), _toon("lg_jungle_b", Color("4aa848"), 0.06), _toon("lg_jungle_c", Color("3a9a6a"), 0.06)]
+	var foam := _toon("lg_foam", Color("ffffff"), 0.0)
+	for spec: Array in [[Vector3(-26.0, 0, -46.0), 28.0, 7.5], [Vector3(6.0, 0, -62.0), 36.0, 9.0], [Vector3(34.0, 0, -44.0), 22.0, 6.5],
+			[Vector3(-52.0, 0, -24.0), 20.0, 7.0], [Vector3(54.0, 0, -16.0), 18.0, 6.0], [Vector3(-44.0, 0, 24.0), 16.0, 6.0],
+			[Vector3(46.0, 0, 34.0), 22.0, 7.0], [Vector3(4.0, 0, 70.0), 26.0, 8.0], [Vector3(-19.0, 0, -25.0), 8.0, 3.2], [Vector3(22.0, 0, -21.0), 6.5, 2.8]]:
+		_karst(spec[0], spec[1], spec[2], rock, streak, jungle, foam)
+	# Bangkas in the lagoon.
+	var hull := _toon("lg_hull", Color("f4f4ee"), 0.05)
+	var bamboo := _toon("lg_bamboo", Color("d8c070"), 0.03)
+	_bangka(Vector3(-15.5, 0, -9.0), 0.4, hull, _toon("lg_stripe_b", Color("2f8fd6"), 0.02), bamboo, _toon("lg_canopy_y", Color("ffcf3f"), 0.03))
+	_bangka(Vector3(14.5, 0, -14.0), -0.9, hull, _toon("lg_stripe_r", Color("e8342c"), 0.02), bamboo, _toon("lg_canopy_b", Color("3a9ad8"), 0.03))
+	_bangka(Vector3(-6.0, 0, -19.5), 1.7, hull, _toon("lg_stripe_g", Color("27a86a"), 0.02), bamboo, _toon("lg_canopy_r", Color("ff6a5a"), 0.03))
+	# A palm islet and a fisherman's hut on stilts.
+	var islet := Vector3(18.0, 0, 8.0)
+	_put(sand, _lathe(PackedVector2Array([Vector2(3.8, -0.3), Vector2(3.2, 0.2), Vector2(2.4, 0.4), Vector2(0.0, 0.45)]), 20), islet + Vector3(0, GROUND_Y - 0.2, 0))
+	var trunk := _toon("lg_palm", Color("a8783a"), 0.04)
+	var frond := _toon("lg_frond", Color("3fa84a"), 0.04)
+	var nut := _toon("lg_nut", Color("6a4a22"), 0.03)
+	for k in 3:
+		_palm(islet + Vector3(cos(k * 2.1) * 1.4, 0.2, sin(k * 2.1) * 1.4), _rng.randf_range(4.0, 5.5), trunk, frond, nut)
+	var hut := Vector3(-19.0, 0, 6.5)
+	var post := _toon("lg_post", Color("6a4a2a"), 0.04)
+	for k in 4:
+		var a := PI / 4.0 + k * PI / 2.0
+		_put(post, _cyl(0.08, 0.09, 2.2, 5), hut + Vector3(cos(a) * 1.1, GROUND_Y + 0.6, sin(a) * 1.1))
+	_put(post, _box(Vector3(2.6, 0.12, 2.6)), hut + Vector3(0, GROUND_Y + 1.6, 0))
+	_put(_toon("lg_hut_wall", Color("d8b878"), 0.05), _box(Vector3(2.0, 1.2, 2.0)), hut + Vector3(0, GROUND_Y + 2.25, 0))
+	_put(_toon("lg_thatch", Color("a8844a"), 0.05), _cyl(0.0, 2.1, 1.5, 4), hut + Vector3(0, GROUND_Y + 3.55, 0), PI / 4.0)
+	for k in 4:
+		_put(post, _box(Vector3(0.5, 0.06, 0.3)), hut + Vector3(1.6 + k * 0.6, GROUND_Y + 1.5, 0.2))
+	# Starfish and shells on the sandbar's edge.
+	var star := _toon("lg_starfish", Color("ff8a4a"), 0.03)
+	var shell := _toon("lg_shell", Color("ffe0d0"), 0.03)
+	for at in _arc_ring(8, 7.0, 8.4, 0.0, TAU):
+		if _rng.randf() < 0.5:
+			_put(star, _slab(_star_poly(5, 0.38, 0.16), 0.1), at + Vector3(0, GROUND_Y + 0.06, 0), _rng.randf() * TAU, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+		else:
+			_put(shell, _lathe(PackedVector2Array([Vector2(0.22, 0.0), Vector2(0.16, 0.1), Vector2(0.06, 0.2), Vector2(0.0, 0.22)]), 8), at + Vector3(0, GROUND_Y + 0.02, 0))
+
+
 func _particles(preset: String) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX

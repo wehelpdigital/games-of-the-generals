@@ -7,7 +7,8 @@ extends Node
 ## (tools/publish_thumbs.py) and re-import:
 ##   godot --path . --rendering-driver opengl3 --resolution 480x240 res://tests/ThumbnailBaker.tscn -- --bake [--only=<category>] [--slug=<slug>[,<slug>...]] [--prefix=<slug prefix>] [--quality=<0..1>] [--seasonal] [--missing]
 ## `--slug` takes several slugs and `--prefix` a whole family (e.g. topper_country_), so a big batch is
-## one run; `--quality` overrides the stills' WebP quality (simple pictures like flags stay small).
+## one run; `--quality` overrides the stills' WebP quality (simple pictures like flags stay small);
+## `--contrast=<1.2>` makes the pictures punchier (contrast and saturation) for effects that read faint.
 ## `--featured` bakes the Featured Boards' whole-board pictures instead (featured/<slug>.webp).
 ##   godot --headless --path . --import
 
@@ -29,6 +30,9 @@ var _slug := ""
 var _slugs: Array = []  # --slug=a,b,c
 var _prefix := ""  # --prefix: every slug that starts with it.
 var _quality := -1.0  # --quality: the stills' WebP quality instead of STILL_QUALITY.
+var _contrast := 1.0  # --contrast: contrast and saturation boost for the saved pictures.
+## Finales whose effects are small: their pictures come in closer.
+const CLOSE_FINALES := ["finale_fizz", "finale_gift_pop", "finale_wave"]
 var _count := 0
 var _seasonal := false  # --seasonal: only the holiday collections' items.
 var _missing := false  # --missing: only items without a picture yet.
@@ -50,6 +54,8 @@ func _ready() -> void:
 			_prefix = arg.trim_prefix("--prefix=")
 		elif arg.begins_with("--quality="):
 			_quality = float(arg.trim_prefix("--quality="))
+		elif arg.begins_with("--contrast="):
+			_contrast = float(arg.trim_prefix("--contrast="))
 		elif arg == "--seasonal":
 			_seasonal = true
 		elif arg == "--missing":
@@ -380,7 +386,10 @@ func _frame_camera(category: String, slug := "") -> void:
 		"trail":
 			_aim(Vector3(0.5, 2.0, 4.3), Vector3(0.5, 0.3, 1.5), 30.0)
 		"finale":
-			_aim(Vector3(0.0, 4.6, 6.6), Vector3(0.0, 0.9, 1.3), 44.0)  # The white half from above and behind, with sky over it.
+			if slug in CLOSE_FINALES:
+				_aim(Vector3(0.0, 2.9, 5.2), Vector3(0.0, 0.8, 2.0), 34.0)  # Closer: small effects fill the picture.
+			else:
+				_aim(Vector3(0.0, 4.6, 6.6), Vector3(0.0, 0.9, 1.3), 44.0)  # The white half from above and behind, with sky over it.
 		"entrance":
 			_aim(Vector3(0.0, 3.4, 5.6), Vector3(0.0, 0.7, 1.6), 44.0)  # The army's two rows and the air above them.
 		"move":
@@ -427,6 +436,8 @@ func _grab_async(size: Vector2i) -> Image:
 func _save(image: Image, category: String, slug: String) -> void:
 	var file := ShopThumbs.path(category, slug)
 	image.convert(Image.FORMAT_RGB8)  # Opaque: no alpha plane in the file.
+	if _contrast != 1.0:
+		image.adjust_bcs(1.0, _contrast, _contrast)
 	image.save_webp(ProjectSettings.globalize_path(file), true, CLIP_QUALITY if ShopThumbs.is_clip(category) else (_quality if _quality > 0.0 else STILL_QUALITY))
 	# Kept as-is in the export (decoded by ShopThumbs), not imported as a texture.
 	var import := FileAccess.open(ProjectSettings.globalize_path(file + ".import"), FileAccess.WRITE)

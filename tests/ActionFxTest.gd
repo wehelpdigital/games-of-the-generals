@@ -113,9 +113,58 @@ func _check_kills() -> void:
 	check(_fx_children().is_empty(), "the burst kills clean up too")
 
 
+## Every taunt flies, lands, puts its splat on the board and frees itself after lingering. Thrown
+## three at a time (the per-board limit) at a faster clock.
 func _check_taunts() -> void:
-	pass
+	var bad: Array = []
+	for slug: String in TauntFX.STYLES:
+		if not TauntFX.WORDS.has(slug):
+			bad.append("%s: no word" % slug)
+	check(bad.is_empty(), "every taunt shouts a word when it lands %s" % [bad])
+	Engine.time_scale = 2.5
+	var empty: Array = []
+	var slugs := TauntFX.STYLES.keys().filter(_wanted)
+	for start in range(0, slugs.size(), TauntFX.MAX_PER_BOARD):
+		var batch: Array = slugs.slice(start, start + TauntFX.MAX_PER_BOARD)
+		var nodes: Array = []
+		for i in batch.size():
+			TauntFX.throw(board, Ranks.WHITE if i % 2 == 0 else Ranks.BLACK, batch[i], start + i)
+			nodes.append(_fx_children().back())
+		await get_tree().create_timer(TauntFX.FLIGHT_TIME + 0.6).timeout
+		for i in batch.size():
+			var fx: Node = nodes[i]
+			if not is_instance_valid(fx) or fx.get_child_count() < 2:
+				empty.append(batch[i])
+		await get_tree().create_timer(TauntFX.LINGER + TauntFX.FADE + 0.4).timeout
+		await frames(2)
+	Engine.time_scale = 1.0
+	check(empty.is_empty(), "every taunt lands and leaves its splat %s" % [empty])
+	check(_fx_children().is_empty(), "every taunt cleans up after itself (%d left)" % _fx_children().size())
 
 
+## Every ambience builds on a half of the board, runs a while without growing out of hand, and
+## goes away when switched off.
 func _check_ambience() -> void:
-	pass
+	var heavy: Array = []
+	var empty: Array = []
+	var slugs := AmbienceFX.STYLES.keys().filter(func(k: String) -> bool: return k != AmbienceFX.NONE and _wanted(k))
+	for slug: String in slugs:
+		board.set_ambience(Ranks.WHITE, slug)
+		await get_tree().create_timer(1.2).timeout
+		var fx: Node = board.get("_ambience_nodes").get(Ranks.WHITE)
+		if fx == null or not is_instance_valid(fx) or fx.get_child_count() == 0:
+			empty.append(slug)
+			continue
+		var particles := 0
+		for p: CPUParticles3D in fx.find_children("*", "CPUParticles3D", true, false):
+			particles += p.amount
+		var nodes := fx.find_children("*", "", true, false).size()
+		if particles > 420 or nodes > 260:
+			heavy.append("%s (%d particles, %d nodes)" % [slug, particles, nodes])
+	check(empty.is_empty(), "every ambience puts something over the board %s" % [empty])
+	check(heavy.is_empty(), "ambience stays light: at most 420 particles and 260 nodes %s" % [heavy])
+	board.set_ambience(Ranks.WHITE, AmbienceFX.NONE)
+	await frames(3)
+	var left: Node = board.get("_ambience_nodes").get(Ranks.WHITE)
+	check(left == null or not is_instance_valid(left), "switching to no ambience removes it")
+	check(not board.get_children().any(func(n: Node) -> bool: return n is AmbienceFX and not n.is_queued_for_deletion()), "no ambience node is left behind")

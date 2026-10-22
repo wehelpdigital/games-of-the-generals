@@ -173,6 +173,9 @@ func _bake(category: String, slug: String) -> void:
 				"clash": {"defender_id": "foe", "outcome": "attacker", "eliminated": ["foe"]}})
 			times = _kill_times(slug)
 		"taunt":
+			for child in _game.board.get_children():
+				if child is TauntFX:
+					child.free()  # The last item's taunt is still lingering: clear it out of this picture.
 			TauntFX.throw(_game.board, Ranks.BLACK, slug, 7)
 			# Close in on wherever this throw lands.
 			for child in _game.board.get_children():

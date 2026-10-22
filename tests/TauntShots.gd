@@ -1,7 +1,7 @@
 extends Node
 ## Renders every taunt for review: a wide mid-flight frame from white's camera, a close-up of the
 ## splat and a later "lingering" close-up, composed into contact sheets (needs a real renderer):
-##   godot --path . --rendering-driver opengl3 --resolution 1280x720 res://tests/TauntShots.tscn -- --out=<dir> [--only=<slug>]
+##   godot --path . --rendering-driver opengl3 --resolution 1280x720 res://tests/TauntShots.tscn -- --out=<dir> [--only=<slug>[,<slug>...]]
 
 const CELL := Vector2i(426, 240)
 
@@ -36,7 +36,7 @@ func _ready() -> void:
 	var rows: Array = []
 	var next_seed := 100
 	for slug: String in TauntFX.STYLES:
-		if _only != "" and slug != _only:
+		if _only != "" and not slug in _only.split(","):
 			continue
 		rows.append(await _film(slug, Ranks.WHITE, next_seed))
 		next_seed += 1
@@ -66,8 +66,12 @@ func _film(slug: String, side: String, rng_seed: int) -> Array:
 	_close_cam.make_current()
 	await _until(start, 1.28)
 	shots.append(await _grab("%s_%s_splat" % [slug, side]))
+	await _until(start, 2.0)
+	shots.append(await _grab("%s_%s_play" % [slug, side]))
 	await _until(start, 2.6)
 	shots.append(await _grab("%s_%s_linger" % [slug, side]))
+	await _until(start, 3.4)
+	shots.append(await _grab("%s_%s_late" % [slug, side]))
 	_main_cam.make_current()
 	print("filmed ", slug, " from ", side)
 	return shots
@@ -81,7 +85,7 @@ func _grab(name: String) -> Image:
 
 
 func _sheet(rows: Array, path: String) -> void:
-	var sheet := Image.create_empty(CELL.x * 3, CELL.y * rows.size(), false, Image.FORMAT_RGBA8)
+	var sheet := Image.create_empty(CELL.x * 5, CELL.y * rows.size(), false, Image.FORMAT_RGBA8)
 	for r in rows.size():
 		for c in rows[r].size():
 			var img: Image = rows[r][c].duplicate()

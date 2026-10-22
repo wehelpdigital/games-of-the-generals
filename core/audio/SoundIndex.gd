@@ -1318,6 +1318,7 @@ const DEFAULTS := {
 	"shape": "equip_shape",
 	"icons": "equip_icons",
 	"ui_theme": "equip_icons",
+	"decor": "topper_pop",
 }
 
 ## Sound test groups (shop categories are listed from CosmeticCatalog at runtime).

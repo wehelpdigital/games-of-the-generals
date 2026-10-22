@@ -10,6 +10,16 @@ extends Node
 ##     Audio.play("coins")
 ##     Audio.play_item("kill", "kill_bazooka")
 ##     Audio.music("shop")
+##
+## Music themes (MusicThemes, picked in Settings) replace the menu, lobby, shop and match music with
+## tracks the website serves: a track downloads when it is first needed while Classic keeps playing,
+## then crossfades in; offline, Classic just carries on.
+
+## A theme track finished downloading (ok) or couldn't be had (offline, a bad file).
+signal theme_track_loaded(track: String, ok: bool)
+signal music_theme_changed(theme: String)
+## The Settings preview started ("" when it stopped).
+signal theme_preview_changed(theme: String)
 
 const BUS_BASE_DB := {"Music": -5.0, "SFX": 0.0, "UI": -3.0, "Ambience": -2.0}
 const VOLUME_KEYS := {"Music": "vol_music", "SFX": "vol_sfx", "Ambience": "vol_ambience"}
@@ -29,6 +39,14 @@ var _next := 0
 var _music: Array[AudioStreamPlayer] = []  # Two, for crossfades.
 var _music_track := ""
 var _music_tween: Tween
+var _music_role := ""  # What the screen asked for: "menu", "lobby", "shop", "match" or a Classic track.
+var _music_theme := MusicThemes.DEFAULT
+var _preview_theme := ""  # The theme Settings is previewing, if any.
+var _fetching := ""  # The theme track downloading now.
+var _fetch_http: HTTPRequest
+var fetch_timeout := 30.0  ## Seconds before a theme download gives up (offline, a stalled connection).
+var _fetch_queue: Array[String] = []
+var _fetch_failed := {}  # Tracks that couldn't be downloaded this session (no retrying in a loop).
 var _beds := {}  # "mine" / "theirs" / "preview" -> AudioStreamPlayer
 var _bed_sounds := {"mine": "", "theirs": "", "preview": ""}
 var _unlocked := false  # Browsers only allow sound after the first tap or click.
@@ -54,6 +72,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_unlocked = not OS.has_feature("web")
 	_apply_saved_volumes()
+	_music_theme = MusicThemes.saved()
 	for i in PLAYERS:
 		_players.append(_player("SFX"))
 	for i in 2:
@@ -129,19 +148,102 @@ static func item_sound(category: String, slug: String) -> String:
 	return SoundIndex.DEFAULTS.get(category, "")
 
 
-## Switches the music, crossfading. "match" picks the next match track; "menu" follows the season.
+## Switches the music, crossfading. "match" picks the next match track; "menu" follows the season
+## (Classic) or plays the music theme's calm track, like "lobby" and "shop".
 func music(track: String) -> void:
-	if track == "match":
+	_music_role = track
+	if _preview_theme != "":
+		_preview_theme = ""
+		theme_preview_changed.emit("")
+	_apply_music()
+
+
+func music_track() -> String:
+	return _music_track
+
+
+## The music theme in use (MusicThemes id).
+func music_theme() -> String:
+	return _music_theme
+
+
+## Puts a music theme on at once: its track crossfades in (after downloading, Classic meanwhile).
+## Settings saves the choice; this is what the game plays from then on.
+func set_music_theme(id: String) -> void:
+	_music_theme = str(MusicThemes.get_theme(id)["id"])
+	_fetch_failed.clear()  # Picking again is a fresh try.
+	_drop_fetches(MusicThemes.tracks(_music_theme))
+	_preview_theme = ""
+	theme_preview_changed.emit("")
+	music_theme_changed.emit(_music_theme)
+	_apply_music()
+
+
+## Plays a theme's calm track for a listen (Settings), until stop_theme_preview() or the screen changes.
+func preview_theme(id: String) -> void:
+	_preview_theme = str(MusicThemes.get_theme(id)["id"])
+	theme_preview_changed.emit(_preview_theme)
+	var track := MusicThemes.preview_track(_preview_theme)
+	if track == "":
+		_play_music(_menu_track())
+		return
+	var stream := MusicThemes.cached_stream(track)
+	if stream != null:
+		_play_music(track, stream)
+	else:
+		_fetch_failed.erase(track)
+		_fetch(track, true)
+
+
+func stop_theme_preview() -> void:
+	if _preview_theme == "":
+		return
+	_preview_theme = ""
+	theme_preview_changed.emit("")
+	_apply_music()
+
+
+func previewing() -> String:
+	return _preview_theme
+
+
+## Whether a theme track is on its way (or waiting its turn).
+func is_fetching(track: String) -> bool:
+	return track == _fetching or _fetch_queue.has(track)
+
+
+## Plays what the current role asks for: the theme's track if it is here (else Classic while it
+## downloads), or the Classic track.
+func _apply_music() -> void:
+	var role := _music_role
+	if role == "":
+		return
+	var themed := MusicThemes.track_for(_music_theme, role, _match_count)
+	if themed != "":
+		var stream := MusicThemes.cached_stream(themed)
+		if stream != null:
+			_play_music(themed, stream)
+			_prefetch_theme()
+			return
+		_fetch(themed)
+	var track := role
+	if role == "match":
 		track = MATCH_TRACKS[_match_count % MATCH_TRACKS.size()]
-	elif track == "menu":
+	elif role == "menu":
 		track = _menu_track()
-	if not SoundIndex.MUSIC.has(track) or track == _music_track:
+	_play_music(track)
+
+
+## Crossfades to a track: a Classic one by name (SoundIndex.MUSIC), or a theme's with its stream.
+func _play_music(track: String, stream: AudioStream = null) -> void:
+	if (stream == null and not SoundIndex.MUSIC.has(track)) or track == _music_track:
 		return
 	if not _unlocked:
-		_pending_music = track
+		_pending_music = _music_role
 		return
 	_music_track = track
-	var stream := _stream(SoundIndex.MUSIC[track], true)
+	if stream == null:
+		stream = _stream(SoundIndex.MUSIC[track], true)
 	var outgoing := _music[0]
 	var incoming := _music[1]
 	_music.reverse()
@@ -157,8 +259,87 @@ func music(track: String) -> void:
 		_music_tween.chain().tween_callback(outgoing.stop)
 
 
-func music_track() -> String:
-	return _music_track
+# --- Theme downloads --------------------------------------------------------------------------
+
+## Queues a theme track for download (`urgent`: next in line, e.g. a preview being waited on).
+func _fetch(track: String, urgent := false) -> void:
+	if track == _fetching or _fetch_failed.has(track):
+		return
+	if MusicThemes.version(track) == "":
+		_fetch_failed[track] = true  # Not published: nothing to fetch.
+		theme_track_loaded.emit(track, false)
+		return
+	_fetch_queue.erase(track)
+	if urgent:
+		_fetch_queue.push_front(track)
+	else:
+		_fetch_queue.append(track)
+	_pump_fetch()
+
+
+## The rest of the theme in use, one after another, so later screens and matches find theirs ready.
+func _prefetch_theme() -> void:
+	for track: String in MusicThemes.tracks(_music_theme):
+		if not _fetch_failed.has(track) and not is_fetching(track) and MusicThemes.cached_stream(track) == null:
+			_fetch(track)
+
+
+func _pump_fetch() -> void:
+	if _fetching != "" or _fetch_queue.is_empty():
+		return
+	var track: String = _fetch_queue.pop_front()
+	if MusicThemes.cached_stream(track) != null:
+		_on_track_ready.call_deferred(track, true)
+		return
+	_fetching = track
+	var http := HTTPRequest.new()
+	http.timeout = fetch_timeout
+	add_child(http)
+	_fetch_http = http
+	http.request_completed.connect(_on_fetched.bind(http, track))
+	if http.request(MusicThemes.url(track)) != OK:
+		_on_fetched.call_deferred(HTTPRequest.RESULT_CANT_CONNECT, 0, PackedStringArray(), PackedByteArray(), http, track)
+
+
+func _on_fetched(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray, http: HTTPRequest, track: String) -> void:
+	http.queue_free()
+	if http != _fetch_http:
+		return  # Dropped meanwhile (another theme was picked).
+	_fetch_http = null
+	_fetching = ""
+	var ok := result == HTTPRequest.RESULT_SUCCESS and code == 200 and MusicThemes.store(track, body) != null
+	if not ok:
+		_fetch_failed[track] = true
+	_on_track_ready(track, ok)
+
+
+## Forgets downloads that are no longer wanted (another theme was picked): a slow or stuck one
+## mustn't hold up the new theme's tracks.
+func _drop_fetches(keep: Array[String]) -> void:
+	for track: String in _fetch_queue.duplicate():
+		if not keep.has(track):
+			_fetch_queue.erase(track)
+	if _fetching != "" and not keep.has(_fetching):
+		if is_instance_valid(_fetch_http):
+			_fetch_http.cancel_request()
+			_fetch_http.queue_free()
+		_fetch_http = null
+		_fetching = ""
+
+
+## A download finished: play it if it's what should be on now (the preview, or the theme's track
+## for this screen), then fetch the next one. A failed one changes nothing: Classic plays on.
+func _on_track_ready(track: String, ok: bool) -> void:
+	theme_track_loaded.emit(track, ok)
+	if ok:
+		if _preview_theme != "":
+			if MusicThemes.preview_track(_preview_theme) == track:
+				_play_music(track, MusicThemes.cached_stream(track))
+		elif MusicThemes.track_for(_music_theme, _music_role, _match_count) == track:
+			_apply_music()
+		if _fetch_queue.is_empty() and _fetching == "":
+			_prefetch_theme()
+	_pump_fetch()
 
 
 ## A loop on the preview bed (Sound test, shop and My Board previews), stopped after `seconds`.
@@ -192,9 +373,8 @@ func _input(event: InputEvent) -> void:
 	if (event is InputEventMouseButton or event is InputEventScreenTouch or event is InputEventKey) and event.is_pressed():
 		_unlocked = true
 		if _pending_music != "":
-			var track := _pending_music
 			_pending_music = ""
-			music(track)
+			_apply_music()
 
 
 func _process(delta: float) -> void:

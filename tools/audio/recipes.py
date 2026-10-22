@@ -783,7 +783,7 @@ DEFAULTS = {
     "move": "piece_move", "finale": "finale_cheer", "entrance": "entrance_drop",
     "aura": "aura_shimmer", "glow": "aura_shimmer", "topper": "topper_pop", "arena": "equip_arena",
     "board": "equip_board", "territory": "equip_territory", "chip": "equip_chip", "shape": "equip_shape",
-    "icons": "equip_icons", "ui_theme": "equip_icons",
+    "icons": "equip_icons", "ui_theme": "equip_icons", "decor": "topper_pop",
 }
 
 # Labels for the Sound test screen.

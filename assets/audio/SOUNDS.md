@@ -659,143 +659,143 @@ Which sound each item plays and why (listed, keyword or category default).
 
 | Item | Name | Sound | Rule |
 |---|---|---|---|
-| decor_alarm_clock | Alarm Clock | (silent) | category default |
-| decor_antique_globe | Antique Globe | (silent) | category default |
-| decor_arcade_stick | Arcade Stick | (silent) | category default |
-| decor_astronaut | Astronaut Figure | (silent) | category default |
-| decor_bahay_kubo | Bahay Kubo | (silent) | category default |
-| decor_banderitas_post | Banderitas Post | (silent) | category default |
-| decor_banig_mat | Banig Mat | (silent) | category default |
-| decor_bankers_lamp | Banker's Lamp | (silent) | category default |
-| decor_bilao_kakanin | Bilao of Kakanin | (silent) | category default |
-| decor_binoculars | Binoculars | (silent) | category default |
-| decor_birthday_cake | Birthday Cake | (silent) | category default |
-| decor_book_stack | Stack of Books | (silent) | category default |
-| decor_bookends | Bookends | (silent) | category default |
-| decor_broken_column | Broken Column | (silent) | category default |
-| decor_bubble_tea | Bubble Tea | (silent) | category default |
-| decor_building_blocks | Building Blocks | (silent) | category default |
-| decor_buko_juice | Buko Juice | (silent) | category default |
-| decor_cactus_trio | Cactus Trio | (silent) | category default |
-| decor_candelabra | Candelabra | (silent) | category default |
-| decor_candle_trio | Candle Trio | (silent) | category default |
-| decor_candy_bucket | Trick-or-Treat Bucket | (silent) | category default |
-| decor_capiz_lamp | Capiz Lamp | (silent) | category default |
-| decor_castle_model | Castle Model | (silent) | category default |
-| decor_chess_clock | Chess Clock | (silent) | category default |
-| decor_cocoa_mug | Cocoa with Marshmallows | (silent) | category default |
-| decor_coffee_mug | Morning Coffee | (silent) | category default |
-| decor_comic_stack | Comic Stack | (silent) | category default |
-| decor_compass | Brass Compass | (silent) | category default |
-| decor_cookie_plate | Cookie Plate | (silent) | category default |
-| decor_corn_basket | Corn Basket | (silent) | category default |
-| decor_countdown_clock | Countdown Clock | (silent) | category default |
-| decor_cowboy_boots | Cowboy Boots | (silent) | category default |
-| decor_crystal_cluster | Crystal Cluster | (silent) | category default |
-| decor_cupcake_stand | Cupcake Stand | (silent) | category default |
-| decor_desk_fan | Electric Fan | (silent) | category default |
-| decor_desk_lamp | Desk Lamp | (silent) | category default |
-| decor_dice_tower | Dice Tower | (silent) | category default |
-| decor_donut_box | Box of Donuts | (silent) | category default |
-| decor_drinking_horn | Drinking Horn | (silent) | category default |
-| decor_field_phone | Field Telephone | (silent) | category default |
-| decor_field_radio | Field Radio | (silent) | category default |
-| decor_firefly_jar | Firefly Jar | (silent) | category default |
-| decor_flag_cup | Kalayaan Flag Cup | (silent) | category default |
-| decor_fruit_bowl | Fruit Bowl | (silent) | category default |
-| decor_game_console | Retro Console | (silent) | category default |
-| decor_gear_clock | Gear Clock | (silent) | category default |
-| decor_gift_stack | Gift Stack | (silent) | category default |
-| decor_gingerbread_house | Gingerbread House | (silent) | category default |
-| decor_globe | Desk Globe | (silent) | category default |
-| decor_goldfish_bowl | Goldfish Bowl | (silent) | category default |
-| decor_halo_halo | Halo-Halo | (silent) | category default |
-| decor_hamster_wheel | Hamster Wheel | (silent) | category default |
-| decor_harvest_pie | Harvest Pie | (silent) | category default |
-| decor_headphones | Headphones | (silent) | category default |
-| decor_heart_box | Heart Box of Chocolates | (silent) | category default |
-| decor_helmet_crate | Helmet on a Crate | (silent) | category default |
-| decor_hourglass | Hourglass | (silent) | category default |
-| decor_inkwell | Inkwell & Quill | (silent) | category default |
-| decor_jeepney_diecast | Jeepney Diecast | (silent) | category default |
-| decor_jerrycan | Jerrycan | (silent) | category default |
-| decor_kabuto_stand | Helmet Stand | (silent) | category default |
-| decor_kalesa_toy | Kalesa | (silent) | category default |
-| decor_lantern_pair | Red Lantern Pair | (silent) | category default |
-| decor_laptop | Laptop | (silent) | category default |
-| decor_love_letters | Love Letters | (silent) | category default |
-| decor_lucky_bamboo | Lucky Bamboo | (silent) | category default |
-| decor_magnifier | Magnifying Glass | (silent) | category default |
-| decor_marching_drum | Marching Drum | (silent) | category default |
-| decor_mecha_bust | Mecha Bust | (silent) | category default |
-| decor_medal_case | Medal Case | (silent) | category default |
-| decor_microphone | Stage Microphone | (silent) | category default |
-| decor_milkshake | Milkshake | (silent) | category default |
-| decor_mini_sphinx | Mini Sphinx | (silent) | category default |
-| decor_mushroom_log | Mushroom Log | (silent) | category default |
-| decor_napping_cat | Napping Cat | (silent) | category default |
-| decor_napping_dog | Napping Dog | (silent) | category default |
-| decor_neon_sign | Neon Sign | (silent) | category default |
-| decor_oil_lantern | Oil Lantern | (silent) | category default |
-| decor_old_camera | Vintage Camera | (silent) | category default |
-| decor_open_book | Open Book | (silent) | category default |
-| decor_orchid | Orchid | (silent) | category default |
-| decor_orrery | Solar System Model | (silent) | category default |
-| decor_pandesal_basket | Pandesal Basket | (silent) | category default |
-| decor_paper_boat | Paper Boat | (silent) | category default |
-| decor_party_hats | Party Hats | (silent) | category default |
-| decor_pencil_cup | Pencil Cup | (silent) | category default |
-| decor_periscope | Periscope | (silent) | category default |
-| decor_pin_map | Map with Pins | (silent) | category default |
-| decor_pine_bonsai | Pine Bonsai | (silent) | category default |
-| decor_pinwheel | Pinwheel | (silent) | category default |
-| decor_pizza_box | Pizza Night | (silent) | category default |
-| decor_popcorn | Popcorn Bucket | (silent) | category default |
-| decor_potted_fern | Potted Fern | (silent) | category default |
-| decor_pumpkin_candles | Pumpkin & Candles | (silent) | category default |
-| decor_puzzle_cube | Puzzle Cube | (silent) | category default |
-| decor_ramen_bowl | Ramen Bowl | (silent) | category default |
-| decor_rc_car | RC Car | (silent) | category default |
-| decor_record_player | Record Player | (silent) | category default |
-| decor_retro_radio | Retro Radio | (silent) | category default |
-| decor_retro_tv | Old TV | (silent) | category default |
-| decor_robot_kit | Robot Kit | (silent) | category default |
-| decor_salakot | Salakot on a Stand | (silent) | category default |
-| decor_sand_bucket | Sand Bucket | (silent) | category default |
-| decor_sandbags | Sandbag Wall | (silent) | category default |
-| decor_sari_sari | Sari-Sari Store | (silent) | category default |
-| decor_seashell_jar | Seashell Jar | (silent) | category default |
-| decor_ship_bottle | Ship in a Bottle | (silent) | category default |
-| decor_shuriken_board | Shuriken Board | (silent) | category default |
-| decor_shuttle_model | Space Shuttle Model | (silent) | category default |
-| decor_signal_lamp | Signal Lantern | (silent) | category default |
-| decor_skull_candle | Skull Candle | (silent) | category default |
-| decor_soda_can | Fizzy Soda | (silent) | category default |
-| decor_sorbetes_cart | Sorbetes Cart | (silent) | category default |
-| decor_specimen_jar | Specimen Jar | (silent) | category default |
-| decor_spellbook | Spellbook | (silent) | category default |
-| decor_spinning_top | Spinning Top | (silent) | category default |
-| decor_succulent_tray | Succulent Tray | (silent) | category default |
-| decor_sunflower_vase | Sunflower Vase | (silent) | category default |
-| decor_sungka | Sungka Board | (silent) | category default |
-| decor_supply_crate | Supply Crate | (silent) | category default |
-| decor_sushi_board | Sushi Board | (silent) | category default |
-| decor_synth | Little Synth | (silent) | category default |
-| decor_tabletop_tree | Tabletop Christmas Tree | (silent) | category default |
-| decor_taho_cup | Taho Cup | (silent) | category default |
-| decor_tangerines | Lucky Tangerines | (silent) | category default |
-| decor_tea_set | Tea Cup & Saucer | (silent) | category default |
-| decor_terrarium | Terrarium | (silent) | category default |
-| decor_toy_soldiers | Toy Soldier Squad | (silent) | category default |
-| decor_toy_train | Toy Train | (silent) | category default |
-| decor_treasure_scroll | Treasure Map Scroll | (silent) | category default |
-| decor_tricycle_toy | Tricycle Toy | (silent) | category default |
-| decor_trophy_shelf | Trophy Shelf | (silent) | category default |
-| decor_tulips | Tulips | (silent) | category default |
-| decor_turon_plate | Turon Plate | (silent) | category default |
-| decor_turtle_tank | Turtle Tank | (silent) | category default |
-| decor_typewriter | Typewriter | (silent) | category default |
-| decor_ufo_lamp | UFO Lamp | (silent) | category default |
+| decor_alarm_clock | Alarm Clock | topper_pop | category default |
+| decor_antique_globe | Antique Globe | topper_pop | category default |
+| decor_arcade_stick | Arcade Stick | topper_pop | category default |
+| decor_astronaut | Astronaut Figure | topper_pop | category default |
+| decor_bahay_kubo | Bahay Kubo | topper_pop | category default |
+| decor_banderitas_post | Banderitas Post | topper_pop | category default |
+| decor_banig_mat | Banig Mat | topper_pop | category default |
+| decor_bankers_lamp | Banker's Lamp | topper_pop | category default |
+| decor_bilao_kakanin | Bilao of Kakanin | topper_pop | category default |
+| decor_binoculars | Binoculars | topper_pop | category default |
+| decor_birthday_cake | Birthday Cake | topper_pop | category default |
+| decor_book_stack | Stack of Books | topper_pop | category default |
+| decor_bookends | Bookends | topper_pop | category default |
+| decor_broken_column | Broken Column | topper_pop | category default |
+| decor_bubble_tea | Bubble Tea | topper_pop | category default |
+| decor_building_blocks | Building Blocks | topper_pop | category default |
+| decor_buko_juice | Buko Juice | topper_pop | category default |
+| decor_cactus_trio | Cactus Trio | topper_pop | category default |
+| decor_candelabra | Candelabra | topper_pop | category default |
+| decor_candle_trio | Candle Trio | topper_pop | category default |
+| decor_candy_bucket | Trick-or-Treat Bucket | topper_pop | category default |
+| decor_capiz_lamp | Capiz Lamp | topper_pop | category default |
+| decor_castle_model | Castle Model | topper_pop | category default |
+| decor_chess_clock | Chess Clock | topper_pop | category default |
+| decor_cocoa_mug | Cocoa with Marshmallows | topper_pop | category default |
+| decor_coffee_mug | Morning Coffee | topper_pop | category default |
+| decor_comic_stack | Comic Stack | topper_pop | category default |
+| decor_compass | Brass Compass | topper_pop | category default |
+| decor_cookie_plate | Cookie Plate | topper_pop | category default |
+| decor_corn_basket | Corn Basket | topper_pop | category default |
+| decor_countdown_clock | Countdown Clock | topper_pop | category default |
+| decor_cowboy_boots | Cowboy Boots | topper_pop | category default |
+| decor_crystal_cluster | Crystal Cluster | topper_pop | category default |
+| decor_cupcake_stand | Cupcake Stand | topper_pop | category default |
+| decor_desk_fan | Electric Fan | topper_pop | category default |
+| decor_desk_lamp | Desk Lamp | topper_pop | category default |
+| decor_dice_tower | Dice Tower | topper_pop | category default |
+| decor_donut_box | Box of Donuts | topper_pop | category default |
+| decor_drinking_horn | Drinking Horn | topper_pop | category default |
+| decor_field_phone | Field Telephone | topper_pop | category default |
+| decor_field_radio | Field Radio | topper_pop | category default |
+| decor_firefly_jar | Firefly Jar | topper_pop | category default |
+| decor_flag_cup | Kalayaan Flag Cup | topper_pop | category default |
+| decor_fruit_bowl | Fruit Bowl | topper_pop | category default |
+| decor_game_console | Retro Console | topper_pop | category default |
+| decor_gear_clock | Gear Clock | topper_pop | category default |
+| decor_gift_stack | Gift Stack | topper_pop | category default |
+| decor_gingerbread_house | Gingerbread House | topper_pop | category default |
+| decor_globe | Desk Globe | topper_pop | category default |
+| decor_goldfish_bowl | Goldfish Bowl | topper_pop | category default |
+| decor_halo_halo | Halo-Halo | topper_pop | category default |
+| decor_hamster_wheel | Hamster Wheel | topper_pop | category default |
+| decor_harvest_pie | Harvest Pie | topper_pop | category default |
+| decor_headphones | Headphones | topper_pop | category default |
+| decor_heart_box | Heart Box of Chocolates | topper_pop | category default |
+| decor_helmet_crate | Helmet on a Crate | topper_pop | category default |
+| decor_hourglass | Hourglass | topper_pop | category default |
+| decor_inkwell | Inkwell & Quill | topper_pop | category default |
+| decor_jeepney_diecast | Jeepney Diecast | topper_pop | category default |
+| decor_jerrycan | Jerrycan | topper_pop | category default |
+| decor_kabuto_stand | Helmet Stand | topper_pop | category default |
+| decor_kalesa_toy | Kalesa | topper_pop | category default |
+| decor_lantern_pair | Red Lantern Pair | topper_pop | category default |
+| decor_laptop | Laptop | topper_pop | category default |
+| decor_love_letters | Love Letters | topper_pop | category default |
+| decor_lucky_bamboo | Lucky Bamboo | topper_pop | category default |
+| decor_magnifier | Magnifying Glass | topper_pop | category default |
+| decor_marching_drum | Marching Drum | topper_pop | category default |
+| decor_mecha_bust | Mecha Bust | topper_pop | category default |
+| decor_medal_case | Medal Case | topper_pop | category default |
+| decor_microphone | Stage Microphone | topper_pop | category default |
+| decor_milkshake | Milkshake | topper_pop | category default |
+| decor_mini_sphinx | Mini Sphinx | topper_pop | category default |
+| decor_mushroom_log | Mushroom Log | topper_pop | category default |
+| decor_napping_cat | Napping Cat | topper_pop | category default |
+| decor_napping_dog | Napping Dog | topper_pop | category default |
+| decor_neon_sign | Neon Sign | topper_pop | category default |
+| decor_oil_lantern | Oil Lantern | topper_pop | category default |
+| decor_old_camera | Vintage Camera | topper_pop | category default |
+| decor_open_book | Open Book | topper_pop | category default |
+| decor_orchid | Orchid | topper_pop | category default |
+| decor_orrery | Solar System Model | topper_pop | category default |
+| decor_pandesal_basket | Pandesal Basket | topper_pop | category default |
+| decor_paper_boat | Paper Boat | topper_pop | category default |
+| decor_party_hats | Party Hats | topper_pop | category default |
+| decor_pencil_cup | Pencil Cup | topper_pop | category default |
+| decor_periscope | Periscope | topper_pop | category default |
+| decor_pin_map | Map with Pins | topper_pop | category default |
+| decor_pine_bonsai | Pine Bonsai | topper_pop | category default |
+| decor_pinwheel | Pinwheel | topper_pop | category default |
+| decor_pizza_box | Pizza Night | topper_pop | category default |
+| decor_popcorn | Popcorn Bucket | topper_pop | category default |
+| decor_potted_fern | Potted Fern | topper_pop | category default |
+| decor_pumpkin_candles | Pumpkin & Candles | topper_pop | category default |
+| decor_puzzle_cube | Puzzle Cube | topper_pop | category default |
+| decor_ramen_bowl | Ramen Bowl | topper_pop | category default |
+| decor_rc_car | RC Car | topper_pop | category default |
+| decor_record_player | Record Player | topper_pop | category default |
+| decor_retro_radio | Retro Radio | topper_pop | category default |
+| decor_retro_tv | Old TV | topper_pop | category default |
+| decor_robot_kit | Robot Kit | topper_pop | category default |
+| decor_salakot | Salakot on a Stand | topper_pop | category default |
+| decor_sand_bucket | Sand Bucket | topper_pop | category default |
+| decor_sandbags | Sandbag Wall | topper_pop | category default |
+| decor_sari_sari | Sari-Sari Store | topper_pop | category default |
+| decor_seashell_jar | Seashell Jar | topper_pop | category default |
+| decor_ship_bottle | Ship in a Bottle | topper_pop | category default |
+| decor_shuriken_board | Shuriken Board | topper_pop | category default |
+| decor_shuttle_model | Space Shuttle Model | topper_pop | category default |
+| decor_signal_lamp | Signal Lantern | topper_pop | category default |
+| decor_skull_candle | Skull Candle | topper_pop | category default |
+| decor_soda_can | Fizzy Soda | topper_pop | category default |
+| decor_sorbetes_cart | Sorbetes Cart | topper_pop | category default |
+| decor_specimen_jar | Specimen Jar | topper_pop | category default |
+| decor_spellbook | Spellbook | topper_pop | category default |
+| decor_spinning_top | Spinning Top | topper_pop | category default |
+| decor_succulent_tray | Succulent Tray | topper_pop | category default |
+| decor_sunflower_vase | Sunflower Vase | topper_pop | category default |
+| decor_sungka | Sungka Board | topper_pop | category default |
+| decor_supply_crate | Supply Crate | topper_pop | category default |
+| decor_sushi_board | Sushi Board | topper_pop | category default |
+| decor_synth | Little Synth | topper_pop | category default |
+| decor_tabletop_tree | Tabletop Christmas Tree | topper_pop | category default |
+| decor_taho_cup | Taho Cup | topper_pop | category default |
+| decor_tangerines | Lucky Tangerines | topper_pop | category default |
+| decor_tea_set | Tea Cup & Saucer | topper_pop | category default |
+| decor_terrarium | Terrarium | topper_pop | category default |
+| decor_toy_soldiers | Toy Soldier Squad | topper_pop | category default |
+| decor_toy_train | Toy Train | topper_pop | category default |
+| decor_treasure_scroll | Treasure Map Scroll | topper_pop | category default |
+| decor_tricycle_toy | Tricycle Toy | topper_pop | category default |
+| decor_trophy_shelf | Trophy Shelf | topper_pop | category default |
+| decor_tulips | Tulips | topper_pop | category default |
+| decor_turon_plate | Turon Plate | topper_pop | category default |
+| decor_turtle_tank | Turtle Tank | topper_pop | category default |
+| decor_typewriter | Typewriter | topper_pop | category default |
+| decor_ufo_lamp | UFO Lamp | topper_pop | category default |
 
 ### entrance
 

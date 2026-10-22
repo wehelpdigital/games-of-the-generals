@@ -3,10 +3,11 @@ extends Node3D
 ## Board-side visuals for turn timers and powerups, plus the board picking that targeted powerups
 ## need. Lives under Board3D (see Game3D.rules_fx()) and only reads GameSession, so it never changes
 ## the rules: intel markers over enemy pieces you identified, your secret Fortify shields, Decoys,
-## Booby Traps, lookouts, camouflage and hidden traps (mines, quicksand, tripwires), everyone's
-## bunkers, roadblocks, barbed wire, floods, Keep Out signs and bounties, ice on frozen pieces, Smoke
-## Screen fog, what the enemy knows about your pieces, and pop-ups for bounces, mines, saves, rally
-## cries, trips, promotions, hidden and forced moves.
+## Booby Traps, lookouts, camouflage and hidden traps (mines, quicksand, tripwires, pits), everyone's
+## bunkers, roadblocks, barbed wire, floods, fires, ice patches, barrages, supply caches, Keep Out
+## signs and bounties, ice on frozen pieces, sleepers, bait and provoked pieces, Smoke Screen fog,
+## what the enemy knows about your pieces, and pop-ups for bounces, mines, saves, rally cries, trips,
+## promotions, rank boosts, wagers, hidden and forced moves.
 
 signal target_picked(target: Dictionary)
 signal targeting_changed(prompt: String)  ## "" when targeting ends.
@@ -25,6 +26,7 @@ const PICK_PROMPTS := {
 	"step_cell": "Tap an empty square next to it",
 	"sprint_cell": "Tap where your Flag sprints to",
 	"front_cell": "Tap an empty square on their half",
+	"middle_cell": "Tap an empty square in the two middle rows",
 }
 ## Prompts that fit one card better than its pick's.
 const CARD_PROMPTS := {
@@ -36,16 +38,41 @@ const CARD_PROMPTS := {
 	"bounty": {"enemy_piece": "Tap the enemy piece to put a price on"},
 	"demotion": {"enemy_piece": "Tap the enemy piece to demote"},
 	"gauge": {"enemy_piece": "Tap the enemy piece to measure"},
+	"compass": {"enemy_piece": "Tap an enemy piece to take a bearing from"},
+	"tracer": {"enemy_piece": "Tap the enemy piece to tag"},
+	"fatigue": {"enemy_piece": "Tap the enemy piece to wear down"},
+	"lullaby": {"enemy_piece": "Tap the enemy piece to put to sleep"},
+	"provoke": {"enemy_piece": "Tap an enemy piece next to one of yours"},
+	"spotter": {"own_piece": "Tap the piece to post as a lookout"},
+	"escort": {"own_piece": "Tap the piece next to your Captain"},
+	"bait": {"own_piece": "Tap the piece to use as bait"},
+	"adrenaline": {"own_piece": "Tap the piece to pump up"},
+	"escape_tunnel": {"own_piece": "Tap the piece to dig a tunnel for"},
+	"shove": {"own_piece": "Tap the piece that shoves", "enemy_piece": "Tap the enemy piece next to it"},
+	"grappling_hook": {"own_piece": "Tap the piece that throws the hook", "enemy_piece": "Tap an enemy piece 2 to 4 squares away in line"},
+	"sapper": {"own_piece": "Tap your Private to blow up", "enemy_piece": "Tap the enemy piece next to it"},
+	"sharpshooter": {"own_piece": "Tap your shooter", "enemy_piece": "Tap an enemy piece 2 or 3 squares away in line"},
+	"shockwave": {"any_cell": "Tap the square the shockwave starts from"},
+	"barrage": {"any_cell": "Tap the centre of the area to shell"},
+	"ice_patch": {"empty_cell": "Tap an empty square to ice"},
+	"wildfire": {"empty_cell": "Tap an empty square to set on fire"},
+	"pitfall": {"half_cell": "Tap an empty square on your half to dig the pit"},
 }
 ## Pop-up words for a tie a card decided (clash `tie_won`).
 const TIE_WORDS := {"shield_wall": "SHIELD WALL!", "generals_presence": "HOLD FAST!", "high_ground": "HIGH GROUND!",
 	"last_stand": "LAST STAND!", "lucky_coin": "COIN FLIP!"}
 ## Pop-ups for the fifth wave's clash extras: [words, colour].
 const CLASH_WORDS := {"royal_guard": ["ROYAL GUARD!", "ffbf2e"], "momentum": ["MOMENTUM! +15 s", "27c98f"],
-	"valor": ["PROMOTED!", "ffbf2e"], "bounty": ["BOUNTY PAID!", "ffbf2e"], "chain_of_command": ["NEW COMMANDER!", "ffbf2e"]}
+	"valor": ["PROMOTED!", "ffbf2e"], "bounty": ["BOUNTY PAID!", "ffbf2e"], "chain_of_command": ["NEW COMMANDER!", "ffbf2e"],
+	"resistance": ["RESISTANCE!", "ffbf2e"], "adrenaline": ["ADRENALINE!", "ff8a3d"], "fatigue": ["FATIGUED!", "a29bc4"],
+	"colors": ["TO THE COLORS!", "ffbf2e"], "battle_plan": ["CALLED OFF!", "3ad0ff"], "bait": ["BAITED!", "ffbf2e"],
+	"spoils": ["SPOILS! +1 CARD", "27c98f"], "ante": ["POT WON!", "ffbf2e"], "dead_mans_switch": ["DEAD MAN'S SWITCH!", "ff5a5f"],
+	"double_cross": ["DOUBLE CROSS!", "8b5cf6"], "escaped": ["ESCAPED!", "27c98f"], "slid": ["WHEEE!", "9fe3ff"], "pit": ["PITFALL!", "c9a26b"],
+	"hit_and_run": ["HIT AND RUN!", "27c98f"], "escort": ["ESCORTED!", "27c98f"], "woke": ["AWAKE!", "ffbf2e"], "cache": ["SUPPLIES!", "ffbf2e"]}
 ## Marks for effects on one piece, by effect type.
 const PIECE_EFFECTS := ["fortify", "decoy", "freeze", "trench", "booby_trap", "overwatch", "camouflage", "bunker", "sleeper_agent",
-	"bounty", "drill_sergeant", "mine_boots"]
+	"bounty", "drill_sergeant", "mine_boots", "lullaby", "bait", "provoke", "tracer", "fatigue", "adrenaline", "spotter",
+	"escape_tunnel", "escort"]
 ## War Game verdicts as tags over the enemy piece.
 const WARGAME_TAGS := {"win": "WINS", "lose": "LOSES", "tie": "TIES"}
 
@@ -228,6 +255,33 @@ func _apply_marks(piece: Piece3D, list: Array) -> void:
 			"mine_boots":
 				tag_text = "BOOTS"
 				tag_color = AppTheme.MINT
+			"lullaby":
+				tag_text = "ASLEEP"
+				tag_color = AppTheme.BLUE
+			"bait":
+				tag_text = "BAIT"
+				tag_color = AppTheme.GOLD
+			"provoke":
+				tag_text = "PROVOKED"
+				tag_color = AppTheme.RED
+			"tracer":
+				tag_text = "TRACED"
+				tag_color = AppTheme.PURPLE
+			"fatigue":
+				tag_text = "TIRED"
+				tag_color = AppTheme.PURPLE
+			"adrenaline":
+				tag_text = "PUMPED"
+				tag_color = AppTheme.BRONZE
+			"spotter":
+				tag_text = "SPOTTER"
+				tag_color = AppTheme.BLUE
+			"escape_tunnel":
+				tag_text = "TUNNEL"
+				tag_color = AppTheme.MINT
+			"escort":
+				tag_text = "ESCORT"
+				tag_color = AppTheme.MINT
 		if tag_text != "":
 			holder.add_child(_tag(tag_text, tag_color, low_tag))
 			low_tag += 0.2
@@ -257,20 +311,22 @@ func _refresh_mines(list: Array) -> void:
 	for key: String in wanted:
 		if not _mines.has(key):
 			var trap := _quicksand_model() if key.ends_with("quicksand") else _tripwire_model() if key.ends_with("tripwire") \
-				else _spring_model() if key.ends_with("spring") else _mine_model()
+				else _spring_model() if key.ends_with("spring") else _pit_model() if key.ends_with("pit") else _mine_model()
 			trap.position = Board3D.cell_to_local(wanted[key]) + Vector3(0.0, 0.03, 0.0)
 			add_child(trap)
 			_mines[key] = trap
 
 
-## Everyone's terrain: "type:x,y" -> cell. Barred squares (a flood covers its whole column), high
-## ground, and the rows a Shield Wall or Hold the Line covers.
+## Everyone's terrain: "type:x,y" -> cell. Barred squares (a flood covers its whole column, fires
+## burn), high ground, ice, supply caches, barrage marks, and the rows a Shield Wall or Hold the Line
+## covers.
 func _barrier_cells() -> Dictionary:
 	var cells := {}
 	var fx := GameSession.effects()
 	for list_name: String in ["mine", "opponent"]:
 		for e: Variant in fx.get(list_name, []):
-			if not e is Dictionary or not e.get("type") in ["roadblock", "barbed_wire", "flood", "high_ground", "shield_wall", "hold_the_line", "keep_out"]:
+			if not e is Dictionary or not e.get("type") in ["roadblock", "barbed_wire", "flood", "high_ground", "shield_wall", "hold_the_line", "keep_out",
+					"wildfire", "ice", "supply_cache", "barrage"]:
 				continue
 			var row_wide: bool = e["type"] in ["shield_wall", "hold_the_line"]
 			var xs: Array = range(Ranks.COLS) if row_wide else [int(e.get("x", -1))]
@@ -302,6 +358,14 @@ func _refresh_barriers(wanted: Dictionary) -> void:
 					model = _strip_model(Color(1.0, 0.35, 0.3, 0.55))
 				"keep_out":
 					model = _sign_model()
+				"wildfire":
+					model = _fire_model()
+				"ice":
+					model = _ice_patch_model()
+				"supply_cache":
+					model = _crate_model()
+				"barrage":
+					model = _target_model()
 				_:
 					model = _barricade_model()
 			model.position = Board3D.cell_to_local(wanted[key])
@@ -361,7 +425,8 @@ func _valid_cells(kind: String) -> Array[Vector2i]:
 	for chosen: Dictionary in _targeting.get("chosen", []):
 		taken[chosen["cell"]] = true
 	var id: String = _targeting.get("id", "")
-	var moves_pieces: bool = id in ["swap", "teleport", "retreat", "flank", "charge", "leapfrog", "switcheroo", "colonels_command", "second_front"]
+	var moves_pieces: bool = id in ["swap", "teleport", "retreat", "flank", "charge", "leapfrog", "switcheroo", "colonels_command", "second_front",
+		"escort"]
 	# Firewall: the opponent's cards can't target an enemy piece of theirs this turn.
 	var firewalled: bool = GameSession.effects().get("opponent", []).any(func(e: Variant) -> bool:
 		return e is Dictionary and e.get("type") == "firewall" and str(e.get("side")) == side)
@@ -446,9 +511,18 @@ func _valid_cells(kind: String) -> Array[Vector2i]:
 								and not (id == "keep_out_sign" and _signed(cell))
 						"back_cell":
 							ok = y == LocalArbiter.back_row(side)
+						"middle_cell":
+							ok = LocalArbiter.is_middle_row(y) and not _cached(cell)
 					if ok:
 						cells.append(cell)
 	return cells
+
+
+## Whether a Supply Cache already sits on that square.
+func _cached(cell: Vector2i) -> bool:
+	var fx := GameSession.effects()
+	return (fx.get("mine", []) + fx.get("opponent", [])).any(func(e: Variant) -> bool:
+		return e is Dictionary and e.get("type") == "supply_cache" and int(e.get("x", -1)) == cell.x and int(e.get("y", -1)) == cell.y)
 
 
 ## Whether a Keep Out sign already stands on that square.
@@ -491,7 +565,61 @@ func _fits(id: String, piece: Piece3D, first: Piece3D, side: String) -> bool:
 			return first == null or (first.cell - piece.cell).abs().x + (first.cell - piece.cell).abs().y == 1
 		"shell_game":
 			return first == null or ((first.cell - piece.cell).abs().x + (first.cell - piece.cell).abs().y == 1 and first.rank != piece.rank)
+		"provoke":
+			return _touches_mine(piece.cell, side)  # Only enemies standing next to one of yours.
+		"escort":
+			return piece.rank != "FLG" and _touches_rank(piece.cell, side, "CPT")
+		"adrenaline":
+			return not piece.rank in ["SPY", "FLG"]
+		"shove":
+			if first == null:
+				return _touches(piece.cell, Ranks.opponent(side))
+			return _steps_apart(first.cell, piece.cell) == 1 and _open_landing(piece.cell * 2 - first.cell, side)
+		"sapper":
+			if first == null:
+				return piece.rank == "PVT" and _touches(piece.cell, Ranks.opponent(side))
+			return _steps_apart(first.cell, piece.cell) == 1
+		"grappling_hook", "sharpshooter":
+			if first == null:
+				return true
+			var reach := PowerupLibrary.GRAPPLE_RANGE if id == "grappling_hook" else PowerupLibrary.SHARPSHOOTER_RANGE
+			var step := _clear_line(first.cell, piece.cell, reach)
+			return step != Vector2i.ZERO and (id == "sharpshooter" or _open_landing(first.cell + step, side))
 	return true
+
+
+func _steps_apart(a: Vector2i, b: Vector2i) -> int:
+	return absi(a.x - b.x) + absi(a.y - b.y)
+
+
+## The unit step from `from` toward `to` when they share a row or column 2 to `reach` squares apart
+## with only empty, open squares between (Grappling Hook, Sharpshooter); zero otherwise.
+func _clear_line(from: Vector2i, to: Vector2i, reach: int) -> Vector2i:
+	var delta := to - from
+	var distance := absi(delta.x) + absi(delta.y)
+	if (delta.x != 0 and delta.y != 0) or distance < 2 or distance > reach:
+		return Vector2i.ZERO
+	var step := Vector2i(signi(delta.x), signi(delta.y))
+	var blocked: Array = GameSession.step_rules()["blocked"]
+	for i in range(1, distance):
+		if board.piece_at(from + step * i) != null or blocked.has(from + step * i):
+			return Vector2i.ZERO
+	return step
+
+
+## Where your card may put an enemy piece (Shove, Grappling Hook): an empty, open square off your back
+## row.
+func _open_landing(cell: Vector2i, side: String) -> bool:
+	return Ranks.in_bounds(cell) and cell.y != LocalArbiter.back_row(side) and board.piece_at(cell) == null \
+		and not GameSession.step_rules()["blocked"].has(cell)
+
+
+func _touches_rank(cell: Vector2i, side: String, rank: String) -> bool:
+	for n in Ranks.neighbors(cell):
+		var piece := board.piece_at(n)
+		if piece != null and piece.side == side and piece.rank == rank:
+			return true
+	return false
 
 
 ## Whether Flank (diagonal) or Leapfrog (over a neighbour) has somewhere to take this piece.
@@ -545,7 +673,7 @@ func _pick(cell: Vector2i) -> void:
 	var target := {}
 	var chosen: Array = _targeting["chosen"]
 	match str(_targeting["id"]):
-		"swap", "wargame", "tornado", "shell_game", "switcheroo", "line_up":
+		"swap", "wargame", "tornado", "shell_game", "switcheroo", "line_up", "shove", "grappling_hook", "sapper", "sharpshooter":
 			target = {"piece_ids": [chosen[0]["piece_id"], chosen[1]["piece_id"]]}
 		"teleport", "flank", "leapfrog", "colonels_command", "second_front":
 			target = {"piece_id": chosen[0]["piece_id"], "x": chosen[1]["cell"].x, "y": chosen[1]["cell"].y}
@@ -633,10 +761,21 @@ func _on_rule_event(event: Dictionary) -> void:
 				TIE_WORDS.get(str(event.get("cause")), "TIE WON!"), AppTheme.GOLD)
 		"vengeance":
 			_pop(Board3D.cell_to_local(cell) + Vector3(0, 1.5, 0) if cell != Board3D.NO_CELL else Vector3(0, 1.4, 0), "VENGEANCE!", AppTheme.RED)
-		"royal_guard", "momentum", "valor", "bounty", "chain_of_command":
+		"royal_guard", "momentum", "valor", "bounty", "chain_of_command", "resistance", "adrenaline", "fatigue", "colors", "battle_plan", "bait", "spoils", "ante", "dead_mans_switch", "double_cross", "slid", "pit", "hit_and_run", "escort", "cache":
 			var words: Array = CLASH_WORDS[str(event["kind"])]
 			_ring_burst(cell, Color(words[1]))
 			_pop(Board3D.cell_to_local(cell) + Vector3(0, 1.6, 0) if cell != Board3D.NO_CELL else Vector3(0, 1.4, 0), words[0], Color(words[1]))
+		"double_or_nothing":
+			var won := str(event.get("result")) == "won"
+			_pop(Board3D.cell_to_local(cell) + Vector3(0, 1.6, 0) if cell != Board3D.NO_CELL else Vector3(0, 1.4, 0),
+				{"won": "DOUBLE! +2 CARDS", "lost": "NOTHING! -1 CARD"}.get(str(event.get("result")), "PUSH!"), AppTheme.MINT if won else AppTheme.RED)
+		"escaped", "woke":
+			var words: Array = CLASH_WORDS[str(event["kind"])]
+			for id: Variant in event.get("piece_ids", []):
+				var piece: Piece3D = board.pieces.get(str(id))
+				if piece:
+					_ring_burst(piece.cell, Color(words[1]))
+					_pop(piece.position + Vector3(0, 1.2, 0), words[0], Color(words[1]))
 		"overwatch":
 			_ring_burst(cell, AppTheme.BLUE)
 			_pop(Board3D.cell_to_local(cell) + Vector3(0, 1.2, 0) if cell != Board3D.NO_CELL else Vector3(0, 1.4, 0), "CAUGHT!", Color("5fc8ff"))
@@ -697,10 +836,19 @@ func _on_powerup_used(event: Dictionary) -> void:
 func _public_spots(id: String, public: Dictionary) -> Array[Vector2i]:
 	var spots: Array = []
 	match id:
-		"freeze", "bunker", "bounty", "demotion":
+		"freeze", "bunker", "bounty", "demotion", "lullaby", "provoke", "bait", "rally_to_the_colors", "escort", "sharpshooter":
 			var piece: Piece3D = board.pieces.get(str(public.get("piece_id", "")))
 			if piece:
 				spots.append(piece.cell)
+		"shove", "grappling_hook":
+			spots.append(_cell_of(public.get("to")))
+		"supply_cache", "ice_patch", "barrage", "wildfire":
+			spots.append(_cell_of(public))
+		"pincer":
+			for frozen_id: Variant in public.get("piece_ids", []):
+				var frozen: Piece3D = board.pieces.get(str(frozen_id))
+				if frozen:
+					spots.append(frozen.cell)
 		"teleport", "retreat", "flank", "charge", "leapfrog", "rewind", "flag_sprint", "colonels_command", "second_front":
 			spots.append(_cell_of(public.get("to")))
 		"high_ground", "demolition", "minesweeper", "keep_out_sign":
@@ -722,7 +870,7 @@ func _public_spots(id: String, public: Dictionary) -> Array[Vector2i]:
 			spots.append(_cell_of(public.get("piece")))
 		"roadblock":
 			spots.append(_cell_of(public))
-		"swap", "tornado", "formation", "switcheroo", "human_wave":
+		"swap", "tornado", "formation", "switcheroo", "human_wave", "shockwave":
 			for entry: Variant in public.get("pieces", []):
 				if entry is Dictionary:
 					spots.append(_cell_of(entry.get("to", entry)))
@@ -1177,6 +1325,97 @@ func _sign_model() -> Node3D:
 	words.position = Vector3(0.0, 0.66, 0.28)
 	root.add_child(words)
 	return root
+
+
+## Pitfall: a dark hole only its owner sees.
+func _pit_model() -> Node3D:
+	var root := Node3D.new()
+	var hole := MeshInstance3D.new()
+	var disc := CylinderMesh.new()
+	disc.top_radius = 0.3
+	disc.bottom_radius = 0.3
+	disc.height = 0.01
+	hole.mesh = disc
+	hole.position.y = 0.015
+	var dark := StandardMaterial3D.new()
+	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dark.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	dark.albedo_color = Color(0.12, 0.08, 0.05, 0.85)
+	hole.material_override = dark
+	hole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(hole)
+	var tag := _label("PIT", Color("c9a26b"), 26)
+	tag.position.y = 0.45
+	root.add_child(tag)
+	return root
+
+
+## Wildfire: a flickering flame on a burning square; both players see it.
+func _fire_model() -> Node3D:
+	var root := Node3D.new()
+	var flame := CPUParticles3D.new()
+	flame.amount = 18
+	flame.lifetime = 0.7
+	var quad := QuadMesh.new()
+	quad.material = FxTextures.particle_material("puff")
+	flame.mesh = quad
+	flame.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	flame.emission_box_extents = Vector3(0.3, 0.02, 0.3)
+	flame.direction = Vector3.UP
+	flame.spread = 12.0
+	flame.initial_velocity_min = 0.5
+	flame.initial_velocity_max = 1.0
+	flame.gravity = Vector3.ZERO
+	flame.scale_amount_min = 0.25
+	flame.scale_amount_max = 0.5
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.0, 0.85, 0.3, 0.9))
+	ramp.add_point(0.4, Color(1.0, 0.4, 0.12, 0.8))
+	ramp.set_color(ramp.get_point_count() - 1, Color(0.35, 0.3, 0.3, 0.0))
+	flame.color_ramp = ramp
+	root.add_child(flame)
+	root.add_child(_strip_model(Color(1.0, 0.45, 0.15, 0.5)))
+	return root
+
+
+## Ice Patch: a pale sheen over the square; both players see it.
+func _ice_patch_model() -> Node3D:
+	var sheet := _strip_model(Color(0.72, 0.92, 1.0, 0.6))
+	var words := _label("ICE", Color(0.85, 0.97, 1.0), 26)
+	words.position.y = 0.3
+	sheet.add_child(words)
+	return sheet
+
+
+## Supply Cache: a little crate; both players see it.
+func _crate_model() -> Node3D:
+	var root := Node3D.new()
+	var crate := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(0.42, 0.3, 0.42)
+	crate.mesh = box
+	crate.position.y = 0.15
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color("b07a45")
+	crate.material_override = wood
+	crate.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(crate)
+	var words := _label("CACHE", AppTheme.GOLD, 24)
+	words.position.y = 0.55
+	root.add_child(words)
+	return root
+
+
+## Barrage: a red target ring where the shells will land; both players see it.
+func _target_model() -> Node3D:
+	var ring := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(Board3D.TILE * 2.8, Board3D.TILE * 2.8)
+	ring.mesh = plane
+	ring.position.y = 0.04
+	ring.material_override = FxTextures.decal_material("glow_ring", Color(1.0, 0.25, 0.2, 0.75), false)
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return ring
 
 
 ## Shield Wall and Hold the Line: a tinted strip along each square of the row; both players see it.

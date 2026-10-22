@@ -696,21 +696,12 @@ func _targets_for(piece: Piece3D) -> Array[Vector2i]:
 				if cell != piece.cell and Ranks.is_home_cell(my_side, cell):
 					result.append(cell)
 	elif mode == Mode.PLAY:
-		# GameSession.step_rules(): Haste dashes, Roadblock squares, Ceasefire, Drill Sergeant pins (MoveRules
-		# on the server).
-		var rules := GameSession.step_rules()
-		var blocked: Array = rules["blocked"]
-		for dir: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			for steps in (2 if rules["haste"] else 1):
-				var cell := piece.cell + dir * (steps + 1)
-				if not Ranks.in_bounds(cell) or blocked.has(cell):
-					continue
-				if steps == 1 and (_cells.has(piece.cell + dir) or blocked.has(piece.cell + dir)):
-					continue  # A dash can't jump over a piece or a roadblock.
-				var occupant: Piece3D = _cells.get(cell)
-				if occupant != null and (occupant.side == piece.side or rules["ceasefire"] or rules["pinned"].has(piece.piece_id)):
-					continue
-				result.append(cell)
+		# GameSession.move_targets(): the server's MoveRules (Haste, Lunge, Knight Hop, barriers and Pontoons,
+		# Ceasefire, pins, provoked pieces...), shared with any other board.
+		var occupant := func(cell: Vector2i) -> String:
+			var other: Piece3D = _cells.get(cell)
+			return "" if other == null else ("mine" if other.side == piece.side else "enemy")
+		result = GameSession.move_targets(piece.piece_id, piece.cell, piece.rank, occupant)
 	return result
 
 

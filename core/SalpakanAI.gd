@@ -171,7 +171,11 @@ func observe(result: Dictionary) -> void:
 		outcome = BOTH_OUT  # Equal ranks; a tie-breaking card only changed who survived.
 	elif clash.has("booby_trap"):
 		outcome = ATTACKER_WINS  # The attacker won; the Booby Trap took it down anyway.
-	var informative: bool = mover != "" and defender != "" and str(clash.get("outcome")) in ["attacker", "defender", "both"]
+	# A boosted or tired rank, a rally to the Flag or a turned Spy says nothing about the real ranks.
+	var boosted := false
+	for key: String in ["resistance", "adrenaline", "fatigue", "colors", "double_cross"]:
+		boosted = boosted or clash.has(key)
+	var informative: bool = mover != "" and defender != "" and str(clash.get("outcome")) in ["attacker", "defender", "both"] and not boosted
 	if informative and _my_ranks.has(mine_id) and _enemy_mask.has(enemy_id):
 		var mine: int = _my_ranks[mine_id]
 		var allowed := 0

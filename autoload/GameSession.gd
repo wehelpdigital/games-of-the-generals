@@ -219,18 +219,25 @@ func my_mines() -> Array:
 
 
 ## What limits the player's steps right now (the server's MoveRules), for the board's move hints:
-## {haste: a 2-square straight dash is allowed this turn, ceasefire: no attacks this turn,
-## blocked: squares nobody may enter (Roadblock, Barbed Wire, a flooded column, a piece in a Bunker),
-## pinned: ids of our pieces a Drill Sergeant stops from attacking}.
+## {blocked: squares nobody may enter (Roadblock, Barbed Wire, fire, a flooded column, a piece in a
+## Bunker, a back row held against us), held: the ones a Pontoon can't cross (Bunkers, a held row),
+## haste: a 2-square straight dash is allowed this turn, lunge: a diagonal step, knight_hop: a
+## knight's jump onto an empty square, pontoon: steps cross barriers, ceasefire: no attacks this turn,
+## spy_patrol: no attacks by Spies, no_retreat: no steps back on the enemy's half, pinned: ids of our
+## pieces a Drill Sergeant stops from attacking, provoked: ids of our pieces that may only attack}.
 func step_rules() -> Dictionary:
-	var rules := {"haste": false, "ceasefire": false, "blocked": [], "pinned": []}
+	var rules := {"haste": false, "lunge": false, "knight_hop": false, "pontoon": false, "ceasefire": false, "spy_patrol": false,
+		"no_retreat": false, "blocked": [], "held": [], "pinned": [], "provoked": []}
 	var all := effects()
+	var mine_now := is_my_turn()
 	for list_name: String in ["mine", "opponent"]:
 		for e: Variant in all.get(list_name, []):
 			if not e is Dictionary:
 				continue
-			match str(e.get("type")):
-				"roadblock", "barbed_wire":
+			var type := str(e.get("type"))
+			var on_me := str(e.get("side")) == my_side()
+			match type:
+				"roadblock", "barbed_wire", "wildfire":
 					rules["blocked"].append(Vector2i(int(e.get("x", -1)), int(e.get("y", -1))))
 				"flood":
 					for y in Ranks.ROWS:
@@ -239,18 +246,58 @@ func step_rules() -> Dictionary:
 					for piece: Variant in match_view.get("pieces", []):
 						if piece is Dictionary and str(piece.get("id")) == str(e.get("piece_id")):
 							rules["blocked"].append(Vector2i(int(piece["x"]), int(piece["y"])))
+							rules["held"].append(Vector2i(int(piece["x"]), int(piece["y"])))
 				"hold_the_line":
-					if str(e.get("side")) == my_side():
+					if on_me:
 						for x in Ranks.COLS:
 							rules["blocked"].append(Vector2i(x, int(e.get("y", -1))))
-				"haste":
-					rules["haste"] = rules["haste"] or (str(e.get("side")) == my_side() and is_my_turn())
-				"ceasefire":
-					rules["ceasefire"] = rules["ceasefire"] or (str(e.get("side")) == my_side() and is_my_turn())
+							rules["held"].append(Vector2i(x, int(e.get("y", -1))))
+				"haste", "lunge", "knight_hop", "pontoon", "ceasefire", "spy_patrol", "no_retreat":
+					rules[type] = rules[type] or (on_me and mine_now)
 				"drill_sergeant":
-					if str(e.get("side")) == my_side():
+					if on_me:
 						rules["pinned"].append(str(e.get("piece_id")))
+				"provoke":
+					if on_me:
+						rules["provoked"].append(str(e.get("piece_id")))
 	return rules
+
+
+## Where one of the player's pieces may step right now (the server's MoveRules), for any board's move
+## hints: one square straight, a Haste dash, a Lunge diagonal, a Knight Hop onto an empty square (never
+## the Flag); never onto its own piece or a closed square (a Pontoon crosses barriers); no attacks under
+## a Ceasefire, by a pinned piece or by a Spy on Spy Patrol; a provoked piece only attacks, and No
+## Retreat stops steps back on the enemy's half. `occupant(cell)` says who stands there: "" (nobody),
+## "mine" or "enemy", as the board shows it.
+func move_targets(piece_id: String, from: Vector2i, rank: String, occupant: Callable) -> Array[Vector2i]:
+	var rules := step_rules()
+	var closed: Array = rules["held"] if rules["pontoon"] else rules["blocked"]
+	var steps: Array[Vector2i] = []
+	for dir: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		steps.append(dir)
+		if rules["haste"] and str(occupant.call(from + dir)) == "" and not closed.has(from + dir):
+			steps.append(dir * 2)  # A dash can't jump over a piece or a barrier.
+	if rules["lunge"]:
+		steps.append_array([Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)])
+	var hops: Array[Vector2i] = []
+	if rules["knight_hop"] and rank != "FLG":
+		hops.append_array([Vector2i(1, 2), Vector2i(2, 1), Vector2i(-1, 2), Vector2i(-2, 1), Vector2i(1, -2), Vector2i(2, -1), Vector2i(-1, -2), Vector2i(-2, -1)])
+	var backward := -1 if my_side() == Ranks.WHITE else 1
+	var deep := not LocalArbiter.is_own_half(my_side(), from)
+	var cells: Array[Vector2i] = []
+	for step: Vector2i in steps + hops:
+		var cell := from + step
+		var who := str(occupant.call(cell)) if Ranks.in_bounds(cell) else "mine"
+		if who == "mine" or closed.has(cell) or (who != "" and hops.has(step)):
+			continue
+		if who == "" and rules["provoked"].has(piece_id):
+			continue
+		if rules["no_retreat"] and deep and signi(step.y) == backward:
+			continue
+		if who == "enemy" and (rules["ceasefire"] or rules["pinned"].has(piece_id) or (rank == "SPY" and rules["spy_patrol"])):
+			continue
+		cells.append(cell)
+	return cells
 
 
 ## The opponent cast smoke: their army shows as it stood before the hidden move.
@@ -601,6 +648,28 @@ func _present_result(result: Dictionary) -> bool:
 	if result.get("overwatch") is Dictionary:
 		rule_event.emit({"kind": "overwatch", "side": side, "cell": result["overwatch"] if result["overwatch"].has("x") else result.get("to")})
 		resync = true
+	# Sixth wave: rank boosts, wagers and rewards in the clash; slides, pits, springs back, escorts,
+	# wake-ups and caches after the move. The board catches up with a view after anything but a slide.
+	if clash is Dictionary:
+		for extra: String in ["resistance", "adrenaline", "fatigue", "colors", "battle_plan", "bait", "spoils", "ante", "dead_mans_switch", "double_cross"]:
+			if clash.get(extra) != null:
+				rule_event.emit({"kind": extra, "side": str(clash[extra]), "cell": result.get("to")})
+				resync = true
+		if clash.get("double_or_nothing") is Dictionary:
+			rule_event.emit({"kind": "double_or_nothing", "side": str(clash["double_or_nothing"].get("side")),
+				"result": str(clash["double_or_nothing"].get("result")), "cell": result.get("to")})
+			resync = true
+		if not clash.get("escaped", []).is_empty():
+			rule_event.emit({"kind": "escaped", "side": side, "piece_ids": clash["escaped"]})
+			resync = true
+	for extra: String in ["slid", "pit", "hit_and_run", "escort", "cache"]:
+		if result.get(extra) is Dictionary:
+			var spot: Dictionary = result[extra].get("to") if extra in ["hit_and_run", "escort"] else result[extra]
+			rule_event.emit({"kind": extra, "side": side, "cell": spot})
+			resync = resync or extra != "slid"
+	if result.get("woke") is Array:
+		rule_event.emit({"kind": "woke", "side": side, "piece_ids": result["woke"]})
+		resync = true
 	_accept_result(shown)
 	return resync
 
@@ -945,8 +1014,10 @@ func _practice_emit(full: Dictionary) -> void:
 	if str(full.get("type", "")) in ["move", "clash"]:
 		_ai.observe(LocalArbiter.redact(full, Ranks.BLACK))
 		var fight: Variant = full.get("clash")
-		if fight is Dictionary and (fight.get("valor") == Ranks.BLACK or fight.get("chain_of_command") == Ranks.BLACK):
+		if fight is Dictionary and (fight.get("valor") == Ranks.BLACK or fight.get("chain_of_command") == Ranks.BLACK or fight.get("double_cross") != null):
 			_ai.sync_own(arbiter.observation(Ranks.BLACK))
+		if fight is Dictionary and fight.get("double_cross") == Ranks.WHITE and fight.get("piece") is Dictionary:
+			_ai.enemy_joined(str(fight["piece"]["id"]), "SPY")
 		if tutorial == null and _ai_won_clash(full) and randf() < 0.25 and not arbiter.jammed(Ranks.BLACK):
 			_ai_taunt(1.4)
 	_ai_catch_up(arbiter)
@@ -1106,7 +1177,7 @@ func _ai_catch_up(arbiter: LocalArbiter) -> void:
 	if _ai == null or arbiter == null:
 		return
 	var sources := ["wiretap", "tripwire", "coin_flip", "sleeper_agent", "informant", "party_popper", "lucky_wheel",
-		"high_stakes", "human_wave", "showdown"]
+		"high_stakes", "human_wave", "showdown", "tracer", "spotter", "battle_plan", "double_cross", "rally_to_the_colors", "scramble"]
 	for entry: Dictionary in arbiter.rules_view(Ranks.BLACK)["revealed"]:
 		var key := "%s:%s:%s" % [entry["piece_id"], entry.get("source", ""), entry.get("move_number", "")]
 		if entry.get("source") in sources and not _ai_heard.has(key):
@@ -1134,7 +1205,7 @@ func _practice_use_powerup(id: String, target: Dictionary) -> Dictionary:
 			if told.get("defected", false):
 				_ai.sync_own(_arbiter.observation(Ranks.BLACK))
 				_ai.enemy_joined(str(told["piece"]["id"]), "PVT")
-		"tornado", "rewind", "switcheroo":
+		"tornado", "rewind", "switcheroo", "shove", "grappling_hook", "shockwave", "sapper", "sharpshooter":
 			_ai.sync_own(_arbiter.observation(Ranks.BLACK))
 		"rally_the_fallen":
 			for piece: Variant in told.get("pieces", []):
@@ -1147,7 +1218,11 @@ func _practice_use_powerup(id: String, target: Dictionary) -> Dictionary:
 					_ai.enemy_reinforced(str(piece["id"]), str(piece["rank"]))
 			_ai.sync_own(_arbiter.observation(Ranks.BLACK))
 	_ai_catch_up(_arbiter)
-	powerup_result.emit(used["result"])
+	var result: Dictionary = used["result"].duplicate()
+	for flag: String in ["toll", "intercepted"]:
+		if used["event"].get(flag, false):
+			result[flag] = true  # For the banner: their Toll Booth or Intercept caught this card.
+	powerup_result.emit(result)
 	var announced: Dictionary = used["event"].duplicate()
 	announced["version"] = version + 1
 	announced["mine"] = true

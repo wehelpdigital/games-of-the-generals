@@ -8,6 +8,9 @@ extends Control
 const FPS := 9.0
 const NEAR := 240.0  ## Load this far (UI px) outside the visible area, so scrolling finds them ready.
 const RELEASE_AFTER := 4.0  ## Seconds far off screen before the picture is let go.
+## How often (seconds) it looks where it is on screen. Long lists (the shop, the locker) have
+## hundreds of pictures: a few looks a second, spread over frames, keep scrolling smooth.
+const CHECK_EVERY := 0.1
 
 var _category := ""
 var _slug := ""
@@ -18,6 +21,8 @@ var _time := 0.0
 var _away := 0.0
 var _asked := false
 var _swatch: Array = []
+var _near := false
+var _since := randf_range(0.5, 1.0) * CHECK_EVERY  # Seconds since it last looked (the first look comes soon).
 
 
 func _init(category: String, slug: String, height := 118.0, swatch: Array = []) -> void:
@@ -35,27 +40,43 @@ func has_picture() -> bool:
 	return ShopThumbs.exists(_category, _slug)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_visible_in_tree():
+		_since = CHECK_EVERY  # Shown again (its screen came back): look at once.
+		set_process(true)
+
+
 func _process(delta: float) -> void:
+	_time += delta
+	_since += delta
+	if _since >= CHECK_EVERY:
+		_look(_since)
+		_since = 0.0
+	if _tex == null:
+		if not is_visible_in_tree():
+			set_process(false)  # Hidden (another screen is up) with nothing to let go: no frames needed.
+		elif ShopThumbs.is_loading(_category, _slug):
+			queue_redraw()  # The shimmer moves.
+	elif _frames > 1 and _near and _time >= 1.0 / FPS:
+		_time = 0.0
+		_frame = (_frame + 1) % _frames
+		queue_redraw()
+
+
+## Loads the picture when it's on (or near) the screen; lets it go after a while far away.
+func _look(elapsed: float) -> void:
 	var view := get_viewport().get_visible_rect().grow(NEAR)
-	var near := is_visible_in_tree() and get_global_rect().intersects(view)
-	if near:
+	_near = is_visible_in_tree() and get_global_rect().intersects(view)
+	if _near:
 		_away = 0.0
 		if not _asked:
 			_asked = true
 			ShopThumbs.when_ready(_category, _slug, _on_ready)
 	elif _tex != null:
-		_away += delta
+		_away += elapsed
 		if _away > RELEASE_AFTER:
 			_tex = null  # Far away: let the cache free it.
 			_asked = false
-	_time += delta
-	if _tex == null:
-		if ShopThumbs.is_loading(_category, _slug):
-			queue_redraw()  # The shimmer moves.
-	elif _frames > 1 and near and _time >= 1.0 / FPS:
-		_time = 0.0
-		_frame = (_frame + 1) % _frames
-		queue_redraw()
 
 
 func _on_ready() -> void:

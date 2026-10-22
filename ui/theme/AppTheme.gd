@@ -116,8 +116,14 @@ static func button(text: String, kind := "Primary", action := Callable(), height
 	if action.is_valid():
 		b.pressed.connect(action)
 	b.resized.connect(func() -> void: b.pivot_offset = b.size * 0.5)
-	b.mouse_entered.connect(func() -> void: _bounce(b, 1.0 if b.disabled else hover_scale(b)))
-	b.mouse_exited.connect(func() -> void: _bounce(b, 1.0))
+	# Hover grows a button a little; not on touch screens, where a finger dragging a list would
+	# set every button it passes bouncing (and cost a tween each).
+	b.mouse_entered.connect(func() -> void:
+		if not UiScale.is_handheld():
+			_bounce(b, 1.0 if b.disabled else hover_scale(b)))
+	b.mouse_exited.connect(func() -> void:
+		if not UiScale.is_handheld() or not b.scale.is_equal_approx(Vector2.ONE):
+			_bounce(b, 1.0))
 	return b
 
 

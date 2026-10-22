@@ -1186,8 +1186,8 @@ func _open_sheet(category: String, slug: String) -> void:
 		b.add_theme_font_size_override("font_size", 16 if b == more else 17)
 	var width := 560.0
 	if _short:
-		# A landscape phone: the picture on the left, the words and buttons on the right (scrolling
-		# if they must), the whole sheet within the screen's height.
+		# A landscape phone: the picture on the left; on the right the name and Close, then the words
+		# and buttons (scrolling if they must), the whole sheet within the screen's height.
 		var style := AppTheme.get_theme().get_stylebox("panel", card.theme_type_variation).duplicate() as StyleBoxFlat
 		if style:  # Slim padding (read from the theme: the card isn't on screen yet).
 			style.set_content_margin_all(14)
@@ -1200,27 +1200,28 @@ func _open_sheet(category: String, slug: String) -> void:
 		left.add_child(ThumbView.new(category, slug, roundf(width * 0.22), item.get("swatch", [])))
 		left.add_child(badges)
 		columns.add_child(left)
-		var scroll := ScrollContainer.new()
-		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		scroll.custom_minimum_size.y = _frame.size.y - 64.0
+		var side := AppTheme.vbox(10)
+		side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		side.add_child(top)
 		var right := AppTheme.vbox(10)
-		right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		scroll.add_child(right)
-		right.add_child(top)
 		for w: Control in words:
 			right.add_child(w)
 		for b: Button in buttons:
 			right.add_child(b)
-		columns.add_child(scroll)
+		side.add_child(AppTheme.dialog_body(right))
+		columns.add_child(side)
 	else:
+		# The name and Close on top, the buttons at the bottom, the picture and words between them
+		# (scrolling when the screen is too short for all of it).
 		var box := AppTheme.vbox(12)
 		card.add_child(box)
 		box.add_child(top)
-		box.add_child(ThumbView.new(category, slug, roundf(clampf(_frame.size.y * 0.3, 120.0, 230.0)), item.get("swatch", [])))
-		box.add_child(badges)
+		var middle := AppTheme.vbox(12)
+		middle.add_child(ThumbView.new(category, slug, roundf(clampf(_frame.size.y * 0.3, 120.0, 230.0)), item.get("swatch", [])))
+		middle.add_child(badges)
 		for w: Control in words:
-			box.add_child(w)
+			middle.add_child(w)
+		box.add_child(AppTheme.dialog_body(middle))
 		for b: Button in buttons:
 			box.add_child(b)
 	var shade := ColorRect.new()  # Catches taps beside the sheet (the overlay already dims).

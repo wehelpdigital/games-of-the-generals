@@ -432,6 +432,16 @@ const ARENAS := {
 		"ground": {"pattern": -1},
 		"particles": "fireworks",
 	},
+	"command_camp": {
+		"name": "Command Camp", "rarity": "epic", "collection": "military_classic",
+		"desc": "A field headquarters: sandbag walls round your table and a map on a folding table, army tents, a watchtower with a searchlight, a flagpole, a radio mast, a jeep, a tank and crates under camouflage netting, all inside the wire.",
+		"swatch": [Color("6a7a4a"), Color("c8b080"), Color("ffcf3f")],
+		"sky": [Color("5aa0e8"), Color("f0ecd8"), Color("a8a878")], "ambient": Color("eeeedc"), "ambient_energy": 0.62,
+		"light": Color("fff4dc"), "light_energy": 0.26,
+		"fog": Color("e8e4cc"), "fog_range": Vector2(45.0, 140.0),
+		"ground": {"pattern": 2, "a": Color("9aa060"), "b": Color("86904e"), "c": Color("c8bc8a"), "scale": 0.5},
+		"particles": "dust",
+	},
 }
 
 

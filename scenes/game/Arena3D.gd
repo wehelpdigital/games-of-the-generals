@@ -2631,6 +2631,155 @@ func _decor_midnight_rooftop() -> void:
 		_burst(spots[k], _rng.randf_range(5.0, 7.5), _glow("mr_fw_%d" % k, col, 2.0), _glow("mr_fw_spark_%d" % k, col.lightened(0.4), 2.4))
 
 
+# --- Command Camp --------------------------------------------------------------------------------
+
+## A ridge tent facing the table: a canvas prism with a darker door, guy ropes and pegs.
+func _ridge_tent(at: Vector3, w: float, h: float, long: float, canvas: String, door: String, rope: String) -> void:
+	var f := Vector3(-at.x, 0, -at.z).normalized()
+	var s := Vector3(f.z, 0, -f.x)
+	var yaw := atan2(f.x, f.z)
+	_put(canvas, _slab(PackedVector2Array([Vector2(-w * 0.5, 0.0), Vector2(w * 0.5, 0.0), Vector2(0.0, h)]), long, 0.06), at + Vector3(0, GROUND_Y, 0), yaw)
+	_put(door, _slab(PackedVector2Array([Vector2(-w * 0.22, 0.0), Vector2(w * 0.22, 0.0), Vector2(0.0, h * 0.62)]), 0.06, 0.01), at + f * (long * 0.5 + 0.02) + Vector3(0, GROUND_Y, 0), yaw)
+	for z: float in [-0.5, 0.5]:
+		for x: float in [-1.0, 1.0]:
+			var top := at + f * z * long * 0.9 + Vector3(0, GROUND_Y + h * 0.75, 0) + s * x * w * 0.12
+			var peg := at + f * z * long * 0.9 + s * x * (w * 0.5 + 0.9) + Vector3(0, GROUND_Y, 0)
+			_strut(rope, top, peg, 0.02, 3)
+
+
+func _decor_command_camp() -> void:
+	# A field headquarters: sandbag walls round the table, army tents and a command tent, a
+	# watchtower with a searchlight, a flagpole, a radio mast, a jeep and a tank, crates under
+	# camouflage netting, oil drums and a barbed-wire fence, hills beyond.
+	var bag := _toon("cc_sandbag", Color("c8b080"), 0.05)
+	for row in 3:
+		var r := 11.8 - row * 0.05
+		var n := 64
+		for k in n:
+			var a := TAU * (k + (0.5 if row % 2 == 1 else 0.0)) / n
+			var at := Vector3(cos(a), 0, sin(a)) * r
+			if not _off_tables(at, 0.6) or _in_front(at) or (at.z > 0.0 and absf(at.x) < 4.0):
+				continue
+			_put(bag, _sphere(1.0), at + Vector3(0, GROUND_Y + 0.22 + row * 0.38, 0), -a + PI / 2.0, Vector3(0.62, 0.24, 0.34))
+	var canvas := _toon("cc_canvas", Color("6a7a4a"), 0.06)
+	var door := _toon("cc_door", Color("3e4a2a"), 0.03)
+	var rope := _toon("cc_rope", Color("d8c8a0"), 0.0)
+	for at: Vector3 in [Vector3(-17.0, 0, -9.0), Vector3(-12.0, 0, -17.0), Vector3(19.0, 0, 2.0), Vector3(-19.5, 0, 4.0)]:
+		_ridge_tent(at, 3.2, 2.0, 3.4, canvas, door, rope)
+	_ridge_tent(Vector3(4.0, 0, -21.0), 4.8, 2.8, 5.6, canvas, door, rope)
+	# The watchtower.
+	var wood := _toon("cc_wood", Color("8a6a3e"), 0.05)
+	var tower := Vector3(-22.0, 0, -15.0)
+	var legs: Array = []
+	for k in 4:
+		var a := PI / 4.0 + k * PI / 2.0
+		var foot := tower + Vector3(cos(a) * 1.7, GROUND_Y, sin(a) * 1.7)
+		var head := tower + Vector3(cos(a) * 1.15, GROUND_Y + 6.2, sin(a) * 1.15)
+		_strut(wood, foot, head, 0.14, 6)
+		legs.append([foot, head])
+	for k in 4:
+		var a: Array = legs[k]
+		var b: Array = legs[(k + 1) % 4]
+		_strut(wood, a[0], (b[1] as Vector3).lerp(b[0], 0.45), 0.06, 4)
+		_strut(wood, b[0], (a[1] as Vector3).lerp(a[0], 0.45), 0.06, 4)
+	_put(wood, _box(Vector3(3.4, 0.22, 3.4)), tower + Vector3(0, GROUND_Y + 6.3, 0))
+	for k in 4:
+		var a := k * PI / 2.0
+		_put(wood, _box(Vector3(3.4, 0.9, 0.12)), tower + Vector3(sin(a), 0, cos(a)) * 1.65 + Vector3(0, GROUND_Y + 6.85, 0), a)
+	for k in 4:
+		var a := PI / 4.0 + k * PI / 2.0
+		_put(wood, _cyl(0.07, 0.07, 1.9, 5), tower + Vector3(cos(a) * 1.55, GROUND_Y + 7.4, sin(a) * 1.55))
+	_put(canvas, _cyl(0.0, 2.6, 1.3, 4), tower + Vector3(0, GROUND_Y + 8.9, 0), PI / 4.0)
+	var steel := _toon("cc_steel", Color("4a5048"), 0.04)
+	_put(steel, _cyl(0.32, 0.4, 0.55, 10), tower + Vector3(0.5, GROUND_Y + 7.1, 0.6), 0.0, Vector3.ONE, Vector3(0.9, 0, 0))
+	_put(_glow("cc_lamp", Color("fff6c8"), 1.8), _cyl(0.3, 0.3, 0.06, 10), tower + Vector3(0.5, GROUND_Y + 7.25, 0.88), 0.0, Vector3.ONE, Vector3(0.9, 0, 0))
+	# The flagpole and its flag.
+	var flag_at := Vector3(13.0, 0, -18.0)
+	_put(_toon("cc_pole", Color("d8dce0"), 0.04), _cyl(0.08, 0.12, 9.0, 8), flag_at + Vector3(0, GROUND_Y + 4.5, 0))
+	_put(_toon("cc_gold", Color("ffcf3f"), 0.03), _sphere(0.22), flag_at + Vector3(0, GROUND_Y + 9.1, 0))
+	_put(_toon("cc_flag", Color("3f6a3a"), 0.03), _box(Vector3(2.6, 1.6, 0.05)), flag_at + Vector3(1.35, GROUND_Y + 8.0, 0))
+	_put(_toon("cc_star", Color("ffcf3f"), 0.0), _slab(_star_poly(5, 0.5, 0.2), 0.08), flag_at + Vector3(1.35, GROUND_Y + 8.0, 0.03))
+	_put(steel, _cyl(0.5, 0.6, 0.4, 10), flag_at + Vector3(0, GROUND_Y + 0.2, 0))
+	# The radio mast with a dish, and its hut.
+	var mast := Vector3(21.0, 0, -9.0)
+	for k in 3:
+		var a := TAU * k / 3.0
+		_strut(steel, mast + Vector3(cos(a) * 0.5, GROUND_Y, sin(a) * 0.5), mast + Vector3(0, GROUND_Y + 12.0, 0), 0.06, 4)
+	for y: float in [3.0, 6.0, 9.0]:
+		_put(steel, _torus(0.3, 0.38, 8), mast + Vector3(0, GROUND_Y + y, 0))
+	_put(_toon("cc_dish", Color("d8dcd8"), 0.04), _lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.6, 0.12), Vector2(1.1, 0.4), Vector2(1.2, 0.5)]), 14),
+		mast + Vector3(-0.6, GROUND_Y + 7.0, 0.3), 0.0, Vector3.ONE, Vector3(-1.1, 0, 0.4))
+	_put(_glow("cc_beacon", Color("ff3a3a"), 2.0), _sphere(0.18), mast + Vector3(0, GROUND_Y + 12.2, 0))
+	_put(canvas, _box(Vector3(2.6, 2.0, 2.2)), mast + Vector3(-2.2, GROUND_Y + 1.0, 2.0))
+	_put(steel, _box(Vector3(2.9, 0.15, 2.5)), mast + Vector3(-2.2, GROUND_Y + 2.05, 2.0))
+	# A jeep and a tank.
+	var olive := _toon("cc_olive", Color("5a6a3a"), 0.05)
+	var tyre := _toon("cc_tyre", Color("1d1d20"), 0.04)
+	var jeep := Vector3(-15.0, 0, 9.5)
+	var jf := Vector3(0.6, 0, -0.8).normalized()
+	var js := Vector3(jf.z, 0, -jf.x)
+	var jyaw := atan2(jf.x, jf.z)
+	_put(olive, _box(Vector3(1.7, 0.8, 3.4)), _at(jeep, jf, js, Vector3(0, 0.95, 0)), jyaw)
+	_put(olive, _box(Vector3(1.6, 0.5, 1.2)), _at(jeep, jf, js, Vector3(0, 1.25, 1.1)), jyaw)
+	_put(steel, _box(Vector3(1.6, 0.7, 0.08)), _at(jeep, jf, js, Vector3(0, 1.75, 0.5)), jyaw, Vector3.ONE, Vector3(-0.3, 0, 0))
+	_put(_toon("cc_jeep_star", Color("f4f0e0"), 0.0), _slab(_star_poly(5, 0.3, 0.12), 0.04), _at(jeep, jf, js, Vector3(0, 1.51, 1.1)), jyaw, Vector3.ONE, Vector3(-PI / 2.0, 0, 0))
+	for z: float in [-1.1, 1.1]:
+		for x: float in [-0.85, 0.85]:
+			_put(tyre, _cyl(0.42, 0.42, 0.32, 12), _at(jeep, jf, js, Vector3(x, 0.42, z)), jyaw, Vector3.ONE, Vector3(0, 0, PI / 2.0))
+	_put(tyre, _cyl(0.38, 0.38, 0.28, 12), _at(jeep, jf, js, Vector3(0, 1.0, -1.85)), jyaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	var tank := Vector3(16.0, 0, 11.0)
+	var tf := Vector3(-0.7, 0, -0.7).normalized()
+	var ts := Vector3(tf.z, 0, -tf.x)
+	var tyaw := atan2(tf.x, tf.z)
+	for x: float in [-1.15, 1.15]:
+		_put(tyre, _capsule(0.5, 4.2), _at(tank, tf, ts, Vector3(x, 0.5, 0)), tyaw, Vector3(0.9, 1.0, 1.0), Vector3(PI / 2.0, 0, 0))
+		for k in 5:
+			_put(steel, _cyl(0.28, 0.28, 0.5, 10), _at(tank, tf, ts, Vector3(x, 0.45, -1.4 + k * 0.7)), tyaw, Vector3.ONE, Vector3(0, 0, PI / 2.0))
+	_put(olive, _box(Vector3(2.3, 0.8, 3.8)), _at(tank, tf, ts, Vector3(0, 1.1, 0)), tyaw)
+	_put(olive, _cyl(0.9, 1.05, 0.7, 10), _at(tank, tf, ts, Vector3(0, 1.85, -0.2)), tyaw)
+	_put(olive, _cyl(0.12, 0.14, 2.6, 8), _at(tank, tf, ts, Vector3(0, 1.9, 1.3)), tyaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	_put(_toon("cc_tank_star", Color("f4f0e0"), 0.0), _slab(_star_poly(5, 0.32, 0.13), 0.04), _at(tank, tf, ts, Vector3(0, 2.21, -0.2)), tyaw, Vector3.ONE, Vector3(-PI / 2.0, 0, 0))
+	# Crates under camouflage netting, oil drums, and a map table by the board.
+	var crate := _toon("cc_crate", Color("9a7a48"), 0.05)
+	var net_at := Vector3(-23.0, 0, 3.0)
+	for k in 5:
+		_put(crate, _box(Vector3(1.2, 1.0, 1.2)), net_at + Vector3((k % 3) * 1.3 - 1.3, GROUND_Y + 0.5 + floorf(k / 3.0) * 1.0, (k % 2) * 0.4))
+	_put(olive, _lathe(PackedVector2Array([Vector2(3.6, 0.0), Vector2(3.2, 0.9), Vector2(2.2, 1.9), Vector2(0.0, 2.4)]), 12), net_at + Vector3(0, GROUND_Y, 0))
+	var spots := _toon("cc_camo_spot", Color("3e4a26"), 0.0)
+	for k in 9:
+		var a := TAU * k / 9.0
+		_put(spots, _sphere(0.6), net_at + Vector3(cos(a) * 2.1, GROUND_Y + 1.5 + (k % 2) * 0.4, sin(a) * 2.1), a, Vector3(1.4, 0.3, 0.9))
+	var drums := [_toon("cc_drum_a", Color("4a5a3a"), 0.04), _toon("cc_drum_b", Color("8a3a2a"), 0.04)]
+	for at in _arc_ring(6, 13.0, 16.0, 0.0, TAU):
+		if _in_front(at):
+			continue
+		for k in 3:
+			_put(drums[k % 2], _cyl(0.38, 0.38, 1.1, 10), at + Vector3(cos(k * 2.1) * 0.5, GROUND_Y + 0.55, sin(k * 2.1) * 0.5))
+	var map_at := Vector3(0.0, 0, -9.6)
+	_put(wood, _box(Vector3(2.2, 0.08, 1.2)), map_at + Vector3(0, GROUND_Y + 0.85, 0))
+	for x: float in [-0.95, 0.95]:
+		for z: float in [-0.5, 0.5]:
+			_put(wood, _cyl(0.04, 0.04, 0.85, 4), map_at + Vector3(x, GROUND_Y + 0.42, z))
+	_put(_toon("cc_map", Color("e8dcae"), 0.0), _box(Vector3(1.8, 0.02, 1.0)), map_at + Vector3(0, GROUND_Y + 0.9, 0), 0.08)
+	_put(_toon("cc_pin", Color("e8342c"), 0.0), _sphere(0.06), map_at + Vector3(0.3, GROUND_Y + 0.95, 0.1))
+	_put(steel, _box(Vector3(0.5, 0.35, 0.3)), map_at + Vector3(-0.6, GROUND_Y + 1.08, -0.2))
+	# A barbed-wire fence round the camp and hills beyond.
+	var wire := _toon("cc_wire", Color("5a5a58"), 0.0)
+	for k in 40:
+		var a := TAU * k / 40.0
+		var at := Vector3(cos(a), 0, sin(a)) * 30.0
+		_put(wood, _cyl(0.07, 0.09, 1.6, 5), at + Vector3(0, GROUND_Y + 0.8, 0))
+		_put(wire, _torus(0.42, 0.5, 8), at + Vector3(0, GROUND_Y + 0.6, 0) + Vector3(-sin(a), 0, cos(a)) * 2.3, -a, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	for k in 40:
+		var a := TAU * k / 40.0
+		var b := TAU * (k + 1) / 40.0
+		_strut(wire, Vector3(cos(a), 0, sin(a)) * 30.0 + Vector3(0, GROUND_Y + 1.3, 0), Vector3(cos(b), 0, sin(b)) * 30.0 + Vector3(0, GROUND_Y + 1.3, 0), 0.025, 3)
+	var hill := _toon("cc_hill", Color("7a8a5a"), 0.0)
+	for at in _ring(14, 55.0, 75.0):
+		var h := _rng.randf_range(8.0, 16.0)
+		_put(hill, _lathe(PackedVector2Array([Vector2(h * 1.8, 0), Vector2(h * 1.2, h * 0.45), Vector2(h * 0.5, h * 0.9), Vector2(0, h)]), 12), at + Vector3(0, GROUND_Y, 0))
+
+
 func _particles(preset: String) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX

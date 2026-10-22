@@ -70,6 +70,9 @@ func _intro_and_match() -> void:
 	var game: Game3D = main.get_node("Game3D")
 	var rendered := DisplayServer.get_name() != "headless"
 	var choice := Graphics.get_choice()
+	if rendered:  # The chooser before it (side by side on landscape phones).
+		ui.show_screen("ai_setup")
+		await _shot("ai_setup", 0.6)
 	if rendered:
 		Graphics.set_choice("low")  # The browser path: the look warms up behind the card.
 	var saved := {"board": Loadout.items.get("board"), "arena": Loadout.items.get("arena")}

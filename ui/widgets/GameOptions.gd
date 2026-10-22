@@ -212,7 +212,7 @@ func _toggle(key: String, title: String, sub: String, action: Callable) -> Butto
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.custom_minimum_size.y = 48 if _short() else 64
+	b.custom_minimum_size.y = 56 if _short() else 64
 	b.pressed.connect(action)
 	var words := AppTheme.vbox(0)
 	words.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
@@ -239,6 +239,7 @@ func _style_toggle(key: String, selected: bool, color: Color) -> void:
 		var tint := bg.lightened(0.12) if state == "hover" and not selected else bg
 		b.add_theme_stylebox_override(state, ProfileUi.candy(tint, selected and state == "pressed"))
 	var words: VBoxContainer = b.get_child(0)
+	ProfileUi.on_face(b, words, 6, 6, 0.0)  # Above the face's bottom lip, so the second line isn't on it.
 	for l: Label in words.get_children():
 		l.add_theme_color_override("font_color", Color.WHITE if selected else AppTheme.INK)
 

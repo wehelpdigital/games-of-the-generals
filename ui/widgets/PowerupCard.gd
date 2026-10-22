@@ -20,8 +20,11 @@ const BACK_SHIELD := preload("res://assets/brand/layers/shield.png")
 const BACK_STAR := preload("res://assets/brand/layers/star.png")
 const COMPACT_WIDTH := 120.0
 const MIN_FONT_SIZE := 6  ## Small cards in wide theme fonts shrink their text this far before clipping.
+const TAP_SLOP := 14.0  ## A press that ends further than this from where it began was a drag, not a tap.
 
 static var _art_cache: Dictionary = {}
+
+var _press_at := Vector2(-1.0, -1.0)  # Where the pointer went down on the card (for taps).
 
 var id := ""
 var face_down := false
@@ -164,12 +167,20 @@ func slam() -> void:
 	await t.finished
 
 
+## A tap: pressed and let go in about the same place. A finger that drags the list the card is in
+## (the picker's grid, the binder) scrolls it instead of picking every card it started on.
 func _gui_input(event: InputEvent) -> void:
 	if not interactive:
 		return
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		accept_event()
-		pressed.emit(self)
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_press_at = event.global_position
+		elif _press_at.x > -1.0:
+			var tap: bool = event.global_position.distance_to(_press_at) < TAP_SLOP
+			_press_at = Vector2(-1.0, -1.0)
+			if tap:
+				accept_event()
+				pressed.emit(self)
 
 
 func _on_hover(inside: bool) -> void:

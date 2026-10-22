@@ -44,6 +44,7 @@ func _render() -> void:
 	var total := TutorialLessons.LESSONS.size()
 	var graduate := TutorialProgress.is_graduate()
 	_body.add_child(_hero(done, total, graduate))
+	_body.add_child(_chart_card())
 	_body.add_child(ProfileUi.eyebrow("DRILLS"))
 	for i in total:
 		_body.add_child(_lesson_row(TutorialLessons.LESSONS[i], i + 1))
@@ -102,6 +103,38 @@ func _hero(done: int, total: int, graduate: bool) -> Control:
 		label = "Continue: %s" % TutorialLessons.get_lesson(next)["title"]
 	var start := ProfileUi.colored_button(label, AppTheme.PINK, Color.WHITE, _start.bind(next), 60)
 	box.add_child(start)
+	return card
+
+
+## A card into the Rank Chart: the ladder of ranks and who beats who.
+func _chart_card() -> Control:
+	var card := AppTheme.card("Row")
+	var line := AppTheme.hbox(12)
+	card.add_child(line)
+	var stack := Control.new()  # Three badges fanned out: General, Spy, Private.
+	stack.custom_minimum_size = Vector2(72, 48)
+	stack.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for i in 3:
+		var badge := TextureRect.new()
+		badge.texture = PieceIcons.icon_texture(["G5", "SPY", "PVT"][i])
+		badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		badge.size = Vector2(40, 40)
+		badge.position = Vector2(i * 16.0, 4.0 if i == 1 else 0.0)
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stack.add_child(badge)
+	line.add_child(stack)
+	var words := AppTheme.vbox(2)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var title := AppTheme.label("Rank Chart", "", 20)
+	title.add_theme_font_override("font", AppTheme.heading_font())
+	words.add_child(title)
+	words.add_child(ProfileUi.wrap("Every rank, strongest first, and who beats who in a clash.", 15, AppTheme.MUTED))
+	line.add_child(words)
+	var open := ProfileUi.small_button("Open", "Secondary", func() -> void: ui.show_screen("rank_chart", {"back": "boot_camp"}), 44)
+	open.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(open)
 	return card
 
 

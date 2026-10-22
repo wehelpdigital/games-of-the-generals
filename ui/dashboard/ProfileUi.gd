@@ -64,7 +64,11 @@ static func paint_button(b: Button, bg: Color) -> void:
 ## Narrower side padding on a button coloured with paint_button() (tight rows, wide theme fonts).
 static func slim_sides(b: Button, px := 12) -> void:
 	for state: String in ["normal", "hover", "pressed", "disabled"]:
-		var style := b.get_theme_stylebox(state).duplicate() as StyleBox
+		# Before the button is in the tree it can't see the game's theme yet (it would get Godot's
+		# grey default), so theme-styled buttons read their variation's style straight from it.
+		var themed := b.is_inside_tree() or b.has_theme_stylebox_override(state)
+		var source := b.get_theme_stylebox(state) if themed else AppTheme.get_theme().get_stylebox(state, b.theme_type_variation)
+		var style := source.duplicate() as StyleBox
 		style.content_margin_left = px
 		style.content_margin_right = px
 		b.add_theme_stylebox_override(state, style)

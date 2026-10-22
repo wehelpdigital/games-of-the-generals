@@ -57,6 +57,8 @@ func _render() -> void:
 	var ladder_card := AppTheme.card("Row")
 	ladder_card.add_child(RulesSheet.ladder(2 if wide else 1, 44.0))
 	_body.add_child(ladder_card)
+	_body.add_child(ProfileUi.small_button("Rank chart: who beats who", "Secondary",
+		func() -> void: ui.show_screen("rank_chart", {"back": "how_to_play"}), 46))
 	_body.add_child(ProfileUi.eyebrow("CLASH RULES"))
 	var rules_card := AppTheme.card("Row")
 	rules_card.add_child(RulesSheet.rules(16))

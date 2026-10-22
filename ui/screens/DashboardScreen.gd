@@ -544,6 +544,8 @@ func _apply_theme() -> void:
 	for card: PanelContainer in [_play_card, _tiles_card]:
 		card.add_theme_stylebox_override("panel", DashboardThemes.card_style(_theme))
 	_season_card.set_colors(_theme)
+	if _boot_camp and _boot_camp.has_method("set_colors"):
+		_boot_camp.call("set_colors", _theme)
 	var bar := ProfileUi.box(Color(_theme["card"], 0.96), 24, 3)
 	bar.set_content_margin_all(10)
 	bar.content_margin_left = 12

@@ -7,6 +7,7 @@ extends Screen
 const GAP := 10.0
 const TRAY_GAP := 8.0
 const TRAY_MIN_CARD := 96.0  ## Narrower than this in one row of 5 (phones), the hand takes two rows.
+const SHORT_HEIGHT := 600.0  ## Landscape screens shorter than this (UI px): smaller cards, a side-by-side card viewer.
 const FILTER_RARITIES := [["any", "Any rarity"], ["common", "Common"], ["rare", "Rare"], ["epic", "Epic"], ["legendary", "Legendary"], ["hand", "In my hand"]]
 
 var _page: Dictionary
@@ -115,13 +116,14 @@ func _build() -> void:
 	_body.add_child(ProfileUi.gap(8))
 
 
-## Card sizes follow the page: two per row on phones, up to six on wide screens.
+## Card sizes follow the page: two per row on phones, up to six on wide screens (seven smaller ones
+## on phones in landscape, where height is short).
 func _size_cards() -> void:
 	var width := _content_width()
 	if is_equal_approx(width, _width):
 		return
 	_width = width
-	var columns := clampi(int((width + GAP) / (170.0 + GAP)), 2, 6)
+	var columns := clampi(int((width + GAP) / ((135.0 if _short() else 170.0) + GAP)), 2, 7 if _short() else 6)
 	var card_width := floorf(minf((width - GAP * (columns - 1)) / columns, 210.0))
 	_grid.columns = columns
 	if not is_equal_approx(card_width, _card_width):
@@ -160,6 +162,8 @@ func _fill_tray(width: float) -> void:
 	var slots := PowerupLibrary.MAX_SLOTS
 	var per_row := slots if (room - TRAY_GAP * (slots - 1)) / slots >= TRAY_MIN_CARD else ceili(slots / 2.0)
 	var slot_width := floorf(clampf((room - TRAY_GAP * (per_row - 1)) / per_row, 44.0, 124.0))
+	if _short():
+		slot_width = minf(slot_width, maxf(TRAY_MIN_CARD, floorf(_view().y * 0.3 / PowerupCard.ASPECT)))  # A short hand row leaves room for the cards below.
 	for i in PowerupLibrary.MAX_SLOTS:
 		if i < _selected.size():
 			var card := PowerupCard.new(_selected[i], slot_width)
@@ -216,30 +220,50 @@ func _filter_rarity(rarity: String) -> void:
 	_refresh()
 
 
-## The card big: tap it to flip it over; add it to the hand or drop it.
+## The card big: tap it to flip it over; add it to the hand or drop it. On phones in landscape the
+## card fills the height and its buttons stand beside it.
 func _inspect(id: String) -> void:
-	var view := get_viewport().get_visible_rect().size
-	var box := AppTheme.vbox(12)
+	var view := _view()
+	var short := _short()
+	var box: BoxContainer = AppTheme.hbox(18) if short else AppTheme.vbox(12)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	var card := PowerupCard.new(id, floorf(clampf(minf(minf(view.x, 520.0) * 0.72, (view.y - 210.0) / PowerupCard.ASPECT), 190.0, 340.0)))
+	var width := floorf(clampf(minf(minf(view.x, 520.0) * 0.72, (view.y - 210.0) / PowerupCard.ASPECT), 190.0, 340.0))
+	if short:
+		width = floorf(clampf((view.y - 40.0) / PowerupCard.ASPECT, 150.0, 340.0))
+	var card := PowerupCard.new(id, width)
 	card.hover_lift = false
 	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	card.pressed.connect(func(c: PowerupCard) -> void: c.flip(not c.face_down))
 	box.add_child(card)
+	var side := AppTheme.vbox(12) if short else box
+	if short:
+		side.alignment = BoxContainer.ALIGNMENT_CENTER
+		side.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		box.add_child(side)
 	var hint := AppTheme.pill("Tap the card to flip it over", AppTheme.INK, Color.WHITE, 15)
 	hint.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	box.add_child(hint)
-	var row := AppTheme.hbox(8)
+	side.add_child(hint)
+	var row: BoxContainer = AppTheme.vbox(8) if short else AppTheme.hbox(8)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	var picked := _selected.has(id)
 	row.add_child(ProfileUi.small_button("Drop from hand" if picked else "Add to hand", "Ghost" if picked else "Primary", _pick_from_viewer.bind(id), 48))
 	row.add_child(ProfileUi.small_button("Close", "Ghost", ui.close_dialog, 48))
-	box.add_child(row)
+	side.add_child(row)
 	var backdrop := Control.new()
 	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
 	backdrop.gui_input.connect(_on_backdrop_input)
-	ProfileUi.overlay(ui, box, 520, backdrop)
+	ProfileUi.overlay(ui, box, minf(view.x - 24.0, 620.0) if short else 520.0, backdrop)
+
+
+func _view() -> Vector2:
+	return get_viewport().get_visible_rect().size if is_inside_tree() else (Engine.get_main_loop() as SceneTree).root.get_visible_rect().size
+
+
+## Phones in landscape and other short, wide windows.
+func _short() -> bool:
+	var view := _view()
+	return view.y < SHORT_HEIGHT and view.x > view.y
 
 
 func _on_backdrop_input(event: InputEvent) -> void:

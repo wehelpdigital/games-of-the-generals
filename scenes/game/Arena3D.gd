@@ -1315,6 +1315,16 @@ func _decor_castle_kingdom() -> void:
 
 # --- Shared builders for the newer arenas --------------------------------------------------------
 
+## A small low-poly sphere for lights, sparks and beads, where a full sphere's detail is wasted.
+func _bead(radius: float) -> SphereMesh:
+	var m := SphereMesh.new()
+	m.radius = radius
+	m.height = radius * 2.0
+	m.radial_segments = 6
+	m.rings = 3
+	return m
+
+
 ## True when `at` keeps `margin` clear of the table-decor zones beside both halves
 ## (DecorLibrary.ZONES and their mirror), so props near the table leave room for six decors.
 func _off_tables(at: Vector3, margin := 1.2) -> bool:
@@ -1477,7 +1487,7 @@ func _nipa_hut(at: Vector3, yaw: float, s: float, wall: String, roof: String, po
 	if lights != "":
 		for k in 12:
 			var a := yaw + PI / 4.0 + TAU * k / 12.0
-			_put(lights, _sphere(0.08 * s), at + Vector3(cos(a) * 1.85 * s, GROUND_Y + 2.25 * s, sin(a) * 1.85 * s))
+			_put(lights, _bead(0.08 * s), at + Vector3(cos(a) * 1.85 * s, GROUND_Y + 2.25 * s, sin(a) * 1.85 * s))
 
 
 ## A carabao (water buffalo), grazing.
@@ -2506,10 +2516,10 @@ func _burst(centre: Vector3, size: float, streak: String, spark: String) -> void
 		var tilt := (k % 3 - 1) * 0.35
 		var dir := Vector3(cos(a) * cos(tilt), sin(a) * cos(tilt), sin(tilt)).normalized()
 		_strut(streak, centre + dir * size * 0.3, centre + dir * size, 0.07 * size / 4.0, 4, 0.3)
-		_put(spark, _sphere(0.22 * size / 4.0), centre + dir * size * 1.05)
+		_put(spark, _bead(0.22 * size / 4.0), centre + dir * size * 1.05)
 	for k in 12:
 		var a := TAU * (k + 0.5) / 12.0
-		_put(spark, _sphere(0.14 * size / 4.0), centre + Vector3(cos(a), sin(a), 0) * size * 0.5)
+		_put(spark, _bead(0.14 * size / 4.0), centre + Vector3(cos(a), sin(a), 0) * size * 0.5)
 
 
 func _decor_midnight_rooftop() -> void:
@@ -2526,7 +2536,7 @@ func _decor_midnight_rooftop() -> void:
 		_put(grout, _box(Vector3(0.05, 0.012, half * 2.0)), Vector3(c, GROUND_Y + 0.006, 0))
 	var bits := [_toon("mr_bit_gold", Color("ffcf3f"), 0.0), _toon("mr_bit_pink", Color("ff6ab8"), 0.0), _toon("mr_bit_white", Color("f4f4f8"), 0.0),
 		_toon("mr_bit_cyan", Color("5ae0ff"), 0.0)]
-	for k in 220:
+	for k in 160:
 		var a := _rng.randf() * TAU
 		var r := sqrt(_rng.randf_range(7.4 * 7.4, 14.6 * 14.6))
 		_put(bits[k % bits.size()], _box(Vector3(0.14, 0.012, 0.08)), Vector3(cos(a) * r, GROUND_Y + 0.01, sin(a) * r), _rng.randf() * TAU)
@@ -2553,7 +2563,7 @@ func _decor_midnight_rooftop() -> void:
 		var pts := _catenary(a + Vector3(0, GROUND_Y + 3.4, 0), b + Vector3(0, GROUND_Y + 3.4, 0), 0.6, 12)
 		_put(wire, _tube(pts, 0.02, 3), Vector3.ZERO)
 		for i in range(1, 12):
-			_put(bulbs[(i + k) % bulbs.size()], _sphere(0.1), (pts[i] as Vector3) + Vector3(0, -0.12, 0))
+			_put(bulbs[(i + k) % bulbs.size()], _bead(0.1), (pts[i] as Vector3) + Vector3(0, -0.12, 0))
 	# Roof furniture: a water tank on legs, vents and balloon bunches.
 	var steel := _toon("mr_steel", Color("9a9aa8"), 0.05)
 	var tank := Vector3(-9.0, 0, -12.2)
@@ -2590,13 +2600,13 @@ func _decor_midnight_rooftop() -> void:
 			var front := Vector3(-sin(yaw), 0, -cos(yaw))
 			var across := Vector3(cos(yaw), 0, -sin(yaw))
 			_put(towers[_rng.randi() % towers.size()], _box(Vector3(w, top - bottom, d)), at + Vector3(0, (top + bottom) * 0.5, 0), yaw)
-			for row in 9:
+			for row in 6:
 				for c in 3:
 					if _rng.randf() < 0.6:
 						_put(window, _box(Vector3(w * 0.18, 0.5, 0.05)), at + front * (d * 0.5 + 0.03) + across * ((c - 1) * w * 0.3) + Vector3(0, top - 1.2 - row * 1.4, 0), yaw)
 			if _rng.randf() < 0.45:
 				_put(steel, _cyl(0.06, 0.09, 3.5, 4), at + Vector3(0, top + 1.75, 0))
-				_put(beacon, _sphere(0.25), at + Vector3(0, top + 3.6, 0))
+				_put(beacon, _bead(0.25), at + Vector3(0, top + 3.6, 0))
 			elif _rng.randf() < 0.5:
 				_put(_toon("mr_city_tank", Color("6a5a4a"), 0.05), _cyl(1.0, 1.0, 1.8, 10), at + Vector3(_rng.randf_range(-1.0, 1.0), top + 1.4, 0))
 			if _rng.randf() < 0.3:
@@ -3102,7 +3112,7 @@ func _giant_parol(at: Vector3, height: float, size: float, glows: Array, pole: S
 	_put(glows[0], _torus(size * 0.98, size * 1.1, 32), c, yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
 	for k in 10:
 		var a := TAU * k / 10.0
-		_put(glows[3 + k % 2], _sphere(size * 0.22), c + side * cos(a) * size * 1.22 + Vector3(0, sin(a) * size * 1.22, 0), yaw, Vector3(1.0, 1.0, 0.35))
+		_put(glows[3 + k % 2], _bead(size * 0.22), c + side * cos(a) * size * 1.22 + Vector3(0, sin(a) * size * 1.22, 0), yaw, Vector3(1.0, 1.0, 0.35))
 	_put(glows[1], _slab(_star_poly(5, size * 0.86, size * 0.38), size * 0.22, 0.04), c, yaw)
 	_put(glows[2], _slab(_star_poly(5, size * 0.45, size * 0.2), size * 0.3, 0.04), c + face * size * 0.06, yaw)
 	_put(glows[0], _sphere(size * 0.1), c + face * size * 0.2)
@@ -3162,7 +3172,7 @@ func _decor_parol_festival() -> void:
 		var t := k / 44.0
 		var a := t * TAU * 5.0
 		var r := 2.6 * (1.0 - t) + 0.12
-		_put(lights[k % lights.size()], _sphere(0.13), tree + Vector3(cos(a) * r, GROUND_Y + 0.3 + t * 7.2, sin(a) * r))
+		_put(lights[k % lights.size()], _bead(0.13), tree + Vector3(cos(a) * r, GROUND_Y + 0.3 + t * 7.2, sin(a) * r))
 	_put(glow_sets[0][0], _slab(_star_poly(5, 0.75, 0.32), 0.2, 0.03), tree + Vector3(0, GROUND_Y + 8.1, 0), atan2(-tree.x, -tree.z))
 	# A stall selling bibingka and puto bumbong, its stove glowing.
 	var stall := Vector3(-16.5, 0, -12.5)

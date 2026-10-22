@@ -148,6 +148,7 @@ func set_setting(key: String, value: Variant) -> void:
 	_settings.save(SETTINGS_FILE)
 
 
+## A short message that floats in and fades. EconomyUi.COIN in the text shows the coin there.
 func toast(text: String, color := AppTheme.INK) -> void:
 	if text == "":
 		return
@@ -155,10 +156,14 @@ func toast(text: String, color := AppTheme.INK) -> void:
 	# Long toasts wrap inside the screen (phones) instead of running off its edges.
 	var words := chip.get_child(0) as Label
 	var room := get_viewport().get_visible_rect().size.x - 56.0
-	var natural := words.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+	var natural := EconomyUi.coin_text_width(text, 20, words.get_theme_font("font"))
 	if natural > room:
 		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		words.custom_minimum_size.x = room
+	if text.contains(EconomyUi.COIN):  # Credits: the coin in the words.
+		chip.remove_child(words)
+		chip.add_child(EconomyUi.coin_text_like(words, text))
+		words.free()
 	_toast_box.add_child(chip)
 	AppTheme.pop_in(chip)
 	var t := chip.create_tween()
@@ -207,7 +212,8 @@ func _fit_tooltip(control: Control) -> void:
 		control.tooltip_text = fitted
 
 
-## Modal card with a message and Yes/No. `on_yes` runs when confirmed.
+## Modal card with a message and Yes/No. `on_yes` runs when confirmed. EconomyUi.COIN in the
+## message shows the coin there.
 func confirm(message: String, yes_label: String, on_yes: Callable, danger := true) -> void:
 	close_dialog()
 	var shade := ColorRect.new()
@@ -221,7 +227,7 @@ func confirm(message: String, yes_label: String, on_yes: Callable, danger := tru
 	var text := AppTheme.label(message, "", 24)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(text)
+	box.add_child(EconomyUi.coin_text_like(text, message) if message.contains(EconomyUi.COIN) else text)
 	var row := AppTheme.hbox(12)
 	var no := AppTheme.button("Cancel", "Ghost", close_dialog)
 	var yes := AppTheme.button(yes_label, "Danger" if danger else "Primary", _confirmed.bind(on_yes))

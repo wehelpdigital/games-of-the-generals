@@ -1519,7 +1519,7 @@ func _decor_rice_terraces() -> void:
 	var riser := _toon("rt_riser", Color("4f7a34"), 0.06)
 	var lip := _toon("rt_lip", Color("9ad65a"), 0.06)
 	var tops := [_toon("rt_rice", Color("5fb03a"), 0.06), _toon("rt_young", Color("9ad24e"), 0.06), _toon("rt_water", Color("8cc4d4"), 0.06),
-		_toon("rt_rice2", Color("74c044"), 0.06)]
+		_toon("rt_rice2", Color("74c044"), 0.06), _toon("rt_harvest", Color("d8c050"), 0.06)]
 	var dike := _toon("rt_dike", Color("4f8f2a"), 0.0)
 	var tools := {}
 	for key: String in tops + [riser, lip]:
@@ -1576,9 +1576,9 @@ func _decor_rice_terraces() -> void:
 	var wall := _toon("rt_hut_wall", Color("c8a46a"), 0.05)
 	var thatch := _toon("rt_thatch", Color("8a6a3a"), 0.05)
 	var post := _toon("rt_post", Color("5a3a22"), 0.04)
-	for n in 7:
-		var k := 1 + n % 5
-		var a := TAU * (n + 0.35) / 7.0 + 0.2
+	for n in 9:
+		var k := 1 + n % 4
+		var a := -PI * 0.5 + (n - 2.0) * 0.32 if n < 5 else TAU * (n - 5 + 0.5) / 4.0 + 0.7
 		var r: float = (radius.call(a, k) + radius.call(a, k + 1)) * 0.5
 		var at := Vector3(cos(a) * r, height.call(k) - GROUND_Y, sin(a) * r)
 		_nipa_hut(at, atan2(at.x, at.z) + PI, 1.15, wall, thatch, post)

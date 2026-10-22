@@ -232,6 +232,10 @@ func step_rules() -> Dictionary:
 					for piece: Variant in match_view.get("pieces", []):
 						if piece is Dictionary and str(piece.get("id")) == str(e.get("piece_id")):
 							rules["blocked"].append(Vector2i(int(piece["x"]), int(piece["y"])))
+				"hold_the_line":
+					if str(e.get("side")) == my_side():
+						for x in Ranks.COLS:
+							rules["blocked"].append(Vector2i(x, int(e.get("y", -1))))
 				"haste":
 					rules["haste"] = rules["haste"] or (str(e.get("side")) == my_side() and is_my_turn())
 				"ceasefire":
@@ -565,9 +569,17 @@ func _present_result(result: Dictionary) -> bool:
 		rule_event.emit({"kind": "morale", "side": str(clash["morale"]), "cell": result.get("to")})
 	if clash is Dictionary and clash.get("booby_trap") != null:
 		rule_event.emit({"kind": "booby_trap", "side": str(clash["booby_trap"]), "cell": result.get("to")})
+	if clash is Dictionary and clash.get("tie_won") != null:
+		rule_event.emit({"kind": "tie_won", "cause": str(clash["tie_won"]), "cell": result.get("to")})
+	if clash is Dictionary and clash.get("vengeance") != null:
+		rule_event.emit({"kind": "vengeance", "side": str(clash["vengeance"]), "cell": result.get("to")})
+		resync = true  # The winner's frozen effect arrives with the view.
 	if result.get("quicksand") is Dictionary:
 		rule_event.emit({"kind": "quicksand", "side": side, "cell": result["quicksand"]})
 		resync = true  # The stuck piece's frozen effect arrives with the view.
+	if result.get("spring") is Dictionary:
+		rule_event.emit({"kind": "spring", "side": side, "cell": result["spring"]})
+		resync = true  # The piece lands back where it came from.
 	if result.get("tripwire") is Dictionary:
 		rule_event.emit({"kind": "tripwire", "side": side, "cell": result["tripwire"]})
 		resync = true  # The rank it caught arrives with the view.

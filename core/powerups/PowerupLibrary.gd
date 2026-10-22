@@ -240,7 +240,7 @@ const POWERUPS := {
 	"rewind": {"name": "Rewind", "target": TARGET_NONE, "consumes_turn": true, "pick": [], "kind": "tactics", "rarity": "epic",
 		"desc": "The enemy piece that just moved goes back where it came from. Uses your turn."},
 	"flag_sprint": {"name": "Flag Sprint", "target": TARGET_FLAG_SPRINT_CELL, "consumes_turn": true, "pick": ["sprint_cell"], "kind": "tactics", "rarity": "epic",
-		"desc": "Your Flag dashes 1 or 2 empty squares in a straight line, never onto their back row. Uses your turn."},
+		"desc": "Your Flag dashes up to 2 squares, not onto their back row. Reveals it's your Flag. Uses your turn."},
 	"colonels_command": {"name": "Colonel's Command", "target": TARGET_OWN_PIECE_AND_STEP_CELL, "consumes_turn": false, "pick": ["own_piece", "step_cell"], "kind": "tactics", "rarity": "rare",
 		"desc": "Needs your Colonel: a piece next to it steps onto an empty square. Doesn't use your turn."},
 	"echo": {"name": "Echo", "target": TARGET_NONE, "consumes_turn": false, "pick": [], "kind": "tactics", "rarity": "epic",
@@ -458,6 +458,31 @@ static func group_of(rank: String) -> String:
 		if rank in GROUPS[group]:
 			return group
 	return ""
+
+
+## Card orders for the binder and the picker: by type (the library's order), A to Z, or by rarity
+## (legendary first).
+const SORTS := ["type", "name", "rarity"]
+const SORT_LABELS := {"type": "By type", "name": "A to Z", "rarity": "By rarity"}
+
+
+## `cards` in that order (SORTS); ties keep the library's order.
+static func sorted(cards: Array, by: String) -> Array:
+	var order := {}
+	var all := ids()
+	for i in all.size():
+		order[all[i]] = i
+	var list := cards.duplicate()
+	list.sort_custom(func(a: String, b: String) -> bool:
+		match by:
+			"name":
+				if display_name(a) != display_name(b):
+					return display_name(a).naturalnocasecmp_to(display_name(b)) < 0
+			"rarity":
+				if rarity(a) != rarity(b):
+					return RARITIES.find(rarity(a)) > RARITIES.find(rarity(b))
+		return order.get(a, 0) < order.get(b, 0))
+	return list
 
 
 ## Whether card `id` matches a search (every word, in its name, rules text, type or rarity).

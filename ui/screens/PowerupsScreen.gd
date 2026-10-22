@@ -1,6 +1,6 @@
 extends Screen
-## The powerup binder: every card in the game, all open to everyone, found by search and filtered
-## by rarity or what's in your hand. Tap a card to see it big (tap it again to flip it over)
+## The powerup binder: every card in the game, all open to everyone, found by search, filtered by
+## rarity or what's in your hand, and sorted by type, name or rarity. Tap a card to see it big (tap it again to flip it over)
 ## and add it to or drop it from your hand of 5: the cards you bring to "Select" games (online and
 ## against the AI; "Random" games deal 5 instead, and some games have powerups off).
 
@@ -18,6 +18,8 @@ var _cards: Dictionary = {}  # id -> PowerupCard in the binder
 var _selected: Array[String] = []
 var _rarity := "any"  # Or "hand": only the cards in your hand.
 var _search: LineEdit
+var _sort := "type"
+var _sort_button: Button
 var _empty: Label
 var _card_width := 0.0
 var _width := 0.0  # The body width the cards were last sized for.
@@ -83,7 +85,12 @@ func _build() -> void:
 	_search.custom_minimum_size.y = 46
 	_search.clear_button_enabled = true
 	_search.text_changed.connect(func(_text: String) -> void: _refresh())
-	_body.add_child(_search)
+	_search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var find := AppTheme.hbox(8)
+	find.add_child(_search)
+	_sort_button = ProfileUi.small_button(PowerupLibrary.SORT_LABELS[_sort], "Ghost", _cycle_sort, 46)
+	find.add_child(_sort_button)
+	_body.add_child(find)
 	_rarity_tabs = _chip_row(FILTER_RARITIES, _filter_rarity)
 	_shown_label = AppTheme.label("", "MutedLabel", 15)
 	_body.add_child(_shown_label)
@@ -185,6 +192,15 @@ func _chip_row(entries: Array, on_pick: Callable) -> Dictionary:
 		row.add_child(b)
 	_body.add_child(scroll)
 	return buttons
+
+
+## By type, A to Z, by rarity: the grid follows.
+func _cycle_sort() -> void:
+	_sort = PowerupLibrary.SORTS[(PowerupLibrary.SORTS.find(_sort) + 1) % PowerupLibrary.SORTS.size()]
+	_sort_button.text = PowerupLibrary.SORT_LABELS[_sort]
+	var order: Array = PowerupLibrary.sorted(_cards.keys(), _sort)
+	for i in order.size():
+		_grid.move_child(_cards[order[i]], i)
 
 
 func _filter_rarity(rarity: String) -> void:

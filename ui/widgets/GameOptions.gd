@@ -27,8 +27,11 @@ var _info: Label  # What the last tapped card does.
 var _query := ""  # Picker filters, kept while the picker is rebuilt.
 var _rarity := "any"
 var _picked_only := false
+var _sort := "type"
 var _rarity_button: Button
 var _picked_button: Button
+var _sort_button: Button
+var _grid: GridContainer
 var _no_match: Label
 
 
@@ -242,6 +245,7 @@ func _picker() -> VBoxContainer:
 	grid.add_theme_constant_override("v_separation", 10)
 	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	grid.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_grid = grid
 	for id in GameSession.powerups.unlocked_ids():
 		var card := PowerupCard.new(id, width)
 		card.lift_direction = Vector2.ZERO  # Picked cards glow in place (the scroll would clip a lift).
@@ -268,11 +272,12 @@ func _picker() -> VBoxContainer:
 	box.add_child(_info)
 	_paint_tiles()
 	_filter_tiles()
+	_order_tiles()
 	return box
 
 
-## Search and the picked count, a rarity button that cycles and a Picked toggle: one row, or two on
-## phones.
+## Search and the picked count, a rarity button that cycles, a Picked toggle and a sort button: one
+## row, or two on phones.
 func _filters() -> VBoxContainer:
 	var box := AppTheme.vbox(6)
 	var line := AppTheme.hbox(6)
@@ -290,10 +295,13 @@ func _filters() -> VBoxContainer:
 	_rarity_button = ProfileUi.small_button("", "Ghost", _cycle_rarity, 40)
 	buttons.add_child(_rarity_button)
 	_picked_button = ProfileUi.small_button("Picked", "Ghost", _toggle_picked_only, 40)
-	buttons.add_child(_picked_button)
+	_sort_button = ProfileUi.small_button(PowerupLibrary.SORT_LABELS[_sort], "Ghost", _cycle_sort, 40)
+	buttons.add_child(_sort_button)
 	if _narrow():
+		line.add_child(_picked_button)
 		box.add_child(buttons)
 	else:
+		buttons.add_child(_picked_button)
 		line.add_child(buttons)
 	_count = AppTheme.label("", "", 18)
 	_count.add_theme_font_override("font", AppTheme.heading_font())
@@ -301,6 +309,21 @@ func _filters() -> VBoxContainer:
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	line.add_child(_count)
 	return box
+
+
+## By type, A to Z, by rarity: the tiles follow.
+func _cycle_sort() -> void:
+	_sort = PowerupLibrary.SORTS[(PowerupLibrary.SORTS.find(_sort) + 1) % PowerupLibrary.SORTS.size()]
+	_sort_button.text = PowerupLibrary.SORT_LABELS[_sort]
+	_order_tiles()
+
+
+func _order_tiles() -> void:
+	if _grid == null:
+		return
+	var order: Array = PowerupLibrary.sorted(_tiles.keys(), _sort)
+	for i in order.size():
+		_grid.move_child(_tiles[order[i]], i)
 
 
 ## Show only the cards in your hand (or everything again).

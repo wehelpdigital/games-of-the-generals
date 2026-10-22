@@ -1,9 +1,9 @@
 extends SmokeTestBase
 ## Screenshots of the powerup hand (raised card, targeting, the effects tray, banners, the
-## opponent's card flipping up), intel markers, shields, mines and Smoke Screen fog, the third
-## wave's wire, floods, bunkers, traps and targeting, and the powerup library (search, filters) and
-## the game-options picker, for visual review. Also checks that tapping a card raises it and that picking a target
-## on the board really plays a targeted card. Needs a real renderer:
+## opponent's card flipping up), intel markers, shields, mines and Smoke Screen fog, the third and
+## fourth waves' terrain, traps and targeting, and the powerup library (search, filters, sort) and
+## the game-options picker, for visual review. Also checks that tapping a card raises it and that
+## picking a target on the board really plays a targeted card. Needs a real renderer:
 ##   godot --path . --rendering-driver opengl3 --resolution 1280x720 res://tests/PowerupShots.tscn -- --out=<dir>
 ## Add --device=phone_portrait (with --resolution 390x844) and so on for the other layouts.
 
@@ -35,6 +35,10 @@ func _ready() -> void:
 	binder._filter_rarity("epic")
 	await _shot("01d_library_epic", 0.6)
 	binder._filter_rarity("any")
+	binder._cycle_sort()
+	await _shot("01g_library_a_to_z", 0.6)
+	binder._cycle_sort()
+	binder._cycle_sort()
 
 	GameOptions.ask(ui, {"title": "Play vs AI", "confirm": "Start"}, func(_mode: String) -> void: pass)
 	await _shot("01e_picker", 0.8)
@@ -142,6 +146,30 @@ func _ready() -> void:
 	GameSession.powerup_used.emit({"side": B, "id": "mutiny", "name": "Mutiny", "public": {"piece_id": "gone", "defected": true,
 		"piece": {"id": "new", "x": 4, "y": 2}}, "mine": false})
 	await _shot("16_opponent_mutiny", 1.0)
+	await get_tree().create_timer(2.2).timeout
+
+	# The fourth wave: high ground, a shield wall, their held back row, a spring and a sleeper.
+	arbiter._usage = {"side": "", "turn": 0, "count": 0}
+	arbiter.loadouts[W] = ["flag_sprint", "switcheroo", "rapid_fire", "gambit", "high_ground"]
+	arbiter.used[W] = []
+	arbiter._add_effect("high_ground", W, W, {"x": 5, "y": 3, "from_turn": 0, "to_turn": 99})
+	arbiter._add_effect("shield_wall", B, W, {"y": 1, "from_turn": 0, "to_turn": 99})
+	arbiter._add_effect("hold_the_line", W, B, {"y": 7, "from_turn": 0, "to_turn": 99})
+	arbiter._mines[W].append({"x": 7, "y": 3, "until_turn": 99, "kind": "spring"})
+	arbiter._add_effect("sleeper_agent", W, W, {"piece_id": _enemy_piece(arbiter, 1), "from_turn": 99, "to_turn": 99})
+	_reload()
+	await frames(5)
+	await _shot("17_fourth_wave_board", 1.4)
+	bar._activate("flag_sprint")
+	await _shot("18_targeting_flag_sprint", 0.6)
+	fx.cancel_targeting()
+	bar._activate("switcheroo")
+	await _shot("19_targeting_switcheroo", 0.6)
+	fx.cancel_targeting()
+	GameSession.powerup_result.emit({"id": "bluff", "private": {"shown_as": "mine_field"}})
+	await _shot("20_banner_bluff", 0.9)
+	GameSession.powerup_used.emit({"side": B, "id": "pickpocket", "name": "Pickpocket", "public": {"card": "flank"}, "mine": false})
+	await _shot("21_opponent_pickpocket", 1.0)
 	await get_tree().create_timer(2.2).timeout
 	if not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--device=")):
 		# Portrait phone layout (last: resizing the window back can stall some drivers).

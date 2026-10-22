@@ -21,9 +21,14 @@ const PICK_PROMPTS := {
 	"column": "Tap any square of the column to flood",
 	"diagonal_cell": "Tap an empty square diagonally next to it",
 	"leap_cell": "Tap the empty square to jump to",
+	"step_cell": "Tap an empty square next to it",
+	"sprint_cell": "Tap where your Flag sprints to",
 }
+## Pop-up words for a tie a card decided (clash `tie_won`).
+const TIE_WORDS := {"shield_wall": "SHIELD WALL!", "generals_presence": "HOLD FAST!", "high_ground": "HIGH GROUND!",
+	"last_stand": "LAST STAND!"}
 ## Marks for effects on one piece, by effect type.
-const PIECE_EFFECTS := ["fortify", "decoy", "freeze", "trench", "booby_trap", "overwatch", "camouflage", "bunker"]
+const PIECE_EFFECTS := ["fortify", "decoy", "freeze", "trench", "booby_trap", "overwatch", "camouflage", "bunker", "sleeper_agent"]
 ## War Game verdicts as tags over the enemy piece.
 const WARGAME_TAGS := {"win": "WINS", "lose": "LOSES", "tie": "TIES"}
 
@@ -164,6 +169,9 @@ func _apply_marks(piece: Piece3D, list: Array) -> void:
 			"camouflage":
 				tag_text = "CAMO"
 				tag_color = AppTheme.MINT
+			"sleeper_agent":
+				tag_text = "SLEEPER"
+				tag_color = AppTheme.PURPLE
 		if tag_text != "":
 			holder.add_child(_tag(tag_text, tag_color, low_tag))
 			low_tag += 0.2
@@ -188,24 +196,28 @@ func _refresh_mines(list: Array) -> void:
 			_mines.erase(key)
 	for key: String in wanted:
 		if not _mines.has(key):
-			var trap := _quicksand_model() if key.ends_with("quicksand") else _tripwire_model() if key.ends_with("tripwire") else _mine_model()
+			var trap := _quicksand_model() if key.ends_with("quicksand") else _tripwire_model() if key.ends_with("tripwire") \
+				else _spring_model() if key.ends_with("spring") else _mine_model()
 			trap.position = Board3D.cell_to_local(wanted[key]) + Vector3(0.0, 0.03, 0.0)
 			add_child(trap)
 			_mines[key] = trap
 
 
-## Everyone's barred squares: "type:x,y" -> cell (a flood covers its whole column).
+## Everyone's terrain: "type:x,y" -> cell. Barred squares (a flood covers its whole column), high
+## ground, and the rows a Shield Wall or Hold the Line covers.
 func _barrier_cells() -> Dictionary:
 	var cells := {}
 	var fx := GameSession.effects()
 	for list_name: String in ["mine", "opponent"]:
 		for e: Variant in fx.get(list_name, []):
-			if not e is Dictionary or not e.get("type") in ["roadblock", "barbed_wire", "flood"]:
+			if not e is Dictionary or not e.get("type") in ["roadblock", "barbed_wire", "flood", "high_ground", "shield_wall", "hold_the_line"]:
 				continue
-			var x := int(e.get("x", -1))
-			var rows: Array = range(Ranks.ROWS) if e["type"] == "flood" else [int(e.get("y", -1))]
-			for y: int in rows:
-				cells["%s:%d,%d" % [e["type"], x, y]] = Vector2i(x, y)
+			var row_wide: bool = e["type"] in ["shield_wall", "hold_the_line"]
+			var xs: Array = range(Ranks.COLS) if row_wide else [int(e.get("x", -1))]
+			var ys: Array = range(Ranks.ROWS) if e["type"] == "flood" else [int(e.get("y", -1))]
+			for x: int in xs:
+				for y: int in ys:
+					cells["%s:%d,%d" % [e["type"], x, y]] = Vector2i(x, y)
 	return cells
 
 
@@ -222,6 +234,12 @@ func _refresh_barriers(wanted: Dictionary) -> void:
 					model = _wire_model()
 				"flood":
 					model = _water_model()
+				"high_ground":
+					model = _hill_model()
+				"shield_wall":
+					model = _strip_model(Color(0.3, 0.6, 1.0, 0.55))
+				"hold_the_line":
+					model = _strip_model(Color(1.0, 0.35, 0.3, 0.55))
 				_:
 					model = _barricade_model()
 			model.position = Board3D.cell_to_local(wanted[key])
@@ -281,7 +299,7 @@ func _valid_cells(kind: String) -> Array[Vector2i]:
 	for chosen: Dictionary in _targeting.get("chosen", []):
 		taken[chosen["cell"]] = true
 	var id: String = _targeting.get("id", "")
-	var moves_pieces: bool = id in ["swap", "teleport", "retreat", "flank", "charge", "leapfrog"]
+	var moves_pieces: bool = id in ["swap", "teleport", "retreat", "flank", "charge", "leapfrog", "switcheroo", "colonels_command"]
 	var blocked: Array = GameSession.step_rules()["blocked"]
 	var first: Piece3D = board.piece_at(_targeting["chosen"][0]["cell"]) if not _targeting.get("chosen", []).is_empty() else null
 	match kind:
@@ -299,6 +317,26 @@ func _valid_cells(kind: String) -> Array[Vector2i]:
 			for y in Ranks.ROWS:
 				for x in Ranks.COLS:
 					cells.append(Vector2i(x, y))
+		"step_cell":
+			if first != null:
+				for step: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var cell := first.cell + step
+					if Ranks.in_bounds(cell) and board.piece_at(cell) == null and not blocked.has(cell) \
+							and not (first.rank == "FLG" and cell.y == Ranks.goal_row(side)):
+						cells.append(cell)
+		"sprint_cell":
+			var flag: Piece3D = null
+			for piece: Piece3D in board.pieces.values():
+				if piece.side == side and piece.rank == "FLG":
+					flag = piece
+			if flag != null:
+				for step: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					for reach: int in [1, 2]:
+						var cell := flag.cell + step * reach
+						if not Ranks.in_bounds(cell) or board.piece_at(cell) != null or blocked.has(cell):
+							break
+						if cell.y != Ranks.goal_row(side):
+							cells.append(cell)
 		"diagonal_cell", "leap_cell":
 			if first != null:
 				var steps: Array = [Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)] if kind == "diagonal_cell" \
@@ -350,6 +388,16 @@ func _fits(id: String, piece: Piece3D, first: Piece3D, side: String) -> bool:
 			return _touches_mine(piece.cell, side)  # Only enemies standing next to one of yours.
 		"flank", "leapfrog":
 			return first != null or _has_hop(piece, id == "leapfrog")
+		"gambit":
+			return piece.rank == "PVT" and _touches(piece.cell, Ranks.opponent(side))
+		"colonels_command":
+			if first == null:
+				return board.pieces.values().any(func(other: Piece3D) -> bool:
+					return other.side == side and other.rank == "COL" and (other.cell - piece.cell).abs().x + (other.cell - piece.cell).abs().y == 1)
+		"switcheroo":
+			if piece.cell.y in [0, Ranks.ROWS - 1]:
+				return false  # Off the back rows.
+			return first == null or (first.cell - piece.cell).abs().x + (first.cell - piece.cell).abs().y == 1
 		"tornado":
 			if piece.cell.y in [0, Ranks.ROWS - 1]:
 				return false  # Off the back rows.
@@ -370,6 +418,10 @@ func _has_hop(piece: Piece3D, leap: bool) -> bool:
 				and (not leap or board.piece_at(piece.cell + step / 2) != null):
 			return true
 	return false
+
+
+func _touches(cell: Vector2i, side: String) -> bool:
+	return _touches_mine(cell, side)
 
 
 func _touches_mine(cell: Vector2i, side: String) -> bool:
@@ -406,9 +458,9 @@ func _pick(cell: Vector2i) -> void:
 	var target := {}
 	var chosen: Array = _targeting["chosen"]
 	match str(_targeting["id"]):
-		"swap", "wargame", "tornado", "shell_game":
+		"swap", "wargame", "tornado", "shell_game", "switcheroo":
 			target = {"piece_ids": [chosen[0]["piece_id"], chosen[1]["piece_id"]]}
-		"teleport", "flank", "leapfrog":
+		"teleport", "flank", "leapfrog", "colonels_command":
 			target = {"piece_id": chosen[0]["piece_id"], "x": chosen[1]["cell"].x, "y": chosen[1]["cell"].y}
 		_:
 			var last: Dictionary = chosen[0]
@@ -485,6 +537,15 @@ func _on_rule_event(event: Dictionary) -> void:
 		"tripwire":
 			_ring_burst(cell, AppTheme.PURPLE)
 			_pop(Board3D.cell_to_local(cell) + Vector3(0, 1.2, 0), "SPOTTED!", AppTheme.PURPLE)
+		"spring":
+			_ring_burst(cell, AppTheme.MINT)
+			_pop(Board3D.cell_to_local(cell) + Vector3(0, 1.2, 0), "BOING!", AppTheme.MINT)
+		"tie_won":
+			_ring_burst(cell, AppTheme.GOLD)
+			_pop(Board3D.cell_to_local(cell) + Vector3(0, 1.3, 0) if cell != Board3D.NO_CELL else Vector3(0, 1.4, 0),
+				TIE_WORDS.get(str(event.get("cause")), "TIE WON!"), AppTheme.GOLD)
+		"vengeance":
+			_pop(Board3D.cell_to_local(cell) + Vector3(0, 1.5, 0) if cell != Board3D.NO_CELL else Vector3(0, 1.4, 0), "VENGEANCE!", AppTheme.RED)
 		"overwatch":
 			_ring_burst(cell, AppTheme.BLUE)
 			_pop(Board3D.cell_to_local(cell) + Vector3(0, 1.2, 0) if cell != Board3D.NO_CELL else Vector3(0, 1.4, 0), "CAUGHT!", Color("5fc8ff"))
@@ -549,13 +610,23 @@ func _public_spots(id: String, public: Dictionary) -> Array[Vector2i]:
 			var piece: Piece3D = board.pieces.get(str(public.get("piece_id", "")))
 			if piece:
 				spots.append(piece.cell)
-		"teleport", "retreat", "flank", "charge", "leapfrog", "rewind":
+		"teleport", "retreat", "flank", "charge", "leapfrog", "rewind", "flag_sprint", "colonels_command":
 			spots.append(_cell_of(public.get("to")))
+		"high_ground", "demolition", "minesweeper":
+			spots.append(_cell_of(public))
+		"blizzard":
+			for frozen_id: Variant in public.get("piece_ids", []):
+				var frozen: Piece3D = board.pieces.get(str(frozen_id))
+				if frozen:
+					spots.append(frozen.cell)
+		"rally_the_fallen":
+			for entry: Variant in public.get("pieces", []):
+				spots.append(_cell_of(entry))
 		"reinforcement", "field_medic", "mutiny":
 			spots.append(_cell_of(public.get("piece")))
 		"roadblock":
 			spots.append(_cell_of(public))
-		"swap", "tornado", "formation":
+		"swap", "tornado", "formation", "switcheroo":
 			for entry: Variant in public.get("pieces", []):
 				if entry is Dictionary:
 					spots.append(_cell_of(entry.get("to", entry)))
@@ -565,7 +636,7 @@ func _public_spots(id: String, public: Dictionary) -> Array[Vector2i]:
 		"flood":
 			for y in Ranks.ROWS:
 				spots.append(Vector2i(int(public.get("x", -1)), y))
-		"wildcard":
+		"wildcard", "echo", "copycat":
 			var inner: Dictionary = public.get("result", {}) if public.get("result") is Dictionary else {}
 			return _public_spots(str(public.get("played", "")), inner)
 	var valid: Array[Vector2i] = []
@@ -910,6 +981,78 @@ func _wire_model() -> Node3D:
 	for child in root.get_children():
 		(child as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return root
+
+
+## Spring Trap: a coiled spring on a plate, only its owner sees it.
+func _spring_model() -> Node3D:
+	var root := Node3D.new()
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color("9be7c4")
+	steel.metallic = 0.4
+	steel.roughness = 0.3
+	for i in 4:
+		var coil := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = 0.12
+		torus.outer_radius = 0.16
+		coil.mesh = torus
+		coil.material_override = steel
+		coil.position.y = 0.05 + i * 0.06
+		coil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(coil)
+	var tag := _label("SPRING", AppTheme.MINT, 26)
+	tag.position.y = 0.5
+	root.add_child(tag)
+	return root
+
+
+## High Ground: a grassy mound with a pennant; both players see it.
+func _hill_model() -> Node3D:
+	var root := Node3D.new()
+	var mound := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.42
+	sphere.height = 0.24
+	sphere.is_hemisphere = true
+	mound.mesh = sphere
+	var grass := StandardMaterial3D.new()
+	grass.albedo_color = Color(0.45, 0.78, 0.38, 0.75)
+	grass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mound.material_override = grass
+	mound.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mound)
+	var pole := MeshInstance3D.new()
+	var stick := BoxMesh.new()
+	stick.size = Vector3(0.03, 0.5, 0.03)
+	pole.mesh = stick
+	pole.position = Vector3(0.36, 0.25, -0.36)
+	root.add_child(pole)
+	var pennant := MeshInstance3D.new()
+	var cloth := BoxMesh.new()
+	cloth.size = Vector3(0.18, 0.12, 0.01)
+	pennant.mesh = cloth
+	pennant.position = Vector3(0.45, 0.44, -0.36)
+	var red := StandardMaterial3D.new()
+	red.albedo_color = Color("ffcf3f")
+	pennant.material_override = red
+	root.add_child(pennant)
+	return root
+
+
+## Shield Wall and Hold the Line: a tinted strip along each square of the row; both players see it.
+func _strip_model(color: Color) -> Node3D:
+	var strip := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(Board3D.TILE, Board3D.TILE * 0.9)
+	strip.mesh = plane
+	strip.position.y = 0.03
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = color
+	strip.material_override = m
+	strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return strip
 
 
 ## Flood: a sheet of rippling water over the square; both players see it.

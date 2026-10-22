@@ -625,6 +625,65 @@ function tripPegs(x, y, s = 1) {
     sparkle(0, -36, 12, C.yellow));
 }
 
+function springCoil(x, y, s = 1, color = C.mint) {
+  let d = 'M-40 0';
+  for (let i = 0; i < 5; i++) d += ` C-40 ${-12 - i * 22} 40 ${-12 - i * 22} 40 ${-22 - i * 22} M40 ${-22 - i * 22} C40 ${-32 - i * 22} -40 ${-32 - i * 22} -40 ${-44 - i * 22}`;
+  return g(`translate(${x} ${y}) scale(${s})`, rect(-56, -8, 112, 20, 8, C.steel), line(d, 13, INK), line(d, 6, color));
+}
+
+function mirror(x, y, s = 1) {
+  return g(`translate(${x} ${y}) scale(${s})`,
+    shadow(0, 120, 70, 12),
+    rect(-10, 70, 20, 50, 6, C.wood), ellipse(0, 0, 76, 100, C.gold), ellipse(0, 0, 60, 84, '#cfeeff', ' stroke-width="5"'),
+    shine('M-40 -50 q10 -26 34 -30 q-22 14 -26 40z', 0.8), shine('M20 30 q10 -10 22 -12 q-8 10 -10 22z', 0.6));
+}
+
+function detector(x, y, s = 1, rot = -30) {
+  return g(`translate(${x} ${y}) rotate(${rot}) scale(${s})`,
+    rect(-8, -150, 16, 170, 6, C.steel), rect(-20, -150, 40, 30, 8, C.dark), circle(0, -135, 6, C.red, ' stroke-width="3"'),
+    ellipse(0, 30, 54, 18, C.yellow), ellipse(0, 30, 34, 10, 'none', ' stroke-width="4"'));
+}
+
+function dynamite(x, y, s = 1, rot = 0) {
+  return g(`translate(${x} ${y}) rotate(${rot}) scale(${s})`,
+    rect(-54, -40, 34, 96, 10, C.red), rect(-17, -40, 34, 96, 10, C.red), rect(20, -40, 34, 96, 10, C.red),
+    rect(-60, -6, 120, 18, 6, C.wood),
+    line('M0 -40 C10 -70 34 -70 40 -96', 6, INK), sparkle(42, -102, 16, C.yellow), sparkle(42, -102, 8, C.orange));
+}
+
+function bubble(x, y, r, a = 0.9) {
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="#dff7ff" fill-opacity="0.55" stroke="${INK}" stroke-width="4" opacity="${a}"/>` + `<path d="M${x - r * 0.5} ${y - r * 0.2} q${r * 0.1} ${-r * 0.4} ${r * 0.45} ${-r * 0.5}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+}
+
+function tape(x1, y1, x2, y2, label = '') {
+  const cx = (x1 + x2) / 2;
+  const cy = (y1 + y2) / 2;
+  const ang = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  return g(`translate(${cx} ${cy}) rotate(${ang})`, rect(-len / 2, -16, len, 32, 4, C.red, ' stroke-width="5"'),
+    label ? text(0, 9, label, C.white, 22, ' stroke-width="4"') : '');
+}
+
+function gust(x, y, s = 1) {
+  return g(`translate(${x} ${y}) scale(${s})`,
+    `<path d="M-120 -30 H40 C80 -30 80 -80 44 -80 C20 -80 16 -54 34 -50" fill="none" stroke="${INK}" stroke-width="16" stroke-linecap="round"/>`,
+    `<path d="M-120 -30 H40 C80 -30 80 -80 44 -80 C20 -80 16 -54 34 -50" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>`,
+    `<path d="M-90 20 H70 C110 20 110 66 74 66 C50 66 46 42 64 38" fill="none" stroke="${INK}" stroke-width="16" stroke-linecap="round"/>`,
+    `<path d="M-90 20 H70 C110 20 110 66 74 66 C50 66 46 42 64 38" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>`);
+}
+
+function thought(x, y, s = 1, inner = '') {
+  return g(`translate(${x} ${y}) scale(${s})`,
+    circle(-70, 100, 10, PAPER, ' stroke-width="5"'), circle(-50, 78, 16, PAPER, ' stroke-width="5"'),
+    P('M-60 20 C-90 20 -96 -20 -66 -26 C-70 -60 -20 -74 0 -50 C20 -78 76 -66 70 -30 C100 -28 100 18 70 22 C60 46 -40 50 -60 20Z', PAPER),
+    inner);
+}
+
+function hill(x, y, s = 1) {
+  return g(`translate(${x} ${y}) scale(${s})`, P('M-200 60 C-120 -60 120 -60 200 60 Z', '#7fcf5a'),
+    `<path d="M-120 20 q12 -8 20 0 M60 0 q12 -8 20 0 M-20 -20 q12 -8 20 0" fill="none" stroke="#3f8a2a" stroke-width="5" stroke-linecap="round"/>`);
+}
+
 // --- Scenes -----------------------------------------------------------------------------------------
 
 const SCENES = {
@@ -719,6 +778,39 @@ const SCENES = {
   field_medic: ['support', () => medkit(170, 230, 1) + chip(350, 300, 0.85, { face: 'chevron' }) + `<path d="M350 180 q-20 -30 0 -46 q20 16 0 46z" fill="${C.pink}" stroke="${INK}" stroke-width="5"/>` + sparkles([[350, 110, 14, C.yellow], [420, 210, 10], [80, 90, 12]])],
   commission: ['support', () => chip(220, 310, 1.05, { face: 'chevron', badge: C.gold }) + medal(350, 210, 1.1) + arrow('M80 290 V160', C.mint) + P('M80 138 L54 176 H106 Z', C.mint) + confetti([[130, 70, 20, C.pink], [300, 60, -30, C.blue], [420, 330, 40, C.mint]])],
   supply_drop: ['support', () => parachute(240, 100, 0.95, C.blue) + crate(240, 250, 1) + card(400, 260, 0.6, 18, { art: C.mint }) + sparkles([[90, 90, 12, C.yellow], [80, 290, 10]])],
+  // Fourth wave ----------------------------------------------------------------------------------
+  time_loan: ['clock', () => clockFace(170, 190, 86, { rim: C.blue }) + g('translate(340 210) rotate(8)', rect(-70, -50, 140, 100, 8, PAPER), text(0, 12, 'IOU', C.red, 44, ' stroke-width="6"'), line('M-50 32 H50', 4, '#c9c4d9')) + badgeText(370, 84, '+30s', C.mint, 36) + coin(110, 300, 22, 'clock')],
+  second_wind: ['clock', () => gust(220, 170, 1.05) + stopwatch(370, 230, 60, C.mint) + chip(110, 320, 0.6, { face: 'chevron' }) + badgeText(380, 74, '+30s', C.mint, 34)],
+  hunch: ['intel', () => thought(250, 130, 1.05, star(0, -14, 34, C.yellow) + text(0, 50, '?', C.purple, 30, ' stroke-width="5"')) + chip(150, 320, 0.85, { enemy: true, face: 'q' })],
+  sleeper_agent: ['intel', () => chip(200, 310, 1, { enemy: true, face: 'q' }) + text(300, 170, 'Z', C.white, 56) + text(350, 120, 'z', C.white, 40) + text(390, 84, 'z', C.white, 30) + hourglass(380, 260, 0.45) + badgeText(110, 90, '3 TURNS', C.purple, 26)],
+  spy_network: ['intel', () => `<path d="M110 300 L240 200 L370 300 M110 300 L370 300" fill="none" stroke="#7fb6ff" stroke-width="6" stroke-dasharray="12 10" stroke-linecap="round"/>` + chip(110, 330, 0.6, { face: 'spy' }) + chip(370, 330, 0.6, { face: 'spy' }) + chip(240, 230, 0.6, { face: 'spy' }) + chip(240, 110, 0.5, { enemy: true, face: 'q' }) + sonarArcs(240, 160, 2, '#9fe6ff')],
+  underdog: ['intel', () => chip(120, 320, 0.6, { face: 'star' }) + chip(270, 320, 1.05, { enemy: true, face: 'q' }) + chip(390, 300, 0.95, { enemy: true, face: 'q' }) + magnifier(150, 150, 0.85, -40) + text(120, 230, '!', C.yellow, 56)],
+  static: ['intel', () => radio(220, 210, 1) + `<path d="M330 120 l20 -30 l14 40 l16 -46 l14 52 l18 -38 l12 24" fill="none" stroke="${C.yellow}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>` + `<g fill="#fff" opacity="0.8">${[[100, 80], [130, 110], [380, 260], [420, 300], [90, 300], [400, 90]].map(([x, y]) => `<rect x="${x}" y="${y}" width="8" height="8"/>`).join('')}</g>` + mask(380, 200, 0.9, C.purple)],
+  flag_sprint: ['tactics', () => speedLines(230, 170, 5, 130, 28) + g('translate(300 330) rotate(12)', flagOnPole(0, 0, 1.05, C.red)) + smokePuff(150, 320, 0.7) + smokePuff(100, 300, 0.5) + text(400, 90, '!!', C.yellow, 56)],
+  colonels_command: ['tactics', () => megaphone(160, 150, 0.9) + chip(170, 320, 0.75, { face: 'sun', badge: C.gold }) + chip(340, 300, 0.8, { face: 'chevron' }) + arrow('M340 190 V120', C.yellow) + P('M340 98 L316 130 H364 Z', C.yellow) + `<path d="M240 120 q24 30 0 60" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>`],
+  echo: ['tactics', () => `<g opacity="0.45">${card(300, 190, 1.1, 10, { art: C.mint })}</g>` + card(220, 190, 1.1, -6, { art: C.mint }) + `<path d="M340 110 q30 40 0 80 M370 90 q46 60 0 120 M400 70 q62 80 0 160" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0.8"/>` + sparkles([[100, 80, 14, C.yellow]])],
+  last_stand: ['tactics', () => g('translate(240 0)', rect(-200, 250, 400, 30, 0, '#8a6a4a', ' stroke-width="5"')) + chip(240, 300, 1.05, { face: 'star' }) + shield(330, 200, 0.6, C.red) + `<g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0.8"><path d="M100 120 l40 30 M80 180 l50 10 M380 90 l-30 40"/></g>` + text(130, 90, '!', C.yellow, 64)],
+  switcheroo: ['tactics', () => chip(140, 300, 0.95, { face: 'star' }) + chip(340, 300, 0.95, { enemy: true, face: 'q' }) + arrow('M160 140 C200 70 280 70 320 140', C.yellow) + P('M330 156 L300 124 L346 116 Z', C.yellow) + arrow('M320 330 C280 352 200 352 160 330', C.pink) + P('M150 316 L150 352 L182 340 Z', C.pink) + text(240, 230, '?!', C.white, 46)],
+  rapid_fire: ['tactics', () => card(160, 200, 0.85, -18, { art: C.pink }) + card(240, 190, 0.85, 0, { art: C.blue }) + card(320, 200, 0.85, 18, { art: C.mint }) + bolt(400, 110, 0.7) + speedLines(120, 90, 3, 60, 22) + badgeText(110, 300, '+2', C.mint, 40)],
+  copycat: ['tactics', () => mirror(320, 180, 1) + card(150, 200, 1.05, -8, { art: C.pink }) + `<g transform="translate(320 180) scale(-0.55 0.55)" opacity="0.75">${card(0, 0, 1, -8, { art: C.pink })}</g>` + sparkles([[420, 80, 12, C.yellow], [80, 80, 10]])],
+  gambit: ['tactics', () => chip(230, 330, 0.8, { face: 'chevron' }) + `<g opacity="0.6">${wings(230, 250, 0.6)}</g>` + chip(110, 220, 0.6, { enemy: true, face: 'star' }) + chip(360, 220, 0.6, { enemy: true, face: 'sun' }) + `<path d="M150 140 L200 230 M330 140 L270 230" stroke="#fff6b3" stroke-width="6" stroke-dasharray="10 8" stroke-linecap="round"/>` + text(240, 90, 'GAMBIT', C.yellow, 40)],
+  card_swap: ['tactics', () => card(140, 170, 0.95, -10, { art: C.pink }) + card(340, 170, 0.95, 10, { art: C.blue }) + arrow('M190 280 C220 320 260 320 290 280', C.yellow) + P('M300 262 L278 294 L310 300 Z', C.yellow) + arrow('M290 80 C260 40 220 40 190 80', C.pink) + P('M180 98 L202 66 L170 60 Z', C.pink)],
+  spring_trap: ['trap', () => springCoil(240, 300, 1.05) + chip(260, 110, 0.75, { enemy: true, face: 'q', rot: 30 }) + `<path d="M200 190 l-20 -20 M300 180 l20 -24" stroke="#fff" stroke-width="7" stroke-linecap="round"/>` + text(120, 110, 'BOING!', C.yellow, 40)],
+  red_tape: ['trap', () => card(240, 190, 1.2, -6, { art: C.blue }) + tape(110, 120, 380, 260, 'RED TAPE') + tape(120, 270, 370, 110) + badgeText(390, 300, '1 / TURN', C.red, 24)],
+  bluff: ['trap', () => card(220, 190, 1.2, -8, { art: C.purple, icon: text(0, -10, '?', C.yellow, 52) }) + mask(240, 120, 1.1, INK) + text(390, 110, '?!', C.yellow, 54) + sparkles([[90, 300, 12, C.white]])],
+  blizzard: ['trap', () => cloud(240, 110, 1.3, '#eef6ff') + snowflake(130, 220, 1.2) + snowflake(250, 250, 1.4) + snowflake(370, 210, 1.1) + chip(160, 330, 0.5, { enemy: true, face: 'q' }) + chip(320, 330, 0.5, { enemy: true, face: 'q' }) + ice(320, 330, 0.55) + ice(160, 330, 0.55)],
+  vengeance: ['trap', () => chip(160, 320, 0.85, { enemy: true, face: 'q' }) + ice(160, 320, 0.95) + bolt(300, 170, 1.1, C.yellow) + flame(380, 280, 0.8) + text(330, 80, 'PAYBACK', C.yellow, 34)],
+  pickpocket: ['trap', () => g('translate(330 230)', P('M-70 -60 H70 V60 C70 90 -70 90 -70 60 Z', '#6b4f9c'), line('M-60 -40 H60', 5, '#4a3670')) + card(320, 140, 0.8, 18, { art: C.gold }) + hand(160, 210, 1.2, 50) + sparkles([[240, 70, 14, C.yellow], [90, 300, 10]])],
+  generals_presence: ['support', () => `<circle cx="240" cy="250" r="150" fill="#fff6b3" opacity="0.35"/>` + chip(240, 300, 1.05, { face: 'star', badge: C.gold }) + chip(110, 320, 0.65, { face: 'chevron' }) + chip(370, 320, 0.65, { face: 'chevron' }) + star(240, 90, 30, C.yellow) + sparkles([[120, 150, 12, C.white], [360, 140, 12, C.white]])],
+  shield_wall: ['support', () => [100, 190, 280, 370].map((x) => shield(x, 230, 0.5, x % 180 === 100 ? C.blue : C.mint)).join('') + arrow('M240 60 V120', C.red) + line('M220 120 L260 150 M260 120 L220 150', 8, C.white)],
+  hold_the_line: ['support', () => g('translate(240 0)', rect(-220, 240, 440, 22, 6, C.red, ' stroke-width="5"')) + barricade(240, 200, 0.85) + flagOnPole(420, 330, 0.55, C.blue) + text(240, 70, 'HOLD!', C.yellow, 54)],
+  high_ground: ['support', () => hill(240, 300, 1) + chip(240, 270, 0.8, { face: 'star' }) + flagOnPole(320, 270, 0.6, C.gold) + sparkles([[100, 90, 14, C.yellow], [400, 80, 12]]) + rays(240, 200, 60, 140, 10, '#fff', 0.25, 10)],
+  cleanse: ['support', () => chip(240, 310, 1, { face: 'star' }) + bubble(130, 160, 40) + bubble(200, 100, 26) + bubble(340, 150, 46) + bubble(400, 260, 24) + sparkles([[260, 200, 18, C.white], [120, 280, 12, C.white]])],
+  demolition: ['support', () => dynamite(170, 250, 1.05, -10) + g('translate(340 230) rotate(20)', barricade(0, 0, 0.55)) + `<path d="M260 160 l20 -20 M300 200 l26 -6 M280 260 l24 14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>` + text(360, 100, 'KA-BOOM', C.yellow, 36)],
+  minesweeper: ['support', () => mine(300, 290, 0.8) + detector(170, 260, 1, -20) + `<path d="M260 210 q20 -20 40 0 M246 186 q34 -34 68 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>` + text(380, 110, 'BEEP', C.yellow, 40)],
+  mulligan: ['support', () => card(170, 200, 0.95, -14, { art: C.pink }) + card(240, 190, 0.95, 0, { art: C.blue }) + card(310, 200, 0.95, 14, { art: C.mint }) + arrow('M110 320 C200 360 300 360 380 320', C.yellow) + P('M392 306 L362 312 L384 340 Z', C.yellow) + text(240, 70, 'REDRAW', C.yellow, 40)],
+  rally_the_fallen: ['support', () => flagOnPole(240, 300, 1.05, C.blue) + chip(110, 330, 0.65, { face: 'chevron' }) + chip(370, 330, 0.65, { face: 'chevron' }) + arrow('M110 240 V176', C.mint) + P('M110 152 L88 184 H132 Z', C.mint) + arrow('M370 240 V176', C.mint) + P('M370 152 L348 184 H392 Z', C.mint) + badgeText(400, 90, '+2', C.mint, 40)],
+  dispel: ['support', () => `<circle cx="240" cy="190" r="130" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="18 12" opacity="0.8"/>` + card(240, 190, 1.15, -6, { art: C.blue }) + line('M120 80 L360 300', 18, INK) + line('M120 80 L360 300', 9, C.pink) + sparkles([[110, 300, 14, C.yellow], [380, 80, 14, C.white], [400, 260, 10]])],
 };
 
 let fontFace = '';

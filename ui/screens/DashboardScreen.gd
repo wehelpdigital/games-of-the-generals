@@ -273,15 +273,17 @@ func _build_tiles() -> void:
 ## Tiles depend on which screens exist (other modules register theirs), so they are rebuilt on open.
 func _fill_tiles() -> void:
 	ProfileUi.clear(_tile_grid)
+	# Cartoon Candy keeps its rainbow; other interface themes colour the tiles from their palette.
+	var candy := AppTheme.theme_id == UiThemes.DEFAULT
 	var specs := [
-		["My Board", "board", AppTheme.PINK, "my_board"],
-		["Shop", "cart", AppTheme.GOLD, "shop"],
-		["Powerups", "bolt", AppTheme.PURPLE, "powerups"],
-		["Next Level", "ranks", AppTheme.BRONZE, "ranks"],
-		["Rankings", "trophy", AppTheme.BLUE, "leaderboard"],
-		["Friends", "users", AppTheme.PINK, "friends"],
-		["Guild", "shield", AppTheme.MINT, "guilds"],
-		["Awards", "crown", AppTheme.PURPLE, "achievements"],
+		["My Board", "board", AppTheme.PINK if candy else AppTheme.PRIMARY, "my_board"],
+		["Shop", "cart", AppTheme.GOLD if candy else AppTheme.ACCENT, "shop"],
+		["Powerups", "bolt", AppTheme.PURPLE if candy else AppTheme.SECONDARY, "powerups"],
+		["Next Level", "ranks", AppTheme.BRONZE if candy else AppTheme.SUCCESS, "ranks"],
+		["Rankings", "trophy", AppTheme.BLUE if candy else AppTheme.SECONDARY, "leaderboard"],
+		["Friends", "users", AppTheme.PINK if candy else AppTheme.PRIMARY, "friends"],
+		["Guild", "shield", AppTheme.MINT if candy else AppTheme.SUCCESS, "guilds"],
+		["Awards", "crown", AppTheme.PURPLE if candy else AppTheme.ACCENT, "achievements"],
 	]  # Your profile is the photo in the top bar.
 	for spec: Array in specs:
 		var target: String = spec[3]
@@ -330,11 +332,11 @@ func _fill_play() -> void:
 	quick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(quick)
 	if ui.has_screen("rooms"):
-		var rooms := ProfileUi.play_button("Rooms", "Host or join", AppTheme.PURPLE, func() -> void: ui.show_screen("rooms"), 64 if _portrait else 54, "users")
+		var rooms := ProfileUi.play_button("Rooms", "Host or join", AppTheme.PURPLE if AppTheme.theme_id == UiThemes.DEFAULT else AppTheme.PRIMARY, func() -> void: ui.show_screen("rooms"), 64 if _portrait else 54, "users")
 		rooms.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(rooms)
 	_play_box.add_child(row)
-	_play_box.add_child(ProfileUi.play_button("Play vs AI", "Practice offline", AppTheme.MINT,
+	_play_box.add_child(ProfileUi.play_button("Play vs AI", "Practice offline", AppTheme.MINT if AppTheme.theme_id == UiThemes.DEFAULT else AppTheme.SUCCESS,
 		func() -> void: ui.show_screen("ai_setup"), 58 if _portrait else 50, "robot"))
 
 

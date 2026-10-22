@@ -425,13 +425,13 @@ static func _pattern(name: String) -> String:
 		"radar":
 			var s := ""
 			for r in [118.0, 88.0, 58.0]:
-				s += circle(c, r, "none", 0.0, "stroke=\"#ffffff\" stroke-width=\"3\" stroke-opacity=\"0.55\"")
-			s += line("M10 128 H246 M128 10 V246", "#ffffff", 2.0, "stroke-opacity=\"0.4\"")
+				s += circle(c, r, "none", 0.0, "stroke=\"#ffffff\" stroke-width=\"4.5\" stroke-opacity=\"0.85\"")
+			s += line("M10 128 H246 M128 10 V246", "#ffffff", 3.0, "stroke-opacity=\"0.6\"")
 			for k in 10:
 				var a0 := deg_to_rad(-90.0 - k * 6.0)
 				var a1 := deg_to_rad(-90.0 - (k + 1) * 6.0)
 				s += path(poly([c, c + Vector2(cos(a0), sin(a0)) * 122.0, c + Vector2(cos(a1), sin(a1)) * 122.0]), "#ffffff", 0.0,
-					"fill-opacity=\"%s\"" % f(0.75 * pow(1.0 - k / 10.0, 1.6)))
+					"fill-opacity=\"%s\"" % f(0.9 * pow(1.0 - k / 10.0, 1.3)))
 			s += line("M128 128 L128 6", "#ffffff", 5.0)
 			return s + circle(Vector2(170, 64), 6, "#ffffff") + circle(Vector2(70, 190), 5, "#ffffff", 0.0, "fill-opacity=\"0.6\"")
 		"burst":

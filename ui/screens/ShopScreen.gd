@@ -16,10 +16,12 @@ const THEMES := "themes"
 const SEASONAL := "seasonal"
 const EXTRAS := "extras"
 const WIDE := 900.0  # From this width (UI pixels) the categories sit in a rail on the left.
+const SHORT := 520.0  ## Landscape phones: below this height the shop goes compact (slim header, narrow rail).
 
 var _frame: Control  # Everything; scaled up on portrait phones (ProfileUi.fit).
 var _page: Control  # The catalogue.
 var _header: HBoxContainer
+var _back: Button
 var _title: Label
 var _wallet: PanelContainer
 var _board_wide: Button  # "My Board" with its name; phones get the icon-only one.
@@ -38,7 +40,9 @@ var _category := FEATURED
 var _columns := 4
 var _card_width := 200.0
 var _thumb_height := 120.0
+var _content_width := 800.0  # The page's width beside the rail (UI pixels).
 var _wide := true
+var _short := false  # A landscape phone: a slim header, a narrow rail and two-column sheets.
 var _buying := false
 var _sheet_key := ""  # "category/slug" of the open detail sheet, refreshed after a purchase.
 var _theme := ""  # The theme shelf open on the Themes tab ("" lists every theme).
@@ -67,9 +71,9 @@ func _ready() -> void:
 	margin.add_child(column)
 
 	_header = AppTheme.hbox(10)
-	var back := AppTheme.button("Back", "Ghost", func() -> void: ui.home(), 46)
-	back.add_theme_font_size_override("font_size", 18)
-	_header.add_child(back)
+	_back = AppTheme.button("Back", "Ghost", func() -> void: ui.home(), 46)
+	_back.add_theme_font_size_override("font_size", 18)
+	_header.add_child(_back)
 	_title = AppTheme.label("Shop", "HeadingLabel", 34)
 	_header.add_child(_title)
 	_header.add_child(AppTheme.spacer())
@@ -121,9 +125,8 @@ func _ready() -> void:
 	_scroll.add_child(_content)
 	body.add_child(_scroll)
 
+	_build_rail()
 	for entry: Dictionary in _sections():
-		_rail_buttons[entry["key"]] = _rail_button(entry)
-		_rail.add_child(_rail_buttons[entry["key"]])
 		var tab := AppTheme.button(entry["label"], "Ghost", _switch.bind(entry["key"]), 44)
 		tab.add_theme_font_size_override("font_size", 16)
 		_tab_buttons[entry["key"]] = tab
@@ -168,23 +171,33 @@ func _on_resized() -> void:
 		_refresh()
 
 
-## Wide screens: the categories in a rail on the left and the search in the header. Phones and
-## narrow windows: a swipeable tab row and the search on its own line.
+## Wide screens: the categories in a rail on the left and the search in the header. Landscape
+## phones: the same, compact (a slim header, a narrow rail). Portrait phones and narrow windows: a
+## swipeable tab row and the search on its own line.
 func _layout() -> void:
 	ProfileUi.fit(_frame, get_viewport().get_visible_rect().size)
 	var view := _frame.size
-	_wide = view.x >= WIDE
+	var was_short := _short
+	_short = view.y < SHORT and view.x > view.y
+	_wide = view.x >= WIDE or _short
 	var narrow := view.x < ProfileUi.NARROW
-	var pad := 12 if narrow else 24
+	var pad := 12 if narrow or _short else 24
 	var margin: MarginContainer = _page.get_node("Margin")
 	for side in ["left", "right"]:
 		margin.add_theme_constant_override("margin_" + side, pad)
-	margin.add_theme_constant_override("margin_top", 12 if narrow else 18)
-	margin.add_theme_constant_override("margin_bottom", 8)
-	_title.add_theme_font_size_override("font_size", 28 if narrow else 34)
-	_header.add_theme_constant_override("separation", 6 if narrow else 10)  # Phones: the wallet's credits fit beside the title.
-	_board_wide.visible = not narrow
-	_board_icon.visible = narrow
+	margin.add_theme_constant_override("margin_top", 6 if _short else (12 if narrow else 18))
+	margin.add_theme_constant_override("margin_bottom", 4 if _short else 8)
+	(margin.get_child(0) as VBoxContainer).add_theme_constant_override("separation", 8 if _short else 12)
+	_title.add_theme_font_size_override("font_size", 24 if _short else (28 if narrow else 34))
+	_header.add_theme_constant_override("separation", 6 if narrow or _short else 10)  # Phones: the wallet's credits fit beside the title.
+	for b: Button in [_back, _board_wide, _board_icon]:
+		b.custom_minimum_size.y = 40.0 if _short else 46.0
+	_shop_search.custom_minimum_size.y = 40.0 if _short else 46.0
+	_board_wide.visible = not (narrow or _short)
+	_board_icon.visible = narrow or _short
+	_rail_scroll.custom_minimum_size.x = _rail_width()
+	if _short != was_short:
+		_build_rail()
 	_rail_scroll.visible = _wide
 	_tab_scroll.visible = not _wide
 	var search_up := view.x >= 700.0  # Room for the search in the header (landscape phones too).
@@ -194,14 +207,31 @@ func _layout() -> void:
 	elif not search_up and _shop_search.get_parent() != _search_slot:
 		_shop_search.reparent(_search_slot, false)
 	_search_slot.visible = not search_up
-	_shop_search.custom_minimum_size.x = 260.0 if search_up else 0.0
+	_shop_search.custom_minimum_size.x = (clampf(view.x - 560.0, 160.0, 260.0) if _short else 260.0) if search_up else 0.0
 	_update_wallet()
 	# Cards: as many ~210 px columns as fit (2 on phones, up to 5).
-	var content_width := view.x - pad * 2 - (214.0 + 18.0 if _wide else 0.0) - 16.0
+	var content_width := view.x - pad * 2 - (_rail_width() + 18.0 if _wide else 0.0) - 16.0
+	_content_width = content_width
 	_columns = clampi(int(content_width / 210.0), 2, 5)
 	_card_width = (content_width - (_columns - 1) * 14.0) / _columns
 	# Pictures follow the card width, but stay short on short screens (landscape phones).
 	_thumb_height = roundf(clampf(minf(_card_width * 0.6, view.y * 0.3), 90.0, 170.0))
+
+
+func _rail_width() -> float:
+	return 172.0 if _short else 214.0
+
+
+## The category rail (rebuilt when a landscape phone's compact one comes or goes).
+func _build_rail() -> void:
+	ProfileUi.clear(_rail)
+	_rail_buttons.clear()
+	_rail.add_theme_constant_override("separation", 4 if _short else 6)
+	for entry: Dictionary in _sections():
+		var b := _rail_button(entry)
+		b.theme_type_variation = "AccentButton" if entry["key"] == _category else "GhostButton"
+		_rail_buttons[entry["key"]] = b
+		_rail.add_child(b)
 
 
 ## Phones: scrolls the tab row so the open tab sits in the middle (not flush with an edge, where
@@ -229,45 +259,48 @@ func _sections() -> Array:
 	return entries
 
 
-## A rail entry: an icon (a real item's picture for item categories) and the name.
+## A rail entry: an icon (a real item's picture for item categories) and the name; slimmer on a
+## landscape phone.
 func _rail_button(entry: Dictionary) -> Button:
 	var key: String = entry["key"]
-	var b := AppTheme.button("", "Ghost", _switch.bind(key), 50)
+	var b := AppTheme.button("", "Ghost", _switch.bind(key), 40 if _short else 50)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var row := AppTheme.hbox(10)
+	var row := AppTheme.hbox(8 if _short else 10)
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	row.offset_left = 12
+	row.offset_left = 8 if _short else 12
 	row.offset_right = -8
 	var face := AppTheme.get_theme().get_stylebox("normal", "GhostButton")  # Lit tabs share its margins.
 	row.offset_top = face.content_margin_top - ProfileUi.FACE_PAD
 	row.offset_bottom = -(face.content_margin_bottom - ProfileUi.FACE_PAD)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var glyph: Control
+	var side := Vector2(24, 24) if _short else Vector2(30, 30)
 	match key:
 		FEATURED:
-			glyph = TileIcon.new("star", Vector2(30, 30))
+			glyph = TileIcon.new("star", side)
 		THEMES:
-			glyph = TileIcon.new("board", Vector2(30, 30))
+			glyph = TileIcon.new("board", side)
 		SEASONAL:
-			glyph = TileIcon.new("crown", Vector2(30, 30))
+			glyph = TileIcon.new("crown", side)
 		EXTRAS:
-			glyph = TileIcon.new("bolt", Vector2(30, 30))
+			glyph = TileIcon.new("bolt", side)
 		_:
 			var picture := TextureRect.new()
 			var sample := _sample_slug(key)
 			ShopThumbs.when_ready(key, sample, func() -> void:
 				if is_instance_valid(picture):
 					picture.texture = ShopThumbs.icon(key, sample, 44))
-			picture.custom_minimum_size = Vector2(46, 32)
+			picture.custom_minimum_size = Vector2(36, 25) if _short else Vector2(46, 32)
 			picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			glyph = picture
 	glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(glyph)
-	var room := 116.0  # Beside the icon on the rail.
-	var wide := AppTheme.heading_font().get_string_size(str(entry["label"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
-	var name_label := AppTheme.label(entry["label"], "", clampi(floori(17.0 * room / maxf(wide, 1.0)), 13, 17))  # Long names shrink.
+	var room := 98.0 if _short else 116.0  # Beside the icon on the rail.
+	var top := 15 if _short else 17
+	var wide := AppTheme.heading_font().get_string_size(str(entry["label"]), HORIZONTAL_ALIGNMENT_LEFT, -1, top).x
+	var name_label := AppTheme.label(entry["label"], "", clampi(floori(top * room / maxf(wide, 1.0)), 12, top))  # Long names shrink.
 	name_label.add_theme_font_override("font", AppTheme.heading_font())
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.clip_text = true
@@ -288,7 +321,7 @@ func _sample_slug(category: String) -> String:
 
 ## The wallet: the coin and your credits, or ALL FREE in test mode.
 func _update_wallet() -> void:
-	var short := _frame != null and _frame.size.x < 700.0  # Phones: keep the header on one line.
+	var short := _frame != null and (_frame.size.x < 700.0 or _short)  # Phones: keep the header on one line.
 	var credits := int(ApiManager.user.get("credits", 0))
 	if Loadout.test_mode():
 		if _wallet.has_meta("coins"):
@@ -667,7 +700,7 @@ func _theme_banner(tag: String, linked: bool) -> PanelContainer:
 	card.add_theme_stylebox_override("panel", style)
 	var row := ProfileUi.flex(16)
 	card.add_child(row)
-	if not ProfileUi.narrow:
+	if not ProfileUi.narrow and _content_width >= 560.0:  # A small landscape phone: no room beside the words.
 		var picture := _theme_picture(tag, 120.0)
 		picture.custom_minimum_size.x = 240.0
 		row.add_child(picture)
@@ -739,7 +772,7 @@ func _board_showcase(slug: String) -> PanelContainer:
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var row := ProfileUi.flex(16)
 	card.add_child(row)
-	var width := _frame.size.x - (214.0 + 18.0 if _wide else 0.0) - 80.0
+	var width := _frame.size.x - (_rail_width() + 18.0 if _wide else 0.0) - 80.0
 	var picture := ThumbView.new("featured", slug, clampf(width * (0.27 if not ProfileUi.narrow else 0.5), 140.0, 300.0), [Collections.color_of(tag)])
 	picture.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	picture.size_flags_stretch_ratio = 1.15
@@ -1110,18 +1143,14 @@ func _open_sheet(category: String, slug: String) -> void:
 	_sheet_key = "%s/%s" % [category, slug]
 	var item := CosmeticCatalog.info(category, slug)
 	var card := AppTheme.card()
-	var box := AppTheme.vbox(12)
-	card.add_child(box)
 	var top := AppTheme.hbox(8)
-	var name_label := AppTheme.label(str(item.get("name", slug.capitalize())), "HeadingLabel", 30)
+	var name_label := AppTheme.label(str(item.get("name", slug.capitalize())), "HeadingLabel", 24 if _short else 30)
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(name_label)
-	var close := AppTheme.button("Close", "Ghost", _close_sheet, 44)
+	var close := AppTheme.button("Close", "Ghost", _close_sheet, 40 if _short else 44)
 	close.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	top.add_child(close)
-	box.add_child(top)
-	box.add_child(ThumbView.new(category, slug, roundf(clampf(_frame.size.y * 0.3, 120.0, 230.0)), item.get("swatch", [])))
 	var badges := HFlowContainer.new()
 	badges.add_theme_constant_override("h_separation", 6)
 	badges.add_theme_constant_override("v_separation", 6)
@@ -1136,35 +1165,72 @@ func _open_sheet(category: String, slug: String) -> void:
 		badges.add_child(AppTheme.pill(Collections.name_of(tag).to_upper(), Collections.color_of(tag), Color.WHITE, 14))
 	if Loadout.shop_info(category, slug).get("featured", false):
 		badges.add_child(AppTheme.pill("FEATURED", AppTheme.PINK, Color.WHITE, 14))
-	box.add_child(badges)
+	var words: Array[Control] = []
 	if item.has("desc"):
-		box.add_child(ProfileUi.wrap(str(item["desc"]), 18))
+		words.append(ProfileUi.wrap(str(item["desc"]), 16 if _short else 18))
 	for blurb: Dictionary in CosmeticCatalog.CATEGORIES:
 		if blurb["key"] == category:
-			box.add_child(ProfileUi.note(blurb["blurb"], 15))
-	var main := _action(category, slug, 56)
-	main.add_theme_font_size_override("font_size", 21)
-	box.add_child(main)
+			words.append(ProfileUi.note(blurb["blurb"], 14 if _short else 15))
+	var buttons: Array[Button] = []
+	var main := _action(category, slug, 48 if _short else 56)
+	main.add_theme_font_size_override("font_size", 19 if _short else 21)
+	buttons.append(main)
 	if category == "ui_theme":  # Tried on the whole interface, not on the board.
 		if slug != AppTheme.theme_id:
-			var try_theme := AppTheme.button("Try it", "Accent", _try_theme.bind(slug), 50)
-			try_theme.add_theme_font_size_override("font_size", 17)
-			box.add_child(try_theme)
+			buttons.append(AppTheme.button("Try it", "Accent", _try_theme.bind(slug), 44 if _short else 50))
 	elif category != "taunt":  # Taunts aren't worn; their picture plays the throw.
-		var try := AppTheme.button("Try on My Board", "Accent", _try_on_board.bind(category, slug), 50)
-		try.add_theme_font_size_override("font_size", 17)
-		box.add_child(try)
+		buttons.append(AppTheme.button("Try on My Board", "Accent", _try_on_board.bind(category, slug), 44 if _short else 50))
 	var more := AppTheme.button("More from %s" % Collections.name_of(tag), "Ghost", func() -> void:
 		_close_sheet()
-		_open_theme(tag), 46)
-	more.add_theme_font_size_override("font_size", 16)
-	box.add_child(more)
+		_open_theme(tag), 40 if _short else 46)
+	buttons.append(more)
+	for b: Button in buttons.slice(1):
+		b.add_theme_font_size_override("font_size", 16 if b == more else 17)
+	var width := 560.0
+	if _short:
+		# A landscape phone: the picture on the left, the words and buttons on the right (scrolling
+		# if they must), the whole sheet within the screen's height.
+		var style := AppTheme.get_theme().get_stylebox("panel", card.theme_type_variation).duplicate() as StyleBoxFlat
+		if style:  # Slim padding (read from the theme: the card isn't on screen yet).
+			style.set_content_margin_all(14)
+			card.add_theme_stylebox_override("panel", style)
+		width = minf(_frame.size.x - 32.0, 880.0)
+		var columns := AppTheme.hbox(16)
+		card.add_child(columns)
+		var left := AppTheme.vbox(10)
+		left.custom_minimum_size.x = roundf(width * 0.44)
+		left.add_child(ThumbView.new(category, slug, roundf(width * 0.22), item.get("swatch", [])))
+		left.add_child(badges)
+		columns.add_child(left)
+		var scroll := ScrollContainer.new()
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.custom_minimum_size.y = _frame.size.y - 64.0
+		var right := AppTheme.vbox(10)
+		right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(right)
+		right.add_child(top)
+		for w: Control in words:
+			right.add_child(w)
+		for b: Button in buttons:
+			right.add_child(b)
+		columns.add_child(scroll)
+	else:
+		var box := AppTheme.vbox(12)
+		card.add_child(box)
+		box.add_child(top)
+		box.add_child(ThumbView.new(category, slug, roundf(clampf(_frame.size.y * 0.3, 120.0, 230.0)), item.get("swatch", [])))
+		box.add_child(badges)
+		for w: Control in words:
+			box.add_child(w)
+		for b: Button in buttons:
+			box.add_child(b)
 	var shade := ColorRect.new()  # Catches taps beside the sheet (the overlay already dims).
 	shade.color = Color(0, 0, 0, 0)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	_on_tap(shade, _close_sheet)
-	ProfileUi.overlay(ui, card, 560.0, shade)
+	ProfileUi.overlay(ui, card, width, shade)
 
 
 func _close_sheet() -> void:

@@ -180,26 +180,27 @@ static func clear() -> void:
 
 # --- Credits ----------------------------------------------------------------------------------------
 
-## A line per theme for the Credits screen: CC0 tracks together, each CC BY track with its own credit.
-static func credit_lines() -> Array[String]:
-	var lines: Array[String] = []
+## The credits per theme for the Credits screen: [{"theme": name, "lines": [...]}], CC0 tracks in
+## one line, each CC BY track on its own line in the form its licence asks for.
+static func credits() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	for theme: Dictionary in THEMES:
 		var free: Array[String] = []
 		var author := ""
-		var attributed: Array[String] = []
+		var lines: Array[String] = []
 		for track in tracks(theme["id"]):
 			var info: Dictionary = SoundIndex.THEME_TRACKS.get(track, {})
 			if str(info.get("licence", "")).begins_with("CC0"):
 				free.append("\"%s\"" % info["title"])
 				author = str(info["author"])
 			elif not info.is_empty():
-				attributed.append(str(info["credit"]))
+				lines.append(str(info["credit"]))
 		if not free.is_empty():
 			var titles: String = ", ".join(free.slice(0, -1)) + (" and " if free.size() > 1 else "") + str(free.back())
-			lines.append("%s: %s by %s, from OpenGameArt.org (CC0)." % [theme["name"], titles, author])
-		if not attributed.is_empty():
-			lines.append("%s: %s" % [theme["name"], "; ".join(attributed)])
-	return lines
+			lines.push_front("%s by %s, from OpenGameArt.org (CC0)." % [titles, author])
+		if not lines.is_empty():
+			out.append({"theme": str(theme["name"]), "lines": lines})
+	return out
 
 
 static func _cache_file(track: String) -> String:

@@ -115,7 +115,9 @@ func _cache() -> void:
 
 
 func _credits(ui: UIRoot) -> void:
-	var lines := "\n".join(MusicThemes.credit_lines())
+	var lines := ""
+	for theme: Dictionary in MusicThemes.credits():
+		lines += "\n".join(theme["lines"]) + "\n"
 	var doc := FileAccess.get_file_as_string("res://assets/audio/CREDITS.md")
 	var missing: Array[String] = []
 	for track: String in SoundIndex.THEME_TRACKS:

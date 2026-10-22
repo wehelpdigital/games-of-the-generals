@@ -92,7 +92,13 @@ func _render() -> void:
 ## licence asks for.
 func _music_themes() -> void:
 	_body.add_child(ProfileUi.eyebrow("Music themes", AppTheme.PINK))
-	for line: String in MusicThemes.credit_lines():
-		_body.add_child(ProfileUi.wrap(line, 16))
+	for theme: Dictionary in MusicThemes.credits():
+		var lines := AppTheme.vbox(4)
+		var name_label := AppTheme.label(str(theme["theme"]), "", 16, AppTheme.INK)
+		name_label.add_theme_font_override("font", AppTheme.heading_font())
+		lines.add_child(name_label)
+		for line: String in theme["lines"]:
+			lines.add_child(ProfileUi.wrap(line, 15))
+		_body.add_child(lines)
 	_body.add_child(ProfileUi.wrap("The theme tracks are looped sections of the originals with their loudness "
 		+ "evened out.", 15, AppTheme.MUTED))

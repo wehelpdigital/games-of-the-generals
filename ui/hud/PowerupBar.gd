@@ -5,9 +5,10 @@ extends VBoxContainer
 ## up big for a moment.
 ##
 ## Landscape: a cascade of cards down the left column (a two-column grid of small cards on short
-## screens). Portrait: a row of small cards under the board, above the action buttons. What you
-## learned and what they did shows away from the board (under the turn banner in portrait, bottom
-## right in landscape), and the effects in play fold into an "Effects" tray.
+## screens, with the Effects button in the grid's last cell). Portrait: a row of small cards under
+## the board, above the action buttons. What you learned and what they did shows away from the board
+## (under the turn banner in portrait, bottom right in landscape), and the effects in play fold into
+## an "Effects" tray.
 
 enum Mode { COLUMN, GRID, ROW }
 
@@ -16,6 +17,7 @@ const OPPONENT_CARD_SECONDS := 1.3
 const COLUMN_LETTERS := "ABCDEFGHI"
 const COLUMN_CARD_WIDTH := 150.0
 const BANNER_WIDTH := 236.0
+const VIEW_TOOLS_ROOM := 70.0  ## Landscape: the view buttons in the bottom-left corner, under the hand.
 
 var _hud: Screen
 var _fx: RulesFX
@@ -34,6 +36,7 @@ var _prompt_label: Label
 var _pending_id := ""
 var _chip_count := 0
 var _hand_top := -1.0  # Where the hand started when it was last laid out.
+var _effects_cell := Rect2()  # Short screens: the grid cell the Effects button takes.
 # The overlay over the whole HUD, outside this column: banners, the inspected card (with a dimmer
 # that closes it), the effects tray and the opponent's played card.
 var _layer: Control
@@ -186,7 +189,13 @@ func _layout() -> void:
 		_mode = Mode.GRID  # Short, or squarish (the board then reaches further left): small cards.
 	else:
 		_mode = Mode.COLUMN
-	_title.visible = _mode != Mode.ROW
+	_title.visible = _mode == Mode.COLUMN  # Short screens give the title's height to the cards.
+	var effects_home: Control = _hand if _mode == Mode.GRID else _header
+	if _effects_button.get_parent() != effects_home:
+		_effects_button.reparent(effects_home, false)
+		_effects_button.custom_minimum_size.x = 0.0
+		_style_effects_button(_mode == Mode.GRID)
+	_header.visible = _header_needed()
 	_place_cards()
 	_refresh()
 	_place_overlay.call_deferred()
@@ -210,20 +219,23 @@ func _place_cards() -> void:
 			_hand.custom_minimum_size = Vector2(n * w + (n - 1) * gap, roundf(w * PowerupCard.ASPECT))
 			_prompt.custom_minimum_size.x = _hand.custom_minimum_size.x
 		Mode.GRID:
-			# Two columns, as tall as the screen allows.
+			# Two columns, as tall as the screen allows down to the view buttons; the Effects button
+			# takes the cell after the last card.
 			var gap := 6.0
-			var rows := ceili(n / 2.0)
-			var w := floorf(clampf((screen.y - top - 10.0 - gap * (rows - 1)) / rows / PowerupCard.ASPECT, 44.0, 80.0))
+			var rows := ceili((n + 1) / 2.0)
+			var w := floorf(clampf((screen.y - top - VIEW_TOOLS_ROOM - gap * (rows - 1)) / rows / PowerupCard.ASPECT, 44.0, 80.0))
 			var h := roundf(w * PowerupCard.ASPECT)
 			for i in cards.size():
 				_put(cards[i], w, Vector2((i % 2) * (w + gap), (i / 2) * (h + gap)), Vector2.UP)
+			_effects_cell = Rect2((n % 2) * (w + gap), (n / 2) * (h + gap), w, h)
+			_place_effects_button()
 			_hand.custom_minimum_size = Vector2(w * 2.0 + gap, rows * h + (rows - 1) * gap)
 			_prompt.custom_minimum_size.x = 200.0
 		Mode.COLUMN:
 			var w := floorf(clampf(screen.x * 0.118, 112.0, COLUMN_CARD_WIDTH))  # Narrower where the board fills the width (tablets).
 			var h := roundf(w * PowerupCard.ASPECT)
-			# Room down to the Reset view button in the bottom-left corner.
-			var room := screen.y - top - 70.0
+			# Room down to the view buttons in the bottom-left corner.
+			var room := screen.y - top - VIEW_TOOLS_ROOM
 			var step := clampf((room - h) / maxf(n - 1, 1), 44.0, h + 8.0)
 			for i in cards.size():
 				_put(cards[i], w, Vector2(0, i * step), Vector2.RIGHT)
@@ -311,8 +323,13 @@ func _place_inspect() -> void:
 func _place_tray() -> void:
 	var screen := _layer.size
 	_rule.custom_minimum_size.x = clampf(screen.x - 64.0, 180.0, 300.0)
+	_rule.size = Vector2(_rule.custom_minimum_size.x, 0.0)  # Wraps the rule at its width before it's measured (else word by word)...
+	_rule.update_minimum_size()  # ...and drops the height cached from the narrow width.
 	var chips := _chips.get_combined_minimum_size()
-	_chip_scroll.custom_minimum_size = Vector2(maxf(chips.x, _rule.custom_minimum_size.x), minf(chips.y, maxf(screen.y * 0.5, 120.0)))
+	var rest := _tray.get_combined_minimum_size().y - _chip_scroll.get_combined_minimum_size().y  # The rule and the padding.
+	# Portrait: up to half the screen, above the Effects button. Landscape: beside it, as tall as fits.
+	var tall := screen.y * 0.5 if _mode == Mode.ROW else screen.y - 16.0 - rest
+	_chip_scroll.custom_minimum_size = Vector2(maxf(chips.x, _rule.custom_minimum_size.x), minf(chips.y, maxf(tall, 120.0)))
 	var b := _effects_button.get_global_rect()
 	var size := _tray.get_combined_minimum_size()
 	_tray.size = size
@@ -512,7 +529,7 @@ func _on_targeting_changed(prompt: String) -> void:
 	_prompt.visible = targeting
 	_prompt_label.text = prompt
 	_hand.visible = not targeting
-	_header.visible = not targeting and (_title.visible or _effects_button.visible)
+	_header.visible = _header_needed()
 	if not targeting and _playing == "":
 		_lower()
 
@@ -1534,6 +1551,40 @@ func _thumb(id: String) -> Control:
 
 # --- Effects tray --------------------------------------------------------------------------------
 
+## The header shows the title or the Effects button (when it isn't in the grid), never while
+## targeting.
+func _header_needed() -> bool:
+	return not _prompt.visible and (_title.visible or (_effects_button.visible and _effects_button.get_parent() == _header))
+
+
+## Short screens: the Effects button fills the width of its grid cell, centred in it.
+func _place_effects_button() -> void:
+	if _effects_button.get_parent() != _hand:
+		return
+	_effects_button.custom_minimum_size.x = _effects_cell.size.x
+	_effects_button.add_theme_font_size_override("font_size", int(clampf(_effects_cell.size.x * 0.22, 11.0, 14.0)))
+	_effects_button.size = _effects_button.get_combined_minimum_size()
+	_effects_button.position = _effects_cell.position + Vector2(0.0, floorf((_effects_cell.size.y - _effects_button.size.y) / 2.0))
+
+
+## In the grid the Effects button is a plain paper tile with slim padding, so it fits a small card's
+## width in every theme; in the header it's the theme's own Ghost button.
+func _style_effects_button(tile: bool) -> void:
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		if not tile:
+			_effects_button.remove_theme_stylebox_override(state)
+			continue
+		var style := ProfileUi.box(AppTheme.PAPER.darkened(0.08) if state.begins_with("hover") or state == "pressed" else AppTheme.PAPER, 10, 2, AppTheme.INK)
+		style.set_content_margin_all(4)
+		_effects_button.add_theme_stylebox_override(state, style)
+	_effects_button.add_theme_font_size_override("font_size", 15)  # The grid sizes its own to the cell.
+	for color: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		if tile:
+			_effects_button.add_theme_color_override(color, AppTheme.INK)
+		else:
+			_effects_button.remove_theme_color_override(color)
+
+
 func _toggle_tray() -> void:
 	_tray.visible = not _tray.visible
 	if _tray.visible:
@@ -1587,12 +1638,13 @@ func _refresh_chips() -> void:
 		chip.queue_free()
 	for c: Array in chips:
 		_chips.add_child(_chip(c[0], c[1], str(c[2])))
-	_effects_button.text = "Effects %d" % chips.size()
+	_effects_button.text = ("Effects\n%d" if _effects_button.get_parent() == _hand else "Effects %d") % chips.size()
 	_effects_button.visible = not chips.is_empty()
+	_place_effects_button()
 	if chips.size() > _chip_count and _effects_button.is_visible_in_tree():
 		AppTheme.pop_in(_effects_button)
 	_chip_count = chips.size()
-	_header.visible = not _prompt.visible and (_title.visible or _effects_button.visible)
+	_header.visible = _header_needed()
 	if chips.is_empty():
 		_tray.visible = false
 	elif _tray.visible:

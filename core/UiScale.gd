@@ -21,6 +21,8 @@ const BASE := Vector2(1280, 720)  # display/window/size of the project.
 ## CSS pixels per UI pixel we aim for: just under 1 on phones keeps the 1280-wide designs from
 ## needing too much width; tablets get roomier, slightly larger text.
 const PHONE_CSS_PER_UI := 0.92
+## Phones play in landscape, where height is short: a little smaller, so screens keep their rows.
+const PHONE_LANDSCAPE_CSS_PER_UI := 0.85
 const TABLET_CSS_PER_UI := 1.1
 const DESKTOP_MIN_CSS_PER_UI := 0.75
 const MAX_FACTOR := 3.5  ## Never blow the UI up more than this (tiny windows).
@@ -37,6 +39,7 @@ static var factor := 1.0
 static var _test_device := ""
 static var _text_size := ""
 static var _signals: UiScale
+static var _orientation_set := false
 
 
 static func signals() -> UiScale:
@@ -50,11 +53,14 @@ static func apply(tree: SceneTree) -> void:
 	var window := tree.root
 	var css := css_viewport(window)
 	kind = _kind_for(css)
+	if kind == "phone" and OS.has_feature("mobile") and not _orientation_set:
+		_orientation_set = true  # Native phone builds turn to landscape (the web shell asks the player to).
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_LANDSCAPE)
 	var fit := minf(css.x / BASE.x, css.y / BASE.y)  # CSS px per UI px before scaling.
 	var target := fit
 	match kind:
 		"phone":
-			target = PHONE_CSS_PER_UI
+			target = PHONE_LANDSCAPE_CSS_PER_UI if css.x > css.y else PHONE_CSS_PER_UI
 		"tablet":
 			target = TABLET_CSS_PER_UI
 		_:

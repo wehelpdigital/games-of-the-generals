@@ -146,8 +146,11 @@ func _marker_at(pos: Vector2) -> int:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
-		# As tall as the view needs at this width, so the map neither letterboxes nor overflows.
-		custom_minimum_size.y = clampf(roundf(size.x * _view.size.y / _view.size.x) + 8.0, 100.0, maxf(max_height, 100.0))
+		# As tall as the view needs at this width, so the map neither letterboxes nor overflows. Small
+		# changes are let be: a scroll bar coming and going would otherwise resize it back and forth.
+		var want := clampf(roundf(size.x * _view.size.y / _view.size.x) + 8.0, 100.0, maxf(max_height, 100.0))
+		if absf(want - custom_minimum_size.y) > 12.0:
+			custom_minimum_size.y = want
 		queue_redraw()
 
 

@@ -257,6 +257,7 @@ func _hand_row_shots(ui: UIRoot) -> void:
 			var tray: Array = binder._tray.get_children().filter(func(c: Node) -> bool: return c is PowerupCard)
 			check(tray.size() == 5 and tray.all(func(c: PowerupCard) -> bool: return _text_fits(c)),
 				"%s, %s: hand-row card text stays in its strips" % [pass_name, theme])
+			check(tray.all(func(c: PowerupCard) -> bool: return c.size.x >= 90.0), "%s, %s: hand-row cards are big enough to read" % [pass_name, theme])
 			var grid: Array = binder._cards.values().filter(func(c: PowerupCard) -> bool: return c.id in long_names)
 			check(grid.all(func(c: PowerupCard) -> bool: return _text_fits(c)), "%s, %s: binder card text stays in its strips" % [pass_name, theme])
 			if theme in ["candy", "pixel", "royal"]:

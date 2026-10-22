@@ -5,11 +5,13 @@ extends Screen
 ## against the AI; "Random" games deal 5 instead, and some games have powerups off).
 
 const GAP := 10.0
+const TRAY_GAP := 8.0
+const TRAY_MIN_CARD := 96.0  ## Narrower than this in one row of 5 (phones), the hand takes two rows.
 const FILTER_RARITIES := [["any", "Any rarity"], ["common", "Common"], ["rare", "Rare"], ["epic", "Epic"], ["legendary", "Legendary"], ["hand", "In my hand"]]
 
 var _page: Dictionary
 var _body: VBoxContainer
-var _tray: HBoxContainer
+var _tray: HFlowContainer
 var _status: Label
 var _shown_label: Label
 var _grid: GridContainer
@@ -68,8 +70,10 @@ func _build() -> void:
 	_status = AppTheme.label("", "MutedLabel", 15)
 	head.add_child(_status)
 	box.add_child(head)
-	_tray = AppTheme.hbox(int(GAP) - 2)
-	_tray.alignment = BoxContainer.ALIGNMENT_CENTER
+	_tray = HFlowContainer.new()
+	_tray.alignment = FlowContainer.ALIGNMENT_CENTER
+	_tray.add_theme_constant_override("h_separation", int(TRAY_GAP))
+	_tray.add_theme_constant_override("v_separation", int(TRAY_GAP))
 	box.add_child(_tray)
 	var actions := HFlowContainer.new()
 	actions.alignment = FlowContainer.ALIGNMENT_END
@@ -149,9 +153,13 @@ func _refresh() -> void:
 	_fill_tray(_content_width())
 
 
+## Your hand: one row of 5 where they fit at a readable size, else 3 over 2 bigger ones (phones).
 func _fill_tray(width: float) -> void:
 	ProfileUi.clear(_tray)
-	var slot_width := floorf(clampf((width - 30.0 - (GAP - 2.0) * 4.0) / 5.0, 44.0, 124.0))  # 30: the tray panel padding.
+	var room := width - 30.0  # 30: the tray panel padding.
+	var slots := PowerupLibrary.MAX_SLOTS
+	var per_row := slots if (room - TRAY_GAP * (slots - 1)) / slots >= TRAY_MIN_CARD else ceili(slots / 2.0)
+	var slot_width := floorf(clampf((room - TRAY_GAP * (per_row - 1)) / per_row, 44.0, 124.0))
 	for i in PowerupLibrary.MAX_SLOTS:
 		if i < _selected.size():
 			var card := PowerupCard.new(_selected[i], slot_width)

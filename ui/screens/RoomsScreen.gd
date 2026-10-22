@@ -155,15 +155,20 @@ func _room_row(room: Dictionary) -> PanelContainer:
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title.clip_text = true
 	info.add_child(title)
+	# The host's level as a badge (insignia and name), so players can decide before joining.
+	var who := AppTheme.hbox(8)
 	var tier: Variant = host.get("rank_tier")
-	var by := "by %s" % str(host.get("username", "?"))
 	if tier != null:
-		by += "  ·  %s" % PlayerRanks.name_of(tier)
-	by += "  ·  %s" % _ago(str(room.get("created_at", "")))
-	var sub := AppTheme.label(by, "MutedLabel", 15)
+		var level := LevelPill.make(tier, UiScale.narrow(self), 13 if UiScale.narrow(self) else 14)
+		level.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		who.add_child(level)
+	var sub := AppTheme.label("by %s  ·  %s" % [str(host.get("username", "?")), _ago(str(room.get("created_at", "")))], "MutedLabel", 15)
 	sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	sub.clip_text = true
-	info.add_child(sub)
+	sub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	who.add_child(sub)
+	info.add_child(who)
 	line.add_child(info)
 	var rules := GameOptions.mode_pill(str(room.get("powerup_mode", PowerupLibrary.MODE_SELECT)), 13, UiScale.narrow(self))
 	if UiScale.narrow(self):

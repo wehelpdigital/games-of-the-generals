@@ -418,6 +418,8 @@ func _player_label(player: Variant, fallback: String) -> String:
 	if not player is Dictionary:
 		return fallback
 	var text := str(player.get("username", fallback))
+	if player.get("rank_tier") != null:
+		text += "  ·  %s" % PlayerRanks.short_of(player["rank_tier"])  # Their level (e.g. BGEN).
 	var title := Economy.title_of(player)
 	if title != "":
 		text += "  \"%s\"" % title

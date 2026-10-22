@@ -21,10 +21,14 @@ func _ready() -> void:
 	var box := AppTheme.vbox(14)
 	_card.add_child(box)
 
-	var header := AppTheme.hbox(10)
-	header.add_child(AppTheme.label("Global Lobby", "HeadingLabel"))
-	header.add_child(AppTheme.spacer())
+	var header := HFlowContainer.new()  # Title and live pill; the pill wraps under on phones.
+	header.add_theme_constant_override("h_separation", 10)
+	header.add_theme_constant_override("v_separation", 6)
+	var heading := AppTheme.label("Global Lobby", "HeadingLabel")
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(heading)
 	_live = AppTheme.pill("CONNECTING", AppTheme.MUTED)
+	_live.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(_live)
 	box.add_child(header)
 
@@ -33,10 +37,13 @@ func _ready() -> void:
 		[["Custom Rooms", "Secondary", func() -> void: ui.show_screen("rooms", {"back": "lobby"})], ["Host Match", "Ghost", _create_match]],
 		[["Play with Friends", "Success", func() -> void: ui.show_screen("friends", {"back": "lobby"})]],
 	]
+	var narrow := UiScale.narrow(self)
 	for row_specs: Array in specs:
-		var actions := AppTheme.hbox(10)
+		var actions := AppTheme.hbox(8 if narrow else 10)
 		for spec: Array in row_specs:
-			var b := AppTheme.button(spec[0], spec[1], spec[2], 58)
+			var b := AppTheme.button(spec[0], spec[1], spec[2], 50 if narrow else 58)
+			if narrow:
+				b.add_theme_font_size_override("font_size", 19)  # Phones: two buttons fit a row.
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			_buttons.append(b)
 			actions.add_child(b)
@@ -74,6 +81,7 @@ func _ready() -> void:
 
 
 func open(_args: Dictionary) -> void:
+	AppTheme.set_card_padding(_card, UiScale.narrow(self))  # In the tree, so the card has its style.
 	AppTheme.pop_in(_card)
 	_set_live(ReverbManager.is_subscribed(LOBBY_CHANNEL))
 	_poll.start()
@@ -123,19 +131,28 @@ func _match_row(entry: Dictionary) -> PanelContainer:
 	row.add_child(line)
 	var host: Dictionary = entry.get("host", {})
 	var username := str(host.get("username", "?"))
-	var avatar := AvatarView.new(44.0)
+	var narrow := UiScale.narrow(self)
+	var avatar := AvatarView.new(36.0 if narrow else 44.0)
 	avatar.set_user(host)
 	line.add_child(avatar)
 	var info := AppTheme.vbox(0)
 	var is_room: bool = entry.get("is_room", false) or entry.get("name") != null or entry.get("room_name") != null
 	var title := str(entry.get("name", entry.get("room_name", ""))) if is_room else username
 	info.add_child(AppTheme.label(title if title != "" else username, "", 22))
-	var sub := "ELO %s" % AppTheme.num(host.get("elo", "?"))
-	if is_room:
-		sub = "by " + username
-	elif host.get("rank_tier") != null:
-		sub = PlayerRanks.name_of(host["rank_tier"])
-	info.add_child(AppTheme.label("%s  ·  %s" % [sub, _ago(str(entry.get("created_at", "")))], "MutedLabel", 16))
+	# The host's level, and who a bracketed quick match takes, so players can decide before joining.
+	var who := HFlowContainer.new()
+	who.add_theme_constant_override("h_separation", 8)
+	who.add_theme_constant_override("v_separation", 4)
+	if host.get("rank_tier") != null:
+		who.add_child(LevelPill.make(host["rank_tier"], narrow))
+	var bracket := str(entry.get("bracket", BracketPicker.ANY))
+	if bracket != BracketPicker.ANY:
+		var takes := AppTheme.pill("%s ONLY" % BracketPicker.title_of(bracket).to_upper(), AppTheme.BLUE.darkened(0.2), Color.WHITE, 12)
+		takes.tooltip_text = "This quick match only takes players in this bracket."
+		who.add_child(takes)
+	var sub := ("by " + username) if is_room else "ELO %s" % AppTheme.num(host.get("elo", "?"))
+	who.add_child(AppTheme.label("%s  ·  %s" % [sub, _ago(str(entry.get("created_at", "")))], "MutedLabel", 16))
+	info.add_child(who)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(info)
 	if entry.get("has_password", false):
@@ -148,8 +165,17 @@ func _match_row(entry: Dictionary) -> PanelContainer:
 		lock.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		line.add_child(lock)
 	var id := int(entry.get("id", 0))
-	line.add_child(GameOptions.mode_pill(str(entry.get("powerup_mode", PowerupLibrary.MODE_SELECT))))
-	var join := AppTheme.button("Join", "Success", _join_entry.bind(entry) if is_room else _join.bind(id, str(entry.get("powerup_mode", PowerupLibrary.MODE_SELECT))), 46)
+	var rules := GameOptions.mode_pill(str(entry.get("powerup_mode", PowerupLibrary.MODE_SELECT)), 13, narrow)
+	rules.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if narrow:
+		rules.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		who.add_child(rules)  # Phones: the rules sit with the level, under the name.
+	else:
+		line.add_child(rules)
+	var join := AppTheme.button("Join", "Success", _join_entry.bind(entry) if is_room else _join.bind(id, str(entry.get("powerup_mode", PowerupLibrary.MODE_SELECT))), 42 if narrow else 46)
+	if narrow:
+		join.add_theme_font_size_override("font_size", 19)
+	join.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_buttons.append(join)
 	line.add_child(join)
 	return row
@@ -179,7 +205,8 @@ func _quick_match() -> void:
 		"title": "Quick Match",
 		"subtitle": "You'll face someone who picked the same powerup rules.",
 		"confirm": "Find match",
-	}, func(mode: String) -> void: _run(GameSession.find_match.bind(mode)))
+		"extra": BracketPicker.new(ui),  # Who to face: any level, near yours, or a level bracket.
+	}, func(mode: String) -> void: _run(Social.quick_match.bind(mode, BracketPicker.saved(ui))))
 
 
 func _create_match() -> void:

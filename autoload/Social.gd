@@ -30,6 +30,7 @@ const SHOUTOUT_LAYER := 60
 const RECENT_SHOUTOUTS := 3  # Shown to late joiners at start-up.
 const TOAST_LAYER := 65
 const INVITE_POLL_SECONDS := 15.0  # Without realtime, pending invites are polled this often.
+const WIDEN_AFTER_SECONDS := 30.0  # A bracketed quick match offers to widen after this long.
 const REPORT_REASONS := [
 	["cheating", "Cheating"], ["harassment", "Harassment or bullying"],
 	["inappropriate_name", "Inappropriate name"], ["inappropriate_photo", "Inappropriate photo"],
@@ -55,6 +56,8 @@ var _connecting := false
 var _seen_invites: Dictionary = {}  # invite id -> true, so realtime and polling show each once
 var _pending_link: Dictionary = {}  # {room, code} from a shared link, used once logged in
 var _invite_poll := INVITE_POLL_SECONDS
+## The quick match you're waiting in: {id, bracket, since (msec), offered}.
+var _quick: Dictionary = {}
 
 
 func _ready() -> void:
@@ -109,6 +112,7 @@ func _start() -> void:
 func _process(delta: float) -> void:
 	if not ApiManager.is_logged_in() or not auto_connect:
 		return
+	_check_widen()
 	if _user_channel != "" and ReverbManager.is_subscribed(_user_channel):
 		return  # Invites arrive in realtime.
 	_invite_poll -= delta
@@ -317,6 +321,67 @@ func join_room(id: int, password: String) -> Dictionary:
 	var body := {"password": password} if password != "" else {}
 	var request := func() -> Dictionary: return await ApiManager.request(HTTPClient.METHOD_POST, "/api/rooms/%d/join" % id, body)
 	return friendly(await GameSession._online_request(request))
+
+
+## Quick match: joins the oldest waiting game whose host and you accept each other (same powerup
+## rules, compatible level brackets), else hosts one that waits with your bracket. Brackets:
+## "any", "near", "enlisted", "junior", "senior", "generals" (see BracketPicker).
+func quick_match(mode := PowerupLibrary.MODE_SELECT, bracket := BracketPicker.ANY) -> Dictionary:
+	var body := {"powerup_mode": mode, "bracket": bracket}
+	var request := func() -> Dictionary: return await ApiManager.request(HTTPClient.METHOD_POST, "/api/games", body)
+	var res := friendly(await GameSession._online_request(request))
+	if res.ok:
+		_track_quick(res, bracket)
+	return res
+
+
+## A waiting quick match takes a wider bracket (by default anyone). The server moves you into
+## another waiting player's game when that now fits.
+func widen_search(bracket := BracketPicker.ANY) -> Dictionary:
+	var id := int(_quick.get("id", 0))
+	if id <= 0:
+		return {"ok": false, "status": 0, "data": {}, "error": "You're not waiting for a quick match."}
+	var request := func() -> Dictionary: return await ApiManager.request(HTTPClient.METHOD_POST, "/api/games/%d/bracket" % id, {"bracket": bracket})
+	var res := friendly(await GameSession._online_request(request))
+	if res.ok:
+		_track_quick(res, bracket)
+	return res
+
+
+func _track_quick(res: Dictionary, bracket: String) -> void:
+	var view: Dictionary = res.data.get("match") if res.data.get("match") is Dictionary else {}
+	_quick = {"id": int(view.get("id", 0)), "bracket": str(res.data.get("bracket", bracket)),
+		"since": Time.get_ticks_msec(), "offered": false}
+	toasts.dismiss("widen")
+
+
+## After a while in a bracketed quick match with nobody joining, offer to widen the search (the
+## player decides; nothing widens by itself).
+func _check_widen() -> void:
+	if _quick.is_empty():
+		return
+	var view := GameSession.match_view
+	if int(view.get("id", 0)) != int(_quick["id"]) or str(view.get("status", "")) != "waiting":
+		toasts.dismiss("widen")
+		if int(view.get("id", 0)) != int(_quick["id"]) or str(view.get("status", "")) not in ["", "waiting"]:
+			_quick = {}  # Matched, or left: nothing to widen.
+		return
+	if bool(_quick["offered"]) or str(_quick["bracket"]) == BracketPicker.ANY:
+		return
+	if Time.get_ticks_msec() - int(_quick["since"]) < WIDEN_AFTER_SECONDS * 1000.0:
+		return
+	_quick["offered"] = true
+	toasts.show_offer({
+		"key": "widen", "user": ApiManager.user, "seconds": 60,
+		"title": "No one in %s yet. Widen the search to any level?" % BracketPicker.title_of(str(_quick["bracket"])),
+		"accept_text": "Widen", "decline_text": "Keep waiting", "accept": _widen_from_toast,
+	})
+
+
+func _widen_from_toast() -> void:
+	var res := await widen_search(BracketPicker.ANY)
+	if not res.ok and _ui():
+		_ui().toast(res.error, AppTheme.RED)
 
 
 ## Joins the ranked queue with the chosen powerup rules (you're only paired with the same).

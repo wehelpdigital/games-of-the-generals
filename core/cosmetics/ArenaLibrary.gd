@@ -362,6 +362,16 @@ const ARENAS := {
 		"ground": {"pattern": 12, "a": Color("5fae36"), "b": Color("7fb4c4"), "c": Color("7a8a4a"), "glow": Color("ffffff"), "glow_strength": 0.4, "scale": 1.0},
 		"particles": "mist",
 	},
+	"chocolate_hills": {
+		"name": "Chocolate Hills", "rarity": "epic", "collection": "pinoy_life",
+		"desc": "Hundreds of round hills, browned like chocolate in the dry season, rolling away over green plains. A viewing deck tops the tallest, and a tarsier watches your game from a branch.",
+		"swatch": [Color("8a5a2e"), Color("5fa83e"), Color("4aa8ff")],
+		"sky": [Color("4aa8ff"), Color("e8f6ff"), Color("8fcf5a")], "ambient": Color("eef4e8"), "ambient_energy": 0.66,
+		"light": Color("fff6e0"), "light_energy": 0.26,
+		"fog": Color("e2eef4"), "fog_range": Vector2(45.0, 160.0),
+		"ground": {"pattern": 2, "a": Color("86c850"), "b": Color("6fb440"), "c": Color("ffe27a"), "scale": 0.6},
+		"particles": "",
+	},
 }
 
 

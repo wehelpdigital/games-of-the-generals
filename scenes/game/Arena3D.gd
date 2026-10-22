@@ -1325,6 +1325,12 @@ func _off_tables(at: Vector3, margin := 1.2) -> bool:
 	return true
 
 
+## True for spots in front of the board on white's side, where the shop picture's and the hero
+## camera look in: tall props stay out of there so they never stand between camera and board.
+func _in_front(at: Vector3) -> bool:
+	return at.z > 7.5 and absf(at.x) < 9.0 + (at.z - 7.5) * 0.7
+
+
 ## Like _ring, but only between angles a0..a1 (radians; 0 = +x, PI/2 = +z toward white's camera)
 ## and never in the table-decor zones.
 func _arc_ring(count: int, r_min: float, r_max: float, a0: float, a1: float) -> Array[Vector3]:
@@ -1425,7 +1431,7 @@ func _bunting(a: Vector3, b: Vector3, sag: float, rope: String, flags: Array, co
 		_put(flags[i % flags.size()], tri, at, yaw)
 
 
-## A palm: a leaning trunk in rings, a crown of drooping fronds and coconuts.
+## A palm: a curving trunk, a crown of flat fronds that rise and then droop, and coconuts.
 func _palm(at: Vector3, h: float, trunk: String, frond: String, nut: String) -> void:
 	var lean := Vector3(_rng.randf_range(-0.18, 0.18), 0, _rng.randf_range(-0.18, 0.18))
 	var pts: Array = []
@@ -1434,14 +1440,16 @@ func _palm(at: Vector3, h: float, trunk: String, frond: String, nut: String) -> 
 		pts.append(at + Vector3(lean.z * h * t * t * 1.4, GROUND_Y + h * t, -lean.x * h * t * t * 1.4))
 	_put(trunk, _tube(pts, 0.22, 7, 0.65), Vector3.ZERO)
 	var top: Vector3 = pts[5]
+	var inner := _slab(PackedVector2Array([Vector2(0.0, -0.12), Vector2(1.3, -0.36), Vector2(1.3, 0.36), Vector2(0.0, 0.12)]), 0.06, 0.02)
+	var outer := _slab(PackedVector2Array([Vector2(0.0, -0.36), Vector2(0.7, -0.3), Vector2(1.5, 0.0), Vector2(0.7, 0.3), Vector2(0.0, 0.36)]), 0.06, 0.02)
+	var flat := Basis(Vector3.RIGHT, PI / 2.0)
 	for k in 7:
 		var yaw := TAU * k / 7.0 + _rng.randf() * 0.3
-		var out := Vector3(cos(yaw), 0, sin(yaw))
-		var leaf: Array = []
-		for j in 5:
-			var s := j / 4.0
-			leaf.append(top + out * (0.25 + s * 2.1) + Vector3(0, 0.25 + 0.45 * s - 1.1 * s * s, 0))
-		_put(frond, _tube(leaf, 0.24, 4, 0.2), Vector3.ZERO, 0.0, Vector3(1.0, 0.45, 1.0))
+		var turn := Basis(Vector3.UP, yaw)
+		var rise := turn * flat * Basis(Vector3.UP, -0.35)
+		_append(frond, inner, Transform3D(rise, top + Vector3(0, 0.1, 0)))
+		var tip: Vector3 = top + Vector3(0, 0.1, 0) + rise * Vector3(1.25, 0, 0)
+		_append(frond, outer, Transform3D(turn * flat * Basis(Vector3.UP, 0.75), tip))
 	for k in 3:
 		_put(nut, _sphere(0.17), top + Vector3(cos(k * 2.1) * 0.22, -0.2, sin(k * 2.1) * 0.22))
 
@@ -1585,6 +1593,97 @@ func _decor_rice_terraces() -> void:
 	var horn := _toon("rt_horn", Color("3a3436"), 0.04)
 	_carabao(Vector3(-4.0, 0, -13.5), 0.6, hide, snout, horn)
 	_carabao(Vector3(12.5, 0, -6.0), -2.2, hide, snout, horn)
+
+
+# --- Chocolate Hills -----------------------------------------------------------------------------
+
+func _decor_chocolate_hills() -> void:
+	# Round grassy hills by the hundred, browned like chocolate in the dry season, rolling away over
+	# green plains. A viewing deck with its stair crowns the tallest; a tarsier watches the game
+	# from a branch beside the table.
+	var browns := [_toon("ch_hill_a", Color("8a5a2e"), 0.07), _toon("ch_hill_b", Color("7a4c26"), 0.07), _toon("ch_hill_c", Color("9c6a38"), 0.07)]
+	var skirt := _toon("ch_skirt", Color("5fa83e"), 0.07)
+	var hill := func(at: Vector3, r: float, h: float, segments: int) -> PackedVector2Array:
+		var profile := PackedVector2Array([Vector2(r, 0.0), Vector2(r * 0.9, h * 0.16), Vector2(r * 0.74, h * 0.42), Vector2(r * 0.52, h * 0.7),
+			Vector2(r * 0.28, h * 0.92), Vector2(0.0, h)])
+		_put(browns[_rng.randi() % browns.size()], _lathe(profile, segments), at + Vector3(0, GROUND_Y - 0.1, 0), _rng.randf() * TAU)
+		_put(skirt, _lathe(PackedVector2Array([Vector2(r * 1.1, 0.0), Vector2(r * 0.95, h * 0.13), Vector2(r * 0.86, h * 0.2)]), segments),
+			at + Vector3(0, GROUND_Y - 0.1, 0))
+		return profile
+	# The tallest, behind the table, with a viewing deck and a stair up the side facing it.
+	var tall := Vector3(3.0, 0.0, -31.0)
+	var profile: PackedVector2Array = hill.call(tall, 5.6, 8.0, 14)
+	var white := _toon("ch_deck", Color("f6f2ea"), 0.05)
+	var red := _toon("ch_deck_roof", Color("c8402e"), 0.05)
+	var top := tall + Vector3(0, GROUND_Y - 0.1 + 8.0, 0)
+	_put(white, _cyl(1.6, 1.8, 0.5, 10), top + Vector3(0, 0.1, 0))
+	for k in 6:
+		var a := TAU * k / 6.0
+		_put(white, _cyl(0.09, 0.09, 1.6, 5), top + Vector3(cos(a) * 1.4, 1.1, sin(a) * 1.4))
+	_put(red, _cyl(0.0, 2.2, 1.0, 6), top + Vector3(0, 2.3, 0))
+	var toward := Vector3(-tall.x, 0, -tall.z).normalized()
+	for k in 18:
+		var t := k / 17.0 * 4.999
+		var p := profile[int(t)].lerp(profile[int(t) + 1], t - floorf(t))
+		_put(white, _box(Vector3(1.1, 0.14, 0.55)), tall + toward * (p.x + 0.15) + Vector3(0, GROUND_Y - 0.04 + p.y, 0), atan2(toward.x, toward.z))
+	# The rest, rolling away in rings.
+	var bands := [[10, 15.0, 22.0, 2.4, 3.4, 12], [18, 25.0, 40.0, 3.6, 5.2, 12], [24, 46.0, 70.0, 5.0, 8.0, 10], [22, 76.0, 100.0, 7.0, 10.5, 10]]
+	for band: Array in bands:
+		for at in _ring(band[0], band[1], band[2]):
+			if not _off_tables(at, 3.0) or at.distance_to(tall) < 10.0 or (at.length() < 30.0 and _in_front(at)):
+				continue
+			var r := _rng.randf_range(band[3], band[4])
+			hill.call(at, r, r * _rng.randf_range(1.0, 1.35), band[5])
+	# Palms and round trees on the plain between the hills.
+	var trunk := _toon("ch_palm", Color("a8783a"), 0.04)
+	var frond := _toon("ch_frond", Color("3fa04a"), 0.04)
+	var nut := _toon("ch_nut", Color("6a4a22"), 0.03)
+	for at in _arc_ring(9, 13.0, 21.0, 0.0, TAU):
+		if not _in_front(at):
+			_palm(at, _rng.randf_range(3.4, 4.6), trunk, frond, nut)
+	var bark := _toon("ch_bark", Color("6a4a2a"), 0.04)
+	var crowns := [_toon("ch_crown_a", Color("3f8f3a"), 0.05), _toon("ch_crown_b", Color("5aaa44"), 0.05)]
+	for at in _arc_ring(10, 22.0, 34.0, 0.0, TAU):
+		_round_tree(at, _rng.randf_range(1.1, 1.6), bark, crowns)
+	# Wildflowers and stones near the table.
+	var stem := _toon("ch_stem", Color("4f9a3a"), 0.0)
+	var petals := [_toon("ch_flower_y", Color("ffd83a"), 0.03), _toon("ch_flower_p", Color("ff7ab0"), 0.03), _toon("ch_flower_w", Color("ffffff"), 0.03)]
+	for at in _arc_ring(12, 8.6, 12.5, 0.0, TAU):
+		for k in 4:
+			var off := Vector3(_rng.randf_range(-0.5, 0.5), 0, _rng.randf_range(-0.5, 0.5))
+			_put(stem, _cyl(0.02, 0.03, 0.5, 4), at + off + Vector3(0, GROUND_Y + 0.25, 0))
+			_put(petals[(k + int(at.x)) % petals.size()], _sphere(0.12), at + off + Vector3(0, GROUND_Y + 0.52, 0), 0.0, Vector3(1.0, 0.6, 1.0))
+	var stone := _toon("ch_stone", Color("b8ae9a"), 0.05)
+	for at in _arc_ring(7, 9.0, 13.0, 0.0, TAU):
+		_put(stone, _sphere(1.0), at + Vector3(0, GROUND_Y + 0.05, 0), _rng.randf() * TAU, _vary(0.45, 0.25, 0.35))
+	# Puffy clouds.
+	var cloud := _toon("ch_cloud", Color("ffffff"), 0.04)
+	for i in 7:
+		var c := Vector3(-48.0 + i * 16.0, 24.0 + (i % 3) * 3.0, -58.0 - (i % 2) * 10.0)
+		for k in 4:
+			_put(cloud, _sphere(2.2 + (k % 2) * 0.8), c + Vector3(-3.0 + k * 2.0, (k % 2) * 0.9, 0))
+	# The tarsier on its branch, big eyes on the board.
+	var at := Vector3(-12.6, 0.0, -1.8)
+	var wood := _toon("ch_branch", Color("6a4a2a"), 0.04)
+	_put(wood, _cyl(0.22, 0.32, 1.3, 7), at + Vector3(0, GROUND_Y + 0.65, 0))
+	var branch_end := at + Vector3(1.1, GROUND_Y + 1.7, 0.2)
+	_put(wood, _tube([at + Vector3(0, GROUND_Y + 1.2, 0), at + Vector3(0.5, GROUND_Y + 1.5, 0.1), branch_end], 0.09, 5), Vector3.ZERO)
+	_put(_toon("ch_leaf", Color("5aaa44"), 0.04), _sphere(0.3), branch_end + Vector3(0.1, 0.05, 0), 0.0, Vector3(1.0, 0.5, 0.7))
+	var fur := _toon("ch_tarsier", Color("9a8a76"), 0.04)
+	var eye := _toon("ch_eye", Color("f2c43a"), 0.02)
+	var pupil := _toon("ch_pupil", Color("1d1736"), 0.0)
+	var seat := at + Vector3(0.55, GROUND_Y + 1.62, 0.1)
+	var face := Vector3(-at.x, 0, -at.z).normalized()
+	var across := Vector3(face.z, 0, -face.x)
+	_put(fur, _sphere(0.26), seat + Vector3(0, 0.2, 0), 0.0, Vector3(1.0, 1.25, 1.0))
+	var head := seat + Vector3(0, 0.62, 0)
+	_put(fur, _sphere(0.27), head)
+	for side: float in [-1.0, 1.0]:
+		_put(fur, _sphere(0.12), head + across * side * 0.22 + Vector3(0, 0.2, 0), 0.0, Vector3(0.6, 1.0, 1.0))
+		_put(eye, _sphere(0.12), head + face * 0.18 + across * side * 0.12 + Vector3(0, 0.03, 0))
+		_put(pupil, _sphere(0.065), head + face * 0.28 + across * side * 0.12 + Vector3(0, 0.03, 0))
+		_put(fur, _tube([seat + across * side * 0.18 + Vector3(0, 0.3, 0), seat + face * 0.2 + across * side * 0.22 + Vector3(0, 0.05, 0)], 0.045, 4), Vector3.ZERO)
+	_put(fur, _tube([seat + Vector3(0, 0.0, 0) - face * 0.15, seat - face * 0.2 + Vector3(0, -0.6, 0), seat - face * 0.05 + Vector3(0, -1.0, 0.1)], 0.03, 4, 0.5), Vector3.ZERO)
 
 
 func _particles(preset: String) -> CPUParticles3D:

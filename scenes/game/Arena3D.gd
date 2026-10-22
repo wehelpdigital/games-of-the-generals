@@ -2358,6 +2358,133 @@ func _decor_lantern_street() -> void:
 	_put(_glow("ls_moon", Color("fff0d0"), 1.3), _sphere(6.0), Vector3(-30.0, 26.0, -70.0))
 
 
+# --- Rose Garden ---------------------------------------------------------------------------------
+
+func _decor_rose_garden() -> void:
+	# A garden in bloom at sunset: heart-shaped topiaries, rose bushes and arches, hedges, a white
+	# gazebo, a fountain, two swans on a pond and heart balloons floating overhead.
+	var hedge := _toon("rg_hedge", Color("3f9a4a"), 0.06)
+	var hedge_top := _toon("rg_hedge_top", Color("5ab85a"), 0.04)
+	var roses := [_toon("rg_rose_red", Color("e8243e"), 0.03), _toon("rg_rose_pink", Color("ff7aa8"), 0.03), _toon("rg_rose_white", Color("fff4f0"), 0.03)]
+	var white := _toon("rg_white", Color("fff8f4"), 0.05)
+	var pink := _toon("rg_pink", Color("ffb8cc"), 0.04)
+	var pot := _toon("rg_pot", Color("d8744a"), 0.04)
+	var heart := _heart_poly(1.0)
+	# Heart topiaries in pots round the table.
+	for at in _arc_ring(7, 9.5, 12.0, 0.0, TAU):
+		if _in_front(at):
+			continue
+		var yaw := atan2(-at.x, -at.z)
+		_put(pot, _lathe(PackedVector2Array([Vector2(0.35, 0.0), Vector2(0.5, 0.55), Vector2(0.55, 0.62), Vector2(0.0, 0.62)]), 10), at + Vector3(0, GROUND_Y, 0))
+		_put(_toon("rg_stem", Color("6a4a2a"), 0.03), _cyl(0.06, 0.08, 0.7, 5), at + Vector3(0, GROUND_Y + 0.95, 0))
+		_put(hedge, _slab(heart, 0.7, 0.18), at + Vector3(0, GROUND_Y + 1.85, 0), yaw, Vector3(1.6, 1.6, 1.0))
+		for k in 5:
+			var p := heart[k * 8] * 1.6 * 0.8
+			_put(roses[k % 3], _sphere(0.13), at + Vector3(0, GROUND_Y + 1.85, 0) + Vector3(cos(yaw), 0, -sin(yaw)) * p.x + Vector3(0, p.y, 0) + Vector3(sin(yaw), 0, cos(yaw)) * 0.38)
+	# Rose bushes.
+	var leaf := _toon("rg_bush", Color("4a9a3e"), 0.05)
+	for at in _arc_ring(12, 12.5, 15.0, 0.0, TAU):
+		if _in_front(at):
+			continue
+		_put(leaf, _sphere(0.8), at + Vector3(0, GROUND_Y + 0.6, 0), 0.0, Vector3(1.2, 0.9, 1.2))
+		for k in 6:
+			var a := TAU * k / 6.0 + _rng.randf()
+			_put(roses[(k + int(at.x)) % 3], _sphere(0.17), at + Vector3(cos(a) * 0.7, GROUND_Y + 0.75 + (k % 2) * 0.35, sin(a) * 0.7))
+	# Hedge rings with openings, and rose arches over the paths.
+	var flowers := [roses[0], roses[1], roses[2], _toon("rg_flower_y", Color("ffd83a"), 0.02), _toon("rg_flower_l", Color("c89aff"), 0.02)]
+	var ball := _toon("rg_topiary", Color("4aa848"), 0.05)
+	for ring: Array in [[18.5, 25], [23.0, 30]]:
+		var r: float = ring[0]
+		var segs: int = ring[1]
+		for k in segs:
+			var a := TAU * (k + 0.5) / segs
+			var at := Vector3(cos(a), 0, sin(a)) * r
+			if _in_front(at):
+				continue
+			if k % 5 == 0:
+				for side: float in [-1.0, 1.0]:
+					var post := Vector3(cos(a + side * PI / segs), 0, sin(a + side * PI / segs)) * r
+					_put(ball, _sphere(0.6), post + Vector3(0, GROUND_Y + 1.6, 0))
+				continue
+			var len := TAU * r / segs + 0.05
+			_put(hedge, _box(Vector3(len, 1.0, 0.9)), at + Vector3(0, GROUND_Y + 0.5, 0), -a + PI / 2.0)
+			_put(hedge_top, _box(Vector3(len, 0.12, 0.92)), at + Vector3(0, GROUND_Y + 1.02, 0), -a + PI / 2.0)
+			if r < 20.0:
+				for i in 4:
+					var fa := a + (i - 1.5) * (len / r) * 0.22
+					var bed := Vector3(cos(fa), 0, sin(fa)) * (r - 1.0)
+					_put(flowers[(k + i) % flowers.size()], _sphere(0.2), bed + Vector3(0, GROUND_Y + 0.2, 0), 0.0, Vector3(1.0, 0.8, 1.0))
+					_put(flowers[(k + i + 2) % flowers.size()], _sphere(0.17), bed + Vector3(cos(fa), 0, sin(fa)) * -0.45 + Vector3(0, GROUND_Y + 0.17, 0))
+	for k in 5:
+		var a := TAU * (k * 5 + 0.5) / 25.0
+		var at := Vector3(cos(a), 0, sin(a)) * 18.5
+		if _in_front(at):
+			continue
+		var arc: Array = []
+		var across := Vector3(-sin(a), 0, cos(a))
+		for i in 13:
+			var t := PI * i / 12.0
+			arc.append(at + across * cos(t) * 1.4 + Vector3(0, GROUND_Y + 1.6 + sin(t) * 1.6, 0))
+		_put(white, _tube(arc, 0.1, 5), Vector3.ZERO)
+		for side: float in [-1.0, 1.0]:
+			_put(white, _cyl(0.1, 0.1, 1.6, 5), at + across * side * 1.4 + Vector3(0, GROUND_Y + 0.8, 0))
+		for i in 11:
+			_put(roses[i % 3], _sphere(0.2), (arc[i + 1] as Vector3) + Vector3(0, 0.08, 0))
+			_put(leaf, _sphere(0.16), (arc[i + 1] as Vector3) + Vector3(0, -0.1, 0.12))
+	# The gazebo.
+	var gz := Vector3(0, 0, -29.0)
+	_put(white, _frustum8(4.0, 3.7, 0.8), gz + Vector3(0, GROUND_Y + 0.4, 0))
+	for k in 8:
+		var a := TAU * k / 8.0
+		_put(white, _cyl(0.16, 0.18, 3.4, 8), gz + Vector3(cos(a) * 3.2, GROUND_Y + 2.5, sin(a) * 3.2))
+		var b := TAU * (k + 0.5) / 8.0
+		if k != 1:
+			_put(white, _box(Vector3(0.1, 0.6, 2.3)), gz + Vector3(cos(b) * 3.05, GROUND_Y + 1.2, sin(b) * 3.05), b)
+	_put(pink, _torus(3.3, 3.75, 24), gz + Vector3(0, GROUND_Y + 4.2, 0))
+	_put(white, _lathe(PackedVector2Array([Vector2(4.2, 0.0), Vector2(3.8, 0.5), Vector2(2.6, 1.6), Vector2(1.2, 2.5), Vector2(0.0, 2.8)]), 16), gz + Vector3(0, GROUND_Y + 4.3, 0))
+	_put(roses[0], _slab(heart, 0.3, 0.06), gz + Vector3(0, GROUND_Y + 7.6, 0), 0.0, Vector3(0.9, 0.9, 1.0))
+	# The fountain.
+	var fn := Vector3(7.0, 0, -13.5)
+	var water := _glow("rg_water", Color("bfe8ff"), 1.0)
+	_put(white, _lathe(PackedVector2Array([Vector2(2.6, 0.0), Vector2(2.7, 0.6), Vector2(2.4, 0.7), Vector2(0.0, 0.7)]), 18), fn + Vector3(0, GROUND_Y, 0))
+	_put(water, _cyl(2.3, 2.3, 0.08, 18), fn + Vector3(0, GROUND_Y + 0.68, 0))
+	_put(white, _cyl(0.25, 0.35, 1.6, 8), fn + Vector3(0, GROUND_Y + 1.4, 0))
+	_put(white, _lathe(PackedVector2Array([Vector2(0.3, 0.0), Vector2(1.2, 0.3), Vector2(1.25, 0.45), Vector2(0.0, 0.45)]), 14), fn + Vector3(0, GROUND_Y + 2.2, 0))
+	_put(water, _cyl(1.1, 1.1, 0.06, 14), fn + Vector3(0, GROUND_Y + 2.62, 0))
+	_put(water, _cyl(0.06, 0.1, 1.3, 6), fn + Vector3(0, GROUND_Y + 3.3, 0))
+	_put(pink, _slab(heart, 0.25, 0.05), fn + Vector3(0, GROUND_Y + 4.2, 0), atan2(-fn.x, -fn.z), Vector3(0.7, 0.7, 1.0))
+	# Two swans on a pond, necks making a heart.
+	var pond := Vector3(-6.8, 0, -14.0)
+	_put(_toon("rg_pond", Color("7fc8e8"), 0.04), _cyl(2.6, 2.6, 0.06, 24), pond + Vector3(0, GROUND_Y + 0.02, 0))
+	_put(_toon("rg_pond_edge", Color("d8d0c4"), 0.04), _torus(2.5, 2.9, 28), pond + Vector3(0, GROUND_Y + 0.06, 0), 0.0, Vector3(1.0, 0.6, 1.0))
+	var swan := _toon("rg_swan", Color("fffcf8"), 0.04)
+	var beak := _toon("rg_beak", Color("ff8a2a"), 0.02)
+	for side: float in [-1.0, 1.0]:
+		var at := pond + Vector3(side * 0.9, GROUND_Y + 0.3, 0)
+		_put(swan, _sphere(0.55), at, 0.0, Vector3(1.0, 0.65, 1.4))
+		_put(swan, _cyl(0.0, 0.3, 0.6, 5), at + Vector3(side * 0.1, 0.25, -0.65), 0.0, Vector3.ONE, Vector3(-0.8, 0, 0))
+		var neck := [at + Vector3(-side * 0.15, 0.2, 0.4), at + Vector3(side * 0.05, 0.9, 0.55), at + Vector3(-side * 0.25, 1.35, 0.45), at + Vector3(-side * 0.6, 1.15, 0.5)]
+		_put(swan, _tube(neck, 0.12, 6, 0.75), Vector3.ZERO)
+		_put(swan, _sphere(0.17), neck[3])
+		_put(beak, _cyl(0.0, 0.07, 0.25, 5), (neck[3] as Vector3) + Vector3(-side * 0.18, -0.08, 0), 0.0, Vector3.ONE, Vector3(0, 0, side * 1.9))
+	# Heart balloons floating overhead on long strings, and lamp posts.
+	var string := _toon("rg_string", Color("fff4f4"), 0.0)
+	var balloons := [roses[0], roses[1], _toon("rg_balloon_lilac", Color("c89aff"), 0.03)]
+	for at in _ring(11, 18.0, 32.0):
+		if _in_front(at):
+			continue
+		var top := at + Vector3(0, _rng.randf_range(8.0, 14.0), 0)
+		_put(balloons[_rng.randi() % balloons.size()], _slab(heart, 0.5, 0.15), top, atan2(-at.x, -at.z), Vector3.ONE * _rng.randf_range(1.0, 1.5))
+		_put(string, _tube([top + Vector3(0, -0.9, 0), top + Vector3(0.3, -4.0, 0.2), at + Vector3(0, GROUND_Y + 1.0, 0)], 0.02, 3), Vector3.ZERO)
+	var lamp := _glow("rg_lamp", Color("fff0c8"), 1.8)
+	for at in _arc_ring(6, 13.5, 14.0, 0.0, TAU):
+		if _in_front(at):
+			continue
+		_put(white, _cyl(0.07, 0.09, 2.6, 6), at + Vector3(0, GROUND_Y + 1.3, 0))
+		_put(lamp, _sphere(0.24), at + Vector3(0, GROUND_Y + 2.75, 0))
+	_put(_glow("rg_sun", Color("ffb09a"), 1.3), _sphere(7.0), Vector3(-34.0, 9.0, -70.0))
+
+
 func _particles(preset: String) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX

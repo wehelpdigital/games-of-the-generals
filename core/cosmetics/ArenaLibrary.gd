@@ -412,6 +412,16 @@ const ARENAS := {
 		"ground": {"pattern": 17, "a": Color("8a8480"), "b": Color("7a7470"), "c": Color("4a4440"), "glow": Color("d8241e")},
 		"particles": "sky_lanterns",
 	},
+	"rose_garden": {
+		"name": "Rose Garden", "rarity": "epic", "season": "valentines",
+		"desc": "A garden in bloom at sunset: heart-shaped topiaries, rose bushes and rose arches in the hedges, a white gazebo, a fountain, two swans on a pond and heart balloons floating overhead.",
+		"swatch": [Color("e8243e"), Color("ff9ec0"), Color("3f9a4a")],
+		"sky": [Color("ff9ec0"), Color("fff0e8"), Color("c8e8a8")], "ambient": Color("fbe8f0"), "ambient_energy": 0.66,
+		"light": Color("fff0f0"), "light_energy": 0.24,
+		"fog": Color("ffe8f0"), "fog_range": Vector2(40.0, 130.0),
+		"ground": {"pattern": 2, "a": Color("8fd06a"), "b": Color("74bc5a"), "c": Color("ff7aa8"), "scale": 0.6},
+		"particles": "petals",
+	},
 }
 
 

@@ -12,6 +12,8 @@ func _ready() -> void:
 	check(board.mode == Board3D.Mode.SETUP, "practice starts in setup mode")
 	check(board.get_setup_placements().size() == 21, "21-piece formation dealt")
 
+	# The army makes its deploy entrance first; the board takes input once it has landed.
+	check(await wait_until(func() -> bool: return board._can_interact(), 5.0), "the army lands and the board takes input")
 	# Swap two pieces by tapping one, then the other.
 	var placements := board.get_setup_placements()
 	var a := Vector2i(placements[0]["x"], placements[0]["y"])

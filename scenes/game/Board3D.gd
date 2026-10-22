@@ -16,6 +16,7 @@ signal hover_changed(piece: Piece3D)
 signal clash_impact(strength: float)
 signal desync_detected
 signal animations_idle
+signal army_entering(side: String, slug: String)  ## A side's whole army is arriving (its deploy entrance).
 signal _wait_done(token: int)
 
 enum Mode { SPECTATE, SETUP, PLAY }
@@ -61,6 +62,11 @@ var icon_packs := {Ranks.WHITE: "classic", Ranks.BLACK: "classic"}
 var auras := {Ranks.WHITE: AuraFX.NONE, Ranks.BLACK: AuraFX.NONE}
 var trails := {Ranks.WHITE: TrailFX.NONE, Ranks.BLACK: TrailFX.NONE}
 var move_styles := {Ranks.WHITE: MoveStyles.DEFAULT, Ranks.BLACK: MoveStyles.DEFAULT}
+var finales := {Ranks.WHITE: FinaleFX.DEFAULT, Ranks.BLACK: FinaleFX.DEFAULT}
+var entrances := {Ranks.WHITE: EntranceStyles.DEFAULT, Ranks.BLACK: EntranceStyles.DEFAULT}
+## When on (in matches), each side's army arrives in its entrance style the first time it shows up.
+var entrances_enabled := false
+var _entered := {}  # side -> true once its army has arrived this match
 var kill_effects := {Ranks.WHITE: "classic", Ranks.BLACK: "classic"}
 var board_glows := {Ranks.WHITE: BoardGlowFX.NONE, Ranks.BLACK: BoardGlowFX.NONE}
 var chip_shapes := {Ranks.WHITE: ChipShapes.DEFAULT, Ranks.BLACK: ChipShapes.DEFAULT}
@@ -260,6 +266,16 @@ func set_trail(side: String, slug: String) -> void:
 
 
 ## What plays where a piece falls when `side` wins a clash (KillFX.STYLES).
+## How `side`'s army arrives at the start of a match (EntranceStyles.STYLES).
+func set_entrance(side: String, slug: String) -> void:
+	entrances[side] = slug if EntranceStyles.has(slug) else EntranceStyles.DEFAULT
+
+
+## What plays on `side`'s half when that side wins (FinaleFX.STYLES).
+func set_finale(side: String, slug: String) -> void:
+	finales[side] = slug if FinaleFX.has(slug) else FinaleFX.DEFAULT
+
+
 ## How `side`'s pieces travel when they move (MoveStyles.STYLES).
 func set_move_style(side: String, slug: String) -> void:
 	move_styles[side] = slug if MoveStyles.has(slug) else MoveStyles.DEFAULT
@@ -376,7 +392,9 @@ func _drain() -> void:
 			"result":
 				await _play_result(job["result"])
 			"sync":
-				_sync_now(job["pieces"])
+				var arrived := _sync_now(job["pieces"])
+				if entrances_enabled and not arrived.is_empty():
+					await _enter(arrived)
 			"reveal":
 				_reveal_now(job["pieces"])
 	_busy = false
@@ -384,7 +402,9 @@ func _drain() -> void:
 	animations_idle.emit()
 
 
-func _sync_now(list: Array) -> void:
+## Puts the board in line with `list`. Returns {side: [Piece3D]} for each side whose army shows
+## up for the first time this match (see entrances_enabled), for its entrance.
+func _sync_now(list: Array) -> Dictionary:
 	_pending = {}
 	var keep: Dictionary = {}
 	for data: Dictionary in list:
@@ -416,6 +436,28 @@ func _sync_now(list: Array) -> void:
 	_cells.clear()
 	for piece: Piece3D in pieces.values():
 		_cells[piece.cell] = piece
+	var arrived := {}
+	if entrances_enabled:
+		for side: String in [Ranks.WHITE, Ranks.BLACK]:
+			var army: Array = pieces.values().filter(func(p: Piece3D) -> bool: return p.side == side)
+			if army.size() >= 5 and not _entered.has(side):  # An army, not a lone piece.
+				_entered[side] = true
+				arrived[side] = army
+	return arrived
+
+
+## A new match: both armies make their entrance again when they first show up.
+func reset_entrances() -> void:
+	_entered.clear()
+
+
+## The arriving armies come in, each in its side's entrance; returns once they have all landed.
+func _enter(arrived: Dictionary) -> void:
+	var longest := 0.0
+	for side: String in arrived:
+		army_entering.emit(side, str(entrances.get(side, EntranceStyles.DEFAULT)))
+		longest = maxf(longest, EntranceStyles.play(self, arrived[side], str(entrances.get(side, EntranceStyles.DEFAULT))))
+	await _delay(longest)
 
 
 func _reveal_now(list: Array) -> void:

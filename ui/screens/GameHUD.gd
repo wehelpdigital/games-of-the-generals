@@ -518,6 +518,9 @@ func _on_game_over(info: Dictionary) -> void:
 	if ui.game.board.is_animating():
 		await ui.game.board.animations_idle
 	await get_tree().create_timer(0.7).timeout
+	# Then the winner's victory finale (at most FinaleFX.DURATION; a tap skips it).
+	if ui.game.finale_running():
+		await ui.game.finale_finished
 	if visible and _last_info == info:
 		_show_result_card()
 

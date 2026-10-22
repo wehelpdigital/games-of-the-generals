@@ -10,10 +10,10 @@ extends Screen
 ## "Try on" (from the shop) shows an item you don't own yet, without equipping it, or a Featured
 ## Board's whole look ("try_look") with Buy the set and Wear what I own.
 
-const ORDER := ["arena", "board", "territory", "chip", "shape", "icons", "aura", "glow", "move", "trail", "kill", "clip", "ambience", "topper", "taunt"]
+const ORDER := ["arena", "board", "territory", "chip", "shape", "icons", "aura", "glow", "move", "trail", "kill", "clip", "entrance", "finale", "ambience", "topper", "taunt"]
 ## The category toggles' pictures (Twemoji code points in assets/emoji).
 const CATEGORY_ICONS := {"arena": "1f3df", "board": "265f", "territory": "1f5fa", "chip": "1fa99", "shape": "1f537",
-	"icons": "1f396", "aura": "2728", "glow": "1f4a1", "move": "1f938", "trail": "1f4a8", "kill": "1f4a5", "clip": "1f3ac",
+	"icons": "1f396", "aura": "2728", "glow": "1f4a1", "move": "1f938", "trail": "1f4a8", "kill": "1f4a5", "clip": "1f3ac", "entrance": "1fa82", "finale": "1f386",
 	"ambience": "1f328", "topper": "1f3a9", "taunt": "1f60f"}
 ## Beside the side panel, close shots step back so more of the board shows (wide shots already fit).
 const DESKTOP_ZOOM_OUT := {"close": 1.6, "half": 1.3, "toppers": 1.35}
@@ -366,6 +366,10 @@ func _pick(category: String, slug: String) -> void:
 			Loadout.equip(category, slug)
 			if category == "clip":
 				ClashCutIn.demo(ui, slug)
+			elif category == "finale":
+				ui.game.preview_finale(slug)
+			elif category == "entrance":
+				ui.game.preview_entrance(slug)
 			elif category in ["move", "trail", "kill"]:
 				await get_tree().create_timer(0.35).timeout
 				if visible:
@@ -505,11 +509,13 @@ func _try_on(category: String, slug: String) -> void:
 	AppTheme.pop_in(_try_bar)
 	if category in ["aura", "glow", "topper"]:
 		Audio.play_item(category, slug)
-	if category in ["move", "trail", "kill", "clip", "taunt"]:
+	if category in ["move", "trail", "kill", "clip", "taunt", "finale", "entrance"]:
 		await get_tree().create_timer(0.5).timeout
 		if visible and not _trying.is_empty():
 			if category == "clip":
 				ClashCutIn.demo(ui, slug)
+			elif category in ["finale", "entrance"]:
+				_replay_tried()
 			elif category == "taunt":
 				_throw_tried()
 			else:
@@ -518,10 +524,16 @@ func _try_on(category: String, slug: String) -> void:
 
 ## Moves and trails being tried on: a piece steps forward and back in it (again).
 func _replay_tried() -> void:
-	if _trying.is_empty() or not _trying[0] in ["move", "trail", "kill"]:
+	if _trying.is_empty() or not _trying[0] in ["move", "trail", "kill", "finale", "entrance"]:
 		return
-	ui.game.preview_effect(_trying[0])
-	if _trying[0] in ["move", "trail"]:
+	if _trying[0] == "finale":
+		ui.game.preview_finale(_trying[1])
+	elif _trying[0] == "entrance":
+		ui.game.preview_entrance(_trying[1])
+		return  # It plays its own sound.
+	else:
+		ui.game.preview_effect(_trying[0])
+	if _trying[0] in ["move", "trail", "finale"]:
 		Audio.play_item(_trying[0], _trying[1])
 
 
@@ -552,8 +564,9 @@ func _show_try_actions() -> void:
 		return
 	var category: String = _trying[0]
 	var slug: String = _trying[1]
-	if category in ["move", "trail"]:
-		var replay := AppTheme.button("Move again", "Secondary", _replay_tried, 42)
+	if category in ["move", "trail", "finale", "entrance"]:
+		var again := {"finale": "Celebrate again", "entrance": "Deploy again"}.get(category, "Move again") as String
+		var replay := AppTheme.button(again, "Secondary", _replay_tried, 42)
 		replay.add_theme_font_size_override("font_size", 16)
 		_try_actions.add_child(replay)
 	if category == "taunt":

@@ -1,8 +1,11 @@
 extends SmokeTestBase
-## Motion cosmetics (MoveStyles): the catalogue is complete, every move style finishes inside the
-## classic hop's time and lands exactly on its tile (forward, sideways and diagonal), the opponent's
-## style comes from their loadout, enemy pieces stay blank (fog of war), and reduced effects use
-## fewer particles.
+## Motion cosmetics. Move styles (MoveStyles): the catalogue is complete, every style finishes
+## inside the classic hop's time and lands exactly on its tile (forward, sideways and diagonal), the
+## opponent's style comes from their loadout, enemy pieces stay blank (fog of war), and reduced
+## effects use fewer particles. Victory finales (FinaleFX): every finale ends within its time and
+## puts the winner's pieces back, a tap skips it, and a game over plays the winner's finale. Deploy
+## entrances (EntranceStyles): each side's army arrives once per match in its own style, within its
+## time, with the board taking no input meanwhile, and every piece ends in place.
 ##   godot --headless --path . res://tests/MotionTest.tscn
 
 const SLACK := 0.12  ## Frames and the board's own queue on top of the tween itself.
@@ -16,6 +19,11 @@ func _ready() -> void:
 	await _check_moves(board)
 	_check_loadouts(game)
 	_check_reduced(board)
+	_check_finale_catalogue()
+	await _check_finales(board)
+	await _check_game_over(game)
+	_check_entrance_catalogue()
+	await _check_entrances(game)
 	finish()
 
 
@@ -128,3 +136,179 @@ func _idle(board: Board3D) -> void:
 	await frames(2)
 	while board.is_animating():
 		await get_tree().process_frame
+
+
+func _check_finale_catalogue() -> void:
+	var styles := CosmeticCatalog.items("finale")
+	check(styles.size() >= 15, "Victory Finales lists %d finales" % styles.size())
+	check(Loadout.DEFAULTS.get("finale") == FinaleFX.DEFAULT and styles.has(FinaleFX.DEFAULT), "the Victory Hop is the free default")
+	var methods := {}
+	for m: Dictionary in (FinaleFX as Script).get_script_method_list():
+		methods[m["name"]] = true
+	var problems: Array[String] = []
+	var seasonal := 0
+	for slug: String in styles:
+		var item: Dictionary = styles[slug]
+		for key: String in ["name", "rarity", "desc", "swatch", "act"]:
+			if not item.has(key):
+				problems.append("%s has no %s" % [slug, key])
+		if not methods.has("_act_" + str(item.get("act", ""))):
+			problems.append("%s: no _act_%s" % [slug, item.get("act", "")])
+		if not SoundIndex.SFX.has(Audio.item_sound("finale", slug)):
+			problems.append("%s: no sound" % slug)
+		if item.has("season"):
+			seasonal += 1
+			if not Seasons.OCCASIONS.has(str(item["season"])):
+				problems.append("%s: unknown season %s" % [slug, item["season"]])
+		if item.has("collection") and not Collections.exists(str(item["collection"])):
+			problems.append("%s: unknown collection %s" % [slug, item["collection"]])
+	check(problems.is_empty(), "every finale has its fields, act, sound and tags%s" % ("" if problems.is_empty() else ": " + "; ".join(problems)))
+	check(seasonal >= 5, "%d holiday finales" % seasonal)
+
+
+## Each finale on a small army: done within its time, nothing left moved or added to the pieces.
+func _check_finales(board: Board3D) -> void:
+	board.set_mode(Board3D.Mode.SPECTATE, Ranks.WHITE, false)
+	var army: Array = []
+	for x in Ranks.COLS:
+		army.append({"id": "w%d" % x, "side": Ranks.WHITE, "x": x, "y": 1 + x % 2, "rank": "PVT"})
+	army.append({"id": "b0", "side": Ranks.BLACK, "x": 4, "y": 6, "rank": null})
+	board.sync_pieces(army)
+	await _idle(board)
+	var slow: Array[String] = []
+	var moved: Array[String] = []
+	for slug: String in CosmeticCatalog.slugs("finale"):
+		var began := Time.get_ticks_msec() / 1000.0
+		var fx := FinaleFX.play(board, Ranks.WHITE, slug)
+		await fx.finished
+		var took := Time.get_ticks_msec() / 1000.0 - began
+		if took > FinaleFX.DURATION + 0.2:
+			slow.append("%s %.2fs" % [slug, took])
+		await frames(2)
+		for piece: Piece3D in board.pieces.values():
+			var rig := piece.rig()
+			var home := Board3D.cell_to_local(piece.cell)
+			if rig.position.length() > 0.001 or (rig.scale - Vector3.ONE).length() > 0.001 or rig.rotation.length() > 0.001 					or Vector2(piece.position.x - home.x, piece.position.z - home.z).length() > 0.001:
+				moved.append(slug)
+				break
+		if board.get_node("Pieces").get_child_count() != board.pieces.size():
+			moved.append("%s (extra nodes among the pieces)" % slug)
+		await get_tree().create_timer(0.2).timeout
+	check(slow.is_empty(), "every finale ends within %.1fs%s" % [FinaleFX.DURATION, "" if slow.is_empty() else ": " + ", ".join(slow)])
+	check(moved.is_empty(), "the winner's pieces end where they were, upright%s" % ("" if moved.is_empty() else ": " + ", ".join(moved)))
+	# A tap skips it.
+	var fx := FinaleFX.play(board, Ranks.WHITE, "finale_trophy")
+	await get_tree().create_timer(0.6).timeout
+	var tapped := Time.get_ticks_msec() / 1000.0
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = get_viewport().get_visible_rect().size * 0.5
+	get_viewport().push_input(press)
+	if fx.is_running():
+		await fx.finished
+	check(Time.get_ticks_msec() / 1000.0 - tapped < 0.2 and not fx.is_running(), "a tap skips the finale")
+	var release := press.duplicate() as InputEventMouseButton
+	release.pressed = false
+	get_viewport().push_input(release)
+	await get_tree().create_timer(1.8).timeout
+	check(board.get_node_or_null("Finale") == null, "a finished finale removes itself")
+
+
+## A game over plays the winner's finale (the black side's here, from the opponent's loadout).
+func _check_game_over(game: Game3D) -> void:
+	game.set_showcase({"finale": "finale_confetti"}, {"finale": "finale_fireworks"})
+	var winner := Ranks.opponent(game.board.my_side)
+	check(game.board.finales[winner] == "finale_fireworks", "the opponent's finale comes from their loadout")
+	game.call("_on_game_over", {"winner": winner, "pieces": [], "you_won": false})
+	await get_tree().create_timer(0.6).timeout
+	check(game.finale_running(), "a game over starts the winner's finale")
+	var playing := game.board.get_node_or_null("Finale") as FinaleFX
+	check(playing != null and playing.slug == "finale_fireworks" and playing.side == winner, "it is the winner's own finale")
+	var began := Time.get_ticks_msec() / 1000.0
+	await game.finale_finished
+	check(Time.get_ticks_msec() / 1000.0 - began <= FinaleFX.DURATION + 0.2, "the game-over card waits at most the finale's time")
+	game.call("_on_game_over", {"winner": null, "pieces": [], "you_won": false})
+	await get_tree().create_timer(0.6).timeout
+	check(not game.finale_running(), "a draw has no finale")
+	game.set_showcase({})
+
+
+const ENTRANCE_KINDS := ["drop", "drift", "stamp", "spin", "meteor", "parachute", "rise", "dig", "pop", "warp", "beam", "march"]
+
+
+func _check_entrance_catalogue() -> void:
+	var styles := CosmeticCatalog.items("entrance")
+	check(styles.size() >= 12, "Deploy Entrances lists %d entrances" % styles.size())
+	check(Loadout.DEFAULTS.get("entrance") == EntranceStyles.DEFAULT and styles.has(EntranceStyles.DEFAULT), "Drop In is the free default")
+	var problems: Array[String] = []
+	var seasonal := 0
+	for slug: String in styles:
+		var item: Dictionary = styles[slug]
+		for key: String in ["name", "rarity", "desc", "swatch", "kind"]:
+			if not item.has(key):
+				problems.append("%s has no %s" % [slug, key])
+		if not str(item.get("kind", "")) in ENTRANCE_KINDS:
+			problems.append("%s: unknown kind %s" % [slug, item.get("kind", "")])
+		if not SoundIndex.SFX.has(Audio.item_sound("entrance", slug)):
+			problems.append("%s: no sound" % slug)
+		if item.has("season"):
+			seasonal += 1
+			if not Seasons.OCCASIONS.has(str(item["season"])):
+				problems.append("%s: unknown season %s" % [slug, item["season"]])
+		if item.has("collection") and not Collections.exists(str(item["collection"])):
+			problems.append("%s: unknown collection %s" % [slug, item["collection"]])
+	check(problems.is_empty(), "every entrance has its fields, kind, sound and tags%s" % ("" if problems.is_empty() else ": " + "; ".join(problems)))
+	check(seasonal >= 4, "%d holiday entrances" % seasonal)
+
+
+## Each entrance with both armies arriving: in time, no input meanwhile, everything in place, and
+## only once per match (a refresh doesn't replay it).
+func _check_entrances(game: Game3D) -> void:
+	var board := game.board
+	board.set_mode(Board3D.Mode.SETUP, Ranks.WHITE, true)
+	board.entrances_enabled = true
+	var armies: Array = []
+	for x in Ranks.COLS:
+		armies.append({"id": "w%d" % x, "side": Ranks.WHITE, "x": x, "y": x % 3, "rank": "PVT"})
+		armies.append({"id": "b%d" % x, "side": Ranks.BLACK, "x": x, "y": 7 - x % 3, "rank": null})
+	var slow: Array[String] = []
+	var off: Array[String] = []
+	var open_input: Array[String] = []
+	for slug: String in CosmeticCatalog.slugs("entrance"):
+		board.sync_pieces([])
+		await _idle(board)
+		board.reset_entrances()
+		board.set_entrance(Ranks.WHITE, slug)
+		board.set_entrance(Ranks.BLACK, slug)
+		var began := Time.get_ticks_msec() / 1000.0
+		board.sync_pieces(armies)
+		await frames(3)
+		if board.call("_can_interact"):
+			open_input.append(slug)
+		await _idle(board)
+		var took := Time.get_ticks_msec() / 1000.0 - began
+		if took > EntranceStyles.duration() + SLACK:
+			slow.append("%s %.2fs" % [slug, took])
+		await get_tree().create_timer(0.05).timeout
+		for piece: Piece3D in board.pieces.values():
+			var rig := piece.rig()
+			var home := Board3D.cell_to_local(piece.cell)
+			if not piece.visible or rig.position.length() > 0.001 or (rig.scale - Vector3.ONE).length() > 0.001 or rig.rotation.length() > 0.001 					or Vector2(piece.position.x - home.x, piece.position.z - home.z).length() > 0.001 or (piece.side == Ranks.BLACK and piece.rank != ""):
+				off.append(slug)
+				break
+	check(slow.is_empty(), "every entrance lands within %.1fs%s" % [EntranceStyles.duration(), "" if slow.is_empty() else ": " + ", ".join(slow)])
+	check(open_input.is_empty(), "the board takes no input while an army arrives%s" % ("" if open_input.is_empty() else ": " + ", ".join(open_input)))
+	check(off.is_empty(), "every piece ends visible, upright and on its tile, enemies blank%s" % ("" if off.is_empty() else ": " + ", ".join(off)))
+	# A refresh of the same match doesn't replay it.
+	var began := Time.get_ticks_msec() / 1000.0
+	board.sync_pieces(armies)
+	await _idle(board)
+	check(Time.get_ticks_msec() / 1000.0 - began < 0.3, "a refresh doesn't replay the entrance")
+	# The opponent's entrance comes from their loadout.
+	game.set_showcase({"entrance": "entrance_beam"}, {"entrance": "entrance_march"})
+	check(board.entrances[board.my_side] == "entrance_beam" and board.entrances[Ranks.opponent(board.my_side)] == "entrance_march",
+		"each side arrives in its own loadout's entrance")
+	game.set_showcase({})
+	board.entrances_enabled = false
+	board.set_mode(Board3D.Mode.SPECTATE, Ranks.WHITE, false)

@@ -26,6 +26,8 @@ const DEFAULTS := {
 	"ambience": "none",
 	"clip": "clip_classic",
 	"move": "move_hop",
+	"finale": "finale_jump",
+	"entrance": "entrance_drop",
 	"ui_theme": "candy",
 }
 ## Slots that are the player's own settings rather than part of their board's look (the interface

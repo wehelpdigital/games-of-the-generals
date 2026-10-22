@@ -154,6 +154,12 @@ func set_pickable(enabled: bool) -> void:
 	_pick_body.collision_layer = PICK_LAYER if enabled else 0
 
 
+## The node that lifts, squashes and turns the piece (its root stays on the board), for effects
+## that animate it in place, like victory finales.
+func rig() -> Node3D:
+	return _rig
+
+
 func is_lifted() -> bool:
 	return _rig.position.y > LIFT_HEIGHT * 0.5
 

@@ -3,6 +3,8 @@ extends Node3D
 ## Scene controller for the 3D match. Wires GameSession (server truth) to Board3D (presentation),
 ## the camera rig and the environment. Holds no game rules.
 
+signal finale_finished  ## The winner's victory finale has ended (or was skipped).
+
 @onready var board: Board3D = $Board3D
 @onready var rig: CameraRig = $CameraRig
 @onready var world_env: WorldEnvironment = $WorldEnvironment
@@ -13,6 +15,8 @@ var _formation_match := -1  # Match the local setup formation belongs to.
 var _opponent_loadout: Dictionary = {}  # Cosmetics shown on the other side of the board.
 var _view_key := ""  # Which match the camera was last set up for (see _on_match_loaded).
 var _showcase: Dictionary = {}  # Guest title-screen showcase; replaces the player's own look.
+var _finale: FinaleFX
+var _finale_pending := false  # Game over: the finale starts once the last moves have played.
 
 
 func _ready() -> void:
@@ -26,6 +30,8 @@ func _ready() -> void:
 	board.clash_impact.connect(rig.shake)
 	board.desync_detected.connect(GameSession.refresh)
 	board.animations_idle.connect(_refresh_mode)
+	board.army_entering.connect(func(side: String, slug: String) -> void:
+		Audio.play_item("entrance", slug, -2.0 if side == board.my_side else -6.0))
 	GameSession.match_loaded.connect(_on_match_loaded)
 	GameSession.move_result.connect(board.apply_move_result)
 	GameSession.move_rejected.connect(_on_move_rejected)
@@ -43,6 +49,7 @@ func _ready() -> void:
 ## Menu backdrop: both armies on display (enemy ranks hidden) and a slow orbiting camera.
 func show_attract() -> void:
 	_formation_match = -1
+	board.entrances_enabled = false
 	board.set_mode(Board3D.Mode.SPECTATE, Ranks.WHITE, false)
 	rig.set_side(Ranks.WHITE)
 	rig.attract = true
@@ -87,6 +94,8 @@ func _apply_side(side: String, loadout: Dictionary) -> void:
 	board.set_board_glow(side, loadout["glow"])
 	board.set_trail(side, loadout["trail"])
 	board.set_move_style(side, loadout["move"])
+	board.set_finale(side, loadout["finale"])
+	board.set_entrance(side, loadout["entrance"])
 	board.set_kill_effect(side, loadout["kill"])
 	board.set_ambience(side, loadout["ambience"])
 
@@ -145,7 +154,7 @@ func preview_effect(category: String) -> void:
 const PREVIEW_SHOTS := {
 	"arena": "wide", "board": "wide", "ambience": "sky", "territory": "half", "glow": "half",
 	"chip": "close", "shape": "close", "icons": "close", "aura": "close", "topper": "toppers",
-	"trail": "half", "kill": "half", "taunt": "half", "clip": "half", "move": "half",
+	"trail": "half", "kill": "half", "taunt": "half", "clip": "half", "move": "half", "finale": "half", "entrance": "half",
 }
 
 
@@ -201,12 +210,16 @@ func shuffle_formation() -> void:
 
 func _on_match_loaded(view: Dictionary) -> void:
 	_showcase = {}  # A real match always shows the player's own look.
+	if str(view.get("status", "")) != "finished":
+		end_finale()
+	board.entrances_enabled = GameSession.tutorial == null  # Boot Camp drills set pieces out plainly.
 	var side := GameSession.my_side()
 	board.set_mode(Board3D.Mode.SPECTATE, side, false)
 	# Every refresh reloads the match; only a new match (or side) resets the player's view.
 	var view_key := "%d:%d:%s" % [GameSession.kind, GameSession.match_id(), side]
 	if rig.attract or view_key != _view_key:
 		_view_key = view_key
+		board.reset_entrances()
 		rig.attract = false
 		rig.set_side(side)
 		rig.reset_view()
@@ -252,6 +265,56 @@ func _on_game_over(info: Dictionary) -> void:
 	rig.reset_view()  # The final board in the standard view.
 	rig.shake(0.35)
 	_refresh_mode()
+	var winner: Variant = info.get("winner")
+	if winner is String and winner in [Ranks.WHITE, Ranks.BLACK]:
+		_play_finale(winner)
+
+
+## The winner's victory finale on their half (both players see it), once the last move, its clash
+## and the rank reveal have played. The game-over card waits for it (finale_running()).
+func _play_finale(winner: String) -> void:
+	end_finale()
+	_finale_pending = true
+	await get_tree().create_timer(0.3).timeout
+	if board.is_animating():
+		await board.animations_idle
+	if not _finale_pending:
+		return
+	_finale_pending = false
+	_finale = FinaleFX.play(board, winner, str(board.finales.get(winner, FinaleFX.DEFAULT)))
+	Audio.play_item("finale", _finale.slug, 0.0 if winner == board.my_side else -4.0)
+	await _finale.finished
+	finale_finished.emit()
+
+
+## Whether a victory finale is playing or about to.
+func finale_running() -> bool:
+	return _finale_pending or (_finale != null and is_instance_valid(_finale) and _finale.is_running())
+
+
+## Stops a victory finale (a new match, leaving).
+func end_finale() -> void:
+	var was_pending := _finale_pending
+	_finale_pending = false
+	if _finale != null and is_instance_valid(_finale) and _finale.is_running():
+		_finale.skip()
+	elif was_pending:
+		finale_finished.emit()
+
+
+## Shop and My Board preview: the player's own army comes in again with entrance `slug`.
+func preview_entrance(slug: String) -> void:
+	if board.is_animating():
+		return
+	var mine: Array = board.pieces.values().filter(func(p: Piece3D) -> bool: return p.side == board.my_side)
+	EntranceStyles.play(board, mine, slug)
+	Audio.play_item("entrance", slug)
+
+
+## Shop and My Board preview: `slug` played by the player's own pieces on the menu board.
+func preview_finale(slug: String) -> void:
+	end_finale()
+	_finale = FinaleFX.play(board, board.my_side, slug)
 
 
 ## Before any match: a dressed board with hidden enemy pieces, purely decorative.

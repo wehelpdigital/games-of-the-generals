@@ -110,6 +110,8 @@ func _bake(category: String, slug: String) -> void:
 				{"id": "foe", "side": Ranks.BLACK, "x": 4, "y": 4, "rank": null}]
 		"ambience", "clip":
 			pieces = _row()
+		"finale", "entrance":
+			pieces = _army()
 	_view.size = CLIP_RENDER if category == "clip" else RENDER
 	if look.has(category):
 		look[category] = slug
@@ -159,6 +161,12 @@ func _bake(category: String, slug: String) -> void:
 			times = [0.45, 0.72, 0.92, 1.12, 1.28, 1.48, 1.72, 2.02]
 		"clip":
 			times = _start_clip(slug)
+		"finale":
+			FinaleFX.play(_game.board, Ranks.WHITE, slug)
+			times = [0.15, 0.45, 0.75, 1.0, 1.25, 1.55, 1.85, 2.2]
+		"entrance":
+			EntranceStyles.play(_game.board, _game.board.pieces.values(), slug)
+			times = [0.05, 0.25, 0.45, 0.65, 0.85, 1.05, 1.25, 1.5]
 	var frames: Array[Image] = []
 	var began := Time.get_ticks_msec() / 1000.0
 	for i in ShopThumbs.FRAMES:
@@ -182,6 +190,10 @@ func _bake(category: String, slug: String) -> void:
 		_clip_layer = null
 	while _game.board.is_animating():
 		await get_tree().process_frame
+	var finale := _game.board.get_node_or_null("Finale") as FinaleFX
+	if finale != null:
+		finale.skip()
+		await _wait(1.7)
 	await _wait(0.4)
 
 
@@ -295,6 +307,17 @@ func _row() -> Array:
 	]
 
 
+## A small army on the white half's two front rows, for victory finales.
+func _army() -> Array:
+	var list: Array = []
+	var ranks := ["G5", "COL", "SPY", "MAJ", "CPT", "1LT", "SGT", "PVT", "FLG"]
+	for y in range(1, 3):
+		for x in Ranks.COLS:
+			if (x + y) % 2 == 0:
+				list.append({"id": "w%d_%d" % [x, y], "side": Ranks.WHITE, "x": x, "y": y, "rank": ranks[(x + y) % ranks.size()]})
+	return list
+
+
 ## Every tile of the white half but the middle one (4, 2), so a thrown taunt lands in view.
 func _crowd() -> Array:
 	var list: Array = []
@@ -344,6 +367,10 @@ func _frame_camera(category: String, slug := "") -> void:
 			_aim(Vector3(0.0, 6.5, 15.5), Vector3(0.0, 0.6, -1.5), 46.0)
 		"trail":
 			_aim(Vector3(0.5, 2.0, 4.3), Vector3(0.5, 0.3, 1.5), 30.0)
+		"finale":
+			_aim(Vector3(0.0, 4.6, 6.6), Vector3(0.0, 0.9, 1.3), 44.0)  # The white half from above and behind, with sky over it.
+		"entrance":
+			_aim(Vector3(0.0, 3.4, 5.6), Vector3(0.0, 0.7, 1.6), 44.0)  # The army's two rows and the air above them.
 		"move":
 			# Close in on the step, stepping back for the styles that leap high.
 			var peak := MoveStyles.peak(slug)

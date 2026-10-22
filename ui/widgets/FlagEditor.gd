@@ -1,9 +1,11 @@
 class_name FlagEditor
 extends VBoxContainer
-## Designs a topper flag: shape, two colours, pattern and emblem, or a picture (uploaded, or the
+## Designs a topper's cloth: shape, two colours, pattern and emblem, or a picture (uploaded, or the
 ## player's guild logo). Every change emits `changed` with the new design, so the flag on the board
 ## updates live. Pictures are kept on this device first and uploaded to the account
 ## (POST /api/media, purpose "flag") when logged in, so opponents can see them too.
+## The topper decides the cloth: flags, banners and feather flags offer their own shapes; World
+## Flags gets a searchable country picker instead.
 
 signal changed(design: Dictionary)
 signal done
@@ -12,6 +14,11 @@ const ICON_SCALE := 0.25
 
 var design: Dictionary
 var ui: UIRoot  ## For toasts; set by whoever shows the editor.
+
+var _slug := ""
+var _form := "flag"
+var _country_buttons: Dictionary = {}  # code -> Button
+var _country_search: LineEdit
 
 var _preview: TextureRect
 var _shape_buttons: Dictionary = {}
@@ -26,26 +33,38 @@ var _picture_mode := "photo"
 var _picture_key := ""
 
 
-func _init(start_design: Dictionary) -> void:
-	design = FlagFactory.normalize(start_design)
+## `slug`: the topper being designed (its cloth form and any fixed country); "" for a plain flag.
+func _init(start_design: Dictionary, slug := "") -> void:
+	_slug = slug
+	_form = ToppersLibrary.form_of(slug) if slug != "" else "flag"
+	design = ToppersLibrary.flag_design(slug, start_design) if slug != "" else FlagFactory.normalize(start_design)
 	add_theme_constant_override("separation", 10)
 
 
 func _ready() -> void:
 	var header := AppTheme.hbox(8)
-	header.add_child(AppTheme.label("Design your flag", "HeadingLabel", 26))
-	header.add_child(AppTheme.spacer())
+	var title := {"banner": "Design your banner", "feather": "Design your feather flag", "country": "Pick a country"}.get(_form, "Design your flag") as String
+	var heading := AppTheme.label(title, "HeadingLabel", 26)
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.clip_text = true
+	header.add_child(heading)
 	header.add_child(AppTheme.button("Done", "Success", func() -> void: done.emit(), 44))
 	add_child(header)
 
 	_preview = TextureRect.new()
-	_preview.custom_minimum_size = Vector2(0, 150)
+	_preview.custom_minimum_size = Vector2(0, {"banner": 220, "feather": 240, "country": 100}.get(_form, 150))
 	_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	add_child(_preview)
 
+	if _form == "country":
+		_build_country_picker()
+		_refresh()
+		return
+
 	_section("Shape")
-	add_child(_choice_grid(FlagFactory.SHAPES.keys(), 4, _shape_buttons, _pick_shape))
+	var shape_keys := FlagFactory.shapes(_form)
+	add_child(_choice_grid(shape_keys, mini(shape_keys.size(), 5 if _form == "banner" else 4), _shape_buttons, _pick_shape))
 	_section("Colours")
 	var targets := AppTheme.hbox(6)
 	for key: String in ["color", "color2"]:
@@ -102,6 +121,63 @@ func _ready() -> void:
 	_set_target("color")
 	_load_picture()
 	_refresh()
+
+
+## World Flags: a search box over every country's flag (the Philippines first). Tap one to fly it.
+func _build_country_picker() -> void:
+	_country_search = LineEdit.new()
+	_country_search.placeholder_text = "Search countries"
+	_country_search.clear_button_enabled = true
+	_country_search.custom_minimum_size.y = 44
+	_country_search.text_changed.connect(_filter_countries)
+	add_child(_country_search)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	for code: String in CountryFlags.codes():
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(0, 84)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.focus_mode = Control.FOCUS_NONE
+		b.theme_type_variation = "GhostButton"
+		b.tooltip_text = CountryFlags.name_of(code)
+		b.pressed.connect(_pick_country.bind(code))
+		var box := AppTheme.vbox(2)
+		box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		box.offset_left = 6
+		box.offset_right = -6
+		box.offset_top = 6
+		box.offset_bottom = -9
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var picture := TextureRect.new()
+		picture.texture = CountryFlags.texture(code)
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(picture)
+		var label := AppTheme.label(CountryFlags.name_of(code), "", 13)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		label.clip_text = true
+		box.add_child(label)
+		b.add_child(box)
+		_country_buttons[code] = b
+		grid.add_child(b)
+	add_child(grid)
+
+
+func _filter_countries(query: String) -> void:
+	var shown := {}
+	for code: String in CountryFlags.search(query):
+		shown[code] = true
+	for code: String in _country_buttons:
+		_country_buttons[code].visible = shown.has(code)
+
+
+func _pick_country(code: String) -> void:
+	_update({"country": code})
 
 
 func _section(title: String) -> void:
@@ -168,7 +244,7 @@ func _clear_picture() -> void:
 func _update(fields: Dictionary) -> void:
 	for key: String in fields:
 		design[key] = fields[key]
-	design = FlagFactory.normalize(design)
+	design = ToppersLibrary.flag_design(_slug, design) if _slug != "" else FlagFactory.normalize(design)
 	changed.emit(design.duplicate())
 	_refresh()
 
@@ -238,15 +314,21 @@ func _refresh() -> void:
 		return
 	var has_picture: bool = _picture != null and (design["use_guild_logo"] or str(design.get("local_image", "")) != "" or design["image_media_id"] != null)
 	_preview.texture = FlagFactory.texture(design, _picture if has_picture else null, _picture_mode, 1.0, _picture_key)
+	if _form == "country":
+		for code: String in _country_buttons:
+			_mark(_country_buttons[code], code == str(design.get("country", "")))
+		return
 	var plain := {"color": design["color"], "color2": design["color2"]}
+	# Pattern and emblem samples on the form's plainest shape.
+	var sample := {"banner": "banner_straight", "feather": "feather"}.get(_form, "rectangle") as String
 	for key: String in _shape_buttons:
 		_shape_buttons[key].icon = FlagFactory.texture(_merge(plain, {"shape": key, "pattern": "solid", "emblem": "none"}), null, "photo", ICON_SCALE)
 		_mark(_shape_buttons[key], key == design["shape"])
 	for key: String in _pattern_buttons:
-		_pattern_buttons[key].icon = FlagFactory.texture(_merge(plain, {"shape": "rectangle", "pattern": key, "emblem": "none"}), null, "photo", ICON_SCALE)
+		_pattern_buttons[key].icon = FlagFactory.texture(_merge(plain, {"shape": sample, "pattern": key, "emblem": "none"}), null, "photo", ICON_SCALE)
 		_mark(_pattern_buttons[key], key == design["pattern"])
 	for key: String in _emblem_buttons:
-		_emblem_buttons[key].icon = FlagFactory.texture(_merge(plain, {"shape": "rectangle", "pattern": "solid", "emblem": key}), null, "photo", ICON_SCALE)
+		_emblem_buttons[key].icon = FlagFactory.texture(_merge(plain, {"shape": sample, "pattern": "solid", "emblem": key}), null, "photo", ICON_SCALE)
 		_mark(_emblem_buttons[key], key == design["emblem"])
 	var logo := _guild_logo()
 	_guild_toggle.disabled = logo == ""

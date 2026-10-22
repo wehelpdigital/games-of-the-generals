@@ -6,6 +6,9 @@ extends RefCounted
 ## tagged with an "anim" meta that Toppers3D plays (sway, spin, bob, wave...).
 ##
 ## Flag items are poles; the cloth is the player's own design (FlagFactory) stored in the loadout.
+## A flag item's "cloth" says which kind of cloth it flies: a waving flag (the default), a portrait
+## banner hanging from an arm, a tall feather flag, or a country's flag (CountryFlags; "country"
+## fixes which one).
 
 const STYLES := {
 	"topper_flag_wood": {"name": "Field Flag", "rarity": "common", "collection": "military_classic", "kind": "flag", "desc": "A wooden pole for a flag you design yourself: shape, colours, emblem or your own picture.",
@@ -14,6 +17,14 @@ const STYLES := {
 		"swatch": [Color("c7d0db"), Color("3d8bff"), Color("1d1736")]},
 	"topper_flag_gold": {"name": "Golden Banner", "rarity": "epic", "collection": "royal_gold", "kind": "flag", "desc": "A gold pole crowned with a star, for a flag worth saluting.",
 		"swatch": [Color("ffd54a"), Color("e0a520"), Color("8b5cf6")]},
+	"topper_flag_philippines": {"name": "Philippine Flag", "rarity": "common", "collection": "military_classic", "kind": "flag", "cloth": "country", "country": "ph", "desc": "The sun and three stars, flying proud on a white pole crowned with a golden sun.",
+		"swatch": [Color("0038a8"), Color("ce1126"), Color("fcd116"), Color("ffffff")]},
+	"topper_flag_world": {"name": "World Flags", "rarity": "rare", "collection": "military_classic", "kind": "flag", "cloth": "country", "desc": "Fly any country's flag: pick from 254 nations and territories, and switch whenever you like.",
+		"swatch": [Color("3d8bff"), Color("e8344e"), Color("ffd23f"), Color("27c98f")]},
+	"topper_banner_hall": {"name": "Hall Banner", "rarity": "rare", "collection": "royal_gold", "kind": "flag", "cloth": "banner", "desc": "A tall portrait banner hanging from a golden arm. Upload your own picture, or design it: shape, colours, emblem.",
+		"swatch": [Color("8b5cf6"), Color("ffcf3f"), Color("1d1736")]},
+	"topper_feather_flag": {"name": "Feather Flag", "rarity": "rare", "collection": "classics", "kind": "flag", "cloth": "feather", "desc": "A tall curved feather flag, like at a fiesta or a race track. Upload your own picture, or design it.",
+		"swatch": [Color("ff4f8b"), Color("3d8bff"), Color("ffffff")]},
 	"topper_cactus": {"name": "Potted Cactus", "rarity": "common", "collection": "wild_west", "kind": "object", "desc": "A prickly little buddy with a pink flower.",
 		"swatch": [Color("5fbf5a"), Color("e07a4a"), Color("ff8fbf")]},
 	"topper_succulent": {"name": "Succulent", "rarity": "common", "collection": "nature_garden", "kind": "object", "desc": "A chubby rosette in a pastel pot. Low maintenance, high vibes.",
@@ -135,6 +146,9 @@ const STYLES := {
 }
 
 const MAX_SLOTS := 3
+const BANNER_ARM_X := 0.36  ## Hall Banner: where the banner hangs along the arm, and the arm's height.
+const BANNER_ARM_Y := 1.5
+const FEATHER_TOP := 1.47  ## Feather Flag: the height of the cloth's top corner beside the pole.
 const OUTLINE := 0.022
 const INK := Color("1d1736")
 
@@ -148,6 +162,25 @@ static func exists(slug: String) -> bool:
 
 static func kind_of(slug: String) -> String:
 	return str(STYLES.get(slug, {}).get("kind", "object"))
+
+
+## The cloth a flag item flies: "flag", "banner", "feather" or "country" (see FlagFactory.FORMS).
+static func form_of(slug: String) -> String:
+	return str(STYLES.get(slug, {}).get("cloth", "flag"))
+
+
+## The country a flag item always flies ("" when the player picks, or for other cloths).
+static func country_of(slug: String) -> String:
+	return str(STYLES.get(slug, {}).get("country", ""))
+
+
+## A flag slot's design made valid for its topper: a shape of the topper's cloth, and its fixed
+## country if it has one.
+static func flag_design(slug: String, design: Variant) -> Dictionary:
+	var d := FlagFactory.normalize(design, form_of(slug))
+	if country_of(slug) != "":
+		d["country"] = country_of(slug)
+	return d
 
 
 static func flag_slugs() -> Array:
@@ -172,7 +205,7 @@ static func sanitize(config: Variant) -> Dictionary:
 			var slug := str(raw["slug"])
 			var slot := {"kind": kind_of(slug), "slug": slug}
 			if slot["kind"] == "flag":
-				slot["flag"] = FlagFactory.normalize(raw.get("flag", {}))
+				slot["flag"] = flag_design(slug, raw.get("flag", {}))
 			slots.append(slot)
 	return {"slots": slots}
 
@@ -182,7 +215,8 @@ static func random_config() -> Dictionary:
 	var slots: Array = []
 	for i in randi_range(1, MAX_SLOTS):
 		if randf() < 0.35:
-			slots.append({"kind": "flag", "slug": flag_slugs().pick_random(), "flag": FlagFactory.random_design()})
+			var flag: String = flag_slugs().pick_random()
+			slots.append({"kind": "flag", "slug": flag, "flag": flag_design(flag, FlagFactory.random_design(form_of(flag)))})
 		else:
 			slots.append({"kind": "object", "slug": object_slugs().pick_random()})
 	return {"slots": slots}
@@ -209,14 +243,23 @@ static func create(slug: String) -> Node3D:
 			raw.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			node.add_child(raw)
 		node.set_meta("anim", a["anim"])
+		if a.get("holder", false):
+			node.set_meta("cloth_holder", true)  # Toppers3D hangs the cloth on this (moving) part.
 		root.add_child(node)
 	if spec.has("anim"):
 		root.set_meta("anim", spec["anim"])
 	return root
 
 
-## Where a flag's cloth hangs from (top of the pole), in the topper's local space.
-static func flag_mount(_slug: String) -> Vector3:
+## Where a flag's cloth hangs from, in the topper's local space: the top of the pole for flags (the
+## cloth's top corner at the hoist), the top corner beside the pole for feather flags, and the
+## middle of the top edge for banners (on the swinging holder, so relative to it).
+static func flag_mount(slug: String) -> Vector3:
+	match form_of(slug):
+		"banner":
+			return Vector3(0.0, -0.035, 0.0)
+		"feather":
+			return Vector3(0.035, FEATHER_TOP + 0.04, 0.0)  # Just under the pole's bend.
 	return Vector3(0.02, 1.22, 0.0)
 
 
@@ -290,6 +333,12 @@ static func _spec(slug: String) -> Dictionary:
 	match slug:
 		"topper_flag_wood", "topper_flag_steel", "topper_flag_gold":
 			return _flag_pole(slug)
+		"topper_flag_philippines", "topper_flag_world":
+			return _country_pole(slug)
+		"topper_banner_hall":
+			return _banner_stand()
+		"topper_feather_flag":
+			return _feather_pole()
 		"topper_cactus":
 			return _cactus()
 		"topper_succulent":
@@ -426,6 +475,77 @@ static func _flag_pole(slug: String) -> Dictionary:
 		"topper_flag_gold":
 			var star := ShapeKit.prism(InsigniaFactory.star_polygon(5, 0.5, 0.22), 0.25, 0.05)
 			parts.append(_p(pole, star, Vector3(0, 1.38, 0), Basis().scaled(Vector3.ONE * 0.16)))
+	return {"parts": parts}
+
+
+## A white flagpole for national flags: a gold ball on World Flags, a golden sun on the Philippine one.
+static func _country_pole(slug: String) -> Dictionary:
+	var gold := _c("ffcf3f", 0.9)
+	var parts := [
+		_p("1b3f8f" if slug == "topper_flag_world" else "0038a8", ShapeKit.cylinder(0.13, 0.16, 0.08, 20), Vector3(0, 0.04, 0)),
+		_p(gold, ShapeKit.cylinder(0.05, 0.06, 0.05, 16), Vector3(0, 0.1, 0)),
+		_p(_c("f4f6fb", 0.6), ShapeKit.cylinder(0.024, 0.03, 1.25, 12), Vector3(0, 0.66, 0)),
+	]
+	if slug == "topper_flag_philippines":
+		var sun := ShapeKit.prism(InsigniaFactory.star_polygon(8, 0.5, 0.3), 0.22, 0.04)
+		parts.append(_p(gold, sun, Vector3(0, 1.38, 0), Basis().scaled(Vector3.ONE * 0.17)))
+	else:
+		parts.append(_p(gold, ShapeKit.sphere(0.055, -1.0, 14), Vector3(0, 1.32, 0)))
+	return {"parts": parts}
+
+
+## Hall Banner: a gold post with an arm reaching outward; the banner hangs under the arm from a rod
+## that swings gently (the "holder" part, which carries the cloth).
+static func _banner_stand() -> Dictionary:
+	var gold := _c("ffcf3f", 0.9)
+	var x := BANNER_ARM_X
+	var parts := [
+		_p("8a2245", ShapeKit.cylinder(0.14, 0.17, 0.08, 20), Vector3(0, 0.04, 0)),
+		_p(gold, ShapeKit.cylinder(0.026, 0.032, 1.56, 12), Vector3(0, 0.8, 0)),
+		_p(gold, ShapeKit.sphere(0.05, -1.0, 14), Vector3(0, 1.61, 0)),
+		_p(gold, ShapeKit.cylinder(0.02, 0.02, x * 2.0 + 0.04, 10), Vector3(x, BANNER_ARM_Y, 0), Basis(Vector3.BACK, -PI / 2.0)),
+		_p(gold, ShapeKit.sphere(0.038, -1.0, 12), Vector3(x * 2.0 + 0.03, BANNER_ARM_Y, 0)),
+		_p(gold, ShapeKit.cylinder(0.012, 0.012, 0.3, 8), Vector3(0.1, BANNER_ARM_Y - 0.1, 0), Basis(Vector3.BACK, -PI / 4.0)),
+	]
+	var half := (FlagFactory.FORMS["banner"]["cloth"] as Vector2).x * 0.5
+	var rod := [
+		_p(gold, ShapeKit.cylinder(0.016, 0.016, half * 2.0 + 0.08, 10), Vector3(0, -0.03, 0), Basis(Vector3.BACK, -PI / 2.0)),
+		_p(gold, ShapeKit.sphere(0.024, -1.0, 10), Vector3(-half - 0.05, -0.03, 0)),
+		_p(gold, ShapeKit.sphere(0.024, -1.0, 10), Vector3(half + 0.05, -0.03, 0)),
+		_p(gold, ShapeKit.cylinder(0.008, 0.008, 0.05, 6), Vector3(-half * 0.6, -0.005, 0)),
+		_p(gold, ShapeKit.cylinder(0.008, 0.008, 0.05, 6), Vector3(half * 0.6, -0.005, 0)),
+	]
+	return {"parts": parts, "anims": [{"at": Vector3(x, BANNER_ARM_Y - 0.02, 0), "parts": rod, "holder": true,
+		"anim": {"kind": "nod", "amount": 0.05, "speed": 1.3}}]}
+
+
+## Feather Flag: a grey pole that bends over the top of the cloth, on a weighted cross base.
+static func _feather_pole() -> Dictionary:
+	var pole := _c("5a6378", 0.5)
+	var cloth: Vector2 = FlagFactory.FORMS["feather"]["cloth"]
+	var parts := [
+		_p("2a2d40", ShapeKit.box(Vector3(0.36, 0.05, 0.08), 0.02, 0.01), Vector3(0, 0.03, 0)),
+		_p("2a2d40", ShapeKit.box(Vector3(0.08, 0.05, 0.36), 0.02, 0.01), Vector3(0, 0.03, 0)),
+		_p("2a2d40", ShapeKit.cylinder(0.04, 0.05, 0.08, 12), Vector3(0, 0.08, 0)),
+		_p(pole, ShapeKit.cylinder(0.018, 0.022, FEATHER_TOP, 10), Vector3(0, FEATHER_TOP * 0.5 + 0.05, 0)),
+		_p(pole, ShapeKit.sphere(0.022, -1.0, 10), Vector3(0, FEATHER_TOP + 0.05, 0)),
+	]
+	# The bend follows the cloth's curved top edge (FlagFactory's "feather" shape: C34 0 64 14 64 46
+	# in a 64 × 180 box).
+	var ctrl := [Vector2(0, 0), Vector2(34, 0), Vector2(64, 14), Vector2(64, 46)]
+	var at := func(t: float) -> Vector3:
+		var u := 1.0 - t
+		var b: Vector2 = ctrl[0] * u * u * u + ctrl[1] * 3.0 * u * u * t + ctrl[2] * 3.0 * u * t * t + ctrl[3] * t * t * t
+		return Vector3(0.035 + b.x / 64.0 * cloth.x, FEATHER_TOP + 0.05 - b.y / 180.0 * cloth.y, 0)
+	var prev: Vector3 = Vector3(0, FEATHER_TOP + 0.05, 0)
+	for i in range(1, 9):
+		var next: Vector3 = at.call(i / 8.0)
+		var dir := next - prev
+		var up := dir.normalized()
+		var side := up.cross(Vector3.BACK).normalized()
+		parts.append(_p(pole, ShapeKit.cylinder(0.016, 0.016, dir.length() + 0.012, 8), (prev + next) * 0.5,
+			Basis(side, up, side.cross(up)), 0.018))
+		prev = next
 	return {"parts": parts}
 
 

@@ -54,6 +54,31 @@ func _ready() -> void:
 	await _shot("board_toppers", 1.0)
 	check((Loadout.get_toppers()["slots"] as Array).size() == 2, "two toppers placed")
 
+	# The banner gets the banner editor (portrait shapes); World Flags gets the country picker; the
+	# Philippine Flag needs no editor.
+	board.set("_selected_slot", 0)
+	board.call("_place_topper", "topper_banner_hall")
+	await _shot("board_banner_editor", 1.2)
+	var editor := board.get("_editor") as FlagEditor
+	check(editor != null and str(editor.design["shape"]).begins_with("banner_"), "a banner opens the editor with banner shapes")
+	editor.done.emit()
+	board.set("_selected_slot", 1)
+	board.call("_place_topper", "topper_flag_world")
+	editor = board.get("_editor") as FlagEditor
+	check(editor != null and editor.design.get("country") == "ph", "World Flags starts on the Philippines")
+	editor.call("_pick_country", "jp")
+	await frames(2)
+	check(str((Loadout.get_toppers()["slots"] as Array)[1]["flag"].get("country", "")) == "jp", "picking a country flies it")
+	(editor.get("_country_search") as LineEdit).text = "bra"
+	editor.call("_filter_countries", "bra")
+	await _shot("board_country_picker", 1.2)
+	var shown := (editor.get("_country_buttons") as Dictionary).values().filter(func(b: Button) -> bool: return b.visible)
+	check(shown.size() >= 1 and shown.size() < 10, "searching narrows the countries (%d shown)" % shown.size())
+	editor.done.emit()
+	board.call("_place_topper", "topper_flag_philippines")
+	check(board.get("_editor") == null, "the Philippine Flag needs no editor")
+	await _shot("board_new_toppers", 1.2)
+
 	# Try on: shown on the board, not equipped.
 	ui.show_screen("my_board", {"try_category": "arena", "try_slug": "lava_pit"})
 	await _shot("board_try_on", 1.6)

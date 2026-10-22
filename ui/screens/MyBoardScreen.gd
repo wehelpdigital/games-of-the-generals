@@ -396,8 +396,10 @@ func _topper_spots() -> Control:
 		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		inner.add_child(title)
 		if filled:
-			if slots[i]["kind"] == "flag":
-				var design := AppTheme.button("Design", "Accent", _edit_flag.bind(i), 34)
+			var slug: String = slots[i]["slug"]
+			if slots[i]["kind"] == "flag" and ToppersLibrary.country_of(slug) == "":
+				var label := "Country" if ToppersLibrary.form_of(slug) == "country" else "Design"
+				var design := AppTheme.button(label, "Accent", _edit_flag.bind(i), 34)
 				design.add_theme_font_size_override("font_size", 14)
 				inner.add_child(design)
 			var remove := AppTheme.button("Remove", "Ghost", _remove_topper.bind(i), 34)
@@ -414,7 +416,7 @@ func _place_topper(slug: String) -> void:
 	var slots: Array = config["slots"]
 	var slot := {"kind": ToppersLibrary.kind_of(slug), "slug": slug}
 	if slot["kind"] == "flag":
-		slot["flag"] = FlagFactory.DEFAULT_DESIGN.duplicate()
+		slot["flag"] = ToppersLibrary.flag_design(slug, {})
 	var index := _selected_slot
 	if index < 0 or index >= slots.size():
 		if slots.size() < ToppersLibrary.MAX_SLOTS:
@@ -429,7 +431,7 @@ func _place_topper(slug: String) -> void:
 	_selected_slot = -1
 	Loadout.set_toppers(config)
 	_frame_shot("toppers")
-	if slot["kind"] == "flag":
+	if slot["kind"] == "flag" and ToppersLibrary.country_of(slug) == "":
 		_edit_flag(index)
 
 
@@ -449,7 +451,8 @@ func _edit_flag(index: int) -> void:
 	_close_editor()
 	ProfileUi.clear(_items)
 	_editing_slot = index
-	_editor = FlagEditor.new(slots[index].get("flag", {}))
+	var slug: String = slots[index]["slug"]
+	_editor = FlagEditor.new(slots[index].get("flag", {}), slug)
 	_editor.ui = ui
 	_editor.changed.connect(_on_flag_changed)
 	_editor.done.connect(func() -> void:
@@ -457,7 +460,9 @@ func _edit_flag(index: int) -> void:
 		_set_hint()
 		_refresh_items())
 	_items.add_child(_editor)
-	_hint.text = "Your flag waves beside your half. Everyone sees it."
+	_hint.text = {"banner": "Your banner hangs beside your half. Everyone sees it.",
+		"feather": "Your feather flag stands beside your half. Everyone sees it.",
+		"country": "Pick the flag to fly beside your half. Everyone sees it."}.get(ToppersLibrary.form_of(slug), "Your flag waves beside your half. Everyone sees it.")
 	if _portrait and _folded:
 		_toggle_fold()
 

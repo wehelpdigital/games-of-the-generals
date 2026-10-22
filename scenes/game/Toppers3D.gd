@@ -3,7 +3,9 @@ extends Node3D
 ## Up to three table toppers beside one player's half of the board, each on a little pedestal
 ## bolted to the board frame (outside the playing area, so they never cover a cell). Built from the
 ## loadout's `toppers` value ({slots: [{kind, slug, flag?}]}); both players see both sets. Toy
-## parts animate here (ToppersLibrary "anim" metas); flag cloth waves in its shader.
+## parts animate here (ToppersLibrary "anim" metas); flag cloth waves in its shader. Cloths read
+## the right way round from both sides: the back face shows a copy with the picture and emblem
+## pre-flipped (national flags show their true mirror image, like real ones).
 
 ## Pedestal spots in white's frame (+Z is white's side); black's set is turned half a turn.
 const SPOTS := [Vector3(-5.62, 0, 3.0), Vector3(5.62, 0, 3.0), Vector3(5.62, 0, 1.25)]
@@ -18,7 +20,7 @@ var _anims: Array[Dictionary] = []  # {node, anim, base}
 var _time := 0.0
 
 static var _pedestal_geo: Dictionary
-static var _cloth: PlaneMesh
+static var _cloths: Dictionary = {}  # form -> PlaneMesh
 
 
 ## Rebuilds the toppers when anything changed. `local_images`: flags may show pictures saved only
@@ -67,6 +69,8 @@ func _build_slot(spot: Vector3, slot: Dictionary, guild_logo_url: String, local_
 	var toy := ToppersLibrary.create(slug)
 	holder.add_child(toy)
 	if slot["kind"] == "flag":
+		if ToppersLibrary.form_of(slug) in ["banner", "feather"] and outward < 0.0:
+			toy.rotation.y = PI  # Their arm or bend reaches outward, away from the board.
 		_add_flag(toy, slug, slot.get("flag", {}), outward, guild_logo_url, local_images)
 	else:
 		toy.rotation.y = -outward * 0.45  # Turn a little toward the board.
@@ -95,23 +99,48 @@ func _add_pedestal(holder: Node3D, outward: float) -> void:
 	_pedestals.append(mesh)
 
 
-## The cloth flies outward, away from the board. Pictures load in the background.
+## The cloth flies outward, away from the board (banners hang under their arm, feather flags fill
+## their bent pole). Pictures load in the background.
 func _add_flag(pole: Node3D, slug: String, design: Dictionary, outward: float, guild_logo_url: String, local_images: bool) -> void:
-	if _cloth == null:
-		_cloth = FlagFactory.cloth_mesh()
+	var form := ToppersLibrary.form_of(slug)
+	design = ToppersLibrary.flag_design(slug, design)
+	if not _cloths.has(form):
+		_cloths[form] = FlagFactory.cloth_mesh(form)
+	var size: Vector2 = FlagFactory.cloth_size(form)
 	var cloth := MeshInstance3D.new()
-	cloth.mesh = _cloth
+	cloth.mesh = _cloths[form]
 	cloth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var holder: Node3D = _find_holder(pole)
 	var mount := ToppersLibrary.flag_mount(slug)
-	cloth.position = mount + Vector3(outward * (FlagFactory.CLOTH_SIZE.x * 0.5 + 0.01), -FlagFactory.CLOTH_SIZE.y * 0.5, 0)
-	var mirror := outward < 0.0  # Flying left: the texture is seen reversed, so pictures are pre-flipped.
-	var material := FlagFactory.cloth_material(FlagFactory.texture(design, null, "photo", 1.0, "", mirror), mirror)
+	# Flags fly toward `outward` from their pole (the hoist at the cloth's pole end); banners and
+	# feather flags were turned to face outward, so they always extend along their own +X.
+	var pole_at_end := false
+	match form:
+		"banner":
+			cloth.position = mount + Vector3(0, -size.y * 0.5, 0)
+		"feather":
+			cloth.position = mount + Vector3(size.x * 0.5, -size.y * 0.5, 0)
+		_:
+			cloth.position = mount + Vector3(outward * (size.x * 0.5 + 0.01), -size.y * 0.5, 0)
+			pole_at_end = outward < 0.0
+	# The face that sees the hoist on its right gets the copy with the picture pre-flipped.
+	var faces := func(image: Image, mode: String, picture_key: String) -> Array:
+		var plain := FlagFactory.texture(design, image, mode, 1.0, picture_key, false)
+		var flipped := FlagFactory.texture(design, image, mode, 1.0, picture_key, true)
+		return [flipped, plain] if pole_at_end else [plain, flipped]
+	var first: Array = faces.call(null, "photo", "")
+	var material := FlagFactory.cloth_material(first[0], first[1], pole_at_end, form == "banner",
+		{"banner": 0.7, "feather": 0.35}.get(form, 1.0))
 	cloth.material_override = material
-	pole.add_child(cloth)
+	holder.add_child(cloth)
 
 	var apply := func(image: Image, mode: String, picture_key: String) -> void:
 		if image != null and is_instance_valid(cloth):
-			material.set_shader_parameter("cloth", FlagFactory.texture(design, image, mode, 1.0, picture_key, mirror))
+			var both: Array = faces.call(image, mode, picture_key)
+			material.set_shader_parameter("cloth", both[0])
+			material.set_shader_parameter("cloth_back", both[1])
+	if form == "country":
+		return  # National flags show no pictures.
 	if bool(design.get("use_guild_logo", false)) and guild_logo_url != "":
 		RemoteImage.fetch(guild_logo_url, func(texture: Texture2D) -> void:
 			if texture:
@@ -125,6 +154,14 @@ func _add_flag(pole: Node3D, slug: String, design: Dictionary, outward: float, g
 		var path := str(design["local_image"])
 		if FileAccess.file_exists(path):
 			apply.call(Image.load_from_file(path), "photo", path + str(FileAccess.get_modified_time(path)))
+
+
+## The part a cloth hangs on: a swinging holder (banners) or the toy itself.
+func _find_holder(node: Node3D) -> Node3D:
+	for child in node.get_children():
+		if child is Node3D and child.has_meta("cloth_holder"):
+			return child
+	return node
 
 
 func _collect_anims(node: Node) -> void:

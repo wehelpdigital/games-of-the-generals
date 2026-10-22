@@ -46,7 +46,8 @@ func _ready() -> void:
 	var title := {"banner": "Design your banner", "feather": "Design your feather flag", "country": "Pick a country"}.get(_form, "Design your flag") as String
 	var heading := AppTheme.label(title, "HeadingLabel", 26)
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	heading.clip_text = true
+	heading.custom_minimum_size.x = 80
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # A narrow locker: two lines, not cut off.
 	header.add_child(heading)
 	header.add_child(AppTheme.button("Done", "Success", func() -> void: done.emit(), 44))
 	add_child(header)

@@ -46,6 +46,8 @@ var _folded := false
 var _tile_width := 104.0
 var _top_compact := false  # Phones: the top bar's slimmer buttons.
 var _title_pill: Control  # MY BOARD (left out beside the locker on the smallest landscape phones).
+var _shop_button: Button
+var _get_more_button: Button
 var _selected := -1  # Toppers and decors: the selected one (index in the loadout's list), or -1.
 var _map: ToppersMap  # The placement map in the locker (toppers and decors).
 var _drag_index := -1  # Dragging a topper or decor on the table itself.
@@ -137,6 +139,8 @@ func _ready() -> void:
 	_footer = AppTheme.hbox(8)
 	for spec: Array in [["Randomize", "Secondary", _randomize], ["Reset", "Ghost", _reset], ["Get more", "Primary", _get_more]]:
 		var b := AppTheme.button(spec[0], spec[1], spec[2], 44)
+		if spec[0] == "Get more":
+			_get_more_button = b
 		# Wide theme fonts are set smaller, so the three still share a phone's width.
 		b.add_theme_font_size_override("font_size", roundi(16 * AppTheme.display_scale()))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -226,6 +230,7 @@ func _build_top(compact: bool) -> void:
 	_top.add_child(AppTheme.spacer())
 	var shop := ProfileUi.colored_button("Shop", AppTheme.GOLD, AppTheme.INK, func() -> void: ui.show_screen("shop", {"category": _category}), 46)
 	_top.add_child(shop)
+	_shop_button = shop
 	if compact:
 		for b: Button in [back, shop]:
 			b.add_theme_font_size_override("font_size", 17)
@@ -288,7 +293,16 @@ func _layout() -> void:
 		_panel.offset_bottom = -14.0
 		if short:
 			_top.offset_right = -width - 28.0
-		_title_pill.visible = not short or view.x - width - 42.0 >= 400.0  # Room for Back, the pill, centre and Shop.
+		# Beside a landscape phone's locker the top bar gives way: the MY BOARD pill first, then the
+		# Shop button's padding, so nothing slides under the locker.
+		var room := view.x - width - 42.0
+		_title_pill.visible = true
+		if short and _top.get_combined_minimum_size().x > room:
+			_title_pill.visible = false
+		if short and _top.get_combined_minimum_size().x > room:
+			ProfileUi.slim_sides(_shop_button, 10)
+		# The top bar's Shop does what Get more does: a narrow locker keeps Randomize and Reset whole.
+		_get_more_button.visible = not short or width >= 420.0
 		shift = Vector2(-((width + 14.0) / view.x) * 0.5, (TOP_BAR / view.y) * 0.5)
 		_panel_width = width
 	_hint.visible = not (_portrait and _folded) and not short

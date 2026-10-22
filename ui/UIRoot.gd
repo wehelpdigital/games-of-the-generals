@@ -36,6 +36,8 @@ var _args := {}  # Screen name -> the args it was last opened with.
 var _stale := {}  # Screens built before the interface theme changed; rebuilt when next shown.
 var _trial_from := ""  # While trying an interface theme on: the one to go back to.
 var _trial_bar: Control
+var _still: TextureRect  # The screen as it was, standing in for the board while a dialog covers it.
+var _thaw_queued := false
 
 
 func _ready() -> void:
@@ -221,6 +223,7 @@ func confirm(message: String, yes_label: String, on_yes: Callable, danger := tru
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	_overlay.add_child(shade)
+	_freeze_board(shade)
 	var card := AppTheme.card()
 	var box := AppTheme.vbox(18)
 	card.add_child(box)
@@ -240,7 +243,8 @@ func confirm(message: String, yes_label: String, on_yes: Callable, danger := tru
 	AppTheme.pop_in(card)
 
 
-## Any modal or overlay card (confirm, game over) lives on the overlay layer.
+## Any modal or overlay card (confirm, game over) lives on the overlay layer. A dimmed one stills the
+## board behind it (_freeze_board) unless `content` has the meta "live_board" (it needs the 3D drawn).
 func show_overlay(content: Control, dim := true) -> void:
 	close_dialog()
 	var shade := ColorRect.new()
@@ -249,6 +253,11 @@ func show_overlay(content: Control, dim := true) -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	_overlay.add_child(shade)
 	shade.add_child(content)
+	if dim and not content.get_meta("live_board", false):
+		_freeze_board(shade)
+	else:  # The board shows (and moves) behind this one: no still.
+		_thaw_queued = true
+		_thaw()
 
 
 func _confirmed(on_yes: Callable) -> void:
@@ -259,6 +268,53 @@ func _confirmed(on_yes: Callable) -> void:
 func close_dialog() -> void:
 	for child in _overlay.get_children():
 		child.queue_free()
+	if _still != null and not _thaw_queued:
+		_thaw_queued = true
+		_thaw.call_deferred()  # Deferred: a dialog that replaces this one keeps the still.
+
+
+## While a dimmed dialog is up the 3D board stops drawing and a still of the screen as it was stands
+## in for it, under the dialog's shade: on phones the GPU then only draws the dialog, so dragging
+## its lists stays smooth. The still is taken on the frame before `shade` first shows (it waits a
+## frame hidden), and a dialog that replaces another keeps the still it had.
+func _freeze_board(shade: Control) -> void:
+	_thaw_queued = false
+	shade.set_meta("stills_board", true)
+	if _still != null or game == null or DisplayServer.get_name() == "headless":
+		return  # Headless draws no frames to wait for (or to take a still of).
+	shade.visible = false
+	await RenderingServer.frame_post_draw
+	if not is_instance_valid(shade) or shade.is_queued_for_deletion():
+		return
+	shade.visible = true
+	if _still != null:
+		return
+	var image := get_viewport().get_texture().get_image()
+	if image == null or image.is_empty():
+		return
+	_still = TextureRect.new()
+	_still.name = "BoardStill"
+	_still.texture = ImageTexture.create_from_image(image)
+	_still.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_still.stretch_mode = TextureRect.STRETCH_SCALE
+	_still.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_still.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_still)  # Just under the dialogs, over the screens; toasts stay on top.
+	_root.move_child(_still, _overlay.get_index())
+	get_viewport().disable_3d = true
+
+
+func _thaw() -> void:
+	if not _thaw_queued:
+		return
+	_thaw_queued = false
+	if _overlay.get_children().any(func(child: Node) -> bool:
+			return not child.is_queued_for_deletion() and child.get_meta("stills_board", false)):
+		return  # Another dialog that stills the board is up.
+	get_viewport().disable_3d = false
+	if _still != null:
+		_still.queue_free()
+		_still = null
 
 
 func _on_match_loaded(_view: Dictionary) -> void:

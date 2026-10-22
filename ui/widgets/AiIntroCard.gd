@@ -14,7 +14,9 @@ static func start(ui: UIRoot, level: int, mode: String) -> void:
 	var look := GameSession.prepare_practice(level as SalpakanAI.Difficulty)
 	var bar := XpBar.new(16, AppTheme.PINK)
 	var card := _card(level, look, bar)
-	ui.show_overlay(AppTheme.centered(card, 480))
+	var holder := AppTheme.centered(card, 480)
+	holder.set_meta("live_board", true)  # The look warms up by being drawn behind the card.
+	ui.show_overlay(holder)
 	AppTheme.pop_in(card)
 	var started := Time.get_ticks_msec()
 	bar.set_progress(0.0, 1.0, "Getting ready...", false)

@@ -607,11 +607,19 @@ func _theme_tile(tag: String) -> PanelContainer:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(box)
 	box.add_child(_theme_picture(tag, _thumb_height))
+	# Inset, so the clipped title keeps its outline and first letter.
+	var words_room := MarginContainer.new()
+	words_room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words_room.add_theme_constant_override("margin_left", 6)
+	words_room.add_theme_constant_override("margin_right", 4)
+	var words := AppTheme.vbox(4)
+	words_room.add_child(words)
+	box.add_child(words_room)
 	var title := _outlined(Collections.name_of(tag), 20)
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title.clip_text = true
-	box.add_child(title)
-	box.add_child(_outlined("%d items" % _theme_items(tag).size(), 14))
+	words.add_child(title)
+	words.add_child(_outlined("%d items" % _theme_items(tag).size(), 14))
 	return card
 
 
@@ -923,17 +931,26 @@ func _card(category: String, slug: String) -> PanelContainer:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(box)
 	box.add_child(ThumbView.new(category, slug, _thumb_height, item.get("swatch", [])))
+	# The words sit a little in from the picture's edge, so clipped labels don't shave the first
+	# letter (heading and script fonts lean past their left edge).
+	var words_room := MarginContainer.new()
+	words_room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words_room.add_theme_constant_override("margin_left", 6)
+	words_room.add_theme_constant_override("margin_right", 4)
+	var words := AppTheme.vbox(8)
+	words_room.add_child(words)
+	box.add_child(words_room)
 	var name_label := AppTheme.label(str(item.get("name", slug.capitalize())), "", 18)
 	name_label.add_theme_font_override("font", AppTheme.heading_font())
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_label.clip_text = true
-	box.add_child(name_label)
+	words.add_child(name_label)
 	if _category != THEMES:
 		var tag := Collections.theme_of(category, slug)
 		var theme_label := AppTheme.label(Collections.name_of(tag), "", 14, AppTheme.readable_text(Collections.color_of(tag).darkened(0.25)))
 		theme_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		theme_label.clip_text = true
-		box.add_child(theme_label)
+		words.add_child(theme_label)
 	var line := AppTheme.hbox(6)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var rarity := str(item.get("rarity", "common"))
@@ -944,7 +961,7 @@ func _card(category: String, slug: String) -> PanelContainer:
 	rarity_label.clip_text = true
 	line.add_child(rarity_label)
 	line.add_child(_price_label(category, slug))
-	box.add_child(line)
+	words.add_child(line)
 	var action := _action(category, slug, 44)
 	box.add_child(action)
 	return card

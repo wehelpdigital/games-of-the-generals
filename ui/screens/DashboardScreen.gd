@@ -175,6 +175,12 @@ func _build_header() -> void:
 	_xp_bar = XpBar.new(26)
 	_xp_bar.custom_minimum_size.x = 190
 	_xp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	# Tap the bar for the Levels page: what the next level needs (XP and tasks).
+	_xp_bar.mouse_filter = Control.MOUSE_FILTER_STOP
+	_xp_bar.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_xp_bar.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			ui.show_screen("ranks"))
 
 	_guild_button = ProfileUi.small_button("Guild", "Success", _open_guild, 44)
 	_credits_button = ProfileUi.colored_button("0", AppTheme.GOLD, AppTheme.INK, func() -> void: ui.show_screen("shop"), 44)
@@ -543,7 +549,7 @@ func _apply_theme() -> void:
 	bar.content_margin_left = 12
 	bar.content_margin_right = 12
 	_header.add_theme_stylebox_override("panel", bar)
-	_xp_bar.set_color(_theme["accent"])
+	_show_xp()
 	_fill_play()
 	_fill_tiles()
 	_fill_banners()
@@ -581,12 +587,7 @@ func _refresh_profile() -> void:
 	var title := Economy.title_of(data)
 	if title != "":
 		_rank_label.text += "  -  " + title
-	var progress := Profile.xp_progress()
-	if progress["maxed"]:
-		_xp_bar.set_progress(1, 1, "%s XP - MAX LEVEL" % ProfileUi.grouped(progress["xp"]))
-	else:
-		_xp_bar.set_progress(float(progress["xp"]) - float(progress["from"]), float(progress["to"]) - float(progress["from"]),
-			"%s / %s XP" % [ProfileUi.grouped(progress["xp"]), ProfileUi.grouped(progress["to"])])
+	_show_xp()
 	# Phones drop the "cr": the gold button already says credits, and the row must fit.
 	_credits_button.text = ProfileUi.grouped(Profile.credits()) + ("" if _portrait else " cr")
 	var guild := Profile.my_guild()
@@ -598,6 +599,35 @@ func _refresh_profile() -> void:
 		_guild_button.theme_type_variation = "SuccessButton"
 	_slim(_guild_button, _portrait)
 	_guild_button.visible = ui.has_screen("guilds")
+
+
+## The top bar's XP bar: XP toward the next level, or, once the XP is there but tasks are left,
+## a full bar in mint saying how many tasks stand between the player and the next level. The
+## tooltip lists them; tapping opens the Levels page.
+func _show_xp() -> void:
+	var progress := Profile.xp_progress()
+	var next := Profile.next_rank()
+	var next_name := str(next.get("name", "the next level"))
+	var left: Array[String] = []
+	for task: Variant in next.get("tasks", []):
+		if task is Dictionary and not bool(task.get("done", false)):
+			left.append("- %s (%s/%s)" % [str(task.get("label", "")), AppTheme.num(task.get("progress", 0)), AppTheme.num(task.get("target", 1))])
+	_xp_bar.set_color(_theme["accent"])
+	if progress["maxed"]:
+		_xp_bar.set_progress(1, 1, "%s XP - MAX LEVEL" % ProfileUi.grouped(progress["xp"]))
+		_xp_bar.tooltip_text = "Top level reached. %s XP in all." % ProfileUi.grouped(progress["xp"])
+	elif int(progress["xp"]) >= int(progress["to"]) and not left.is_empty():
+		_xp_bar.set_color(AppTheme.MINT)
+		_xp_bar.set_progress(1, 1, "%d task%s to level up!" % [left.size(), "" if left.size() == 1 else "s"])
+		_xp_bar.tooltip_text = "You have the XP for %s. Finish %s to level up:\n%s\nTap for details." % [
+			next_name, "this task" if left.size() == 1 else "these tasks", "\n".join(left)]
+	else:
+		_xp_bar.set_progress(float(progress["xp"]) - float(progress["from"]), float(progress["to"]) - float(progress["from"]),
+			"%s / %s XP" % [ProfileUi.grouped(progress["xp"]), ProfileUi.grouped(progress["to"])])
+		var tip := "%s XP to %s." % [ProfileUi.grouped(maxi(0, int(progress["to"]) - int(progress["xp"]))), next_name]
+		if not left.is_empty():
+			tip += " Tasks too:\n" + "\n".join(left)
+		_xp_bar.tooltip_text = tip + "\nTap for details."
 
 
 func _greeting() -> String:

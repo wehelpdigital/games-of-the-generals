@@ -2160,6 +2160,15 @@ func _after(seconds: float, callback: Callable) -> void:
 	get_tree().create_timer(seconds).timeout.connect(callback)
 
 
+## Quickly fades words already said (a build-up word giving way to the punchline).
+func _hush(words: Array) -> void:
+	for word: Variant in words:
+		if is_instance_valid(word):
+			var t := create_tween().set_parallel()
+			t.tween_property(word, "modulate:a", 0.0, 0.08)
+			t.tween_property(word, "outline_modulate:a", 0.0, 0.08)
+
+
 # --- More action kills (content wave 3) ---------------------------------------------------------
 # Each has its own prop and its own way of taking the loser down. They build from PropKit toons,
 # FxTextures particles, decals and streaks only (the shaders the kills already use), add no lights,
@@ -2229,10 +2238,7 @@ func _jeepney_rush() -> void:
 	t.tween_callback(jeep.hide)
 	var beep := _word("BEEP BEEP!", Color("ffd23f"), back + Vector3(0.0, 0.85, 0.0), 64)
 	_after(0.45, func() -> void:
-		# The honk gives way to the stop.
-		var hush := create_tween().set_parallel()
-		hush.tween_property(beep, "modulate:a", 0.0, 0.08)
-		hush.tween_property(beep, "outline_modulate:a", 0.0, 0.08)
+		_hush([beep])  # The honk gives way to the stop.
 		_word("PARA!", Color("ff4f5a"), Vector3(0.0, 0.92, 0.0), 96)
 		_burst("star", false, 12, 0.7, 0.2, [Color("fff1b0"), Color("ffd24a"), Color("ff9f1c")], 1.4, 2.8, Vector3(0, -3.0, 0), 0.15)
 		_dust_puff(g, 1.3)
@@ -2648,6 +2654,7 @@ func _arc(a: Vector3, b: Vector3) -> void:
 
 
 func _dynamite() -> void:
+	var said: Array = []
 	var toward := _toward()
 	var g := -position.y + 0.02
 	var box := _prop_on_winner("kill_plunger", [
@@ -2708,10 +2715,11 @@ func _dynamite() -> void:
 		bundle.hide()
 		_strength *= 1.2
 		_fire()
+		_hush(said)
 		_word("KABOOM!", Color("ffd23f"), Vector3(0.0, 0.92, 0.0), 104)
 		var scorch := _decal("crack", Color(0.15, 0.1, 0.08, 0.9), stick + Vector3(0.0, 0.006, 0.0))
 		scorch.scale = Vector3(1.5, 1.0, 1.5))
-	_after(0.12, _word.bind("PSSST...", Color("f2ece2"), stick + Vector3(0.0, 0.85, 0.0), 56))
+	_after(0.12, func() -> void: said.append(_word("PSSST...", Color("f2ece2"), stick + Vector3(0.0, 0.85, 0.0), 56)))
 
 
 func _stone_gaze() -> void:
@@ -2806,7 +2814,7 @@ func _bakunawa() -> void:
 		p.tween_property(pool, "scale", Vector3(0.05, 1.0, 0.05), 0.25)
 		p.tween_callback(pool.hide))
 	_splash(Vector3(0.0, g, 0.0), 0.55, 1.4)
-	_after(0.55, _word.bind("GULP!", Color("8fd0ff"), Vector3(0.0, 1.25, 0.0), 96))
+	_after(0.55, _word.bind("GULP!", Color("8fd0ff"), Vector3(0.0, 0.95, 0.0), 96))
 
 
 ## Places the serpent's head and body at time `s` along its arc (each segment follows the head).
@@ -3019,7 +3027,7 @@ func _cotton_candy() -> void:
 		sprinkles.color_initial_ramp = FxTextures.gradient([Color("ff8ec0"), Color("8fd8ff"), Color("ffe680"), Color("b8f0a0")], false)
 		sprinkles.position = cloud.position
 		_word("POP!", Color("ff8ec0"), cloud.position + Vector3(0.0, 0.5, 0.0), 80))
-	_after(0.38, _word.bind("FLOOF!", Color("ffb3d9"), Vector3(0.0, 1.05, 0.0), 90))
+	_after(0.38, _word.bind("FLOOF!", Color("ffb3d9"), Vector3(0.0, 0.95, 0.0), 90))
 	var sugar := _burst("sparkle", true, 12, 0.8, 0.16, [Color("ffffff"), Color("ffd6ec"), Color("c8ecff")], 0.4, 1.0, Vector3(0, 0.5, 0), 0.4)
 	sugar.position.y = g + 0.2
 
@@ -3118,7 +3126,7 @@ func _whirlpool() -> void:
 	spray.emitting = true
 	add_child(spray)
 	_after(0.7, func() -> void: spray.emitting = false)
-	_after(0.47, _word.bind("GLUG GLUG!", Color("8fd0ff"), Vector3(0.0, 1.1, 0.0), 84))
+	_after(0.47, _word.bind("GLUG GLUG!", Color("8fd0ff"), Vector3(0.0, 0.95, 0.0), 84))
 	_after(0.95, func() -> void:
 		var bubbles := _burst("bubble", false, 14, 1.0, 0.16, [Color("ffffff"), Color("bfe8ff"), Color("6fb6ff")], 0.6, 1.4, Vector3(0, 0.6, 0), 0.3)
 		bubbles.position.y = g)
@@ -3198,6 +3206,7 @@ func _magnifier() -> void:
 
 
 func _coffin_snap() -> void:
+	var said: Array = []
 	var g := -position.y + 0.035
 	var outline := PackedVector2Array([Vector2(-0.13, -0.33), Vector2(0.13, -0.33), Vector2(0.2, 0.15), Vector2(0.12, 0.34), Vector2(-0.12, 0.34), Vector2(-0.2, 0.15)])
 	var rim := PackedVector2Array()
@@ -3239,7 +3248,7 @@ func _coffin_snap() -> void:
 	t.tween_property(hinge, "rotation:z", 1.6, 0.06)
 	t.tween_interval(0.24)
 	t.tween_property(hinge, "rotation:z", 0.0, 0.07).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
-	_after(0.2, _word.bind("CREAK...", Color("c9b8ff"), Vector3(0.0, 1.0, 0.0), 60))
+	_after(0.2, func() -> void: said.append(_word("CREAK...", Color("c9b8ff"), Vector3(0.0, 0.95, 0.0), 60)))
 	_after(0.42, func() -> void:
 		var bats := _burst("bat", false, 8, 0.9, 0.24, [Color("2a1f3a"), Color("4a3a6a")], 1.4, 2.4, Vector3(0, 0.5, 0), 0.2)
 		bats.spread = 40.0
@@ -3247,11 +3256,13 @@ func _coffin_snap() -> void:
 		var mist := _burst("puff", false, 10, 1.1, 0.5, [Color("8b5cf6", 0.0), Color("8b5cf6", 0.55), Color("3a2a5a", 0.0)], 0.3, 0.7, Vector3(0, 0.4, 0), 0.25)
 		mist.position.y = g + 0.05)
 	_after(0.76, func() -> void:
+		_hush(said)
 		_word("SLAM!", Color("c9b8ff"), Vector3(0.0, 0.9, 0.0), 96)
 		_dust_puff(Vector3(0.0, g, 0.0), 1.2))
 
 
 func _jack_in_box() -> void:
+	var said: Array = []
 	var g := -position.y + 0.02
 	var side := _side_spot(0.66)
 	var box := Node3D.new()
@@ -3313,8 +3324,9 @@ func _jack_in_box() -> void:
 	spring.tween_property(lean, "rotation:x", 0.0, 0.2).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	spring.tween_property(jack, "scale", Vector3(1.0, 0.01, 1.0), 0.12)
 	spring.parallel().tween_property(lid, "rotation:x", 0.0, 0.12)
-	_after(0.4, _word.bind("BOING!", Color("3d8bff"), side + Vector3(0.0, 1.2, 0.0), 80))
+	_after(0.4, func() -> void: said.append(_word("BOING!", Color("3d8bff"), side + Vector3(0.0, 0.95, 0.0), 80)))
 	_after(0.55, func() -> void:
+		_hush(said)
 		_word("BONK!", Color("ffd23f"), Vector3(0.0, 0.92, 0.0), 96)
 		_burst("star", false, 12, 0.6, 0.2, [Color("fff1b0"), Color("ffd24a"), Color("ff9f1c")], 1.2, 2.4, Vector3(0, -2.0, 0), 0.15)
 		_dust_puff(Vector3(0.0, g, 0.0), 1.2))
@@ -3611,6 +3623,7 @@ func _water_blaster() -> void:
 
 
 func _turkey_peck() -> void:
+	var said: Array = []
 	var g := -position.y + 0.02
 	var spot := _side_spot(0.6)
 	var turkey := Node3D.new()
@@ -3654,8 +3667,9 @@ func _turkey_peck() -> void:
 		peck.tween_property(neck, "rotation:x", -0.5 if not big else -0.15, 0.05)
 		peck.tween_property(neck, "rotation:x", 0.9 if not big else 1.25, 0.06 if not big else 0.08).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
 		peck.tween_property(neck, "rotation:x", 0.0, 0.06)
-	_after(0.25, _word.bind("GOBBLE!", Color("ff8a1f"), spot + Vector3(0.0, 1.2, 0.0), 76))
+	_after(0.25, func() -> void: said.append(_word("GOBBLE!", Color("ff8a1f"), spot + Vector3(0.0, 0.95, 0.0), 76)))
 	_after(0.62, func() -> void:
+		_hush(said)
 		_word("PECK!", Color("ffcf3f"), Vector3(0.0, 0.92, 0.0), 90)
 		_burst("star", false, 10, 0.6, 0.18, [Color("fff1b0"), Color("ffd24a"), Color("ff9f1c")], 1.2, 2.4, Vector3(0, -2.0, 0), 0.12)
 		var fluff := _burst("leaf", false, 10, 1.0, 0.16, [Color("c8341c"), Color("ff8a1f"), Color("ffcf3f")], 0.8, 1.6, Vector3(0, -1.0, 0), 0.2)

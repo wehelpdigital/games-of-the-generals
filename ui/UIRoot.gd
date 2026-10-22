@@ -166,11 +166,23 @@ func toast(text: String, color := AppTheme.INK) -> void:
 	t.tween_callback(chip.queue_free)
 
 
-## Tooltips: Godot draws them on a single line, so a long one ran off a phone's screen. Every
-## control's tooltip gets line breaks to fit the screen just before it can show (on hover).
+## Every control as it's added: tooltips get fitted to the screen before they can show (Godot draws
+## them on one line, so long ones ran off a phone), and on touch screens scroll bars are hidden.
 func _on_node_added(node: Node) -> void:
 	if node is Control and not node.mouse_entered.is_connected(_fit_tooltip):
 		node.mouse_entered.connect(_fit_tooltip.bind(node))
+	if node is ScrollContainer and (DisplayServer.is_touchscreen_available() or UiScale.kind != "desktop"):
+		_hide_scrollbars.call_deferred(node)  # Deferred: after its builder set the modes.
+
+
+## Touch screens scroll by dragging the content (with a glide), so the bars are hidden there.
+func _hide_scrollbars(scroll: ScrollContainer) -> void:
+	if not is_instance_valid(scroll):
+		return
+	if scroll.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED:
+		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	if scroll.horizontal_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED:
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 
 
 func _fit_tooltip(control: Control) -> void:

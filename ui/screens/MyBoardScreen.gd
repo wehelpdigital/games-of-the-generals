@@ -183,9 +183,13 @@ func _layout() -> void:
 	_top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE, Control.PRESET_MODE_MINSIZE, 14)
 	AppTheme.set_card_padding(_panel, narrow or _portrait)
 	_fold_button.visible = _portrait
-	# Balanced rows of at most seven; wide portrait sheets fit them in two rows.
-	var rows := 2 if _portrait and view.x >= 700.0 else ceili(ORDER.size() / 7.0)
+	# Balanced rows of at most six beside the board; two rows in a portrait sheet (slimmer
+	# toggles), so the item tiles keep most of the sheet.
+	var rows := 2 if _portrait else ceili(ORDER.size() / 6.0)
 	_chip_grid.columns = ceili(ORDER.size() / float(rows))
+	_chip_grid.add_theme_constant_override("h_separation", 4 if _portrait else 6)
+	for key: String in _chips:
+		(_chips[key] as Button).custom_minimum_size = Vector2(30, 40) if _portrait else Vector2(40, 44)
 	_fold_button.text = "Show" if _folded else "Hide"
 	var shift := Vector2.ZERO
 	if _portrait:
@@ -252,7 +256,7 @@ func _switch(category: String) -> void:
 	_category = category
 	_selected_slot = -1
 	for key: String in _chips:
-		(_chips[key] as Button).theme_type_variation = "AccentButton" if key == category else "GhostButton"
+		_paint_toggle(_chips[key], key == category)
 	_heading.text = CosmeticCatalog.label(category)
 	_set_hint()
 	if _trying.is_empty():
@@ -271,12 +275,19 @@ func _category_toggle(key: String) -> Button:
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	picture.offset_left = 6
-	picture.offset_right = -6
-	picture.offset_top = 7
-	picture.offset_bottom = -11  # Above the button's thicker bottom lip.
+	ProfileUi.on_face(b, picture, 4, 4, 0.0)
 	b.add_child(picture)
+	_paint_toggle(b, false)
 	return b
+
+
+## Lights the open category's toggle. Slim side padding, so a phone's row of nine fits.
+func _paint_toggle(b: Button, lit: bool) -> void:
+	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		var style := AppTheme.get_theme().get_stylebox(state, "AccentButton" if lit else "GhostButton").duplicate() as StyleBox
+		style.content_margin_left = 4
+		style.content_margin_right = 4
+		b.add_theme_stylebox_override(state, style)
 
 
 func _set_hint() -> void:
@@ -348,8 +359,11 @@ func _tile(category: String, slug: String) -> Button:
 	b.custom_minimum_size.y = roundf(_tile_width * 0.56) + 46.0
 	if worn:
 		var check := TileIcon.new("check", Vector2(26, 26))
-		check.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-		check.position = Vector2(_tile_width - 30.0, 2.0)
+		check.set_anchors_preset(Control.PRESET_TOP_RIGHT)  # Pinned inside the tile's top-right corner.
+		check.offset_left = -30
+		check.offset_right = -4
+		check.offset_top = 3
+		check.offset_bottom = 29
 		b.add_child(check)
 	b.tooltip_text = str(item.get("desc", ""))
 	return b
@@ -410,9 +424,11 @@ func _topper_spots() -> Control:
 				var label := "Country" if ToppersLibrary.form_of(slug) == "country" else "Design"
 				var design := AppTheme.button(label, "Accent", _edit_flag.bind(i), 34)
 				design.add_theme_font_size_override("font_size", 14)
+				ProfileUi.slim_sides(design, 8)  # Three spots side by side on a phone.
 				inner.add_child(design)
 			var remove := AppTheme.button("Remove", "Ghost", _remove_topper.bind(i), 34)
 			remove.add_theme_font_size_override("font_size", 14)
+			ProfileUi.slim_sides(remove, 8)
 			inner.add_child(remove)
 		row.add_child(spot)
 	return row

@@ -1,7 +1,9 @@
 extends Screen
 ## Home after login, over the orbiting 3D board: who you are (photo, rank, XP, credits, guild,
 ## the daily-reward gift), the ways to play, icon shortcuts, the season's shop offer, and panels
-## from other modules (DashboardRegistry: global chat, missions...). Themed by the admin's
+## from other modules (DashboardRegistry: global chat, missions...). Ranked and Quick Match wear
+## the battery of today's free online battles (PlayPassBadge); an empty one opens the upgrade
+## dialog instead (PlayPass.gate). Themed by the admin's
 ## dashboard_theme setting. Wide screens: play and shortcuts left, global chat in the middle,
 ## season offer and missions right. Portrait: one scrolling column.
 
@@ -137,6 +139,8 @@ func open(_args: Dictionary) -> void:
 	if _logo and _logo.has_method("intro"):
 		_logo.call("intro")
 	Profile.refresh(4.0)
+	if ApiManager.is_logged_in():
+		ApiManager.refresh_play_pass()  # Back from a match: the battery drains what it used.
 	if Profile.pending_promotion >= 0:
 		_celebrate.call_deferred(Profile.pending_promotion)
 
@@ -344,14 +348,17 @@ func _fill_play() -> void:
 	head.add_child(greeting)
 	_play_box.add_child(head)
 	if ui.has_screen("ranked"):
-		_play_box.add_child(ProfileUi.play_button("Ranked Match", "Your level only - win +60 XP",
-			_theme["accent"], func() -> void: ui.show_screen("ranked"), 74 if _portrait else (52 if _phone_landscape else 62), "swords"))
+		var ranked := ProfileUi.play_button("Ranked Match", "Your level only - win +60 XP",
+			_theme["accent"], _open_ranked, 74 if _portrait else (52 if _phone_landscape else 62), "swords")
+		PlayPassBadge.attach(ranked, PlayPass.RANKED)
+		_play_box.add_child(ranked)
 	var row := ProfileUi.flex(10)  # Side by side, or stacked (phones, and the narrow left column).
 	_play_row = row
 	row.vertical = _stack_play_row()
 	var quick := ProfileUi.play_button("Quick Match", "Anyone online", _theme["accent2"],
-		func() -> void: ui.require_login("lobby"), 64 if _portrait else (48 if _phone_landscape else 54), "globe")
+		_open_quick, 64 if _portrait else (48 if _phone_landscape else 54), "globe")
 	quick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	PlayPassBadge.attach(quick, PlayPass.QUICK)
 	row.add_child(quick)
 	if ui.has_screen("rooms"):
 		var rooms := ProfileUi.play_button("Rooms", "Host or join", AppTheme.PURPLE if AppTheme.theme_id == UiThemes.DEFAULT else AppTheme.PRIMARY, func() -> void: ui.show_screen("rooms"), 64 if _portrait else (48 if _phone_landscape else 54), "users")
@@ -360,6 +367,17 @@ func _fill_play() -> void:
 	_play_box.add_child(row)
 	_play_box.add_child(ProfileUi.play_button("Play vs AI", "Practice offline", AppTheme.MINT if AppTheme.theme_id == UiThemes.DEFAULT else AppTheme.SUCCESS,
 		func() -> void: ui.show_screen("ai_setup"), 58 if _portrait else (48 if _phone_landscape else 50), "robot"))
+
+
+## Ranked and Quick Match: an empty battery opens the upgrade dialog instead.
+func _open_ranked() -> void:
+	if PlayPass.gate(ui, PlayPass.RANKED):
+		ui.show_screen("ranked")
+
+
+func _open_quick() -> void:
+	if PlayPass.gate(ui, PlayPass.QUICK):
+		ui.require_login("lobby")
 
 
 ## Quick Match and Rooms stack in narrow columns (phones upright, the desktop's left column, and

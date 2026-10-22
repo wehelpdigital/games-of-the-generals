@@ -7,9 +7,14 @@ extends Node
 ## The token is stored in user://auth.json (IndexedDB on web, app storage on Android/iOS).
 ## Override the server with a user arg (`godot -- --api-url=http://127.0.0.1:8000`) or the
 ## GOTG_API_URL environment variable.
+##
+## `play_pass` is the Commander Pass and today's free online battles (see PlayPass). Any response
+## that carries one (login, /api/user, quick match, the ranked queue, the lobby, join, leave, even a
+## 402 "daily_limit" refusal) updates it; a timer fetches it again when the day's battles recharge.
 
 signal auth_changed(logged_in: bool)
 signal user_updated(user: Dictionary)
+signal play_pass_changed(play_pass: Dictionary)
 
 const DEFAULT_BASE_URL := "https://games-of-the-generals-web-production-6zraos.laravel.cloud"
 const AUTH_FILE := "user://auth.json"
@@ -18,6 +23,11 @@ const REQUEST_TIMEOUT := 15.0
 var base_url := DEFAULT_BASE_URL
 var token := ""
 var user: Dictionary = {}
+## {product, subscribed, until, unlimited, enabled, limit, used, left, resets_at, counted}; {} when
+## logged out or before the server sent one.
+var play_pass: Dictionary = {}
+
+var _pass_timer: Timer
 
 
 func _ready() -> void:
@@ -28,7 +38,13 @@ func _ready() -> void:
 		if arg.begins_with("--api-url="):
 			base_url = arg.trim_prefix("--api-url=")
 	base_url = base_url.rstrip("/")
+	_pass_timer = Timer.new()
+	_pass_timer.one_shot = true
+	_pass_timer.timeout.connect(refresh_play_pass)
+	add_child(_pass_timer)
 	_load_session()
+	if user.get("play_pass") is Dictionary:
+		apply_play_pass(user["play_pass"])
 
 
 func is_logged_in() -> bool:
@@ -73,6 +89,37 @@ func fetch_user() -> Dictionary:
 	if res.ok:
 		_update_user(res.data.get("user", {}))
 	return res
+
+
+## The Commander Pass and today's free battles (GET /api/play-pass); updates `play_pass`.
+func refresh_play_pass() -> Dictionary:
+	if not is_logged_in():
+		return _result(false, 401, {}, "Log in first.")
+	return await request(HTTPClient.METHOD_GET, "/api/play-pass")
+
+
+## Takes a play pass from the server (a response, a PlayPassUpdate notice) and tells the batteries.
+func apply_play_pass(info: Dictionary) -> void:
+	if info.is_empty():
+		return
+	var changed := info != play_pass
+	play_pass = info.duplicate(true)
+	if not user.is_empty():
+		user["play_pass"] = play_pass
+	_arm_pass_timer()
+	if changed:
+		play_pass_changed.emit(play_pass)
+
+
+## Fetch the pass again just after the day's free battles recharge (a little late, for clock drift).
+func _arm_pass_timer() -> void:
+	_pass_timer.stop()
+	if not is_logged_in() or play_pass.get("resets_at") == null:
+		return
+	var at := Time.get_unix_time_from_datetime_string(str(play_pass["resets_at"]).substr(0, 19))  # UTC ("…Z").
+	var wait := float(at) - Time.get_unix_time_from_system() + 3.0
+	if at > 0 and wait > 0.0 and wait < 3.0 * 86400.0:
+		_pass_timer.start(wait)
 
 
 # --- Realtime ---------------------------------------------------------------------------------
@@ -218,6 +265,8 @@ func request(method: int, path: String, body: Variant = null, authenticated := t
 	var ok := status >= 200 and status < 300
 	if status == 401 and authenticated and token != "":
 		_clear_session()
+	if authenticated and token != "" and data.get("play_pass") is Dictionary:
+		apply_play_pass(data["play_pass"])  # Quick match, ranked queue, lobby, join, leave, a 402 refusal.
 	return _result(ok, status, data, "" if ok else _error_message(status, data))
 
 
@@ -248,6 +297,8 @@ func _set_session(new_token: String, new_user: Dictionary) -> void:
 	_save_session()
 	auth_changed.emit(is_logged_in())
 	user_updated.emit(user)
+	if user.get("play_pass") is Dictionary:
+		apply_play_pass(user["play_pass"])
 
 
 func _clear_session() -> void:
@@ -258,12 +309,20 @@ func _clear_session() -> void:
 		DirAccess.remove_absolute(AUTH_FILE)
 	if was_logged_in:
 		auth_changed.emit(false)
+	if not play_pass.is_empty():
+		play_pass = {}
+		_pass_timer.stop()
+		play_pass_changed.emit(play_pass)
 
 
 func _update_user(new_user: Dictionary) -> void:
 	user = new_user
 	_save_session()
 	user_updated.emit(user)
+	if user.get("play_pass") is Dictionary:
+		apply_play_pass(user["play_pass"])
+	elif not play_pass.is_empty():
+		user["play_pass"] = play_pass  # Payloads without one (loadout saves) keep the last.
 
 
 func _merge_user(fields: Dictionary) -> void:

@@ -2,7 +2,8 @@ extends Screen
 ## Ranked matchmaking: you're paired with players of your own rank; the server widens the search
 ## to ±1 rank after 45 s and ±2 after 120 s. A found match arrives by poll (every 3 s, which also
 ## keeps your place in the queue) or by the RankedMatched event on private-user.{id}. Leaving this
-## screen cancels the search.
+## screen cancels the search. A ranked match uses one of today's free online battles (the battery
+## above Find); with none left the upgrade dialog opens instead (PlayPass).
 
 const POLL_SECONDS := 3.0
 const WIDEN_ONE := 45.0
@@ -20,6 +21,7 @@ var _headline: Label
 var _clock: Label
 var _window: PanelContainer
 var _find: Button
+var _pass: PlayPassBadge  # Today's free online battles.
 var _back_button: Button
 var _poll: Timer
 var _searching := false
@@ -84,6 +86,8 @@ func _ready() -> void:
 	box.add_child(rank_row)
 
 	_idle_box = AppTheme.vbox(10)
+	_pass = PlayPassBadge.new(PlayPass.RANKED, "card")
+	_idle_box.add_child(_pass)
 	_find = AppTheme.button("Find Ranked Match", "Primary", _start_search, 66)
 	_idle_box.add_child(_find)
 	_right.add_child(_idle_box)
@@ -135,6 +139,7 @@ func _layout() -> void:
 	_columns.vertical = not side
 	_radar.custom_minimum_size = Vector2(110, 110) if side else Vector2(170, 170)
 	_find.custom_minimum_size.y = 56.0 if side else 66.0
+	_pass.set_compact(side)
 	var gap := 8.0 if UiScale.narrow(self) else 16.0
 	_card.custom_minimum_size.x = minf(900.0 if side else 560.0, view.x - gap * 2.0 - 8.0)
 
@@ -178,6 +183,8 @@ func _show_rank() -> void:
 
 
 func _start_search() -> void:
+	if not PlayPass.gate(ui, PlayPass.RANKED):
+		return
 	GameOptions.ask(ui, {
 		"title": "Ranked Match",
 		"subtitle": "You'll face someone of your level who picked the same powerup rules.",
@@ -193,6 +200,8 @@ func _queue(mode: String) -> void:
 	if not res.ok:
 		if res.status == 401:
 			ui.show_screen("auth", {"next": "ranked"})
+		elif PlayPass.handle(ui, res, PlayPass.RANKED):
+			pass  # Out of free battles: the upgrade dialog is up.
 		elif res.status == 409 and int(res.data.get("match_id", 0)) > 0:
 			ui.confirm("Finish your current match first. Jump back into it?", "Resume", _resume.bind(int(res.data["match_id"])), false)
 		else:
@@ -258,7 +267,12 @@ func _poll_status() -> void:
 	if not _searching:
 		return
 	var res: Dictionary = await Social.ranked_status()
-	if not _searching or not res.ok:
+	if not _searching:
+		return
+	if PlayPass.is_daily_limit(res):
+		_out_of_battles(res)  # The last free battle went to another game meanwhile.
+		return
+	if not res.ok:
 		return
 	match str(res.data.get("status", "")):
 		"matched":
@@ -267,7 +281,14 @@ func _poll_status() -> void:
 			_waited = maxf(_waited, float(res.data.get("waited_seconds", _waited)))
 		"idle":
 			# The server dropped us (e.g. a long stall): quietly queue again.
-			Social.queue_ranked(_mode)
+			var again: Dictionary = await Social.queue_ranked(_mode)
+			if _searching and PlayPass.is_daily_limit(again):
+				_out_of_battles(again)
+
+
+func _out_of_battles(res: Dictionary) -> void:
+	_set_searching(false)
+	PlayPass.handle(ui, res, PlayPass.RANKED)
 
 
 func _on_ranked_matched(match_id: int) -> void:

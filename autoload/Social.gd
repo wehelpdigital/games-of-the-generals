@@ -8,7 +8,8 @@ extends Node
 ##     global              ChatMessage {message}, Shoutout {id, user, message, theme, duration}
 ##     private-user.{id}   RankedMatched {match_id}, FriendUpdate {type, user, request_id?},
 ##                         InviteUpdate {type, invite, user?}, RematchUpdate {type, rematch, user?},
-##                         DirectMessage {message, user, echo?}, DirectMessageRead {user_id}
+##                         DirectMessage {message, user, echo?}, DirectMessageRead {user_id},
+##                         PlayPassUpdate {type, play_pass, match_id?}
 ##     private-game.{id}   ChatMessage {message}, VoiceSignal {match_id, from_side, type, data}
 ##
 ## The shoutout marquee and the invite/rematch toasts live on their own canvas layers here, so
@@ -75,6 +76,8 @@ var notices_unread := 0
 var notices_next_page := 0  # 0: no more pages.
 var notice_sheet_open := false  # While the sheet is up, new announcements don't toast.
 var _notice_poll := NOTICE_POLL_SECONDS
+var _toast_layer: CanvasLayer
+var _pass_left := -1  # Free battles left at the last play pass, for the battery toast (-1: none).
 
 
 func _ready() -> void:
@@ -102,11 +105,13 @@ func _ready() -> void:
 	add_child(toast_layer)
 	toasts = InviteToast.new()
 	toast_layer.add_child(toasts)
+	_toast_layer = toast_layer
 
 	ReverbManager.event_received.connect(_on_event)
 	ReverbManager.subscribed.connect(_on_subscribed)
 	ReverbManager.disconnected.connect(func() -> void: live_changed.emit(false))
 	ApiManager.auth_changed.connect(_on_auth_changed)
+	ApiManager.play_pass_changed.connect(_on_play_pass_changed)
 	if auto_connect:
 		_start.call_deferred()
 
@@ -240,6 +245,9 @@ func _on_event(channel: String, event: String, data: Dictionary) -> void:
 				_on_notification(_payload(data, "notification"), data.get("unread"))
 			"NotificationsRead":
 				_on_notifications_read(data)
+			"PlayPassUpdate":
+				if data.get("play_pass") is Dictionary:
+					ApiManager.apply_play_pass(data["play_pass"])
 	elif channel.begins_with("private-game."):
 		var id := int(channel.get_slice(".", 1))
 		match short:
@@ -565,6 +573,26 @@ func open_notices() -> void:
 	var ui := _ui()
 	if ui:
 		NoticeSheet.open(ui)
+
+
+# --- Play pass ---------------------------------------------------------------------------------
+
+## A match used a free battle (or gave one back, leaving during setup) while it is on screen: a
+## short card with the battery draining. Home and the lobby drain theirs when they next show.
+func _on_play_pass_changed(pp: Dictionary) -> void:
+	var before := _pass_left
+	_pass_left = -1 if pp.is_empty() or PlayPass.unlimited(pp) else PlayPass.left(pp)
+	if before < 0 or _pass_left < 0 or before == _pass_left:
+		return
+	_battery_toast(before, _pass_left, PlayPass.limit(pp))
+
+
+func _battery_toast(before: int, after: int, total: int) -> void:
+	# The match a quick match or the queue answered with only opens once the response is read.
+	await get_tree().create_timer(0.6).timeout
+	if GameSession.kind != GameSession.Kind.ONLINE or not ApiManager.is_logged_in():
+		return
+	PlayPassBadge.toast(_toast_layer, before, after, total)
 
 
 # --- Rooms & ranked ---------------------------------------------------------------------------

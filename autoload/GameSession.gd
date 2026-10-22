@@ -49,6 +49,7 @@ var _poll_timer: Timer
 var _rules_timer: Timer  # Coalesces rule refreshes after realtime moves.
 var _busy := false
 var _finished_emitted := false
+var _pass_status := ""  # The match status the play pass was last checked at (see _check_play_pass).
 var _clock_skew := 0.0  # server clock - local clock, from the last timer we got
 var _turn_total := 0.0
 var _next_timeout_claim := 0.0
@@ -518,6 +519,7 @@ func leave() -> void:
 	_arbiter = null
 	_ai = null
 	_finished_emitted = false
+	_pass_status = ""
 	if tutorial:
 		tutorial.queue_free()
 		tutorial = null
@@ -873,6 +875,7 @@ func _poll() -> void:
 
 
 func _announce_status() -> void:
+	_check_play_pass()
 	var text := ""
 	match status():
 		"waiting":
@@ -895,6 +898,19 @@ func _announce_status() -> void:
 			text = "Match cancelled."
 	if text != "":
 		status_message.emit(text)
+
+
+## A waiting match that pairs uses a free battle (PlayPass); one cancelled in setup gives it back.
+## The host learns it here (the joiner's response already carried the new play pass).
+func _check_play_pass() -> void:
+	var now := status()
+	if now == _pass_status:
+		return
+	var paired := _pass_status == "waiting" and now == "setup"
+	var refunded := _pass_status == "setup" and now == "cancelled"
+	_pass_status = now
+	if kind == Kind.ONLINE and (paired or refunded) and ApiManager.is_logged_in():
+		ApiManager.refresh_play_pass()
 
 
 func _clean_target(target: Dictionary) -> Dictionary:

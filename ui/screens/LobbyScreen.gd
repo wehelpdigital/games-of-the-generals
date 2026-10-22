@@ -1,7 +1,9 @@
 extends Screen
 ## Global lobby: quick match, ranked, custom rooms, friends, open matches from other players (join
 ## one), host your own, or resume the match you're already in. Updates live from the public `lobby`
-## channel, with a slow poll as a fallback.
+## channel, with a slow poll as a fallback. The battery shows today's free online battles: Quick
+## Match, hosting and joining open games use one each (rooms and friends are free); with none left
+## those buttons open the upgrade dialog (PlayPass).
 
 const LOBBY_CHANNEL := "lobby"
 const POLL_SECONDS := 6.0
@@ -26,6 +28,7 @@ var _box: VBoxContainer
 var _action_rows: Array[BoxContainer] = []
 var _side := false  # Landscape side-by-side layout: match rows use their compact form.
 var _matches: Array = []
+var _pass: PlayPassBadge  # Today's free online battles.
 
 
 func _ready() -> void:
@@ -44,9 +47,11 @@ func _ready() -> void:
 	_live.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(_live)
 	box.add_child(header)
+	_pass = PlayPassBadge.new(PlayPass.QUICK, "card")
+	box.add_child(_pass)
 
 	var specs := [
-		[["Quick Match", "Primary", _quick_match], ["Ranked", "Accent", func() -> void: ui.show_screen("ranked", {"back": "lobby"})]],
+		[["Quick Match", "Primary", _quick_match], ["Ranked", "Accent", _ranked]],
 		[["Custom Rooms", "Secondary", func() -> void: ui.show_screen("rooms", {"back": "lobby"})], ["Host Match", "Ghost", _create_match]],
 		[["Play with Friends", "Success", func() -> void: ui.show_screen("friends", {"back": "lobby"})]],
 	]
@@ -149,6 +154,12 @@ func _layout() -> void:
 			else:
 				b.remove_theme_font_size_override("font_size")
 	_left.custom_minimum_size.x = (220.0 if view.x < 800.0 else 260.0) if side else 0.0
+	# The battery: above the buttons in the landscape side column, under the title otherwise.
+	var pass_home: Control = _left if side else _box
+	if _pass.get_parent() != pass_home:
+		_pass.reparent(pass_home, false)
+		pass_home.move_child(_pass, 0 if side else 1)
+	_pass.set_compact(side)
 	_left.size_flags_horizontal = Control.SIZE_FILL if side else Control.SIZE_EXPAND_FILL
 	var back_home: Control = _left if side else _box
 	if _back.get_parent() != back_home:
@@ -272,7 +283,14 @@ func _show_resume(view: Variant) -> void:
 	_resume_box.add_child(row)
 
 
+func _ranked() -> void:
+	if PlayPass.gate(ui, PlayPass.RANKED):
+		ui.show_screen("ranked", {"back": "lobby"})
+
+
 func _quick_match() -> void:
+	if not PlayPass.gate(ui, PlayPass.QUICK):
+		return
 	var view := get_viewport().get_visible_rect().size
 	if view.x > view.y and view.y < SHORT_HEIGHT:
 		_who_to_face()  # Landscape phones: "Who to face" gets its own short step first.
@@ -310,11 +328,15 @@ func _who_to_face() -> void:
 
 
 func _create_match() -> void:
+	if not PlayPass.gate(ui, PlayPass.QUICK):
+		return
 	GameOptions.ask(ui, {"title": "Host Match", "subtitle": "Your rules: whoever joins plays by them.", "confirm": "Host"},
 		func(mode: String) -> void: _run(GameSession.create_match.bind(mode)))
 
 
 func _join(id: int, mode := PowerupLibrary.MODE_SELECT) -> void:
+	if not PlayPass.gate(ui, PlayPass.QUICK):
+		return
 	GameOptions.ask(ui, {"title": "Join Match", "subtitle": "The host chose these rules.", "confirm": "Join", "fixed_mode": mode},
 		func(_mode: String) -> void: _run(GameSession.join_match.bind(id)))
 
@@ -337,6 +359,9 @@ func _run(request_fn: Callable) -> void:
 		return
 	if res.status == 401:
 		ui.show_screen("auth", {"next": "lobby"})
+		return
+	if PlayPass.handle(ui, res, PlayPass.QUICK):  # Out of free battles: the upgrade dialog.
+		refresh()
 		return
 	ui.toast(res.error, AppTheme.RED)
 	refresh()

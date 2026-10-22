@@ -1,6 +1,6 @@
 extends Node
-## Renders the powerup cards for review: every card in the library (or just --ids=a,b,...), then
-## sizes and states (face down, selected, used, compact). Needs a real renderer:
+## Renders the powerup cards for review: every card in the library (or just --ids=a,b,...), every
+## small icon at 32 and 24 px, then sizes and states (face down, selected, used, compact). Needs a real renderer:
 ##   godot --path . --rendering-driver opengl3 --resolution 1600x900 res://tests/PowerupCardShots.tscn -- --out=<dir>
 
 var _out := "user://powerup_cards"
@@ -39,6 +39,36 @@ func _ready() -> void:
 		await _shot("library_%d" % page)
 		grid.queue_free()
 		page += 1
+
+	# Every small icon (toasts, banners, effect chips), at 32 and 24 px.
+	for icon_size: int in [32, 24]:
+		var icons := GridContainer.new()
+		icons.columns = 14
+		icons.position = Vector2(24, 24)
+		icons.add_theme_constant_override("h_separation", 10)
+		icons.add_theme_constant_override("v_separation", 10)
+		root.add_child(icons)
+		for id in PowerupLibrary.ids():
+			var cell := VBoxContainer.new()
+			cell.custom_minimum_size.x = 76
+			var icon := TextureRect.new()
+			icon.texture = PowerupLibrary.icon(id)
+			icon.custom_minimum_size = Vector2(icon_size, icon_size)
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			cell.add_child(icon)
+			var label := Label.new()
+			label.text = PowerupLibrary.display_name(id)
+			label.add_theme_font_size_override("font_size", 10)
+			label.add_theme_color_override("font_color", AppTheme.INK)
+			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			label.clip_text = true
+			label.custom_minimum_size.x = 76
+			cell.add_child(label)
+			icons.add_child(cell)
+		await _shot("icons_%d" % icon_size)
+		icons.queue_free()
 
 	var row := HBoxContainer.new()
 	row.position = Vector2(24, 20)

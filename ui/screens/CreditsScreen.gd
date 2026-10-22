@@ -14,6 +14,11 @@ const SECTIONS := [
 	["Emoji", [
 		"Emoji graphics by Twemoji, copyright Twitter, Inc and other contributors, licensed under "
 			+ "Creative Commons Attribution 4.0 (CC BY 4.0).",
+		"Colour emoji font: a subset of Twemoji Mozilla by Mozilla (github.com/mozilla/twemoji-colr), "
+			+ "Twemoji art under CC BY 4.0, font build under the Apache License 2.0.",
+	]],
+	["GIFs", [
+		"GIFs in chat are searched and served by GIPHY (giphy.com). Powered by GIPHY.",
 	]],
 	["Flags", [
 		"Country flags from flag-icons by Panayiotis Lipiridis and contributors (github.com/lipis/flag-icons), "

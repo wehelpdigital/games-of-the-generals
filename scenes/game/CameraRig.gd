@@ -167,6 +167,18 @@ func frame(shot: String) -> void:
 		_target_pitch = minf(_target_pitch, -40.0)
 
 
+## The victory finale's shot: closer in on the winner's half (`own_half`: the viewer's), so the
+## celebration fills the screen, phones included. Fingers can still move away from it.
+func frame_celebration(own_half: bool) -> void:
+	attract = false
+	_flinging = false
+	_target_yaw = 0.0
+	# The far half is looked down on more steeply, so the near pieces don't fill the foreground.
+	_target_pitch = (-44.0 if _portrait else -36.0) if own_half else (-62.0 if _portrait else -56.0)
+	_target_distance = 8.5 * (1.45 if _portrait else 1.0)
+	_target_pan = Vector2(0.0, 2.4 if own_half else -3.0)
+
+
 ## Trauma-based shake; stacks up to 1.0 and decays.
 func shake(strength := 0.5) -> void:
 	_trauma = minf(1.0, _trauma + strength)

@@ -296,6 +296,7 @@ func _play_finale(winner: String) -> void:
 	if not _finale_pending:
 		return
 	_finale_pending = false
+	rig.frame_celebration(winner == board.my_side)  # Close in, so it isn't a speck on a phone.
 	_finale = FinaleFX.play(board, winner, str(board.finales.get(winner, FinaleFX.DEFAULT)))
 	Audio.play_item("finale", _finale.slug, 0.0 if winner == board.my_side else -4.0)
 	await _finale.finished

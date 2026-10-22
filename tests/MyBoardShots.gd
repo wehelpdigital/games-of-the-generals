@@ -79,6 +79,21 @@ func _ready() -> void:
 	check(board.get("_editor") == null, "the Philippine Flag needs no editor")
 	await _shot("board_new_toppers", 1.2)
 
+	# Country flags (all owned in test mode): their own list with a search and one region open.
+	var items := board.get("_items") as Control
+	var listed := _texts(items)
+	check(listed.contains("Country flags  ·  254") and listed.contains("Asia  ·  53"), "My Board lists the country flags by region")
+	var tiles := items.find_children("*", "ThumbView", true, false).size()
+	check(tiles < ToppersLibrary.STYLES.size() + 80, "only one region of flags is built (%d tiles)" % tiles)
+	board.set("_flag_query", "japan")
+	board.call("_refresh_items")
+	await frames(2)
+	check(_texts(items).contains("Japan Flag") and items.find_children("*", "ThumbView", true, false).size() < ToppersLibrary.STYLES.size() + 5, "searching your flags narrows the list")
+	await _shot("board_flag_search", 0.8)
+	board.set("_flag_query", "")
+	board.call("_refresh_items")
+	check((ui.game.get("_opponent_loadout") as Dictionary).is_empty(), "My Board shows the rival in the plain default look")
+
 	# Try on: shown on the board, not equipped.
 	ui.show_screen("my_board", {"try_category": "arena", "try_slug": "lava_pit"})
 	await _shot("board_try_on", 1.6)
@@ -123,3 +138,13 @@ func _shot(file: String, wait: float) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_out, file])
 	print("saved ", file)
+
+
+func _texts(node: Node) -> String:
+	var out := ""
+	for child in node.find_children("*", "", true, false):
+		if child is Label:
+			out += (child as Label).text + "\n"
+		elif child is Button:
+			out += (child as Button).text + "\n"
+	return out

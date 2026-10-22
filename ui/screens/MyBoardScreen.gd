@@ -46,6 +46,9 @@ var _editor: FlagEditor
 var _editing_slot := -1
 var _trying: Array = []  # [category, slug] while trying an item on; ["look", set] for a whole look.
 var _buying := false
+var _flag_query := ""  # Toppers: the country flag search.
+var _flag_region := ""  # Toppers: the open region of country flags ("" = the first one that has any).
+var _flag_list: VBoxContainer
 
 
 func _ready() -> void:
@@ -60,6 +63,8 @@ func _ready() -> void:
 	var title := AppTheme.pill("MY BOARD", title_bg, AppTheme.readable_on(title_bg, Color.WHITE, 4.5), 18)
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_top.add_child(title)
+	# Centre the view: back to the category's shot, undoing any pinch, drag or tilt.
+	_top.add_child(ViewResetButton.make(func() -> void: _frame_shot(Game3D.PREVIEW_SHOTS.get(_category, "half")), 46.0))
 	_top.add_child(AppTheme.spacer())
 	_top.add_child(ProfileUi.colored_button("Shop", AppTheme.GOLD, AppTheme.INK, func() -> void: ui.show_screen("shop", {"category": _category}), 46))
 	_frame.add_child(_top)
@@ -149,7 +154,7 @@ func open(args: Dictionary) -> void:
 		return
 	ui.game.visible = true
 	ui.game.set_showcase({})
-	ui.game.show_attract()  # Both armies on the board; your look on your side.
+	ui.game.show_attract(false)  # Both armies on the board: your look on your side, the rival's plain.
 	_folded = false
 	_close_editor()
 	_category = str(args.get("category", _category)) if str(args.get("category", "")) in ORDER else _category
@@ -308,6 +313,10 @@ func _refresh_items() -> void:
 		_items.add_child(_topper_spots())
 		_items.add_child(AppTheme.label("Your toppers", "", 16, AppTheme.MUTED))
 	var owned := _owned(_category)
+	var flags: Array = []
+	if _category == "topper":  # Country flags get their own list below, by region.
+		flags = owned.filter(ToppersLibrary.is_country_item)
+		owned = owned.filter(func(slug: String) -> bool: return not ToppersLibrary.is_country_item(slug))
 	var flow := HFlowContainer.new()
 	flow.add_theme_constant_override("h_separation", 8)
 	flow.add_theme_constant_override("v_separation", 8)
@@ -315,9 +324,92 @@ func _refresh_items() -> void:
 		flow.add_child(_tile(_category, slug))
 	_items.add_child(flow)
 	var defaults := 1 if Loadout.DEFAULTS.has(_category) else 0
-	if owned.size() <= defaults:
+	if owned.size() + flags.size() <= defaults:
 		var note := ProfileUi.note("Nothing else here yet. Find more in the Shop.", 16)
 		_items.add_child(note)
+	if not flags.is_empty():
+		_items.add_child(_country_flags(flags))
+
+
+## Your country flags. A few show as they are; a lot get a search field and region headers, one
+## region open at a time, so the locker never becomes a 250-tile scroll.
+func _country_flags(flags: Array) -> Control:
+	var box := AppTheme.vbox(8)
+	box.add_child(AppTheme.label("Country flags  ·  %d" % flags.size(), "", 16, AppTheme.MUTED))
+	flags.sort_custom(func(a: String, b: String) -> bool:
+		var pa := ToppersLibrary.country_of(a) == "ph"
+		var pb := ToppersLibrary.country_of(b) == "ph"
+		if pa != pb:
+			return pa
+		return str(CosmeticCatalog.info("topper", a).get("name", a)) < str(CosmeticCatalog.info("topper", b).get("name", b)))
+	if flags.size() <= 12:
+		box.add_child(_flag_flow(flags))
+		return box
+	var search := LineEdit.new()
+	search.placeholder_text = "Search your flags"
+	search.clear_button_enabled = true
+	search.custom_minimum_size.y = 42
+	search.text = _flag_query
+	box.add_child(search)
+	_flag_list = AppTheme.vbox(6)
+	box.add_child(_flag_list)
+	search.text_changed.connect(func(text: String) -> void:
+		_flag_query = text
+		_fill_flag_list(flags))
+	_fill_flag_list(flags)
+	return box
+
+
+func _fill_flag_list(flags: Array) -> void:
+	if not is_instance_valid(_flag_list):
+		return
+	ProfileUi.clear(_flag_list)
+	var query := _flag_query.strip_edges().to_lower()
+	if query != "":
+		var found := flags.filter(func(slug: String) -> bool:
+			var item := CosmeticCatalog.info("topper", slug)
+			return str(item.get("name", "")).to_lower().contains(query) or str(item.get("tags", "")).to_lower().contains(query))
+		if found.is_empty():
+			_flag_list.add_child(ProfileUi.note("No flag called that.", 15))
+		else:
+			_flag_list.add_child(_flag_flow(found.slice(0, 40)))
+		return
+	var by_region := {}
+	for slug: String in flags:
+		var region := str(CosmeticCatalog.info("topper", slug).get("region", "Other"))
+		if not by_region.has(region):
+			by_region[region] = []
+		(by_region[region] as Array).append(slug)
+	var open := _flag_region
+	if not by_region.has(open):
+		open = ""
+		for region: String in ToppersLibrary.REGIONS:
+			if by_region.has(region):
+				open = region
+				break
+	for region: String in ToppersLibrary.REGIONS:
+		if not by_region.has(region):
+			continue
+		var list: Array = by_region[region]
+		var header := AppTheme.button("%s  ·  %d   %s" % [region, list.size(), "▾" if region == open else "▸"],
+			"Accent" if region == open else "Ghost", Callable(), 40)
+		header.add_theme_font_size_override("font_size", 16)
+		header.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		header.pressed.connect(func() -> void:
+			_flag_region = "-" if _flag_region == region or (_flag_region == "" and region == open) else region
+			_fill_flag_list(flags))
+		_flag_list.add_child(header)
+		if region == open and _flag_region != "-":
+			_flag_list.add_child(_flag_flow(list))
+
+
+func _flag_flow(slugs: Array) -> HFlowContainer:
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 8)
+	flow.add_theme_constant_override("v_separation", 8)
+	for slug: String in slugs:
+		flow.add_child(_tile("topper", slug))
+	return flow
 
 
 ## Owned items of a category, the default first.

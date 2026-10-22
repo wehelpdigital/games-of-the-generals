@@ -7,7 +7,8 @@ extends Node
 ##
 ##     global              ChatMessage {message}, Shoutout {id, user, message, theme, duration}
 ##     private-user.{id}   RankedMatched {match_id}, FriendUpdate {type, user, request_id?},
-##                         InviteUpdate {type, invite, user?}, RematchUpdate {type, rematch, user?}
+##                         InviteUpdate {type, invite, user?}, RematchUpdate {type, rematch, user?},
+##                         DirectMessage {message, user, echo?}, DirectMessageRead {user_id}
 ##     private-game.{id}   ChatMessage {message}, VoiceSignal {match_id, from_side, type, data}
 ##
 ## The shoutout marquee and the invite/rematch toasts live on their own canvas layers here, so
@@ -21,6 +22,8 @@ signal friends_changed  ## Friend list or requests changed; `friends` is fresh a
 signal blocks_changed
 signal invite_update(type: String, invite: Dictionary)  ## For the host: accepted, declined, cancelled.
 signal rematch_update(type: String, rematch: Dictionary)  ## requested, declined, cancelled, started.
+signal direct_message(message: Dictionary, user: Dictionary)  ## A DM to or from you (live, or just sent).
+signal dms_changed  ## Unread direct-message counts changed (dm_unread).
 
 const GLOBAL_CHANNEL := "global"
 const GLOBAL_KEEP := 100
@@ -31,6 +34,7 @@ const RECENT_SHOUTOUTS := 3  # Shown to late joiners at start-up.
 const TOAST_LAYER := 65
 const INVITE_POLL_SECONDS := 15.0  # Without realtime, pending invites are polled this often.
 const WIDEN_AFTER_SECONDS := 30.0  # A bracketed quick match offers to widen after this long.
+const DM_POLL_SECONDS := 20.0  # Without realtime, unread direct messages are polled this often.
 const REPORT_REASONS := [
 	["cheating", "Cheating"], ["harassment", "Harassment or bullying"],
 	["inappropriate_name", "Inappropriate name"], ["inappropriate_photo", "Inappropriate photo"],
@@ -58,6 +62,11 @@ var _pending_link: Dictionary = {}  # {room, code} from a shared link, used once
 var _invite_poll := INVITE_POLL_SECONDS
 ## The quick match you're waiting in: {id, bracket, since (msec), offered}.
 var _quick: Dictionary = {}
+## Unread direct messages by sender id, and the DM thread that's open (its messages are read).
+var dm_unread: Dictionary = {}
+var open_dm_user := 0
+var _dm_poll := DM_POLL_SECONDS
+var _gifs_enabled: Variant = null  # Asked once: does the server have a GIPHY key?
 
 
 func _ready() -> void:
@@ -101,6 +110,7 @@ func _start() -> void:
 	_read_link()
 	if ApiManager.is_logged_in():
 		load_blocks()
+		load_dm_threads()
 		_use_link()
 	elif not _pending_link.is_empty():
 		var ui := _ui()
@@ -119,6 +129,10 @@ func _process(delta: float) -> void:
 	if _invite_poll <= 0.0:
 		_invite_poll = INVITE_POLL_SECONDS
 		poll_invites()
+	_dm_poll -= delta
+	if _dm_poll <= 0.0:
+		_dm_poll = DM_POLL_SECONDS
+		load_dm_threads()
 
 
 func _on_subscribed(channel: String) -> void:
@@ -148,8 +162,12 @@ func _on_auth_changed(_logged_in: bool) -> void:
 	friends = {}
 	blocked = {}
 	sent_invite = {}
+	dm_unread = {}
+	open_dm_user = 0
+	dms_changed.emit()
 	if ApiManager.is_logged_in():
 		load_blocks()
+		load_dm_threads()
 		_use_link.call_deferred()
 		if auto_connect:
 			connect_realtime()
@@ -191,6 +209,11 @@ func _on_event(channel: String, event: String, data: Dictionary) -> void:
 				_on_invite_update(data)
 			"RematchUpdate":
 				_on_rematch_update(data)
+			"DirectMessage":
+				_on_direct_message(data)
+			"DirectMessageRead":
+				dm_unread.erase(int(data.get("user_id", 0)))
+				dms_changed.emit()
 	elif channel.begins_with("private-game."):
 		var id := int(channel.get_slice(".", 1))
 		match short:
@@ -300,6 +323,130 @@ static func friendly(res: Dictionary) -> Dictionary:
 		401:
 			res.error = "Log in first."
 	return res
+
+
+## Whether GIFs are on (the server has a GIPHY key); asked once.
+func gifs_enabled() -> bool:
+	if _gifs_enabled == null:
+		var res: Dictionary = await ApiManager.request(HTTPClient.METHOD_GET, "/api/gifs/status", null, false)
+		_gifs_enabled = res.ok and bool(res.data.get("enabled", false))
+	return bool(_gifs_enabled)
+
+
+func search_gifs(query: String, offset := 0) -> Dictionary:
+	return friendly(await ApiManager.request(HTTPClient.METHOD_GET, "/api/gifs/search?q=%s&offset=%d" % [query.uri_encode(), offset]))
+
+
+func trending_gifs(offset := 0) -> Dictionary:
+	return friendly(await ApiManager.request(HTTPClient.METHOD_GET, "/api/gifs/trending?offset=%d" % offset))
+
+
+## {kind: "gif", gif: {id, url, width, height, title}} for a chat or DM POST.
+static func gif_body(gif: Dictionary) -> Dictionary:
+	return {"kind": "gif", "gif": {"id": str(gif.get("id", "")), "url": str(gif.get("url", "")),
+		"width": int(gif.get("width", 100)), "height": int(gif.get("height", 100)), "title": str(gif.get("title", ""))}}
+
+
+func send_global_gif(gif: Dictionary) -> Dictionary:
+	var res: Dictionary = await ApiManager.request(HTTPClient.METHOD_POST, "/api/chat/global", gif_body(gif))
+	if res.ok:
+		_add_global(_payload(res.data, "message"))
+	return friendly(res)
+
+
+func send_match_gif(match_id: int, gif: Dictionary) -> Dictionary:
+	var res: Dictionary = await ApiManager.request(HTTPClient.METHOD_POST, "/api/games/%d/chat" % match_id, gif_body(gif))
+	if res.ok:
+		match_message.emit(match_id, _payload(res.data, "message"))
+	return friendly(res)
+
+
+# --- Direct messages --------------------------------------------------------------------------
+
+## Conversations ({data: [{user, last, unread}], unread}); refreshes dm_unread.
+func load_dm_threads() -> Dictionary:
+	if not ApiManager.is_logged_in():
+		return {"ok": false, "status": 401, "data": {}, "error": ""}
+	var res: Dictionary = await ApiManager.request(HTTPClient.METHOD_GET, "/api/dms")
+	if res.ok:
+		var counts := {}
+		for thread: Variant in res.data.get("data", []):
+			if thread is Dictionary and int(thread.get("unread", 0)) > 0:
+				var user: Dictionary = thread.get("user") if thread.get("user") is Dictionary else {}
+				if int(user.get("id", 0)) != open_dm_user:
+					counts[int(user.get("id", 0))] = int(thread["unread"])
+		if counts != dm_unread:
+			dm_unread = counts
+			dms_changed.emit()
+	return res
+
+
+## A conversation's messages, oldest first ({user, data}); `before_id` pages back.
+func dm_history(user_id: int, before_id := 0) -> Dictionary:
+	var path := "/api/dms/%d?limit=50" % user_id + ("&before_id=%d" % before_id if before_id > 0 else "")
+	return friendly(await ApiManager.request(HTTPClient.METHOD_GET, path))
+
+
+func send_dm(user_id: int, text: String) -> Dictionary:
+	var body := clean(text, MAX_CHAT_LENGTH)
+	if body == "":
+		return {"ok": false, "status": 0, "data": {}, "error": ""}
+	return _sent_dm(await ApiManager.request(HTTPClient.METHOD_POST, "/api/dms/%d" % user_id, chat_body(body)))
+
+
+func send_dm_gif(user_id: int, gif: Dictionary) -> Dictionary:
+	return _sent_dm(await ApiManager.request(HTTPClient.METHOD_POST, "/api/dms/%d" % user_id, gif_body(gif)))
+
+
+func _sent_dm(res: Dictionary) -> Dictionary:
+	if res.ok:
+		direct_message.emit(_payload(res.data, "message"), ApiManager.user)
+	return friendly(res)
+
+
+## Marks a friend's messages read (when their thread opens).
+func mark_dm_read(user_id: int) -> void:
+	if dm_unread.has(user_id):
+		dm_unread.erase(user_id)
+		dms_changed.emit()
+	await ApiManager.request(HTTPClient.METHOD_POST, "/api/dms/%d/read" % user_id)
+
+
+func dm_unread_total() -> int:
+	var total := 0
+	for count: Variant in dm_unread.values():
+		total += int(count)
+	return total
+
+
+func _on_direct_message(data: Dictionary) -> void:
+	var message := _payload(data, "message")
+	var user: Dictionary = data.get("user") if data.get("user") is Dictionary else {}
+	if message.is_empty() or data.get("echo", false):
+		if not message.is_empty():
+			direct_message.emit(message, user)  # Sent from another of your devices.
+		return
+	var from := int(message.get("from", 0))
+	if is_blocked(from):
+		return
+	direct_message.emit(message, user)
+	if from == open_dm_user:
+		mark_dm_read(from)
+		return
+	dm_unread[from] = int(dm_unread.get(from, 0)) + 1
+	dms_changed.emit()
+	var preview := "sent a GIF" if str(message.get("kind", "")) == "gif" else "\"%s\"" % str(message.get("body", "")).left(60)
+	toasts.show_offer({
+		"key": "dm:%d" % from, "user": user, "seconds": 12,
+		"title": "%s: %s" % [str(user.get("username", "A friend")), preview],
+		"accept_text": "Reply", "decline_text": "Later", "accept": _open_dm.bind(user),
+	})
+
+
+func _open_dm(user: Dictionary) -> void:
+	var ui := _ui()
+	if ui:
+		DmSheet.open(ui, user)
 
 
 # --- Rooms & ranked ---------------------------------------------------------------------------

@@ -46,6 +46,9 @@ func _ready() -> void:
 			_update_badge()
 			if _tab != "add":
 				_render())
+	Social.dms_changed.connect(func() -> void:
+		if visible and _tab == "friends":
+			_render())
 
 
 func open(args: Dictionary) -> void:
@@ -119,7 +122,12 @@ func _render_friends() -> void:
 			if str(friend.get("status", "")) == "in_match":
 				play.disabled = true
 				play.tooltip_text = "In a match right now"
-			_list.add_child(FriendRow.new(friend, "", [play], _card.bind(friend)))
+			var chat := FriendRow.action("Message", "Secondary", func() -> void: DmSheet.open(ui, friend))
+			chat.tooltip_text = "Send a message"
+			var unread := UnreadBadge.new()  # Their messages you haven't read yet.
+			chat.add_child(unread)
+			unread.set_count(int(Social.dm_unread.get(int(friend.get("id", 0)), 0)))
+			_list.add_child(FriendRow.new(friend, "", [chat, play], _card.bind(friend)))
 
 
 func _render_requests() -> void:

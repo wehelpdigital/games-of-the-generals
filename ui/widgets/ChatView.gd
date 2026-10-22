@@ -5,8 +5,9 @@ extends ScrollContainer
 ## yellow "threw a ..." chip, and "system" lines as centred notes. Messages with an id are shown
 ## once, so the copy from the POST response and the realtime echo don't double up.
 ##
-## Message: {id, user: {id, username, rank_tier, avatar_url}, kind: text|emoji|taunt|system,
-##           body, created_at, mine?}
+## Message: {id, user: {id, username, rank_tier, avatar_url}, kind: text|emoji|taunt|gif|system,
+##           body, gif?: {id, url, width, height, title}, created_at, mine?}
+## GIF lines play the GIF (GifView) in a rounded frame.
 
 const MAX_MESSAGES := 120
 
@@ -117,6 +118,8 @@ func _row(message: Dictionary) -> Control:
 	column.add_child(_header(user, str(message.get("created_at", "")), mine))
 	if kind == "taunt":
 		column.add_child(_taunt_chip(body))
+	elif kind == "gif" and message.get("gif") is Dictionary:
+		column.add_child(_gif(message["gif"]))
 	elif kind == "emoji" or EmojiPicker.is_only_emoji(body):
 		column.add_child(_rich(body, 40 if compact else 48, 0, mine, false))
 	else:
@@ -194,6 +197,31 @@ func _rich(body: String, emoji_size: int, font_size: int, mine: bool, wrap: bool
 	_bubbles.append(rich)
 	_fit(rich)
 	return rich
+
+
+## A GIF line: the GIF at up to 200 px wide (150 in the compact match chat), in a rounded frame.
+func _gif(gif: Dictionary) -> PanelContainer:
+	var frame := PanelContainer.new()
+	var style := ProfileUi.box(Color(AppTheme.INK, 0.06), 12, 2, Color(AppTheme.INK, 0.25))
+	style.set_content_margin_all(3)
+	frame.add_theme_stylebox_override("panel", style)
+	frame.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var w := maxf(1.0, float(gif.get("width", 100)))
+	var h := maxf(1.0, float(gif.get("height", 100)))
+	var width := minf(150.0 if compact else 200.0, _max_bubble_width())
+	var view := GifView.new(str(gif.get("url", "")), Vector2(width, clampf(width * h / w, 40.0, 260.0)))
+	view.tooltip_text = str(gif.get("title", "GIF"))
+	frame.add_child(view)
+	return frame
+
+
+## The "GIF" button beside a chat's emoji button (owners hide it when GIFs are off).
+static func gif_button(on_press: Callable) -> Button:
+	var b := AppTheme.button("GIF", "Ghost", on_press, 46)
+	b.add_theme_font_size_override("font_size", 16)
+	b.tooltip_text = "Send a GIF"
+	compact_button(b)
+	return b
 
 
 func _taunt_chip(slug: String) -> PanelContainer:

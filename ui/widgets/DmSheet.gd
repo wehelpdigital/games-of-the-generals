@@ -1,0 +1,173 @@
+class_name DmSheet
+extends PanelContainer
+## A direct-message conversation with a friend, over the current screen: their photo, name and
+## level, the messages (ChatView: text, emoji and GIFs), and an input row with emoji and GIF
+## pickers. Live through Social.direct_message; opening it marks the thread read, and while it's
+## open new messages from this friend don't toast.
+##
+##     DmSheet.open(ui, friend)  # friend: a PlayerCard {id, username, rank_tier, avatar_url}
+
+var ui: UIRoot
+var user: Dictionary = {}
+
+var _chat: ChatView
+var _field: LineEdit
+var _send: Button
+var _emoji: EmojiPicker
+var _gifs: GifPicker
+var _gif_button: Button
+var _note: Label
+var _busy := false
+
+
+static func open(root: UIRoot, friend: Dictionary) -> void:
+	if root == null or int(friend.get("id", 0)) <= 0:
+		return
+	var sheet := DmSheet.new()
+	sheet.ui = root
+	sheet.user = friend
+	ProfileUi.overlay(root, sheet, 600)
+
+
+func _init() -> void:
+	theme_type_variation = "CardPanel"
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
+
+
+func _ready() -> void:
+	var narrow := UiScale.narrow(self)
+	AppTheme.set_card_padding(self, narrow)
+	var view := get_viewport().get_visible_rect().size
+	var box := AppTheme.vbox(10)
+	add_child(box)
+
+	var head := AppTheme.hbox(10)
+	var avatar := AvatarView.new(44.0 if narrow else 52.0)
+	avatar.set_user(user)
+	ProfileUi.opens_player_card(avatar, user)
+	head.add_child(avatar)
+	var names := AppTheme.vbox(2)
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var title := AppTheme.label(str(user.get("username", "Friend")), "HeadingLabel", 24 if narrow else 28)
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	title.clip_text = true
+	names.add_child(title)
+	if user.get("rank_tier") != null:
+		var level := LevelPill.make(user["rank_tier"], narrow)
+		level.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		names.add_child(level)
+	head.add_child(names)
+	head.add_child(ProfileUi.small_button("Close", "Ghost", _close, 42))
+	box.add_child(head)
+
+	_chat = ChatView.new()
+	_chat.custom_minimum_size.y = clampf(view.y * 0.45, 220.0, 460.0)
+	box.add_child(_chat)
+	_note = ProfileUi.note("Loading messages...", 15)
+	box.add_child(_note)
+
+	_emoji = EmojiPicker.new()
+	_emoji.visible = false
+	_emoji.picked.connect(func(emoji: String) -> void:
+		_field.insert_text_at_caret(emoji)
+		_field.grab_focus())
+	box.add_child(_emoji)
+	_gifs = GifPicker.new()
+	_gifs.visible = false
+	_gifs.picked.connect(_send_gif)
+	box.add_child(_gifs)
+
+	var row := AppTheme.hbox(6)
+	var emoji_button := AppTheme.button("", "Ghost", func() -> void:
+		_gifs.visible = false
+		_emoji.visible = not _emoji.visible, 46)
+	emoji_button.icon = EmojiPicker.icon("smile")
+	emoji_button.add_theme_constant_override("icon_max_width", 24)
+	emoji_button.tooltip_text = "Emoji"
+	ChatView.compact_button(emoji_button)
+	row.add_child(emoji_button)
+	_gif_button = ChatView.gif_button(func() -> void:
+		_emoji.visible = false
+		_gifs.visible = not _gifs.visible)
+	_gif_button.visible = false
+	row.add_child(_gif_button)
+	_field = AppTheme.field("Message %s..." % str(user.get("username", "your friend")))
+	_field.max_length = Social.MAX_CHAT_LENGTH
+	_field.custom_minimum_size.y = 46
+	_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_field.text_submitted.connect(func(_text: String) -> void: _submit())
+	row.add_child(_field)
+	_send = AppTheme.button("Send", "Primary", _submit, 46)
+	ChatView.compact_button(_send)
+	row.add_child(_send)
+	box.add_child(row)
+
+	Social.direct_message.connect(_on_message)
+	Social.open_dm_user = int(user.get("id", 0))
+	tree_exiting.connect(func() -> void:
+		if Social.open_dm_user == int(user.get("id", 0)):
+			Social.open_dm_user = 0)
+	_load()
+	_gif_button.visible = await Social.gifs_enabled()
+
+
+func _load() -> void:
+	var id := int(user.get("id", 0))
+	Social.mark_dm_read(id)
+	var res: Dictionary = await Social.dm_history(id)
+	if not is_inside_tree():
+		return
+	if not res.ok:
+		_note.text = res.error if res.error != "" else "Couldn't load the messages."
+		return
+	if res.data.get("user") is Dictionary:
+		user.merge(res.data["user"], true)
+	var messages: Array = []
+	for message: Variant in res.data.get("data", []):
+		if message is Dictionary:
+			messages.append(_chat_message(message))
+	_chat.set_messages(messages)
+	_note.visible = messages.is_empty()
+	_note.text = "Say hi to %s! Only the two of you can see this." % str(user.get("username", "your friend"))
+
+
+## A DM in ChatView's shape (the sender's card for the photo and name).
+func _chat_message(message: Dictionary) -> Dictionary:
+	var mine := int(message.get("from", 0)) == int(ApiManager.user.get("id", -1))
+	return {"id": "dm%s" % str(message.get("id", "")), "user": ApiManager.user if mine else user, "mine": mine,
+		"kind": message.get("kind", "text"), "body": message.get("body", ""), "gif": message.get("gif"),
+		"created_at": message.get("created_at", "")}
+
+
+func _on_message(message: Dictionary, _from: Dictionary) -> void:
+	var id := int(user.get("id", 0))
+	var me := int(ApiManager.user.get("id", -1))
+	var between := (int(message.get("from", 0)) == id and int(message.get("to", 0)) == me) \
+		or (int(message.get("from", 0)) == me and int(message.get("to", 0)) == id)
+	if between and is_instance_valid(_chat):
+		_note.visible = false
+		_chat.add_message(_chat_message(message))
+
+
+func _submit() -> void:
+	if _busy or _field.text.strip_edges() == "":
+		return
+	_busy = true
+	var res: Dictionary = await Social.send_dm(int(user.get("id", 0)), _field.text)
+	_busy = false
+	if res.ok:
+		_field.text = ""
+		_emoji.visible = false
+	elif res.error != "":
+		ui.toast(res.error, AppTheme.RED)
+
+
+func _send_gif(gif: Dictionary) -> void:
+	_gifs.visible = false
+	var res: Dictionary = await Social.send_dm_gif(int(user.get("id", 0)), gif)
+	if not res.ok and res.error != "":
+		ui.toast(res.error, AppTheme.RED)
+
+
+func _close() -> void:
+	ui.close_dialog()

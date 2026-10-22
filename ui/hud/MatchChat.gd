@@ -34,6 +34,8 @@ var _mute: Button
 var _jam_pill: PanelContainer
 var _header: HBoxContainer  # Holds the mute button on phones, where the corner keeps just the chat button.
 var _quick: Array[Control] = []
+var _gifs: GifPicker
+var _gif_button: Button
 var _match_key := ""
 var _unread := 0
 var _jammed := false
@@ -104,7 +106,16 @@ func _init() -> void:
 		_quick.append(b)
 	box.add_child(taunts)
 
+	_gifs = GifPicker.new()
+	_gifs.visible = false
+	_gifs.picked.connect(_send_gif)
+	box.add_child(_gifs)
+
 	var input := AppTheme.hbox(6)
+	_gif_button = ChatView.gif_button(func() -> void: _gifs.visible = not _gifs.visible)
+	_gif_button.custom_minimum_size.y = 40
+	_gif_button.visible = false  # Online matches, once the server says GIFs are on.
+	input.add_child(_gif_button)
 	_field = AppTheme.field("Message...")
 	_field.max_length = Social.MAX_CHAT_LENGTH
 	_field.custom_minimum_size.y = 40
@@ -168,6 +179,7 @@ func _on_match_loaded(_view: Dictionary) -> void:
 	_match_key = key
 	_chat.clear()
 	_set_unread(0)
+	_refresh_gif_button()
 	if GameSession.kind == GameSession.Kind.PRACTICE:
 		_chat.add_system("Chat with %s. Be nice... or don't. 😎" % _ai_user()["username"])
 		return
@@ -294,6 +306,18 @@ func _say(text: String) -> bool:
 	return res.ok
 
 
+func _send_gif(gif: Dictionary) -> void:
+	_gifs.visible = false
+	if not GameSession.has_match() or GameSession.kind != GameSession.Kind.ONLINE:
+		return
+	if _jam_seconds_left() > 0:
+		hud.ui.toast(_jam_text(), AppTheme.RED)
+		return
+	var res: Dictionary = await Social.send_match_gif(GameSession.match_id(), gif)
+	if not res.ok and res.error != "":
+		hud.ui.toast(res.error, AppTheme.RED)
+
+
 func _taunt(slug: String) -> void:
 	if _jam_seconds_left() > 0:
 		hud.ui.toast(_jam_text(), AppTheme.RED)
@@ -349,6 +373,14 @@ func _ai_user() -> Dictionary:
 
 
 # --- Controls ---------------------------------------------------------------------------------
+
+## The GIF button shows in online matches when the server has GIFs on.
+func _refresh_gif_button() -> void:
+	var online := GameSession.kind == GameSession.Kind.ONLINE
+	_gif_button.visible = online and await Social.gifs_enabled()
+	if not _gif_button.visible:
+		_gifs.visible = false
+
 
 func _toggle_panel() -> void:
 	_panel.visible = not _panel.visible

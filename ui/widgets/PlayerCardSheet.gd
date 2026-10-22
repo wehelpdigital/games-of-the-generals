@@ -154,6 +154,7 @@ func _render_main() -> void:
 		"friend":
 			_box.add_child(_status_pill("FRIENDS", AppTheme.MINT))
 			_box.add_child(_wide("Invite to play", "Success", func() -> void: PlayerCardSheet.invite(ui, user), 54))
+			_box.add_child(_wide("Message", "Secondary", func() -> void: DmSheet.open(ui, user), 50))
 		"outgoing":
 			_box.add_child(_status_pill("FRIEND REQUEST SENT", AppTheme.BLUE))
 			var request := Social.request_with(id, "outgoing")

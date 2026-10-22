@@ -16,6 +16,8 @@ var _login_row: Control
 var _field: LineEdit
 var _send: Button
 var _picker: EmojiPicker
+var _gifs: GifPicker
+var _gif_button: Button
 var _loading := false
 var _well: PanelContainer
 var _fold: Button
@@ -91,15 +93,26 @@ func _init() -> void:
 	_picker.visible = false
 	_picker.picked.connect(_on_emoji)
 	box.add_child(_picker)
+	_gifs = GifPicker.new()
+	_gifs.visible = false
+	_gifs.picked.connect(_send_gif)
+	box.add_child(_gifs)
 
 	_input_row = AppTheme.hbox(6)
-	var emoji := AppTheme.button("", "Ghost", func() -> void: _picker.visible = not _picker.visible, 46)
+	var emoji := AppTheme.button("", "Ghost", func() -> void:
+		_gifs.visible = false
+		_picker.visible = not _picker.visible, 46)
 	emoji.icon = EmojiPicker.icon("smile")
 	emoji.add_theme_constant_override("icon_max_width", 24)
 	emoji.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	emoji.tooltip_text = "Emoji"
 	ChatView.compact_button(emoji)
 	_input_row.add_child(emoji)
+	_gif_button = ChatView.gif_button(func() -> void:
+		_picker.visible = false
+		_gifs.visible = not _gifs.visible)
+	_gif_button.visible = false  # Shown once the server says GIFs are on.
+	_input_row.add_child(_gif_button)
 	_field = AppTheme.field("Say hi to everyone...")
 	_field.max_length = Social.MAX_CHAT_LENGTH
 	_field.custom_minimum_size.y = 46
@@ -153,6 +166,7 @@ func set_collapsed(collapsed: bool) -> void:
 	_well.visible = not collapsed
 	if collapsed:
 		_picker.visible = false
+		_gifs.visible = false
 		_input_row.visible = false
 		_login_row.visible = false
 	else:
@@ -215,6 +229,13 @@ func _on_emoji(emoji: String) -> void:
 	_field.grab_focus()
 
 
+func _send_gif(gif: Dictionary) -> void:
+	_gifs.visible = false
+	var res: Dictionary = await Social.send_global_gif(gif)
+	if not res.ok and res.error != "" and ui:
+		ui.toast(res.error, AppTheme.RED)
+
+
 func _submit() -> void:
 	var text := _field.text
 	if Social.clean(text, Social.MAX_CHAT_LENGTH) == "":
@@ -237,6 +258,9 @@ func _refresh_input() -> void:
 	_login_row.visible = not logged_in
 	if not logged_in:
 		_picker.visible = false
+		_gifs.visible = false
+	elif not _gif_button.visible:
+		_gif_button.visible = await Social.gifs_enabled()
 
 
 func _refresh_live() -> void:

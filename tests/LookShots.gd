@@ -11,6 +11,7 @@ var category := "aura"
 var slugs: Array = []
 var game: Game3D
 var board: Board3D
+var _aimed: Array = []  # [from, at, fov] while a fixed camera is in use (re-applied every wait)
 
 
 func _ready() -> void:
@@ -74,17 +75,18 @@ func _trail(slug: String) -> Array[Image]:
 	board.sync_pieces([{"id": "runner", "side": Ranks.WHITE, "rank": "SPY", "x": 2, "y": 2},
 		{"id": "watcher", "side": Ranks.BLACK, "rank": null, "x": 7, "y": 5}])
 	board.set_trail(Ranks.WHITE, slug)
-	_camera(6.5, -46.0, Vector2(0.0, 1.0))
+	_aim(Vector3(0.0, 3.6, 4.4), Vector3(0.0, 0.0, 1.2), 44.0)
 	await _wait(0.3)
 	var runner: Piece3D = board.pieces["runner"]
 	runner.snap_to(Board3D.cell_to_local(Vector2i(2, 2)))
 	await _wait(0.1)
 	runner.slide_to(Board3D.cell_to_local(Vector2i(6, 2)))
-	await _wait(0.3)
+	await _wait(0.42)
 	var mid := await _grab()
-	await _wait(0.35)
+	await _wait(0.45)
 	var after := await _grab()
-	await _wait(1.6)
+	board.set_trail(Ranks.WHITE, TrailFX.NONE)
+	await _wait(2.0)
 	return [mid, after]
 
 
@@ -103,6 +105,7 @@ func _full_armies() -> void:
 
 func _camera(distance: float, pitch: float, pan: Vector2) -> void:
 	var rig := game.rig
+	_aimed = []
 	rig.set_process(true)
 	rig._target_distance = distance
 	rig._distance = distance
@@ -115,6 +118,7 @@ func _camera(distance: float, pitch: float, pan: Vector2) -> void:
 
 
 func _aim(from: Vector3, at: Vector3, fov: float) -> void:
+	_aimed = [from, at, fov]
 	game.rig.set_process(false)
 	var cam: Camera3D = game.rig.camera
 	cam.fov = fov
@@ -143,4 +147,9 @@ func _sheet(name: String, frames: Array[Image], columns: int) -> void:
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
+	if not _aimed.is_empty():
+		var cam: Camera3D = game.rig.camera
+		cam.fov = _aimed[2]
+		cam.global_position = _aimed[0]
+		cam.look_at(_aimed[1], Vector3.UP)
 	await RenderingServer.frame_post_draw

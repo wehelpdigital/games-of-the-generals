@@ -1,11 +1,14 @@
 class_name TrailFX
 extends RefCounted
-## Move trails: particles left behind in world space while one of a side's pieces slides to a new
-## tile. A short-lived CPUParticles3D is parented to the moving piece's rig (so it starts at the
-## piece's height) but simulates in world space, so the particles stay where they were dropped.
+## Move trails: left behind in world space while one of a side's pieces slides to a new tile.
+## Particle trails: a short-lived CPUParticles3D is parented to the moving piece's rig (so it starts
+## at the piece's height) but simulates in world space, so the particles stay where they were
+## dropped. Stamp trails ("stamp", see TrailStamper): prints, tracks, ribbons and pop-ups placed
+## along the piece's real path and turned the way it travels, one draw call per move. A style can
+## have both.
 ##
 ## Style keys: shape, colors (over life), additive, amount, lifetime, size, velocity, gravity,
-## spin, rainbow, flicker.
+## spin, rainbow, flicker, upright (keep the sprite upright), stamp (TrailStamper settings).
 
 const NONE := "none"
 
@@ -172,6 +175,115 @@ const STYLES := {
 		"swatch": [Color("ffffff"), Color("ffcf3f"), Color("2f4fae")],
 		"shape": "sparkle", "colors": [Color("ffffff"), Color("ffcf3f"), Color("2f4fae")], "additive": false,
 		"amount": 22, "lifetime": 0.8, "size": 0.2, "velocity": 0.3, "gravity": -0.3},
+	# --- Wave 2: stamps along the path (prints, tracks, ribbons, pop-ups) and new sprites ---------
+	"trail_paw_prints": {"name": "Paw Prints", "rarity": "common", "collection": "cute_candy", "desc": "Little paw prints patter along behind your pieces.",
+		"swatch": [Color("ffd1e1"), Color("a8744a"), Color("7a4a2a")],
+		"stamp": {"sprite": "paw", "size": Vector2(0.2, 0.2), "stride": 0.2, "side": 0.08, "life": 1.5, "jitter": 6.0, "pop": 0.3,
+			"colors": [Color("8a5a3a", 0.85)]}},
+	"trail_boot_prints": {"name": "Boot Prints", "rarity": "common", "collection": "military_classic", "desc": "Left, right, left: boot prints march along your path.",
+		"swatch": [Color("8a8a6a"), Color("5a5a44"), Color("3a3a2a")],
+		"stamp": {"sprite": "boot", "size": Vector2(0.15, 0.3), "stride": 0.24, "side": 0.07, "life": 1.6, "jitter": 4.0,
+			"colors": [Color("4a4a38", 0.8)]},
+		"shape": "puff", "colors": [Color("e8dcc0", 0.7), Color("d8c8a0", 0.45), Color("b8a880", 0.0)], "amount": 6, "lifetime": 0.6,
+		"size": 0.16, "velocity": 0.15, "gravity": 0.2},
+	"trail_kaiju_tracks": {"name": "Kaiju Tracks", "rarity": "rare", "collection": "kaiju_attack", "desc": "Huge clawed footprints stomp into the board, kicking up rubble.",
+		"swatch": [Color("a89878"), Color("5a4a3a"), Color("2a2a2a")],
+		"stamp": {"sprite": "kaiju_print", "size": Vector2(0.36, 0.36), "stride": 0.42, "side": 0.11, "life": 1.9, "pop": 0.35,
+			"colors": [Color("3a2a22", 0.85)]},
+		"shape": "square", "colors": [Color("b8a888"), Color("8a7a5a"), Color("5a4a3a")], "amount": 12, "lifetime": 0.6, "size": 0.07,
+		"velocity": 0.7, "gravity": -2.5, "spin": 300.0},
+	"trail_jeepney_tracks": {"name": "Jeepney Tracks", "rarity": "rare", "collection": "pinoy_life", "desc": "Tyre tracks and a puff of exhaust, like a jeepney on its route. Para po!",
+		"swatch": [Color("c8c8d0"), Color("3a3a44"), Color("e8344e")],
+		"stamp": {"sprite": "tread", "size": Vector2(0.46, 0.24), "stride": 0.22, "life": 1.5, "colors": [Color("33333d", 0.75)]},
+		"shape": "puff", "colors": [Color("c8c8d0", 0.8), Color("9a9aa6", 0.55), Color("7a7a86", 0.0)], "amount": 10, "lifetime": 0.9,
+		"size": 0.2, "velocity": 0.2, "gravity": 0.45, "spin": 60.0},
+	"trail_slime": {"name": "Slime Trail", "rarity": "rare", "collection": "zombie_outbreak", "desc": "A glistening trail of green slime. Eww.",
+		"swatch": [Color("d4ff3a"), Color("8adc3a"), Color("3a8a1f")],
+		"stamp": {"sprite": "slime", "size": Vector2(0.3, 0.17), "stride": 0.09, "life": 1.9, "wobble": 0.25, "colors": [Color("8adc3a", 0.9)]},
+		"shape": "bubble", "colors": [Color("eaff9a"), Color("9cff3a"), Color("4fc41a")], "amount": 8, "lifetime": 0.8, "size": 0.1,
+		"velocity": 0.15, "gravity": 0.3},
+	"trail_ribbon": {"name": "Gymnast Ribbon", "rarity": "legendary", "collection": "magical_sparkle", "desc": "A rainbow satin ribbon swirls along behind every move.",
+		"swatch": [Color("ff4d6d"), Color("ffd23f"), Color("4dffb0"), Color("6f8bff")],
+		"stamp": {"sprite": "satin", "mode": "upright", "follow": true, "height": 0.34, "size": Vector2(0.1, 0.17), "stride": 0.08, "life": 0.9,
+			"wave": 0.07, "rainbow": true, "colors": [Color(1, 1, 1, 0.95)], "grow": Vector2(1.0, 0.5)}},
+	"trail_comet": {"name": "Comet Tail", "rarity": "epic", "collection": "space_opera", "desc": "A glowing comet tail streams out behind your pieces.",
+		"swatch": [Color("ffffff"), Color("aef0ff"), Color("3a6aff")],
+		"stamp": {"sprite": "glowband", "mode": "upright", "follow": true, "height": 0.34, "size": Vector2(0.09, 0.34), "stride": 0.07, "life": 0.55,
+			"additive": true, "colors": [Color("8ae6ff", 0.9)], "grow": Vector2(1.0, 0.2)},
+		"shape": "star", "colors": [Color("ffffff"), Color("c8f2ff"), Color("6f8bff")], "additive": true, "amount": 12, "lifetime": 0.7,
+		"size": 0.1, "velocity": 0.25, "gravity": 0.0, "spin": 200.0},
+	"trail_light_paint": {"name": "Light Painting", "rarity": "epic", "collection": "synthwave", "desc": "Your path is drawn on the board in a line of neon light.",
+		"swatch": [Color("ff4fa8"), Color("ffb020"), Color("3ad6ff")],
+		"stamp": {"sprite": "glowline", "size": Vector2(0.16, 0.11), "stride": 0.07, "life": 1.7, "cycle": 24.0,
+			"colors": [Color("ff3fa0"), Color("ffa21f"), Color("2ad0ff")]}},
+	"trail_puddle_splash": {"name": "Puddle Splash", "rarity": "common", "collection": "ocean_water", "desc": "Splish, splash: every step ripples like a puddle.",
+		"swatch": [Color("ffffff"), Color("9fd8ff"), Color("3a8ad6")],
+		"stamp": {"sprite": "ring", "size": Vector2(0.5, 0.5), "stride": 0.32, "life": 1.0, "grow": Vector2(0.25, 1.25), "spin": true,
+			"colors": [Color("3a9ae6", 0.9)]},
+		"shape": "drop", "colors": [Color("dff4ff"), Color("9fd8ff"), Color("6fb8ef")], "amount": 10, "lifetime": 0.5, "size": 0.07,
+		"velocity": 0.8, "gravity": -3.0, "upright": true},
+	"trail_scorched": {"name": "Scorched Earth", "rarity": "rare", "collection": "lava_fire", "desc": "Every step leaves a smouldering scorch mark and a flurry of embers.",
+		"swatch": [Color("2a1a14"), Color("ff8a1f"), Color("ffd23f")],
+		"stamp": {"sprite": "scorch", "size": Vector2(0.34, 0.34), "stride": 0.24, "life": 2.0, "spin": true, "pop": 0.2, "colors": [Color.WHITE]},
+		"shape": "dot", "colors": [Color("ffe14d"), Color("ff8a1f"), Color("e8341c")], "additive": true, "amount": 14, "lifetime": 0.8,
+		"size": 0.06, "velocity": 0.3, "gravity": 0.7},
+	"trail_flower_path": {"name": "Flower Path", "rarity": "rare", "collection": "nature_garden", "desc": "Flowers sprout up wherever your pieces walk.",
+		"swatch": [Color("ff8ec0"), Color("ffd23f"), Color("3fa04a")],
+		"stamp": {"sprite": "blossom", "mode": "standing", "size": Vector2(0.24, 0.24), "stride": 0.2, "side": 0.13, "life": 1.7, "pop": 0.35,
+			"colors": [Color.WHITE]}},
+	"trail_sampaguita": {"name": "Sampaguita Path", "rarity": "rare", "collection": "pinoy_life", "desc": "Sweet white sampaguita blooms open along your path.",
+		"swatch": [Color("ffffff"), Color("e6efa0"), Color("7fbf5a")],
+		"stamp": {"sprite": "sampaguita", "size": Vector2(0.17, 0.17), "stride": 0.14, "side": 0.1, "life": 1.8, "pop": 0.3, "spin": true,
+			"colors": [Color.WHITE]},
+		"shape": "petal_white", "colors": [Color("ffffff"), Color("ffffff"), Color("f2f6e0")], "amount": 6, "lifetime": 1.0, "size": 0.07,
+		"velocity": 0.3, "gravity": -0.4, "spin": 200.0},
+	"trail_banderitas": {"name": "Banderitas", "rarity": "rare", "season": "fiesta", "desc": "A string of fiesta banderitas flutters along behind every move.",
+		"swatch": [Color("ff3d7f"), Color("ffcf3f"), Color("27c98f"), Color("3d8bff")],
+		"stamp": {"sprite": "pennant", "mode": "upright", "follow": true, "height": 0.42, "size": Vector2(0.19, 0.19), "stride": 0.18, "life": 1.3,
+			"wave": 0.025, "pop": 0.2, "colors": [Color("ff3d7f"), Color("ffcf3f"), Color("27c98f"), Color("3d8bff"), Color("ff8a1f")]}},
+	"trail_battle_plan": {"name": "Battle Plan", "rarity": "rare", "collection": "military_classic", "desc": "Your move is marked on the board like a general's battle plan, arrow and all.",
+		"swatch": [Color("ffffff"), Color("2a3a7a"), Color("e8344e")],
+		"stamp": {"sprite": "chalk_dash", "size": Vector2(0.1, 0.18), "stride": 0.22, "life": 1.9, "jitter": 3.0, "end": "chalk_arrow",
+			"end_size": 0.34, "colors": [Color("23306a", 0.92)]}},
+	"trail_ink_stroke": {"name": "Ink Stroke", "rarity": "epic", "collection": "samurai_ronin", "desc": "One bold stroke of the brush follows every move, flecked with ink.",
+		"swatch": [Color("1d1736"), Color("4a4566"), Color("f4ecd8")],
+		"stamp": {"sprite": "ink_stroke", "size": Vector2(0.2, 0.12), "stride": 0.07, "life": 1.8, "wobble": 0.3, "colors": [Color.WHITE]},
+		"shape": "dot", "colors": [Color("1d1736"), Color("1d1736"), Color("2a2350")], "amount": 8, "lifetime": 0.5, "size": 0.05,
+		"velocity": 0.6, "gravity": -2.5},
+	"trail_horseshoes": {"name": "Horseshoe Prints", "rarity": "common", "collection": "wild_west", "desc": "Clip-clop: horseshoe prints and a little dust.",
+		"swatch": [Color("e8d0a0"), Color("8a6a4a"), Color("5a4a3a")],
+		"stamp": {"sprite": "horseshoe", "size": Vector2(0.17, 0.19), "stride": 0.18, "side": 0.07, "life": 1.5, "colors": [Color("5a4430", 0.85)]},
+		"shape": "puff", "colors": [Color("e8d0a0", 0.8), Color("d8b880", 0.5), Color("b8945a", 0.0)], "amount": 6, "lifetime": 0.7,
+		"size": 0.18, "velocity": 0.2, "gravity": 0.2, "spin": 60.0},
+	"trail_afterimage": {"name": "Afterimage", "rarity": "epic", "collection": "cyber_neon", "desc": "Glowing copies of your piece flicker along behind it.",
+		"swatch": [Color("2ef6ff"), Color("ff2bd6"), Color("1a0f33")],
+		"stamp": {"ghost": true, "stride": 0.42, "life": 0.5, "additive": false, "colors": [Color("2ef6ff", 0.5), Color("ff2bd6", 0.5)]}},
+	"trail_card_shuffle": {"name": "Card Shuffle", "rarity": "rare", "collection": "royal_gold", "desc": "Playing cards flutter out of every move.",
+		"swatch": [Color("ffffff"), Color("e8344e"), Color("1d1736")],
+		"shape": "card", "colors": [Color.WHITE, Color.WHITE, Color.WHITE], "amount": 10, "lifetime": 0.9, "size": 0.17, "velocity": 0.6,
+		"gravity": -1.2, "spin": 420.0},
+	"trail_haunted": {"name": "Haunted Path", "rarity": "common", "collection": "spooky", "desc": "Little ghosts rise from your footsteps. Boo!",
+		"swatch": [Color("ffffff"), Color("d8d4f0"), Color("5a3a9a")],
+		"shape": "ghost", "colors": [Color("ffffff", 0.95), Color("eeeaff", 0.8), Color("c9c2f0")], "amount": 7, "lifetime": 1.2, "size": 0.27,
+		"velocity": 0.2, "gravity": 0.55, "upright": true},
+	"trail_feathers": {"name": "Feather Fall", "rarity": "rare", "collection": "magical_sparkle", "desc": "Soft white feathers drift down where you've been.",
+		"swatch": [Color("ffffff"), Color("f2eefa"), Color("c9c2dd")],
+		"shape": "feather", "colors": [Color.WHITE, Color.WHITE, Color("f2eefa")], "amount": 10, "lifetime": 1.5, "size": 0.21, "velocity": 0.4,
+		"gravity": -0.35, "spin": 140.0},
+	"trail_sky_lanterns": {"name": "Sky Lanterns", "rarity": "rare", "season": "lunar_new_year", "desc": "Glowing red lanterns float up from every move.",
+		"swatch": [Color("e8283c"), Color("ffcf3f"), Color("7a0f0f")],
+		"shape": "lantern", "colors": [Color.WHITE, Color.WHITE, Color.WHITE], "amount": 6, "lifetime": 1.8, "size": 0.21, "velocity": 0.12,
+		"gravity": 0.45, "upright": true},
+	"trail_star_steps": {"name": "Star Steps", "rarity": "rare", "collection": "concert_stage", "desc": "A gold star lands on every step, like a walk of stars.",
+		"swatch": [Color("ffe680"), Color("ffcf3f"), Color("ef9f0f")],
+		"stamp": {"sprite": "star_stamp", "size": Vector2(0.19, 0.19), "stride": 0.2, "side": 0.08, "life": 1.5, "pop": 0.4, "colors": [Color.WHITE]},
+		"shape": "sparkle", "colors": [Color("ffffff"), Color("fff1b0"), Color("ffcf3f")], "additive": true, "amount": 10, "lifetime": 0.6,
+		"size": 0.12, "velocity": 0.3, "gravity": 0.2},
+	"trail_fresh_snow": {"name": "Fresh Snow", "rarity": "common", "collection": "ice_snow", "desc": "Your pieces plough a path through fresh snow.",
+		"swatch": [Color("ffffff"), Color("dff4ff"), Color("9fc8ef")],
+		"stamp": {"sprite": "slime", "size": Vector2(0.34, 0.17), "stride": 0.09, "life": 1.8, "wobble": 0.2, "colors": [Color("f4fbff", 0.95)]},
+		"shape": "puff", "colors": [Color("ffffff", 0.9), Color("f4fbff", 0.7), Color("dff4ff", 0.0)], "amount": 12, "lifetime": 0.6, "size": 0.14,
+		"velocity": 0.7, "gravity": -1.6},
 }
 
 
@@ -180,8 +292,12 @@ static func emit(parent: Node3D, style: String, duration: float) -> void:
 	if style == NONE or not STYLES.has(style) or not parent.is_inside_tree():
 		return
 	var s: Dictionary = STYLES[style]
+	if s.has("stamp"):
+		TrailStamper.start(parent, s["stamp"], duration, style)
+	if not s.has("shape"):
+		return
 	var lifetime: float = s.get("lifetime", 0.7)
-	var p := FxTextures.particles(s["shape"], s.get("additive", false), s.get("amount", 20), lifetime, s.get("size", 0.15))
+	var p := FxSprites.particles(s["shape"], s.get("additive", false), s.get("amount", 20), lifetime, s.get("size", 0.15))
 	p.local_coords = false
 	p.position.y = 0.3
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
@@ -193,7 +309,11 @@ static func emit(parent: Node3D, style: String, duration: float) -> void:
 	p.gravity = Vector3(0.0, s.get("gravity", 0.0), 0.0)
 	p.damping_min = 0.5
 	p.damping_max = 1.5
-	FxTextures.random_angle(p, s["shape"])
+	if s.get("upright", false):
+		p.angle_min = -12.0
+		p.angle_max = 12.0
+	else:
+		FxTextures.random_angle(p, s["shape"])
 	var spin: float = s.get("spin", 0.0)
 	p.angular_velocity_min = -spin
 	p.angular_velocity_max = spin

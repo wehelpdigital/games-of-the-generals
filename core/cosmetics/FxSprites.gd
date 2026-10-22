@@ -17,7 +17,7 @@ const PATTERN_PX := 256
 const SPRITES := ["moon", "shuriken", "bee", "crane", "parol", "sampaguita", "cloud", "drop", "feather",
 	"zee", "question", "lantern", "die", "crown", "serpent_head", "card", "paw", "boot", "horseshoe",
 	"kaiju_print", "tread", "slime", "satin", "glowband", "chalk_dash", "chalk_arrow", "ink_stroke",
-	"scorch", "pennant", "blossom", "star_stamp", "petal_white", "bolt_ring", "splash", "orb", "koi_fish"]
+	"scorch", "pennant", "blossom", "star_stamp", "petal_white", "bolt_ring", "splash", "orb", "koi_fish", "glowline"]
 ## Ground patterns (256-unit view box) for decals under a piece.
 const PATTERNS := ["magic_circle", "compass", "radar", "burst", "rays", "halo", "lotus", "hexes"]
 
@@ -329,6 +329,8 @@ static func _sprite(name: String) -> String:
 		"glowband":
 			return "<defs>%s</defs>" % vgrad("g", [[0, "#ffffff", 0.0], [0.3, "#ffffff", 0.55], [0.5, "#ffffff", 1.0], [0.7, "#ffffff", 0.55], [1, "#ffffff", 0.0]]) + \
 				rect(0, 0, 64, 64, 0, "url(#g)")
+		"glowline":
+			return "<defs><linearGradient id=\"l\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#ffffff\" stop-opacity=\"0\"/>" + 				"<stop offset=\"0.3\" stop-color=\"#ffffff\" stop-opacity=\"0.5\"/><stop offset=\"0.42\" stop-color=\"#ffffff\"/><stop offset=\"0.58\" stop-color=\"#ffffff\"/>" + 				"<stop offset=\"0.7\" stop-color=\"#ffffff\" stop-opacity=\"0.5\"/><stop offset=\"1\" stop-color=\"#ffffff\" stop-opacity=\"0\"/></linearGradient></defs>" + 				rect(0, 0, 64, 64, 0, "url(#l)") + rect(29, 0, 6, 64, 0, "#ffffff")
 		"chalk_dash":
 			var s := path("M27 7 L38 6 L39 57 L26 58 Z", "#ffffff", 0.0, "fill-opacity=\"0.92\"")
 			for p: Vector2 in [Vector2(30, 14), Vector2(35, 26), Vector2(29, 37), Vector2(34, 49), Vector2(31, 54)]:

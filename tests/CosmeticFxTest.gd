@@ -132,5 +132,51 @@ func _check_glows() -> void:
 	pass
 
 
+## Leftover trail nodes on a rig: particles and stampers not on their way out.
+func _trail_nodes(rig: Node) -> Array:
+	return rig.get_children().filter(func(n: Node) -> bool: return (n is CPUParticles3D or n is TrailStamper) and not n.is_queued_for_deletion())
+
+
 func _check_trails() -> void:
-	pass
+	var missing: Array = []
+	for slug: String in TrailFX.STYLES:
+		var s: Dictionary = TrailFX.STYLES[slug]
+		if s.has("shape") and not _sprite_known(str(s["shape"])):
+			missing.append("%s: %s" % [slug, s["shape"]])
+		var stamp: Dictionary = s.get("stamp", {})
+		for key: String in ["sprite", "end"]:
+			if stamp.has(key) and not _sprite_known(str(stamp[key])):
+				missing.append("%s: %s" % [slug, stamp[key]])
+		if slug != TrailFX.NONE and not s.has("shape") and stamp.is_empty():
+			missing.append("%s: neither particles nor stamps" % slug)
+	check(missing.is_empty(), "every trail's sprites exist %s" % [missing])
+	# Every trail at once on one moving piece: each leaves something, then everything clears up.
+	var piece: Piece3D = board.pieces["b"]
+	var rig: Node3D = piece.get("_rig")
+	piece.snap_to(Board3D.cell_to_local(Vector2i(1, 2)))
+	await frames(2)
+	for slug: String in TrailFX.STYLES:
+		TrailFX.emit(rig, slug, 0.5)
+	piece.create_tween().tween_property(piece, "position", Board3D.cell_to_local(Vector2i(6, 2)), 0.5)
+	await get_tree().create_timer(0.6).timeout
+	var stampers := rig.get_children().filter(func(n: Node) -> bool: return n is TrailStamper)
+	var stamp_styles := TrailFX.STYLES.keys().filter(func(k: String) -> bool: return TrailFX.STYLES[k].has("stamp"))
+	check(stampers.size() == stamp_styles.size(), "every stamp trail starts a stamper (%d of %d)" % [stampers.size(), stamp_styles.size()])
+	var empty := stampers.filter(func(st: TrailStamper) -> bool: return st.get("_count") == 0)
+	check(empty.is_empty(), "every stamper left stamps along a 5-tile move %s" % [empty.map(func(st: TrailStamper) -> String: return st.slug)])
+	var ghosts := stampers.filter(func(st: TrailStamper) -> bool: return st.style.get("ghost", false))
+	check(ghosts.all(func(st: TrailStamper) -> bool: return (st.get("_ghosts") as Array).size() >= 3), "afterimages copy the piece along the way")
+	await get_tree().create_timer(3.0).timeout
+	await frames(2)
+	check(_trail_nodes(rig).is_empty(), "every trail cleans up after itself (%d left)" % _trail_nodes(rig).size())
+	# Changing trail clears the old one's stamps at once (My Board, the shop's try-on, pictures).
+	board.set_trail(Ranks.WHITE, "trail_paw_prints")
+	piece.slide_to(Board3D.cell_to_local(Vector2i(2, 2)))
+	await get_tree().create_timer(0.3).timeout
+	check(rig.get_children().any(func(n: Node) -> bool: return n is TrailStamper), "a piece's own stamp trail runs while it moves")
+	board.set_trail(Ranks.WHITE, TrailFX.NONE)
+	await frames(2)
+	check(not rig.get_children().any(func(n: Node) -> bool: return n is TrailStamper and not n.is_queued_for_deletion()), "switching trail clears the old stamps")
+	var moving := TrailFX.STYLES.keys().filter(func(k: String) -> bool:
+		return TrailFX.STYLES[k].has("stamp") or str(TrailFX.STYLES[k].get("shape", "")) in FxSprites.SPRITES)
+	check(moving.size() >= 20, "at least 20 trails are new kinds: stamps along the path or new sprites (%d)" % moving.size())

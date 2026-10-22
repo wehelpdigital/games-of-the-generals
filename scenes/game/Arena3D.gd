@@ -567,55 +567,162 @@ func _decor_deep_space() -> void:
 # --- Themed collections ------------------------------------------------------------------------
 
 func _decor_great_wave_coast() -> void:
-	# A woodblock-print sea: an indigo band to the horizon with cream foam lines.
-	_put(_toon("gw_sea", Color("2a4a8a"), 0.0), _box(Vector3(170.0, 0.1, 80.0)), Vector3(0, GROUND_Y + 0.02, -64.0))
-	var foam := _toon("gw_foam", Color("f4ead2"), 0.04)
+	# In the style of Hokusai's woodblock print: a towering wave on the left curling over to the
+	# right in bands of indigo with pale printed lines, foam claws along its lip, smaller swells,
+	# long boats in the trough and snowy Fuji small in the distance. The table stands on a pier.
+	var deep := _toon("gw_deep", Color("1b2f6b"), 0.07)
+	var mid := _toon("gw_mid", Color("2f5a9e"), 0.07)
+	var light := _toon("gw_light", Color("7aa6d6"), 0.06)
+	var line := _toon("gw_line", Color("dfe8f2"), 0.0)
+	var foam := _toon("gw_foam", Color("f6efdc"), 0.05)
+	# Back of the wave from the sea, up over the crest, and the lip curling down and in.
+	var crest := [Vector2(-16.0, 0.0), Vector2(-11.0, 3.0), Vector2(-7.5, 7.5), Vector2(-4.5, 12.0),
+		Vector2(-1.5, 15.0), Vector2(2.5, 16.4), Vector2(6.2, 15.0), Vector2(7.8, 11.9), Vector2(6.8, 9.4),
+		Vector2(4.6, 8.8), Vector2(3.4, 10.2)]
+	var bands := [[0.3, deep], [0.32, line], [0.44, deep], [0.46, line], [0.58, mid], [0.6, line],
+		[0.72, mid], [0.74, line], [0.94, light], [1.0, foam]]
+	var big := _wave(crest, bands, Vector3(-22.0, GROUND_Y, -36.0), 30.0, 1.0)
+	_foam_claws(big, foam, 1.0)
+	# Smaller swells: one rising in front of the big wave, two far right.
+	_foam_claws(_wave(crest, bands, Vector3(-6.0, GROUND_Y, -27.0), 14.0, 0.38), foam, 0.4)
+	_foam_claws(_wave(crest, bands, Vector3(14.0, GROUND_Y, -40.0), 22.0, 0.5), foam, 0.5)
+	_foam_claws(_wave(crest, bands, Vector3(30.0, GROUND_Y, -30.0), 16.0, 0.34), foam, 0.36)
+	# Long boats riding the trough, each with a row of crouching rowers.
+	var hull := _toon("gw_boat", Color("e9dcb8"), 0.05)
+	var rower := _toon("gw_rower", Color("1b2f6b"), 0.04)
 	for i in 3:
-		_put(foam, _box(Vector3(170.0, 0.06, 0.45)), Vector3(0, GROUND_Y + 0.05, -24.6 - i * 1.6))
-	# The great wave: a wall of water that rises to the left and curls over into foam claws.
-	var deep := _toon("gw_deep", Color("1d3a7a"), 0.07)
-	var mid := _toon("gw_mid", Color("3f6aae"), 0.07)
-	var base := Vector3(-30.0, GROUND_Y, -40.0)
-	var steps := 34
-	for k in steps:
-		var t := k / float(steps - 1)
-		var p: Vector3
-		if t < 0.6:  # The rising face.
-			var u := t / 0.6
-			p = Vector3(u * 18.0, 13.0 * u * u, 0.0)
-		else:  # The curl: round over the top and down the far side.
-			var a := (t - 0.6) / 0.4 * PI * 1.15
-			p = Vector3(18.0 + 4.6 * sin(a), 13.0 + 4.6 * (1.0 - cos(a)) * 0.9 - 2.0 * (1.0 - cos(a * 0.5)), 0.0)
-		var r := lerpf(4.2, 1.2, t)
-		_put(deep if k % 3 == 0 else mid, _sphere(r), base + p + Vector3(0, r * 0.4, -t * 2.0), 0.0, Vector3(1.0, 1.0, 2.4))
-		if t > 0.45:  # Foam along the outer rim.
-			_put(foam, _sphere(r * 0.55), base + p + Vector3(-r * 0.3, r * 1.1, -t * 2.0 + 0.6))
-	var tip := base + Vector3(18.0 + 4.6 * sin(PI * 1.15), 13.0, -2.0)
-	for k in 7:
-		var a := PI * 0.4 + k * 0.28
-		_put(foam, _cyl(0.0, 0.5, 1.6, 5), tip + Vector3(cos(a) * 1.4, -sin(a) * 1.4 + 1.0, 0.8), 0.0, Vector3.ONE, Vector3(0, 0, a))
-	# A second, smaller wave in front for depth.
-	for k in 14:
-		var t := k / 13.0
-		var p := Vector3(-6.0 + t * 12.0, 4.0 * sin(t * PI), -30.0)
-		_put(mid if k % 2 == 0 else deep, _sphere(lerpf(2.2, 1.0, absf(t - 0.5) * 2.0)), Vector3(p.x, GROUND_Y + p.y, p.z))
-	# Smaller waves along the shore and three little boats riding them.
-	for at in _ring(9, 22.0, 30.0):
-		if at.z > -14.0:
-			continue
-		_put(mid, _sphere(1.0), at + Vector3(0, GROUND_Y, 0), 0.0, Vector3(2.4, 1.2, 1.4))
-		_put(foam, _sphere(1.0), at + Vector3(0, GROUND_Y + 0.9, 0), 0.0, Vector3(1.4, 0.35, 0.8))
-	var hull := _toon("gw_boat", Color("e8d8b0"), 0.05)
-	for i in 3:
-		var at := Vector3(-8.0 + i * 6.0, GROUND_Y + 0.35, -30.0 + i * 2.0)
-		_put(hull, _box(Vector3(3.2, 0.4, 0.7)), at, 0.3 * i, Vector3.ONE, Vector3(0, 0, 0.25 - i * 0.2))
-	# A snow-capped peak far behind, and a big vermilion sun as a printed seal.
-	_put(_toon("gw_peak", Color("5a6a9a"), 0.08), _cyl(0.0, 10.0, 9.0, 10), Vector3(22.0, GROUND_Y + 4.5, -62.0))
-	_put(_toon("gw_snow", Color("ffffff"), 0.06), _cyl(0.0, 3.6, 3.3, 10), Vector3(22.0, GROUND_Y + 7.4, -62.0))
-	_put(_glow("gw_sun", Color("e8341c"), 1.1), _sphere(5.0), Vector3(-34.0, 20.0, -58.0))
-	var cloud := _toon("gw_cloud", Color("f4ead2"), 0.05)
+		var at := Vector3(-14.0 + i * 7.5, GROUND_Y + 0.9 + i * 0.4, -26.5 - i * 1.5)
+		var tilt := Vector3(0, 0, 0.32 - i * 0.18)
+		_put(hull, _box(Vector3(9.0, 0.6, 1.3)), at, 0.12, Vector3.ONE, tilt)
+		for k in 8:
+			var off := Vector3(-3.5 + k * 1.0, 0.0, 0.0).rotated(Vector3.FORWARD, -tilt.z)
+			_put(rower, _sphere(0.34), at + off + Vector3(0, 0.5, 0), 0.0, Vector3(1.0, 0.8, 1.0))
+	# Fuji: small, snowy and far off, seen through the trough.
+	_put(_toon("gw_peak", Color("3e5a8e"), 0.06), _cyl(0.0, 9.0, 6.6, 12), Vector3(6.0, GROUND_Y + 3.3, -78.0))
+	_put(_toon("gw_snow", Color("ffffff"), 0.05), _cyl(0.0, 3.4, 2.5, 12), Vector3(6.0, GROUND_Y + 5.4, -78.0))
+	# Pale printed clouds and a small vermilion seal of a sun.
+	var cloud := _toon("gw_cloud", Color("f6efdc"), 0.04)
 	for i in 4:
-		_put(cloud, _sphere(1.0), Vector3(-30.0 + i * 16.0, 16.0 + (i % 2) * 3.0, -50.0), 0.0, Vector3(6.0, 1.0, 1.6))
+		_put(cloud, _sphere(1.0), Vector3(-26.0 + i * 17.0, 18.0 + (i % 2) * 2.5, -62.0), 0.0, Vector3(7.0, 0.9, 1.4))
+	_put(_glow("gw_sun", Color("d8341c"), 1.0), _sphere(3.2), Vector3(34.0, 21.0, -66.0))
+	# The pier the table stands on: planks with dark seams and posts down into the water.
+	var plank := _toon("gw_pier", Color("9c7b58"), 0.05)
+	var seam := _toon("gw_pier_seam", Color("5e4430"), 0.0)
+	_put(plank, _box(Vector3(13.0, 0.4, 13.0)), Vector3(0, GROUND_Y - 0.12, 0))
+	for i in 7:
+		_put(seam, _box(Vector3(0.06, 0.02, 13.0)), Vector3(-5.6 + i * 1.866, GROUND_Y + 0.09, 0))
+	for x: float in [-6.2, 6.2]:
+		for z: float in [-6.2, 6.2]:
+			_put(seam, _cyl(0.3, 0.34, 2.4, 8), Vector3(x, GROUND_Y - 0.8, z))
+
+
+## Sweeps a woodblock wave and returns its lip points for the foam claws. `points` trace the back
+## and crest in (x, y) from the sea up and over the curl (Catmull-Rom smoothed); the profile gets a
+## thickness (deep at the base, thin at the lip) and is swept `width` along z around `at`, sinking
+## into the sea at both ends. `bands`: [[up to s, toon key], ...] colour it from base to lip.
+func _wave(points: Array, bands: Array, at: Vector3, width: float, size: float) -> Array:
+	var curve := _catmull(points, 8)
+	var n := curve.size()
+	var lens: Array[float] = [0.0]
+	for i in range(1, n):
+		lens.append(lens[i - 1] + curve[i].distance_to(curve[i - 1]))
+	var total := lens[n - 1]
+	var normals: Array[Vector2] = []
+	var inner: Array[Vector2] = []
+	for i in n:
+		var t := (curve[mini(i + 1, n - 1)] - curve[maxi(i - 1, 0)]).normalized()
+		var nrm := Vector2(-t.y, t.x)  # Left of travel: the wave's outside.
+		normals.append(nrm)
+		inner.append(curve[i] - nrm * lerpf(2.6, 0.3, lens[i] / total))
+	var tools := {}
+	for band: Array in bands:
+		if not tools.has(band[1]):
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			tools[band[1]] = st
+	var slices := 16
+	var base_x: float = (points[0] as Vector2).x
+	var place := func(p: Vector2, u: float) -> Vector3:
+		var f := maxf(0.06, pow(sin(PI * u), 0.55))  # Sinks into the sea at both ends.
+		var wobble := sin(u * 2.6 + at.x) * 1.2 * size
+		return at + Vector3((base_x + (p.x - base_x) * lerpf(0.75, 1.0, f)) * size + wobble, p.y * f * size, (u - 0.5) * width)
+	var lip: Array = []
+	var used := {bands[-1][1]: true}  # The lip's colour always has the rim.
+	for j in slices:
+		var u0 := j / float(slices)
+		var u1 := (j + 1) / float(slices)
+		for i in n - 1:
+			var s := (lens[i] + lens[i + 1]) * 0.5 / total
+			var key: String = bands[-1][1]
+			for band: Array in bands:
+				if s <= float(band[0]):
+					key = band[1]
+					break
+			var st: SurfaceTool = tools[key]
+			used[key] = true
+			var m0 := Vector3(normals[i].x, normals[i].y, 0.0)
+			var m1 := Vector3(normals[i + 1].x, normals[i + 1].y, 0.0)
+			var o00: Vector3 = place.call(curve[i], u0)
+			var o10: Vector3 = place.call(curve[i + 1], u0)
+			var o01: Vector3 = place.call(curve[i], u1)
+			var o11: Vector3 = place.call(curve[i + 1], u1)
+			ShapeKit._smooth(st, [o00, o10, o11], [m0, m1, m1])
+			ShapeKit._smooth(st, [o00, o11, o01], [m0, m1, m0])
+			var i00: Vector3 = place.call(inner[i], u0)
+			var i10: Vector3 = place.call(inner[i + 1], u0)
+			var i01: Vector3 = place.call(inner[i], u1)
+			var i11: Vector3 = place.call(inner[i + 1], u1)
+			var hollow: String = key if s > 0.93 else bands[0][1]  # Under the curl: deep indigo.
+			used[hollow] = true
+			ShapeKit._smooth(tools[hollow], [i00, i11, i10], [-m0, -m1, -m1])
+			ShapeKit._smooth(tools[hollow], [i00, i01, i11], [-m0, -m0, -m1])
+		# The thin rim at the lip joins the outside to the inside.
+		var tip := curve[n - 1]
+		var rim := Vector3((curve[n - 1] - curve[n - 2]).normalized().x, (curve[n - 1] - curve[n - 2]).normalized().y, 0.0)
+		var a0: Vector3 = place.call(tip, u0)
+		var a1: Vector3 = place.call(tip, u1)
+		var b0: Vector3 = place.call(inner[n - 1], u0)
+		var b1: Vector3 = place.call(inner[n - 1], u1)
+		ShapeKit._face(tools[bands[-1][1]], [a0, b0, b1], rim)
+		ShapeKit._face(tools[bands[-1][1]], [a0, b1, a1], rim)
+		# Lip points for the claws: along the curl, with the outward direction there.
+		var u := (u0 + u1) * 0.5
+		for k: int in [n - 20, n - 12]:
+			lip.append([place.call(curve[k], u), Vector3(normals[k].x, normals[k].y, 0.0), size])
+	for key: String in tools:
+		if used.has(key):
+			_put(key, (tools[key] as SurfaceTool).commit(), Vector3.ZERO)
+	return lip
+
+
+## Foam claws along a wave's lip: little pale fingers reaching out and down, and foam beads.
+func _foam_claws(lip: Array, foam: String, size: float) -> void:
+	var finger := _cyl(0.0, 0.42 * size, 1.0 * size, 6)
+	for k in lip.size():
+		var at: Vector3 = lip[k][0]
+		var out: Vector3 = lip[k][1]
+		if k % 2 == 0:
+			var dir := (out + Vector3(0.9, -0.2, 0.0)).normalized()  # Reaching forward, over the hollow.
+			_put_along(foam, finger, at + dir * 0.6 * size, Vector3(signf(dir.x) if dir.x != 0.0 else 1.0, 0.0, 0.0), acos(clampf(dir.y, -1.0, 1.0)))
+		else:
+			_put(foam, _sphere(0.5 * size), at + out * 0.3 * size, 0.0, Vector3(1.3, 0.8, 1.3))
+
+
+## Catmull-Rom points through `points` (Vector2), `per` steps between each pair.
+static func _catmull(points: Array, per: int) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var last := points.size() - 1
+	for i in last:
+		var p0: Vector2 = points[maxi(i - 1, 0)]
+		var p1: Vector2 = points[i]
+		var p2: Vector2 = points[i + 1]
+		var p3: Vector2 = points[mini(i + 2, last)]
+		for k in per:
+			var t := k / float(per)
+			out.append(0.5 * ((2.0 * p1) + (p2 - p0) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t * t
+				+ (3.0 * p1 - p0 - 3.0 * p2 + p3) * t * t * t))
+	out.append(points[last])
+	return out
 
 
 func _decor_pirate_ship_deck() -> void:

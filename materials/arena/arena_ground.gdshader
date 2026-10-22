@@ -1,6 +1,7 @@
 // Procedural arena ground. One shader, one pattern per arena (see ArenaLibrary "ground"):
 // 0 polka dots, 1 lava, 2 grass + petals, 3 snow, 4 neon grid, 5 sand dunes, 6 seabed caustics,
-// 7 candy stripes + sprinkles, 8 mossy stone tiles, 9 haunted soil + mist, 10 cloud tops.
+// 7 candy stripes + sprinkles, 8 mossy stone tiles, 9 haunted soil + mist, 10 cloud tops,
+// 11 woodblock sea (indigo with pale curling wave lines).
 // Unshaded with the shading baked in, so the toy look stays flat and cheap on WebGL 2.
 shader_type spatial;
 render_mode unshaded, cull_back;
@@ -128,6 +129,14 @@ void fragment() {
 		col = mix(col, color_c.rgb, smoothstep(0.48, 0.78, mist) * 0.55);
 		vec2 shroom = cell_dots(w, 1.6, 0.09, 0.08);
 		col = mix(col, glow_color.rgb * glow_strength, shroom.x * calm);
+	} else if (pattern == 11) {
+		// Woodblock sea: indigo swells banded light to dark, cut by pale wave lines that drift.
+		float drift = t * 0.12;
+		float band = p.y * 0.9 + sin(p.x * 0.55 + drift) * 0.9 + sin(p.x * 1.3 - drift * 1.4) * 0.25;
+		float f = fract(band);
+		col = mix(color_a.rgb, color_b.rgb, smoothstep(0.25, 0.85, f));
+		float line = 1.0 - smoothstep(0.025, 0.06, abs(f - 0.5));
+		col = mix(col, color_c.rgb, line * (0.5 + 0.5 * calm));
 	} else if (pattern == 10) {
 		float puff = fbm(p * 1.0 + vec2(t * 0.01, 0.0));
 		col = mix(color_b.rgb, color_a.rgb, smoothstep(0.38, 0.62, puff));

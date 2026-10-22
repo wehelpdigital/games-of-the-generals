@@ -12,8 +12,9 @@ var ui: UIRoot
 var user: Dictionary
 var match_id := 0
 
-var _scroll: ScrollContainer
-var _box: VBoxContainer
+var _top: VBoxContainer  # The photo and name.
+var _box: VBoxContainer  # What you can do (scrolls when the screen is short: AppTheme.dialog_body).
+var _foot: VBoxContainer  # Close, or the form's Cancel / Send row: always in sight.
 var _relation := ""
 var _busy := false
 var _reason := ""
@@ -60,28 +61,20 @@ static func _send_invite(root: UIRoot, player: Dictionary, mode: String) -> void
 
 func _init() -> void:
 	theme_type_variation = "CardPanel"
-	_scroll = ScrollContainer.new()
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(_scroll)
+	var column := AppTheme.vbox(12)
+	add_child(column)
+	_top = AppTheme.vbox(12)
+	column.add_child(_top)
 	_box = AppTheme.vbox(12)
-	_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_scroll.add_child(_box)
-	_box.minimum_size_changed.connect(func() -> void: _fit_height.call_deferred())
-
-
-## As tall as its content, up to the screen's height (then it scrolls): landscape phones.
-func _fit_height() -> void:
-	if not is_inside_tree():
-		return
-	var view := get_viewport().get_visible_rect().size
-	var k := maxf(1.0, view.x / ProfileUi.PHONE_WIDTH) if view.y > view.x else 1.0  # ProfileUi.overlay's scale.
-	_scroll.custom_minimum_size.y = minf(_box.get_combined_minimum_size().y, view.y / k - 90.0)
+	column.add_child(AppTheme.dialog_body(_box))
+	_foot = AppTheme.vbox(12)
+	column.add_child(_foot)
 
 
 func _load() -> void:
 	_render_head()
 	_box.add_child(ProfileUi.note("Loading…", 16))
-	_box.add_child(_close_button())
+	_foot.add_child(_close_button())
 	if not ApiManager.is_logged_in():
 		_relation = "guest"
 	elif int(user.get("id", 0)) == int(ApiManager.user.get("id", -1)):
@@ -97,7 +90,8 @@ func _load() -> void:
 
 ## The photo, name and rank: big on the main card, one compact line on the report and block forms.
 func _render_head(compact := false) -> void:
-	ProfileUi.clear(_box)
+	for part: Control in [_top, _box, _foot]:
+		ProfileUi.clear(part)
 	if compact:
 		var line := AppTheme.hbox(10)
 		var small := AvatarView.new(48)
@@ -114,7 +108,7 @@ func _render_head(compact := false) -> void:
 		if user.get("rank_tier") != null:
 			words.add_child(AppTheme.label(PlayerRanks.name_of(user["rank_tier"]), "MutedLabel", 15))
 		line.add_child(words)
-		_box.add_child(line)
+		_top.add_child(line)
 		return
 	var head := AppTheme.vbox(6)
 	head.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -139,7 +133,7 @@ func _render_head(compact := false) -> void:
 		var worn := AppTheme.label("\"%s\"" % str(user["title"]), "", 16, AppTheme.PURPLE)
 		worn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		head.add_child(worn)
-	_box.add_child(head)
+	_top.add_child(head)
 
 
 ## Landscape phones (short screens): the head is one compact line, so the actions fit.
@@ -208,7 +202,7 @@ func _render_main() -> void:
 			safety.add_child(_wide("Block", "Ghost", _render_block, 44, 16))
 		safety.add_child(_wide("Report", "Ghost", _render_report, 44, 16))
 		_box.add_child(safety)
-	_box.add_child(_close_button())
+	_foot.add_child(_close_button())
 
 
 func _confirm_remove() -> void:
@@ -218,7 +212,7 @@ func _confirm_remove() -> void:
 	var row := AppTheme.hbox(10)
 	row.add_child(_wide("Keep", "Ghost", _render_main, 50))
 	row.add_child(_wide("Remove", "Danger", _call.bind(Social.remove_friend.bind(int(user.get("id", 0))), "%s was removed from your friends." % who), 50))
-	_box.add_child(row)
+	_foot.add_child(row)
 
 
 func _render_block() -> void:
@@ -229,7 +223,7 @@ func _render_block() -> void:
 	var row := AppTheme.hbox(10)
 	row.add_child(_wide("Cancel", "Ghost", _render_main, 50))
 	row.add_child(_wide("Block", "Danger", _call.bind(Social.block_player.bind(user), "%s is blocked." % who), 50))
-	_box.add_child(row)
+	_foot.add_child(row)
 
 
 func _render_report() -> void:
@@ -258,7 +252,7 @@ func _render_report() -> void:
 	var row := AppTheme.hbox(10)
 	row.add_child(_wide("Back", "Ghost", _render_main, 50))
 	row.add_child(_wide("Send report", "Danger", func() -> void: _send_report(note.text), 50))
-	_box.add_child(row)
+	_foot.add_child(row)
 
 
 func _send_report(note: String) -> void:
@@ -278,7 +272,7 @@ func _send_report(note: String) -> void:
 	_box.add_child(ProfileUi.wrap("Our team will review your report. If they're bothering you, you can block them too.", 16, AppTheme.MUTED))
 	if _relation != "blocked":
 		_box.add_child(_wide("Block %s" % str(user.get("username", "them")), "Danger", _render_block, 50))
-	_box.add_child(_close_button())
+	_foot.add_child(_close_button())
 
 
 ## Runs a Social call, toasts `done` on success and re-reads the relation.

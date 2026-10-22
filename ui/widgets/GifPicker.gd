@@ -86,6 +86,16 @@ func set_columns(count: int) -> void:
 	_grid.columns = clampi(count, 1, COLUMNS)
 
 
+## How tall the GIF list is (two rows of tiles by default); short screens give it less.
+func set_list_height(height := TILE.y * 2 + 24) -> void:
+	_scroll.custom_minimum_size.y = height
+
+
+## The picker's height without its list: the search box, the GIPHY mark and padding.
+func height_around_list() -> float:
+	return get_combined_minimum_size().y - _scroll.custom_minimum_size.y
+
+
 ## Shows trending (empty box) or results for the box's text.
 func _search() -> void:
 	_query = _field.text.strip_edges()

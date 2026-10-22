@@ -135,12 +135,7 @@ func _pick_friend() -> void:
 	box.add_child(ProfileUi.heading("Invite a friend", 28))
 	var list := AppTheme.vbox(8)
 	list.add_child(ProfileUi.note("Loading your friends…", 16))
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size.y = 300
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(list)
-	box.add_child(scroll)
+	box.add_child(AppTheme.dialog_body(list, 120.0, 300.0))  # Scrolls within the screen; Close stays below.
 	box.add_child(PlayerCardSheet._wide("Close", "Ghost", ui.close_dialog, 48))
 	ProfileUi.overlay(ui, card, 480)
 	await Social.load_friends()

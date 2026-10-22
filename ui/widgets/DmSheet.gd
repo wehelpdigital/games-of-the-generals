@@ -38,7 +38,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	var narrow := UiScale.narrow(self)
+	var narrow := UiScale.narrow(self) or AppTheme.short_screen(self)  # Phones: slimmer padding and heading.
 	AppTheme.set_card_padding(self, narrow)
 	var box := AppTheme.vbox(10)
 	add_child(box)
@@ -125,8 +125,8 @@ func _ready() -> void:
 	_gif_button.visible = await Social.gifs_enabled()
 
 
-## The conversation takes about half the screen, less while a picker is open, so the sheet with
-## the input row always fits (phones in landscape included).
+## The conversation takes about half the screen, less while a picker is open, and never more than
+## the screen leaves, so the sheet with the input row always fits (phones in landscape included).
 ## On short landscape screens an open picker moves beside the conversation (the sheet widens), so
 ## the messages and the input row keep their room; elsewhere it sits above the input row.
 func _fit() -> void:
@@ -141,7 +141,12 @@ func _fit() -> void:
 			if home == _main:
 				_main.move_child(picker, _row.get_index())  # Above the input row.
 	_side.visible = side
+	_side.custom_minimum_size.x = 236.0 if side else 0.0  # Room for the search box and two GIF columns.
 	_gifs.set_columns(2 if side and view.x < 800.0 else 3)  # Small phones: a slimmer side pane.
+	_gifs.set_list_height()
+	if side:  # Beside the messages the GIF list gets the sheet's height (under the heading).
+		var column := _room() - get_theme_stylebox("panel").get_minimum_size().y 			- (get_child(0).get_child(0) as Control).get_combined_minimum_size().y - 10.0
+		_gifs.set_list_height(clampf(column - _gifs.height_around_list(), 96.0, GifPicker.TILE.y * 2 + 24))
 	_set_width(minf(980.0, view.x - 24.0) if side else 600.0)
 	var picker_room := 0.0
 	if not side and _gifs.visible:
@@ -150,6 +155,22 @@ func _fit() -> void:
 		picker_room = 180.0
 	var share := 0.52 if landscape else 0.45
 	_chat.custom_minimum_size.y = clampf(view.y * share - picker_room, 96.0, 460.0)
+	_fit_chat.call_deferred()
+
+
+## The screen's height for the sheet (in its overlay frame), less a margin above and below.
+func _room() -> float:
+	var view := get_viewport().get_visible_rect().size
+	return view.y / maxf(get_global_transform().get_scale().y, 0.01) - AppTheme.DIALOG_MARGIN * 2.0
+
+
+## Shrinks the conversation when the sheet would still be taller than the screen.
+func _fit_chat() -> void:
+	if not is_inside_tree():
+		return
+	var over := get_combined_minimum_size().y - _room()
+	if over > 0.0:
+		_chat.custom_minimum_size.y = maxf(96.0, _chat.custom_minimum_size.y - over)
 
 
 ## The sheet's width on its overlay (AppTheme.centered keeps it at most `width`).

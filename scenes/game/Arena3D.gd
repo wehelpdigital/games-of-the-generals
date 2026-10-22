@@ -2485,6 +2485,152 @@ func _decor_rose_garden() -> void:
 	_put(_glow("rg_sun", Color("ffb09a"), 1.3), _sphere(7.0), Vector3(-34.0, 9.0, -70.0))
 
 
+# --- Midnight Rooftop ----------------------------------------------------------------------------
+
+## A cylinder from a to b (struts, rays, poles at any angle).
+func _strut(key: String, a: Vector3, b: Vector3, radius: float, sides := 5, tip := 1.0) -> void:
+	var up := b - a
+	var len := up.length()
+	if len < 0.001:
+		return
+	var y := up / len
+	var x := y.cross(Vector3.FORWARD if absf(y.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
+	var z := x.cross(y)
+	_append(key, _cyl(radius * tip, radius, len, sides), Transform3D(Basis(x, y, z), (a + b) * 0.5))
+
+
+## A firework burst frozen in the sky: streaks flying out with a spark at each tip and an inner ring.
+func _burst(centre: Vector3, size: float, streak: String, spark: String) -> void:
+	for k in 22:
+		var a := TAU * k / 22.0
+		var tilt := (k % 3 - 1) * 0.35
+		var dir := Vector3(cos(a) * cos(tilt), sin(a) * cos(tilt), sin(tilt)).normalized()
+		_strut(streak, centre + dir * size * 0.3, centre + dir * size, 0.07 * size / 4.0, 4, 0.3)
+		_put(spark, _sphere(0.22 * size / 4.0), centre + dir * size * 1.05)
+	for k in 12:
+		var a := TAU * (k + 0.5) / 12.0
+		_put(spark, _sphere(0.14 * size / 4.0), centre + Vector3(cos(a), sin(a), 0) * size * 0.5)
+
+
+func _decor_midnight_rooftop() -> void:
+	# A rooftop party at the stroke of midnight: string lights along the parapet, balloons, a water
+	# tank and vents, a city of lit windows all round, a clock tower showing twelve and fireworks
+	# bursting over the skyline.
+	# The roof itself (there is no ground: the city drops away below), tiled and strewn with confetti.
+	_put(_toon("mr_roof", Color("4e4c5a"), 0.0), _cyl(16.6, 16.6, 1.2, 48), Vector3(0, GROUND_Y - 0.6, 0))
+	var grout := _toon("mr_grout", Color("3a3846"), 0.0)
+	for k in 21:
+		var c := -15.0 + k * 1.5
+		var half := sqrt(maxf(16.2 * 16.2 - c * c, 0.0))
+		_put(grout, _box(Vector3(half * 2.0, 0.012, 0.05)), Vector3(0, GROUND_Y + 0.006, c))
+		_put(grout, _box(Vector3(0.05, 0.012, half * 2.0)), Vector3(c, GROUND_Y + 0.006, 0))
+	var bits := [_toon("mr_bit_gold", Color("ffcf3f"), 0.0), _toon("mr_bit_pink", Color("ff6ab8"), 0.0), _toon("mr_bit_white", Color("f4f4f8"), 0.0),
+		_toon("mr_bit_cyan", Color("5ae0ff"), 0.0)]
+	for k in 220:
+		var a := _rng.randf() * TAU
+		var r := sqrt(_rng.randf_range(7.4 * 7.4, 14.6 * 14.6))
+		_put(bits[k % bits.size()], _box(Vector3(0.14, 0.012, 0.08)), Vector3(cos(a) * r, GROUND_Y + 0.01, sin(a) * r), _rng.randf() * TAU)
+	var parapet := _toon("mr_parapet", Color("5a5868"), 0.05)
+	var coping := _toon("mr_coping", Color("8a8898"), 0.04)
+	var posts: Array = []
+	for k in 36:
+		var a := TAU * (k + 0.5) / 36.0
+		var at := Vector3(cos(a), 0, sin(a)) * 15.0
+		_put(parapet, _box(Vector3(2.65, 0.9, 0.45)), at + Vector3(0, GROUND_Y + 0.45, 0), -a + PI / 2.0)
+		_put(coping, _box(Vector3(2.65, 0.12, 0.6)), at + Vector3(0, GROUND_Y + 0.95, 0), -a + PI / 2.0)
+		if k % 3 == 0 and not _in_front(at):
+			posts.append(at)
+	var pole := _toon("mr_light_pole", Color("2a2a36"), 0.03)
+	var bulbs := [_glow("mr_bulb_warm", Color("ffe0a0"), 2.0), _glow("mr_bulb_pink", Color("ff7ac8"), 2.0), _glow("mr_bulb_cyan", Color("7ae8ff"), 2.0),
+		_glow("mr_bulb_gold", Color("ffc83a"), 2.0)]
+	var wire := _toon("mr_wire", Color("1d1d28"), 0.0)
+	for k in posts.size():
+		var a: Vector3 = posts[k]
+		_put(pole, _cyl(0.05, 0.06, 2.6, 5), a + Vector3(0, GROUND_Y + 2.2, 0))
+		var b: Vector3 = posts[(k + 1) % posts.size()]
+		if a.distance_to(b) > 9.0:
+			continue
+		var pts := _catenary(a + Vector3(0, GROUND_Y + 3.4, 0), b + Vector3(0, GROUND_Y + 3.4, 0), 0.6, 12)
+		_put(wire, _tube(pts, 0.02, 3), Vector3.ZERO)
+		for i in range(1, 12):
+			_put(bulbs[(i + k) % bulbs.size()], _sphere(0.1), (pts[i] as Vector3) + Vector3(0, -0.12, 0))
+	# Roof furniture: a water tank on legs, vents and balloon bunches.
+	var steel := _toon("mr_steel", Color("9a9aa8"), 0.05)
+	var tank := Vector3(-9.0, 0, -12.2)
+	for k in 4:
+		var a := PI / 4.0 + k * PI / 2.0
+		_put(steel, _cyl(0.07, 0.07, 1.6, 5), tank + Vector3(cos(a) * 0.9, GROUND_Y + 0.8, sin(a) * 0.9))
+	_put(_toon("mr_tank", Color("7a6a5a"), 0.05), _cyl(1.2, 1.2, 2.0, 14), tank + Vector3(0, GROUND_Y + 2.6, 0))
+	_put(steel, _cyl(0.0, 1.25, 0.5, 14), tank + Vector3(0, GROUND_Y + 3.85, 0))
+	for at: Vector3 in [Vector3(9.5, 0, -11.5), Vector3(-3.0, 0, -12.0)]:
+		_put(steel, _box(Vector3(1.4, 0.9, 1.0)), at + Vector3(0, GROUND_Y + 0.45, 0))
+		_put(_toon("mr_fan", Color("3a3a48"), 0.0), _cyl(0.38, 0.38, 0.05, 12), at + Vector3(0, GROUND_Y + 0.92, 0))
+	var string := _toon("mr_string", Color("f4f4f8"), 0.0)
+	var party := [_toon("mr_balloon_gold", Color("ffcf3f"), 0.03), _toon("mr_balloon_silver", Color("d8dce8"), 0.03), _toon("mr_balloon_pink", Color("ff6ab8"), 0.03),
+		_toon("mr_balloon_blue", Color("4a8aff"), 0.03)]
+	for at in _arc_ring(5, 13.0, 13.8, 0.0, TAU):
+		if _in_front(at):
+			continue
+		for k in 5:
+			var top := at + Vector3(cos(k * 1.3) * 0.45, GROUND_Y + 2.4 + (k % 2) * 0.5, sin(k * 1.3) * 0.45)
+			_put(party[k % party.size()], _sphere(0.36), top, 0.0, Vector3(1.0, 1.18, 1.0))
+			_put(string, _tube([top + Vector3(0, -0.42, 0), at + Vector3(0, GROUND_Y + 0.9, 0)], 0.015, 3), Vector3.ZERO)
+	# The city all round, lit up: near blocks fall away below the roof, towers rise further off.
+	var towers := [_toon("mr_tower_a", Color("3a3a58"), 0.06), _toon("mr_tower_b", Color("4a4668"), 0.06), _toon("mr_tower_c", Color("2e3450"), 0.06)]
+	var window := _glow("mr_window", Color("ffd890"), 1.5)
+	var beacon := _glow("mr_beacon", Color("ff3a3a"), 2.0)
+	var neon := [_glow("mr_neon_pink", Color("ff4fd8"), 2.0), _glow("mr_neon_cyan", Color("3ae8ff"), 2.0)]
+	var bottom := GROUND_Y - 70.0
+	for ring: Array in [[20, 24.0, 38.0, -16.0, 1.0], [26, 44.0, 70.0, -10.0, 9.0], [22, 78.0, 110.0, 2.0, 22.0]]:
+		for at in _ring(ring[0], ring[1], ring[2]):
+			var top := GROUND_Y + _rng.randf_range(ring[3], ring[4])
+			var w := _rng.randf_range(5.0, 9.0)
+			var d := _rng.randf_range(5.0, 9.0)
+			var yaw := atan2(at.x, at.z)
+			var front := Vector3(-sin(yaw), 0, -cos(yaw))
+			var across := Vector3(cos(yaw), 0, -sin(yaw))
+			_put(towers[_rng.randi() % towers.size()], _box(Vector3(w, top - bottom, d)), at + Vector3(0, (top + bottom) * 0.5, 0), yaw)
+			for row in 9:
+				for c in 3:
+					if _rng.randf() < 0.6:
+						_put(window, _box(Vector3(w * 0.18, 0.5, 0.05)), at + front * (d * 0.5 + 0.03) + across * ((c - 1) * w * 0.3) + Vector3(0, top - 1.2 - row * 1.4, 0), yaw)
+			if _rng.randf() < 0.45:
+				_put(steel, _cyl(0.06, 0.09, 3.5, 4), at + Vector3(0, top + 1.75, 0))
+				_put(beacon, _sphere(0.25), at + Vector3(0, top + 3.6, 0))
+			elif _rng.randf() < 0.5:
+				_put(_toon("mr_city_tank", Color("6a5a4a"), 0.05), _cyl(1.0, 1.0, 1.8, 10), at + Vector3(_rng.randf_range(-1.0, 1.0), top + 1.4, 0))
+			if _rng.randf() < 0.3:
+				_put(neon[_rng.randi() % 2], _box(Vector3(w * 0.7, 0.6, 0.1)), at + front * (d * 0.5 + 0.1) + Vector3(0, top - 0.6, 0), yaw)
+	# The clock tower, both hands straight up.
+	var clock := Vector3(17.0, 0, -38.0)
+	var stone := _toon("mr_clock_stone", Color("6e6880"), 0.07)
+	var ch := 9.5  # Height of the clock faces above the roof.
+	_put(stone, _box(Vector3(5.0, ch + 67.0, 5.0)), clock + Vector3(0, GROUND_Y + (ch - 3.0 - 70.0) * 0.5, 0))
+	_put(stone, _box(Vector3(6.2, 6.0, 6.2)), clock + Vector3(0, GROUND_Y + ch, 0))
+	var face := _glow("mr_clock_face", Color("fff4d8"), 1.5)
+	var hand := _toon("mr_clock_hand", Color("1d1736"), 0.0)
+	for k in 4:
+		var a := k * PI / 2.0
+		var out := Vector3(sin(a), 0, cos(a))
+		var c := clock + out * 3.15 + Vector3(0, GROUND_Y + ch, 0)
+		_put(face, _cyl(2.2, 2.2, 0.12, 24), c, a, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+		var across := Vector3(cos(a), 0, -sin(a))
+		for h in 12:
+			var ha := TAU * h / 12.0
+			_put(hand, _box(Vector3(0.12, 0.4, 0.06)), c + out * 0.08 + across * sin(ha) * 1.8 + Vector3(0, cos(ha) * 1.8, 0), a, Vector3.ONE, Vector3(0, 0, -ha))
+		_put(hand, _box(Vector3(0.24, 1.6, 0.06)), c + out * 0.12 + Vector3(0, 0.8, 0), a)
+		_put(hand, _box(Vector3(0.14, 1.05, 0.06)), c + out * 0.16 + Vector3(0, 0.52, 0), a)
+	_put(_toon("mr_clock_roof", Color("2a5a4a"), 0.06), _cyl(0.0, 4.8, 6.0, 4), clock + Vector3(0, GROUND_Y + ch + 6.0, 0), PI / 4.0)
+	_put(_toon("mr_gold", Color("ffcf3f"), 0.03), _sphere(0.4), clock + Vector3(0, GROUND_Y + ch + 9.2, 0))
+	# Fireworks over the skyline.
+	var colours := [Color("ff4f9a"), Color("ffcf3f"), Color("4de8ff"), Color("8cff6a"), Color("c87aff"), Color("ff7a3a")]
+	var spots := [Vector3(-24.0, 15.0, -64.0), Vector3(-2.0, 19.0, -82.0), Vector3(26.0, 14.0, -70.0), Vector3(-50.0, 13.0, -40.0), Vector3(48.0, 14.0, -46.0),
+		Vector3(30.0, 17.0, 62.0), Vector3(-30.0, 19.0, 64.0)]
+	for k in spots.size():
+		var col: Color = colours[k % colours.size()]
+		_burst(spots[k], _rng.randf_range(5.0, 7.5), _glow("mr_fw_%d" % k, col, 2.0), _glow("mr_fw_spark_%d" % k, col.lightened(0.4), 2.4))
+
+
 func _particles(preset: String) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
@@ -2679,6 +2825,26 @@ func _particles(preset: String) -> CPUParticles3D:
 			additive = true
 			colors.offsets = PackedFloat32Array([0.0, 0.15, 0.8, 1.0])
 			colors.colors = PackedColorArray([Color(1.0, 0.6, 0.25, 0.0), Color(1.0, 0.72, 0.35, 1.0), Color(1.0, 0.55, 0.2, 0.9), Color(1.0, 0.5, 0.2, 0.0)])
+		"fireworks":
+			# Sparks falling from the bursts over the skyline.
+			p.amount = 90
+			p.lifetime = 3.0
+			p.position = Vector3(0.0, 15.0, -58.0)
+			p.emission_box_extents = Vector3(50.0, 6.0, 22.0)
+			p.direction = Vector3.DOWN
+			p.spread = 60.0
+			p.initial_velocity_min = 0.5
+			p.initial_velocity_max = 1.6
+			p.gravity = Vector3(0.0, -0.8, 0.0)
+			quad.size = Vector2(0.35, 0.35)
+			additive = true
+			var sparks := Gradient.new()
+			sparks.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+			sparks.offsets = PackedFloat32Array([0.0, 0.2, 0.4, 0.6, 0.8])
+			sparks.colors = PackedColorArray([Color("ff4f9a"), Color("ffcf3f"), Color("4de8ff"), Color("8cff6a"), Color("c87aff")])
+			p.color_initial_ramp = sparks
+			colors.offsets = PackedFloat32Array([0.0, 0.1, 1.0])
+			colors.colors = PackedColorArray([Color(1, 1, 1, 0.0), Color(1, 1, 1, 1.0), Color(1, 1, 1, 0.0)])
 		"stardust":
 			p.amount = 90
 			p.lifetime = 6.0

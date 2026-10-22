@@ -422,6 +422,16 @@ const ARENAS := {
 		"ground": {"pattern": 2, "a": Color("8fd06a"), "b": Color("74bc5a"), "c": Color("ff7aa8"), "scale": 0.6},
 		"particles": "petals",
 	},
+	"midnight_rooftop": {
+		"name": "Midnight Rooftop", "rarity": "legendary", "season": "new_year",
+		"desc": "A rooftop party at the stroke of midnight: string lights along the parapet, balloons and confetti, a city of lit windows all round, a clock tower with both hands on twelve and fireworks bursting over the skyline.",
+		"swatch": [Color("1a1a40"), Color("ffcf3f"), Color("ff4f9a")],
+		"sky": [Color("0a0a2a"), Color("2c2a6a"), Color("141436")], "ambient": Color("b8b0e8"), "ambient_energy": 0.54,
+		"light": Color("c8c0ff"), "light_energy": 0.2,
+		"fog": Color("1c1a40"), "fog_range": Vector2(60.0, 170.0),
+		"ground": {"pattern": -1},
+		"particles": "fireworks",
+	},
 }
 
 

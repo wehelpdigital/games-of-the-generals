@@ -130,6 +130,13 @@ func _ready() -> void:
 	await _shot("11_third_wave_board", 1.6)
 	bar._toggle_tray()
 	await _shot("11b_third_wave_effects", 0.8)
+	var chip: Control = bar._chips.get_child(mini(3, bar._chips.get_child_count() - 1))
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	chip.gui_input.emit(press)
+	check(bar._rule.text == chip.tooltip_text and chip.tooltip_text != "", "tapping an effect chip shows its card's rule")
+	await _shot("11c_effect_rule", 0.6)
 	bar._toggle_tray()
 	bar._activate("flank")
 	await _shot("12_targeting_flank", 0.6)

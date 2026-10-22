@@ -46,6 +46,8 @@ var _play: Button
 var _banners: VBoxContainer
 var _tray: PanelContainer
 var _chips: VBoxContainer
+var _chip_scroll: ScrollContainer  # Holds the chips; scrolls when they're taller than the screen allows.
+var _rule: Label  # The full rule of the chip last tapped or hovered.
 var _stage: Control
 
 
@@ -127,8 +129,16 @@ func _build_overlay() -> void:
 
 	_tray = AppTheme.card("Row")
 	_tray.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tray_box := AppTheme.vbox(8)
+	_tray.add_child(tray_box)
+	_chip_scroll = ScrollContainer.new()
+	_chip_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	tray_box.add_child(_chip_scroll)
 	_chips = AppTheme.vbox(5)
-	_tray.add_child(_chips)
+	_chip_scroll.add_child(_chips)
+	_rule = AppTheme.label("Tap an effect to read its card.", "MutedLabel", 14)
+	_rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tray_box.add_child(_rule)
 	_tray.visible = false
 	_layer.add_child(_tray)
 
@@ -300,6 +310,9 @@ func _place_inspect() -> void:
 
 func _place_tray() -> void:
 	var screen := _layer.size
+	_rule.custom_minimum_size.x = clampf(screen.x - 64.0, 180.0, 300.0)
+	var chips := _chips.get_combined_minimum_size()
+	_chip_scroll.custom_minimum_size = Vector2(maxf(chips.x, _rule.custom_minimum_size.x), minf(chips.y, maxf(screen.y * 0.5, 120.0)))
 	var b := _effects_button.get_global_rect()
 	var size := _tray.get_combined_minimum_size()
 	_tray.size = size
@@ -994,7 +1007,7 @@ func _drop_banner(card: Control) -> void:
 	_place_overlay()
 
 
-## A small framed crop of the card's art for banners.
+## A small framed crop of the card's art for banners, with the card's icon on its corner.
 func _thumb(id: String) -> Control:
 	var frame := PanelContainer.new()
 	var style := StyleBoxFlat.new()
@@ -1015,6 +1028,20 @@ func _thumb(id: String) -> Control:
 	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(art)
+	if tex:
+		# The card's icon on the corner, so the banner reads at a glance.
+		var badge := TextureRect.new()
+		badge.texture = PowerupLibrary.icon(id)
+		badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		badge.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		badge.offset_left = -18.0
+		badge.offset_top = -18.0
+		badge.offset_right = 6.0
+		badge.offset_bottom = 6.0
+		art.add_child(badge)
 	return frame
 
 
@@ -1028,15 +1055,51 @@ func _toggle_tray() -> void:
 		AppTheme.pop_in(_tray)
 
 
+## An effect chip: the card's icon and a short line. Hover or tap it to read the card's full rule
+## under the chips.
+func _chip(text: String, color: Color, id: String) -> PanelContainer:
+	var pill := AppTheme.pill(text, color, Color.WHITE, 14)
+	pill.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var words := pill.get_child(0) as Label
+	pill.remove_child(words)
+	var row := AppTheme.hbox(6)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if PowerupLibrary.has(id):
+		var icon := TextureRect.new()
+		icon.texture = PowerupLibrary.icon(id)
+		icon.custom_minimum_size = Vector2(22, 22)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(icon)
+		var rule := "%s: %s" % [PowerupLibrary.display_name(id), PowerupLibrary.info(id).get("desc", "")]
+		pill.tooltip_text = rule
+		pill.mouse_filter = Control.MOUSE_FILTER_STOP
+		pill.mouse_entered.connect(_show_rule.bind(rule))
+		pill.gui_input.connect(func(event: InputEvent) -> void:
+			if event is InputEventMouseButton and event.pressed:
+				_show_rule(rule))
+	row.add_child(words)
+	pill.add_child(row)
+	return pill
+
+
+func _show_rule(rule: String) -> void:
+	if _rule.text != rule:
+		_rule.text = rule
+		_rule.remove_theme_color_override("font_color")
+		_rule.add_theme_color_override("font_color", AppTheme.INK)
+		_place_tray()
+
+
 func _refresh_chips() -> void:
 	var chips := _chip_list()
 	for chip in _chips.get_children():
 		_chips.remove_child(chip)
 		chip.queue_free()
 	for c: Array in chips:
-		var pill := AppTheme.pill(c[0], c[1], Color.WHITE, 14)
-		pill.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		_chips.add_child(pill)
+		_chips.add_child(_chip(c[0], c[1], str(c[2])))
 	_effects_button.text = "Effects %d" % chips.size()
 	_effects_button.visible = not chips.is_empty()
 	if chips.size() > _chip_count and _effects_button.is_visible_in_tree():
@@ -1049,7 +1112,7 @@ func _refresh_chips() -> void:
 		_place_tray()
 
 
-## Standing intel and the effects in play, as [text, colour] chips.
+## Standing intel and the effects in play, as [text, colour, card id] chips.
 func _chip_list() -> Array:
 	var chips: Array = []
 	var intel := {}
@@ -1057,28 +1120,28 @@ func _chip_list() -> Array:
 		if entry is Dictionary:
 			intel[str(entry.get("type"))] = entry  # The latest of each kind.
 	if intel.has("insight"):
-		chips.append(["Officers left: %d" % int(intel["insight"].get("officers", 0)), AppTheme.BLUE])
+		chips.append(["Officers left: %d" % int(intel["insight"].get("officers", 0)), AppTheme.BLUE, "insight"])
 	if intel.has("flag_hunter"):
-		chips.append(["Flag: column %s" % _column(int(intel["flag_hunter"].get("x", 0))), AppTheme.PINK])
+		chips.append(["Flag: column %s" % _column(int(intel["flag_hunter"].get("x", 0))), AppTheme.PINK, "flag_hunter"])
 	if intel.has("sonar_ping"):
-		chips.append(["Sonar: %d on your half" % int(intel["sonar_ping"].get("count", 0)), AppTheme.BLUE])
+		chips.append(["Sonar: %d on your half" % int(intel["sonar_ping"].get("count", 0)), AppTheme.BLUE, "sonar_ping"])
 	if intel.has("spy_alarm"):
 		var alarm: bool = intel["spy_alarm"].get("alarm", false)
-		chips.append(["Spy alarm!" if alarm else "No Spy nearby", AppTheme.RED if alarm else AppTheme.MINT])
+		chips.append(["Spy alarm!" if alarm else "No Spy nearby", AppTheme.RED if alarm else AppTheme.MINT, "spy_alarm"])
 	if intel.has("radar_sweep"):
-		chips.append(["Radar: General found!" if intel["radar_sweep"].get("found", false) else "Radar: no General", AppTheme.PURPLE])
+		chips.append(["Radar: General found!" if intel["radar_sweep"].get("found", false) else "Radar: no General", AppTheme.PURPLE, "radar_sweep"])
 	if intel.has("code_breaker"):
 		for card: Variant in intel["code_breaker"].get("cards", []):
-			chips.append(["They hold %s" % PowerupLibrary.display_name(str(card)), AppTheme.PURPLE])
+			chips.append(["They hold %s" % PowerupLibrary.display_name(str(card)), AppTheme.PURPLE, "code_breaker"])
 	if intel.has("heat_map"):
 		var counts: Array = intel["heat_map"].get("counts", [0, 0, 0])
-		chips.append(["Officers L/M/R: %d/%d/%d" % [int(counts[0]), int(counts[1]), int(counts[2])], AppTheme.BLUE])
+		chips.append(["Officers L/M/R: %d/%d/%d" % [int(counts[0]), int(counts[1]), int(counts[2])], AppTheme.BLUE, "heat_map"])
 	if intel.has("census"):
-		chips.append(["Privates left: %d" % int(intel["census"].get("privates", 0)), AppTheme.BLUE])
+		chips.append(["Privates left: %d" % int(intel["census"].get("privates", 0)), AppTheme.BLUE, "census"])
 	if intel.has("flag_sense"):
-		chips.append(["Flag: %d steps away" % int(intel["flag_sense"].get("steps", 0)), AppTheme.PINK])
+		chips.append(["Flag: %d steps away" % int(intel["flag_sense"].get("steps", 0)), AppTheme.PINK, "flag_sense"])
 	if intel.has("spy_catcher") and not intel["spy_catcher"].get("found", true):
-		chips.append(["No hidden Spy", AppTheme.MINT])
+		chips.append(["No hidden Spy", AppTheme.MINT, "spy_catcher"])
 	var me := GameSession.my_side()
 	var fx := GameSession.effects()
 	var shown := {}
@@ -1088,171 +1151,171 @@ func _chip_list() -> Array:
 		var type := str(e.get("type"))
 		match type:
 			"fortify":
-				chips.append(["Shield %s" % _turns(e), AppTheme.GOLD])
+				chips.append(["Shield %s" % _turns(e), AppTheme.GOLD, type])
 			"trench":
-				chips.append(["Dug in %s" % _turns(e), AppTheme.GOLD])
+				chips.append(["Dug in %s" % _turns(e), AppTheme.GOLD, type])
 			"decoy":
-				chips.append(["Decoy", AppTheme.PURPLE])
+				chips.append(["Decoy", AppTheme.PURPLE, type])
 			"second_chance":
-				chips.append(["2nd chance", AppTheme.MINT])
+				chips.append(["2nd chance", AppTheme.MINT, type])
 			"rally_cry":
-				chips.append(["Rally ready", AppTheme.GOLD])
+				chips.append(["Rally ready", AppTheme.GOLD, type])
 			"haste":
-				chips.append(["Haste: dash 2", AppTheme.MINT])
+				chips.append(["Haste: dash 2", AppTheme.MINT, type])
 			"quick_step":
-				chips.append(["No clock", AppTheme.MINT])
+				chips.append(["No clock", AppTheme.MINT, type])
 			"time_extension":
-				chips.append(["+%d s %s" % [int(e.get("seconds", 20)), _turns(e)], AppTheme.MINT])
+				chips.append(["+%d s %s" % [int(e.get("seconds", 20)), _turns(e)], AppTheme.MINT, type])
 			"smoke_screen":
-				chips.append(["Smoke on" if e.get("active") else "Smoke armed", AppTheme.PURPLE])
+				chips.append(["Smoke on" if e.get("active") else "Smoke armed", AppTheme.PURPLE, type])
 			"chaos_order":
-				chips.append(["Chaos armed", AppTheme.PURPLE])
+				chips.append(["Chaos armed", AppTheme.PURPLE, type])
 			"counterspell":
-				chips.append(["Counterspell set", AppTheme.PURPLE])
+				chips.append(["Counterspell set", AppTheme.PURPLE, type])
 			"double_march":
-				chips.append(["March: 2nd move" if e.get("first_piece_id") != null else "March: 2 moves", AppTheme.PINK])
+				chips.append(["March: 2nd move" if e.get("first_piece_id") != null else "March: 2 moves", AppTheme.PINK, type])
 			"freeze":
-				chips.append(["Froze one %s" % _turns(e), Color("5fc8ff")])
+				chips.append(["Froze one %s" % _turns(e), Color("5fc8ff"), type])
 			"roadblock":
-				chips.append(["Roadblock %s" % _turns(e), AppTheme.PINK])
+				chips.append(["Roadblock %s" % _turns(e), AppTheme.PINK, type])
 			"ceasefire":
-				chips.append(["Ceasefire on them", AppTheme.PINK])
+				chips.append(["Ceasefire on them", AppTheme.PINK, type])
 			"sabotage":
-				chips.append(["Sabotaging %s" % _turns(e), AppTheme.PINK])
+				chips.append(["Sabotaging %s" % _turns(e), AppTheme.PINK, type])
 			"time_squeeze":
-				chips.append(["Squeezing %s" % _turns(e), AppTheme.PINK])
+				chips.append(["Squeezing %s" % _turns(e), AppTheme.PINK, type])
 			"jammer":
-				chips.append(["Jammed them", AppTheme.PINK])
+				chips.append(["Jammed them", AppTheme.PINK, type])
 			"blitz", "time_steal":
 				if str(e.get("side")) == me and not shown.has(type):
 					shown[type] = true
-					chips.append(["Blitz %s" % _turns(e) if type == "blitz" else "+%d s %s" % [int(e.get("seconds", 10)), _turns(e)], AppTheme.YELLOW])
+					chips.append(["Blitz %s" % _turns(e) if type == "blitz" else "+%d s %s" % [int(e.get("seconds", 10)), _turns(e)], AppTheme.YELLOW, type])
 			"overclock":
-				chips.append(["Double time %s" % _turns(e), AppTheme.MINT])
+				chips.append(["Double time %s" % _turns(e), AppTheme.MINT, type])
 			"time_bank":
-				chips.append(["%+d s %s" % [int(e.get("seconds", 0)), _turns(e)], AppTheme.MINT if int(e.get("seconds", 0)) > 0 else AppTheme.YELLOW])
+				chips.append(["%+d s %s" % [int(e.get("seconds", 0)), _turns(e)], AppTheme.MINT if int(e.get("seconds", 0)) > 0 else AppTheme.YELLOW, type])
 			"last_second":
-				chips.append(["Last Second %s" % _turns(e), AppTheme.MINT])
+				chips.append(["Last Second %s" % _turns(e), AppTheme.MINT, type])
 			"morale_boost":
-				chips.append(["Morale %s" % _turns(e), AppTheme.GOLD])
+				chips.append(["Morale %s" % _turns(e), AppTheme.GOLD, type])
 			"wiretap":
-				chips.append(["Wiretap: %d left" % int(e.get("left", 0)), AppTheme.PURPLE])
+				chips.append(["Wiretap: %d left" % int(e.get("left", 0)), AppTheme.PURPLE, type])
 			"booby_trap":
-				chips.append(["Booby trap %s" % _turns(e), AppTheme.RED])
+				chips.append(["Booby trap %s" % _turns(e), AppTheme.RED, type])
 			"overwatch":
-				chips.append(["Lookout %s" % _turns(e), AppTheme.BLUE])
+				chips.append(["Lookout %s" % _turns(e), AppTheme.BLUE, type])
 			"camouflage":
-				chips.append(["Camouflage %s" % _turns(e), AppTheme.MINT])
+				chips.append(["Camouflage %s" % _turns(e), AppTheme.MINT, type])
 			"bunker":
-				chips.append(["Bunker %s" % _turns(e), AppTheme.GOLD])
+				chips.append(["Bunker %s" % _turns(e), AppTheme.GOLD, type])
 			"hurry_up":
-				chips.append(["Hurrying them", AppTheme.PINK])
+				chips.append(["Hurrying them", AppTheme.PINK, type])
 			"radio_silence":
-				chips.append(["Silencing them %s" % _turns(e), AppTheme.PINK])
+				chips.append(["Silencing them %s" % _turns(e), AppTheme.PINK, type])
 			"flood":
-				chips.append(["Flooded col %s" % _column(int(e.get("x", 0))), AppTheme.PINK])
+				chips.append(["Flooded col %s" % _column(int(e.get("x", 0))), AppTheme.PINK, type])
 			"barbed_wire":
 				if not shown.has(type):
 					shown[type] = true
-					chips.append(["Barbed wire %s" % _turns(e), AppTheme.PINK])
+					chips.append(["Barbed wire %s" % _turns(e), AppTheme.PINK, type])
 			"time_loan", "second_wind":
-				chips.append(["%+d s %s" % [int(e.get("seconds", 0)), _turns(e)], AppTheme.MINT if int(e.get("seconds", 0)) > 0 else AppTheme.YELLOW])
+				chips.append(["%+d s %s" % [int(e.get("seconds", 0)), _turns(e)], AppTheme.MINT if int(e.get("seconds", 0)) > 0 else AppTheme.YELLOW, type])
 			"last_stand":
-				chips.append(["Last stand %s" % _turns(e), AppTheme.GOLD])
+				chips.append(["Last stand %s" % _turns(e), AppTheme.GOLD, type])
 			"rapid_fire":
-				chips.append(["Rapid fire", AppTheme.GOLD])
+				chips.append(["Rapid fire", AppTheme.GOLD, type])
 			"red_tape":
-				chips.append(["Red tape on them %s" % _turns(e), AppTheme.PINK])
+				chips.append(["Red tape on them %s" % _turns(e), AppTheme.PINK, type])
 			"shield_wall":
-				chips.append(["Shield wall", AppTheme.BLUE])
+				chips.append(["Shield wall", AppTheme.BLUE, type])
 			"hold_the_line":
-				chips.append(["Holding the line", AppTheme.BLUE])
+				chips.append(["Holding the line", AppTheme.BLUE, type])
 			"high_ground":
-				chips.append(["High ground %s" % _turns(e), AppTheme.MINT])
+				chips.append(["High ground %s" % _turns(e), AppTheme.MINT, type])
 			"static":
-				chips.append(["Static %s" % _turns(e), AppTheme.PURPLE])
+				chips.append(["Static %s" % _turns(e), AppTheme.PURPLE, type])
 			"vengeance":
-				chips.append(["Vengeance %s" % _turns(e), AppTheme.RED])
+				chips.append(["Vengeance %s" % _turns(e), AppTheme.RED, type])
 			"generals_presence":
-				chips.append(["Presence %s" % _turns(e), AppTheme.GOLD])
+				chips.append(["Presence %s" % _turns(e), AppTheme.GOLD, type])
 			"sleeper_agent":
-				chips.append(["Sleeper agent", AppTheme.PURPLE])
+				chips.append(["Sleeper agent", AppTheme.PURPLE, type])
 	for e: Variant in fx.get("opponent", []):
 		if not e is Dictionary:
 			continue
 		var type := str(e.get("type"))
 		match type:
 			"freeze":
-				chips.append(["Frozen %s" % _turns(e), Color("5fc8ff")])
+				chips.append(["Frozen %s" % _turns(e), Color("5fc8ff"), type])
 			"time_squeeze":
-				chips.append(["Squeezed %s" % _turns(e), AppTheme.RED])
+				chips.append(["Squeezed %s" % _turns(e), AppTheme.RED, type])
 			"sabotage":
-				chips.append(["Sabotaged %s" % _turns(e), AppTheme.RED])
+				chips.append(["Sabotaged %s" % _turns(e), AppTheme.RED, type])
 			"jammer":
-				chips.append(["Jammed", AppTheme.RED])
+				chips.append(["Jammed", AppTheme.RED, type])
 			"chaos_order":
-				chips.append(["Chaos incoming!", AppTheme.RED])
+				chips.append(["Chaos incoming!", AppTheme.RED, type])
 			"smoke_screen":
-				chips.append(["Smoke!", AppTheme.MUTED])
+				chips.append(["Smoke!", AppTheme.MUTED, type])
 			"double_march":
-				chips.append(["They march twice", AppTheme.RED])
+				chips.append(["They march twice", AppTheme.RED, type])
 			"roadblock":
-				chips.append(["Roadblock %s" % _turns(e), AppTheme.RED])
+				chips.append(["Roadblock %s" % _turns(e), AppTheme.RED, type])
 			"haste":
-				chips.append(["Their haste", AppTheme.RED])
+				chips.append(["Their haste", AppTheme.RED, type])
 			"ceasefire":
-				chips.append(["Ceasefire: no attacks", AppTheme.RED])
+				chips.append(["Ceasefire: no attacks", AppTheme.RED, type])
 			"blitz", "time_steal":
 				if str(e.get("side")) == me and not shown.has(type):
 					shown[type] = true
-					chips.append(["Blitz %s" % _turns(e) if type == "blitz" else "%d s stolen %s" % [absi(int(e.get("seconds", -10))), _turns(e)], AppTheme.RED])
+					chips.append(["Blitz %s" % _turns(e) if type == "blitz" else "%d s stolen %s" % [absi(int(e.get("seconds", -10))), _turns(e)], AppTheme.RED, type])
 			"overclock":
-				chips.append(["Their double time", AppTheme.RED])
+				chips.append(["Their double time", AppTheme.RED, type])
 			"hurry_up":
-				chips.append(["Hurry up! %d s" % int(e.get("seconds", PowerupLibrary.HURRY_UP_SECONDS)), AppTheme.RED])
+				chips.append(["Hurry up! %d s" % int(e.get("seconds", PowerupLibrary.HURRY_UP_SECONDS)), AppTheme.RED, type])
 			"time_bank":
-				chips.append(["Their time bank", AppTheme.MUTED])
+				chips.append(["Their time bank", AppTheme.MUTED, type])
 			"last_second":
-				chips.append(["Their Last Second", AppTheme.MUTED])
+				chips.append(["Their Last Second", AppTheme.MUTED, type])
 			"morale_boost":
-				chips.append(["Their morale %s" % _turns(e), AppTheme.RED])
+				chips.append(["Their morale %s" % _turns(e), AppTheme.RED, type])
 			"bunker":
-				chips.append(["Their bunker %s" % _turns(e), AppTheme.RED])
+				chips.append(["Their bunker %s" % _turns(e), AppTheme.RED, type])
 			"radio_silence":
-				chips.append(["Radio silence %s" % _turns(e), AppTheme.RED])
+				chips.append(["Radio silence %s" % _turns(e), AppTheme.RED, type])
 			"flood":
-				chips.append(["Flood: col %s" % _column(int(e.get("x", 0))), AppTheme.RED])
+				chips.append(["Flood: col %s" % _column(int(e.get("x", 0))), AppTheme.RED, type])
 			"barbed_wire":
 				if not shown.has("their_wire"):
 					shown["their_wire"] = true
-					chips.append(["Barbed wire %s" % _turns(e), AppTheme.RED])
+					chips.append(["Barbed wire %s" % _turns(e), AppTheme.RED, type])
 			"second_wind":
-				chips.append(["Their second wind", AppTheme.MUTED])
+				chips.append(["Their second wind", AppTheme.MUTED, type])
 			"last_stand":
-				chips.append(["Their last stand %s" % _turns(e), AppTheme.RED])
+				chips.append(["Their last stand %s" % _turns(e), AppTheme.RED, type])
 			"rapid_fire":
-				chips.append(["Their rapid fire", AppTheme.RED])
+				chips.append(["Their rapid fire", AppTheme.RED, type])
 			"red_tape":
-				chips.append(["Red tape: 1 card %s" % _turns(e), AppTheme.RED])
+				chips.append(["Red tape: 1 card %s" % _turns(e), AppTheme.RED, type])
 			"shield_wall":
-				chips.append(["Their shield wall", AppTheme.RED])
+				chips.append(["Their shield wall", AppTheme.RED, type])
 			"hold_the_line":
-				chips.append(["Their back row is closed", AppTheme.RED])
+				chips.append(["Their back row is closed", AppTheme.RED, type])
 			"high_ground":
-				chips.append(["Their high ground %s" % _turns(e), AppTheme.RED])
+				chips.append(["Their high ground %s" % _turns(e), AppTheme.RED, type])
 	var counts := {"mine": 0, "quicksand": 0, "tripwire": 0, "spring": 0}
 	for m: Variant in GameSession.my_mines():
 		if m is Dictionary:
 			var kind := str(m.get("kind", "mine"))
 			counts[kind if counts.has(kind) else "mine"] += 1
 	if counts["mine"] > 0:
-		chips.append(["Mines: %d" % counts["mine"], AppTheme.RED])
+		chips.append(["Mines: %d" % counts["mine"], AppTheme.RED, "mine_field"])
 	if counts["quicksand"] > 0:
-		chips.append(["Quicksand: %d" % counts["quicksand"], AppTheme.BRONZE])
+		chips.append(["Quicksand: %d" % counts["quicksand"], AppTheme.BRONZE, "quicksand"])
 	if counts["tripwire"] > 0:
-		chips.append(["Tripwires: %d" % counts["tripwire"], AppTheme.PURPLE])
+		chips.append(["Tripwires: %d" % counts["tripwire"], AppTheme.PURPLE, "tripwire"])
 	if counts["spring"] > 0:
-		chips.append(["Springs: %d" % counts["spring"], AppTheme.MINT])
+		chips.append(["Springs: %d" % counts["spring"], AppTheme.MINT, "spring_trap"])
 	return chips
 
 

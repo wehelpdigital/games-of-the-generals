@@ -1992,7 +1992,7 @@ func _power_charge(at: Vector3, color: Color, radius: float, grow: float) -> Mes
 
 
 ## A comic word that pops up over the effect (BANG!, KA-BOOM!...), always on top, then fades.
-func _word(text: String, color: Color, at: Vector3, size := 80) -> void:
+func _word(text: String, color: Color, at: Vector3, size := 80) -> Label3D:
 	var label := Label3D.new()
 	label.text = text
 	label.font = load(WORD_FONT)
@@ -2011,6 +2011,8 @@ func _word(text: String, color: Color, at: Vector3, size := 80) -> void:
 	t.tween_property(label, "scale", Vector3.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_interval(0.6)
 	t.tween_property(label, "modulate:a", 0.0, 0.25)
+	t.parallel().tween_property(label, "outline_modulate:a", 0.0, 0.25)  # The ink goes too.
+	return label
 
 
 func _toward() -> Vector3:
@@ -2225,8 +2227,12 @@ func _jeepney_rush() -> void:
 	t.tween_method(_drive_step.bind(jeep, path), 1.0, 2.0, 0.2)
 	t.tween_method(_drive_step.bind(jeep, path), 2.0, 3.0, 0.5)
 	t.tween_callback(jeep.hide)
-	_after(0.04, _word.bind("BEEP BEEP!", Color("ffd23f"), back + Vector3(0.0, 0.85, 0.0), 64))
+	var beep := _word("BEEP BEEP!", Color("ffd23f"), back + Vector3(0.0, 0.85, 0.0), 64)
 	_after(0.45, func() -> void:
+		# The honk gives way to the stop.
+		var hush := create_tween().set_parallel()
+		hush.tween_property(beep, "modulate:a", 0.0, 0.08)
+		hush.tween_property(beep, "outline_modulate:a", 0.0, 0.08)
 		_word("PARA!", Color("ff4f5a"), Vector3(0.0, 0.92, 0.0), 96)
 		_burst("star", false, 12, 0.7, 0.2, [Color("fff1b0"), Color("ffd24a"), Color("ff9f1c")], 1.4, 2.8, Vector3(0, -3.0, 0), 0.15)
 		_dust_puff(g, 1.3)

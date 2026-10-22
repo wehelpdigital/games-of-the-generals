@@ -136,6 +136,8 @@ func _bake(category: String, slug: String) -> void:
 	_view.size = CLIP_RENDER if category == "clip" else RENDER
 	if look.has(category):
 		look[category] = slug
+	if Loadout.POOLS.has(category):
+		look[Loadout.POOLS[category]] = [slug]  # Kills and clips play from the worn mix: just this one.
 	_game.set_showcase(CosmeticCatalog.dress_with_pair(look, category, slug), Loadout.complete({}))
 	_game.board.set_mode(Board3D.Mode.SPECTATE, Ranks.WHITE, false)
 	_game.board.sync_pieces(pieces)

@@ -44,7 +44,7 @@ static func open(root: UIRoot, saved := Callable()) -> void:
 	var picker := LocationPicker.new()
 	picker.ui = root
 	picker.on_saved = saved
-	ProfileUi.overlay(root, picker, 520)
+	ProfileUi.overlay(root, picker, 860.0 if AppTheme.short_screen(root) else 520.0)
 
 
 func _init() -> void:
@@ -52,18 +52,28 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	var box := AppTheme.vbox(10)
-	add_child(box)
+	# Landscape phones: the heading, steps and search on the left, the places and buttons on the
+	# right, so the list keeps its height. Elsewhere one column. The list scrolls on its own
+	# (AppTheme.dialog_body), so Cancel and Save always show.
+	var short := AppTheme.short_screen(self)
+	AppTheme.set_card_padding(self, short or UiScale.narrow(self))
+	var columns := BoxContainer.new()
+	columns.vertical = not short
+	columns.add_theme_constant_override("separation", 18 if short else 10)
+	add_child(columns)
+	var box := AppTheme.vbox(8 if short else 10)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	columns.add_child(box)
 	var head := AppTheme.hbox(10)
-	head.add_child(TileIcon.new("pin", Vector2(38, 38)))
-	head.add_child(ProfileUi.heading("Your hometown", 30))
+	head.add_child(TileIcon.new("pin", Vector2(32, 32) if short else Vector2(38, 38)))
+	head.add_child(ProfileUi.heading("Your hometown", 24 if short else 30))
 	box.add_child(head)
-	box.add_child(ProfileUi.wrap("Climb the local rankings: top of your town, your province and beyond.", 16, AppTheme.MUTED))
+	box.add_child(ProfileUi.wrap("Climb the local rankings: top of your town, your province and beyond.", 15 if short else 16, AppTheme.MUTED))
 	_crumbs = HFlowContainer.new()
 	_crumbs.add_theme_constant_override("h_separation", 6)
 	_crumbs.add_theme_constant_override("v_separation", 6)
 	box.add_child(_crumbs)
-	_prompt = AppTheme.label("", "", 20)
+	_prompt = AppTheme.label("", "", 18 if short else 20)
 	_prompt.add_theme_font_override("font", AppTheme.heading_font())
 	box.add_child(_prompt)
 	_search = AppTheme.field("Search...")
@@ -73,18 +83,16 @@ func _ready() -> void:
 	_city_field.text_changed.connect(func(_text: String) -> void: _update_save())
 	box.add_child(_city_field)
 
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size.y = 230
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var side := AppTheme.vbox(10)
+	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	columns.add_child(side)
 	_list = AppTheme.vbox(6)
-	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_list)
-	box.add_child(scroll)
+	side.add_child(AppTheme.dialog_body(_list, 230.0, INF if short else 300.0))
 
 	_error = AppTheme.label("", "", 16, AppTheme.RED)
 	_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_error.visible = false
-	box.add_child(_error)
+	side.add_child(_error)
 	var footer := AppTheme.hbox(10)
 	var cancel := AppTheme.button("Cancel", "Ghost", func() -> void: ui.close_dialog(), 50)
 	_save = AppTheme.button("Save", "Success", _on_save, 50)
@@ -92,7 +100,7 @@ func _ready() -> void:
 	_save.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(cancel)
 	footer.add_child(_save)
-	box.add_child(footer)
+	side.add_child(footer)
 
 	# Start from the current hometown when there is one.
 	var country := Profile.place("country")

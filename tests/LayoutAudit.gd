@@ -65,6 +65,37 @@ static func _walk(node: Node, view: Vector2, found: Array[String]) -> bool:
 	return over or child_overflowed
 
 
+## Dialogs on UIRoot's overlay that don't fit the screen: a card running past an edge or closer than
+## `margin` to it ("DIALOG EDGE"), or a card taller than the screen, so the whole card scrolls and
+## its title or buttons scroll out of sight ("DIALOG SCROLLS"). Returns how many it found.
+static func dialogs(ui: CanvasLayer, tag: String, margin := 4.0) -> int:
+	var overlay := ui.get("_overlay") as Control
+	if overlay == null:
+		return 0
+	var view := overlay.get_viewport().get_visible_rect()
+	var found := 0
+	for node: Node in overlay.find_children("*", "ScrollContainer", true, false):
+		var scroll := node as ScrollContainer
+		if not scroll.is_visible_in_tree() or scroll.get_child_count() == 0 or not scroll.get_child(0) is CenterContainer:
+			continue  # Only AppTheme.centered() holders: the card sits in a CenterContainer.
+		var center := scroll.get_child(0) as Control
+		if center.get_child_count() == 0:
+			continue
+		var card := center.get_child(0) as Control
+		var r := card.get_global_rect()
+		var what: String = card.get_script().get_global_name() if card.get_script() else card.get_class()
+		if card.get_combined_minimum_size().y > scroll.size.y + 1.0:
+			found += 1
+			print("DIALOG SCROLLS [%s] %s is %d tall in a %d high screen: the whole card scrolls" % [tag, what,
+				card.get_combined_minimum_size().y, scroll.size.y])
+		elif r.position.x < view.position.x + margin or r.position.y < view.position.y + margin \
+				or r.end.x > view.end.x - margin or r.end.y > view.end.y - margin:
+			found += 1
+			print("DIALOG EDGE [%s] %s at %d,%d..%d,%d (view %dx%d)" % [tag, what, r.position.x, r.position.y,
+				r.end.x, r.end.y, view.size.x, view.size.y])
+	return found
+
+
 static func _clipped(c: Control) -> bool:
 	var p := c.get_parent()
 	while p is Control:

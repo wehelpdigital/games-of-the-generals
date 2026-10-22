@@ -249,9 +249,10 @@ static func field(placeholder: String, secret := false) -> LineEdit:
 	return f
 
 
-## Centres `child` on screen, capped at `max_width` so wide monitors don't stretch it. When it is
-## taller than the screen (short landscape phones, large text) it scrolls instead of running off
-## the top and bottom.
+## Centres `child` on screen, capped at `max_width` so wide monitors don't stretch it. A dialog
+## with a dialog_body() keeps within the screen's height: the body scrolls, the rest stays put.
+## Anything still taller than the screen (short landscape phones, large text) scrolls as a whole
+## instead of running off the top and bottom.
 static func centered(child: Control, max_width := 520.0) -> Control:
 	var scroll := ScrollContainer.new()
 	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -265,7 +266,94 @@ static func centered(child: Control, max_width := 520.0) -> Control:
 	child.custom_minimum_size.x = max_width
 	center.add_child(child)
 	scroll.resized.connect(_fit_width.bind(scroll, child, max_width))
+	child.minimum_size_changed.connect(_refit_soon.bind(scroll, child))
 	return scroll
+
+
+## Room a dialog keeps from the top and bottom of the screen.
+const DIALOG_MARGIN := 10.0
+## The least a dialog body shrinks to on very short screens (then the whole card scrolls).
+const DIALOG_BODY_MIN := 72.0
+
+
+## The middle of a dialog card: scrolls when the card would be taller than the screen, so its title
+## and close button (above it) and its buttons (below it) stay in sight. AppTheme.centered() sizes
+## it: as tall as `content` (at least `min_height`, at most `max_height`, e.g. a list that keeps one
+## size as it loads) while the card fits, else whatever height the screen leaves.
+static func dialog_body(content: Control, min_height := 0.0, max_height := INF) -> ScrollContainer:
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.set_meta("dialog_body", Vector2(min_height, max_height))
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(content)
+	return scroll
+
+
+## True on screens too short for a dialog's roomy portrait layout (landscape phones): dialogs put
+## things side by side there and use smaller headings.
+static func short_screen(node: Node) -> bool:
+	if not node.is_inside_tree():
+		return false
+	var view := node.get_viewport().get_visible_rect().size
+	return view.x > view.y and view.y < 560.0
+
+
+## Sizes the dialog_body() scroll boxes in `card` so the card fits `holder` (centered()'s scroll
+## box) with DIALOG_MARGIN above and below: each body is as tall as its content up to the height
+## the rest of its column leaves.
+static func fit_dialog(holder: Control, card: Control) -> void:
+	if not is_instance_valid(card) or not card.is_inside_tree() or holder.size.y <= 0.0:
+		return
+	var room := holder.size.y - DIALOG_MARGIN * 2.0
+	for node: Node in card.find_children("*", "ScrollContainer", true, false):
+		var body := node as ScrollContainer
+		if not body.has_meta("dialog_body") or body.get_child_count() == 0:
+			continue
+		var content := body.get_child(0) as Control
+		if not body.has_meta("fit_hooked"):  # Its content changes size (a list loads): fit again.
+			body.set_meta("fit_hooked", true)
+			content.minimum_size_changed.connect(_refit_soon.bind(holder, card))
+		if not body.visible:
+			continue
+		var limits: Vector2 = body.get_meta("dialog_body")
+		var want := clampf(content.get_combined_minimum_size().y, limits.x, limits.y)
+		var height := maxf(minf(want, room - _height_around(body, card)), minf(want, DIALOG_BODY_MIN))
+		if absf(body.custom_minimum_size.y - height) > 0.5:
+			body.custom_minimum_size.y = height
+
+
+## How much height the card adds around `node`: the other rows of every column it sits in, their
+## gaps, and panel and margin padding.
+static func _height_around(node: Control, card: Control) -> float:
+	var extra := 0.0
+	while node != card and node.get_parent() is Control:
+		var parent := node.get_parent() as Control
+		if parent is BoxContainer and (parent as BoxContainer).vertical:
+			var shown := 0
+			for sibling: Node in parent.get_children():
+				if sibling is Control and (sibling as Control).visible and not (sibling as Control).top_level:
+					shown += 1
+					if sibling != node:
+						extra += (sibling as Control).get_combined_minimum_size().y
+			extra += parent.get_theme_constant("separation") * maxi(shown - 1, 0)
+		elif parent is PanelContainer:
+			extra += parent.get_theme_stylebox("panel").get_minimum_size().y
+		elif parent is MarginContainer:
+			extra += parent.get_theme_constant("margin_top") + parent.get_theme_constant("margin_bottom")
+		node = parent
+	return extra
+
+
+static func _refit_soon(holder: Control, card: Control) -> void:
+	if not is_instance_valid(card) or card.has_meta("fit_queued"):
+		return
+	card.set_meta("fit_queued", true)
+	var refit := func() -> void:
+		if is_instance_valid(card) and is_instance_valid(holder):
+			card.remove_meta("fit_queued")
+			fit_dialog(holder, card)
+	refit.call_deferred()
 
 
 ## Card padding: the theme's roomy 26 px, or 14 px on phone-width screens.
@@ -311,6 +399,7 @@ static func page_scroll(owner: Control, card: Control, max_width: float) -> Scro
 
 static func _fit_width(scroll: Control, child: Control, max_width: float) -> void:
 	child.custom_minimum_size.x = minf(max_width, scroll.size.x - 32.0)
+	fit_dialog(scroll, child)
 
 
 ## Soft glow behind menu content so it stands out from the busy 3D board: cream in Cartoon Candy,

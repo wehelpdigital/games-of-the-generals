@@ -29,6 +29,9 @@ var _panel: PanelContainer
 var _heading: Label
 var _fold_button: Button
 var _chip_grid: GridContainer
+var _box: VBoxContainer  # The locker's column: heading, toggles (not on a landscape phone), hint, items, footer.
+var _chip_side: Control  # Landscape phones: the toggles in two columns down the locker's left edge.
+var _panel_width := PANEL_WIDTH
 var _chips: Dictionary = {}
 var _hint: Label
 var _items_scroll: ScrollContainer
@@ -42,6 +45,7 @@ var _portrait := false
 var _folded := false
 var _tile_width := 104.0
 var _top_compact := false  # Phones: the top bar's slimmer buttons.
+var _title_pill: Control  # MY BOARD (left out beside the locker on the smallest landscape phones).
 var _selected := -1  # Toppers and decors: the selected one (index in the loadout's list), or -1.
 var _map: ToppersMap  # The placement map in the locker (toppers and decors).
 var _drag_index := -1  # Dragging a topper or decor on the table itself.
@@ -81,8 +85,15 @@ func _ready() -> void:
 
 	_panel = AppTheme.card()
 	_frame.add_child(_panel)
+	var body := AppTheme.hbox(10)
+	_panel.add_child(body)
+	_chip_side = AppTheme.vbox(0)
+	_chip_side.visible = false
+	body.add_child(_chip_side)
 	var box := AppTheme.vbox(10)
-	_panel.add_child(box)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(box)
+	_box = box
 	var head := AppTheme.hbox(8)
 	_heading = AppTheme.label("Locker", "HeadingLabel", 26)
 	_heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -209,6 +220,7 @@ func _build_top(compact: bool) -> void:
 	var title := AppTheme.pill("MY BOARD", title_bg, AppTheme.readable_on(title_bg, Color.WHITE, 4.5), 14 if compact else 18)
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_top.add_child(title)
+	_title_pill = title
 	# Centre the view: back to the category's shot, undoing any pinch, drag or tilt.
 	_top.add_child(ViewResetButton.make(func() -> void: _frame_shot(Game3D.PREVIEW_SHOTS.get(_category, "half")), 42.0 if compact else 46.0))
 	_top.add_child(AppTheme.spacer())
@@ -234,18 +246,31 @@ func _layout() -> void:
 		_build_top(narrow)
 	_fit_footer()
 	# A landscape phone: the locker takes the full height beside the top bar (which ends before it),
-	# with two rows of slim toggles and no hint, so its items still have room.
+	# its toggles in two columns down its left edge and no hint, so its items have the height.
 	var short := not _portrait and view.y < SHORT_LANDSCAPE
+	if short and _chip_grid.get_parent() != _chip_side:
+		_chip_grid.reparent(_chip_side, false)
+	elif not short and _chip_grid.get_parent() != _box:
+		_chip_grid.reparent(_box, false)
+		_box.move_child(_chip_grid, 1)
+	_chip_side.visible = short
+	_heading.add_theme_font_size_override("font_size", 22 if short else 26)
 	_top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE, Control.PRESET_MODE_MINSIZE, 14)
 	AppTheme.set_card_padding(_panel, narrow or _portrait or short)
 	_fold_button.visible = _portrait
 	# Balanced rows of at most six beside the board; two rows in a portrait sheet (slimmer
 	# toggles), so the item tiles keep most of the sheet.
-	var rows := 2 if _portrait or short else ceili(ORDER.size() / 6.0)
-	_chip_grid.columns = ceili(ORDER.size() / float(rows))
+	var rows := 2 if _portrait else ceili(ORDER.size() / 6.0)
+	_chip_grid.columns = 2 if short else ceili(ORDER.size() / float(rows))
 	_chip_grid.add_theme_constant_override("h_separation", 4 if _portrait or short else 6)
+	_chip_grid.add_theme_constant_override("v_separation", 4 if short else 6)
+	var chip := Vector2(40, 44)
+	if _portrait:
+		chip = Vector2(30, 40)
+	elif short:  # Nine rows down the locker's height.
+		chip = Vector2(34, clampf(floorf((view.y - 28.0 - 28.0 - 8.0 * 4.0) / 9.0), 30.0, 40.0))
 	for key: String in _chips:
-		(_chips[key] as Button).custom_minimum_size = Vector2(30, 40) if _portrait or short else Vector2(40, 44)
+		(_chips[key] as Button).custom_minimum_size = chip
 	_fold_button.text = "Show" if _folded else "Hide"
 	var shift := Vector2.ZERO
 	if _portrait:
@@ -255,7 +280,7 @@ func _layout() -> void:
 		_panel.offset_bottom = -8
 		shift = Vector2(0.0, -(sheet / view.y) * 0.5 + (TOP_BAR / view.y) * 0.5)
 	else:
-		var width := minf(PANEL_WIDTH, view.x * 0.42)
+		var width := minf(PANEL_WIDTH + 80.0, view.x * 0.52) if short else minf(PANEL_WIDTH, view.x * 0.42)
 		_panel.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE, Control.PRESET_MODE_MINSIZE, 14)
 		_panel.offset_left = -width - 14.0
 		_panel.offset_right = -14.0
@@ -263,7 +288,9 @@ func _layout() -> void:
 		_panel.offset_bottom = -14.0
 		if short:
 			_top.offset_right = -width - 28.0
+		_title_pill.visible = not short or view.x - width - 42.0 >= 400.0  # Room for Back, the pill, centre and Shop.
 		shift = Vector2(-((width + 14.0) / view.x) * 0.5, (TOP_BAR / view.y) * 0.5)
+		_panel_width = width
 	_hint.visible = not (_portrait and _folded) and not short
 	_items_scroll.visible = not (_portrait and _folded)
 	_footer.visible = not (_portrait and _folded)
@@ -287,11 +314,11 @@ func _place_try_bar() -> void:
 	var view := _frame.size
 	var width := minf(view.x - 28.0, 560.0)
 	if not _portrait:
-		width = minf(width, view.x - PANEL_WIDTH - 60.0)
+		width = minf(width, view.x - _panel_width - 60.0)
 	_try_bar.custom_minimum_size.x = width
 	_try_label.custom_minimum_size.x = 70.0 if _portrait else 120.0  # Phones: room for two buttons.
 	_try_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE)
-	var left := 14.0 if _portrait else maxf(14.0, (view.x - PANEL_WIDTH - 28.0 - width) / 2.0)
+	var left := 14.0 if _portrait else maxf(14.0, (view.x - _panel_width - 28.0 - width) / 2.0)
 	_try_bar.position = Vector2(roundf(left if not _portrait else (view.x - width) / 2.0), TOP_BAR + 4.0)
 
 

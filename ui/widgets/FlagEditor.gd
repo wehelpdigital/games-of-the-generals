@@ -207,7 +207,7 @@ func _choice_grid(keys: Array, columns: int, store: Dictionary, on_pick: Callabl
 		b.focus_mode = Control.FOCUS_NONE
 		b.expand_icon = true
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.theme_type_variation = "GhostButton"
+		_mark(b, false)
 		b.pressed.connect(on_pick.bind(key))
 		store[key] = b
 		grid.add_child(b)
@@ -347,8 +347,15 @@ func _refresh() -> void:
 	_guild_toggle.tooltip_text = "" if logo != "" else "Join a guild with a logo to use it here."
 
 
+## Lit (Accent) or not (Ghost), with slim side padding, so a row of six still fits a narrow locker
+## (a landscape phone's).
 func _mark(button: Button, selected: bool) -> void:
 	button.theme_type_variation = "AccentButton" if selected else "GhostButton"
+	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		var style := AppTheme.get_theme().get_stylebox(state, button.theme_type_variation).duplicate() as StyleBox
+		style.content_margin_left = 4
+		style.content_margin_right = 4
+		button.add_theme_stylebox_override(state, style)
 
 
 func _merge(a: Dictionary, b: Dictionary) -> Dictionary:

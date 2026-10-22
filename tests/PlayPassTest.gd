@@ -122,8 +122,7 @@ func _badges() -> void:
 	check(_title(face) == "Last one!" and _title(card) == "Last free battle today!", "1 left: last one")
 	ApiManager.apply_play_pass(pass_with(0))
 	await frames(1)
-	var sub := face.get("_sub") as Label
-	check(_title(face) == "0 left" and sub.visible and sub.text.begins_with("back in 4h"), "empty: 0 left, back in 4h... (%s)" % sub.text)
+	check(_title(face).begins_with("4h 12m") and face.battery.charge == 0, "empty: the button counts down to the recharge (%s)" % _title(face))
 	check(_title(card) == "Out of battle energy" and (card.get("_sub") as Label).text.begins_with("Your 7 free battles recharge in 4h"),
 		"the card says when they recharge")
 	ApiManager.apply_play_pass(pass_with(0, true))
@@ -172,7 +171,7 @@ func _home(ui: UIRoot) -> void:
 	await frames(3)
 	ApiManager.apply_play_pass(pass_with(0))
 	await frames(2)
-	check(_title(_badges_in(home)[0]) == "0 left", "the home shows the empty battery")
+	check(_badges_in(home)[0].battery.charge == 0 and _title(_badges_in(home)[0]).begins_with("4h"), "the home shows the empty battery and the recharge")
 	home.call("_open_ranked")
 	await frames(3)
 	check(ui.current_name == "dashboard" and _dialog(ui, "UpgradeDialog") != null, "empty, Ranked opens the upgrade dialog instead")

@@ -163,7 +163,7 @@ func _draw() -> void:
 	var count := clampi(limit, 1, MAX_SEGMENTS) if limit > 0 else 1
 	var gap := maxf(1.0, h * 0.055)
 	var seg_w := (area.size.x - gap * (count - 1)) / count
-	var bar := limit > MAX_SEGMENTS or seg_w < 2.2
+	var bar := limit > MAX_SEGMENTS or seg_w < 2.2 or unlimited  # The pass: one gold charge under the bolt.
 	var lit := level_color()
 	var lit_light := _light(lit)
 	if bar:
@@ -172,6 +172,8 @@ func _draw() -> void:
 			var fill := Rect2(area.position, Vector2(area.size.x * ratio, area.size.y))
 			_segment(fill, lit, lit_light, 1.0)
 		for i in range(1, count):  # Faint ticks keep it reading as a battery of battles.
+			if unlimited:
+				break
 			var x := area.position.x + area.size.x * i / count
 			draw_line(Vector2(x, area.position.y + 1), Vector2(x, area.end.y - 1), Color(CELL, 0.55), maxf(1.0, gap * 0.8))
 	else:

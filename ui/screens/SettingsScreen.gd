@@ -20,7 +20,7 @@ func _ready() -> void:
 	_page = ProfileUi.page(self, "Settings", _go_back, 620)
 	var body: VBoxContainer = _page["body"]
 
-	body.add_child(ProfileUi.eyebrow("Interface theme"))
+	body.add_child(ProfileUi.eyebrow("Interface"))
 	var groups := HFlowContainer.new()  # Classic, Space, Cute...: one group of tiles at a time.
 	groups.add_theme_constant_override("h_separation", 8)
 	groups.add_theme_constant_override("v_separation", 8)

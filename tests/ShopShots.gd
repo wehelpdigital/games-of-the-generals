@@ -75,7 +75,7 @@ func _ready() -> void:
 	# Interface themes: their page, a sheet with Try it, and the whole shop tried on in another theme.
 	shop.call("_switch", "ui_theme")
 	await _shot("shop_ui_theme", 1.0)
-	check(_texts(shop.get("_content") as Control).contains("Neon Cyber"), "the Interface Themes page lists the themes")
+	check(_texts(shop.get("_content") as Control).contains("Neon Cyber"), "the Interface page lists the themes")
 	shop.call("_open_sheet", "ui_theme", "neon")
 	await _shot("shop_ui_theme_sheet", 0.8)
 	check(_texts(ui).contains("Try it") and not _texts(ui).contains("Try on My Board"), "a theme's sheet offers Try it")

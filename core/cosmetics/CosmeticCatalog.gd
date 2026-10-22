@@ -5,7 +5,7 @@ extends RefCounted
 ## runtime, so each library stays the single source of truth for its own items.
 
 const CATEGORIES := [
-	{"key": "ui_theme", "label": "Interface Themes", "blurb": "The look of the whole game outside the board: menus, buttons, cards, fonts and colours. Only you see it."},
+	{"key": "ui_theme", "label": "Interface", "blurb": "The look of the whole game outside the board: menus, buttons, cards, fonts and colours. Only you see it."},
 	{"key": "arena", "label": "Arenas", "blurb": "The world around your board. Only you see it."},
 	{"key": "board", "label": "Boards", "blurb": "The board itself, as you see it."},
 	{"key": "territory", "label": "Territory", "blurb": "How your half of the board looks. Your opponent sees it too."},

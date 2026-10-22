@@ -362,7 +362,7 @@ const THEMES := {
 		"dashboard": {
 			"label": "Deep Space", "deco": "stars",
 			"tint_top": Color("050a1a"), "tint_top_a": 0.78, "tint_bottom": Color("12305a"),
-			"tint_bottom_a": 0.6, "accent": Color("1fb6d6"), "accent2": Color("ffd166"),
+			"tint_bottom_a": 0.6, "accent": Color("1fb6d6"), "accent2": Color("7b5cd6"),
 			"card": Color("eef4fb"),
 		},
 	},
@@ -506,7 +506,7 @@ const THEMES := {
 		"dashboard": {
 			"label": "Kawaii Pastel", "deco": "petals",
 			"tint_top": Color("e6dcff"), "tint_top_a": 0.4, "tint_bottom": Color("f7f2ff"),
-			"tint_bottom_a": 0.75, "accent": Color("c9b3f5"), "accent2": Color("9fe3c9"),
+			"tint_bottom_a": 0.75, "accent": Color("c9b3f5"), "accent2": Color("5fb894"),
 			"card": Color("f7f2ff"),
 		},
 	},
@@ -658,7 +658,7 @@ const THEMES := {
 		"dashboard": {
 			"label": "Harvest Table", "deco": "autumn",
 			"tint_top": Color("c8641e"), "tint_top_a": 0.3, "tint_bottom": Color("7a3b12"),
-			"tint_bottom_a": 0.45, "accent": Color("c8641e"), "accent2": Color("f0b13b"),
+			"tint_bottom_a": 0.45, "accent": Color("c8641e"), "accent2": Color("b07a1e"),
 			"card": Color("fbf1e2"),
 		},
 	},
@@ -734,7 +734,7 @@ const THEMES := {
 		"dashboard": {
 			"label": "Red Lantern", "deco": "lanterns",
 			"tint_top": Color("5a0e0e"), "tint_top_a": 0.55, "tint_bottom": Color("c81e1e"),
-			"tint_bottom_a": 0.35, "accent": Color("c81e1e"), "accent2": Color("e8b43a"),
+			"tint_bottom_a": 0.35, "accent": Color("c81e1e"), "accent2": Color("b8862b"),
 			"card": Color("fdf3e3"),
 		},
 	},
@@ -883,7 +883,7 @@ const THEMES := {
 		"dashboard": {
 			"label": "Capiz & Narra", "deco": "fireflies",
 			"tint_top": Color("3d1f0e"), "tint_top_a": 0.6, "tint_bottom": Color("8a4b22"),
-			"tint_bottom_a": 0.35, "accent": Color("8a4b22"), "accent2": Color("e0b25a"),
+			"tint_bottom_a": 0.35, "accent": Color("8a4b22"), "accent2": Color("a87d34"),
 			"card": Color("f6f1ea"),
 		},
 	},
@@ -921,7 +921,7 @@ const THEMES := {
 		"dashboard": {
 			"label": "Sampaguita", "deco": "fireflies",
 			"tint_top": Color("eef6e9"), "tint_top_a": 0.3, "tint_bottom": Color("fbfdf8"),
-			"tint_bottom_a": 0.75, "accent": Color("2f7d43"), "accent2": Color("f3df8a"),
+			"tint_bottom_a": 0.75, "accent": Color("2f7d43"), "accent2": Color("5f9a64"),
 			"card": Color("fbfdf8"),
 		},
 	},
@@ -992,7 +992,7 @@ const THEMES := {
 		"dashboard": {
 			"label": "Bahay Kubo", "deco": "leaves",
 			"tint_top": Color("6b8e23"), "tint_top_a": 0.3, "tint_bottom": Color("f7f0d8"),
-			"tint_bottom_a": 0.7, "accent": Color("6b8e23"), "accent2": Color("e6c35c"),
+			"tint_bottom_a": 0.7, "accent": Color("6b8e23"), "accent2": Color("9a7a2a"),
 			"card": Color("f7f0d8"),
 		},
 	},
@@ -1102,7 +1102,7 @@ const THEMES := {
 		"dashboard": {
 			"label": "Blueprint", "deco": "neon",
 			"tint_top": Color("123a6b"), "tint_top_a": 0.75, "tint_bottom": Color("1f5fbf"),
-			"tint_bottom_a": 0.5, "accent": Color("1f5fbf"), "accent2": Color("ffd166"),
+			"tint_bottom_a": 0.5, "accent": Color("1f5fbf"), "accent2": Color("2f5d94"),
 			"card": Color("eaf2fb"),
 		},
 	},
@@ -1139,7 +1139,7 @@ const THEMES := {
 		"dashboard": {
 			"label": "Ocean Breeze", "deco": "fireflies",
 			"tint_top": Color("1aa3b8"), "tint_top_a": 0.3, "tint_bottom": Color("f2fbfb"),
-			"tint_bottom_a": 0.7, "accent": Color("128a9e"), "accent2": Color("ffd98a"),
+			"tint_bottom_a": 0.7, "accent": Color("128a9e"), "accent2": Color("c98a3a"),
 			"card": Color("f2fbfb"),
 		},
 	},
@@ -1177,7 +1177,7 @@ const THEMES := {
 		"dashboard": {
 			"label": "Frost", "deco": "snow",
 			"tint_top": Color("cfe6fb"), "tint_top_a": 0.4, "tint_bottom": Color("f3f8fd"),
-			"tint_bottom_a": 0.75, "accent": Color("2f78c4"), "accent2": Color("9cc3e6"),
+			"tint_bottom_a": 0.75, "accent": Color("2f78c4"), "accent2": Color("5f8fbf"),
 			"card": Color("f3f8fd"),
 		},
 	},

@@ -178,6 +178,7 @@ func _theme_tile(id: String) -> Button:
 		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		chip.add_theme_stylebox_override("panel", face)
 		var text := AppTheme.label("Aa", "", 0, preview.get_color("font_color", kind + "Button"))
+		text.set_meta("swatch", true)  # A colour sample of the theme's buttons, not text to read.
 		text.add_theme_font_override("font", heading)
 		text.add_theme_font_size_override("font_size", roundi(15 * scale))
 		text.add_theme_color_override("font_outline_color", preview.get_color("font_outline_color", kind + "Button"))

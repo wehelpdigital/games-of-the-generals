@@ -263,7 +263,7 @@ func _check_fonts(id: String) -> void:
 func _audit_contrast(root: Control, where: String) -> void:
 	for node: Node in root.find_children("*", "Label", true, false):
 		var label := node as Label
-		if not label.is_visible_in_tree() or label.text.strip_edges() == "":
+		if not label.is_visible_in_tree() or label.text.strip_edges() == "" or label.has_meta("swatch"):
 			continue
 		var bg := _backdrop(label)
 		if bg.a < 0.9:

@@ -13,6 +13,7 @@ func _ready() -> void:
 	var ui: UIRoot = main.get_node("UI")
 	rig = (main.get_node("Game3D") as Game3D).rig
 	GameSession.start_practice(SalpakanAI.Difficulty.EASY)
+	await close_dialogs()  # A guest's game opens with its powerups revealed.
 	await frames(20)
 	check(not rig.attract and not rig.is_moved(), "a new match starts in the standard view")
 	var hud: Screen = ui.screen("hud")

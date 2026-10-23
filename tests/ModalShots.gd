@@ -56,6 +56,7 @@ func _ready() -> void:
 	await _social(ui)
 	await _pages(ui)
 	await _match(ui)
+	await _guest(ui)
 
 	ApiManager.token = ""
 	ApiManager.user = {}
@@ -308,6 +309,26 @@ func _match(ui: UIRoot) -> void:
 		await _shot("41_invite_friend", 0.9)
 		ui.close_dialog()
 	GameSession.leave()
+
+
+## Free mode (not logged in): Play vs AI's On / Off choice, then the reels revealing the hand.
+func _guest(ui: UIRoot) -> void:
+	if _only != "" and not _only.begins_with("5"):
+		return
+	var token := ApiManager.token
+	ApiManager.token = ""
+	ui.show_screen("ai_setup")
+	await frames(3)
+	GameOptions.ask(ui, {"title": "Play vs Rookie", "subtitle": "With powerups on, the AI gets 5 random ones too.",
+		"confirm": "Start"}, func(_mode: String) -> void: pass)
+	await _shot("50_guest_options", 0.9)
+	ui.close_dialog()
+	GameSession.start_practice(SalpakanAI.Difficulty.EASY, PowerupLibrary.MODE_RANDOM)
+	await _shot("51_reels_spinning", 0.75)
+	await _shot("51b_reels_landed", 2.4)
+	ui.close_dialog()
+	GameSession.leave()
+	ApiManager.token = token
 
 
 func _shot(file: String, wait := 0.6) -> void:

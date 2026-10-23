@@ -62,6 +62,7 @@ func _ready() -> void:
 	ui.close_dialog()
 
 	GameSession.start_practice(SalpakanAI.Difficulty.EASY)
+	await close_dialogs()  # A guest's game opens with its powerups revealed.
 	await frames(5)
 	GameSession.submit_setup(board.get_setup_placements())
 	await wait_until(func() -> bool: return GameSession.status() == "active" and not board.is_animating())

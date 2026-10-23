@@ -22,6 +22,7 @@ func _ready() -> void:
 	Loadout.randomize_all()
 	print("game loadout: ", Loadout.items)
 	GameSession.start_practice(SalpakanAI.Difficulty.MEDIUM)
+	await close_dialogs()  # A guest's game opens with its powerups revealed.
 	await _shot("game_setup", 1.5)
 	GameSession.submit_setup(board.get_setup_placements())
 	await _shot("game_play", 2.0)

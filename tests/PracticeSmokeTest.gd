@@ -9,6 +9,11 @@ func _ready() -> void:
 
 	GameSession.start_practice()
 	await frames(5)
+	# A guest is dealt 5 powerups at random, revealed by the reels: Let's go! (as a player would).
+	var reels := main.get_node("UI").find_children("*", "PowerupReels", true, false)
+	check(not reels.is_empty(), "a guest's practice game reveals the dealt powerups")
+	main.get_node("UI").close_dialog()
+	await frames(2)
 	check(board.mode == Board3D.Mode.SETUP, "practice starts in setup mode")
 	check(board.get_setup_placements().size() == 21, "21-piece formation dealt")
 

@@ -23,6 +23,7 @@ func _ready() -> void:
 	await _shot("05_shop", 2.5)
 	ui.show_screen("title")
 	GameSession.start_practice(SalpakanAI.Difficulty.HARD)
+	await close_dialogs()  # A guest's game opens with its powerups revealed.
 	await _shot("06_hud_setup", 1.0)
 	GameSession.submit_setup(board.get_setup_placements())
 	await _shot("07_hud_play", 1.0)

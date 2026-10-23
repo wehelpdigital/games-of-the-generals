@@ -28,6 +28,7 @@ var _view_tools: BoxContainer  # The two view buttons.
 var _taunt_button: Button
 var _taunt_menu: VBoxContainer
 var _taunt_sheet: Control  # The taunts as a sheet (landscape phones), while it's open.
+var _reels_for := 0  # The practice game whose dealt hand was last revealed (PowerupReels).
 var _last_info: Dictionary = {}  # The finished match's game-over info (result card and recap).
 var _recap_run := 0  # Bumped to cancel a running "Watch all".
 var _last_status := ""  # The match status at the last refresh (to tell how a match ended up cancelled).
@@ -119,7 +120,9 @@ func _ready() -> void:
 	_layout()
 
 	GameSession.turn_changed.connect(_refresh)
-	GameSession.match_loaded.connect(func(_view: Dictionary) -> void: _refresh())
+	GameSession.match_loaded.connect(func(_view: Dictionary) -> void:
+		_refresh()
+		_reveal_hand.call_deferred())  # Once UIRoot has shown the HUD.
 	GameSession.status_message.connect(func(text: String) -> void: _status.text = text)
 	GameSession.move_rejected.connect(func(_id: String, message: String) -> void: ui.toast(message, AppTheme.RED))
 	GameSession.game_over.connect(_on_game_over)
@@ -396,6 +399,21 @@ func _chat_buttons_width() -> float:
 
 func _on_view_moved(moved: bool) -> void:
 	ViewResetButton.set_lit(_reset_view, moved)
+
+
+## Practice with random powerups (always, for guests): the dealt hand is revealed with a spin of
+## the reels as the game starts, while the player arranges their army, once per game. Not in Boot
+## Camp. (The hand joins the match view when the battle begins; practice deals it at the start.)
+func _reveal_hand() -> void:
+	if GameSession.kind != GameSession.Kind.PRACTICE or GameSession.practice_mode != PowerupLibrary.MODE_RANDOM 			or GameSession.tutorial != null or GameSession.status() != "setup" or not visible:
+		return
+	var game: Variant = GameSession.get("_arbiter")
+	if not game is LocalArbiter or (game as Object).get_instance_id() == _reels_for:
+		return
+	_reels_for = (game as Object).get_instance_id()
+	var ids: Array = (game as LocalArbiter).loadouts.get(GameSession.my_side(), [])
+	if not ids.is_empty():
+		PowerupReels.open(ui, ids)
 
 
 ## Simple view on or off. Turning it on explains it first (until the player says not to).

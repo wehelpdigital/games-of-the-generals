@@ -15,6 +15,14 @@ func boot() -> void:
 	await frames(10)
 
 
+## Closes the dialog that's up, as a player would: a guest's practice game opens with the reels
+## revealing its random powerups (PowerupReels).
+func close_dialogs() -> void:
+	await frames(2)  # The reveal opens once the HUD is up.
+	(main.get_node("UI") as UIRoot).close_dialog()
+	await frames(2)
+
+
 func finish() -> void:
 	print("\n%s (%d failure%s)" % ["PASS" if failures == 0 else "FAIL", failures, "" if failures == 1 else "s"])
 	get_tree().quit(0 if failures == 0 else 1)

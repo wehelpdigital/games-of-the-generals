@@ -41,6 +41,13 @@ body {
 	touch-action: none;
 }
 
+/* The game takes every touch itself: the browser never pans, zooms or pulls to refresh on the
+   page, which could otherwise claim a drag midway (the game then stopped scrolling). */
+html, body, #stage, #canvas {
+	touch-action: none;
+	overscroll-behavior: none;
+}
+
 #canvas {
 	display: block;
 }

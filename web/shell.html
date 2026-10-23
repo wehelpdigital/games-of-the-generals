@@ -51,80 +51,16 @@ body {
 
 /* --- Loader ------------------------------------------------------------------------------ */
 
-/* Phones play in landscape: this card covers the game while a phone is held upright. */
-#rotate {
+/* Phones always play in landscape. Held upright, the whole page (loader and game) is turned
+   sideways inside #stage, sized landscape, so it reads when the phone is turned; see layoutStage(). */
+#stage {
 	position: fixed;
-	inset: 0;
-	z-index: 20;
-	display: none;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	gap: 22px;
-	padding: 24px;
-	box-sizing: border-box;
-	text-align: center;
-	color: var(--paper);
-	background: radial-gradient(ellipse 120% 90% at 50% 30%, #4a2f94 0%, #2c2166 48%, $GODOT_SPLASH_COLOR 100%);
-	font-family: 'Lilita One', 'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif;
-}
-
-#rotate.show {
-	display: flex;
-}
-
-#rotate .phone {
-	width: 70px;
-	height: 120px;
-	border: 6px solid var(--paper);
-	border-radius: 16px;
-	box-shadow: 0 6px 0 rgba(8, 5, 24, 0.55);
-	position: relative;
-	animation: turn-phone 2.4s ease-in-out infinite;
-}
-
-#rotate .phone::after {
-	content: '';
-	position: absolute;
-	left: 50%;
-	bottom: 7px;
-	width: 14px;
-	height: 14px;
-	margin-left: -7px;
-	border-radius: 50%;
-	background: var(--yellow);
-}
-
-@keyframes turn-phone {
-	0%, 20% { transform: rotate(0deg); }
-	50%, 80% { transform: rotate(-90deg); }
-	100% { transform: rotate(0deg); }
-}
-
-#rotate h2 {
-	margin: 0;
-	font-size: 28px;
-	letter-spacing: 0.02em;
-	text-shadow: 0 3px 0 rgba(8, 5, 24, 0.6);
-}
-
-#rotate p {
-	margin: 0;
-	max-width: 320px;
-	font: 600 16px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-	color: #ece6ff;
-}
-
-#rotate button {
-	font: inherit;
-	font-size: 20px;
-	color: white;
-	background: var(--pink);
-	border: 4px solid var(--ink);
-	border-radius: 999px;
-	padding: 12px 26px;
-	box-shadow: 0 5px 0 rgba(8, 5, 24, 0.55);
-	cursor: pointer;
+	left: 0;
+	top: 0;
+	width: 100vw;
+	height: 100vh;
+	overflow: hidden;
+	transform-origin: 0 0;
 }
 
 #status {
@@ -436,6 +372,7 @@ body {
 		$GODOT_HEAD_INCLUDE
 	</head>
 	<body>
+		<div id="stage">
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
 		</canvas>
@@ -444,12 +381,6 @@ body {
 			Salpakan Tactics! needs JavaScript to run in your browser.
 		</noscript>
 
-		<div id="rotate" role="dialog" aria-label="Turn your phone sideways">
-			<div class="phone"></div>
-			<h2>Turn your phone sideways</h2>
-			<p>Salpakan Tactics! plays in landscape on phones, so the board and buttons have room.</p>
-			<button type="button" id="rotate-go">Play in landscape</button>
-		</div>
 		<div id="status">
 			<div class="pattern"></div>
 			<div class="glow"></div>
@@ -461,6 +392,7 @@ body {
 				<div id="status-hint"><span id="status-hint-text"></span><button type="button" id="status-reload">Reload</button></div>
 				<div id="status-notice"></div>
 			</div>
+		</div>
 		</div>
 
 		<script>
@@ -734,6 +666,7 @@ let engine = null;
 	});
 
 	function start() {
+	GODOT_CONFIG['canvasResizePolicy'] = 0;  // layoutStage() sizes the canvas (landscape on phones).
 	engine = new Engine(GODOT_CONFIG);
 	const missing = Engine.getMissingFeatures({
 		threads: GODOT_THREADS_ENABLED,
@@ -806,31 +739,70 @@ let engine = null;
 	}
 	}
 
-	// Phones play in landscape. A phone held upright gets the "turn your phone" card; its button
-	// goes fullscreen and locks landscape where the browser allows it (Android Chrome). On iOS the
-	// card just waits for the turn.
-	const rotateCard = document.getElementById('rotate');
+	// Phones always play in landscape, with nothing to tap first. Held upright, the stage (game and
+	// loader) is turned sideways and sized landscape, so the game lays out for a landscape phone and
+	// reads as soon as the phone is turned; turning the phone (or a landscape lock) just straightens
+	// it. The engine sees a landscape canvas: the shell sizes it (canvasResizePolicy 0), tells the game
+	// the landscape size (window.salpakanW/H, read by UiScale) and maps every touch and click back onto
+	// the turned canvas (window.salpakanMapPoint, called by the engine's input code; tools/web/
+	// stamp_build.js adds that hook to index.js). On Android the first tap also goes fullscreen and
+	// locks landscape where the browser allows it, and the stage straightens by itself.
+	const stage = document.getElementById('stage');
+	const gameCanvas = document.getElementById('canvas');
+	let turned = false;
 	function isPhone() {
 		const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 		return coarse && Math.min(window.screen.width, window.screen.height) < 600;
 	}
-	function checkOrientation() {
-		rotateCard.classList.toggle('show', isPhone() && window.innerHeight > window.innerWidth);
+	function layoutStage() {
+		const vw = window.innerWidth;
+		const vh = window.innerHeight;
+		turned = isPhone() && vh > vw;
+		const w = turned ? vh : vw;
+		const h = turned ? vw : vh;
+		stage.style.width = `${w}px`;
+		stage.style.height = `${h}px`;
+		stage.style.transform = turned ? `translateX(${vw}px) rotate(90deg)` : 'none';
+		window.salpakanW = w;
+		window.salpakanH = h;
+		const dpr = window.devicePixelRatio || 1;
+		const cw = Math.floor(w * dpr);
+		const ch = Math.floor(h * dpr);
+		gameCanvas.style.width = `${w}px`;
+		gameCanvas.style.height = `${h}px`;
+		if (gameCanvas.width !== cw || gameCanvas.height !== ch) {
+			gameCanvas.width = cw;
+			gameCanvas.height = ch;
+		}
 	}
-	function lockLandscape() {
-		const root = document.documentElement;
-		const full = root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : Promise.reject();
-		full.catch(() => {}).then(() => {
-			if (screen.orientation && screen.orientation.lock) {
-				return screen.orientation.lock('landscape');
-			}
+	// A point on the screen (client px) as a point on the canvas (its pixels), or null for the
+	// engine's own mapping when the stage isn't turned.
+	window.salpakanMapPoint = function (clientX, clientY) {
+		if (!turned) {
 			return null;
-		}).catch(() => {}).then(checkOrientation);
+		}
+		const k = gameCanvas.width / gameCanvas.clientWidth;
+		return [clientY * k, (window.innerWidth - clientX) * k];
+	};
+	let triedLock = false;
+	function lockLandscape() {
+		if (triedLock || !isPhone()) {
+			return;
+		}
+		triedLock = true;
+		const root = document.documentElement;
+		if (!root.requestFullscreen || !screen.orientation || !screen.orientation.lock) {
+			return;  // iPhone browsers: the turned stage is the landscape.
+		}
+		root.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation.lock('landscape')).catch(() => {});
 	}
-	document.getElementById('rotate-go').addEventListener('click', lockLandscape);
-	window.addEventListener('resize', checkOrientation);
-	window.addEventListener('orientationchange', checkOrientation);
-	checkOrientation();
+	document.addEventListener('touchend', lockLandscape, { capture: true, passive: true });
+	window.addEventListener('resize', layoutStage);
+	window.addEventListener('orientationchange', () => setTimeout(layoutStage, 50));
+	if (window.visualViewport) {
+		window.visualViewport.addEventListener('resize', layoutStage);
+	}
+	layoutStage();
 
 	setStatusMode('progress');
 	requestAnimationFrame(tick);

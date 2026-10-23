@@ -86,8 +86,9 @@ static func css_viewport(window: Window) -> Vector2:
 	if TEST_DEVICES.has(_test_device):
 		return Vector2(window.size)  # Tests pretend the window's pixels are CSS pixels.
 	if OS.has_feature("web"):
-		var w: Variant = JavaScriptBridge.eval("window.innerWidth", true)
-		var h: Variant = JavaScriptBridge.eval("window.innerHeight", true)
+		# The shell's stage size: on a phone held upright it is turned sideways, so landscape.
+		var w: Variant = JavaScriptBridge.eval("window.salpakanW || window.innerWidth", true)
+		var h: Variant = JavaScriptBridge.eval("window.salpakanH || window.innerHeight", true)
 		if (w is int or w is float) and (h is int or h is float) and float(w) > 0.0:
 			return Vector2(float(w), float(h))
 	var scale := DisplayServer.screen_get_scale() if OS.has_feature("mobile") else 1.0

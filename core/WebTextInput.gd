@@ -29,7 +29,8 @@ const JS := """
 				el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); send(id, 'submit', el.value); } });
 				el.addEventListener('focus', () => send(id, 'focus', el.value));
 				el.addEventListener('blur', () => send(id, 'blur', el.value));
-				document.body.appendChild(el);
+				// In the shell's stage, so it turns with the game on a phone held upright.
+				(document.getElementById('stage') || document.body).appendChild(el);
 				inputs[id] = el;
 			}
 			el.type = secret ? 'password' : 'text';
@@ -37,11 +38,13 @@ const JS := """
 		place(id, x, y, w, h) {
 			const el = inputs[id];
 			if (!el) { return; }
-			const r = canvas.getBoundingClientRect();
+			// Placed in the canvas's own (unturned) layout pixels when it shares the shell's stage.
+			const staged = el.parentElement && el.parentElement.id === 'stage';
+			const r = staged ? { left: 0, top: 0, width: canvas.clientWidth, height: canvas.clientHeight } : canvas.getBoundingClientRect();
 			const sx = r.width / canvas.width;
 			const sy = r.height / canvas.height;
-			Object.assign(el.style, { display: 'block', left: (r.left + x * sx) + 'px', top: (r.top + y * sy) + 'px',
-				width: (w * sx) + 'px', height: (h * sy) + 'px' });
+			Object.assign(el.style, { position: staged ? 'absolute' : 'fixed', display: 'block', left: (r.left + x * sx) + 'px',
+				top: (r.top + y * sy) + 'px', width: (w * sx) + 'px', height: (h * sy) + 'px' });
 		},
 		hide(id) {
 			const el = inputs[id];

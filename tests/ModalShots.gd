@@ -232,6 +232,11 @@ func _pages(ui: UIRoot) -> void:
 	if _wanted("22_ai_setup"):
 		ui.show_screen("ai_setup")
 		await _shot("22_ai_setup", 1.0)
+	if _wanted("24_my_board_taunts"):
+		ServerConfig.values["shop_test_mode"] = true  # Every taunt owned.
+		ui.show_screen("my_board", {"category": "taunt"})
+		await _shot("24_my_board_taunts", 1.4)
+		ServerConfig.values["shop_test_mode"] = false
 	if _wanted("23_host") and ui.has_screen("lobby"):
 		ui.show_screen("lobby")
 		await frames(3)

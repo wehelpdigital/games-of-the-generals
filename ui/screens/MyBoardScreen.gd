@@ -429,12 +429,15 @@ func _refresh_items() -> void:
 	if _category == "topper":  # Country flags get their own list below, by region.
 		flags = owned.filter(ToppersLibrary.is_country_item)
 		owned = owned.filter(func(slug: String) -> bool: return not ToppersLibrary.is_country_item(slug))
-	var flow := HFlowContainer.new()
-	flow.add_theme_constant_override("h_separation", 8)
-	flow.add_theme_constant_override("v_separation", 8)
-	for slug: String in owned:
-		flow.add_child(_tile(_category, slug))
-	_items.add_child(flow)
+	if _category == "taunt":
+		_items.add_child(_taunt_list(owned))
+	else:
+		var flow := HFlowContainer.new()
+		flow.add_theme_constant_override("h_separation", 8)
+		flow.add_theme_constant_override("v_separation", 8)
+		for slug: String in owned:
+			flow.add_child(_tile(_category, slug))
+		_items.add_child(flow)
 	var defaults := 1 if Loadout.DEFAULTS.has(_category) else 0
 	if owned.size() + flags.size() <= defaults:
 		var note := ProfileUi.note("Nothing else here yet. Find more in the Shop.", 16)
@@ -522,6 +525,19 @@ func _flag_flow(slugs: Array) -> HFlowContainer:
 	for slug: String in slugs:
 		flow.add_child(_tile("topper", slug))
 	return flow
+
+
+## Your taunts with their pictures, names and what each does (TauntTile): one per row in the side
+## panel or a phone's sheet, two across when the locker is wide. A tap throws it on the board.
+func _taunt_list(slugs: Array) -> GridContainer:
+	var grid := GridContainer.new()
+	var inner := _items_scroll.size.x - 14.0 - ITEM_ROOM * 2.0
+	grid.columns = 2 if inner >= 560.0 else 1
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	for slug: String in slugs:
+		grid.add_child(TauntTile.make(slug, _pick.bind("taunt", slug)))
+	return grid
 
 
 ## Owned items of a category, the default first.

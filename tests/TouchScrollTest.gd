@@ -127,7 +127,14 @@ func _daily() -> void:
 	DailyRewardPopup.open(ui)
 	await frames(8)
 	var holder := _largest_scroll(ui.get("_overlay"))
-	await _drags(holder, "the daily reward popup")
+	if holder:
+		await _drags(holder, "the daily reward popup")
+	else:  # It may fit whole now (its calendar packs tighter): then it must sit inside the screen.
+		var view := get_viewport().get_visible_rect()
+		var cards: Array = (ui.get("_overlay") as Node).find_children("*", "PanelContainer", true, false).filter(
+			func(n: Node) -> bool: return (n as Control).is_visible_in_tree())
+		var outer: Control = cards[0] if not cards.is_empty() else null
+		check(outer != null and view.grow(1.0).encloses(outer.get_global_rect()), "the daily reward popup fits the screen when it doesn't scroll")
 	ui.close_dialog()
 	get_window().size = Vector2i(740, 330)
 	await frames(5)

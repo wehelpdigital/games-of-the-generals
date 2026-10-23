@@ -167,6 +167,12 @@ func slam() -> void:
 	await t.finished
 
 
+## A finger that started on the card began scrolling its list (TouchScroll): not a tap any more.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_SCROLL_BEGIN:
+		_press_at = Vector2(-1.0, -1.0)
+
+
 ## A tap: pressed and let go in about the same place. A finger that drags the list the card is in
 ## (the picker's grid, the binder) scrolls it instead of picking every card it started on.
 func _gui_input(event: InputEvent) -> void:

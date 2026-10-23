@@ -37,6 +37,7 @@ func _init(map_mode: String, entries: Array, selected: int, keep_out := []) -> v
 	custom_minimum_size = Vector2(0, 150)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	set_meta("own_drags", true)  # Drags here move toppers, not the locker (TouchScroll).
 	for entry: Dictionary in entries:
 		_load_picture(weakref(self), "topper" if mode == "topper" else "decor", str(entry["slug"]))
 

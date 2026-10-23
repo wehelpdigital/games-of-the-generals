@@ -185,9 +185,10 @@ func _on_node_added(node: Node) -> void:
 
 
 ## Touch screens scroll by dragging the content (with a glide), so the bars are hidden there.
-func _hide_scrollbars(scroll: ScrollContainer) -> void:
-	if not is_instance_valid(scroll):
-		return
+func _hide_scrollbars(node: Variant) -> void:
+	if not is_instance_valid(node):
+		return  # Freed before this deferred call (untyped: a typed argument errors on a freed object).
+	var scroll := node as ScrollContainer
 	if scroll.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED:
 		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	if scroll.horizontal_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED:

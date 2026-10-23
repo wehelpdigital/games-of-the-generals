@@ -937,6 +937,8 @@ func prepare_practice(level: SalpakanAI.Difficulty) -> Dictionary:
 func start_practice(level: SalpakanAI.Difficulty = SalpakanAI.Difficulty.MEDIUM, mode := "") -> void:
 	if mode == "":
 		mode = practice_mode
+	if mode == PowerupLibrary.MODE_SELECT and not ApiManager.is_logged_in():
+		mode = PowerupLibrary.MODE_RANDOM  # Guests are dealt their hand (GameOptions offers them On or Off).
 	leave()
 	kind = Kind.PRACTICE
 	practice_level = level

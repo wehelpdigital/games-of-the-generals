@@ -118,11 +118,16 @@ func _test_modes() -> void:
 	var mine: Array = GameSession._arbiter.loadouts[W]
 	check(mine.size() == 5 and mine.all(func(id: String) -> bool: return GameSession.powerups.is_unlocked(id)), "practice Random: you get 5 unlocked")
 	check(GameSession._arbiter.loadouts[B].size() == 5, "practice Random: the AI gets 5")
+	GameSession.start_practice(SalpakanAI.Difficulty.EASY, PowerupLibrary.MODE_SELECT)
+	check(GameSession.powerup_mode() == "random" and GameSession._arbiter.loadouts[W].size() == 5,
+		"practice as a guest: Select becomes 5 at random (guests choose only On or Off)")
+	ApiManager.token = "powerup-test"  # Logged in: you bring your own picks.
 	GameSession.start_practice(SalpakanAI.Difficulty.HARD, PowerupLibrary.MODE_SELECT)
 	check(GameSession._arbiter.loadouts[W] == GameSession.powerups.active_slots() and GameSession._arbiter.loadouts[W].size() == 5,
 		"practice Select: you bring your 5 picks")
 	GameSession.start_practice(SalpakanAI.Difficulty.HARD)
 	check(GameSession.powerup_mode() == "select", "Play again keeps the last mode")
+	ApiManager.token = ""
 	GameSession.leave()
 
 

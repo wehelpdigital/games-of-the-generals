@@ -3,7 +3,9 @@ extends VBoxContainer
 ## The powerup rules for the next game, chosen before every start (Play vs AI, Quick Match,
 ## Ranked, hosting or joining a room): powerups On or Off and, when on, Select (your own 5, picked
 ## right here, from cards found by search and rarity) or Random (5 dealt from the whole library). The last choice is remembered.
-## Joining someone's room shows the host's rules instead (`fixed_mode`). On short, wide screens
+## Joining someone's room shows the host's rules instead (`fixed_mode`). Guests (not logged in,
+## Play vs AI) only choose On or Off: on, they're dealt 5 at random, revealed with a spin of the
+## reels (PowerupReels) as the match starts. On short, wide screens
 ## (phones in landscape) the choice sits in a side column with the title and buttons, and the cards
 ## fill the rest of the width, so everything fits without scrolling the dialog.
 ##
@@ -40,15 +42,21 @@ var _sort_button: Button
 var _grid: GridContainer
 var _no_match: Label
 var _side: VBoxContainer  # The side column on short, wide screens (null otherwise).
+var _guest := false  # Not logged in: powerups are On (5 at random) or Off, no picking.
 
 
 ## `mode`: the starting choice; `fixed_mode`: the host's rules when joining a room ("" = choose).
 func _init(mode := PowerupLibrary.MODE_SELECT, fixed_mode := "") -> void:
 	add_theme_constant_override("separation", 10)
 	_fixed = fixed_mode
+	_guest = fixed_mode == "" and not ApiManager.is_logged_in()
 	_mode = fixed_mode if fixed_mode != "" else (mode if mode in PowerupLibrary.MODES else PowerupLibrary.MODE_SELECT)
+	if _guest and _mode == PowerupLibrary.MODE_SELECT:
+		_mode = PowerupLibrary.MODE_RANDOM
 	if _mode != PowerupLibrary.MODE_OFF:
 		_last_on = _mode
+	if _guest:
+		_last_on = PowerupLibrary.MODE_RANDOM
 	_picks = GameSession.powerups.active_slots()
 	_build()
 
@@ -164,10 +172,11 @@ func _build() -> void:
 		on_off.add_child(_toggle("on", "On", "Tricks and twists", _set_on.bind(true)))
 		on_off.add_child(_toggle("off", "Off", "Classic Salpakan", _set_on.bind(false)))
 		column.add_child(on_off)
-		_style_row = AppTheme.hbox(8)
-		_style_row.add_child(_toggle("select", "Select", "Pick your 5", _set_mode.bind(PowerupLibrary.MODE_SELECT)))
-		_style_row.add_child(_toggle("random", "Random", "Get 5 at random", _set_mode.bind(PowerupLibrary.MODE_RANDOM)))
-		column.add_child(_style_row)
+		if not _guest:  # Guests get 5 at random: nothing to choose.
+			_style_row = AppTheme.hbox(8)
+			_style_row.add_child(_toggle("select", "Select", "Pick your 5", _set_mode.bind(PowerupLibrary.MODE_SELECT)))
+			_style_row.add_child(_toggle("random", "Random", "Get 5 at random", _set_mode.bind(PowerupLibrary.MODE_RANDOM)))
+			column.add_child(_style_row)
 	_detail = AppTheme.vbox(8)
 	if _side:
 		# What the last tapped card does sits under the choice; the cards take the rest of the width.
@@ -276,7 +285,10 @@ func _refresh() -> void:
 			_detail.add_child(ProfileUi.wrap("Classic Salpakan: no powerups for either side. Pure ranks and nerve.", 16, AppTheme.MUTED))
 		PowerupLibrary.MODE_RANDOM:
 			_detail.add_child(_random_row())
-			_detail.add_child(ProfileUi.wrap("You'll be dealt %d cards at random from all %d powerups when the game starts. Your opponent gets their own." % [PowerupLibrary.MAX_SLOTS, PowerupLibrary.ids().size()], 16, AppTheme.MUTED))
+			var dealt := "You'll be dealt %d cards at random from all %d powerups when the game starts. Your opponent gets their own." % [PowerupLibrary.MAX_SLOTS, PowerupLibrary.ids().size()]
+			if _guest:
+				dealt = "You'll be dealt %d cards at random from all %d powerups, with a spin of the reels as the game starts. Log in to pick your own." % [PowerupLibrary.MAX_SLOTS, PowerupLibrary.ids().size()]
+			_detail.add_child(ProfileUi.wrap(dealt, 16, AppTheme.MUTED))
 		_:
 			_detail.add_child(_picker())
 

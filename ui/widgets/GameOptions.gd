@@ -47,7 +47,7 @@ var _guest := false  # Not logged in: powerups are On (5 at random) or Off, no p
 
 ## `mode`: the starting choice; `fixed_mode`: the host's rules when joining a room ("" = choose).
 func _init(mode := PowerupLibrary.MODE_SELECT, fixed_mode := "") -> void:
-	add_theme_constant_override("separation", 10)
+	add_theme_constant_override("separation", 8 if _compact() else 10)
 	_fixed = fixed_mode
 	_guest = fixed_mode == "" and not ApiManager.is_logged_in()
 	_mode = fixed_mode if fixed_mode != "" else (mode if mode in PowerupLibrary.MODES else PowerupLibrary.MODE_SELECT)
@@ -83,19 +83,21 @@ func problem() -> String:
 ## Select picks are saved.
 static func ask(ui: UIRoot, opts: Dictionary, on_confirm: Callable) -> void:
 	var card := AppTheme.card()
-	var box := AppTheme.vbox(14)
-	card.add_child(box)
 	var options := GameOptions.new(str(ui.setting(SETTING, PowerupLibrary.MODE_SELECT)), str(opts.get("fixed_mode", "")))
 	options.ui = ui
 	var side := options.side_column()
+	var compact := options._compact()  # Short portrait phones: smaller heading, buttons and gaps.
+	AppTheme.set_card_padding(card, compact or UiScale.narrow(ui))
+	var box := AppTheme.vbox(10 if compact else 14)
+	card.add_child(box)
 	# Short, wide screens: title, rules and buttons in the side column, the cards beside them.
 	var head_box: VBoxContainer = side if side else box
 	var at := 0
-	var title := ProfileUi.heading(str(opts.get("title", "New game")), 24 if side else 30)
+	var title := ProfileUi.heading(str(opts.get("title", "New game")), 24 if side or compact else 30)
 	head_box.add_child(title)
 	head_box.move_child(title, at)
 	if str(opts.get("subtitle", "")) != "":
-		var subtitle := ProfileUi.wrap(str(opts["subtitle"]), 14 if side else 17, AppTheme.MUTED)
+		var subtitle := ProfileUi.wrap(str(opts["subtitle"]), 14 if side else (15 if compact else 17), AppTheme.MUTED)
 		head_box.add_child(subtitle)
 		at += 1
 		head_box.move_child(subtitle, at)
@@ -105,8 +107,8 @@ static func ask(ui: UIRoot, opts: Dictionary, on_confirm: Callable) -> void:
 		head_box.move_child(opts["extra"], at)
 	box.add_child(options)
 	var row := AppTheme.hbox(10 if side else 12)
-	var cancel := AppTheme.button("Cancel", "Ghost", ui.close_dialog, 46 if side else 54)
-	var go := AppTheme.button(str(opts.get("confirm", "Start")), "Primary", Callable(), 46 if side else 54)
+	var cancel := AppTheme.button("Cancel", "Ghost", ui.close_dialog, 46 if side or compact else 54)
+	var go := AppTheme.button(str(opts.get("confirm", "Start")), "Primary", Callable(), 46 if side or compact else 54)
 	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(cancel)
@@ -196,6 +198,11 @@ func side_column() -> VBoxContainer:
 	return _side
 
 
+## Short portrait screens (phones with their browser's toolbars): the one-column dialog slims down.
+func _compact() -> bool:
+	return UiScale.is_handheld() and not _short() and _view().y < 700.0
+
+
 ## Phones in landscape and other short, wide windows.
 func _short() -> bool:
 	var view := _view()
@@ -221,7 +228,7 @@ func _toggle(key: String, title: String, sub: String, action: Callable) -> Butto
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.custom_minimum_size.y = 56 if _short() else 64
+	b.custom_minimum_size.y = 56 if _short() or _compact() else 64
 	b.pressed.connect(action)
 	var words := AppTheme.vbox(0)
 	words.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
@@ -341,27 +348,30 @@ func _picker() -> VBoxContainer:
 		card.pressed.connect(func(c: PowerupCard) -> void: _toggle_pick(c.id))
 		_tiles[id] = card
 		grid.add_child(card)
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	# Two and a bit rows where there's room; less on short screens so Start stays on screen.
 	var row_height := width * PowerupCard.ASPECT + 10.0
-	scroll.custom_minimum_size.y = roundf(clampf(_view().y - 590.0, row_height * 1.3, row_height * 2.4))
-	if _side:
-		# The rest of the screen's height, under the filters.
-		var filters := 40.0 + (46.0 if _two_line_filters() else 0.0)
-		scroll.custom_minimum_size.y = maxf(row_height, _view().y - DIALOG_MARGIN * 4.0 - filters - 8.0 - 16.0)
 	var holder := AppTheme.vbox(0)
 	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	holder.add_child(grid)
 	_no_match = AppTheme.label("No card matches.", "MutedLabel", 15)
 	_no_match.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	holder.add_child(_no_match)
-	scroll.add_child(holder)
+	var scroll: ScrollContainer
+	if _side:
+		# The rest of the screen's height, under the filters.
+		scroll = ScrollContainer.new()
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		var filters := 40.0 + (46.0 if _two_line_filters() else 0.0)
+		scroll.custom_minimum_size.y = maxf(row_height, _view().y - DIALOG_MARGIN * 4.0 - filters - 8.0 - 16.0)
+		scroll.add_child(holder)
+	else:
+		# The dialog's scrolling middle: two and a bit rows where there's room, fewer on short
+		# screens (AppTheme.centered sizes it), so the title and Start stay on screen.
+		scroll = AppTheme.dialog_body(holder, row_height, row_height * 2.4)
 	box.add_child(scroll)
 	if not _side:
 		_info = AppTheme.label("Tap cards to build your hand of %d." % PowerupLibrary.MAX_SLOTS, "", 14)
 		_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_info.custom_minimum_size.y = 40
+		_info.custom_minimum_size.y = 0 if _compact() else 40
 		box.add_child(_info)
 	_paint_tiles()
 	_filter_tiles()

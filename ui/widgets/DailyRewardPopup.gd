@@ -10,7 +10,7 @@ extends RefCounted
 static func open(ui: UIRoot) -> void:
 	var short := AppTheme.short_screen(ui)  # Landscape phones: slimmer padding, cards and heading.
 	var card := AppTheme.card()
-	AppTheme.set_card_padding(card, short)
+	AppTheme.set_card_padding(card, short or UiScale.narrow(ui))
 	var box := AppTheme.vbox(10 if short else 14)
 	card.add_child(box)
 	var head := AppTheme.hbox(10)
@@ -30,7 +30,7 @@ static func open(ui: UIRoot) -> void:
 	var portrait := ui.get_viewport().get_visible_rect().size.y > ui.get_viewport().get_visible_rect().size.x
 	var grid := GridContainer.new()
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.columns = (3 if UiScale.narrow(ui) else 4) if portrait else 7
+	grid.columns = 4 if portrait else 7  # Portrait: two rows, so the claimed card still fits a short phone.
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	var today_card: Control = null
@@ -66,7 +66,7 @@ static func _day_card(day: Dictionary, short := false) -> PanelContainer:
 	if today:
 		style.border_width_bottom = 6
 	panel.add_theme_stylebox_override("panel", style)
-	panel.custom_minimum_size = Vector2(70, 84 if short else 104)
+	panel.custom_minimum_size = Vector2(64, 84 if short else 104)
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var column := AppTheme.vbox(2 if short else 4)
 	column.alignment = BoxContainer.ALIGNMENT_CENTER

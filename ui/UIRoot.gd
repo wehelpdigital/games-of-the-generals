@@ -38,6 +38,7 @@ var _trial_from := ""  # While trying an interface theme on: the one to go back 
 var _trial_bar: Control
 var _still: TextureRect  # The screen as it was, standing in for the board while a dialog covers it.
 var _thaw_queued := false
+var _game_was_visible := true  # The board's visibility before a still hid it (the shop hides it too).
 
 
 func _ready() -> void:
@@ -273,7 +274,7 @@ func close_dialog() -> void:
 		_thaw.call_deferred()  # Deferred: a dialog that replaces this one keeps the still.
 
 
-## While a dimmed dialog is up the 3D board stops drawing and a still of the screen as it was stands
+## While a dimmed dialog is up the 3D board is hidden and a still of the screen as it was stands
 ## in for it, under the dialog's shade: on phones the GPU then only draws the dialog, so dragging
 ## its lists stays smooth. The still is taken on the frame before `shade` first shows (it waits a
 ## frame hidden), and a dialog that replaces another keeps the still it had.
@@ -301,7 +302,8 @@ func _freeze_board(shade: Control) -> void:
 	_still.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_still)  # Just under the dialogs, over the screens; toasts stay on top.
 	_root.move_child(_still, _overlay.get_index())
-	get_viewport().disable_3d = true
+	_game_was_visible = game.visible
+	game.visible = false  # Hidden, not Viewport.disable_3d: that frees and rebuilds the 3D buffers.
 
 
 func _thaw() -> void:
@@ -311,7 +313,8 @@ func _thaw() -> void:
 	if _overlay.get_children().any(func(child: Node) -> bool:
 			return not child.is_queued_for_deletion() and child.get_meta("stills_board", false)):
 		return  # Another dialog that stills the board is up.
-	get_viewport().disable_3d = false
+	if game != null and _still != null:
+		game.visible = _game_was_visible
 	if _still != null:
 		_still.queue_free()
 		_still = null

@@ -187,6 +187,8 @@ func _render_list() -> void:
 		b.add_theme_font_size_override("font_size", 18)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS  # "Cordillera Administrative Re…"
+		b.tooltip_text = label
 		var chosen: Dictionary = _picked.get(_step, {})
 		if chosen.get("code") == option.get("code"):
 			b.theme_type_variation = "AccentButton"

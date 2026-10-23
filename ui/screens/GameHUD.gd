@@ -882,7 +882,7 @@ func _build_taunt_menu() -> void:
 	var panel := AppTheme.card("Row")
 	var box := AppTheme.vbox(6)
 	panel.add_child(box)
-	var grid := _taunt_grid(2, false)  # Full names: the column widens to fit them.
+	var grid := _taunt_grid(2, 270.0)  # Wide enough for whole names: the column widens to fit them.
 	var list := ScrollContainer.new()  # A full locker scrolls (_fit_taunt_menu) instead of running off the screen.
 	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	list.add_child(grid)
@@ -907,31 +907,27 @@ func _open_taunt_sheet() -> void:
 	head.add_child(AppTheme.button("Close", "Ghost", ui.close_dialog, 40))
 	box.add_child(head)
 	var wide := get_viewport().get_visible_rect().size.x >= 640.0
-	box.add_child(AppTheme.dialog_body(_taunt_grid(3 if wide else 2, true)))
+	box.add_child(AppTheme.dialog_body(_taunt_grid(2 if wide else 1)))
 	_taunt_extras(box)
 	_taunt_sheet = card
 	ProfileUi.overlay(ui, card, 760.0 if wide else 460.0)
 
 
-## A button per taunt in the player's locker. `clip`: long names end in "..." to keep the columns
-## within the sheet.
-func _taunt_grid(columns: int, clip: bool) -> GridContainer:
+## The taunts in the player's locker, each with its picture, name and what it does (TauntTile).
+## `width`: each tile's least width (0: as narrow as the picture and a few words; names and lines
+## too long for the column end in "...").
+func _taunt_grid(columns: int, width := 0.0) -> GridContainer:
 	var grid := GridContainer.new()
 	grid.columns = columns
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 6)
-	var taunts := CosmeticCatalog.items("taunt")
 	for slug: String in CosmeticCatalog.slugs("taunt"):
 		if not Loadout.owns("taunt", slug):
 			continue  # Only the taunts in the player's locker.
-		var b := AppTheme.button(str(taunts[slug].get("name", slug)), "Ghost", _throw.bind(slug), 40)
-		b.add_theme_font_size_override("font_size", 16)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if clip:
-			b.clip_text = true
-			b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		grid.add_child(b)
+		var tile := TauntTile.make(slug, _throw.bind(slug))
+		tile.custom_minimum_size.x = maxf(tile.custom_minimum_size.x, width)
+		grid.add_child(tile)
 	return grid
 
 

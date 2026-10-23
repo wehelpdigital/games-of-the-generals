@@ -66,9 +66,10 @@ static func _walk(node: Node, view: Vector2, found: Array[String]) -> bool:
 
 
 ## Dialogs on UIRoot's overlay that don't fit the screen: a card running past an edge or closer than
-## `margin` to it ("DIALOG EDGE"), or a card taller than the screen, so the whole card scrolls and
-## its title or buttons scroll out of sight ("DIALOG SCROLLS"). Returns how many it found.
-static func dialogs(ui: CanvasLayer, tag: String, margin := 4.0) -> int:
+## `margin` to it ("DIALOG EDGE": dialogs keep AppTheme.DIALOG_MARGIN all round), or a card taller
+## than the screen, so the whole card scrolls and its title or buttons scroll out of sight
+## ("DIALOG SCROLLS"). Returns how many it found.
+static func dialogs(ui: CanvasLayer, tag: String, margin := AppTheme.DIALOG_MARGIN - 1.0) -> int:
 	var overlay := ui.get("_overlay") as Control
 	if overlay == null:
 		return 0

@@ -51,6 +51,7 @@ func _ready() -> void:
 	columns.add_child(left_col)
 	var right_col := AppTheme.vbox(6 if side else 12)
 	right_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_col.size_flags_stretch_ratio = 1.4 if side else 1.0  # The pitch's headline keeps to one line.
 	columns.add_child(right_col)
 
 	# The empty battery, pulsing red.

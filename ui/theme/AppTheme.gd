@@ -276,8 +276,9 @@ static func centered(child: Control, max_width := 520.0) -> Control:
 	return scroll
 
 
-## Room a dialog keeps from the top and bottom of the screen.
-const DIALOG_MARGIN := 10.0
+## Room a dialog keeps from every edge of the screen on phones: the same at the sides as above and
+## below, so a dialog sits evenly in the screen (wider screens cap its width instead).
+const DIALOG_MARGIN := 12.0
 ## The least a dialog body shrinks to on very short screens (then the whole card scrolls).
 const DIALOG_BODY_MIN := 72.0
 
@@ -407,7 +408,7 @@ static func page_scroll(owner: Control, card: Control, max_width: float) -> Scro
 
 
 static func _fit_width(scroll: Control, child: Control, max_width: float) -> void:
-	child.custom_minimum_size.x = minf(max_width, scroll.size.x - 32.0)
+	child.custom_minimum_size.x = minf(max_width, scroll.size.x - DIALOG_MARGIN * 2.0)
 	fit_dialog(scroll, child)
 
 

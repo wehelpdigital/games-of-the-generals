@@ -27,11 +27,17 @@ static func fit(frame: Control, view: Vector2, design_width := PHONE_WIDTH) -> b
 	return portrait
 
 
-## A scaled frame holding a centred card, shown as a UIRoot overlay (dialogs, sheets).
+## A scaled frame holding a centred card, shown as a UIRoot overlay (dialogs, sheets). The frame
+## keeps fitting the screen while it's up: a phone browser's toolbars come and go (the screen gets
+## shorter or taller) and phones turn.
 static func overlay(ui: UIRoot, card: Control, max_width := 480.0, backdrop: Control = null) -> void:
 	var frame := Control.new()
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fit(frame, ui.get_viewport().get_visible_rect().size)
+	var viewport := ui.get_viewport()
+	fit(frame, viewport.get_visible_rect().size)
+	var refit := func() -> void: fit(frame, viewport.get_visible_rect().size)
+	viewport.size_changed.connect(refit)
+	frame.tree_exiting.connect(func() -> void: viewport.size_changed.disconnect(refit))
 	if backdrop:
 		frame.add_child(backdrop)
 	frame.add_child(AppTheme.centered(card, max_width))

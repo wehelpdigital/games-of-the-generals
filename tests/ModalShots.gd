@@ -102,6 +102,12 @@ func _menus(ui: UIRoot) -> void:
 	if _wanted("05_hometown"):
 		LocationPicker.open(ui)
 		await _shot("05_hometown", 1.0)
+		# The browser's toolbar shows while it's open (the screen gets 50 px shorter): it still fits.
+		var window := get_window().size
+		get_window().size = window - Vector2i(0, 50)
+		await _shot("05b_hometown_toolbar", 0.8)
+		get_window().size = window
+		await frames(5)
 		ui.close_dialog()
 	if _wanted("06_guild_create"):
 		var major := _profile.duplicate(true)

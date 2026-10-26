@@ -433,7 +433,7 @@ func _fit_column() -> void:
 		var height := 0.0
 		var shown := 0
 		for child in _column.get_children():
-			if child is Control and (child as Control).visible:
+			if child is Control and (child as Control).visible and child != _taunt_menu:  # The open menu sizes itself.
 				height += (child as Control).get_combined_minimum_size().y
 				shown += 1
 		height += _column.get_theme_constant("separation") * maxi(shown - 1, 0)

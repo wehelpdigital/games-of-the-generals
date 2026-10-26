@@ -9,6 +9,8 @@ extends SmokeTestBase
 ## - Back (UIRoot.go_back, NOTIFICATION_WM_GO_BACK_REQUEST): skips a battle clip; closes the top
 ##   dialog through its own Cancel; a screen's Back goes back; in a match it asks before leaving;
 ##   at home it asks before quitting; the project doesn't quit on back by itself.
+## - On-screen keyboard (UIRoot.follow_keyboard with a pretend keyboard height): the UI slides up so
+##   the login field being typed in shows above it, and back down when it closes.
 
 const NO_CUTOUT := Vector4(-1, -1, -1, -1)
 
@@ -25,6 +27,7 @@ func _ready() -> void:
 	SafeArea.simulate(NO_CUTOUT, get_tree())
 	await frames(3)
 	await _back_button(ui)
+	await _keyboard(ui)
 	finish()
 
 
@@ -127,6 +130,36 @@ func _back_button(ui: UIRoot) -> void:
 	GameSession.leave()
 	ui.back_to_menu()
 	await frames(3)
+
+
+func _keyboard(ui: UIRoot) -> void:
+	ui.show_screen("auth", {"next": "home", "mode": "login"})
+	await frames(4)
+	var field: LineEdit = null
+	for node: Node in ui.screen("auth").find_children("*", "LineEdit", true, false):
+		var edit := node as LineEdit
+		if edit.is_visible_in_tree() and (field == null or edit.get_global_rect().end.y > field.get_global_rect().end.y):
+			field = edit  # The lowest field: the one a keyboard covers first.
+	check(field != null, "the login screen has a text field")
+	if field == null:
+		return
+	field.grab_focus()
+	await frames(1)
+	var window := Vector2(get_window().size)
+	var keyboard := int(window.y * 0.55)  # A landscape phone's keyboard covers about half the screen.
+	ui.follow_keyboard(keyboard)
+	await frames(1)
+	var keyboard_top := (window.y - keyboard) * get_viewport().get_visible_rect().size.y / window.y
+	var shown := field.get_global_rect().end.y + ui.offset.y  # Where it is on the display now.
+	check(SafeArea.pan > 0.0 and shown <= keyboard_top + 1.0,
+		"with the keyboard up the UI slides up %d px so the field shows above it (bottom %d, keyboard from %d)" % [SafeArea.pan, shown, keyboard_top])
+	check(is_equal_approx(ui.offset.y, SafeArea.insets.y - SafeArea.pan), "the UI layer moved with it")
+	ui.follow_keyboard(0)
+	await frames(1)
+	check(SafeArea.pan == 0.0 and is_equal_approx(ui.offset.y, SafeArea.insets.y), "the keyboard closes: the UI slides back down")
+	field.release_focus()
+	ui.show_screen("title")
+	await frames(2)
 
 
 func _first(node: Node, type: String) -> Control:

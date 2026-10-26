@@ -19,6 +19,7 @@ extends RefCounted
 ## - Everywhere else (desktop, the web build): none.
 
 signal changed
+signal panned  ## The keyboard pan moved (fitted layers follow).
 
 ## Room kept at both short ends of a landscape phone for its rounded corners: with the screens' own
 ## margins, a corner button stays inside a ~45 dp corner radius. Only on phones of 18:9 and longer
@@ -32,6 +33,9 @@ const POLL_SECONDS := 0.5
 
 ## The insets in UI pixels (the root viewport's canvas coordinates): left, top, right, bottom.
 static var insets := Vector4.ZERO
+## How far fitted layers are moved up (UI pixels) so a text field shows above the on-screen keyboard
+## (UIRoot.follow_keyboard). 0 normally.
+static var pan := 0.0
 static var _simulated := Vector4(-1, -1, -1, -1)  # Window pixels; x < 0: not simulated.
 static var _arg_read := false
 static var _signals: SafeArea
@@ -84,6 +88,14 @@ static func display_rect(node: Node = null) -> Rect2:
 	return Rect2(-Vector2(insets.x, insets.y), _view(node))
 
 
+## Moves fitted layers up by `value` UI pixels (0 puts them back).
+static func set_pan(value: float) -> void:
+	if is_equal_approx(value, pan):
+		return
+	pan = value
+	signals().panned.emit()
+
+
 static func has_insets() -> bool:
 	return insets != Vector4.ZERO
 
@@ -94,14 +106,14 @@ static func fit_layer(layer: CanvasLayer, root: Control) -> void:
 	var fit := func() -> void:
 		if not is_instance_valid(layer) or not is_instance_valid(root):
 			return
-		layer.offset = Vector2(insets.x, insets.y)
+		layer.offset = Vector2(insets.x, insets.y - pan)
 		root.set_anchors_preset(Control.PRESET_FULL_RECT)
 		root.offset_left = 0.0
 		root.offset_top = 0.0
 		root.offset_right = -(insets.x + insets.z)
 		root.offset_bottom = -(insets.y + insets.w)
 	fit.call()
-	_follow(root, fit)
+	_follow(root, fit, signals().panned)
 
 
 ## Stretches `control` (anchored to the whole of a parent that fills the safe rectangle) past the
@@ -138,18 +150,20 @@ static func inset(control: Control) -> void:
 ## A viewport position (an _input event's, or Camera3D's) in the coordinates of controls under a
 ## layer that fit_layer() moved.
 static func to_layer(point: Vector2) -> Vector2:
-	return point - Vector2(insets.x, insets.y)
+	return point - Vector2(insets.x, insets.y - pan)
 
 
-## Keeps calling `fit` on `changed` while `node` is in the tree.
-static func _follow(node: Node, fit: Callable) -> void:
+## Keeps calling `fit` on `changed` (and on `also`, when given) while `node` is in the tree.
+static func _follow(node: Node, fit: Callable, also: Signal = Signal()) -> void:
 	var hook := func() -> void:
-		if not signals().changed.is_connected(fit):
-			signals().changed.connect(fit)
+		for sig: Signal in [signals().changed, also]:
+			if not sig.is_null() and not sig.is_connected(fit):
+				sig.connect(fit)
 		fit.call()
 	var unhook := func() -> void:
-		if signals().changed.is_connected(fit):
-			signals().changed.disconnect(fit)
+		for sig: Signal in [signals().changed, also]:
+			if not sig.is_null() and sig.is_connected(fit):
+				sig.disconnect(fit)
 	node.tree_entered.connect(hook)
 	node.tree_exiting.connect(unhook)
 	if node.is_inside_tree():

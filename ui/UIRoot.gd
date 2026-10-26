@@ -87,6 +87,7 @@ func _ready() -> void:
 		poll.autostart = true
 		poll.timeout.connect(func() -> void: SafeArea.apply(get_tree()))
 		add_child(poll)
+	set_process(OS.has_feature("mobile") and not OS.has_feature("web"))  # follow_keyboard()
 
 	_settings.load(SETTINGS_FILE)
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), bool(setting("sound_off", false)))
@@ -352,6 +353,27 @@ func _thaw() -> void:
 	if _still != null:
 		_still.queue_free()
 		_still = null
+
+
+func _process(_delta: float) -> void:
+	follow_keyboard(DisplayServer.virtual_keyboard_get_height())
+
+
+## Android and iOS: the on-screen keyboard covers the bottom of the game (the window keeps its size).
+## While it's up, the interface slides up just enough for the text field being typed in to show
+## above it (login, chat, search), and back down when it closes. `keyboard`: its height in window
+## pixels (DisplayServer.virtual_keyboard_get_height(); tests pass their own).
+func follow_keyboard(keyboard: int) -> void:
+	var want := 0.0
+	var field := get_viewport().gui_get_focus_owner()
+	if keyboard > 0 and (field is LineEdit or field is TextEdit) and field.is_visible_in_tree():
+		var window := Vector2(get_window().size)
+		var k := get_viewport().get_visible_rect().size.y / maxf(window.y, 1.0)  # UI px per window px.
+		var keyboard_top := (window.y - keyboard) * k
+		var rect := field.get_global_rect()  # In this layer's coordinates, which the pan doesn't change.
+		var bottom := rect.end.y + SafeArea.insets.y + 12.0  # Where it shows unpanned, and a gap.
+		want = clampf(bottom - keyboard_top, 0.0, maxf(rect.position.y + SafeArea.insets.y - 8.0, 0.0))
+	SafeArea.set_pan(roundf(want))  # Follows the keyboard as it slides in and out.
 
 
 ## The safe area moved (a phone turned over, or the system reported its cutout late): screens lay

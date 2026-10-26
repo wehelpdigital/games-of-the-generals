@@ -22,8 +22,15 @@ const BACK_STAR := preload("res://assets/brand/layers/star.png")
 const COMPACT_WIDTH := 120.0
 const MIN_FONT_SIZE := 6  ## Small cards in wide theme fonts shrink their text this far before clipping.
 const TAP_SLOP := 14.0  ## A press that ends further than this from where it began was a drag, not a tap.
+## Illustrations are big (448x336, about 0.6 MB each in video memory with mipmaps) and the binder
+## and the picker show all 222 cards: a card loads its art when it comes within ART_NEAR px of the
+## screen and lets it go after ART_RELEASE seconds further away (or hidden), so phones with 2-3 GB
+## only hold what's on screen.
+const ART_NEAR := 240.0
+const ART_RELEASE := 4.0
+const ART_CHECK := 0.2  ## Seconds between those checks.
 
-static var _art_cache: Dictionary = {}
+static var _art_cache: Dictionary = {}  # powerup id -> WeakRef to its illustration (cards hold their own)
 
 var _press_at := Vector2(-1.0, -1.0)  # Where the pointer went down on the card (for taps).
 
@@ -51,6 +58,10 @@ var _hovered := false
 var _tween: Tween
 var _base := Vector2.ZERO  ## Where the face rests inside the slot (centred when the slot is bigger).
 var _price_tag: PanelContainer  ## The coin and price on a locked card.
+var _art: Texture2D  ## The illustration while the card is on or near the screen.
+var _art_dropped: Texture2D  ## Let go of a frame after the redraw that stopped using it.
+var _art_clock := 0.0
+var _art_away := 0.0
 
 
 func _init(powerup_id := "", width := 180.0, down := false) -> void:
@@ -96,6 +107,7 @@ func _init(powerup_id := "", width := 180.0, down := false) -> void:
 
 func _ready() -> void:
 	_layout()
+	set_process(true)
 
 
 ## The card's width; its height follows the 5:7 shape.
@@ -106,6 +118,9 @@ func set_card_width(width: float) -> void:
 
 
 func set_id(powerup_id: String) -> void:
+	if powerup_id != id:
+		_art_dropped = _art
+		_art = null
 	id = powerup_id
 	_layout()
 
@@ -192,6 +207,38 @@ func slam() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_SCROLL_BEGIN:
 		_press_at = Vector2(-1.0, -1.0)
+	elif what == NOTIFICATION_VISIBILITY_CHANGED:
+		_art_clock = ART_CHECK  # Shown or hidden: look at once.
+		set_process(true)
+
+
+## Loads the illustration when the card comes near the screen, lets it go a while after it left.
+func _process(delta: float) -> void:
+	_art_dropped = null  # The redraw without it has happened.
+	_art_clock += delta
+	if _art_clock < ART_CHECK:
+		return
+	var elapsed := _art_clock
+	_art_clock = 0.0
+	if _near_screen():
+		_art_away = 0.0
+		if _art == null and not face_down and id != "":
+			_art = art(id)
+			if _art and face:
+				face.queue_redraw()
+	elif _art != null:
+		_art_away += elapsed
+		if _art_away >= ART_RELEASE:
+			_art_dropped = _art  # Kept until the face is redrawn without it.
+			_art = null
+			if face:
+				face.queue_redraw()
+	elif not is_visible_in_tree():
+		set_process(false)  # Hidden with nothing to let go: no frames needed until it shows again.
+
+
+func _near_screen() -> bool:
+	return is_visible_in_tree() and get_global_rect().intersects(SafeArea.display_rect(self).grow(ART_NEAR))
 
 
 ## A tap: pressed and let go in about the same place. A finger that drags the list the card is in
@@ -457,7 +504,9 @@ func _draw_face() -> void:
 	var art: Rect2 = r["art"]
 	var art_radius := radius * 0.45
 	var shape := _rounded(art, art_radius)
-	var tex := art(id)
+	if _art == null and not face_down and _near_screen():
+		_art = art(id)  # On screen at its first drawing: no placeholder flash.
+	var tex := _art
 	if tex:
 		var uv := _crop(art.size, Vector2(tex.get_size()))
 		var uvs := PackedVector2Array()
@@ -550,9 +599,15 @@ static func _rounded(rect: Rect2, radius: float) -> PackedVector2Array:
 	return points
 
 
-## The card's illustration (assets/powerups/art), or null.
+## The card's illustration (assets/powerups/art), or null. Shared while something holds it (the
+## cache only keeps weak references, so art nobody shows is freed).
 static func art(powerup_id: String) -> Texture2D:
-	if not _art_cache.has(powerup_id):
+	var ref: WeakRef = _art_cache.get(powerup_id)
+	var tex: Texture2D = ref.get_ref() if ref else null
+	if tex == null:
 		var path := "res://assets/powerups/art/%s.webp" % powerup_id
-		_art_cache[powerup_id] = load(path) if ResourceLoader.exists(path) else null
-	return _art_cache[powerup_id]
+		if not ResourceLoader.exists(path):
+			return null
+		tex = load(path)
+		_art_cache[powerup_id] = weakref(tex)
+	return tex

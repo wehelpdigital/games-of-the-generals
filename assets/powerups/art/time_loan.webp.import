@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/time_loan.webp-ae8a2fe1c0a30d7c7417e4de40d9fb
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

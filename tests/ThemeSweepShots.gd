@@ -56,7 +56,6 @@ func _ready() -> void:
 	ServerConfig.values["maintenance_message"] = ""
 	ServerConfig.values["shop_test_mode"] = true  # Everything owned: full grids, the longest taunt menu.
 	ServerConfig.values["google_login"] = true
-	ApiManager.apply_play_pass(PassShots._pass(5))
 
 	for id: String in _themes:
 		if not UiThemes.has(id):

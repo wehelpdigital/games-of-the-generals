@@ -1,7 +1,6 @@
 extends "res://tests/EconomyShots.gd"
 ## Every dialog, sheet and popup one after another, with fake data, for checking that each fits the
-## screen (landscape phones above all): Settings (top and Music), the daily reward, the Commander
-## Pass upgrade and coming-soon sheets, share, hometown, guild charter, a shop item, DMs with the
+## screen (landscape phones above all): Settings (top and Music), the daily reward, share, hometown, guild charter, a shop item, DMs with the
 ## GIF and emoji pickers, notifications, a player card and its report form, the level-up moment,
 ## log out, Quick Match, a powerup card, a locked room, the match's leave / resign / Simple view /
 ## taunts / rules / game over / recap / cancelled cards, match chat, Invite a friend, Boot Camp's
@@ -11,7 +10,6 @@ extends "res://tests/EconomyShots.gd"
 ## Files are prefixed with the window size. --only=<prefix> renders a subset. --audit prints
 ## OVERFLOW / TOO WIDE (LayoutAudit.report) and DIALOG SCROLLS / DIALOG EDGE (LayoutAudit.dialogs).
 
-const PassShots := preload("res://tests/PlayPassShots.gd")
 const FRIEND := {"id": 7, "username": "maria_clara", "rank_tier": 9, "avatar_url": "fake/avatar/1.png", "status": "online"}
 
 var _audit := false
@@ -50,7 +48,6 @@ func _ready() -> void:
 	ServerConfig.values["season"] = null
 	ServerConfig.values["maintenance_message"] = ""
 	ServerConfig.values["shop_test_mode"] = false
-	ApiManager.apply_play_pass(PassShots._pass(5))
 
 	await _menus(ui)
 	await _social(ui)
@@ -88,14 +85,6 @@ func _menus(ui: UIRoot) -> void:
 			claim.pressed.emit()
 		await _shot("02b_daily_claimed", 1.4)
 		ui.close_dialog()
-	if _wanted("03_upgrade"):
-		ApiManager.apply_play_pass(PassShots._pass(0))
-		UpgradeDialog.open(ui, PlayPass.RANKED)
-		await _shot("03_upgrade", 0.9)
-		CommanderPassSheet.open(ui)
-		await _shot("03b_coming_soon", 0.9)
-		ui.close_dialog()
-		ApiManager.apply_play_pass(PassShots._pass(5))
 	if _wanted("04_share"):
 		ShareSheet.open(ui)
 		await _shot("04_share", 0.8)

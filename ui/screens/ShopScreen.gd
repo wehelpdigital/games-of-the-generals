@@ -785,7 +785,7 @@ func _board_showcase(slug: String) -> PanelContainer:
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.add_child(title)
 	info.add_child(ProfileUi.wrap(FeaturedBoards.blurb(slug), 16))
-	info.add_child(EconomyUi.coin_text(_set_price_text(slug), 16, AppTheme.INK))
+	info.add_child(ProfileUi.wrap(_set_price_text(slug), 16))
 	var actions := HFlowContainer.new()
 	actions.add_theme_constant_override("h_separation", 8)
 	actions.add_theme_constant_override("v_separation", 8)
@@ -802,9 +802,10 @@ func _set_price_text(slug: String) -> String:
 		return "%d items. Test mode: the whole set is free." % count
 	if FeaturedBoards.owns_all(slug):
 		return "%d items. You own the whole set." % count
-	var text := "Set price %s %s (%s %s one by one)" % [EconomyUi.COIN, ProfileUi.grouped(FeaturedBoards.set_price(slug)), EconomyUi.COIN, ProfileUi.grouped(FeaturedBoards.items_value(slug, true))]
+	var text := "Set price %s (%s one by one)" % [Store.item_price_text("bundle", slug), CosmeticCatalog.usd(FeaturedBoards.items_value_cents(slug, true))]
 	var owned := FeaturedBoards.owned_count(slug)
-	return text + (".  You own %d of %d." % [owned, count] if owned > 0 else ".  %d items." % count)
+	text += ".  You own %d of %d." % [owned, count] if owned > 0 else ".  %d items." % count
+	return text if Store.native() else text + "  Sold in the Android app."
 
 
 ## The set's buttons: Buy the set, Wear the set or Wear what I own, then Try on My Board.
@@ -813,14 +814,14 @@ func _board_actions(slug: String, height: float) -> Array:
 	var main: Button
 	if FeaturedBoards.owns_all(slug):
 		main = AppTheme.button("Wear the set", "Success", _wear_set.bind(slug), height)
-	elif not ApiManager.is_logged_in():
-		main = AppTheme.button("Log in to buy", "Secondary", func() -> void: ui.require_login("shop"), height)
 	elif not FeaturedBoards.available(slug):
 		main = AppTheme.button("Returns %s" % Seasons.returns_text(FeaturedBoards.season_of(slug)), "Ghost", Callable(), height)
 		main.disabled = true
+	elif Store.native() and not ApiManager.is_logged_in():
+		main = AppTheme.button("Log in to buy", "Secondary", func() -> void: ui.require_login("shop"), height)
 	else:
-		main = AppTheme.button("Buy the set", "Primary", _buy_set.bind(slug), height)
-		EconomyUi.coin_button_text(main, "Buy the set  ·  %s %s" % [EconomyUi.COIN, ProfileUi.grouped(FeaturedBoards.set_price(slug))])
+		# The price, in the Android app a purchase; elsewhere it says where the set is sold.
+		main = AppTheme.button(Store.buy_label("Buy the set", Store.item_price_text("bundle", slug)), "Primary" if Store.native() else "Secondary", _buy_set.bind(slug), height)
 		main.disabled = _buying
 	list.append(main)
 	if not FeaturedBoards.owns_all(slug) and FeaturedBoards.owned_count(slug) > 0:
@@ -836,14 +837,10 @@ func _buy_set(slug: String) -> void:
 		return
 	_buying = true
 	_refresh()
-	var res: Dictionary = await Loadout.buy("bundle", slug)
+	var res: Dictionary = await Store.buy_item(ui, "bundle", slug)  # Says itself what went wrong.
 	_buying = false
 	if res.ok:
 		ui.toast("Unlocked the %s set! Tap Wear the set to put it on." % FeaturedBoards.name_of(slug), AppTheme.MINT)
-	elif res.status == 401:
-		ui.require_login("shop")
-	else:
-		ui.toast(str(res.get("error", "")) if str(res.get("error", "")) != "" else "Not enough credits.", AppTheme.RED)
 	_refresh()
 
 
@@ -1022,7 +1019,8 @@ func _dot(color: Color) -> Control:
 	return dot
 
 
-## The coin and "900", "Owned", "In use" or "Back Oct 15" (back on sale), to the right of the rarity.
+## "$3.00" (the local price in the Android app), "Free", "Owned", "In use" or "Back Oct 15" (back on
+## sale), to the right of the rarity.
 func _price_label(category: String, slug: String) -> Control:
 	var text := ""
 	var color := AppTheme.INK
@@ -1036,13 +1034,15 @@ func _price_label(category: String, slug: String) -> Control:
 		text = "Back %s" % Loadout.returns_text(category, slug)
 		color = AppTheme.MUTED
 	else:
-		return EconomyUi.coins(Loadout.price(category, slug), 15, color)
+		var cents := Store.item_cents(category, slug)
+		text = Store.price_text(cents) if cents > 0 else "Free"
 	var label := AppTheme.label(text, "", 15, color)
 	label.add_theme_font_override("font", AppTheme.heading_font())
 	return label
 
 
-## The main button: Buy, Owned (opens My Board), Returns on a date, or Log in to buy.
+## The main button: Buy (the price), Owned (opens My Board), Returns on a date, or Log in to buy.
+## Outside the Android app a paid item's button shows its price and that it's sold in the app.
 func _action(category: String, slug: String, height: float) -> Button:
 	var b: Button
 	if category == "ui_theme" and Loadout.owns(category, slug):
@@ -1058,17 +1058,23 @@ func _action(category: String, slug: String, height: float) -> Button:
 			verb = "In your mix"
 		b = AppTheme.button(verb, "Ghost", _use_on_board.bind(category, slug), height)
 		b.disabled = category == "taunt"
-	elif not ApiManager.is_logged_in():
-		b = AppTheme.button("Log in to buy", "Secondary", func() -> void: ui.require_login("shop"), height)
 	elif not Loadout.available(category, slug):
 		b = AppTheme.button("Returns %s" % Loadout.returns_text(category, slug), "Ghost", Callable(), height)
 		b.disabled = true
+	elif Store.item_cents(category, slug) <= 0:
+		b = AppTheme.button("Get it free", "Primary", _buy.bind(category, slug), height)  # An admin made it free.
+		b.disabled = _buying
+	elif Store.native() and not ApiManager.is_logged_in():
+		b = AppTheme.button("Log in to buy", "Secondary", func() -> void: ui.require_login("shop"), height)
 	else:
-		b = AppTheme.button("Buy", "Primary", _buy.bind(category, slug), height)
+		var words := Store.buy_label("Buy", Store.item_price_text(category, slug))
+		if height < 50.0 and not Store.native():
+			words = "Android app"  # A card's button: its price is right above it.
+		elif ProfileUi.narrow and height < 50.0:
+			words = "Buy"  # A narrow card's button is short (its price is above).
+		b = AppTheme.button(words, "Primary" if Store.native() else "Secondary", _buy.bind(category, slug), height)
 		b.disabled = _buying
 		b.add_theme_font_size_override("font_size", 17)
-		if not (ProfileUi.narrow and height < 50.0):  # A narrow card's button just says Buy (its price is above).
-			EconomyUi.coin_button_text(b, "Buy  ·  %s %s" % [EconomyUi.COIN, ProfileUi.grouped(Loadout.price(category, slug))])
 		return b
 	b.add_theme_font_size_override("font_size", 17)
 	return b
@@ -1085,16 +1091,12 @@ func _buy(category: String, slug: String) -> void:
 		return
 	_buying = true
 	_refresh()
-	var res: Dictionary = await Loadout.buy(category, slug)
+	var res: Dictionary = await Store.buy_item(ui, category, slug)  # Says itself what went wrong.
 	_buying = false
 	var item := CosmeticCatalog.info(category, slug)
 	if res.ok:
 		var next := "Tap Use to switch to it." if category == "ui_theme" else "Wear it on My Board."
 		ui.toast("Unlocked %s! %s" % [str(item.get("name", slug)), next], AppTheme.MINT)
-	elif res.status == 401:
-		ui.require_login("shop")
-	else:
-		ui.toast(str(res.get("error", "")) if str(res.get("error", "")) != "" else "Not enough credits.", AppTheme.RED)
 	_refresh()
 	_refresh_sheet()
 

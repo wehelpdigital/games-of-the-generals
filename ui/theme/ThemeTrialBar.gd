@@ -63,24 +63,24 @@ func _refresh() -> void:
 	if Loadout.owns("ui_theme", _id):
 		_main.theme_type_variation = "SuccessButton"
 		EconomyUi.coin_button_text(_main, "Keep it")
-	elif not ApiManager.is_logged_in():
+	elif Store.native() and not ApiManager.is_logged_in():
 		_main.theme_type_variation = "SecondaryButton"
 		EconomyUi.coin_button_text(_main, "Log in to buy")
 	else:
-		_main.theme_type_variation = "PrimaryButton"  # Before the words: the coin text takes its look.
-		EconomyUi.coin_button_text(_main, "Buy  ·  %s %s" % [EconomyUi.COIN, AppTheme.num(Loadout.price("ui_theme", _id))])
+		_main.theme_type_variation = "PrimaryButton" if Store.native() else "SecondaryButton"
+		EconomyUi.coin_button_text(_main, Store.buy_label("Buy", Store.item_price_text("ui_theme", _id)))
 	_main.disabled = _buying
 
 
 func _on_main() -> void:
 	if Loadout.owns("ui_theme", _id):
 		_ui.end_ui_theme_trial(true)
-	elif not ApiManager.is_logged_in():
+	elif Store.native() and not ApiManager.is_logged_in():
 		_ui.require_login("shop")
 	elif not _buying:
 		_buying = true
 		_refresh()
-		var res: Dictionary = await Loadout.buy("ui_theme", _id)
+		var res: Dictionary = await Store.buy_item(_ui, "ui_theme", _id)  # Says itself what went wrong.
 		_buying = false
 		if not is_inside_tree():
 			return
@@ -88,5 +88,4 @@ func _on_main() -> void:
 			_ui.toast("Unlocked %s!" % UiThemes.display_name(_id), AppTheme.MINT)
 			_ui.end_ui_theme_trial(true)
 		else:
-			_ui.toast(str(res.get("error", "")) if str(res.get("error", "")) != "" else "Not enough credits.", AppTheme.RED)
 			_refresh()

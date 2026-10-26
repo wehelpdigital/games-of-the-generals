@@ -4,8 +4,10 @@ extends Node
 ## account so opponents see the visible ones online (auras, territory, chips, shapes, toppers...).
 ##
 ## Shop state lives here too: which items the player owns and what they cost, from the server
-## (GET /api/shop/items, /api/shop/inventory). While the admin keeps the shop in test mode
-## (ServerConfig "shop_test_mode") everything is free, owned and equippable without logging in.
+## (GET /api/shop/items, /api/shop/inventory). Cosmetics cost real money (US cents, see
+## CosmeticCatalog.price_cents; bought through Store) and the basic ones are free. While the admin
+## keeps the shop in test mode (ServerConfig "shop_test_mode") everything is free, owned and
+## equippable without logging in.
 
 signal changed(category: String, slug: String)
 signal toppers_changed
@@ -38,7 +40,6 @@ const PERSONAL := ["ui_theme"]
 ## on both players' screens (Board3D.pick_for_clash). items[category] stays the first of them.
 const POOLS := {"kill": "kills", "clip": "clips"}
 const MAX_POOL := 12
-const RARITY_PRICES := {"common": 300, "rare": 900, "epic": 1800, "legendary": 3000}
 const FLAG_DIR := "user://flags"
 
 var items: Dictionary = _fresh()
@@ -72,7 +73,9 @@ func _on_auth_changed(logged_in: bool) -> void:
 	if logged_in:
 		_adopt_account_theme()
 		_push()
-	refresh_shop()
+	await refresh_shop()
+	if logged_in and Store.native():
+		Store.restore(null, true)  # Purchases a closed app never finished, No Ads on a new device.
 
 
 func get_item(category: String) -> String:
@@ -216,18 +219,25 @@ func test_mode() -> bool:
 
 
 func owns(category: String, slug: String) -> bool:
-	if test_mode() or slug == DEFAULTS.get(category):
+	if test_mode() or CosmeticCatalog.is_free(category, slug):
 		return true
 	var key := "%s/%s" % [category, slug]
 	return _owned.has(key) or bool(shop_items.get(key, {}).get("is_default", false))
 
 
-## Price in credits: the server's, else the rarity default.
-func price(category: String, slug: String) -> int:
+## Price in US cents: the server's (admins can override it), else the catalogue's. 0 for the basic
+## items. A Featured Board's full price (FeaturedBoards.set_cents is what this player would pay).
+func price_cents(category: String, slug: String) -> int:
+	if category != "bundle" and CosmeticCatalog.is_free(category, slug):
+		return 0
 	var server: Dictionary = shop_items.get("%s/%s" % [category, slug], {})
-	if server.has("price") and server["price"] != null:
-		return int(server["price"])
-	return RARITY_PRICES.get(str(CosmeticCatalog.info(category, slug).get("rarity", "common")), 300)
+	if bool(server.get("is_default", false)):
+		return 0
+	if server.get("price_cents") != null and int(server["price_cents"]) > 0:
+		return int(server["price_cents"])
+	if category == "bundle":
+		return FeaturedBoards.default_cents(slug)
+	return CosmeticCatalog.price_cents(category, slug)
 
 
 ## Server info for an item ({featured, season, available_until, ...}) or {}.
@@ -292,12 +302,15 @@ func refresh_shop() -> void:
 						_owned["%s/%s" % [category, str(slug)]] = true
 			if inv.data.has("test_mode"):
 				_server_test_mode = bool(inv.data["test_mode"])
+			_take_ad_free(inv.data)
 			_shop_loaded = true
 	_enforce_ownership()
 	shop_updated.emit()
 
 
-## Coroutine: buys an item. Returns the request result ({ok, status, error...}).
+## Coroutine: claims an item that costs nothing here: everything while the shop is in test mode,
+## and the free basic items (paid ones go through Store.buy_item, which ends in grant()). Returns
+## the request result ({ok, status, error...}).
 func buy(category: String, slug: String) -> Dictionary:
 	if not ApiManager.is_logged_in():
 		return {"ok": false, "status": 401, "data": {}, "error": "Log in to buy."}
@@ -310,6 +323,28 @@ func buy(category: String, slug: String) -> Dictionary:
 		ApiManager.fetch_user()
 		shop_updated.emit()
 	return res
+
+
+## Takes a new inventory from the server (a verified store purchase or a restore: the same shape as
+## GET /api/shop/inventory) and tells the screens.
+func apply_inventory(data: Dictionary) -> void:
+	var owned: Variant = data.get("owned")
+	if owned is Dictionary:
+		_owned.clear()
+		for category: String in owned:
+			for slug: Variant in owned[category]:
+				_owned["%s/%s" % [category, str(slug)]] = true
+		_shop_loaded = true
+	if data.has("test_mode"):
+		_server_test_mode = bool(data["test_mode"])
+	_take_ad_free(data)
+	shop_updated.emit()
+
+
+## No Ads rides on the inventory too: the account follows it.
+func _take_ad_free(data: Dictionary) -> void:
+	if data.has("ad_free") and ApiManager.is_logged_in() and bool(data["ad_free"]) != bool(ApiManager.user.get("ad_free", false)):
+		ApiManager._merge_user({"ad_free": bool(data["ad_free"])})
 
 
 ## Outside test mode, items equipped while everything was free fall back to defaults once the

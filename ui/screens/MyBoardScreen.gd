@@ -1112,9 +1112,8 @@ func _show_try_actions() -> void:
 		action = AppTheme.button("Back %s" % Loadout.returns_text(category, slug), "Ghost", Callable(), 42)
 		action.disabled = true
 	else:
-		action = AppTheme.button("Buy", "Primary", _buy_tried, 42)
+		action = AppTheme.button(Store.buy_label("Buy", Store.item_price_text(category, slug)), "Primary" if Store.native() else "Secondary", _buy_tried, 42)
 		action.add_theme_font_size_override("font_size", 16)
-		EconomyUi.coin_button_text(action, "Buy  ·  %s %s" % [EconomyUi.COIN, ProfileUi.grouped(Loadout.price(category, slug))])
 		action.disabled = _buying
 	if action != null:
 		action.add_theme_font_size_override("font_size", 16)
@@ -1131,9 +1130,8 @@ func _show_look_actions(slug: String) -> void:
 	if FeaturedBoards.owns_all(slug):
 		buttons.append(AppTheme.button("Wear the set", "Success", _wear_tried, 42))
 	else:
-		var buy := AppTheme.button("Buy the set", "Primary", _buy_tried, 42)
+		var buy := AppTheme.button(Store.buy_label("Buy the set", Store.item_price_text("bundle", slug)), "Primary" if Store.native() else "Secondary", _buy_tried, 42)
 		buy.add_theme_font_size_override("font_size", 16)
-		EconomyUi.coin_button_text(buy, "Buy the set  ·  %s %s" % [EconomyUi.COIN, ProfileUi.grouped(FeaturedBoards.set_price(slug))])
 		buy.disabled = _buying or not FeaturedBoards.available(slug)
 		buttons.append(buy)
 		if FeaturedBoards.owned_count(slug) > 0:
@@ -1164,15 +1162,14 @@ func _buy_tried() -> void:
 	_show_try_actions()
 	var pair := _trying.duplicate()
 	var look: bool = pair[0] == "look"
-	var res: Dictionary = await Loadout.buy("bundle" if look else pair[0], pair[1])
+	var res: Dictionary = await Store.buy_item(ui, "bundle" if look else pair[0], pair[1])  # Says itself what went wrong.
 	_buying = false
 	if res.ok:
 		var title: String = FeaturedBoards.name_of(pair[1]) + " set" if look else str(CosmeticCatalog.info(pair[0], pair[1]).get("name", pair[1]))
 		ui.toast("Unlocked %s!" % title, AppTheme.MINT)
 		if not _trying.is_empty() and _trying[1] == pair[1]:
 			_wear_tried()
-	else:
-		ui.toast(str(res.get("error", "")) if str(res.get("error", "")) != "" else "Not enough credits.", AppTheme.RED)
+	elif not _trying.is_empty():
 		_show_try_actions()
 
 

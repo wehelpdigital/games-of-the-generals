@@ -1,6 +1,7 @@
 extends Screen
 ## Settings: interface theme, graphics quality, text size, battle clips, opponent taunts, ambience,
-## sound and volume (plus a Sound test page with every sound), the music theme and the Credits. Every choice is saved
+## sound and volume (plus a Sound test page with every sound), the music theme, purchases (No Ads and
+## Restore purchases, in the Android app) and the Credits. Every choice is saved
 ## in user://settings.cfg and applies right away. Opened from the gear button on the title screen
 ## and the dashboard; Back returns to wherever it was opened from.
 
@@ -15,6 +16,7 @@ var _group := ""  # The UiThemes group whose themes the picker shows.
 var _group_buttons := {}
 var _choices: Array[Button] = []  # Graphics and text size buttons, slimmed on phones.
 var _music_rows := {}  # Music theme id -> {"panel", "check", "play", "glyph"}
+var _purchases: VBoxContainer  # No Ads and Restore purchases (the Android app only).
 
 
 func _ready() -> void:
@@ -63,6 +65,9 @@ func _ready() -> void:
 
 	_build_music(body)
 
+	_purchases = AppTheme.vbox(10)
+	body.add_child(_purchases)
+
 	body.add_child(ProfileUi.eyebrow("About"))
 	body.add_child(AppTheme.button("Credits", "Ghost", func() -> void: ui.show_screen("credits", {"back": "settings"}), 48))
 
@@ -70,15 +75,52 @@ func _ready() -> void:
 	Loadout.shop_updated.connect(func() -> void:
 		if visible:
 			_fill_themes())  # Bought or logged in: what you own may have changed.
+	ApiManager.user_updated.connect(func(_user: Dictionary) -> void:
+		if visible:
+			_fill_purchases())  # No Ads bought or restored.
 	_layout()
 
 
 func open(args: Dictionary) -> void:
 	_back = str(args.get("back", _back))  # Coming back from Sound test or Credits keeps the way out.
 	_fill_themes()  # Here, not at boot: the previews load every theme's fonts.
+	_fill_purchases()
 	_layout()
 	_update_graphics_note()
 	AppTheme.pop_in(_page["card"])
+
+
+## Purchases, in the Android app: No Ads ($1, once) or a thank-you once bought, and Restore purchases.
+## Nothing shows where nothing can be bought (the browser has no ads to remove).
+func _fill_purchases() -> void:
+	ProfileUi.clear(_purchases)
+	_purchases.visible = Store.native()
+	if not _purchases.visible:
+		return
+	_purchases.add_child(ProfileUi.eyebrow("Purchases"))
+	if Ads.ad_free():
+		var thanks := AppTheme.pill("NO ADS · THANK YOU!", AppTheme.MINT, AppTheme.INK, 16)
+		thanks.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		_purchases.add_child(thanks)
+		_purchases.add_child(ProfileUi.wrap("Ads are off on every device you play on with this account.", 15, AppTheme.MUTED))
+	else:
+		var buy := AppTheme.button("Remove ads  ·  %s" % Store.remove_ads_text(), "Primary", Callable(), 48)
+		buy.pressed.connect(func() -> void:
+			buy.disabled = true
+			await Store.buy_remove_ads(ui)
+			if is_instance_valid(buy):
+				buy.disabled = false
+				_fill_purchases())
+		_purchases.add_child(buy)
+		_purchases.add_child(ProfileUi.wrap("One payment, no more ads after games, on every device with this account.", 15, AppTheme.MUTED))
+	var restore := AppTheme.button("Restore purchases", "Ghost", Callable(), 46)
+	restore.pressed.connect(func() -> void:
+		restore.disabled = true
+		await Store.restore(ui)
+		if is_instance_valid(restore):
+			restore.disabled = false
+			_fill_purchases())
+	_purchases.add_child(restore)
 
 
 func _layout() -> void:

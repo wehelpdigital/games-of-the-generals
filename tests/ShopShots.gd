@@ -1,7 +1,7 @@
 extends SmokeTestBase
 ## Shop screenshots: the Featured page, a few categories, search, the detail sheet, Try on My
 ## Board (an item, a Battle Clip and a Featured Board), Seasonal and More, then a simulated paid
-## shop (prices, Owned, Log in to buy). Run it at desktop size and again as a phone (--device=phone_portrait
+## shop (US dollar prices, Owned, and outside the Android app "Android app" on the Buy buttons). Run it at desktop size and again as a phone (--device=phone_portrait
 ## with --resolution 390x844). Also exports the catalog for the server when given --catalog=<path>.
 ## Real renderer:
 ##   godot --path . --rendering-driver opengl3 --resolution 1280x720 res://tests/ShopShots.tscn -- --out=<dir> [--audit] [--catalog=<file>]
@@ -10,6 +10,7 @@ extends SmokeTestBase
 
 var _out := "user://shop"
 var _catalog := ""
+var _catalog_only := false  ## With --catalog: export and quit (headless is fine).
 
 
 func _ready() -> void:
@@ -18,6 +19,8 @@ func _ready() -> void:
 			_out = arg.trim_prefix("--out=")
 		elif arg.begins_with("--catalog="):
 			_catalog = arg.trim_prefix("--catalog=")
+		elif arg == "--catalog-only":
+			_catalog_only = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	if not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--api-url=")):
 		ApiManager.base_url = "http://127.0.0.1:9"  # Offline: every request fails fast.
@@ -25,6 +28,9 @@ func _ready() -> void:
 	await boot()
 	if _catalog != "":
 		_export_catalog()
+		if _catalog_only:
+			finish()
+			return
 	_check_themes()
 	var ui: UIRoot = main.get_node("UI")
 	var shop: Screen = ui.screen("shop")
@@ -95,7 +101,7 @@ func _ready() -> void:
 
 	# Paid shop, logged in with 1,200 credits and a couple of owned items.
 	Loadout.set("_server_test_mode", false)
-	Loadout.shop_items["shape/shape_wish_orb"] = {"category": "shape", "item": "shape_wish_orb", "price": 2500, "featured": true}
+	Loadout.shop_items["shape/shape_wish_orb"] = {"category": "shape", "item": "shape_wish_orb", "price_cents": 300, "featured": true}
 	Loadout.set("_owned", {"shape/shape_coin": true, "shape/shape_dice": true})
 	Loadout.set("_shop_loaded", true)
 	Loadout.shop_updated.emit()
@@ -108,7 +114,7 @@ func _ready() -> void:
 	await _shot("shop_sheet_paid", 0.8)
 	shop.call("_try_on_board", "shape", "shape_wish_orb")
 	await _shot("tryon_paid", 1.2)
-	check(_texts(ui.screen("my_board").get("_try_actions") as Control).contains("Buy  ·  "), "paid: the try bar offers Buy with the coin and the price")
+	check(_texts(ui.screen("my_board").get("_try_actions") as Control).contains("$3.00 · Android app"), "paid: the try bar shows the price and that it's sold in the Android app")
 	ui.show_screen("shop")
 	await frames(5)
 	shop.call("_switch", FEATURED_KEY)
@@ -116,7 +122,7 @@ func _ready() -> void:
 	shop.call("_switch", "ui_theme")
 	await _shot("shop_ui_theme_paid", 0.8)
 	var theme_text := _texts(shop.get("_content") as Control)
-	check(theme_text.contains("In use") and theme_text.contains("Buy"), "paid: Cartoon Candy is in use, the others are for sale")
+	check(theme_text.contains("In use") and theme_text.contains("Android app") and theme_text.contains("$2.00"), "paid: Cartoon Candy is in use, the others are for sale (in the Android app)")
 	Loadout.set("_server_test_mode", null)
 	Loadout.set("_owned", {})
 	ApiManager.token = ""
@@ -259,7 +265,9 @@ func _texts(node: Node) -> String:
 
 
 ## docs/cosmetics_catalog.json for the server: {category: {label, items: {slug: {name, rarity, desc,
-## season?, collection?}}}}.
+## price_cents, season?, collection?}}}}. price_cents is the real-money price (CosmeticCatalog,
+## 0 for the free basic items); Featured Boards also list their items' server slugs.
+## Headless export only: godot --headless --path . res://tests/ShopShots.tscn -- --catalog=<file> --catalog-only
 ## Every item has a known theme, every theme a Featured Board, and every set only real items.
 func _check_themes() -> void:
 	var unknown: Array = []
@@ -288,17 +296,18 @@ func _export_catalog() -> void:
 		var items: Dictionary = {}
 		var all := CosmeticCatalog.items(key)
 		for slug: String in all:
-			items[slug] = {"name": str(all[slug].get("name", slug)), "rarity": str(all[slug].get("rarity", "common")), "desc": str(all[slug].get("desc", ""))}
+			items[slug] = {"name": str(all[slug].get("name", slug)), "rarity": str(all[slug].get("rarity", "common")), "desc": str(all[slug].get("desc", "")),
+				"price_cents": CosmeticCatalog.price_cents(key, slug)}
 			if str(all[slug].get("season", "")) != "":
 				items[slug]["season"] = str(all[slug]["season"])  # The server sells it during that occasion.
 			items[slug]["collection"] = CosmeticCatalog.collection_of(key, slug)  # Its shelf on the Themes tab.
 		out[key] = {"label": entry["label"], "items": items}
-	# Featured Boards sell as bundles: the items' server slugs and a price about 20% off.
+	# Featured Boards sell as bundles: the items' server slugs and a price about 20% off ($1 to $5).
 	var bundles: Dictionary = {}
 	for slug: String in FeaturedBoards.all():
 		var set_items: Array = FeaturedBoards.items(slug).map(func(pair: Array) -> String: return FeaturedBoards.server_slug(pair[0], pair[1]))
 		bundles[slug] = {"name": FeaturedBoards.name_of(slug), "rarity": "legendary", "desc": "Featured Board: " + FeaturedBoards.blurb(slug),
-			"collection": FeaturedBoards.theme_of(slug), "items": set_items, "price": FeaturedBoards.default_price(slug)}
+			"collection": FeaturedBoards.theme_of(slug), "items": set_items, "price_cents": FeaturedBoards.default_cents(slug)}
 		if FeaturedBoards.season_of(slug) != "":
 			bundles[slug]["season"] = FeaturedBoards.season_of(slug)
 	out["bundle"] = {"label": "Featured Boards", "items": bundles}

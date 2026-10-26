@@ -6,10 +6,11 @@ extends RefCounted
 ## whole board, try it on My Board, wear the pieces you own, or buy the set as one bundle.
 ##
 ## A set sells on the server as a "bundle" item (category "bundle", metadata.items = the items'
-## server slugs; see the catalog export in tests/ShopShots.gd). Its listed price is about 20% off
-## the items' total and admins can change it; buying charges that price scaled by the share of the
-## set you don't own yet, so items you already have are never paid twice. Holiday sets sell during
-## their occasion, like their items.
+## server slugs; see the catalog export in tests/ShopShots.gd). Its listed price (real money, like
+## every cosmetic: CosmeticCatalog.price_cents) is about 20% off the items' total, to a whole
+## dollar between $1 and $5, and admins can change it; buying charges that price scaled by the share
+## of the set you don't own yet (to a whole dollar, at least $1), so items you already have are never
+## paid twice. Holiday sets sell during their occasion, like their items.
 
 const LOOK_CATEGORIES := ["arena", "board", "territory", "chip", "shape", "icons", "aura", "glow", "move", "trail", "kill", "ambience"]
 const DISCOUNT := 0.8
@@ -224,43 +225,52 @@ static func server_slug(category: String, slug: String) -> String:
 	return slug if category in ["board", "chip"] else "%s.%s" % [category, slug]
 
 
-## The set's catalogue price: 20% off the items' default prices, to the nearest 50 credits.
-static func default_price(slug: String) -> int:
+## The set's catalogue price in US cents: 20% off its items' catalogue prices, to a whole dollar,
+## at least $1 and at most $5 (App\Shop\Pricing::bundleCents on the server does the same).
+static func default_cents(slug: String) -> int:
 	var total := 0
 	for pair: Array in items(slug):
-		total += int(Loadout.RARITY_PRICES.get(str(CosmeticCatalog.info(pair[0], pair[1]).get("rarity", "common")), 300))
-	return int(roundf(total * DISCOUNT / 50.0) * 50.0)
+		total += CosmeticCatalog.price_cents(pair[0], pair[1])
+	return bundle_cents(total)
 
 
-## The full set's price: the server's (admins can change it), else the default.
-static func full_price(slug: String) -> int:
+## 20% off `total` cents, to a whole dollar, between $1 and $5.
+static func bundle_cents(total: int) -> int:
+	var dollars := roundi(total * DISCOUNT / 100.0)
+	return clampi(dollars * 100, CosmeticCatalog.MIN_CENTS, CosmeticCatalog.MAX_CENTS)
+
+
+## The full set's price in cents: the server's (admins can change it), else the default.
+static func full_cents(slug: String) -> int:
 	var server: Dictionary = Loadout.shop_info("bundle", slug)
-	if server.has("price") and server["price"] != null:
-		return int(server["price"])
-	return default_price(slug)
+	if server.get("price_cents") != null and int(server["price_cents"]) > 0:
+		return int(server["price_cents"])
+	return default_cents(slug)
 
 
-## What buying the set costs this player: the full price scaled by the share (by item prices) of
-## the set they don't own yet. The server charges the same.
-static func set_price(slug: String) -> int:
+## What buying the set costs this player, in cents: the full price scaled by the share (by item
+## prices) of the set they don't own yet, to a whole dollar and at least $1 (0 when they own it
+## all). The server charges the same.
+static func set_cents(slug: String) -> int:
 	var total := 0
 	var missing := 0
 	for pair: Array in items(slug):
-		var value := Loadout.price(pair[0], pair[1])
+		var value := Loadout.price_cents(pair[0], pair[1])
 		total += value
 		if not Loadout.owns(pair[0], pair[1]):
 			missing += value
-	if total <= 0:
+	if total <= 0 or missing <= 0:
 		return 0
-	return roundi(float(full_price(slug)) * missing / total)
+	var dollars := roundi(float(full_cents(slug)) * missing / total / 100.0)
+	return clampi(dollars * 100, CosmeticCatalog.MIN_CENTS, CosmeticCatalog.MAX_CENTS)
 
 
-## The full value of the items one by one (shown struck through next to the set price).
-static func items_value(slug: String, missing_only := false) -> int:
+## The full value of the items one by one, in cents (shown next to the set price).
+static func items_value_cents(slug: String, missing_only := false) -> int:
 	var total := 0
 	for pair: Array in items(slug):
 		if not missing_only or not Loadout.owns(pair[0], pair[1]):
-			total += Loadout.price(pair[0], pair[1])
+			total += Loadout.price_cents(pair[0], pair[1])
 	return total
 
 

@@ -12,6 +12,8 @@ const DEFAULTS := {
 	"maintenance_message": "",
 	"season": null,
 	"google_login": false,  # Continue with Google is set up on the server (GoogleSignIn).
+	"store": {"google_play": false, "web": false},  # Which stores can sell now (Store).
+	"ads": {"enabled": true, "android_interstitial": ""},  # Ads after games on Android (Ads).
 }
 
 var values: Dictionary = DEFAULTS.duplicate()

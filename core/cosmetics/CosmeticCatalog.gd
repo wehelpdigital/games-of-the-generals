@@ -52,6 +52,21 @@ const SOURCES := {
 
 const RARITY_ORDER := {"common": 0, "rare": 1, "epic": 2, "legendary": 3}
 
+## Real-money prices in US cents, by quality: the basic items are free (is_free()); the rest cost
+## $1 to $5 by rarity, and the standout legendaries of the showpiece categories (whole-board looks:
+## arenas, boards, chips, ambience, finales, entrances, interface themes) cost PREMIUM_CENTS. An
+## item may carry its own "price_cents". This is the one source of truth: tests/ShopShots.gd
+## --catalog exports it to the server (docs/cosmetics_catalog.json), whose admins can override a
+## price; Loadout.price_cents() reads the server's. Cosmetics are never sold for credits.
+const RARITY_CENTS := {"common": 100, "rare": 200, "epic": 300, "legendary": 400}
+const PREMIUM_CENTS := 500
+const PREMIUM_CATEGORIES := ["arena", "board", "chip", "ambience", "finale", "entrance", "ui_theme"]
+const MIN_CENTS := 100
+const MAX_CENTS := 500
+## Free starter items every player owns besides the defaults (Loadout.DEFAULTS); the server's
+## config('admin.default_items') lists the same.
+const STARTER := {"taunt": ["cream_pie", "egg", "banana_peel"]}
+
 static var _cache: Dictionary = {}
 
 
@@ -110,6 +125,29 @@ static func collection_of(category: String, slug: String) -> String:
 		if str(item.get(key, "")) != "":
 			return str(item[key])
 	return "classics"
+
+
+## The basic items: each category's default and the starter items. Free and owned by everyone.
+static func is_free(category: String, slug: String) -> bool:
+	return slug == Loadout.DEFAULTS.get(category) or (STARTER.get(category, []) as Array).has(slug)
+
+
+## The catalogue price in US cents (0 for the basic items). See RARITY_CENTS.
+static func price_cents(category: String, slug: String) -> int:
+	if is_free(category, slug):
+		return 0
+	var item := info(category, slug)
+	if item.has("price_cents"):
+		return clampi(int(item["price_cents"]), MIN_CENTS, MAX_CENTS)
+	var rarity := str(item.get("rarity", "common"))
+	if rarity == "legendary" and category in PREMIUM_CATEGORIES:
+		return PREMIUM_CENTS
+	return int(RARITY_CENTS.get(rarity, RARITY_CENTS["common"]))
+
+
+## "$3.00" for 300 cents.
+static func usd(cents: int) -> String:
+	return "$%d.%02d" % [cents / 100, cents % 100]
 
 
 static func label(category: String) -> String:

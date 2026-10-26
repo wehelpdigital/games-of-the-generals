@@ -1,0 +1,436 @@
+class_name Store
+extends RefCounted
+## Real-money purchases: cosmetics ($1 to $5, never credits) and No Ads ($1). The web repo's
+## docs/monetization.md has the whole model. Only the Android app sells for now, through Google
+## Play Billing; the server checks every purchase before it grants anything:
+##
+##   1. POST /api/store/orders {category, slug} (or {product: "remove_ads"}) prices the item and
+##      opens an order naming the Play product that pays for it: a price tier (item_tier_1 ...
+##      item_tier_5, consumable) or remove_ads (non-consumable).
+##   2. Google Play Billing sells that product with the order id as the obfuscated account and
+##      profile ids.
+##   3. POST /api/store/google/verify {order_id, product_id, purchase_token}: the server asks Google,
+##      grants the item (or ad_free), consumes or acknowledges it and answers the new inventory.
+##   restore() sends what Play still holds (No Ads after a reinstall, a purchase whose verify never
+##   arrived) to POST /api/store/google/restore.
+##
+## The Google Play Billing plugin (godot-sdk-integrations/godot-google-play-billing, Godot 4) is
+## added at Android-port time: this talks straight to its engine singleton ("GodotGooglePlayBilling",
+## the camelCase methods and signals its BillingClient.gd wraps), so it builds and runs without it.
+## Without the singleton (web, desktop, the editor) nothing is sold here: the shop shows the USD price
+## and says it's sold in the Android app (open_android_only). A web payment provider (PayMongo, say)
+## slots in through `web_checkout`.
+##
+##     var res: Dictionary = await Store.buy_item(ui, "arena", "lava_pit")   # {ok, status, data, error}
+
+const BILLING := "GodotGooglePlayBilling"
+const REMOVE_ADS := "remove_ads"
+const REMOVE_ADS_CENTS := 100
+const TIERS := ["item_tier_1", "item_tier_2", "item_tier_3", "item_tier_4", "item_tier_5"]
+## BillingClient's codes (the plugin's BillingClient.gd), kept here so nothing needs the plugin.
+const RESPONSE_OK := 0
+const RESPONSE_USER_CANCELED := 1
+const RESPONSE_ITEM_ALREADY_OWNED := 7
+const STATE_PURCHASED := 1
+const STATE_PENDING := 2
+const CONNECT_SECONDS := 15.0
+const QUERY_SECONDS := 20.0
+const CHECKOUT_SECONDS := 900.0  ## How long the Play purchase sheet may stay open.
+
+## Tests: stands in for the plugin's singleton (same method and signal names).
+static var test_billing: Object = null
+## Tests: pretend to run in the browser (Android-app messaging instead of a purchase).
+static var test_web := false
+## A web payment provider slots in here: func(order: Dictionary, ui: UIRoot) -> Dictionary, given the
+## order from POST /api/store/orders and resolving to a result like verify's. Unset: the web shows
+## prices and points to the Android app.
+static var web_checkout := Callable()
+
+static var _billing: Object = null
+static var _bridge: Bridge = null
+static var _connected := false
+static var _details: Dictionary = {}  # Play product id -> its product details (localized price).
+static var _busy := false
+
+
+## Relays the plugin's signals (statics can't have signals of their own).
+class Bridge:
+	extends RefCounted
+	signal connection(ok: Variant)
+	signal details(response: Variant)
+	signal purchases_updated(response: Variant)
+	signal purchases_found(response: Variant)
+
+
+class Waiter:
+	extends RefCounted
+	signal finished
+	var done := false
+	var value: Variant = null
+
+	func finish(result: Variant) -> void:
+		if not done:
+			done = true
+			value = result
+			finished.emit()
+
+	## Coroutine: the value, once it came (or null after the timeout).
+	func result() -> Variant:
+		if not done:
+			await finished
+		return value
+
+
+# --- Where purchases happen ----------------------------------------------------------------------
+
+## The billing plugin's singleton, or null (web, desktop, editor, an Android build without it).
+static func billing() -> Object:
+	var found: Object = test_billing if test_billing != null else (Engine.get_singleton(BILLING) if Engine.has_singleton(BILLING) else null)
+	if found != _billing:
+		_billing = found
+		_connected = false
+		_details.clear()
+		if found != null:
+			_hook(found)
+	return _billing
+
+
+## True in the Android app with Google Play Billing: purchases happen here.
+static func native() -> bool:
+	return billing() != null
+
+
+## "google_play" (the Android app), "web" (the browser) or "none" (desktop and editor builds).
+static func storefront() -> String:
+	if native():
+		return "google_play"
+	return "web" if OS.has_feature("web") or test_web else "none"
+
+
+## Whether the server can verify Google Play purchases (GET /api/config "store").
+static func server_ready() -> bool:
+	var info: Variant = ServerConfig.get_value("store", {})
+	return info is Dictionary and bool((info as Dictionary).get("google_play", false))
+
+
+static func reset_for_tests() -> void:
+	test_billing = null
+	test_web = false
+	_billing = null
+	_bridge = null
+	_connected = false
+	_details.clear()
+	_busy = false
+
+
+# --- Prices ------------------------------------------------------------------------------------
+
+## The Play product that sells something of this price ("" when none does).
+static func tier_for(cents: int) -> String:
+	if cents < CosmeticCatalog.MIN_CENTS or cents > CosmeticCatalog.MAX_CENTS or cents % 100 != 0:
+		return ""
+	return TIERS[cents / 100 - 1]
+
+
+## A price to show: Play's localized one for the product in the Android app ("₱279.00"), else US
+## dollars ("$5.00").
+static func price_text(cents: int, product := "") -> String:
+	if product == "":
+		product = tier_for(cents)
+	var details: Dictionary = _details.get(product, {})
+	var offers: Variant = details.get("one_time_purchase_offer_details_list")
+	if offers is Array and not (offers as Array).is_empty() and offers[0] is Dictionary:
+		var formatted := str((offers[0] as Dictionary).get("formatted_price", ""))
+		if formatted != "":
+			return formatted
+	return CosmeticCatalog.usd(cents)
+
+
+## What this player pays for a cosmetic now, in cents (0: free or owned). A Featured Board costs
+## only what's missing.
+static func item_cents(category: String, slug: String) -> int:
+	if category == "bundle":
+		return FeaturedBoards.set_cents(slug)
+	return Loadout.price_cents(category, slug)
+
+
+static func item_price_text(category: String, slug: String) -> String:
+	return price_text(item_cents(category, slug))
+
+
+static func remove_ads_text() -> String:
+	return price_text(REMOVE_ADS_CENTS, REMOVE_ADS)
+
+
+# --- Buying ----------------------------------------------------------------------------------------
+
+## Coroutine: buys a cosmetic. Free ones and everything in test mode are claimed straight away
+## (Loadout.buy); paid ones go through Google Play in the Android app. Elsewhere it explains where to
+## buy it and resolves to {ok: false, error: "android_only"}. Resolves to {ok, status, data, error};
+## data.status is "completed", or "pending" while a payment is still on its way.
+static func buy_item(ui: UIRoot, category: String, slug: String) -> Dictionary:
+	if Loadout.test_mode() or item_cents(category, slug) <= 0:
+		var free: Dictionary = await Loadout.buy(category, slug)
+		_announce(ui, free, "")
+		return free
+	if not ApiManager.is_logged_in():
+		if ui:
+			ui.require_login("shop")
+		return _fail(401, "Log in to buy.")
+	var name := _item_name(category, slug)
+	if not native():
+		if web_checkout.is_valid() and storefront() == "web":
+			var web_order: Dictionary = await ApiManager.store_order({"category": category, "slug": slug})
+			return await web_checkout.call(web_order.get("data", {}), ui) if web_order.ok else web_order
+		if ui:
+			open_android_only(ui, name, item_price_text(category, slug))
+		return _fail(0, "android_only")
+	var res := await _checkout({"category": category, "slug": slug})
+	_announce(ui, res, "")  # The screen says it's unlocked.
+	return res
+
+
+## Coroutine: buys No Ads ($1, once). Same answers as buy_item().
+static func buy_remove_ads(ui: UIRoot) -> Dictionary:
+	if Ads.ad_free():
+		return {"ok": true, "status": 200, "data": {"ad_free": true}, "error": ""}
+	if not ApiManager.is_logged_in():
+		if ui:
+			ui.require_login("settings")
+		return _fail(401, "Log in to remove ads.")
+	if not native():
+		if ui:
+			open_android_only(ui, "No Ads", remove_ads_text())
+		return _fail(0, "android_only")
+	var res := await _checkout({"product": REMOVE_ADS})
+	_announce(ui, res, "Ads are gone for good. Thank you!")
+	return res
+
+
+## Coroutine: sends every purchase Play still holds to the server (No Ads after a reinstall, a
+## purchase whose check never arrived), which grants what this account paid for. `quiet` skips the
+## toasts (the automatic check after logging in).
+static func restore(ui: UIRoot, quiet := false) -> Dictionary:
+	if not native() or not ApiManager.is_logged_in():
+		if ui and not quiet:
+			ui.toast("Restore purchases works in the Android app." if not native() else "Log in first.", AppTheme.BLUE)
+		return _fail(0, "android_only")
+	if not await _connect():
+		return _quiet_fail(ui, quiet, "Google Play isn't available right now.")
+	var wait := _wait(_bridge.purchases_found, QUERY_SECONDS)
+	billing().call("queryPurchases", "inapp", false)
+	var found: Variant = await wait.result()
+	if not found is Dictionary or int((found as Dictionary).get("response_code", -1)) != RESPONSE_OK:
+		return _quiet_fail(ui, quiet, "Couldn't read your Google Play purchases. Please try again.")
+	var held: Array = []
+	for purchase: Variant in (found as Dictionary).get("purchases", []):
+		if purchase is Dictionary and int(purchase.get("purchase_state", 0)) == STATE_PURCHASED:
+			for product: Variant in purchase.get("product_ids", []):
+				held.append({"product_id": str(product), "purchase_token": str(purchase.get("purchase_token", ""))})
+	if held.is_empty():
+		if ui and not quiet:
+			ui.toast("No purchases to restore.", AppTheme.BLUE)
+		return {"ok": true, "status": 200, "data": {"results": []}, "error": ""}
+	var res: Dictionary = await ApiManager.store_restore(held)
+	if not res.ok:
+		return _quiet_fail(ui, quiet, res.error)
+	Loadout.apply_inventory(res.data)
+	var restored := 0
+	for result: Variant in res.data.get("results", []):
+		if result is Dictionary and str(result.get("status", "")) in ["completed", "restored"]:
+			restored += 1
+	for entry: Dictionary in held:  # The server consumes tiers; consume what it couldn't.
+		if str(entry["product_id"]) in TIERS:
+			billing().call("consumePurchase", entry["purchase_token"])
+	if ui and not quiet:
+		ui.toast("Restored %d purchase%s." % [restored, "" if restored == 1 else "s"] if restored > 0 else "Nothing to restore for this account.", AppTheme.MINT if restored > 0 else AppTheme.BLUE)
+	return res
+
+
+## The order, the Play purchase sheet, then the server's check.
+static func _checkout(body: Dictionary) -> Dictionary:
+	if _busy:
+		return _fail(409, "A purchase is already open.")
+	_busy = true
+	var res := await _run_checkout(body)
+	_busy = false
+	return res
+
+
+static func _run_checkout(body: Dictionary) -> Dictionary:
+	if not await _connect():
+		return _fail(503, "Google Play isn't available right now. Please try again.")
+	var order_res: Dictionary = await ApiManager.store_order(body)
+	if not order_res.ok:
+		return order_res
+	var order: Dictionary = order_res.data
+	var product := str(order.get("product_id", ""))
+	var order_id := str(order.get("order_id", ""))
+	if not _details.has(product):
+		await _query_details([product])
+	if not _details.has(product):
+		return _fail(503, "That price isn't set up in Google Play yet.")
+	var plugin := billing()
+	plugin.call("setObfuscatedAccountId", order_id)
+	plugin.call("setObfuscatedProfileId", order_id)
+	var wait := _wait(_bridge.purchases_updated, CHECKOUT_SECONDS)
+	var launch: Variant = plugin.call("purchase", product, "", "", false)
+	if launch is Dictionary and (launch as Dictionary).has("response_code") and int(launch["response_code"]) != RESPONSE_OK:
+		return _fail(0, "Google Play couldn't open the purchase.")  # The wait just times out.
+	var update: Variant = await wait.result()
+	if not update is Dictionary:
+		return _fail(0, "The purchase timed out.")
+	var code := int((update as Dictionary).get("response_code", -1))
+	if code == RESPONSE_USER_CANCELED:
+		return {"ok": false, "status": 0, "data": {"cancelled": true}, "error": ""}
+	if code != RESPONSE_OK:
+		return _fail(0, "Google Play couldn't finish the purchase (%d)." % code)
+	for purchase: Variant in (update as Dictionary).get("purchases", []):
+		if purchase is Dictionary and Array(purchase.get("product_ids", [])).has(product):
+			if int(purchase.get("purchase_state", 0)) == STATE_PENDING:
+				return {"ok": false, "status": 202, "data": {"status": "pending"}, "error": ""}
+			return await _verify(order_id, product, str(purchase.get("purchase_token", "")))
+	return _fail(0, "Google Play didn't return the purchase.")
+
+
+## The server's check; on success the new inventory, then the Play side is finished.
+static func _verify(order_id: String, product: String, token: String) -> Dictionary:
+	var res: Dictionary = await ApiManager.store_verify(order_id, product, token)
+	if res.status == 202:
+		return {"ok": false, "status": 202, "data": res.data, "error": ""}
+	if not res.ok:
+		return res
+	Loadout.apply_inventory(res.data)
+	if product in TIERS and not bool(res.data.get("consumed", true)):
+		billing().call("consumePurchase", token)  # The server couldn't: so it can be bought again.
+	elif product == REMOVE_ADS and not bool(res.data.get("acknowledged", true)):
+		billing().call("acknowledgePurchase", token)
+	return res
+
+
+static func _announce(ui: UIRoot, res: Dictionary, success: String) -> void:
+	if ui == null:
+		return
+	if res.ok:
+		ui.toast(success, AppTheme.MINT)  # "" shows nothing.
+	elif res.status == 202:
+		ui.toast("Payment pending: it's yours as soon as Google Play confirms it.", AppTheme.BLUE)
+	elif res.status == 401:
+		ui.require_login("shop")
+	elif str(res.get("error", "")) != "":
+		ui.toast(str(res.error), AppTheme.RED)
+
+
+# --- Google Play Billing -----------------------------------------------------------------------
+
+static func _hook(plugin: Object) -> void:
+	_bridge = Bridge.new()
+	var bridge := _bridge
+	if plugin.has_method("initPlugin"):
+		plugin.call("initPlugin")
+	plugin.connect("connected", func() -> void:
+		_connected = true
+		bridge.connection.emit(true))
+	plugin.connect("connect_error", func(_code: int, _message: String) -> void: bridge.connection.emit(false))
+	plugin.connect("disconnected", func() -> void: _connected = false)
+	plugin.connect("query_product_details_response", func(response: Dictionary) -> void: bridge.details.emit(response))
+	plugin.connect("on_purchase_updated", func(response: Dictionary) -> void: bridge.purchases_updated.emit(response))
+	plugin.connect("query_purchases_response", func(response: Dictionary) -> void: bridge.purchases_found.emit(response))
+
+
+## Coroutine: connects to Google Play (once) and loads the products' local prices.
+static func _connect() -> bool:
+	var plugin := billing()
+	if plugin == null:
+		return false
+	if not _connected:
+		var wait := _wait(_bridge.connection, CONNECT_SECONDS)
+		plugin.call("startConnection")
+		var ok: Variant = await wait.result()
+		if not (ok is bool and ok):
+			return false
+		_connected = true
+	if _details.is_empty():
+		await _query_details(TIERS + [REMOVE_ADS])
+	return true
+
+
+## Coroutine: Play's product details (with local prices) for these products.
+static func _query_details(products: Array) -> void:
+	var wait := _wait(_bridge.details, QUERY_SECONDS)
+	billing().call("queryProductDetails", PackedStringArray(products), "inapp")
+	var response: Variant = await wait.result()
+	if response is Dictionary and int((response as Dictionary).get("response_code", -1)) == RESPONSE_OK:
+		for details: Variant in (response as Dictionary).get("product_details", []):
+			if details is Dictionary:
+				_details[str(details.get("product_id", ""))] = details
+
+
+## `sig`'s next first argument, or null after `seconds`: `var wait := _wait(...)` before starting
+## what emits it, then `await wait.result()`. The timer's callback keeps the waiter alive until then.
+static func _wait(sig: Signal, seconds: float) -> Waiter:
+	var waiter := Waiter.new()
+	var relay := func(value: Variant) -> void: waiter.finish(value)
+	sig.connect(relay, CONNECT_ONE_SHOT)
+	var tree := Engine.get_main_loop() as SceneTree
+	tree.create_timer(seconds).timeout.connect(func() -> void:
+		if sig.is_connected(relay):
+			sig.disconnect(relay)
+		waiter.finish(null))
+	return waiter
+
+
+static func _item_name(category: String, slug: String) -> String:
+	if category == "bundle":
+		return FeaturedBoards.name_of(slug)
+	return str(CosmeticCatalog.info(category, slug).get("name", slug.capitalize()))
+
+
+static func _fail(status: int, error: String) -> Dictionary:
+	return {"ok": false, "status": status, "data": {}, "error": error}
+
+
+static func _quiet_fail(ui: UIRoot, quiet: bool, error: String) -> Dictionary:
+	if ui and not quiet:
+		ui.toast(error, AppTheme.RED)
+	return _fail(0, error)
+
+
+# --- Messaging -------------------------------------------------------------------------------------
+
+## Outside the Android app: where this can be bought. Shows the price; nothing is attempted.
+static func open_android_only(ui: UIRoot, item_name: String, price: String) -> void:
+	var card := AppTheme.card()
+	var box := AppTheme.vbox(12)
+	card.add_child(box)
+	box.add_child(ProfileUi.heading("Get it in the Android app", 26))
+	var line := AppTheme.hbox(10)
+	var name_label := AppTheme.label(item_name, "", 20)
+	name_label.add_theme_font_override("font", AppTheme.heading_font())
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	line.add_child(name_label)
+	var pill := AppTheme.pill(price, AppTheme.MINT, AppTheme.INK, 18)
+	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(pill)
+	box.add_child(line)
+	box.add_child(ProfileUi.wrap(android_only_text(), 16))
+	box.add_child(ProfileUi.note("Coming soon on the web.", 15))
+	box.add_child(AppTheme.button("OK", "Primary", ui.close_dialog, 50))
+	ProfileUi.overlay(ui, card, 460)
+
+
+## Why the browser can't sell (yet).
+static func android_only_text() -> String:
+	return "Shop items are sold in the Salpakan Tactics Android app for now. Buy it there with this account and it's yours here too."
+
+
+## The Buy button's words outside the Android app: the price and where it's sold.
+static func elsewhere_label(price: String) -> String:
+	return "%s · Android app" % price
+
+
+## A Buy button's words: "Buy  ·  $3.00" in the Android app; elsewhere the price and where it's
+## sold ("$3.00 · Android app").
+static func buy_label(verb: String, price: String) -> String:
+	return "%s  ·  %s" % [verb, price] if native() else elsewhere_label(price)

@@ -122,6 +122,7 @@ func _ready() -> void:
 	GameSession.turn_changed.connect(_refresh)
 	GameSession.match_loaded.connect(func(_view: Dictionary) -> void:
 		_refresh()
+		Ads.prepare()  # Android, free players: the after-game ad loads while they play.
 		_reveal_hand.call_deferred())  # Once UIRoot has shown the HUD.
 	GameSession.status_message.connect(func(text: String) -> void: _status.text = text)
 	GameSession.move_rejected.connect(func(_id: String, message: String) -> void: ui.toast(message, AppTheme.RED))
@@ -735,6 +736,7 @@ func _on_game_over(info: Dictionary) -> void:
 		await ui.game.finale_finished
 	if visible and _last_info == info:
 		_show_result_card()
+		Ads.after_game(GameSession.games_finished)  # Free players in the Android app: one ad, once the card is up.
 
 
 ## The result: VICTORY or DEFEAT, why, the rating change and rewards, and the ways on. Landscape
@@ -783,8 +785,33 @@ func _show_result_card() -> void:
 	if not clashes.is_empty():
 		actions.add_child(AppTheme.button("Battle recap (%d)" % clashes.size(), "Accent", _show_recap, 50 if short else 54))
 	actions.add_child(AppTheme.button("Main menu", "Ghost", func() -> void: ui.back_to_menu(), 48 if short else 50))
+	if Ads.offer_remove_ads():
+		actions.add_child(_remove_ads_line(short))
 	ui.show_overlay(AppTheme.centered(card, 740.0 if short else 420.0))
 	AppTheme.pop_in(card)
+
+
+## Free players in the Android app: a small, friendly way to buy No Ads ($1, once).
+func _remove_ads_line(short: bool) -> Control:
+	var row := AppTheme.hbox(8)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var words := AppTheme.label("Enjoying it? Skip the ads for good.", "MutedLabel", 14 if short else 15)
+	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(words)
+	var buy := AppTheme.button("No Ads · %s" % Store.remove_ads_text(), "Ghost", Callable(), 38 if short else 42)
+	buy.add_theme_font_size_override("font_size", 15 if short else 16)
+	buy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	buy.pressed.connect(func() -> void:
+		buy.disabled = true
+		var res: Dictionary = await Store.buy_remove_ads(ui)
+		if is_instance_valid(row):
+			row.visible = not res.ok
+			buy.disabled = false)
+	row.add_child(buy)
+	row.name = "RemoveAdsLine"
+	return row
 
 
 ## Every clash of the match with both ranks revealed; each row replays its battle clip.

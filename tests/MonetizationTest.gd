@@ -1,7 +1,17 @@
 extends SmokeTestBase
-## The monetization model, offline (no server: ApiManager.mock answers):
-##   - no play limits: the Commander Pass battery, upgrade dialog and pass sheet are gone, and every
-##     script still compiles without them;
+## The monetization model, offline (no server: ApiManager.mock answers; fake plugin singletons stand
+## in for AdMob and Google Play Billing, which the Android port adds):
+##   - no play limits: the Commander Pass battery, upgrade dialog and pass sheet are gone (the
+##     classes, and any "free battles" words on home, the lobby and Ranked), and every script compiles;
+##   - Ads: one interstitial after a finished game for a free Android player, once the game-over card
+##     is up; none after a cancelled match or in Boot Camp, none twice for a game, none for No Ads
+##     players or when the admin turned ads off, none without the plugin; the test unit by default;
+##   - Store: in the "Android app" a cosmetic is ordered, bought through Billing with the order id as
+##     the obfuscated ids, verified by the server and owned at once (the tier consumed); No Ads is
+##     bought and acknowledged; restore sends what Play holds; local prices come from Play; test mode
+##     still claims for free; in the browser the price shows with "Android app" and nothing is bought;
+##   - powerups: owned and locked cards in the binder and the pre-game picker, prices in credits,
+##     buying unlocks at once, practice Random deals from owned cards (guests: from every card).
 ##   godot --headless --path . --audio-driver Dummy res://tests/MonetizationTest.tscn
 
 const REMOVED_CLASSES := ["PlayPass", "BattleBattery", "PlayPassBadge", "UpgradeDialog", "CommanderPassSheet"]
@@ -9,12 +19,126 @@ const REMOVED_FILES := [
 	"res://core/PlayPass.gd", "res://ui/widgets/BattleBattery.gd", "res://ui/widgets/PlayPassBadge.gd",
 	"res://ui/widgets/UpgradeDialog.gd", "res://ui/widgets/CommanderPassSheet.gd",
 ]
+const Fakes := preload("res://tests/StoreFakes.gd")
+const KEPT_FILES := ["user://auth.json", "user://powerups.cfg", "user://loadout.cfg"]
+const ORDER_ID := "6f1c3f4e-1111-4b8a-9d55-000000000001"
+const USER := {"id": 9, "username": "KapitanTikbalang", "credits": 5000, "ad_free": false, "rank_tier": 3, "xp": 900}
+
+var calls: Array = []
+var server_owned := {"arena": ["classic"], "board": ["board_mahogany"]}
+var server_ad_free := false
+var server_powerups: Array = []  # Bought beyond the starter set.
+var _kept := {}
 
 
 func _ready() -> void:
+	for path: String in KEPT_FILES:
+		if FileAccess.file_exists(path):
+			_kept[path] = FileAccess.get_file_as_bytes(path)
 	_no_battery_classes()
 	_every_script_compiles()
+	ApiManager.base_url = "http://127.0.0.1:9"  # Never the real server, even if the mock misses.
+	ApiManager.mock = _api
+	Social.auto_connect = false
+	ServerConfig.values["shop_test_mode"] = false
+	await boot()
+	var ui: UIRoot = main.get_node("UI")
+	_log_in()
+	await Loadout.refresh_shop()
+	await _no_battery_on_screens(ui)
+	await _ads(ui)
+	await _game_over_card(ui)
+	await _store_on_the_web(ui)
+	await _store_on_android(ui)
+	await _test_mode_is_free(ui)
+	await _powerups(ui)
+	_cleanup()
 	finish()
+
+
+func _log_in() -> void:
+	ApiManager.token = "fake-token"
+	ApiManager.user = USER.duplicate()
+
+
+func _cleanup() -> void:
+	ApiManager.mock = Callable()
+	ApiManager.token = ""
+	ApiManager.user = {}
+	Ads.reset_for_tests()
+	Store.reset_for_tests()
+	for path: String in KEPT_FILES:
+		if _kept.has(path):
+			var file := FileAccess.open(path, FileAccess.WRITE)
+			file.store_buffer(_kept[path])
+		elif FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+
+
+# --- Fake server -----------------------------------------------------------------------------------
+
+func _api(method: int, path: String, body: Variant) -> Dictionary:
+	calls.append([method, path, body])
+	var data: Dictionary = body if body is Dictionary else {}
+	match path:
+		"/api/shop/items":
+			return _ok({"test_mode": ServerConfig.values["shop_test_mode"], "data": [
+				{"category": "arena", "item": "lava_pit", "slug": "arena.lava_pit", "price_cents": 500, "product_id": "item_tier_5", "type": "arena", "available": true},
+				{"category": "aura", "item": "aura_sea_spray", "slug": "aura.aura_sea_spray", "price_cents": 300, "product_id": "item_tier_3", "type": "aura", "available": true},
+			]})
+		"/api/shop/inventory":
+			return _ok(_inventory())
+		"/api/shop/purchase":
+			return _ok({"credits": 5000, "test_mode": true, "equipped": {}})
+		"/api/store/orders":
+			if data.get("product") == "remove_ads":
+				return _ok({"order_id": ORDER_ID, "product_id": "remove_ads", "price_cents": 100, "kind": "remove_ads"}, 201)
+			var cents := 500 if str(data.get("slug")) == "lava_pit" else 300
+			return _ok({"order_id": ORDER_ID, "product_id": "item_tier_%d" % (cents / 100), "price_cents": cents, "kind": "item"}, 201)
+		"/api/store/google/verify":
+			if str(data.get("order_id")) != ORDER_ID or not str(data.get("purchase_token")).begins_with("tok-"):
+				return _fail(409, {"message": "This purchase belongs to a different order.", "error": "wrong_order"})
+			if data.get("product_id") == "remove_ads":
+				server_ad_free = true
+				return _ok(_with_inventory({"status": "completed", "consumed": false, "acknowledged": false}))
+			(server_owned["arena"] as Array).append("lava_pit")
+			return _ok(_with_inventory({"status": "completed", "consumed": false, "acknowledged": true}))
+		"/api/store/google/restore":
+			server_ad_free = true
+			var results: Array = []
+			for entry: Dictionary in data.get("purchases", []):
+				results.append({"product_id": entry["product_id"], "status": "restored"})
+			return _ok(_with_inventory({"results": results}))
+		"/api/powerups/loadout":
+			if method == HTTPClient.METHOD_GET:
+				return _ok({"slots": Array(PowerupLibrary.DEFAULT_LOADOUT), "owned": PowerupLibrary.STARTER + server_powerups, "credits": 5000})
+			return _ok({"slots": data.get("slots", [])})
+	if path.begins_with("/api/powerups/") and path.ends_with("/buy"):
+		var id := path.trim_prefix("/api/powerups/").trim_suffix("/buy")
+		server_powerups.append(id)
+		return _ok({"id": id, "owned": PowerupLibrary.STARTER + server_powerups, "credits": 5000 - PowerupLibrary.price(id), "price": PowerupLibrary.price(id)})
+	return _fail(404, {"message": "Not found (mock)."})
+
+
+func _inventory() -> Dictionary:
+	return {"credits": 5000, "test_mode": ServerConfig.values["shop_test_mode"], "ad_free": server_ad_free, "owned": server_owned.duplicate(true)}
+
+
+func _with_inventory(data: Dictionary) -> Dictionary:
+	data.merge(_inventory())
+	return data
+
+
+func _ok(data: Dictionary, status := 200) -> Dictionary:
+	return {"ok": true, "status": status, "data": data, "error": ""}
+
+
+func _fail(status: int, data: Dictionary) -> Dictionary:
+	return {"ok": false, "status": status, "data": data, "error": ApiManager._error_message(status, data)}
+
+
+func _calls_to(path: String) -> Array:
+	return calls.filter(func(c: Array) -> bool: return c[1] == path)
 
 
 # --- No limits --------------------------------------------------------------------------------
@@ -47,7 +171,324 @@ func _every_script_compiles() -> void:
 			if script == null or not script.can_instantiate():
 				bad.append(dir.path_join(file))
 	check(count > 200 and bad.is_empty(), "all %d scripts compile%s" % [count, "" if bad.is_empty() else " (not: %s)" % ", ".join(bad)])
-	for path: String in bad:
-		var source := FileAccess.get_file_as_string(path)
-		for name: String in REMOVED_CLASSES:
-			check(not source.contains(name + "."), "%s doesn't use %s" % [path, name])
+
+
+## Home, the lobby and Ranked: no battery, no "free battles", no upgrade, and Ranked opens at once.
+func _no_battery_on_screens(ui: UIRoot) -> void:
+	for screen: String in ["dashboard", "lobby", "ranked"]:
+		ui.show_screen(screen)
+		await frames(4)
+		ui.close_dialog()
+		var words := _texts(ui.screen(screen)).to_lower()
+		check(not words.contains("free battle") and not words.contains("go unlimited") and not words.contains("commander pass"),
+			"%s: no battery or upgrade words" % screen)
+		check(ui.screen(screen).find_children("*", "", true, false).filter(func(n: Node) -> bool:
+			return n.name.to_lower().contains("battery") or n.name.to_lower().contains("pass")).is_empty(), "%s: no battery node" % screen)
+	ui.show_screen("dashboard")
+	await frames(2)
+	ui.screen("dashboard").call("_open_ranked")
+	await frames(3)
+	check(ui.current_name == "ranked", "Ranked opens straight away")
+	ui.close_dialog()
+	ui.show_screen("dashboard")
+	await frames(2)
+
+
+func _texts(node: Node) -> String:
+	var out := ""
+	for child: Node in node.find_children("*", "", true, false):
+		if child is Label:
+			out += (child as Label).text + "\n"
+		elif child is Button:
+			out += (child as Button).text + "\n"
+		elif child is RichTextLabel:
+			out += (child as RichTextLabel).get_parsed_text() + "\n"
+	return out
+
+
+# --- Ads ---------------------------------------------------------------------------------------
+
+func _fake_ads() -> Array:
+	var admob := Fakes.FakeAdMob.new()
+	var inter := Fakes.FakeInterstitial.new()
+	Ads.reset_for_tests()
+	Ads.test_singletons = {Ads.ADMOB: admob, Ads.INTERSTITIAL: inter}
+	return [admob, inter]
+
+
+func _ads(_ui: UIRoot) -> void:
+	ServerConfig.values["ads"] = {"enabled": true, "android_interstitial": ""}
+	GameSession.match_view = {"status": "finished"}
+	var fakes := _fake_ads()
+	var inter: Fakes.FakeInterstitial = fakes[1]
+
+	# Web and desktop: no-ops.
+	Ads.prepare()
+	check(not Ads.after_game(1) and Ads.last_skip == "not_android" and inter.loads.is_empty(), "outside Android nothing loads or shows")
+
+	Ads.test_android = true
+	Ads.test_singletons = {}
+	check(not Ads.after_game(1) and Ads.last_skip == "no_plugin", "the Android app without the plugin: no ad, no crash")
+
+	fakes = _fake_ads()
+	Ads.test_android = true
+	var admob: Fakes.FakeAdMob = fakes[0]
+	inter = fakes[1]
+	Ads.prepare()
+	await frames(2)
+	check(admob.initialized == 1 and inter.loads.size() == 1, "a free Android player's ad loads ahead of time")
+	check(inter.loads[0][0] == Ads.TEST_INTERSTITIAL_ANDROID, "Google's test ad unit by default")
+	check(Ads.after_game(1) and inter.shows.size() == 1 and Ads.showing, "one ad after a finished game")
+	check(AudioServer.is_bus_mute(0), "the game's sound is off while the ad plays")
+	check(not Ads.after_game(1) and Ads.last_skip == "already_shown" and inter.shows.size() == 1, "never twice for the same game")
+	inter.close()
+	await frames(2)
+	check(not Ads.showing and not AudioServer.is_bus_mute(0) and inter.destroyed.size() == 1, "closed: sound back, the ad freed")
+	check(inter.loads.size() == 2, "the next ad loads after one closes")
+	check(Ads.after_game(2) and inter.shows.size() == 2, "the next game gets its own ad")
+	inter.close()
+	await frames(2)
+
+	GameSession.match_view = {"status": "cancelled"}
+	check(not Ads.after_game(3) and Ads.last_skip == "cancelled", "no ad after a cancelled match")
+	GameSession.match_view = {"status": "finished"}
+	GameSession.tutorial = TutorialRun.new(TutorialLessons.all()[0])
+	check(not Ads.after_game(4) and Ads.last_skip == "tutorial", "no ad in Boot Camp")
+	GameSession.tutorial.free()
+	GameSession.tutorial = null
+	ApiManager.user["ad_free"] = true
+	check(not Ads.after_game(5) and Ads.last_skip == "ad_free", "no ad for No Ads players")
+	check(not Ads.offer_remove_ads(), "No Ads players aren't offered it")
+	ApiManager.user["ad_free"] = false
+	ServerConfig.values["ads"] = {"enabled": false, "android_interstitial": ""}
+	check(not Ads.after_game(6) and Ads.last_skip == "disabled", "no ad when the admin turned ads off")
+
+	ServerConfig.values["ads"] = {"enabled": true, "android_interstitial": "ca-app-pub-1111111111111111/2222222222"}
+	fakes = _fake_ads()
+	Ads.test_android = true
+	inter = fakes[1]
+	inter.fill = false
+	Ads.prepare()
+	await frames(2)
+	check(inter.loads[0][0] == "ca-app-pub-1111111111111111/2222222222", "the admin's ad unit once set")
+	check(not Ads.after_game(7) and Ads.last_skip == "not_loaded", "no fill: the game goes on without an ad")
+	check(inter.loads.size() == 2, "and it tries to load one for next time")
+
+
+# --- The game-over card --------------------------------------------------------------------------
+
+## A practice game ends: the card shows, then the ad; the card offers No Ads ($1) to free players.
+func _game_over_card(ui: UIRoot) -> void:
+	ServerConfig.values["ads"] = {"enabled": true, "android_interstitial": ""}
+	var fakes := _fake_ads()
+	Ads.test_android = true
+	var inter: Fakes.FakeInterstitial = fakes[1]
+	Store.reset_for_tests()
+	Store.test_billing = Fakes.FakeBilling.new()
+	GameSession.start_practice(SalpakanAI.Difficulty.EASY, PowerupLibrary.MODE_OFF)
+	await frames(6)
+	await close_dialogs()
+	check(inter.loads.size() == 1, "the ad loads as the match starts")
+	await frames(2)
+	var before := inter.shows.size()
+	GameSession._emit_finished({"winner": "white", "end_reason": "flag_captured", "pieces": [], "clashes": []})
+	var shown := await wait_until(func() -> bool: return inter.shows.size() > before, 6.0)
+	check(shown and inter.shows.size() == before + 1, "an ad after the game, once the card is up")
+	var line := ui.find_child("RemoveAdsLine", true, false)
+	check(line != null and _texts(line).contains("No Ads"), "the card offers No Ads to free Android players")
+	inter.close()
+	await frames(2)
+	var hud: Screen = ui.screen("hud")
+	hud.call("_show_result_card")  # Back from the recap.
+	await frames(2)
+	check(inter.shows.size() == before + 1, "reopening the card shows no second ad")
+
+	# The same card on the web: no ad, no offer.
+	Ads.test_android = false
+	Store.reset_for_tests()
+	hud.call("_show_result_card")
+	await frames(2)
+	check(ui.find_child("RemoveAdsLine", true, false) == null, "no No Ads line outside the Android app")
+	ui.close_dialog()
+	GameSession.leave()
+	ui.back_to_menu()
+	await frames(3)
+
+
+# --- Store -----------------------------------------------------------------------------------------
+
+func _store_on_the_web(ui: UIRoot) -> void:
+	Store.reset_for_tests()
+	Store.test_web = true
+	ServerConfig.values["shop_test_mode"] = false
+	await Loadout.refresh_shop()
+	check(Store.storefront() == "web" and not Store.native(), "the browser has no Google Play")
+	check(Store.item_price_text("arena", "lava_pit") == "$5.00", "prices show in US dollars on the web")
+	check(Store.buy_label("Buy", "$5.00") == "$5.00 · Android app", "the Buy button says where it's sold")
+	calls.clear()
+	var res: Dictionary = await Store.buy_item(ui, "arena", "lava_pit")
+	check(not res.ok and res.error == "android_only" and _calls_to("/api/store/orders").is_empty(), "no purchase is attempted on the web")
+	check(_texts(ui).contains("Get it in the Android app") and _texts(ui).contains("$5.00") and _texts(ui).contains("Coming soon on the web"), "the sheet says it's in the Android app, with the price")
+	ui.close_dialog()
+
+	# The shop's cards say the same.
+	ui.show_screen("shop")
+	await frames(4)
+	var shop: Screen = ui.screen("shop")
+	shop.call("_switch", "arena")
+	await frames(4)
+	var words := _texts(shop)
+	check(words.contains("$5.00"), "the shop's arena cards show $5.00")
+	check(words.contains("Android app"), "and point to the Android app")
+	check(not words.contains("Not enough credits"), "no credits for cosmetics")
+	shop.call("_open_sheet", "arena", "lava_pit")
+	await frames(3)
+	check(_texts(ui).contains("$5.00 · Android app"), "the item sheet's button: the price and the Android app")
+	ui.close_dialog()
+	Store.test_web = false
+
+
+func _store_on_android(ui: UIRoot) -> void:
+	Store.reset_for_tests()
+	var billing := Fakes.FakeBilling.new()
+	Store.test_billing = billing
+	ServerConfig.values["store"] = {"google_play": true, "web": false}
+	check(Store.native() and Store.storefront() == "google_play", "the Android app sells through Google Play")
+	calls.clear()
+	var res: Dictionary = await Store.buy_item(ui, "arena", "lava_pit")
+	check(res.ok, "buying a cosmetic: %s" % res.get("error", ""))
+	check(billing.launched == ["item_tier_5"], "Play sells the $5 tier")
+	check(billing.account_id == ORDER_ID and billing.profile_id == ORDER_ID, "the order id is the obfuscated account and profile id")
+	var verify := _calls_to("/api/store/google/verify")
+	check(verify.size() == 1 and verify[0][2]["order_id"] == ORDER_ID and verify[0][2]["purchase_token"] == "tok-1", "the server verifies the purchase")
+	check(Loadout.owns("arena", "lava_pit"), "the item is owned at once")
+	check(billing.consumed == ["tok-1"], "the tier is consumed when the server couldn't")
+	check(Store.price_text(500) == "₱280.00", "Play's local price once known")
+
+	billing.outcome = "cancel"
+	calls.clear()
+	res = await Store.buy_item(ui, "aura", "aura_sea_spray")
+	check(not res.ok and bool(res.data.get("cancelled", false)) and _calls_to("/api/store/google/verify").is_empty(), "a cancelled purchase verifies nothing")
+	billing.outcome = "pending"
+	res = await Store.buy_item(ui, "aura", "aura_sea_spray")
+	check(not res.ok and res.status == 202 and _calls_to("/api/store/google/verify").is_empty(), "a pending payment is granted later, not now")
+	billing.outcome = "buy"
+
+	res = await Store.buy_remove_ads(ui)
+	check(res.ok and Ads.ad_free() and bool(ApiManager.user.get("ad_free", false)), "No Ads bought: the account is ad-free")
+	check(billing.launched.back() == "remove_ads" and billing.acknowledged.size() == 1, "No Ads is acknowledged")
+	res = await Store.buy_remove_ads(ui)
+	check(res.ok and billing.launched.count("remove_ads") == 1, "buying No Ads twice does nothing")
+
+	# Restore: what Play holds goes to the server.
+	ApiManager.user["ad_free"] = false
+	server_ad_free = false
+	billing.held = [{"product_ids": PackedStringArray(["remove_ads"]), "purchase_state": 1, "purchase_token": "tok-ads"}]
+	calls.clear()
+	res = await Store.restore(ui)
+	var sent := _calls_to("/api/store/google/restore")
+	check(res.ok and sent.size() == 1 and sent[0][2]["purchases"] == [{"product_id": "remove_ads", "purchase_token": "tok-ads"}], "restore sends Play's purchases")
+	check(Ads.ad_free(), "No Ads comes back")
+
+	# Settings: Remove ads and Restore purchases in the Android app.
+	ApiManager.user["ad_free"] = false
+	ui.show_screen("settings", {"back": "dashboard"})
+	await frames(3)
+	var words := _texts(ui.screen("settings"))
+	check(words.contains("Remove ads") and words.contains("Restore purchases"), "Settings: Remove ads and Restore purchases")
+	ApiManager.user["ad_free"] = true
+	ApiManager.user_updated.emit(ApiManager.user)
+	await frames(2)
+	words = _texts(ui.screen("settings"))
+	check(not words.contains("Remove ads  ·") and words.contains("THANK YOU"), "Settings thanks No Ads players")
+	Store.reset_for_tests()
+	ui.show_screen("settings", {"back": "dashboard"})
+	await frames(2)
+	check(not _texts(ui.screen("settings")).contains("Restore purchases"), "no Purchases section outside the Android app")
+	ApiManager.user["ad_free"] = false
+	ui.show_screen("dashboard")
+	await frames(2)
+
+
+func _test_mode_is_free(ui: UIRoot) -> void:
+	ServerConfig.values["shop_test_mode"] = true
+	await Loadout.refresh_shop()
+	Store.reset_for_tests()
+	Store.test_billing = Fakes.FakeBilling.new()
+	calls.clear()
+	var res: Dictionary = await Store.buy_item(ui, "aura", "aura_sea_spray")
+	check(res.ok and _calls_to("/api/shop/purchase").size() == 1 and _calls_to("/api/store/orders").is_empty(), "test mode: claimed for free, no store")
+	check(Loadout.owns("aura", "aura_sea_spray"), "test mode: everything owned")
+	ServerConfig.values["shop_test_mode"] = false
+	await Loadout.refresh_shop()
+	Store.reset_for_tests()
+
+
+# --- Powerups ----------------------------------------------------------------------------------
+
+func _powerups(ui: UIRoot) -> void:
+	var powerups := GameSession.powerups
+	server_powerups = []
+	await powerups.fetch()
+	var locked_id := ""
+	for id: String in PowerupLibrary.ids():
+		if not PowerupLibrary.STARTER.has(id) and PowerupLibrary.rarity(id) == "epic":
+			locked_id = id
+			break
+	check(powerups.owned_count() == PowerupLibrary.STARTER.size(), "a new player owns the %d starter cards" % PowerupLibrary.STARTER.size())
+	check(not powerups.owns(locked_id) and PowerupLibrary.price(locked_id) == 1200, "an epic card costs 1,200 credits")
+
+	ui.show_screen("powerups")
+	await frames(4)
+	var screen: Screen = ui.screen("powerups")
+	var cards: Dictionary = screen.get("_cards")
+	var footers: Dictionary = screen.get("_footers")
+	check((cards[locked_id] as PowerupCard).locked and not (cards["spy_card"] as PowerupCard).locked, "the binder shows locked and owned cards")
+	check(_texts(footers[locked_id]).contains("1,200") and _texts(footers["spy_card"]).contains("Starter"), "locked cards show their credit price and Buy")
+	screen.call("_toggle", locked_id)
+	await frames(2)
+	check(not (screen.get("_selected") as Array).has(locked_id), "a locked card can't join the hand")
+	ui.close_dialog()
+	await screen.call("_buy", locked_id)
+	await frames(2)
+	check(powerups.owns(locked_id) and not (cards[locked_id] as PowerupCard).locked, "bought: unlocked at once")
+	check(_calls_to("/api/powerups/%s/buy" % locked_id).size() == 1, "bought with credits on the server")
+	check(_texts(footers[locked_id]).contains("Owned"), "and marked owned")
+
+	# The pre-game picker: every card, the locked ones with their price; buying picks it.
+	var options := GameOptions.new(PowerupLibrary.MODE_SELECT)
+	options.ui = ui
+	add_child(options)
+	await frames(2)
+	var tiles: Dictionary = options.get("_tiles")
+	var other := ""
+	for id: String in PowerupLibrary.ids():
+		if not powerups.owns(id) and PowerupLibrary.rarity(id) == "legendary":
+			other = id
+			break
+	check(tiles.size() == PowerupLibrary.ids().size(), "the picker shows every card")
+	check((tiles[other] as PowerupCard).locked and not (tiles[locked_id] as PowerupCard).locked, "locked and owned in the picker")
+	options.call("_toggle_pick", options.picks()[0])
+	options.call("_toggle_pick", other)
+	check(not options.picks().has(other), "a locked card isn't picked")
+	var buy := options.find_child("BuyCard", true, false) as Button
+	check(buy != null and (buy.text + _texts(buy)).contains("3,000"), "it offers to buy it for 3,000 credits")
+	if buy:
+		buy.pressed.emit()
+		await wait_until(func() -> bool: return powerups.owns(other), 3.0)
+		await frames(2)
+	check(powerups.owns(other) and options.picks().has(other) and not (tiles[other] as PowerupCard).locked, "bought from the picker: unlocked and picked")
+	options.queue_free()
+
+	# Practice Random deals from owned cards; a guest's from every card.
+	var owned := powerups.unlocked_ids()
+	var only_owned := true
+	for i in 12:
+		for id: String in PowerupLibrary.deal(null, powerups.deal_pool()):
+			only_owned = only_owned and owned.has(id)
+	check(only_owned, "Random deals only owned cards")
+	ApiManager.token = ""
+	check(powerups.deal_pool().size() == PowerupLibrary.ids().size(), "a guest's practice deals from all %d cards" % PowerupLibrary.ids().size())
+	ApiManager.token = "fake-token"
+	ui.show_screen("dashboard")
+	await frames(2)

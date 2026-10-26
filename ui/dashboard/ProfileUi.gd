@@ -34,8 +34,8 @@ static func overlay(ui: UIRoot, card: Control, max_width := 480.0, backdrop: Con
 	var frame := Control.new()
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var viewport := ui.get_viewport()
-	fit(frame, viewport.get_visible_rect().size)
-	var refit := func() -> void: fit(frame, viewport.get_visible_rect().size)
+	fit(frame, SafeArea.size(ui))
+	var refit := func() -> void: fit(frame, SafeArea.size(ui))
 	viewport.size_changed.connect(refit)
 	frame.tree_exiting.connect(func() -> void: viewport.size_changed.disconnect(refit))
 	if backdrop:

@@ -51,7 +51,7 @@ func close() -> void:
 
 
 func _layout() -> void:
-	ProfileUi.fit_page(_page, get_viewport().get_visible_rect().size)
+	ProfileUi.fit_page(_page, SafeArea.size(self))
 
 
 func _go_back() -> void:

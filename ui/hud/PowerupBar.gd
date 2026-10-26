@@ -182,7 +182,7 @@ func _still_card(id: String, width: float) -> PowerupCard:
 # --- Layout --------------------------------------------------------------------------------------
 
 func _layout() -> void:
-	var screen := get_viewport().get_visible_rect().size
+	var screen := SafeArea.size(self)
 	if screen.x < screen.y:
 		_mode = Mode.ROW
 	elif screen.y < 560.0 or screen.x / screen.y < 1.5:
@@ -206,7 +206,7 @@ func _layout() -> void:
 func _place_cards() -> void:
 	var cards: Array = _cards.values()
 	var n := maxi(cards.size(), 1)
-	var screen := get_viewport().get_visible_rect().size
+	var screen := SafeArea.size(self)
 	# Where the hand starts (the column sits under the top bar, with the header above the cards).
 	var top := _hand.get_global_rect().position.y if _hand.is_inside_tree() and _hand.get_global_rect().position.y > 0.0 else 130.0
 	_hand_top = top

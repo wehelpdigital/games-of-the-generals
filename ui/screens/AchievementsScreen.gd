@@ -33,7 +33,7 @@ func _on_resize() -> void:
 
 
 func _layout() -> void:
-	_portrait = ProfileUi.fit_page(_page, get_viewport().get_visible_rect().size)
+	_portrait = ProfileUi.fit_page(_page, SafeArea.size(self))
 	if not _portrait and (_page["frame"] as Control).size.x < 1100.0:
 		_portrait = true  # Re-render as a narrower grid on landscape phones and tablets.
 

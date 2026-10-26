@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Owns every UI screen and the transitions between them, plus toasts and confirm dialogs.
 ## Flow: title → (Play vs AI → difficulty) | (Play Online → login → lobby) | leaderboard | shop.
 ## Whenever GameSession loads a match the in-game HUD takes over; leaving returns to the title.
+## Everything is laid out inside the display's safe area (SafeArea: notches, camera cutouts, rounded
+## corners).
 
 signal screen_changed(screen_name: String)  ## After a screen opens (e.g. Audio picks the music).
 signal ui_theme_changed(theme_id: String)  ## After apply_ui_theme() restyles the interface.
@@ -45,10 +47,15 @@ func _ready() -> void:
 	current = self
 	get_tree().node_added.connect(_on_node_added)  # Before the screens: their tooltips get fitted too.
 	UiScale.apply(get_tree())  # Before building screens, so they lay out at the final UI size.
-	get_tree().root.size_changed.connect(func() -> void: UiScale.apply(get_tree()))
+	SafeArea.apply(get_tree())
+	get_tree().root.size_changed.connect(func() -> void:
+		UiScale.apply(get_tree())
+		SafeArea.apply(get_tree()))
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	SafeArea.fit_layer(self, _root)  # The whole UI lives in the safe area.
+	SafeArea.signals().changed.connect(_on_safe_area_changed)
 	_root.theme = AppTheme.get_theme()
 	get_tree().root.theme = _root.theme  # Popups such as tooltips live in their own window.
 	add_child(_root)
@@ -68,6 +75,13 @@ func _ready() -> void:
 	_root.add_child(_toast_box)
 	_cut_in = ClashCutIn.new()
 	_root.add_child(_cut_in)  # Last, so battle clips draw over dialogs too.
+	SafeArea.bleed(_cut_in)  # Full screen, like the board it plays over.
+	if OS.has_feature("mobile"):  # The cutout changes sides when the phone turns over: keep looking.
+		var poll := Timer.new()
+		poll.wait_time = SafeArea.POLL_SECONDS
+		poll.autostart = true
+		poll.timeout.connect(func() -> void: SafeArea.apply(get_tree()))
+		add_child(poll)
 
 	_settings.load(SETTINGS_FILE)
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), bool(setting("sound_off", false)))
@@ -158,7 +172,7 @@ func toast(text: String, color := AppTheme.INK) -> void:
 	var chip := AppTheme.pill(text, color, Color.WHITE, 20)
 	# Long toasts wrap inside the screen (phones) instead of running off its edges.
 	var words := chip.get_child(0) as Label
-	var room := get_viewport().get_visible_rect().size.x - 56.0
+	var room := SafeArea.size(self).x - 56.0
 	var natural := EconomyUi.coin_text_width(text, 20, words.get_theme_font("font"))
 	if natural > room:
 		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -199,7 +213,7 @@ func _fit_tooltip(control: Control) -> void:
 	var text := control.tooltip_text
 	if text.length() < 30 or not is_instance_valid(control):
 		return
-	var width := get_viewport().get_visible_rect().size.x
+	var width := SafeArea.size(self).x
 	var max_chars := clampi(int((minf(width, 900.0) - 48.0) / 8.5), 22, 64)
 	var lines: Array[String] = []
 	for paragraph: String in text.split("\n"):
@@ -225,6 +239,7 @@ func confirm(message: String, yes_label: String, on_yes: Callable, danger := tru
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	_overlay.add_child(shade)
+	_shade_holder(shade)
 	_freeze_board(shade)
 	var card := AppTheme.card()
 	var box := AppTheme.vbox(18)
@@ -241,7 +256,7 @@ func confirm(message: String, yes_label: String, on_yes: Callable, danger := tru
 	row.add_child(no)
 	row.add_child(yes)
 	box.add_child(row)
-	shade.add_child(AppTheme.centered(card, 440))
+	shade.get_child(0).add_child(AppTheme.centered(card, 440))
 	AppTheme.pop_in(card)
 
 
@@ -254,12 +269,24 @@ func show_overlay(content: Control, dim := true) -> void:
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	_overlay.add_child(shade)
-	shade.add_child(content)
+	_shade_holder(shade).add_child(content)
 	if dim and not content.get_meta("live_board", false):
 		_freeze_board(shade)
 	else:  # The board shows (and moves) behind this one: no still.
 		_thaw_queued = true
 		_thaw()
+
+
+## A dialog's dimming covers the whole display (SafeArea.bleed); its content goes in the holder this
+## puts inside it, which keeps to the safe area.
+func _shade_holder(shade: ColorRect) -> Control:
+	SafeArea.bleed(shade)
+	var holder := Control.new()
+	holder.name = "Safe"
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.add_child(holder)
+	SafeArea.inset(holder)
+	return holder
 
 
 func _confirmed(on_yes: Callable) -> void:
@@ -303,6 +330,7 @@ func _freeze_board(shade: Control) -> void:
 	_still.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_still)  # Just under the dialogs, over the screens; toasts stay on top.
 	_root.move_child(_still, _overlay.get_index())
+	SafeArea.bleed(_still)  # The whole screen, where the board was.
 	_game_was_visible = game.visible
 	game.visible = false  # Hidden, not Viewport.disable_3d: that frees and rebuilds the 3D buffers.
 
@@ -319,6 +347,12 @@ func _thaw() -> void:
 	if _still != null:
 		_still.queue_free()
 		_still = null
+
+
+## The safe area moved (a phone turned over, or the system reported its cutout late): screens lay
+## out again as they do when the window changes size.
+func _on_safe_area_changed() -> void:
+	get_tree().root.size_changed.emit()
 
 
 func _on_match_loaded(_view: Dictionary) -> void:

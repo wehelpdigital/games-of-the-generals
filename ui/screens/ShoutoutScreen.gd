@@ -120,7 +120,7 @@ func close() -> void:
 
 
 func _layout() -> void:
-	_grid.columns = 4 if get_viewport_rect().size.x >= 760.0 else 2
+	_grid.columns = 4 if SafeArea.size(self).x >= 760.0 else 2
 
 
 func _fallback_themes() -> Array:

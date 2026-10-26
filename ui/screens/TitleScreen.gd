@@ -18,7 +18,9 @@ var _nudge: PanelContainer  # "New here? Boot Camp" until they graduate or dismi
 
 
 func _ready() -> void:
-	add_child(AppTheme.backdrop_glow(0.85))
+	var glow := AppTheme.backdrop_glow(0.85)
+	add_child(glow)
+	SafeArea.bleed(glow)
 	_frame = Control.new()
 	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_frame)
@@ -103,7 +105,7 @@ func close() -> void:
 ## and never more than the column width; when the guest showcase joins the column (portrait or
 ## narrow windows) the logo gets a little smaller to make room.
 func _layout() -> void:
-	var portrait := ProfileUi.fit(_frame, get_viewport().get_visible_rect().size)
+	var portrait := ProfileUi.fit(_frame, SafeArea.size(self))
 	var view := _frame.size
 	var short := not portrait and view.y < 560.0  # Landscape phones: logo beside the buttons.
 	var wide := not portrait and not short and view.x >= WIDE
@@ -183,7 +185,7 @@ func _refresh_account() -> void:
 	if not guest:
 		var user := ApiManager.user
 		_account.add_child(AppTheme.pill(str(user.get("username", "General")), AppTheme.PURPLE.darkened(0.15)))  # 4.5:1 with white.
-		var view := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(1280, 720)
+		var view := SafeArea.size(self) if is_inside_tree() else Vector2(1280, 720)
 		if view.x >= 700.0 and view.y >= 560.0:  # Phones keep just the name, gear and log-out.
 			_account.add_child(AppTheme.pill("ELO %s" % AppTheme.num(user.get("elo", 1200)), AppTheme.BLUE.darkened(0.2)))  # 4.5:1 with white.
 			_account.add_child(EconomyUi.coin_pill(int(user.get("credits", 0))))

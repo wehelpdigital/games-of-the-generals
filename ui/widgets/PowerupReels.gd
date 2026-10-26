@@ -42,7 +42,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	var view := get_viewport().get_visible_rect().size
+	var view := SafeArea.size(self)
 	var short := AppTheme.short_screen(self)
 	AppTheme.set_card_padding(self, true)
 	var box := AppTheme.vbox(8 if short else 12)

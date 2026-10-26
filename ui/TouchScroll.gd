@@ -93,6 +93,7 @@ static func control_at(point: Vector2) -> Control:
 	var layer: Node = UIRoot.current
 	if layer == null:
 		return null
+	point = SafeArea.to_layer(point)  # The UI layer sits at the safe area's corner.
 	for i in range(layer.get_child_count() - 1, -1, -1):
 		var child := layer.get_child(i) as Control
 		if child:

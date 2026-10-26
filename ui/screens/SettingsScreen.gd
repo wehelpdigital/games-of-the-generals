@@ -124,7 +124,7 @@ func _fill_purchases() -> void:
 
 
 func _layout() -> void:
-	ProfileUi.fit_page(_page, get_viewport().get_visible_rect().size)
+	ProfileUi.fit_page(_page, SafeArea.size(self))
 	_theme_grid.columns = 2 if ProfileUi.narrow else 4
 	for b: Button in _choices:  # Three to a row must fit a phone in every theme's font.
 		if ProfileUi.narrow:

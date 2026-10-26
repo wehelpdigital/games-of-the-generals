@@ -181,7 +181,7 @@ func _seconds(opts: Dictionary) -> float:
 func _place() -> void:
 	if not is_inside_tree():
 		return
-	var view := get_viewport().get_visible_rect().size
+	var view := SafeArea.size(self)
 	_stack.custom_minimum_size.x = floorf(minf(WIDTH, view.x - 20.0))
 	_stack.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, TOP)
 	_stack.grow_horizontal = Control.GROW_DIRECTION_BOTH

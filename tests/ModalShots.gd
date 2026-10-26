@@ -31,7 +31,7 @@ func _ready() -> void:
 	var window := DisplayServer.window_get_size()
 	_prefix = "%dx%d_" % [window.x, window.y]
 	var ui: UIRoot = main.get_node("UI")
-	print("UiScale: %s x%.3f, window %s, UI %s" % [UiScale.kind, UiScale.factor, window, get_viewport().get_visible_rect().size])
+	print("UiScale: %s x%.3f, window %s, UI %s, safe area %s" % [UiScale.kind, UiScale.factor, window, get_viewport().get_visible_rect().size, SafeArea.rect(self)])
 
 	ApiManager.base_url = "http://127.0.0.1:9"
 	ApiManager.token = "fake-token"

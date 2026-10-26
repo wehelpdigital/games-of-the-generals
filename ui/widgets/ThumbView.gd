@@ -65,7 +65,7 @@ func _process(delta: float) -> void:
 
 ## Loads the picture when it's on (or near) the screen; lets it go after a while far away.
 func _look(elapsed: float) -> void:
-	var view := get_viewport().get_visible_rect().grow(NEAR)
+	var view := SafeArea.display_rect(self).grow(NEAR)
 	_near = is_visible_in_tree() and get_global_rect().intersects(view)
 	if _near:
 		_away = 0.0

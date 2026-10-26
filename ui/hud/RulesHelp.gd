@@ -20,7 +20,7 @@ func setup(hud: Screen) -> void:
 
 ## Portrait phones: just "?" so the player chips keep their room.
 func _layout() -> void:
-	var view := get_viewport().get_visible_rect().size
+	var view := SafeArea.size(self)
 	var narrow := view.x < view.y or view.x < 760.0
 	_button.text = "?" if narrow else "Rules"
 	_button.custom_minimum_size.x = 46.0 if narrow else 0.0
@@ -30,7 +30,7 @@ func _layout() -> void:
 func _open() -> void:
 	if _hud == null:
 		return
-	var view := get_viewport().get_visible_rect().size
+	var view := SafeArea.size(self)
 	var wide := view.x >= 700.0 and view.x > view.y  # Landscape: the ladder in two columns.
 	var short := AppTheme.short_screen(self)
 	var card := AppTheme.card()

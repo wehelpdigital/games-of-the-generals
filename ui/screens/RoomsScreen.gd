@@ -135,7 +135,7 @@ func open(args: Dictionary) -> void:
 func _layout() -> void:
 	if not is_inside_tree():
 		return
-	var view := get_viewport().get_visible_rect().size
+	var view := SafeArea.size(self)
 	var side := view.x > view.y and view.y < SHORT_HEIGHT
 	# Compact room rows: phones, the landscape right column, and screens too narrow for the full
 	# 680 px card (portrait tablets).

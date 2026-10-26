@@ -212,7 +212,7 @@ func _tick() -> void:
 func _place() -> void:
 	if not is_inside_tree() or not visible:
 		return
-	var screen := get_viewport().get_visible_rect().size
+	var screen := SafeArea.size(self)
 	var width := minf(PANEL_WIDTH, screen.x - 2.0 * MARGIN)
 	var top_limit := 84.0  # Below the HUD's top bar.
 	var panel_bottom := screen.y - MARGIN - _toggle.get_combined_minimum_size().y - 8.0

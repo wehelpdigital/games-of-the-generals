@@ -27,7 +27,7 @@ func _ready() -> void:
 ## the three stand side by side as columns under a smaller heading, so the card fits without
 ## scrolling.
 func _build() -> void:
-	_short = get_viewport().get_visible_rect().size.y < SHORT
+	_short = SafeArea.size(self).y < SHORT
 	if _holder:
 		_holder.queue_free()
 	_buttons.clear()
@@ -82,7 +82,7 @@ func _option(entry: Dictionary) -> Control:
 
 
 func _on_resized() -> void:
-	if (get_viewport().get_visible_rect().size.y < SHORT) != _short:
+	if (SafeArea.size(self).y < SHORT) != _short:
 		_build()
 		_label_buttons()
 

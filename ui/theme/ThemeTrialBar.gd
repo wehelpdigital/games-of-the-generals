@@ -47,7 +47,7 @@ func _ready() -> void:
 
 ## Bottom centre, at most MAX_WIDTH wide (all but a margin on phones), as tall as its content.
 func _place() -> void:
-	var width := minf(MAX_WIDTH, get_viewport_rect().size.x - 24.0)
+	var width := minf(MAX_WIDTH, SafeArea.size(self).x - 24.0)
 	anchor_left = 0.5
 	anchor_right = 0.5
 	anchor_top = 1.0

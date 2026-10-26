@@ -38,7 +38,7 @@ func _ready() -> void:
 			await frames(5)
 	var ui: UIRoot = main.get_node("UI")
 	var window := DisplayServer.window_get_size()
-	print("UiScale: %s x%.3f, window %s, UI %s" % [UiScale.kind, UiScale.factor, window, get_viewport().get_visible_rect().size])
+	print("UiScale: %s x%.3f, window %s, UI %s, safe area %s" % [UiScale.kind, UiScale.factor, window, get_viewport().get_visible_rect().size, SafeArea.rect(self)])
 
 	ApiManager.base_url = "http://127.0.0.1:9"
 	ApiManager.mock = func(_method: int, path: String, _body: Variant) -> Dictionary:
@@ -171,7 +171,7 @@ func _snap(file: String, wait := 0.6) -> void:
 	var ui: UIRoot = main.get_node("UI")
 	var before := _issues.size()
 	LayoutAudit.dialogs(ui, tag)  # Prints its own lines.
-	var view := get_viewport().get_visible_rect().size
+	var view := SafeArea.size(self)
 	var wide: Array[String] = []
 	LayoutAudit._walk(get_tree().root, view, wide)
 	for line in wide:

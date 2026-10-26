@@ -388,7 +388,7 @@ static func dialog_body(content: Control, min_height := 0.0, max_height := INF) 
 static func short_screen(node: Node) -> bool:
 	if not node.is_inside_tree():
 		return false
-	var view := node.get_viewport().get_visible_rect().size
+	var view := SafeArea.size(node)
 	return view.x > view.y and view.y < 560.0
 
 
@@ -558,7 +558,7 @@ static func page_scroll(owner: Control, card: Control, max_width: float) -> Scro
 				style.set_content_margin_all(14)
 				card.add_theme_stylebox_override("panel", style)
 			card.set_meta("compact", true)
-		card.custom_minimum_size.x = minf(max_width, owner.get_viewport_rect().size.x - gap * 2.0)
+		card.custom_minimum_size.x = minf(max_width, SafeArea.size(owner).x - gap * 2.0)
 	owner.resized.connect(fit)
 	fit.call_deferred()
 	return scroll
@@ -619,7 +619,7 @@ static func hover_scale(control: Control, grow := 1.05) -> float:
 		return 1.0
 	var center := xf * (control.size * 0.5)
 	var room := minf(grow, 1.0 + 8.0 / maxf(half.x, half.y))
-	var limits: Array[Rect2] = [control.get_viewport_rect()]
+	var limits: Array[Rect2] = [SafeArea.display_rect(control)]  # The display's edges.
 	var node := control.get_parent()
 	while node is CanvasItem:
 		var clipper := node as Control

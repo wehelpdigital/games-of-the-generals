@@ -14,7 +14,7 @@ const SHORT := 520.0  ## Screens shorter than this (landscape phones) put the pi
 static func start(ui: UIRoot, level: int, mode: String) -> void:
 	var look := GameSession.prepare_practice(level as SalpakanAI.Difficulty)
 	var bar := XpBar.new(16, AppTheme.PINK)
-	var short := ui.get_viewport().get_visible_rect().size.y < SHORT
+	var short := SafeArea.size(ui).y < SHORT
 	var card := _card(level, look, bar, short)
 	var holder := AppTheme.centered(card, 640 if short else 480)
 	holder.set_meta("live_board", true)  # The look warms up by being drawn behind the card.

@@ -136,7 +136,7 @@ func _render_head(compact := false) -> void:
 
 ## Landscape phones (short screens): the head is one compact line, so the actions fit.
 func _short() -> bool:
-	var view := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(1280, 720)
+	var view := SafeArea.size(self) if is_inside_tree() else Vector2(1280, 720)
 	return view.x > view.y and view.y < 560.0
 
 

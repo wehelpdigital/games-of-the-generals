@@ -170,7 +170,7 @@ func _fold_on_phones() -> void:
 	if _folded_once or not is_inside_tree():
 		return
 	_folded_once = true
-	var view := get_viewport().get_visible_rect().size
+	var view := SafeArea.size(self)
 	set_collapsed(view.y > view.x)
 
 
@@ -194,7 +194,7 @@ func set_collapsed(collapsed: bool) -> void:
 ## column leaves (the message list shrinks and scrolls). On very short ones (the keyboard up) just
 ## the input row with slim padding, at the bottom of the column, so it stays whole on the screen.
 func _fit_height() -> void:
-	var view_height := get_viewport().get_visible_rect().size.y if is_inside_tree() else 720.0
+	var view_height := SafeArea.size(self).y if is_inside_tree() else 720.0
 	var short := view_height < SHORT_SCREEN
 	var tiny := view_height < TINY_SCREEN and not _collapsed
 	custom_minimum_size.y = 0.0 if _collapsed or short else maxf(MIN_HEIGHT, custom_minimum_size.y)

@@ -77,8 +77,10 @@ func _ready() -> void:
 	_tint.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_tint)
+	SafeArea.bleed(_tint)  # Backgrounds reach the display's edges, past a camera cutout.
 	_ambient = DashboardAmbient.new()
 	add_child(_ambient)
+	SafeArea.bleed(_ambient)
 	_frame = Control.new()
 	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_frame)
@@ -330,7 +332,7 @@ func _fit_tiles() -> void:
 
 
 func _fill_play() -> void:
-	ProfileUi.fit(_frame, get_viewport().get_visible_rect().size)  # Sets ProfileUi.narrow for flex().
+	ProfileUi.fit(_frame, SafeArea.size(self))  # Sets ProfileUi.narrow for flex().
 	ProfileUi.clear(_play_box)
 	var head := AppTheme.hbox(8)
 	head.add_child(ProfileUi.eyebrow("Play", Color(_theme["accent"]).darkened(0.15)))
@@ -444,7 +446,7 @@ func _build_layouts() -> void:
 func _layout() -> void:
 	if not is_inside_tree():
 		return
-	var phone_portrait := ProfileUi.fit(_frame, get_viewport().get_visible_rect().size)
+	var phone_portrait := ProfileUi.fit(_frame, SafeArea.size(self))
 	var view := _frame.size
 	# The three-column layout needs about 1100 px; narrower screens (landscape phones, tablets)
 	# get the single scrolling column too, centred and at most COLUMN_MAX wide.

@@ -131,7 +131,7 @@ func open(_args: Dictionary) -> void:
 func _layout() -> void:
 	if not is_inside_tree():
 		return
-	var view := get_viewport().get_visible_rect().size
+	var view := SafeArea.size(self)
 	var side := view.x > view.y and view.y < SHORT_HEIGHT
 	if side != _side:
 		_side = side
@@ -277,7 +277,7 @@ func _ranked() -> void:
 
 
 func _quick_match() -> void:
-	var view := get_viewport().get_visible_rect().size
+	var view := SafeArea.size(self)
 	if view.x > view.y and view.y < SHORT_HEIGHT:
 		_who_to_face()  # Landscape phones: "Who to face" gets its own short step first.
 		return

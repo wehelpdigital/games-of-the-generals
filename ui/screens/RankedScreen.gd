@@ -130,7 +130,7 @@ func _ready() -> void:
 func _layout() -> void:
 	if not is_inside_tree():
 		return
-	var view := get_viewport().get_visible_rect().size
+	var view := SafeArea.size(self)
 	var side := view.x > view.y and view.y < 560.0
 	_columns.vertical = not side
 	_radar.custom_minimum_size = Vector2(110, 110) if side else Vector2(170, 170)

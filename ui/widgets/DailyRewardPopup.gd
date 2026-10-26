@@ -27,7 +27,7 @@ static func open(ui: UIRoot) -> void:
 	var streak_label := ProfileUi.wrap(subtitle, 16 if short else 17, AppTheme.MUTED)
 	box.add_child(streak_label)
 
-	var portrait := ui.get_viewport().get_visible_rect().size.y > ui.get_viewport().get_visible_rect().size.x
+	var portrait := SafeArea.size(ui).y > SafeArea.size(ui).x
 	var grid := GridContainer.new()
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.columns = 4 if portrait else 7  # Portrait: two rows, so the claimed card still fits a short phone.
@@ -149,7 +149,7 @@ static func _claim(ui: UIRoot, button: Button, result: VBoxContainer, today_card
 
 ## Coins burst from `from` (global position) and fly to the top-right corner (the credits counter).
 static func fly_coins(ui: UIRoot, from: Vector2, count := 8) -> void:
-	var view := ui.get_viewport().get_visible_rect().size
+	var view := SafeArea.size(ui)
 	var target := Vector2(view.x - 170.0, 44.0)
 	var layer := Control.new()
 	layer.set_anchors_preset(Control.PRESET_FULL_RECT)

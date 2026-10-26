@@ -129,7 +129,7 @@ func _ready() -> void:
 ## On short landscape screens an open picker moves beside the conversation (the sheet widens), so
 ## the messages and the input row keep their room; elsewhere it sits above the input row.
 func _fit() -> void:
-	var view := get_viewport().get_visible_rect().size
+	var view := SafeArea.size(self)
 	var landscape := view.x > view.y and view.y < 560.0
 	var open: Control = _gifs if _gifs.visible else (_emoji if _emoji.visible else null)
 	var side := landscape and open != null
@@ -159,7 +159,7 @@ func _fit() -> void:
 
 ## The screen's height for the sheet (in its overlay frame), less a margin above and below.
 func _room() -> float:
-	var view := get_viewport().get_visible_rect().size
+	var view := SafeArea.size(self)
 	return view.y / maxf(get_global_transform().get_scale().y, 0.01) - AppTheme.DIALOG_MARGIN * 2.0
 
 

@@ -59,7 +59,7 @@ func _ready() -> void:
 
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_scroll.custom_minimum_size.y = clampf(get_viewport().get_visible_rect().size.y * 0.62, 180.0, 620.0)
+	_scroll.custom_minimum_size.y = clampf(SafeArea.size(self).y * 0.62, 180.0, 620.0)
 	var room := MarginContainer.new()  # Room for hovered buttons to grow inside the scroll box.
 	room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	room.mouse_filter = Control.MOUSE_FILTER_IGNORE

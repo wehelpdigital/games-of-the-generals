@@ -1,11 +1,12 @@
 class_name LayoutAudit
 extends RefCounted
 ## Finds UI that runs off the side of the screen: the deepest visible controls whose right edge is
-## past the viewport (or left edge before it). Screenshot tests call report() with --audit.
+## past the safe area (SafeArea: the viewport less camera cutouts and rounded corners, or the whole
+## viewport where there are none), or left edge before it. Screenshot tests call report() with --audit.
 
 
 static func report(root: Node, tag: String) -> int:
-	var view := root.get_viewport().get_visible_rect().size
+	var view := SafeArea.size(root)  # The UI lays out in the safe area (camera cutouts, round corners).
 	var found: Array[String] = []
 	_walk(root, view, found)
 	for line in found:
@@ -50,8 +51,8 @@ static func _walk(node: Node, view: Vector2, found: Array[String]) -> bool:
 	if not (node is Control) or not (node as Control).is_visible_in_tree():
 		return child_overflowed
 	var c := node as Control
-	if c is ScrollContainer or _clipped(c):
-		return child_overflowed  # Content inside a scroll or clip area may be wider by design.
+	if c is ScrollContainer or _clipped(c) or c.has_meta("safe_bleed"):
+		return child_overflowed  # Content inside a scroll or clip area may be wider by design; backgrounds bleed.
 	var rect := c.get_global_rect()
 	var over := rect.end.x > view.x + 2.0 or rect.position.x < -2.0
 	if over and not child_overflowed and rect.size.x > 0.0:
@@ -73,7 +74,7 @@ static func dialogs(ui: CanvasLayer, tag: String, margin := AppTheme.DIALOG_MARG
 	var overlay := ui.get("_overlay") as Control
 	if overlay == null:
 		return 0
-	var view := overlay.get_viewport().get_visible_rect()
+	var view := Rect2(Vector2.ZERO, SafeArea.size(overlay))  # In the UI layer's coordinates.
 	var found := 0
 	for node: Node in overlay.find_children("*", "ScrollContainer", true, false):
 		var scroll := node as ScrollContainer

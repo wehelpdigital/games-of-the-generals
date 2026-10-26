@@ -86,10 +86,7 @@ static func is_handheld() -> bool:
 
 ## Device pixels per CSS pixel (1 on most desktops, 2–3 on phones and retina laptops).
 static func pixel_ratio() -> float:
-	if OS.has_feature("web"):
-		var ratio: Variant = JavaScriptBridge.eval("window.devicePixelRatio || 1", true)
-		return float(ratio) if ratio is float or ratio is int else 1.0
-	return DisplayServer.screen_get_scale()
+	return UiScale.density()
 
 
 ## Applies the quality to the 3D scene: MSAA and render scale on the viewport, shadows on the key

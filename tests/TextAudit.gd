@@ -20,7 +20,7 @@ const FADED := 0.6  ## Things drawn fainter than this (locked tiles, fading toas
 
 
 static func check(root: Node) -> Array[String]:
-	var view := root.get_viewport().get_visible_rect()
+	var view := Rect2(Vector2.ZERO, SafeArea.size(root))  # The safe area, in the UI layer's coordinates.
 	var nodes: Array[Control] = []
 	_collect(root, nodes)
 	# Draw order: canvas layer, z index, then tree order.

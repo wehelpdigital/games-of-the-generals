@@ -50,7 +50,7 @@ func _process(delta: float) -> void:
 		_shimmer += delta
 		queue_redraw()
 		return
-	if not get_global_rect().intersects(get_viewport_rect()):
+	if not get_global_rect().intersects(SafeArea.display_rect(self)):
 		return  # Off screen: paused.
 	if still or textures.size() == 1:
 		if _frame != 0:

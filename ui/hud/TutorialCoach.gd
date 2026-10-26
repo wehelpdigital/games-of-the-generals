@@ -94,7 +94,7 @@ func _frame_board() -> void:
 			_shifting = false
 			_hud.ui.game.rig.screen_shift = Vector2.ZERO
 		return
-	var view := get_viewport().get_visible_rect().size
+	var view := SafeArea.size(self)
 	var shift := Vector2(0.06, 0.0)
 	if _portrait:
 		var middle := (get_global_rect().end.y + _bottom_room()) * 0.5
@@ -142,7 +142,7 @@ func _dock() -> void:
 
 ## Portrait: under the turn banner, centred. Short landscape: beside the powerup cards.
 func _place() -> void:
-	var view := get_viewport().get_visible_rect().size
+	var view := SafeArea.size(self)
 	var want := get_combined_minimum_size()
 	if size != want:
 		size = want  # Shrink back after a longer message.
@@ -185,7 +185,7 @@ func _ensure_markers() -> void:
 ## Size and type for the screen: full width in portrait, a side card in landscape (a bit wider and
 ## with one row of buttons on short screens, so it stays short).
 func _layout() -> void:
-	var view := get_viewport().get_visible_rect().size
+	var view := SafeArea.size(self)
 	var one_row := _one_row()
 	_portrait = view.x < view.y
 	_short = not _portrait and view.y < 560.0

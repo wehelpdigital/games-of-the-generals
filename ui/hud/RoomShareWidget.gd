@@ -78,7 +78,7 @@ func _refresh() -> void:
 		_deadline = 0.0
 		_status.text = "Bring a friend!"
 	_tick()
-	var narrow := get_viewport().get_visible_rect().size.x < 520.0
+	var narrow := SafeArea.size(self).x < 520.0
 	custom_minimum_size.x = 300.0 if narrow else 360.0
 
 

@@ -229,7 +229,7 @@ func _refresh() -> void:
 ## to the chat button), the powerup icons sit just above them, and the top bar drops Clips (it's
 ## in Settings) so the player chips fit.
 func _layout() -> void:
-	var screen := get_viewport().get_visible_rect().size
+	var screen := SafeArea.size(self)
 	_portrait = screen.x < screen.y
 	var short := not _portrait and screen.y < 560.0  # Landscape phones: little height to spare.
 	_clips_button.visible = not _portrait and not short
@@ -329,7 +329,7 @@ func _place_center() -> void:
 func _wrap_status() -> void:
 	var room := 0.0
 	if not _portrait:
-		var screen := get_viewport().get_visible_rect().size
+		var screen := SafeArea.size(self)
 		var column_left := screen.x + _column.offset_right - _column.get_combined_minimum_size().x
 		room = floorf(2.0 * (column_left - 10.0 - screen.x / 2.0))
 	var font := _status.get_theme_font("font")
@@ -349,7 +349,7 @@ func _chips_need_row() -> bool:
 			used += (child as Control).get_combined_minimum_size().x
 			count += 1
 	# The chips may use the bar's right margin (as they always have on phones).
-	var room := get_viewport().get_visible_rect().size.x - _top.offset_left - used - sep * (count + 1)
+	var room := SafeArea.size(self).x - _top.offset_left - used - sep * (count + 1)
 	return room < _you.get_combined_minimum_size().x + _them.get_combined_minimum_size().x
 
 
@@ -368,7 +368,7 @@ func _place_chips(own_row: bool) -> void:
 ## Landscape: sizes the You and Opponent chips to the room left and right of the turn banner.
 ## Returns false when a chip can't keep even a few letters there.
 func _fit_top() -> bool:
-	var screen := get_viewport().get_visible_rect().size
+	var screen := SafeArea.size(self)
 	var wide := _turn.get_combined_minimum_size().x * 1.08  # Its pulse grows it 8 %.
 	# The status line under it ("Arrange your formation...") when it comes down level with the chips
 	# (a theme with a shorter banner, a thick outline): the chips leave room for it too.
@@ -444,7 +444,7 @@ func _fit_column() -> void:
 
 ## Where the match chat's buttons in the bottom-right corner begin, from the top of the screen.
 func _chat_buttons_top() -> float:
-	var screen := get_viewport().get_visible_rect().size
+	var screen := SafeArea.size(self)
 	var holder: Control = _slots.get("bottom_left")
 	if holder:
 		for child in holder.get_children():
@@ -592,7 +592,7 @@ func _stack_bottom() -> void:
 		_view_tools.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 16)
 		_view_tools.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		left.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 16)
-		left.offset_top = 72.0 if get_viewport().get_visible_rect().size.y < 560.0 else 84.0
+		left.offset_top = 72.0 if SafeArea.size(self).y < 560.0 else 84.0
 		left.grow_horizontal = Control.GROW_DIRECTION_END
 		left.grow_vertical = Control.GROW_DIRECTION_END
 		_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 18)
@@ -607,7 +607,7 @@ func _stack_bottom() -> void:
 func _fit_simple() -> void:
 	if not is_inside_tree() or ui == null or ui.game == null:
 		return
-	var screen := get_viewport().get_visible_rect().size
+	var screen := SafeArea.size(self)
 	const GAP := 10.0
 	var top := top_reserved() + GAP
 	var left := GAP
@@ -863,7 +863,7 @@ func _recap_row(clash: Dictionary, viewer: String) -> PanelContainer:
 	line.add_child(_mini_badge(str(clash["defender"].get("rank", ""))))
 	var watch := AppTheme.button("Watch", "Secondary", _watch.bind(clash), 44)
 	watch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	if get_viewport().get_visible_rect().size.x < 600.0:
+	if SafeArea.size(self).x < 600.0:
 		watch.size_flags_horizontal = Control.SIZE_SHRINK_END  # Narrow: under the text, so it keeps the width.
 		watch.custom_minimum_size.x = 120.0
 		stack.add_child(watch)
@@ -1022,7 +1022,7 @@ func _open_taunt_sheet() -> void:
 	head.add_child(title)
 	head.add_child(AppTheme.button("Close", "Ghost", ui.close_dialog, 40))
 	box.add_child(head)
-	var wide := get_viewport().get_visible_rect().size.x >= 640.0
+	var wide := SafeArea.size(self).x >= 640.0
 	box.add_child(AppTheme.dialog_body(_taunt_grid(2 if wide else 1)))
 	_taunt_extras(box)
 	_taunt_sheet = card

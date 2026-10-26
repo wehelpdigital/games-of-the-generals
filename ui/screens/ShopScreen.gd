@@ -62,6 +62,7 @@ func _ready() -> void:
 	var bg := ColorRect.new()
 	bg.color = AppTheme.PAGE
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	SafeArea.bleed(bg)  # The page colour reaches the display's edges (past a camera cutout).
 	_page.add_child(bg)
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -175,7 +176,7 @@ func _on_resized() -> void:
 ## phones: the same, compact (a slim header, a narrow rail). Portrait phones and narrow windows: a
 ## swipeable tab row and the search on its own line.
 func _layout() -> void:
-	ProfileUi.fit(_frame, get_viewport().get_visible_rect().size)
+	ProfileUi.fit(_frame, SafeArea.size(self))
 	var view := _frame.size
 	var was_short := _short
 	_short = view.y < SHORT and view.x > view.y

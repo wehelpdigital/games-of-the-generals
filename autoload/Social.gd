@@ -96,12 +96,14 @@ func _ready() -> void:
 	add_child(layer)
 	marquee = ShoutoutMarquee.new()
 	layer.add_child(marquee)
+	SafeArea.fit_layer(layer, marquee)  # Clear of camera cutouts, like the rest of the UI.
 	var toast_layer := CanvasLayer.new()
 	toast_layer.name = "SocialToasts"
 	toast_layer.layer = TOAST_LAYER
 	add_child(toast_layer)
 	toasts = InviteToast.new()
 	toast_layer.add_child(toasts)
+	SafeArea.fit_layer(toast_layer, toasts)
 
 	ReverbManager.event_received.connect(_on_event)
 	ReverbManager.subscribed.connect(_on_subscribed)

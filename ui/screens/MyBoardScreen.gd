@@ -243,7 +243,7 @@ func _build_top(compact: bool) -> void:
 ## Landscape: the locker on the right and the board centred in the room left of it. Portrait: the
 ## locker is a sheet along the bottom (foldable), the board sits above it.
 func _layout() -> void:
-	_portrait = ProfileUi.fit(_frame, get_viewport().get_visible_rect().size)
+	_portrait = ProfileUi.fit(_frame, SafeArea.size(self))
 	var view := _frame.size
 	var narrow := view.x < ProfileUi.NARROW
 	if narrow != _top_compact:
@@ -929,8 +929,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _over_ui(pos: Vector2) -> bool:
+	var at := SafeArea.to_layer(pos)  # A viewport position; the controls are in the safe area.
 	for control: Control in [_panel, _top, _try_bar]:
-		if control.visible and control.get_global_rect().has_point(pos):
+		if control.visible and control.get_global_rect().has_point(at):
 			return true
 	return false
 

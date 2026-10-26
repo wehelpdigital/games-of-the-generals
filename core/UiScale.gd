@@ -91,8 +91,22 @@ static func css_viewport(window: Window) -> Vector2:
 		var h: Variant = JavaScriptBridge.eval("window.salpakanH || window.innerHeight", true)
 		if (w is int or w is float) and (h is int or h is float) and float(w) > 0.0:
 			return Vector2(float(w), float(h))
-	var scale := DisplayServer.screen_get_scale() if OS.has_feature("mobile") else 1.0
-	return Vector2(window.size) / maxf(scale, 1.0)
+	return Vector2(window.size) / (density() if OS.has_feature("mobile") else 1.0)
+
+
+## Device pixels per CSS pixel (density-independent pixel): the browser's devicePixelRatio, the
+## display's density on Android (dpi / 160: 1.0 on a 160 dpi screen, 2.625 on a 420 dpi phone,
+## 4.0 at 640 dpi), the point scale on iOS (2 or 3), and the screen's scale on desktops.
+## Android's DisplayServer.screen_get_scale() can't be used for this: Godot caps it at the screen's
+## size over 800x600, so a 2400x1080 phone at 2.625 reported 1.8 and looked like a 600 dp tall
+## tablet with a tiny UI.
+static func density() -> float:
+	if OS.has_feature("web"):
+		var ratio: Variant = JavaScriptBridge.eval("window.devicePixelRatio || 1", true)
+		return float(ratio) if (ratio is float or ratio is int) and float(ratio) > 0.0 else 1.0
+	if OS.get_name() == "Android":
+		return clampf(DisplayServer.screen_get_dpi() / 160.0, 0.75, 6.0)
+	return maxf(DisplayServer.screen_get_scale(), 1.0)
 
 
 static func text_size() -> String:
@@ -121,7 +135,7 @@ static func text_size_multiplier() -> float:
 ## True when `node`'s screen is phone-narrow (in UI pixels): rows should stack, wrap or drop
 ## secondary columns.
 static func narrow(node: Node) -> bool:
-	return node.is_inside_tree() and node.get_viewport().get_visible_rect().size.x < 520.0
+	return node.is_inside_tree() and SafeArea.size(node).x < 520.0
 
 
 static func is_phone() -> bool:

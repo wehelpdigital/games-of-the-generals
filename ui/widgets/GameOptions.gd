@@ -464,7 +464,7 @@ func _narrow() -> bool:
 
 ## The screen size (the options are built before they join the tree).
 func _view() -> Vector2:
-	return (Engine.get_main_loop() as SceneTree).root.get_visible_rect().size
+	return SafeArea.size()
 
 
 func _toggle_pick(id: String) -> void:

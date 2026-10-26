@@ -68,7 +68,7 @@ func open(_args: Dictionary) -> void:
 
 
 func _layout() -> void:
-	ProfileUi.fit_page(_page, get_viewport().get_visible_rect().size)
+	ProfileUi.fit_page(_page, SafeArea.size(self))
 	_size_cards.call_deferred()
 
 
@@ -367,7 +367,7 @@ func _inspect(id: String) -> void:
 
 
 func _view() -> Vector2:
-	return get_viewport().get_visible_rect().size if is_inside_tree() else (Engine.get_main_loop() as SceneTree).root.get_visible_rect().size
+	return SafeArea.size(self) if is_inside_tree() else SafeArea.size()
 
 
 ## Phones in landscape and other short, wide windows.

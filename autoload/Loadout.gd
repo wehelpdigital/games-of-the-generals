@@ -64,6 +64,10 @@ func _ready() -> void:
 			items[POOLS[category]] = _clean_pool(category, cfg.get_value("loadout", POOLS[category], []), items[category])
 	items["ui_theme"] = AppTheme.theme_id  # Kept with the settings, where the UI reads it at start.
 	ApiManager.auth_changed.connect(_on_auth_changed)
+	# The Android app: a purchase a closed app never finished is granted on the next start.
+	get_tree().create_timer(6.0).timeout.connect(func() -> void:
+		if ApiManager.is_logged_in() and Store.native() and Store.auto_restore:
+			Store.restore(null, true))
 	ServerConfig.changed.connect(func() -> void: shop_updated.emit())
 
 
@@ -74,7 +78,7 @@ func _on_auth_changed(logged_in: bool) -> void:
 		_adopt_account_theme()
 		_push()
 	await refresh_shop()
-	if logged_in and Store.native():
+	if logged_in and Store.native() and Store.auto_restore:
 		Store.restore(null, true)  # Purchases a closed app never finished, No Ads on a new device.
 
 

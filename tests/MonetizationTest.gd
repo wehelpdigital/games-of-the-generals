@@ -40,6 +40,7 @@ func _ready() -> void:
 	ApiManager.base_url = "http://127.0.0.1:9"  # Never the real server, even if the mock misses.
 	ApiManager.mock = _api
 	Social.auto_connect = false
+	Store.auto_restore = false  # Restores run when this test says.
 	ServerConfig.values["shop_test_mode"] = false
 	await boot()
 	var ui: UIRoot = main.get_node("UI")

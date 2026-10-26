@@ -41,6 +41,8 @@ const CHECKOUT_SECONDS := 900.0  ## How long the Play purchase sheet may stay op
 static var test_billing: Object = null
 ## Tests: pretend to run in the browser (Android-app messaging instead of a purchase).
 static var test_web := false
+## The quiet restore after logging in and at start (Loadout); tests switch it off.
+static var auto_restore := true
 ## A web payment provider slots in here: func(order: Dictionary, ui: UIRoot) -> Dictionary, given the
 ## order from POST /api/store/orders and resolving to a result like verify's. Unset: the web shows
 ## prices and points to the Android app.
@@ -236,12 +238,14 @@ static func restore(ui: UIRoot, quiet := false) -> Dictionary:
 		return _quiet_fail(ui, quiet, res.error)
 	Loadout.apply_inventory(res.data)
 	var restored := 0
-	for result: Variant in res.data.get("results", []):
-		if result is Dictionary and str(result.get("status", "")) in ["completed", "restored"]:
-			restored += 1
-	for entry: Dictionary in held:  # The server consumes tiers; consume what it couldn't.
-		if str(entry["product_id"]) in TIERS:
-			billing().call("consumePurchase", entry["purchase_token"])
+	var results: Array = res.data.get("results", [])
+	for i in results.size():
+		var result: Variant = results[i]
+		if not result is Dictionary or not str(result.get("status", "")) in ["completed", "restored"]:
+			continue  # Pending, or another account's: left in Play for whoever it belongs to.
+		restored += 1
+		if i < held.size() and str(held[i]["product_id"]) in TIERS:
+			billing().call("consumePurchase", held[i]["purchase_token"])  # Granted: the tier can be bought again.
 	if ui and not quiet:
 		ui.toast("Restored %d purchase%s." % [restored, "" if restored == 1 else "s"] if restored > 0 else "Nothing to restore for this account.", AppTheme.MINT if restored > 0 else AppTheme.BLUE)
 	return res

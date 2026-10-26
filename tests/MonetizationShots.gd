@@ -29,6 +29,7 @@ func _ready() -> void:
 			_kept[path] = FileAccess.get_file_as_bytes(path)
 	DirAccess.make_dir_recursive_absolute(_out)
 	Social.auto_connect = false
+	Store.auto_restore = false
 	await boot()
 	var window := DisplayServer.window_get_size()
 	_prefix = "%dx%d_" % [window.x, window.y]

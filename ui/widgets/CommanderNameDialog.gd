@@ -22,7 +22,7 @@ static func open(root: UIRoot, current_name: String) -> CommanderNameDialog:
 	var dialog := CommanderNameDialog.new()
 	dialog.ui = root
 	dialog._start_name = current_name
-	ProfileUi.overlay(root, dialog, 520.0 if AppTheme.short_screen(root) else 460.0)
+	ProfileUi.overlay(root, dialog, 520.0 if AppTheme.short_screen(root) else 500.0)
 	return dialog
 
 

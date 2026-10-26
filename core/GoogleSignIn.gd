@@ -115,7 +115,7 @@ static func finish(ui: UIRoot, result: Dictionary) -> void:
 
 
 static func _fail(ui: UIRoot, message: String) -> void:
-	ui.show_screen("auth", {"next": "home", "error": message})
+	ui.show_screen("auth", {"next": "home", "mode": "login", "error": message})
 	ui.toast(message, AppTheme.RED)
 
 

@@ -29,12 +29,10 @@ static func make(slug: String, action: Callable, picture := PICTURE) -> Button:
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	var name_label := AppTheme.label(title, "", 16)
 	name_label.add_theme_font_override("font", AppTheme.heading_font())
-	name_label.clip_text = true
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	words.add_child(name_label)
 	if desc != "":
 		var line := AppTheme.label(desc, "MutedLabel", 13)
-		line.clip_text = true
 		line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		words.add_child(line)
 	row.add_child(words)

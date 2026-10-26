@@ -168,7 +168,6 @@ func _build_header() -> void:
 	_names.alignment = BoxContainer.ALIGNMENT_CENTER
 	_name_label = AppTheme.label("", "", 24)
 	_name_label.add_theme_font_override("font", AppTheme.heading_font())
-	_name_label.clip_text = true
 	_name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS  # Long names end in "..."
 	_names.add_child(_name_label)
 	var rank_row := AppTheme.hbox(6)
@@ -176,8 +175,7 @@ func _build_header() -> void:
 	_insignia.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rank_row.add_child(_insignia)
 	_rank_label = AppTheme.label("", "MutedLabel", 16)
-	_rank_label.clip_text = true  # Rank and title can be long; the header must fit a phone.
-	_rank_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_rank_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS  # Rank and title can be long; the header must fit a phone.
 	_rank_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rank_row.add_child(_rank_label)
 	_names.add_child(rank_row)
@@ -343,8 +341,7 @@ func _fill_play() -> void:
 	var greeting := AppTheme.label(_greeting(), "MutedLabel", 15)
 	greeting.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	greeting.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	greeting.clip_text = true  # Long names mustn't widen the card past a phone screen.
-	greeting.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	greeting.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS  # Long names mustn't widen the card past a phone screen.
 	head.add_child(greeting)
 	_play_box.add_child(head)
 	if ui.has_screen("ranked"):

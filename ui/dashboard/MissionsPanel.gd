@@ -94,10 +94,10 @@ func _row(mission: Dictionary, rerolls: int) -> PanelContainer:
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var title := AppTheme.label(str(mission.get("title", "")), "", 16)
 	title.add_theme_font_override("font", AppTheme.heading_font())
-	title.clip_text = true
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	text.add_child(title)
 	var desc := AppTheme.label(str(mission.get("desc", "")), "MutedLabel", 13)
-	desc.clip_text = true
+	desc.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	row.tooltip_text = str(mission.get("desc", ""))
 	text.add_child(desc)
 	var target := maxi(1, int(mission.get("target", 1)))

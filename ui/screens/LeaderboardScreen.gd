@@ -154,7 +154,7 @@ func _near_card(level: String, place: Dictionary, top: int, mine: Variant) -> Pa
 	var head := AppTheme.hbox(10)
 	var title := AppTheme.label("Top %d in %s" % [top, str(place.get("name", "?"))], "", 22)
 	title.add_theme_font_override("font", AppTheme.heading_font())
-	title.clip_text = true
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	if mine is Dictionary and mine.get("rank") != null:
@@ -291,7 +291,7 @@ func _load_guilds(page: int, ticket: int) -> void:
 		line.add_child(logo)
 		var title := AppTheme.label("%s  [%s]" % [entry.get("name", "?"), entry.get("tag", "?")], "", 20)
 		title.add_theme_font_override("font", AppTheme.heading_font())
-		title.clip_text = true
+		title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(title)
 		var guild_stats := [[ProfileUi.grouped(entry.get("xp_total", 0)), "XP"], [ProfileUi.grouped(entry.get("wins_total", 0)), "Wins"],

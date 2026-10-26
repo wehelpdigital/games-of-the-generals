@@ -82,7 +82,8 @@ static func slim_sides(b: Button, px := 12) -> void:
 
 ## Lays `content` over a button's face: inside its border and above its bottom lip, as the theme
 ## places text, and `lift` px higher because icon-and-caption stacks look low when centred by
-## the numbers. Call it after the button has its styles.
+## the numbers. Call it after the button has its styles. The button grows taller when the content
+## needs it (a theme font with taller lines), so the content never runs onto the lip or past it.
 static func on_face(b: Button, content: Control, left := 0.0, right := 0.0, lift := 2.0) -> void:
 	var s := b.get_theme_stylebox("normal")
 	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -90,6 +91,27 @@ static func on_face(b: Button, content: Control, left := 0.0, right := 0.0, lift
 	content.offset_right = -right
 	content.offset_top = s.content_margin_top - FACE_PAD - lift
 	content.offset_bottom = -(s.content_margin_bottom - FACE_PAD) - lift
+	if not content.has_meta("on_face"):
+		content.set_meta("on_face", true)
+		var hold := _hold_face.bind(b, content)
+		content.tree_entered.connect(hold, CONNECT_DEFERRED)  # Its labels measure once in the tree.
+		content.minimum_size_changed.connect(hold, CONNECT_DEFERRED)
+		b.minimum_size_changed.connect(hold, CONNECT_DEFERRED)
+	_hold_face.call_deferred(b, content)  # New insets (a restyled face).
+
+
+## Makes the button at least as tall as its face content plus the face's insets, keeping any
+## height its screen gives it (which may change later) as the least.
+static func _hold_face(b: Button, content: Control) -> void:
+	if not is_instance_valid(b) or not is_instance_valid(content) or content.get_parent() != b:
+		return
+	if not is_equal_approx(b.custom_minimum_size.y, float(b.get_meta("face_grown", -1.0))):
+		b.set_meta("face_base", b.custom_minimum_size.y)  # Set by its screen.
+	var need := content.get_combined_minimum_size().y + content.offset_top - content.offset_bottom
+	var height := maxf(float(b.get_meta("face_base", 0.0)), ceilf(need))
+	b.set_meta("face_grown", height)
+	if not is_equal_approx(b.custom_minimum_size.y, height):
+		b.custom_minimum_size.y = height
 
 
 ## A panel box in the theme's corner style (round, chamfered, hand-cut or pixel).
@@ -112,7 +134,7 @@ static func play_button(title: String, subtitle: String, bg: Color, action: Call
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var head := AppTheme.label(title, "", 21 if compact else 28, Color.WHITE)
-	head.clip_text = true
+	AppTheme.fit_label(head, 15)  # Wide theme fonts shrink a little rather than lose letters.
 	head.add_theme_font_override("font", AppTheme.heading_font())
 	head.add_theme_color_override("font_outline_color", AppTheme.INK)
 	head.add_theme_constant_override("outline_size", 7)
@@ -121,7 +143,7 @@ static func play_button(title: String, subtitle: String, bg: Color, action: Call
 		var sub := AppTheme.label(subtitle, "", 14 if compact else 15, Color(1, 1, 1, 0.95))
 		sub.add_theme_color_override("font_outline_color", Color(AppTheme.INK, 0.6))
 		sub.add_theme_constant_override("outline_size", 4)
-		sub.clip_text = true
+		AppTheme.fit_label(sub, 11)
 		text.add_child(sub)
 	row.add_child(text)
 	b.add_child(row)
@@ -141,7 +163,7 @@ static func tile(title: String, icon: String, bg: Color, action: Callable) -> Bu
 	column.add_child(glyph)
 	var name_label := AppTheme.label(title, "", 15, Color.WHITE)
 	name_label.add_theme_font_override("font", AppTheme.heading_font())
-	name_label.clip_text = true
+	AppTheme.fit_label(name_label, 11)
 	name_label.add_theme_color_override("font_outline_color", AppTheme.INK)
 	name_label.add_theme_constant_override("outline_size", 5)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -241,7 +263,6 @@ static func player_row(entry: Dictionary, position: int, sub: String, stats: Arr
 		title_row.add_child(insignia)
 	var name_label := AppTheme.label(str(entry.get("username", entry.get("name", "?"))), "", 17 if narrow else 20)
 	name_label.add_theme_font_override("font", AppTheme.heading_font())
-	name_label.clip_text = true
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS  # "LakanDiwa..." not "LakanDiw".
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_row.add_child(name_label)
@@ -252,7 +273,6 @@ static func player_row(entry: Dictionary, position: int, sub: String, stats: Arr
 	names.add_child(title_row)
 	if sub != "":
 		var sub_label := AppTheme.label(sub, "MutedLabel", 14 if narrow else 15)
-		sub_label.clip_text = true
 		sub_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		names.add_child(sub_label)
 	line.add_child(names)
@@ -362,7 +382,7 @@ static func page(owner: Control, title: String, back: Callable, max_width := 780
 	card.add_child(column)
 	var head := AppTheme.hbox(10)
 	var title_label := heading(title, 34)
-	title_label.clip_text = true
+	title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title_label)
 	head.add_child(small_button("Back", "Ghost", back, 44))

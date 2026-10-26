@@ -164,7 +164,6 @@ func _build_country_picker() -> void:
 		var label := AppTheme.label(CountryFlags.name_of(code), "", 13)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		label.clip_text = true
 		box.add_child(label)
 		b.add_child(box)
 		_country_buttons[code] = b

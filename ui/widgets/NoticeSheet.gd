@@ -47,7 +47,6 @@ func _ready() -> void:
 	var title := AppTheme.label("Notifications", "HeadingLabel", 24 if narrow else 28)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	title.clip_text = true
 	head.add_child(title)
 	_mark_all = ProfileUi.small_button("Mark all read", "Ghost", _mark_all_read, 42)
 	if not narrow:
@@ -163,7 +162,6 @@ func _row(item: Dictionary) -> PanelContainer:
 	var title := AppTheme.label(_title(item), "", 17 if narrow else 18)
 	title.add_theme_font_override("font", AppTheme.heading_font())
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	title.clip_text = true
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title)
 	if unread:

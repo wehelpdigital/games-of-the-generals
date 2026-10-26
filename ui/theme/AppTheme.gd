@@ -142,6 +142,39 @@ static func label(text: String, kind := "", size := 0, color := Color(0, 0, 0, 0
 	return l
 
 
+## Keeps a one-line label whole in the width its container gives it, in every theme's font: the
+## text shrinks (to `min_size` at least) until it fits, and only then does an ellipsis shorten it.
+## Unlike clip_text, letters are never cut through (tall faces' tops and tails, outlines). The label
+## takes no width of its own, so give it some (expand, fill a column). Call again after new text.
+static func fit_label(l: Label, min_size := 11) -> Label:
+	l.clip_text = false
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.set_meta("fit_min", min_size)
+	if not l.resized.is_connected(_fit_label):
+		l.resized.connect(_fit_label.bind(l))
+	_fit_label(l)
+	return l
+
+
+static func _fit_label(l: Label) -> void:
+	if not is_instance_valid(l) or not l.is_inside_tree() or l.size.x <= 1.0:
+		return
+	var current := l.get_theme_font_size("font_size")
+	if not l.has_meta("fit_size") or current != int(l.get_meta("fit_set", current)):
+		l.set_meta("fit_size", current)  # The size asked for (by the theme or the screen), before fitting.
+	var want: int = l.get_meta("fit_size")
+	var low: int = mini(l.get_meta("fit_min", 11), want)
+	var font := l.get_theme_font("font")
+	var text := l.text.to_upper() if l.uppercase else l.text
+	var room := l.size.x - l.get_theme_stylebox("normal").get_minimum_size().x
+	var size := want
+	while size > low and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > room:
+		size -= 1
+	l.set_meta("fit_set", size)
+	if size != current:
+		l.add_theme_font_size_override("font_size", size)
+
+
 static func card(kind := "Card") -> PanelContainer:
 	var p := PanelContainer.new()
 	p.theme_type_variation = kind + "Panel"
@@ -252,7 +285,28 @@ static func field(placeholder: String, secret := false) -> LineEdit:
 	f.placeholder_text = placeholder
 	f.secret = secret
 	f.custom_minimum_size.y = 52
+	f.resized.connect(_fit_placeholder.bind(f))
 	return f
+
+
+## A placeholder too long for its field (a narrow phone row, a wide theme font) drops words from
+## the end, with an ellipsis, instead of being cut through a letter at the field's edge.
+static func _fit_placeholder(f: LineEdit) -> void:
+	if not is_instance_valid(f) or f.size.x <= 1.0:
+		return
+	if f.placeholder_text != str(f.get_meta("placeholder_set", "")):
+		f.set_meta("placeholder_full", f.placeholder_text)  # New text from its screen.
+	var full := str(f.get_meta("placeholder_full", f.placeholder_text))
+	var font := f.get_theme_font("font")
+	var font_size := f.get_theme_font_size("font_size")
+	var room := f.size.x - f.get_theme_stylebox("normal").get_minimum_size().x - 2.0
+	var words := full.split(" ")
+	var text := full
+	while words.size() > 1 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > room:
+		words.resize(words.size() - 1)
+		text = " ".join(words).rstrip(",.:;-") + "…"
+	f.set_meta("placeholder_set", text)
+	f.placeholder_text = text
 
 
 ## Centres `child` on screen, capped at `max_width` so wide monitors don't stretch it. A dialog

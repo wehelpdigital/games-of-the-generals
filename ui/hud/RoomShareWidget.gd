@@ -29,7 +29,6 @@ func _init() -> void:
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
 	_status = AppTheme.label("", "", 16)
 	_status.add_theme_font_override("font", AppTheme.heading_font())
-	_status.clip_text = true
 	_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(_status)

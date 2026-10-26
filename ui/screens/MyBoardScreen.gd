@@ -99,7 +99,7 @@ func _ready() -> void:
 	var head := AppTheme.hbox(8)
 	_heading = AppTheme.label("Locker", "HeadingLabel", 26)
 	_heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_heading.clip_text = true
+	_heading.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	head.add_child(_heading)
 	_fold_button = AppTheme.button("Hide", "Ghost", _toggle_fold, 40)
 	_fold_button.add_theme_font_size_override("font_size", 16)
@@ -582,8 +582,7 @@ func _tile(category: String, slug: String) -> Button:
 		else ("None" if slug == "none" else str(item.get("name", slug.capitalize())))
 	var name_label := AppTheme.label(label_text, "", 14)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	name_label.clip_text = true
+	AppTheme.fit_label(name_label, 11)  # A little smaller in wide theme fonts, then "...".
 	column.add_child(name_label)
 	b.add_child(column)
 	b.custom_minimum_size.y = roundf(_tile_width * 0.56) + 46.0

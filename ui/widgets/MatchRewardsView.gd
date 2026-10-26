@@ -92,7 +92,7 @@ func _mission_line(mission: Dictionary) -> HBoxContainer:
 	var title := AppTheme.label(str(mission.get("title", "")), "", 15)
 	title.add_theme_font_override("font", AppTheme.heading_font())
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.clip_text = true
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	row.add_child(title)
 	var target := maxi(1, int(mission.get("target", 1)))
 	var status := "Complete! Claim it" if done else "%d / %d" % [mini(target, int(mission.get("progress", 0))), target]

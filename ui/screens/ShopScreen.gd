@@ -297,13 +297,10 @@ func _rail_button(entry: Dictionary) -> Button:
 			glyph = picture
 	glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(glyph)
-	var room := 98.0 if _short else 116.0  # Beside the icon on the rail.
-	var top := 15 if _short else 17
-	var wide := AppTheme.heading_font().get_string_size(str(entry["label"]), HORIZONTAL_ALIGNMENT_LEFT, -1, top).x
-	var name_label := AppTheme.label(entry["label"], "", clampi(floori(top * room / maxf(wide, 1.0)), 12, top))  # Long names shrink.
+	var name_label := AppTheme.label(entry["label"], "", 15 if _short else 17)
 	name_label.add_theme_font_override("font", AppTheme.heading_font())
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_label.clip_text = true
+	AppTheme.fit_label(name_label, 11)  # Long names shrink to the room beside the icon (in the theme's font).
 	row.add_child(name_label)
 	b.add_child(row)
 	return b
@@ -665,7 +662,6 @@ func _theme_tile(tag: String) -> PanelContainer:
 	box.add_child(words_room)
 	var title := _outlined(Collections.name_of(tag), 20)
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	title.clip_text = true
 	words.add_child(title)
 	words.add_child(_outlined("%d items" % _theme_items(tag).size(), 14))
 	return card
@@ -996,13 +992,11 @@ func _card(category: String, slug: String) -> PanelContainer:
 	var name_label := AppTheme.label(str(item.get("name", slug.capitalize())), "", 18)
 	name_label.add_theme_font_override("font", AppTheme.heading_font())
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	name_label.clip_text = true
 	words.add_child(name_label)
 	if _category != THEMES:
 		var tag := Collections.theme_of(category, slug)
 		var theme_label := AppTheme.label(Collections.name_of(tag), "", 14, AppTheme.readable_text(Collections.color_of(tag).darkened(0.25)))
 		theme_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		theme_label.clip_text = true
 		words.add_child(theme_label)
 	var line := AppTheme.hbox(6)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1011,7 +1005,6 @@ func _card(category: String, slug: String) -> PanelContainer:
 	var rarity_label := AppTheme.label(rarity.capitalize(), "", 14, AppTheme.readable_text(_rarity_color(rarity).darkened(0.15)))
 	rarity_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rarity_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS  # Narrow phone cards: "Legend…" beside the price.
-	rarity_label.clip_text = true
 	line.add_child(rarity_label)
 	line.add_child(_price_label(category, slug))
 	words.add_child(line)

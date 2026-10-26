@@ -52,7 +52,6 @@ func _ready() -> void:
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var title := AppTheme.label(str(user.get("username", "Friend")), "HeadingLabel", 24 if narrow else 28)
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	title.clip_text = true
 	names.add_child(title)
 	if user.get("rank_tier") != null:
 		var level := LevelPill.make(user["rank_tier"], narrow)

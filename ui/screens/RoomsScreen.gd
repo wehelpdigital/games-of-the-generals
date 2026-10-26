@@ -212,7 +212,6 @@ func _room_row(room: Dictionary) -> PanelContainer:
 	var title := AppTheme.label(str(room.get("name", "Room")), "", 22)
 	title.add_theme_font_override("font", AppTheme.heading_font())
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	title.clip_text = true
 	info.add_child(title)
 	# The host's level as a badge (insignia and name), so players can decide before joining.
 	var who := AppTheme.hbox(8)
@@ -223,7 +222,6 @@ func _room_row(room: Dictionary) -> PanelContainer:
 		who.add_child(level)
 	var sub := AppTheme.label("by %s  ·  %s" % [str(host.get("username", "?")), _ago(str(room.get("created_at", "")))], "MutedLabel", 15)
 	sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	sub.clip_text = true
 	sub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	who.add_child(sub)

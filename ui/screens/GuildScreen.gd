@@ -67,7 +67,7 @@ func _render() -> void:
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var title_row := AppTheme.hbox(10)
 	var title := ProfileUi.heading(str(_guild.get("name", "?")), 34)
-	title.clip_text = true
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_row.add_child(title)
 	var tag := AppTheme.pill("[%s]" % str(_guild.get("tag", "?")), AppTheme.MINT, Color.WHITE, 20)

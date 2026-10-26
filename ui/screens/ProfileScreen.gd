@@ -52,7 +52,7 @@ func _render() -> void:
 	var who := AppTheme.vbox(8)
 	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var name_label := ProfileUi.heading(str(data.get("username", "Player")), 36)
-	name_label.clip_text = true
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	who.add_child(name_label)
 	var rank_row := AppTheme.hbox(8)
 	rank_row.add_child(RankInsignia.new(Profile.tier(), 34))
@@ -154,7 +154,7 @@ func _guild_card() -> PanelContainer:
 	words.add_child(ProfileUi.eyebrow("Guild" + (" master" if str(guild.get("role", "")) == "master" else "")))
 	var guild_name := AppTheme.label("%s [%s]" % [guild.get("name", "?"), guild.get("tag", "?")], "", 20)
 	guild_name.add_theme_font_override("font", AppTheme.heading_font())
-	guild_name.clip_text = true
+	guild_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	words.add_child(guild_name)
 	row.add_child(words)
 	var open_button := ProfileUi.small_button("Open", "Success", func() -> void: ui.show_screen("guild", {"id": int(guild.get("id", 0))}), 42)

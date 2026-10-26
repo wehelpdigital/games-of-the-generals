@@ -38,7 +38,6 @@ func _init(entry: Dictionary, sub := "", actions: Array = [], on_tap := Callable
 		title_row.add_child(insignia)
 	var name_label := AppTheme.label(str(entry.get("username", "?")), "", 18 if narrow else 20)
 	name_label.add_theme_font_override("font", AppTheme.heading_font())
-	name_label.clip_text = true
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_row.add_child(name_label)
@@ -48,7 +47,6 @@ func _init(entry: Dictionary, sub := "", actions: Array = [], on_tap := Callable
 		var sub_label := AppTheme.label(sub_text, "MutedLabel", 14 if narrow else 15)
 		if sub == "" and status in ["online", "in_match"]:
 			sub_label.add_theme_color_override("font_color", ONLINE.darkened(0.25) if status == "online" else IN_MATCH.darkened(0.3))
-		sub_label.clip_text = true
 		sub_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		names.add_child(sub_label)
 	line.add_child(names)

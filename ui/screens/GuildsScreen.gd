@@ -135,14 +135,14 @@ func _guild_row(guild: Dictionary, position: int, note: String) -> PanelContaine
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var title := AppTheme.label("%s  [%s]" % [guild.get("name", "?"), guild.get("tag", "?")], "", 20)
 	title.add_theme_font_override("font", AppTheme.heading_font())
-	title.clip_text = true
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	words.add_child(title)
 	var master: Variant = guild.get("master")
 	var sub := note if note != "" else "%s members" % AppTheme.num(guild.get("members_count", 0))
 	if note == "" and master is Dictionary:
 		sub += " - led by " + str(master.get("username", "?"))
 	var sub_label := AppTheme.label(sub, "MutedLabel", 15)
-	sub_label.clip_text = true
+	sub_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	words.add_child(sub_label)
 	line.add_child(words)
 	var guild_stats := [[ProfileUi.grouped(guild.get("xp_total", 0)), "XP"], [ProfileUi.grouped(guild.get("wins_total", 0)), "Wins"]]

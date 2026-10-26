@@ -102,7 +102,6 @@ func _render_head(compact := false) -> void:
 		words.alignment = BoxContainer.ALIGNMENT_CENTER
 		var title := AppTheme.label(str(user.get("username", "?")), "", 22)
 		title.add_theme_font_override("font", AppTheme.heading_font())
-		title.clip_text = true
 		title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		words.add_child(title)
 		if user.get("rank_tier") != null:
@@ -118,7 +117,6 @@ func _render_head(compact := false) -> void:
 	head.add_child(avatar)
 	var name_label := ProfileUi.heading(str(user.get("username", "?")), 30)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.clip_text = true
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	head.add_child(name_label)
 	if user.get("rank_tier") != null:

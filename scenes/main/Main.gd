@@ -1,6 +1,7 @@
 extends Node
 ## App entry point: the 3D board (Game3D) runs underneath the UI screens (UIRoot). Starts on the
-## title screen with the board orbiting behind it, and refreshes a saved login in the background.
+## title screen with the board orbiting behind it, and refreshes a saved login in the background
+## (or finishes a Continue with Google sign-in the browser just came back from).
 
 @onready var game: Game3D = $Game3D
 @onready var ui: UIRoot = $UI
@@ -19,5 +20,8 @@ func _ready() -> void:
 		sweep.game = game
 		add_child(sweep)
 	ui.home()
-	if ApiManager.is_logged_in():
+	var google := GoogleSignIn.take_result()  # Web: back from Google's sign-in (#google_code=...).
+	if not google.is_empty():
+		GoogleSignIn.finish(ui, google)  # Signs in (or says what went wrong); no stale profile fetch.
+	elif ApiManager.is_logged_in():
 		ApiManager.fetch_user()  # Refreshes the profile; a revoked token logs out (401).

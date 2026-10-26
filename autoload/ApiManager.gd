@@ -27,6 +27,10 @@ var user: Dictionary = {}
 ## logged out or before the server sent one.
 var play_pass: Dictionary = {}
 
+## Tests: func(method: int, path: String, body: Variant) -> Dictionary, a result as request()
+## gives; every request goes to it instead of the server while set.
+var mock: Callable
+
 var _pass_timer: Timer
 
 
@@ -75,6 +79,39 @@ func login(login_name: String, password: String) -> Dictionary:
 	}, false)
 	if res.ok:
 		_set_session(res.data.get("token", ""), res.data.get("user", {}))
+	return res
+
+
+## Continue with Google, in the browser: trades the one-time code the server put in the page's
+## address (/play/#google_code=...) for a login, kept like any other (GoogleSignIn). data.new_account
+## is true for an account Google just created.
+func google_exchange(code: String) -> Dictionary:
+	var res := await request(HTTPClient.METHOD_POST, "/api/auth/google/exchange", {
+		"code": code,
+		"device_name": _device_name(),
+	}, false)
+	if res.ok:
+		_set_session(res.data.get("token", ""), res.data.get("user", {}))
+	return res
+
+
+## Continue with Google in the native apps (Android Credential Manager, iOS; not built yet): signs
+## in with the ID token Google's sign-in SDK returned. Same answer as google_exchange().
+func google_id_token(id_token: String) -> Dictionary:
+	var res := await request(HTTPClient.METHOD_POST, "/api/auth/google/id-token", {
+		"id_token": id_token,
+		"device_name": _device_name(),
+	}, false)
+	if res.ok:
+		_set_session(res.data.get("token", ""), res.data.get("user", {}))
+	return res
+
+
+## A new username, once, on an account Continue with Google created (403 for every other account).
+func change_username(username: String) -> Dictionary:
+	var res := await request(HTTPClient.METHOD_PATCH, "/api/user/username", {"username": username})
+	if res.ok and res.data.get("user") is Dictionary:
+		_update_user(res.data["user"])
 	return res
 
 
@@ -227,6 +264,8 @@ func resign(match_id: int) -> Dictionary:
 ## Sends one JSON request. Resolves to {ok, status, data, error}; `error` is a readable message
 ## (the first validation error when the server returns 422).
 func request(method: int, path: String, body: Variant = null, authenticated := true) -> Dictionary:
+	if mock.is_valid():
+		return mock.call(method, path, body)
 	var http := HTTPRequest.new()
 	http.timeout = REQUEST_TIMEOUT
 	# In the browser, fetch() already un-gzips responses; decompressing again fails the request.

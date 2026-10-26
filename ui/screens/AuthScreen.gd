@@ -1,22 +1,30 @@
 extends Screen
 ## Log in or create an account. Afterwards it continues to `args.next` (default: title).
+## In the browser, once the server has it set up, "Continue with Google" sits above the form with an
+## "or" line (GoogleSignIn). `args.error` opens it with a message (a Google sign-in that failed).
+## Short landscape screens (phones) get slimmer rows, so logging in fits without scrolling.
 
 var _card: PanelContainer
+var _box: VBoxContainer
 var _mode := "login"
 var _next := "title"
 var _tabs: Array[Button] = []
+var _google: VBoxContainer  # The Google button and the "or" line under it.
+var _google_button: Button
 var _username: LineEdit
 var _email: LineEdit
 var _password: LineEdit
 var _confirm: LineEdit
 var _error: Label
 var _submit: Button
+var _back: Button
+var _compact := false
 
 
 func _ready() -> void:
 	_card = AppTheme.card()
-	var box := AppTheme.vbox(12)
-	_card.add_child(box)
+	_box = AppTheme.vbox(12)
+	_card.add_child(_box)
 
 	var tabs := AppTheme.hbox(8)
 	for mode: String in ["login", "register"]:
@@ -24,7 +32,11 @@ func _ready() -> void:
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_tabs.append(tab)
 		tabs.add_child(tab)
-	box.add_child(tabs)
+	_box.add_child(tabs)
+
+	_google = AppTheme.vbox(12)
+	_google.add_child(GoogleSignIn.or_divider())
+	_box.add_child(_google)
 
 	_username = AppTheme.field("Username or email")
 	_email = AppTheme.field("Email")
@@ -32,27 +44,72 @@ func _ready() -> void:
 	_confirm = AppTheme.field("Confirm password", true)
 	for f: LineEdit in [_username, _email, _password, _confirm]:
 		f.text_submitted.connect(func(_t: String) -> void: _submit_form())
-		box.add_child(f)
+		_box.add_child(f)
 
 	_error = AppTheme.label("", "", 17, AppTheme.RED)
 	_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_error.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_error)
+	_box.add_child(_error)
 	_submit = AppTheme.button("Log in", "Primary", _submit_form, 60)
-	box.add_child(_submit)
-	box.add_child(AppTheme.button("Back", "Ghost", func() -> void: ui.home(), 48))
+	_box.add_child(_submit)
+	_back = AppTheme.button("Back", "Ghost", func() -> void: ui.home(), 48)
+	_box.add_child(_back)
 	add_child(AppTheme.centered(_card, 440))
+	_fit()
 	_set_mode("login")
+	ServerConfig.changed.connect(_refresh_google)  # The server's google_login can arrive after this is built.
+	get_viewport().size_changed.connect(_fit)
 
 
 func open(args: Dictionary) -> void:
 	_next = args.get("next", "home")
 	if args.has("mode"):
 		_set_mode(str(args["mode"]))  # "login" or "register" (e.g. from "Sign up free").
-	_show_error("")
+	_fit()
+	_refresh_google()
+	_show_error(str(args.get("error", "")))
 	_password.text = ""
 	_confirm.text = ""
 	AppTheme.pop_in(_card)
+
+
+## Slimmer rows and padding on short landscape screens; the Google button is rebuilt to match.
+func _fit() -> void:
+	var compact := AppTheme.short_screen(self)
+	if compact == _compact and _google_button != null:
+		return
+	_compact = compact
+	_box.add_theme_constant_override("separation", 8 if compact else 12)
+	_google.add_theme_constant_override("separation", 8 if compact else 12)
+	AppTheme.set_card_padding(_card, compact)
+	for tab in _tabs:
+		tab.custom_minimum_size.y = 42 if compact else 48
+	for f: LineEdit in [_username, _email, _password, _confirm]:
+		f.custom_minimum_size.y = 44 if compact else 52
+	_submit.custom_minimum_size.y = 50 if compact else 60
+	_back.custom_minimum_size.y = 42 if compact else 48
+	if _google_button != null:
+		_google_button.queue_free()
+	_google_button = GoogleSignIn.button(_continue_with_google, 44 if compact else 52)
+	_google.add_child(_google_button)
+	_google.move_child(_google_button, 0)
+	_refresh_google()
+
+
+func _refresh_google() -> void:
+	_google.visible = GoogleSignIn.available()
+	if _google_button != null:
+		_google_button.disabled = false
+
+
+func _continue_with_google() -> void:
+	var b := _google_button
+	b.disabled = true  # The page is leaving for Google (back again in a moment if it doesn't).
+	get_tree().create_timer(4.0).timeout.connect(func() -> void:
+		if is_instance_valid(b):
+			b.disabled = false)
+	_show_error("")
+	GoogleSignIn.start()
 
 
 func _set_mode(mode: String) -> void:

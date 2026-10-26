@@ -34,10 +34,15 @@ const SECTIONS := [
 	]],
 	["Fonts", [
 		"Lilita One and Fredoka, from Google Fonts under the SIL Open Font Licence 1.1.",
+		"Roboto Medium (the Continue with Google button), from Google Fonts under the SIL Open Font Licence 1.1.",
 		"Interface theme fonts: Alfa Slab One, Architects Daughter, Bangers, Barlow, Berkshire Swash, Bitter, "
 			+ "Black Ops One, Bungee, Cinzel, Comfortaa, Creepster, Exo 2, Gochi Hand, Kaushan Script, Lora, Manrope, "
 			+ "Orbitron, Pacifico, Pixelify Sans, Share Tech Mono and Sniglet, from Google Fonts under the SIL Open "
 			+ "Font Licence 1.1.",
+	]],
+	["Trademarks", [
+		"Google and the Google \"G\" logo are trademarks of Google LLC, shown on the Continue with Google "
+			+ "button as Google's sign-in branding guidelines allow.",
 	]],
 	["Data", [
 		"Philippine regions, provinces and towns from the PSA's Philippine Standard Geographic Code, "

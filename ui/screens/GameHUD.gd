@@ -708,6 +708,26 @@ func _ask_resign() -> void:
 		ui.confirm("Resign and give the win to your opponent?", "Resign", func() -> void: GameSession.resign())
 
 
+## Android's back button in a match: a HUD widget's open card or panel closes first (the powerup
+## hand's raised card, target picking, the effects tray), then the open taunt menu; otherwise it is
+## the Menu button, except that it always asks first while a game is on, setup included (a stray
+## back gesture shouldn't leave a match).
+func go_back() -> bool:
+	for slot: Control in _slots.values():
+		for widget in slot.get_children():
+			if widget.has_method("go_back") and widget.call("go_back"):
+				return true
+	if _taunt_menu.visible:
+		_taunt_menu.visible = false
+		return true
+	if GameSession.status() in ["waiting", "setup"]:
+		var online := GameSession.kind == GameSession.Kind.ONLINE
+		ui.confirm("Leave this match?" if online else "Quit this practice game?", "Leave" if online else "Quit", _leave_match)
+		return true
+	_ask_leave()
+	return true
+
+
 func _ask_leave() -> void:
 	if GameSession.status() == "active" and GameSession.kind == GameSession.Kind.ONLINE:
 		ui.confirm("Leaving resigns the match. Leave anyway?", "Leave", _leave_match)

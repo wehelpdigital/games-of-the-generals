@@ -375,6 +375,12 @@ func _on_gui_input(event: InputEvent) -> void:
 		_stop()
 
 
+## Ends the clip now (Android's back button), as a tap does.
+func skip() -> void:
+	if _playing:
+		_stop()
+
+
 func _stop() -> void:
 	for t in _tweens:
 		if t.is_valid():

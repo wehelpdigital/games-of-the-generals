@@ -4,7 +4,7 @@ extends CanvasLayer
 ## Flow: title → (Play vs AI → difficulty) | (Play Online → login → lobby) | leaderboard | shop.
 ## Whenever GameSession loads a match the in-game HUD takes over; leaving returns to the title.
 ## Everything is laid out inside the display's safe area (SafeArea: notches, camera cutouts, rounded
-## corners).
+## corners), and Android's back button closes the top dialog, goes back a screen, or asks to quit.
 
 signal screen_changed(screen_name: String)  ## After a screen opens (e.g. Audio picks the music).
 signal ui_theme_changed(theme_id: String)  ## After apply_ui_theme() restyles the interface.
@@ -22,6 +22,11 @@ const SCREENS := {
 }
 
 const SETTINGS_FILE := "user://settings.cfg"
+## Android's back button presses a dialog's button with one of these labels (the first found, in
+## this order), so it does what that dialog does when dismissed; without one the dialog just closes.
+const DIALOG_BACK_LABELS := ["Back", "Close", "Cancel", "Not now", "No thanks", "Done"]
+## Screens that are home: back there asks before quitting.
+const HOME_SCREENS := ["title", "dashboard"]
 
 static var current: UIRoot  ## The running UI root, for widgets built by static helpers.
 
@@ -353,6 +358,65 @@ func _thaw() -> void:
 ## out again as they do when the window changes size.
 func _on_safe_area_changed() -> void:
 	get_tree().root.size_changed.emit()
+
+
+# --- Back button ------------------------------------------------------------------------------------
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		go_back()
+
+
+## Android's back button or gesture (project setting application/config/quit_on_go_back is off, so
+## the app doesn't just close): skips a battle clip; else closes the top dialog, through its own
+## Back, Close or Cancel button when it has one; else goes back a screen (Screen.go_back(): the
+## screen's Back button, or what it does instead, like the match's Menu); else, at home, asks
+## before quitting. Returns what it did, for tests.
+func go_back() -> String:
+	if _cut_in.visible:
+		_cut_in.skip()
+		return "skip_clip"
+	var dialog := top_dialog()
+	if dialog:
+		var button := back_button_in(dialog, DIALOG_BACK_LABELS)
+		if button:
+			button.pressed.emit()
+			return "dialog_button:" + button.text
+		close_dialog()
+		return "close_dialog"
+	var was := current_name
+	var open: Screen = _screens.get(was)
+	if open and open.visible and open.go_back():
+		return "screen:" + was
+	if current_name in HOME_SCREENS or open == null:
+		confirm("Leave Salpakan Tactics?", "Quit", func() -> void: get_tree().quit())
+		return "ask_quit"
+	home()
+	return "home"
+
+
+## The dialog on top (the last one on the overlay that isn't closing), or null.
+func top_dialog() -> Control:
+	for i in range(_overlay.get_child_count() - 1, -1, -1):
+		var child := _overlay.get_child(i) as Control
+		if child and not child.is_queued_for_deletion() and child.visible:
+			return child
+	return null
+
+
+## The first visible, enabled button under `node` whose text is one of `labels` (in the order of
+## `labels`), or null.
+static func back_button_in(node: Node, labels: Array) -> Button:
+	var buttons: Array[Button] = []
+	for found: Node in node.find_children("*", "Button", true, false):
+		var b := found as Button
+		if b.is_visible_in_tree() and not b.disabled and not b.is_queued_for_deletion():
+			buttons.append(b)
+	for label: String in labels:
+		for b in buttons:
+			if b.text.strip_edges() == label or b.get_meta("back_button", false) and label == "Back":
+				return b
+	return null
 
 
 func _on_match_loaded(_view: Dictionary) -> void:

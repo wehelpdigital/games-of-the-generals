@@ -534,6 +534,21 @@ func _on_targeting_changed(prompt: String) -> void:
 		_lower()
 
 
+## Android's back button in a match: stops picking a target, else puts down the raised card or
+## closes the effects tray. Returns false when nothing was open.
+func go_back() -> bool:
+	if _prompt.visible:
+		_cancel_targeting()
+		return true
+	if _raised != null or _inspect.visible:
+		_lower()
+		return true
+	if _tray.visible:
+		_tray.visible = false
+		return true
+	return false
+
+
 func _cancel_targeting() -> void:
 	_pending_id = ""
 	if _fx:

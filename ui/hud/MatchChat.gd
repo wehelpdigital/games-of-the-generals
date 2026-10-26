@@ -382,6 +382,14 @@ func _refresh_gif_button() -> void:
 		_gifs.visible = false
 
 
+## Android's back button in a match: closes the open chat. False when it was closed.
+func go_back() -> bool:
+	if not _panel.visible:
+		return false
+	_toggle_panel()
+	return true
+
+
 func _toggle_panel() -> void:
 	_panel.visible = not _panel.visible
 	_place()

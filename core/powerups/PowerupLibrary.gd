@@ -1,8 +1,10 @@
 class_name PowerupLibrary
 extends RefCounted
-## Every powerup a player can bring into a match: 222 cards, all open to every player. Before each
-## game the players choose powerups off, Select (their own 5 picks) or Random (5 dealt from the
-## whole library); each is usable once per match, on their own turn.
+## Every powerup a player can bring into a match: 222 cards. Every player owns the free STARTER set;
+## the rest are bought with credits (PRICES by rarity, never money: GameSession.powerups.buy). Before
+## each game the players choose powerups off, Select (their own 5 picks, from cards they own) or
+## Random (5 dealt from the cards they own; guests practising offline get 5 from all of them); each
+## is usable once per match, on their own turn.
 ## Mirrors config/powerups.php on the server, which referees online matches; LocalArbiter applies
 ## the same rules offline. Cards show a type (category) and rarity (PowerupCard draws them, with
 ## art from assets/powerups/art). Small icons are composed at runtime around game-icons.net glyphs
@@ -34,6 +36,17 @@ const TARGET_EMPTY_MIDDLE_CELL := "empty_middle_cell"
 const MAX_SLOTS := 5
 const MAX_PER_TURN := 2
 const DEFAULT_LOADOUT: Array[String] = ["time_extension", "spy_card", "insight", "intel_leak", "quick_step"]
+## The free starter set every player owns (config/powerups.php `starter` on the server, which decides).
+const STARTER: Array[String] = [
+	"time_extension", "spy_card", "insight", "intel_leak", "quick_step",
+	"time_squeeze", "time_bank",
+	"sonar_ping", "heat_map",
+	"retreat", "flank", "coin_flip", "dig_in",
+	"roadblock", "barbed_wire", "tripwire",
+	"camouflage", "supply_drop", "demolition", "mulligan",
+]
+## Credits for a card outside the starter set, by rarity (the server's `prices`).
+const PRICES := {"common": 300, "rare": 600, "epic": 1200, "legendary": 3000}
 
 ## Powerup modes, chosen before every game (MatchView `powerup_mode`).
 const MODE_OFF := "off"
@@ -777,10 +790,18 @@ static func dark_color(id: String) -> Color:
 	return KIND_COLORS[kind(id)][1]
 
 
-## A hand of MAX_SLOTS distinct powerups dealt at random from the whole library (Random mode; the
-## server deals online hands the same way).
-static func deal(rng: RandomNumberGenerator = null) -> Array[String]:
-	var pool := ids()
+## A card's price in credits (0 for the starter set).
+static func price(id: String) -> int:
+	return 0 if STARTER.has(id) or not has(id) else int(PRICES.get(rarity(id), PRICES["common"]))
+
+
+## A hand of MAX_SLOTS distinct powerups dealt at random from `from` (the whole library when empty;
+## Random mode, which the server deals from the cards each player owns).
+static func deal(rng: RandomNumberGenerator = null, from: Array = []) -> Array[String]:
+	var pool: Array[String] = []
+	for id: Variant in (from if not from.is_empty() else ids()):
+		if id is String and has(id) and not pool.has(id):
+			pool.append(id)
 	var hand: Array[String] = []
 	while not pool.is_empty() and hand.size() < MAX_SLOTS:
 		var i := rng.randi_range(0, pool.size() - 1) if rng else randi_range(0, pool.size() - 1)

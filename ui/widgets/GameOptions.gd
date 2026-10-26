@@ -2,7 +2,10 @@ class_name GameOptions
 extends VBoxContainer
 ## The powerup rules for the next game, chosen before every start (Play vs AI, Quick Match,
 ## Ranked, hosting or joining a room): powerups On or Off and, when on, Select (your own 5, picked
-## right here, from cards found by search and rarity) or Random (5 dealt from the whole library). The last choice is remembered.
+## right here, from cards found by search and rarity) or Random (5 dealt from the cards you own). The
+## picker shows every card: the ones you don't own yet are dimmed with their price in credits, and
+## tapping one offers to buy it (credits only, never money), after which it can be picked at once.
+## The last choice is remembered.
 ## Joining someone's room shows the host's rules instead (`fixed_mode`). Guests (not logged in,
 ## Play vs AI) only choose On or Off: on, they're dealt 5 at random, revealed with a spin of the
 ## reels (PowerupReels) as the match starts. On short, wide screens
@@ -292,7 +295,7 @@ func _refresh() -> void:
 			_detail.add_child(ProfileUi.wrap("Classic Salpakan: no powerups for either side. Pure ranks and nerve.", 16, AppTheme.MUTED))
 		PowerupLibrary.MODE_RANDOM:
 			_detail.add_child(_random_row())
-			var dealt := "You'll be dealt %d cards at random from all %d powerups when the game starts. Your opponent gets their own." % [PowerupLibrary.MAX_SLOTS, PowerupLibrary.ids().size()]
+			var dealt := "You'll be dealt %d cards at random from the %d powerups you own when the game starts. Your opponent gets their own." % [PowerupLibrary.MAX_SLOTS, GameSession.powerups.owned_count()]
 			if _guest:
 				dealt = "You'll be dealt %d cards at random from all %d powerups, with a spin of the reels as the game starts. Log in to pick your own." % [PowerupLibrary.MAX_SLOTS, PowerupLibrary.ids().size()]
 			_detail.add_child(ProfileUi.wrap(dealt, 16, AppTheme.MUTED))
@@ -341,7 +344,7 @@ func _picker() -> VBoxContainer:
 	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	grid.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_grid = grid
-	for id in GameSession.powerups.unlocked_ids():
+	for id in PowerupLibrary.ids():
 		var card := PowerupCard.new(id, width)
 		card.lift_direction = Vector2.ZERO  # Picked cards glow in place (the scroll would clip a lift).
 		card.tooltip_text = "%s\n%s" % [PowerupLibrary.display_name(id), PowerupLibrary.info(id).get("desc", "")]
@@ -467,6 +470,9 @@ func _view() -> Vector2:
 func _toggle_pick(id: String) -> void:
 	if _info:
 		_info.text = "%s: %s" % [PowerupLibrary.display_name(id), PowerupLibrary.info(id).get("desc", "")]
+	if not GameSession.powerups.owns(id):
+		_offer_buy(id)
+		return
 	if _picks.has(id):
 		_picks.erase(id)
 	elif _picks.size() >= GameSession.powerups.hand_size():
@@ -480,13 +486,62 @@ func _toggle_pick(id: String) -> void:
 		_filter_tiles()
 
 
+## A card you don't own: its price, and Buy (credits); once bought it's picked straight away.
+func _offer_buy(id: String) -> void:
+	if ui == null:
+		return
+	if not ApiManager.is_logged_in():
+		ui.toast("Log in to buy powerups.", AppTheme.BLUE)
+		return
+	var price := PowerupLibrary.price(id)
+	if int(ApiManager.user.get("credits", 0)) < price:
+		ui.toast("%s costs %s %s. Win games and missions for more credits." % [PowerupLibrary.display_name(id), EconomyUi.COIN, ProfileUi.grouped(price)], AppTheme.BLUE)
+		return
+	if _info:
+		_info.text = "%s: %s credits. Tap Buy to unlock it." % [PowerupLibrary.display_name(id), ProfileUi.grouped(price)]
+	_show_buy(id, price)
+
+
+## The Buy button under the cards (beside the card's words): pressed, the card is yours and picked.
+func _show_buy(id: String, price: int) -> void:
+	var holder: Control = _info.get_parent() if _info else _detail
+	var old := holder.get_node_or_null("BuyCard")
+	if old:
+		old.queue_free()
+	var buy := AppTheme.button("Buy", "Primary", Callable(), 40)
+	buy.name = "BuyCard"
+	buy.add_theme_font_size_override("font_size", 16)
+	buy.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	EconomyUi.coin_button_text(buy, "Buy %s  %s %s" % [PowerupLibrary.display_name(id), EconomyUi.COIN, ProfileUi.grouped(price)])
+	buy.pressed.connect(func() -> void:
+		buy.disabled = true
+		var res: Dictionary = await GameSession.powerups.buy(id)
+		if not is_instance_valid(buy):
+			return
+		buy.queue_free()
+		if res.ok:
+			if ui:
+				ui.toast("%s is yours!" % PowerupLibrary.display_name(id), AppTheme.MINT)
+			if _picks.size() < GameSession.powerups.hand_size() and not _picks.has(id):
+				_picks.append(id)
+			_paint_tiles()
+		elif ui:
+			ui.toast(str(res.error), AppTheme.RED))
+	holder.add_child(buy)
+	if _info:
+		holder.move_child(buy, _info.get_index() + 1)
+
+
 func _paint_tiles() -> void:
 	var full := _picks.size() >= GameSession.powerups.hand_size()
 	for id: String in _tiles:
 		var card: PowerupCard = _tiles[id]
 		var picked := _picks.has(id)
+		var owned := GameSession.powerups.owns(id)
 		card.selected = picked
-		card.modulate = Color.WHITE if picked or not full else Color(1, 1, 1, 0.55)
+		if card.locked != not owned:
+			card.set_locked(not owned, PowerupLibrary.price(id))
+		card.modulate = Color.WHITE if picked or not full or not owned else Color(1, 1, 1, 0.55)
 	if _count:
 		var need := GameSession.powerups.hand_size()
 		_count.text = "%d / %d" % [_picks.size(), need]

@@ -150,6 +150,41 @@ func purchase(slug: String) -> Dictionary:
 	return res
 
 
+# --- Store (real money: Store.gd, docs/monetization.md in the web repo) ----------------------------
+
+## Opens an order: {category, slug} for a cosmetic or {product: "remove_ads"}. data: {order_id,
+## product_id, price_cents, ...}; 503 {error: "store_unavailable"} until the server can sell.
+func store_order(body: Dictionary) -> Dictionary:
+	return await request(HTTPClient.METHOD_POST, "/api/store/orders", body)
+
+
+## The server checks a Google Play purchase for an order and grants it (200 with the new inventory,
+## 202 while the payment is pending).
+func store_verify(order_id: String, product_id: String, purchase_token: String) -> Dictionary:
+	var res := await request(HTTPClient.METHOD_POST, "/api/store/google/verify", {
+		"order_id": order_id, "product_id": product_id, "purchase_token": purchase_token,
+	})
+	if res.ok:
+		_merge_user({"ad_free": res.data.get("ad_free"), "credits": res.data.get("credits")})
+	return res
+
+
+## Purchases Google Play still holds: [{product_id, purchase_token}].
+func store_restore(purchases: Array) -> Dictionary:
+	var res := await request(HTTPClient.METHOD_POST, "/api/store/google/restore", {"purchases": purchases})
+	if res.ok:
+		_merge_user({"ad_free": res.data.get("ad_free"), "credits": res.data.get("credits")})
+	return res
+
+
+## Buys a powerup card with credits (never money). data: {id, owned, credits, price}.
+func buy_powerup(id: String) -> Dictionary:
+	var res := await request(HTTPClient.METHOD_POST, "/api/powerups/%s/buy" % id.uri_encode())
+	if res.ok:
+		_merge_user({"credits": res.data.get("credits")})
+	return res
+
+
 ## Stores the equipped cosmetics on the account so opponents see them (test mode: no ownership check).
 func save_loadout(loadout: Dictionary) -> Dictionary:
 	var res := await request(HTTPClient.METHOD_PUT, "/api/user/loadout", {"loadout": loadout})

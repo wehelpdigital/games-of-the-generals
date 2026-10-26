@@ -89,8 +89,9 @@ func move(a: LocalArbiter, from: Vector2i, to: Vector2i) -> Dictionary:
 
 func _test_modes() -> void:
 	print("Powerup modes")
-	check(PowerupLibrary.ids().size() >= 40 and GameSession.powerups.unlocked_ids().size() == PowerupLibrary.ids().size(),
-		"every one of the 40+ powerups is open to every player")
+	check(PowerupLibrary.ids().size() >= 40 and GameSession.powerups.unlocked_ids().size() == PowerupLibrary.STARTER.size(),
+		"a guest owns the starter set (the rest are bought with credits)")
+	check(GameSession.powerups.deal_pool().size() == PowerupLibrary.ids().size(), "a guest's practice deals from every card")
 	for id in PowerupLibrary.ids():
 		var card := PowerupLibrary.info(id)
 		if not (str(card.get("kind")) in PowerupLibrary.KINDS and str(card.get("rarity")) in PowerupLibrary.RARITIES):
@@ -116,7 +117,7 @@ func _test_modes() -> void:
 		"practice with powerups off: nobody brings any")
 	GameSession.start_practice(SalpakanAI.Difficulty.EASY, PowerupLibrary.MODE_RANDOM)
 	var mine: Array = GameSession._arbiter.loadouts[W]
-	check(mine.size() == 5 and mine.all(func(id: String) -> bool: return GameSession.powerups.is_unlocked(id)), "practice Random: you get 5 unlocked")
+	check(mine.size() == 5 and mine.all(func(id: String) -> bool: return PowerupLibrary.has(id)), "practice Random: a guest gets 5 from every card")
 	check(GameSession._arbiter.loadouts[B].size() == 5, "practice Random: the AI gets 5")
 	GameSession.start_practice(SalpakanAI.Difficulty.EASY, PowerupLibrary.MODE_SELECT)
 	check(GameSession.powerup_mode() == "random" and GameSession._arbiter.loadouts[W].size() == 5,

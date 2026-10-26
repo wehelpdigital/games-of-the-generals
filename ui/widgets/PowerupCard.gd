@@ -4,7 +4,8 @@ extends Control
 ## banner, the illustration (assets/powerups/art), a type line and the rules text, and a holographic
 ## sheen on epic and legendary cards. Face down it shows the Salpakan card back. `compact` cards
 ## (small hands) keep only the name and art. A badge ribbon across the art's foot flags a card's state
-## in a hand ("THIS TURN" for a Quick Draw card, "LOCKED" under a Padlock).
+## in a hand ("THIS TURN" for a Quick Draw card, "LOCKED" under a Padlock). A card the player doesn't
+## own yet (set_locked) is dimmed with its credit price on a coin pill over the top of its art.
 ##
 ## The control is the card's slot in a layout; the drawn card (`face`) moves inside it, so hover
 ## lifts, flips and slams never disturb containers.
@@ -37,6 +38,7 @@ var lift_direction := Vector2.UP  ## Where a raised card moves (a vertical casca
 var stack_selected := false  ## A selected card draws over its neighbours (overlapping hands).
 var badge := ""  ## The ribbon's text, or "" for none (see set_badge()).
 var badge_color := AppTheme.RED
+var locked := false  ## Not owned yet: see set_locked().
 
 var face: Control
 var _name: Label
@@ -48,6 +50,7 @@ var _flash: ColorRect
 var _hovered := false
 var _tween: Tween
 var _base := Vector2.ZERO  ## Where the face rests inside the slot (centred when the slot is bigger).
+var _price_tag: PanelContainer  ## The coin and price on a locked card.
 
 
 func _init(powerup_id := "", width := 180.0, down := false) -> void:
@@ -120,6 +123,24 @@ func set_badge(text: String, color := AppTheme.RED) -> void:
 	badge = text
 	badge_color = color
 	_layout()
+
+
+## Not owned yet: the card dims and its price in credits shows on a coin pill over the art (the
+## name stays readable; no pill for 0).
+func set_locked(value: bool, price := 0) -> void:
+	locked = value
+	if face:
+		face.modulate = Color(0.55, 0.55, 0.62, 0.9) if value else Color.WHITE
+	if _price_tag:
+		_price_tag.queue_free()
+		_price_tag = null
+	if value and price > 0:
+		var size := clampi(int(custom_minimum_size.x * 0.1), 11, 18)
+		_price_tag = EconomyUi.coin_pill(price, AppTheme.GOLD, AppTheme.INK, size)
+		_price_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_price_tag.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, int(custom_minimum_size.y * 0.22))
+		_price_tag.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		add_child(_price_tag)
 
 
 func set_selected(value: bool) -> void:

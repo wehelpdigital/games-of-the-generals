@@ -49,6 +49,9 @@ var _poll_timer: Timer
 var _rules_timer: Timer  # Coalesces rule refreshes after realtime moves.
 var _busy := false
 var _finished_emitted := false
+## Games that reached their game-over card since start (Boot Camp's lessons don't count): Ads shows
+## at most one ad per game.
+var games_finished := 0
 var _clock_skew := 0.0  # server clock - local clock, from the last timer we got
 var _turn_total := 0.0
 var _next_timeout_claim := 0.0
@@ -800,6 +803,7 @@ func _emit_finished(data: Dictionary) -> void:
 			economy._on_game_over(info)
 		_announce_status()
 		return
+	games_finished += 1
 	game_over.emit(info)
 	_announce_status()
 
@@ -916,8 +920,8 @@ func prepare_practice(level: SalpakanAI.Difficulty) -> Dictionary:
 
 ## The player is white and moves first; the AI plays black. Same clock and powerups as online.
 ## Offline game against the AI. `mode` is the powerup mode chosen before the game: "off" (none
-## for either side), "select" (your 5 picks) or "random" (5 dealt from what you've unlocked). With
-## powerups on, the AI always gets 5 random ones.
+## for either side), "select" (your 5 picks) or "random" (5 dealt from the cards you own; a guest is
+## dealt from all of them). With powerups on, the AI always gets 5 random ones from every card.
 func start_practice(level: SalpakanAI.Difficulty = SalpakanAI.Difficulty.MEDIUM, mode := "") -> void:
 	if mode == "":
 		mode = practice_mode
@@ -941,7 +945,7 @@ func start_practice(level: SalpakanAI.Difficulty = SalpakanAI.Difficulty.MEDIUM,
 			_arbiter.set_loadout(Ranks.WHITE, [])
 			_arbiter.set_loadout(Ranks.BLACK, [])
 		PowerupLibrary.MODE_RANDOM:
-			_arbiter.set_loadout(Ranks.WHITE, _deal_from(powerups.unlocked_ids()))
+			_arbiter.set_loadout(Ranks.WHITE, _deal_from(powerups.deal_pool()))  # Owned cards; guests: all of them.
 			_arbiter.set_loadout(Ranks.BLACK, PowerupBrain.pick_loadout(level == SalpakanAI.Difficulty.EASY))
 		_:
 			_arbiter.set_loadout(Ranks.WHITE, powerups.active_slots())

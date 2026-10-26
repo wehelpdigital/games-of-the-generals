@@ -24,7 +24,7 @@ const SLIDES := [
 		"dress": []},
 	{"title": "Guilds, Chat & Voice", "text": "Squad up in a guild, chat, throw taunts and talk live in voice chat.",
 		"dress": []},
-	{"title": "Daily Rewards", "text": "Login streaks, missions and achievements earn credits for the shop.",
+	{"title": "Daily Rewards", "text": "Login streaks, missions and achievements earn credits for new powerups.",
 		"dress": []},
 ]
 

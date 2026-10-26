@@ -1,14 +1,18 @@
 extends Screen
-## The powerup binder: every card in the game, all open to everyone, found by search, filtered by
-## rarity or what's in your hand, and sorted by type, name or rarity. Tap a card to see it big (tap it again to flip it over)
-## and add it to or drop it from your hand of 5: the cards you bring to "Select" games (online and
-## against the AI; "Random" games deal 5 instead, and some games have powerups off).
+## The powerup binder: every card in the game, found by search, filtered by rarity, what you own,
+## what's left to buy or what's in your hand, and sorted by type, name or rarity. You own the free
+## starter set; every other card shows its price in credits (earned by playing, never bought with
+## money) and a Buy button, and is yours at once. Tap a card to see it big (tap it again to flip it
+## over) and add it to or drop it from your hand of 5: the cards you bring to "Select" games (online
+## and against the AI; "Random" games deal 5 from the cards you own, and some games have powerups off).
 
 const GAP := 10.0
 const TRAY_GAP := 8.0
 const TRAY_MIN_CARD := 96.0  ## Narrower than this in one row of 5 (phones), the hand takes two rows.
 const SHORT_HEIGHT := 600.0  ## Landscape screens shorter than this (UI px): smaller cards, a side-by-side card viewer.
-const FILTER_RARITIES := [["any", "Any rarity"], ["common", "Common"], ["rare", "Rare"], ["epic", "Epic"], ["legendary", "Legendary"], ["hand", "In my hand"]]
+const FILTER_RARITIES := [["any", "All cards"], ["owned", "Owned"], ["locked", "To buy"], ["hand", "In my hand"]]
+const RARITY_CYCLE := ["any", "common", "rare", "epic", "legendary"]
+const FOOTER := 34.0  ## Under each card: Owned, or its price and Buy.
 
 var _page: Dictionary
 var _body: VBoxContainer
@@ -18,8 +22,14 @@ var _shown_label: Label
 var _grid: GridContainer
 var _rarity_tabs: Dictionary
 var _cards: Dictionary = {}  # id -> PowerupCard in the binder
+var _cells: Dictionary = {}  # id -> the card's cell (the card and its footer)
+var _footers: Dictionary = {}  # id -> the footer under the card
+var _wallet: PanelContainer  # Your credits.
+var _buying := false
 var _selected: Array[String] = []
-var _rarity := "any"  # Or "hand": only the cards in your hand.
+var _rarity := "any"  # Which cards: "any", "owned", "locked" or "hand" (only the cards in your hand).
+var _rarity_pick := "any"  # And of which rarity (the cycling button).
+var _rarity_button: Button
 var _search: LineEdit
 var _sort := "type"
 var _sort_button: Button
@@ -33,6 +43,9 @@ func _ready() -> void:
 	_body = _page["body"]
 	get_viewport().size_changed.connect(_layout)
 	GameSession.powerups.changed.connect(_on_loadout_changed)
+	ApiManager.user_updated.connect(func(_user: Dictionary) -> void:
+		if visible:
+			_paint_wallet())
 	_build()
 
 
@@ -60,7 +73,14 @@ func _layout() -> void:
 
 
 func _build() -> void:
-	_body.add_child(ProfileUi.wrap("Every card is open to everyone: build the hand of 5 you bring to Select games. Random games deal you 5, and some games are played with powerups off. Each card works once per match, on your turn (two per turn, tops).", 16, AppTheme.MUTED))
+	var intro := AppTheme.hbox(10)
+	var words := ProfileUi.wrap("You own the starter cards. Buy more with credits you win by playing (never with money), then build the hand of 5 you bring to Select games. Random games deal you 5 of yours. Each card works once per match, on your turn (two per turn, tops).", 16, AppTheme.MUTED)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	intro.add_child(words)
+	_wallet = EconomyUi.coin_pill(int(ApiManager.user.get("credits", 0)))
+	_wallet.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	intro.add_child(_wallet)
+	_body.add_child(intro)
 
 	var hand := AppTheme.card("Row")
 	var box := AppTheme.vbox(10)
@@ -97,6 +117,8 @@ func _build() -> void:
 	find.add_child(_sort_button)
 	_body.add_child(find)
 	_rarity_tabs = _chip_row(FILTER_RARITIES, _filter_rarity)
+	_rarity_button = ProfileUi.small_button("Any rarity", "Ghost", _cycle_rarity, 42)
+	(_rarity_tabs["any"] as Button).get_parent().add_child(_rarity_button)
 	_shown_label = AppTheme.label("", "MutedLabel", 15)
 	_body.add_child(_shown_label)
 	_empty = ProfileUi.wrap("No card matches. Try another word or clear the filters.", 16, AppTheme.MUTED)
@@ -108,10 +130,18 @@ func _build() -> void:
 	_grid.add_theme_constant_override("v_separation", int(GAP) + 4)
 	_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	for id in PowerupLibrary.ids():
+		var cell := AppTheme.vbox(4)
 		var card := PowerupCard.new(id, 160)
 		card.pressed.connect(func(c: PowerupCard) -> void: _inspect(c.id))
+		cell.add_child(card)
+		var footer := HBoxContainer.new()
+		footer.alignment = BoxContainer.ALIGNMENT_CENTER
+		footer.custom_minimum_size.y = FOOTER
+		cell.add_child(footer)
 		_cards[id] = card
-		_grid.add_child(card)
+		_cells[id] = cell
+		_footers[id] = footer
+		_grid.add_child(cell)
 	_body.add_child(_grid)
 	_body.add_child(ProfileUi.gap(8))
 
@@ -143,16 +173,81 @@ func _content_width() -> float:
 
 func _refresh() -> void:
 	var query := _search.text.strip_edges().to_lower() if _search else ""
+	var powerups := GameSession.powerups
 	for id: String in _cards:
 		var card: PowerupCard = _cards[id]
+		var owned := powerups.owns(id)
 		card.selected = _selected.has(id)
-		var rarity_ok := _rarity == "any" or (_rarity == "hand" and _selected.has(id)) or PowerupLibrary.rarity(id) == _rarity
-		card.visible = rarity_ok and PowerupLibrary.matches(id, query)
-	var shown := _cards.values().filter(func(c: PowerupCard) -> bool: return c.visible).size()
-	_shown_label.text = "Showing %d of %d cards" % [shown, _cards.size()]
+		var filter_ok := (_rarity == "any" or (_rarity == "hand" and _selected.has(id)) or (_rarity == "owned" and owned) \
+			or (_rarity == "locked" and not owned)) and (_rarity_pick == "any" or PowerupLibrary.rarity(id) == _rarity_pick)
+		(_cells[id] as Control).visible = filter_ok and PowerupLibrary.matches(id, query)
+		if card.locked != not owned or _footers[id].get_child_count() == 0:
+			card.set_locked(not owned)
+			_fill_footer(id, owned)
+	var shown := _cells.values().filter(func(c: Control) -> bool: return c.visible).size()
+	_shown_label.text = "Showing %d of %d cards · you own %d" % [shown, _cards.size(), powerups.owned_count()]
+	_paint_wallet()
 	_empty.visible = shown == 0
 	ProfileUi.select_tab(_rarity_tabs, _rarity)
 	_fill_tray(_content_width())
+
+
+## Under a card: "Owned", or its price in credits and a Buy button.
+func _fill_footer(id: String, owned: bool) -> void:
+	var footer: HBoxContainer = _footers[id]
+	ProfileUi.clear(footer)
+	if owned:
+		var tag := AppTheme.label("Starter" if PowerupLibrary.STARTER.has(id) else "Owned", "", 14, AppTheme.readable_text(AppTheme.MINT.darkened(0.3)))
+		tag.add_theme_font_override("font", AppTheme.heading_font())
+		footer.add_child(tag)
+		return
+	var buy := AppTheme.button("Buy", "Primary", _ask_buy.bind(id), FOOTER)
+	buy.add_theme_font_size_override("font_size", 15)
+	EconomyUi.coin_button_text(buy, "Buy  %s %s" % [EconomyUi.COIN, ProfileUi.grouped(PowerupLibrary.price(id))])
+	buy.disabled = _buying
+	footer.add_child(buy)
+
+
+func _paint_wallet() -> void:
+	if _wallet:
+		EconomyUi.set_coin_pill(_wallet, int(ApiManager.user.get("credits", 0)))
+		_wallet.visible = ApiManager.is_logged_in()
+
+
+## Buying a card: log in first; then a confirm with its price, and it's yours at once.
+func _ask_buy(id: String) -> void:
+	if not ApiManager.is_logged_in():
+		ui.require_login("powerups")
+		return
+	var price := PowerupLibrary.price(id)
+	var credits := int(ApiManager.user.get("credits", 0))
+	if credits < price:
+		ui.toast("%s costs %s %s. Win games and missions for more credits." % [PowerupLibrary.display_name(id), EconomyUi.COIN, ProfileUi.grouped(price)], AppTheme.BLUE)
+		return
+	ui.confirm("Buy %s for %s %s?" % [PowerupLibrary.display_name(id), EconomyUi.COIN, ProfileUi.grouped(price)], "Buy", _buy.bind(id), false)
+
+
+func _buy(id: String) -> void:
+	if _buying:
+		return
+	_buying = true
+	_refresh_footers()
+	var res: Dictionary = await GameSession.powerups.buy(id)
+	_buying = false
+	if res.ok:
+		ui.toast("%s is yours! Add it to your hand." % PowerupLibrary.display_name(id), AppTheme.MINT)
+		AppTheme.pop_in(_cards[id])
+	elif res.status == 401:
+		ui.require_login("powerups")
+	else:
+		ui.toast(str(res.error), AppTheme.RED)
+	_refresh_footers()
+	_refresh()
+
+
+func _refresh_footers() -> void:
+	for id: String in _footers:
+		_fill_footer(id, GameSession.powerups.owns(id))
 
 
 ## Your hand: one row of 5 where they fit at a readable size, else 3 over 2 bigger ones (phones).
@@ -212,11 +307,19 @@ func _cycle_sort() -> void:
 	_sort_button.text = PowerupLibrary.SORT_LABELS[_sort]
 	var order: Array = PowerupLibrary.sorted(_cards.keys(), _sort)
 	for i in order.size():
-		_grid.move_child(_cards[order[i]], i)
+		_grid.move_child(_cells[order[i]], i)
 
 
 func _filter_rarity(rarity: String) -> void:
 	_rarity = rarity
+	_refresh()
+
+
+## Any rarity, then common, rare, epic, legendary: the grid follows.
+func _cycle_rarity() -> void:
+	_rarity_pick = RARITY_CYCLE[(RARITY_CYCLE.find(_rarity_pick) + 1) % RARITY_CYCLE.size()]
+	_rarity_button.text = "Any rarity" if _rarity_pick == "any" else PowerupLibrary.RARITY_LABELS[_rarity_pick]
+	_rarity_button.theme_type_variation = "GhostButton" if _rarity_pick == "any" else "AccentButton"
 	_refresh()
 
 
@@ -246,7 +349,14 @@ func _inspect(id: String) -> void:
 	var row: BoxContainer = AppTheme.vbox(8) if short else AppTheme.hbox(8)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	var picked := _selected.has(id)
-	row.add_child(ProfileUi.small_button("Drop from hand" if picked else "Add to hand", "Ghost" if picked else "Primary", _pick_from_viewer.bind(id), 48))
+	if GameSession.powerups.owns(id):
+		row.add_child(ProfileUi.small_button("Drop from hand" if picked else "Add to hand", "Ghost" if picked else "Primary", _pick_from_viewer.bind(id), 48))
+	else:
+		var buy := ProfileUi.small_button("Buy", "Primary", func() -> void:
+			ui.close_dialog()
+			_ask_buy(id), 48)
+		EconomyUi.coin_button_text(buy, "Buy  %s %s" % [EconomyUi.COIN, ProfileUi.grouped(PowerupLibrary.price(id))])
+		row.add_child(buy)
 	row.add_child(ProfileUi.small_button("Close", "Ghost", ui.close_dialog, 48))
 	side.add_child(row)
 	var backdrop := Control.new()
@@ -277,6 +387,9 @@ func _pick_from_viewer(id: String) -> void:
 
 
 func _toggle(id: String) -> void:
+	if not _selected.has(id) and not GameSession.powerups.owns(id):
+		_ask_buy(id)
+		return
 	if _selected.has(id):
 		_selected.erase(id)
 	elif _selected.size() >= PowerupLibrary.MAX_SLOTS:
@@ -301,7 +414,7 @@ func _defaults() -> void:
 
 
 func _deal() -> void:
-	_selected = PowerupLibrary.deal()
+	_selected = PowerupLibrary.deal(null, GameSession.powerups.unlocked_ids())  # From the cards you own.
 	_refresh()
 
 

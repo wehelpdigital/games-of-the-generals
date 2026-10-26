@@ -187,10 +187,10 @@ func _build_header() -> void:
 			ui.show_screen("ranks"))
 
 	_guild_button = ProfileUi.small_button("Guild", "Success", _open_guild, 44)
-	_credits_button = ProfileUi.colored_button("0", AppTheme.GOLD, AppTheme.INK, func() -> void: ui.show_screen("shop"), 44)
+	_credits_button = ProfileUi.colored_button("0", AppTheme.GOLD, AppTheme.INK, func() -> void: ui.show_screen("powerups"), 44)
 	_credits_button.add_theme_font_size_override("font_size", 18)
 	EconomyUi.coin_button(_credits_button, 22)
-	_credits_button.tooltip_text = "Credits - visit the shop"
+	_credits_button.tooltip_text = "Credits - buy powerups"
 	for state: String in ["normal", "hover", "pressed", "disabled"]:  # Its gold styles, for _slim().
 		_credits_button.set_meta("wide_" + state, _credits_button.get_theme_stylebox(state))
 	_settings_button = ui.gear_button("dashboard") if ui else Button.new()

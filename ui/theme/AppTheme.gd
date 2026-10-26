@@ -342,7 +342,17 @@ static func centered(child: Control, max_width := 520.0) -> Control:
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL  # child sits centred while it fits.
 	scroll.add_child(center)
 	child.custom_minimum_size.x = max_width
-	center.add_child(child)
+	# The card sits in a slot sized to it, through a scaler that shrinks it a little when it's just
+	# taller than the screen (fit_dialog), so it shows whole instead of scrolling a sliver.
+	var slot := Control.new()
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.set_meta("card_slot", true)
+	var scaler := Control.new()
+	scaler.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scaler.set_meta("fit_scaler", true)
+	slot.add_child(scaler)
+	scaler.add_child(child)
+	center.add_child(slot)
 	scroll.resized.connect(_fit_width.bind(scroll, child, max_width))
 	child.minimum_size_changed.connect(_refit_soon.bind(scroll, child))
 	return scroll
@@ -351,6 +361,10 @@ static func centered(child: Control, max_width := 520.0) -> Control:
 ## Room a dialog keeps from every edge of the screen on phones: the same at the sides as above and
 ## below, so a dialog sits evenly in the screen (wider screens cap its width instead).
 const DIALOG_MARGIN := 12.0
+## A card (or a card's scrolling middle) only a little taller than the screen is shown whole, shrunk
+## to fit with its margin, rather than scrolling a sliver: down to this scale. Anything taller keeps
+## its size and scrolls.
+const FIT_MIN_SCALE := 0.78
 ## The least a dialog body shrinks to on very short screens (then the whole card scrolls).
 const DIALOG_BODY_MIN := 72.0
 
@@ -385,6 +399,9 @@ static func fit_dialog(holder: Control, card: Control) -> void:
 	if not is_instance_valid(card) or not card.is_inside_tree() or holder.size.y <= 0.0:
 		return
 	var room := holder.size.y - DIALOG_MARGIN * 2.0
+	var bodies: Array[ScrollContainer] = []
+	var wants: Array[float] = []
+	var full := card.get_combined_minimum_size().y  # The card's height with every body shown whole.
 	for node: Node in card.find_children("*", "ScrollContainer", true, false):
 		var body := node as ScrollContainer
 		if not body.has_meta("dialog_body") or body.get_child_count() == 0:
@@ -397,10 +414,35 @@ static func fit_dialog(holder: Control, card: Control) -> void:
 			continue
 		var limits: Vector2 = body.get_meta("dialog_body")
 		var want := clampf(content.get_combined_minimum_size().y, limits.x, limits.y)
-		var height := maxf(minf(want, room - _height_around(body, card)), minf(want, DIALOG_BODY_MIN))
+		full += want - body.get_combined_minimum_size().y
+		bodies.append(body)
+		wants.append(want)
+	# Only a little too tall: every body shows whole and the card shrinks to fit (_fit_scale), so
+	# nothing scrolls a sliver. Much taller: the bodies scroll in the room the rest of the card leaves.
+	var whole := full <= room or full * FIT_MIN_SCALE <= room
+	for i in bodies.size():
+		var body := bodies[i]
+		var want := wants[i]
+		var height := want if whole else maxf(minf(want, room - _height_around(body, card)), minf(want, DIALOG_BODY_MIN))
 		if absf(body.custom_minimum_size.y - height) > 0.5:
 			body.custom_minimum_size.y = height
+	_fit_scale(card, room)
 
+
+## Shrinks a card that is only a little taller than `room` (by at most FIT_MIN_SCALE) so it shows
+## whole, and sizes its slot to match, so centered() shows it with its margin. Taller cards keep
+## their size and scroll.
+static func _fit_scale(card: Control, room: float) -> void:
+	var scaler := card.get_parent() as Control
+	if scaler == null or not scaler.has_meta("fit_scaler"):
+		return
+	var natural := card.get_combined_minimum_size()
+	card.size = natural  # The scaler isn't a container: the card takes its own size.
+	var fit := 1.0
+	if natural.y > room and natural.y > 0.0 and room / natural.y >= FIT_MIN_SCALE:
+		fit = room / natural.y
+	scaler.scale = Vector2.ONE * fit
+	(scaler.get_parent() as Control).custom_minimum_size = natural * fit
 
 ## How much height the card adds around `node`: the other rows of every column it sits in, their
 ## gaps, and panel and margin padding.
@@ -449,6 +491,49 @@ static func set_card_padding(card: Control, compact: bool) -> void:
 		card.remove_theme_stylebox_override("panel")
 
 
+## Puts `content` in `scroll` so that when it's only a little taller than the box (by at most
+## FIT_MIN_SCALE) it shrinks, centred, to show whole rather than scroll a sliver; taller content keeps
+## its size and scrolls as usual. Pages use it for their scrolling bodies.
+static func scroll_fit(scroll: ScrollContainer, content: Control) -> void:
+	var slot := Control.new()
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slot.set_meta("fit_slot", true)
+	var scaler := Control.new()
+	scaler.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(scaler)
+	scaler.add_child(content)
+	scroll.add_child(slot)
+	var queued := [false]
+	var refit := func() -> void:
+		if queued[0]:
+			return
+		queued[0] = true
+		(func() -> void:
+			queued[0] = false
+			_scroll_fit(scroll, slot, scaler, content)).call_deferred()
+	scroll.resized.connect(refit)
+	content.minimum_size_changed.connect(refit)
+	refit.call()
+
+
+static func _scroll_fit(scroll: ScrollContainer, slot: Control, scaler: Control, content: Control) -> void:
+	if not is_instance_valid(content) or not content.is_inside_tree() or scroll.size.y <= 0.0:
+		return
+	var bar := scroll.get_v_scroll_bar()
+	var width := scroll.size.x - (bar.size.x if bar.visible else 0.0)
+	var natural := content.get_combined_minimum_size()
+	var fit := 1.0
+	if natural.y > scroll.size.y and scroll.size.y / natural.y >= FIT_MIN_SCALE:
+		fit = scroll.size.y / natural.y
+	elif natural.y <= scroll.size.y and content.size_flags_vertical & Control.SIZE_EXPAND:
+		natural.y = scroll.size.y  # Content that fills the box (a centred card) still does.
+	content.size = Vector2(maxf(width, natural.x), natural.y)  # The scaler isn't a container.
+	scaler.scale = Vector2.ONE * fit
+	scaler.position.x = width * (1.0 - fit) * 0.5
+	slot.custom_minimum_size.y = natural.y * fit
+
+
 ## A card centred on a scrolling page with a margin. Phones get a slimmer margin and padding so
 ## the card can use nearly the full width.
 static func page_scroll(owner: Control, card: Control, max_width: float) -> ScrollContainer:
@@ -461,7 +546,7 @@ static func page_scroll(owner: Control, card: Control, max_width: float) -> Scro
 	var margin := MarginContainer.new()
 	margin.add_child(card)
 	center.add_child(margin)
-	scroll.add_child(center)
+	scroll_fit(scroll, center)  # A card just a little too tall shrinks to show whole.
 	var fit := func() -> void:
 		var narrow := UiScale.narrow(owner)
 		var gap := 8 if narrow else 16

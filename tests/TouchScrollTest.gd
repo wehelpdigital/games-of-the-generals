@@ -112,8 +112,14 @@ func _shop_sheet() -> void:
 	await frames(8)
 	var body := _dialog_body(ui.get("_overlay"))
 	check(body != null, "the shop item sheet has a scrolling middle")
-	if body:
+	if body and body.get_v_scroll_bar().max_value - body.get_v_scroll_bar().page > 10.0:
 		await _drags(body, "the shop item sheet")
+	elif body:  # Only a little too tall: it shows whole, shrunk to fit the screen (AppTheme.fit_dialog).
+		var view := get_viewport().get_visible_rect()
+		var card := body.get_parent() as Control
+		while card and not (card.get_parent() and card.get_parent().has_meta("fit_scaler")):
+			card = card.get_parent() as Control
+		check(card != null and view.grow(1.0).encloses(card.get_global_rect()), "the shop item sheet shows whole on the screen")
 	shop.call("_close_sheet")
 
 

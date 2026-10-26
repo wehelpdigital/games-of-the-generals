@@ -396,7 +396,7 @@ static func page(owner: Control, title: String, back: Callable, max_width := 780
 	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side in ["left", "right", "top", "bottom"]:
 		room.add_theme_constant_override("margin_" + side, 6)
-	scroll.add_child(room)
+	AppTheme.scroll_fit(scroll, room)  # A body just a little too tall shrinks to show whole.
 	var body := AppTheme.vbox(14)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	room.add_child(body)

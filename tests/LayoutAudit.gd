@@ -84,9 +84,12 @@ static func dialogs(ui: CanvasLayer, tag: String, margin := AppTheme.DIALOG_MARG
 		if center.get_child_count() == 0:
 			continue
 		var card := center.get_child(0) as Control
+		if card.has_meta("card_slot") and card.get_child_count() > 0 and card.get_child(0).get_child_count() > 0:
+			card = card.get_child(0).get_child(0) as Control  # Slot, scaler, card (AppTheme.centered).
 		var r := card.get_global_rect()
 		var what: String = card.get_script().get_global_name() if card.get_script() else card.get_class()
-		if card.get_combined_minimum_size().y > scroll.size.y + 1.0:
+		var scale_y := card.get_global_transform().get_scale().y
+		if card.get_combined_minimum_size().y * scale_y > scroll.size.y + 1.0:
 			found += 1
 			print("DIALOG SCROLLS [%s] %s is %d tall in a %d high screen: the whole card scrolls" % [tag, what,
 				card.get_combined_minimum_size().y, scroll.size.y])

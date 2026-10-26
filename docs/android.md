@@ -1,0 +1,265 @@
+# Android build
+
+The Android app is the same Godot 4.7.2 project as the web build, exported with the GL Compatibility
+renderer (OpenGL ES 3.0). This page covers the toolchain, building a test APK and a Play Store
+bundle, keystores, the Play Console release, and the billing and AdMob plugins still to add. The
+money side (products, prices, server checks) is in the web repo's `docs/monetization.md`.
+
+## What the build is
+
+| | |
+|---|---|
+| Package name | `com.salpakan.tactics` (fixed forever once uploaded to Play) |
+| Export presets | **Android** (AAB, for Google Play) and **Android APK** (APK, to sideload and test). Both use the Gradle build |
+| Version | `version/code` 1, `version/name` 1.0.0. Raise the code by one for every upload to Play |
+| Min SDK | 24, Android 7.0: the lowest Godot 4.7 supports. About 99 % of active devices (Android Studio's distribution data, December 2025) |
+| Target SDK | 36, Android 16: what Google Play requires of new apps and updates from 31 August 2026 |
+| Architectures | arm64-v8a (nearly every phone), armeabi-v7a (older and Android Go phones), x86_64 (Chromebooks, emulators) |
+| Graphics | OpenGL ES 3.0, required (`uses-feature`), so Play hides the app from the few ES 2.0-only devices |
+| Permissions | `INTERNET` only. The billing and AdMob plugins add their own (see below) |
+| Screen | Immersive full screen, sensor landscape, resizable (split screen, foldables, ChromeOS windows), small to xlarge screens |
+| Icons | Adaptive (foreground, background, monochrome for themed icons) and a legacy icon, from `assets/brand/android/` (`godot --headless --path . --script res://tools/android/make_icons.gd` remakes them from `icon.svg`) |
+
+### How the game adapts to devices
+
+- **UI size.** `core/UiScale.gd` works in density-independent pixels: on Android it divides the
+  window by the display's density (`DisplayServer.screen_get_dpi() / 160`), so a 160 dpi phone and
+  a 640 dpi phone get the same physical button sizes. Screens whose short side is under 600 dp are
+  phones, larger ones tablets. (Godot's `screen_get_scale()` is not used on Android: it is capped
+  at the screen size over 800x600 and made big phones look like tablets.)
+- **Safe area.** The game draws under camera cutouts and up to the rounded corners (the 3D board
+  fills the display), but every screen, dialog, toast and the match HUD lay out inside
+  `core/SafeArea.gd`'s rectangle: `DisplayServer.get_display_safe_area()` (the cutout), plus 8 dp
+  at both short ends of an 18:9-or-longer landscape phone for rounded corners (16:9 phones and
+  tablets have square or barely rounded ones). UIRoot's canvas layer sits at the
+  safe area's corner; full-screen backgrounds and a dialog's dimming bleed out to the edges. The
+  safe area is checked again every half second, as the cutout swaps sides when the phone turns over.
+- **Back button.** `application/config/quit_on_go_back` is off. Back (button or gesture) skips a
+  battle clip, else closes the top dialog (through its own Back, Close or Cancel button when it has
+  one), else goes back a screen (the screen's Back button; in a match it closes the open powerup
+  card, chat or taunt menu, else asks before leaving the match), else on the home screen asks
+  "Leave Salpakan Tactics?". See `UIRoot.go_back()` and `Screen.go_back()`.
+- **On-screen keyboard.** Android lays the keyboard over the game (the window keeps its size), so
+  while it's up the interface slides up just enough for the text field being typed in to show above
+  it, and back down when it closes (`UIRoot.follow_keyboard`, from
+  `DisplayServer.virtual_keyboard_get_height()`).
+- **Orientation.** Phones play in landscape. Android 16 ignores orientation locks on large screens
+  (tablets and foldables, smallest width 600 dp and up) for apps targeting API 36, so those may run
+  in portrait: the interface has portrait layouts.
+- **Graphics.** "Auto" is Low on phones and tablets (`core/Graphics.gd`): no MSAA, no dynamic
+  shadows, no glow, lighter ambience, and the 3D view rendered at 1.5x the density-independent size
+  on dense screens (a 2.75 dpr phone renders the board at about 55 % of its pixels). The interface
+  stays sharp at full resolution.
+
+Test hooks for all of this: `--device=phone_landscape` or `tablet_landscape` and a `--resolution`
+in CSS pixels make a desktop run behave like that device, and `--safe-inset=L,T,R,B` (window
+pixels) adds a pretend cutout. `tests/AndroidCompatTest.tscn` (headless) checks the safe area and
+the back button; the screenshot sweeps check the layout against the safe area:
+
+```sh
+godot --path . --rendering-driver opengl3 --resolution 800x360 res://tests/ThemeSweepShots.tscn -- --out=<dir> --device=phone_landscape --safe-inset=40,0,8,0 --themes=candy,neon
+godot --path . --rendering-driver opengl3 --resolution 640x360 res://tests/ModalShots.tscn -- --out=<dir> --device=phone_landscape --audit
+```
+
+## Toolchain (once per PC)
+
+1. **JDK 17** (Temurin, the zip is enough):
+   <https://adoptium.net/temurin/releases/?version=17>.
+2. **Android SDK** without Android Studio: download the *command-line tools only* zip from
+   <https://developer.android.com/studio#command-line-tools-only>, unzip it so the tools are in
+   `<sdk>/cmdline-tools/latest/bin`, then install the packages Godot 4.7.2's build template uses
+   (`platform/android/java/app/config.gradle`: compileSdk 36, build tools 36.1.0, NDK
+   29.0.14206865):
+
+   ```sh
+   # cmdline-tools 23+: sdkmanager forwards to the new "android" CLI (it accepts licences itself)
+   <sdk>/cmdline-tools/latest/bin/android --no-metrics --sdk=<sdk> sdk install platform-tools build-tools/36.1.0 platforms/android-36 ndk/29.0.14206865
+   # older cmdline-tools:
+   <sdk>/cmdline-tools/latest/bin/sdkmanager --sdk_root=<sdk> --licenses
+   <sdk>/cmdline-tools/latest/bin/sdkmanager --sdk_root=<sdk> "platform-tools" "build-tools;36.1.0" "platforms;android-36" "ndk;29.0.14206865"
+   ```
+
+   The NDK is only used to strip native libraries and pack their debug symbols, but Gradle expects
+   it.
+3. **Export templates.** In the editor, *Editor → Manage Export Templates → Download*. Or by hand:
+   download `Godot_v4.7.2-stable_export_templates.tpz` from the
+   [4.7.2-stable release](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable),
+   check it against that release's `SHA512-SUMS.txt`, and copy `templates/android_debug.apk`,
+   `android_release.apk` and `android_source.zip` into
+   `%APPDATA%\Godot\export_templates\4.7.2.stable\` (the tpz is a zip).
+4. **Editor settings** (*Editor → Editor Settings → Export → Android*, or
+   `%APPDATA%\Godot\editor_settings-4.7.tres`, which command-line exports read):
+   `export/android/java_sdk_path` = the JDK folder, `export/android/android_sdk_path` = the SDK
+   folder, `export/android/debug_keystore` = the debug keystore (see below).
+5. **Gradle**, the first time, downloads itself and the Android libraries into `GRADLE_USER_HOME`
+   (default `%USERPROFILE%\.gradle`, about 1 GB). Its default Java heap (4.5 GB from the
+   template's `gradle.properties`) is a lot for this PC: put these in
+   `%GRADLE_USER_HOME%\gradle.properties`, which overrides the project's:
+
+   ```properties
+   org.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8
+   org.gradle.daemon=false
+   org.gradle.parallel=false
+   org.gradle.workers.max=2
+   kotlin.compiler.execution.strategy=in-process
+   ```
+
+Windows keeps paths under 260 characters unless long paths are switched on, and Gradle's caches
+and the NDK go deep. Keep the SDK and `GRADLE_USER_HOME` at a short path (on the dev PC they live
+in a scratch folder reached through the junction `C:\Users\User\AppData\Local\Temp\salpakan-tc`).
+
+## Building
+
+The Gradle build template lives in `android/` (git-ignored: it is generated from the export
+templates, about 230 MB). Exports install it the first time with `--install-android-build-template`;
+after upgrading Godot, delete `android/` and export with that flag again. Exports go to `build/`
+(git-ignored).
+
+```sh
+# Test APK (debug-signed with the debug keystore), to sideload:
+godot --headless --path . --install-android-build-template --export-debug "Android APK" build/android/SalpakanTactics-debug.apk
+
+# Play Store bundle, signed with the upload key (the passwords come from the environment, never
+# from export_presets.cfg):
+export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/path/to/salpakan-upload.keystore
+export GODOT_ANDROID_KEYSTORE_RELEASE_USER=upload
+export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=...
+godot --headless --path . --export-release "Android" build/android/SalpakanTactics.aab
+```
+
+(PowerShell: `$env:GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD = "..."`.) A release APK works the same
+with the "Android APK" preset and `--export-release`. In the editor: *Project → Export*, pick the
+preset, untick *Export With Debug* for a release.
+
+Check what came out (build tools 36.1.0):
+
+```sh
+aapt2 dump badging build/android/SalpakanTactics-debug.apk   # package, versions, min/target SDK, permissions, ABIs
+apksigner verify --print-certs build/android/SalpakanTactics-debug.apk
+zipalign -c -P 16 -v 4 build/android/SalpakanTactics-debug.apk   # 16 KB page alignment (Play requires it)
+```
+
+For a bundle, `bundletool build-apks --bundle=SalpakanTactics.aab --output=x.apks --mode=universal`
+or `bundletool dump manifest --bundle=SalpakanTactics.aab`.
+
+### Installing a test build on a phone
+
+- With a USB cable: turn on *Developer options → USB debugging* on the phone, then
+  `adb install -r build/android/SalpakanTactics-debug.apk` (`adb` is in `<sdk>/platform-tools`).
+- Without: copy the APK to the phone (Drive, a cable, a chat to yourself), open it, and allow
+  *Install unknown apps* for the app you opened it with when Android asks.
+
+A debug build and a Play build are signed with different keys: uninstall one before installing the
+other.
+
+### Size
+
+Native code is most of it: Godot's engine library is about 76-83 MB per architecture in a debug
+build and about 30 MB in a release one. Play builds a device-specific APK from the bundle, so a
+phone downloads one architecture's library plus the game data (about 42 MB, most of it the 222
+powerup illustrations and the music). The universal test APK carries all three architectures.
+Shop thumbnails and the music themes are not in the app: the website serves them and the game
+downloads what it shows (`ShopThumbs`, `MusicThemes`). Tests, tools and docs are left out of the
+game data by the presets' exclude filter.
+
+## Keystores
+
+Every APK and bundle is signed. Two keys matter:
+
+- **Debug keystore**, for test builds. Godot makes one (`androiddebugkey`, password `android`) if
+  `export/android/debug_keystore` is empty, or make your own:
+  `keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000`.
+- **Upload keystore**, for Play. Make it once and keep it forever:
+
+  ```sh
+  keytool -genkeypair -v -keystore salpakan-upload.keystore -storetype PKCS12 -alias upload -keyalg RSA -keysize 2048 -validity 10000
+  ```
+
+  `keytool` (in the JDK's `bin`) asks for a password and your name and organisation. Godot needs
+  the keystore and key passwords to be the same (PKCS12 makes them the same). Keep the file and
+  its password in a password manager and a second, offline backup. Never put either in git: the
+  repo ignores `*.keystore`, `*.jks` and `build/`, and `export_presets.cfg` keeps the keystore
+  fields empty. Pass them to exports through the `GODOT_ANDROID_KEYSTORE_RELEASE_*` variables
+  above, or the editor's export dialog (stored in `.godot/export_credentials.cfg`, git-ignored).
+
+**Play App Signing**: Google keeps the key that signs what players install (it is created when you
+upload the first bundle); you sign uploads with the upload key. If the upload key is lost or
+leaked, the account owner asks for an upload key reset in the Play Console (*Test and release →
+App integrity*); players are not affected. The app signing key's SHA-1 and SHA-256 (also in *App
+integrity*) are what Google services such as Google Sign-In for Android need.
+
+## Releasing on Google Play
+
+1. **Developer account.** Sign up at <https://play.google.com/console/signup> (US$25 once):
+   personal or organisation (an organisation needs a D-U-N-S number), identity and contact checks.
+   New personal accounts must run a **closed test with at least 12 testers for 14 days in a row**
+   before they can apply for production; organisation accounts can skip it. To sell in-app
+   products, also set up a payments profile (*Settings → Payments profile*) with tax details.
+2. **Create the app.** *Create app*: name "Salpakan Tactics!", default language, **Game**, **Free**
+   (a free app can't become paid later), accept the declarations.
+3. **Upload a first build.** *Test and release → Testing → Internal testing → Create new release*,
+   accept Play App Signing, upload `SalpakanTactics.aab` (signed with the upload key). This fixes
+   the package name `com.salpakan.tactics`. Add yourself and testers by email, roll out, and
+   install from the opt-in link.
+4. **App content** (*Policy and programs → App content*; every item must be done before review):
+   - **Privacy policy**: a public URL on the website. Required: the game has accounts, chat and
+     purchases. The website has no policy page yet.
+   - **App access**: online play needs an account, so give reviewers a test login (username and
+     password), or explain that Play vs AI works without one.
+   - **Ads**: "Yes, my app contains ads" once AdMob is in (free players see an interstitial after
+     each game). Also the **Advertising ID** declaration: AdMob uses it (purpose: advertising).
+   - **Content rating**: the IARC questionnaire, category *Game*. Answers for this game: no
+     realistic violence (pieces capture each other on a board), no gambling or simulated
+     gambling (the random powerup deal can't be bought with money), users can interact (global
+     chat, private messages, GIFs, shoutouts), digital purchases (cosmetics and No Ads; none of
+     them random).
+   - **Target audience and content**: pick 13+ (or older). Open chat with strangers and
+     interstitial ads make an under-13 audience fall under the Families policy (certified ad SDKs
+     only, child-directed ad requests, stricter data rules).
+   - **Data safety**: what the app and the server collect and why. From the code: account email,
+     username and user ID (account management); the hometown city players may enter
+     (*approximate location*, optional, for local leaderboards); chat and private messages
+     (*other in-app messages*); purchase history (*financial info*); games, ranks and stats (*app
+     activity*); with AdMob, the advertising ID (*device or other IDs*, collected and shared for
+     advertising) plus what AdMob's own Data safety guidance lists. Data is encrypted in transit
+     (HTTPS and WSS). Play requires a way to **delete the account** from inside the app and from
+     a web link (asked in this form); the game has neither yet.
+   - Government apps, financial features, health, news: no.
+5. **Store listing** (*Grow users → Store presence → Main store listing*): app name (up to 30
+   characters), short description (up to 80), full description (up to 4,000), the 512x512 icon
+   `assets/brand/android/play_store_512.png`, the 1024x500 feature graphic
+  `assets/brand/android/feature_graphic.png` (both from `tools/android/make_icons.gd`), and at least 2 phone
+   screenshots (4 or more 1920x1080 landscape shots for games), plus 7-inch and 10-inch tablet
+   screenshots to be shown on tablets. Category: *Board* or *Strategy*; contact email.
+6. **Closed test** (personal accounts): *Closed testing*, a list of at least 12 testers, keep it
+   running 14 days, then *Apply for production access* from the dashboard.
+7. **Production**: *Production → Create new release*, upload a new bundle (higher version code),
+   choose countries, and roll out (a staged rollout, say 20 %, then 100 %).
+8. **Products** (after a build with the billing plugin is on a testing track): the six one-time
+   products in the web repo's `docs/monetization.md`, plus license testers.
+
+## Adding Google Play Billing and AdMob
+
+Both are Godot 4 Android plugins (v2, `addons/` with an export plugin that adds their Android
+libraries), so they need the Gradle build, which both presets already use. `core/Store.gd` and
+`core/Ads.gd` look up the plugins' singletons and do nothing without them, so the game builds and
+runs before and after.
+
+1. **Google Play Billing**: `godot-sdk-integrations/godot-google-play-billing` (the Godot 4
+   release). Copy its `addons/GodotGooglePlayBilling` into `addons/`, enable it in *Project →
+   Project Settings → Plugins*, export. It brings the Play Billing Library, which adds the
+   `com.android.vending.BILLING` permission itself. `Store.gd` uses its `GodotGooglePlayBilling`
+   singleton; check the plugin version's method and signal names against `Store.gd` (the
+   `StoreFakes` test double copies them).
+2. **AdMob**: Poing Studios' `godot-admob-plugin` (Godot 4) with its Android part. Copy it to
+   `addons/admob`, enable it, and set the **AdMob App ID** (`ca-app-pub-...~...`) in its Android
+   settings: the app crashes at start without it. `Ads.gd` uses the `PoingGodotAdMob` and
+   `PoingGodotAdMobInterstitialAd` singletons. It adds `ACCESS_NETWORK_STATE` and
+   `com.google.android.gms.permission.AD_ID` to the manifest (no need to tick them in the preset),
+   and needs min SDK 23 or more (24 here). Show Google's UMP consent form (in the plugin) before
+   the first ad for players in the EEA, the UK and Switzerland, and add the `app-ads.txt` line to
+   the website.
+3. Export again and check with `aapt2 dump badging` that the permissions are INTERNET,
+   ACCESS_NETWORK_STATE, BILLING and AD_ID, then update the Data safety and Ads answers.
+
+Nothing else in the presets changes; the bundle grows by a few MB.

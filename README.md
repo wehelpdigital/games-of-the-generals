@@ -1,8 +1,8 @@
 # Salpakan Tactics! — Godot client
 
-Real-time 3D Salpakan with a cel-shaded, toy-like look. Runs in the browser today (HTML5 /
-WebGL 2) and is built for Android and iOS later: Godot 4.7, Compatibility renderer, touch-first
-controls. The Laravel API in `wehelpdigital/games-of-the-generals-web` is the online arbiter; its
+Real-time 3D Salpakan with a cel-shaded, toy-like look. Runs in the browser (HTML5 / WebGL 2) and
+as an Android app (`docs/android.md`), with iOS later: Godot 4.7, Compatibility renderer,
+touch-first controls. The Laravel API in `wehelpdigital/games-of-the-generals-web` is the online arbiter; its
 `docs/API.md` is the contract.
 
 ## Playing
@@ -97,6 +97,12 @@ godot --headless --path . --export-release "Web" ../games-of-the-generals-web/pu
 
 Commit `public/play/` in the web repo and push; Laravel Cloud deploys it and serves it at `/`. The
 export is single-threaded, so no cross-origin-isolation headers are needed.
+
+## Building the Android app
+
+`docs/android.md`: the toolchain (JDK 17, Android SDK, export templates), the "Android APK" (test,
+sideload) and "Android" (Google Play bundle) presets, keystores, the Play Console release, and the
+billing and AdMob plugins still to add.
 
 ## Artwork and IP
 

@@ -17,7 +17,8 @@ money side (products, prices, server checks) is in the web repo's `docs/monetiza
 | Architectures | arm64-v8a (nearly every phone), armeabi-v7a (older and Android Go phones), x86_64 (Chromebooks, emulators) |
 | Graphics | OpenGL ES 3.0, required (`uses-feature`), so Play hides the app from the few ES 2.0-only devices |
 | Permissions | `INTERNET` only. The billing and AdMob plugins add their own (see below) |
-| Screen | Immersive full screen, sensor landscape, resizable (split screen, foldables, ChromeOS windows), small to xlarge screens |
+| Screen | Immersive full screen; landscape either way up (project setting `display/window/handheld/orientation` = sensor landscape, `userLandscape` in the manifest); resizable (split screen, foldables, ChromeOS windows); small to xlarge screens |
+| Native libraries | The "Android" bundle keeps them uncompressed and 16 KB page-aligned (Play's default and requirement); the "Android APK" preset compresses them (`gradle_build/compress_native_libraries`): a smaller file to send around, and some Android 7-10 phones won't install an APK with uncompressed libraries (Godot issue 108842) |
 | Icons | Adaptive (foreground, background, monochrome for themed icons) and a legacy icon, from `assets/brand/android/` (`godot --headless --path . --script res://tools/android/make_icons.gd` remakes them from `icon.svg`) |
 
 ### How the game adapts to devices
@@ -43,9 +44,9 @@ money side (products, prices, server checks) is in the web repo's `docs/monetiza
   while it's up the interface slides up just enough for the text field being typed in to show above
   it, and back down when it closes (`UIRoot.follow_keyboard`, from
   `DisplayServer.virtual_keyboard_get_height()`).
-- **Orientation.** Phones play in landscape. Android 16 ignores orientation locks on large screens
-  (tablets and foldables, smallest width 600 dp and up) for apps targeting API 36, so those may run
-  in portrait: the interface has portrait layouts.
+- **Orientation.** The app runs in landscape. Android 16 ignores orientation locks on large
+  screens (tablets and foldables, smallest width 600 dp and up) for apps targeting API 36, so those
+  may run in portrait: the interface has portrait layouts.
 - **Graphics.** "Auto" is Low on phones and tablets (`core/Graphics.gd`): no MSAA, no dynamic
   shadows, no glow, lighter ambience, and the 3D view rendered at 1.5x the density-independent size
   on dense screens (a 2.75 dpr phone renders the board at about 55 % of its pixels). The interface
@@ -154,13 +155,22 @@ other.
 
 ### Size
 
-Native code is most of it: Godot's engine library is about 76-83 MB per architecture in a debug
-build and about 30 MB in a release one. Play builds a device-specific APK from the bundle, so a
-phone downloads one architecture's library plus the game data (about 42 MB, most of it the 222
-powerup illustrations and the music). The universal test APK carries all three architectures.
-Shop thumbnails and the music themes are not in the app: the website serves them and the game
-downloads what it shows (`ShopThumbs`, `MusicThemes`). Tests, tools and docs are left out of the
-game data by the presets' exclude filter.
+Measured on 1.0.0 (version code 1):
+
+| Build | Size |
+|---|---|
+| `SalpakanTactics.aab` (release, all three architectures) | 100 MB |
+| What Play downloads to a phone (`bundletool get-size total`) | 47 MB (arm64-v8a) to 48 MB (armeabi-v7a, x86_64) |
+| `SalpakanTactics-debug.apk` (debug, three architectures, compressed libraries) | 117 MB |
+| Release APK signed with a test key | 100 MB |
+
+Native code is most of it: Godot's engine library is about 71-75 MB per architecture uncompressed
+in a release build (24-26 MB compressed), 76-83 MB in a debug one. The game data is 26 MB (21 MB
+compressed): the music, the fonts and the 222 powerup illustrations (lossy WebP, about 4.5 MB).
+Play builds a device-specific APK from the bundle, so a phone downloads one architecture's library
+plus the game data. Shop thumbnails and the music themes are not in the app: the website serves
+them and the game downloads what it shows (`ShopThumbs`, `MusicThemes`). Tests, tools and docs
+are left out of the game data by the presets' exclude filter.
 
 ## Keystores
 

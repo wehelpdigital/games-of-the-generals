@@ -12,7 +12,10 @@ extends RefCounted
 ##   AppTheme.heading_font()), "body" and optionally "display", a wider showpiece face for buttons,
 ##   headings and titles (the heading font when missing). The display font also has scale (theme
 ##   text sizes are multiplied by it, as wide faces run long) and nudge (px at 24 px that button
-##   text moves down to look centred on the face; measured by tests/UiThemeShots).
+##   text moves down to look centred on the face; measured by tests/UiThemeShots). Spacing trims
+##   (or adds) px above and below each line; it must leave the letters inside their line box at
+##   small sizes too (script faces' swashes and tails), or one line runs into the next and labels
+##   that clip cut letters: UiThemeTest checks every face at 16 and 24 px.
 ##   Fonts are OFL (assets/fonts/themes/<family>/OFL.txt and SOURCE.txt).
 ## - shape: button style (candy: chunky with a bottom lip; flat; chamfer: cut corners; skew:
 ##   slanted with a glow; pixel: square with a blocky lip; ink: hand-cut corners with a printed
@@ -276,7 +279,7 @@ const THEMES := {
 			"Danger": [Color("8c1c13"), Color("faf6ec")], "Ghost": [Color("f3ecdc"), Color("1e1a17")],
 		},
 		"fonts": {
-			"heading": {"path": FONTS + "kaushanscript/KaushanScript-Regular.ttf", "spacing": [-5, -4]},
+			"heading": {"path": FONTS + "kaushanscript/KaushanScript-Regular.ttf", "spacing": [-3, -1]},
 			"body": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 600, "spacing": [-1, -1]},
 		},
 		"shape": {
@@ -528,7 +531,7 @@ const THEMES := {
 			"Danger": [Color("b3203a"), Color("ffffff")], "Ghost": [Color("fff5f3"), Color("3d1a24")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "pacifico/Pacifico-Regular.ttf", "scale": 0.86, "spacing": [-7, -6], "nudge": 2.4},
+			"display": {"path": FONTS + "pacifico/Pacifico-Regular.ttf", "scale": 0.86, "spacing": [-6, -3], "nudge": 1.3},
 			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
 			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
 		},
@@ -680,7 +683,7 @@ const THEMES := {
 			"Danger": [Color("b0103a"), Color("ffffff")], "Ghost": [Color("fff3f6"), Color("3b0d1f")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "pacifico/Pacifico-Regular.ttf", "scale": 0.86, "spacing": [-7, -6], "nudge": 2.4},
+			"display": {"path": FONTS + "pacifico/Pacifico-Regular.ttf", "scale": 0.86, "spacing": [-6, -3], "nudge": 1.3},
 			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
 			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
 		},
@@ -718,7 +721,7 @@ const THEMES := {
 			"Danger": [Color("8a0f0f"), Color("ffffff")], "Ghost": [Color("fdf3e3"), Color("2a0a0a")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "kaushanscript/KaushanScript-Regular.ttf", "spacing": [-5, -4]},
+			"display": {"path": FONTS + "kaushanscript/KaushanScript-Regular.ttf", "spacing": [-3, -1]},
 			"heading": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 700, "spacing": [-1, -1]},
 			"body": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 600, "spacing": [-1, -1]},
 		},
@@ -793,7 +796,7 @@ const THEMES := {
 			"Danger": [Color("c21d4b"), Color("ffffff")], "Ghost": [Color("fff8ea"), Color("21183a")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "pacifico/Pacifico-Regular.ttf", "scale": 0.86, "spacing": [-7, -6], "nudge": 2.4},
+			"display": {"path": FONTS + "pacifico/Pacifico-Regular.ttf", "scale": 0.86, "spacing": [-6, -3], "nudge": 1.3},
 			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
 			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
 		},
@@ -1087,7 +1090,7 @@ const THEMES := {
 			"Danger": [Color("b3261e"), Color("ffffff")], "Ghost": [Color("eaf2fb"), Color("0d2547")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "architectsdaughter/ArchitectsDaughter-Regular.ttf", "spacing": [-5, -5], "nudge": -1.2},
+			"display": {"path": FONTS + "architectsdaughter/ArchitectsDaughter-Regular.ttf", "spacing": [-2, -2], "nudge": -1.2},
 			"heading": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
 			"body": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
 		},

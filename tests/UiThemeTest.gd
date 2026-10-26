@@ -259,6 +259,27 @@ func _check_fonts(id: String) -> void:
 			var folder := path.get_base_dir()
 			check(FileAccess.file_exists(folder + "/OFL.txt") and FileAccess.file_exists(folder + "/SOURCE.txt"),
 				"%s: %s font ships its licence and source" % [id, role])
+	# Each face's letters stay within their line box (its spacing trims no more than the face
+	# allows), small and large: otherwise one line runs into the next and clipped labels cut letters.
+	var ts := TextServerManager.get_primary_interface()
+	for role: String in ["heading", "body", "display"]:
+		var font: Font = AppTheme._font(spec, role)
+		for size: int in [16, 24]:
+			var line := TextLine.new()
+			line.add_string("Hgjpqy|Hxdlbkf!", font, size)
+			var top := 0.0
+			var bottom := 0.0
+			for g: Dictionary in ts.shaped_text_get_glyphs(line.get_rid()):
+				var rid: RID = g["font_rid"]
+				var glyph_size := ts.font_get_glyph_size(rid, Vector2i(size, 0), int(g["index"])) if rid.is_valid() else Vector2.ZERO
+				if glyph_size.y > 0.0:
+					var y := ts.font_get_glyph_offset(rid, Vector2i(size, 0), int(g["index"])).y
+					top = minf(top, y)
+					bottom = maxf(bottom, y + glyph_size.y)
+			var over_top := -top - line.get_line_ascent()
+			var over_bottom := bottom - line.get_line_descent()
+			check(over_top <= 4.0 and over_bottom <= 4.0, "%s: %s letters fit their line at %d px (%+.0f above, %+.0f below)" % [
+				id, role, size, over_top, over_bottom])
 
 
 ## Notes (not failures) for labels coloured in code that are hard to read on the panel behind them.

@@ -331,6 +331,11 @@ func _store_on_the_web(ui: UIRoot) -> void:
 	check(not res.ok and res.error == "android_only" and _calls_to("/api/store/orders").is_empty(), "no purchase is attempted on the web")
 	check(_texts(ui).contains("Get it in the Android app") and _texts(ui).contains("$5.00") and _texts(ui).contains("Coming soon on the web"), "the sheet says it's in the Android app, with the price")
 	ui.close_dialog()
+	ApiManager.token = ""  # A guest in the browser gets the same answer, not the login page.
+	res = await Store.buy_item(ui, "arena", "lava_pit")
+	check(res.error == "android_only" and _texts(ui).contains("Get it in the Android app") and ui.current_name != "auth", "guests on the web see where it's sold too")
+	ui.close_dialog()
+	ApiManager.token = "fake-token"
 
 	# The shop's cards say the same.
 	ui.show_screen("shop")
@@ -346,6 +351,11 @@ func _store_on_the_web(ui: UIRoot) -> void:
 	await frames(3)
 	check(_texts(ui).contains("$5.00 · Android app"), "the item sheet's button: the price and the Android app")
 	ui.close_dialog()
+	shop.call("_try_on_board", "arena", "lava_pit")
+	await frames(6)
+	check(_texts(ui.screen("my_board").get("_try_actions") as Control).contains("$5.00 · Android app"), "My Board's try bar: the price and the Android app")
+	ui.show_screen("shop")
+	await frames(2)
 	Store.test_web = false
 
 

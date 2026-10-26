@@ -175,18 +175,18 @@ static func buy_item(ui: UIRoot, category: String, slug: String) -> Dictionary:
 		var free: Dictionary = await Loadout.buy(category, slug)
 		_announce(ui, free, "")
 		return free
+	var name := _item_name(category, slug)
+	if not native() and not (web_checkout.is_valid() and storefront() == "web"):
+		if ui:
+			open_android_only(ui, name, item_price_text(category, slug))  # Logged in or not.
+		return _fail(0, "android_only")
 	if not ApiManager.is_logged_in():
 		if ui:
 			ui.require_login("shop")
 		return _fail(401, "Log in to buy.")
-	var name := _item_name(category, slug)
-	if not native():
-		if web_checkout.is_valid() and storefront() == "web":
-			var web_order: Dictionary = await ApiManager.store_order({"category": category, "slug": slug})
-			return await web_checkout.call(web_order.get("data", {}), ui) if web_order.ok else web_order
-		if ui:
-			open_android_only(ui, name, item_price_text(category, slug))
-		return _fail(0, "android_only")
+	if not native():  # The web provider's checkout (none yet).
+		var web_order: Dictionary = await ApiManager.store_order({"category": category, "slug": slug})
+		return await web_checkout.call(web_order.get("data", {}), ui) if web_order.ok else web_order
 	var res := await _checkout({"category": category, "slug": slug})
 	_announce(ui, res, "")  # The screen says it's unlocked.
 	return res
@@ -196,14 +196,14 @@ static func buy_item(ui: UIRoot, category: String, slug: String) -> Dictionary:
 static func buy_remove_ads(ui: UIRoot) -> Dictionary:
 	if Ads.ad_free():
 		return {"ok": true, "status": 200, "data": {"ad_free": true}, "error": ""}
-	if not ApiManager.is_logged_in():
-		if ui:
-			ui.require_login("settings")
-		return _fail(401, "Log in to remove ads.")
 	if not native():
 		if ui:
 			open_android_only(ui, "No Ads", remove_ads_text())
 		return _fail(0, "android_only")
+	if not ApiManager.is_logged_in():
+		if ui:
+			ui.require_login("settings")
+		return _fail(401, "Log in to remove ads.")
 	var res := await _checkout({"product": REMOVE_ADS})
 	_announce(ui, res, "Ads are gone for good. Thank you!")
 	return res

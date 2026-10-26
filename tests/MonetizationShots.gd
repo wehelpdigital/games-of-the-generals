@@ -64,6 +64,7 @@ func _ready() -> void:
 	await _game_over(ui)
 	await _settings(ui)
 	await _test_mode(ui)
+	await _themes_tab(ui)
 
 	Ads.reset_for_tests()
 	Store.reset_for_tests()
@@ -224,3 +225,16 @@ func _test_mode(ui: UIRoot) -> void:
 	ServerConfig.values["shop_test_mode"] = false
 	Loadout.set("_server_test_mode", false)
 	Loadout.shop_updated.emit()
+
+
+## The shop's Themes tab (shelves of cards with their prices), in the browser.
+func _themes_tab(ui: UIRoot) -> void:
+	if _only != "" and not _only.begins_with("m12"):
+		return
+	Store.reset_for_tests()
+	Store.test_web = true
+	ui.show_screen("shop")
+	await frames(4)
+	(ui.screen("shop") as Screen).call("_switch", "themes")
+	await _shot("m12_shop_themes_web", 1.5)
+	Store.test_web = false

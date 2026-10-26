@@ -57,8 +57,8 @@ func _init() -> void:
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(icon)
 	var title := AppTheme.label("Global Chat", "HeadingLabel", 26)
-	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS  # Wide theme fonts on phones.
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	AppTheme.fit_label(title, 15)  # Narrow chat columns (landscape phones), wide theme fonts.
 	title.custom_minimum_size.x = 60
 	header.add_child(title)
 	_online_box = AppTheme.hbox(5)

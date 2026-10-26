@@ -315,8 +315,25 @@ func _place_center() -> void:
 		top = _chip_row.offset_bottom + 8.0
 	elif not _portrait and not _fit_top():
 		top = bar_bottom + 6.0
+	_wrap_status()
 	_center.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, int(top))
 	_center.grow_horizontal = Control.GROW_DIRECTION_BOTH
+
+
+## Landscape: a status line too long for the room between the action column in the top-right
+## corner and its mirror on the left (a narrow phone, a wide theme font) wraps onto a second line
+## instead of running under the column's buttons.
+func _wrap_status() -> void:
+	var room := 0.0
+	if not _portrait:
+		var screen := get_viewport().get_visible_rect().size
+		var column_left := screen.x + _column.offset_right - _column.get_combined_minimum_size().x
+		room = floorf(2.0 * (column_left - 10.0 - screen.x / 2.0))
+	var font := _status.get_theme_font("font")
+	var natural := font.get_string_size(_status.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _status.get_theme_font_size("font_size")).x
+	var wrap := room > 120.0 and natural > room
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
+	_status.custom_minimum_size.x = room if wrap else 0.0
 
 
 ## Whether the top bar's buttons and widgets leave less than a readable width for the two chips.

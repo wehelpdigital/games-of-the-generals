@@ -130,7 +130,7 @@ static func play_button(title: String, subtitle: String, bg: Color, action: Call
 		var glyph := TileIcon.new(icon, Vector2.ONE * height * (0.42 if compact else 0.5))
 		glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(glyph)
-	var text := AppTheme.vbox(0)
+	var text := AppTheme.vbox(2)  # The title's thick outline clear of the line under it.
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var head := AppTheme.label(title, "", 21 if compact else 28, Color.WHITE)

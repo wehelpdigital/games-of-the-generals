@@ -17,12 +17,16 @@ controls. The Laravel API in `wehelpdigital/games-of-the-generals-web` is the on
     ranks stay "?"); after the match, **Battle recap** replays every clash with both ranks revealed.
     Toggle with "Clips" in the HUD.
   - **Leaderboard** (all-time or monthly).
-  - **Shop** (test mode: everything free, no login): 136 cosmetics in 9 categories, previewed live
-    on the board behind the shop. Arenas (12), boards (13), territory for your half (12), chips (14),
-    icon packs (20), piece auras (13), board glow (12), move trails (10), kill effects (10), and
-    taunts (16) you throw at your opponent's half during a match. Your loadout is saved on the
-    device and synced to your account so opponents see the visible items; the practice AI wears a
-    random loadout.
+  - **Shop**: over 1,500 cosmetics in 19 categories (arenas, boards, chips, auras, kill effects,
+    taunts you throw at your opponent's half, toppers, table decor, interface themes and more),
+    previewed on My Board. They cost real money, $1 to $5 (the basics are free), bought in the
+    Android app through Google Play (core/Store.gd); the website shows the prices and points to the
+    app. While the server's shop is in test mode everything is free, no login needed. Your loadout is
+    saved on the device and synced to your account so opponents see the visible items; the practice
+    AI wears a random loadout.
+  - **Powerups**: 222 cards; everyone owns a starter set of 20 and buys the rest with credits won by
+    playing (never money). Free players in the Android app see an ad after each game (core/Ads.gd)
+    unless they buy No Ads ($1). The model: `docs/monetization.md` in the web repo.
 
 The client talks to production by default. To use a local backend, pass
 `-- --api-url=http://127.0.0.1:8000` or set `GOTG_API_URL`.

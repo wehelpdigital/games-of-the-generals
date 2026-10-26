@@ -4,3 +4,8 @@
 
 # Shop pictures are served by the website (tools/publish_thumbs.py copies them to the web repo).
 assets/shop_thumbs/*/
+
+# Android exports (APK/AAB) and keystores never go in git (docs/android.md).
+/build/
+*.keystore
+*.jks

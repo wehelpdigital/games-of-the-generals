@@ -154,7 +154,8 @@ func _no_battery_classes() -> void:
 		check(not FileAccess.file_exists(path), "%s is gone" % path)
 
 
-## Every script under res:// (not addons) compiles, so nothing still names a removed class.
+## Every script under res:// (not addons, nor folders Godot ignores: a .gdignore, like the Android
+## build template's android/build) compiles, so nothing still names a removed class.
 func _every_script_compiles() -> void:
 	var bad: Array[String] = []
 	var count := 0
@@ -162,7 +163,7 @@ func _every_script_compiles() -> void:
 	while not stack.is_empty():
 		var dir: String = stack.pop_back()
 		for sub: String in DirAccess.get_directories_at(dir):
-			if not sub.begins_with(".") and sub != "addons":
+			if not sub.begins_with(".") and sub != "addons" and not FileAccess.file_exists(dir.path_join(sub).path_join(".gdignore")):
 				stack.append(dir.path_join(sub))
 		for file: String in DirAccess.get_files_at(dir):
 			if not file.ends_with(".gd"):

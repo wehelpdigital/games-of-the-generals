@@ -279,6 +279,7 @@ func _layout() -> void:
 		_column.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		_column.grow_vertical = Control.GROW_DIRECTION_END
 	_stack_bottom.call_deferred()
+	_fit_column.call_deferred()
 
 
 ## Containers placed by their minimum size grow with their content but never shrink back by
@@ -296,6 +297,7 @@ func _refit() -> void:
 		return
 	_place_center()
 	_stack_bottom()
+	_fit_column()
 
 
 ## The turn banner (with the top_center widgets under it): centred under the top bar in portrait;
@@ -406,6 +408,52 @@ func top_reserved() -> float:
 ## the actions are rows along the bottom).
 func right_reserved() -> float:
 	return _column.get_global_rect().end.y if _column.visible and not _portrait else 0.0
+
+
+## Landscape: the action column in the top-right corner ends above the chat buttons in the
+## bottom-right one. On short screens (a 740x330 phone) its buttons, as tall as the theme's font
+## makes them, could run onto those: then the gaps close up and the text gets smaller until it fits.
+func _fit_column() -> void:
+	var buttons: Array = [_taunt_button, _resign] + _setup_row.get_children()
+	if _portrait or not _column.visible:
+		for node: Control in buttons:
+			node.remove_theme_font_size_override("font_size")
+		_setup_row.add_theme_constant_override("separation", 8)
+		return
+	var room := _chat_buttons_top() - 10.0 - (_column.get_global_rect().position.y if _column.size.y > 0.0 else _column.offset_top)
+	for step: int in 4:
+		for node: Control in buttons:
+			if step == 0:
+				node.remove_theme_font_size_override("font_size")
+			else:
+				node.add_theme_font_size_override("font_size", [0, 21, 19, 17][step])
+				node.custom_minimum_size.y = minf(node.custom_minimum_size.y, 40.0)
+		_column.add_theme_constant_override("separation", 10 if step == 0 else 6)
+		_setup_row.add_theme_constant_override("separation", 8 if step == 0 else 6)
+		var height := 0.0
+		var shown := 0
+		for child in _column.get_children():
+			if child is Control and (child as Control).visible:
+				height += (child as Control).get_combined_minimum_size().y
+				shown += 1
+		height += _column.get_theme_constant("separation") * maxi(shown - 1, 0)
+		if height <= room:
+			return
+
+
+## Where the match chat's buttons in the bottom-right corner begin, from the top of the screen.
+func _chat_buttons_top() -> float:
+	var screen := get_viewport().get_visible_rect().size
+	var holder: Control = _slots.get("bottom_left")
+	if holder:
+		for child in holder.get_children():
+			var toggle: Variant = child.get("_toggle")
+			if toggle is Control:
+				var buttons := (toggle as Control).get_parent_control()
+				if buttons.is_visible_in_tree() and buttons.size.y > 0.0:
+					return buttons.get_global_rect().position.y
+				return screen.y - 16.0 - buttons.get_combined_minimum_size().y
+	return screen.y - 72.0
 
 
 ## Width of the match chat's buttons in the bottom-right corner (MatchChat places itself there).

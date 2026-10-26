@@ -58,7 +58,7 @@ func _ready() -> void:
 	_chip_row = AppTheme.hbox(8)
 	add_child(_chip_row)
 
-	var center := AppTheme.vbox(4)
+	var center := AppTheme.vbox(8)  # Room for the status line's thick outline and any theme font's tails.
 	_center = center
 	center.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 12)
 	center.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -234,7 +234,6 @@ func _layout() -> void:
 	_clips_button.visible = not _portrait and not short
 	for pill: PanelContainer in [_you, _them]:
 		var label := pill.get_child(0) as Label
-		label.clip_text = true
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		label.custom_minimum_size.x = 56.0  # Landscape: _fit_top() widens them up to the turn banner.
 		label.add_theme_font_size_override("font_size", 15 if _portrait else 18)
@@ -350,7 +349,14 @@ func _place_chips(own_row: bool) -> void:
 ## Returns false when a chip can't keep even a few letters there.
 func _fit_top() -> bool:
 	var screen := get_viewport().get_visible_rect().size
-	var half := _turn.get_combined_minimum_size().x * 1.08 / 2.0 + 10.0  # Its pulse grows it 8 %.
+	var wide := _turn.get_combined_minimum_size().x * 1.08  # Its pulse grows it 8 %.
+	# The status line under it ("Arrange your formation...") when it comes down level with the chips
+	# (a theme with a shorter banner, a thick outline): the chips leave room for it too.
+	var status_top := 12.0 + _turn.get_combined_minimum_size().y + _center.get_theme_constant("separation") \
+		- _status.get_theme_constant("outline_size") / 2.0
+	if _status.text != "" and status_top < _top.offset_top + _top.get_combined_minimum_size().y:
+		wide = maxf(wide, _status.get_combined_minimum_size().x)
+	var half := wide / 2.0 + 10.0
 	var sep := float(_top.get_theme_constant("separation"))
 	var you_x := _top.offset_left
 	for child in _top.get_children():

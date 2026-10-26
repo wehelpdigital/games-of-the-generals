@@ -63,7 +63,8 @@ func _draw() -> void:
 		var font := AppTheme.heading_font()
 		var font_size := int(clampf(h * 0.62, 11.0, 20.0))
 		var text_size := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-		while text_size.x > size.x - 10.0 and font_size > 9:  # A narrow bar (phones): smaller text.
+		var room := size.x - maxf(10.0, h * 0.9) - 4.0  # Clear of the round (or cut) ends, outline included.
+		while text_size.x > room and font_size > 9:  # A narrow bar (phones), a wide theme font: smaller text.
 			font_size -= 1
 			text_size = font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
 		var baseline := (h + font.get_ascent(font_size) - font.get_descent(font_size)) / 2.0

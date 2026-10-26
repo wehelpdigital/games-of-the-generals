@@ -56,6 +56,7 @@ var _side_box: VBoxContainer
 var _panels: Array[Control] = []
 var _boot_camp: Control  # The Boot Camp strip: under the tiles, not with the other banners.
 var _phone_landscape := false  # Phones play in landscape: two columns, everything a swipe away.
+var _fit_header_queued := false
 
 # Layout containers.
 var _wide: MarginContainer
@@ -86,6 +87,7 @@ func _ready() -> void:
 	add_child(_frame)
 
 	_build_header()
+	_header.minimum_size_changed.connect(_queue_fit_header)  # A button came or went: fit again.
 	_banners = AppTheme.vbox(8)
 	_play_card = AppTheme.card()
 	_play_box = AppTheme.vbox(10)
@@ -525,9 +527,11 @@ func _layout() -> void:
 		_right_scroll.visible = true
 		_right_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_fit_logo.call_deferred()
+	_fit_header()
 
 
 func _arrange_header() -> void:
+	_row1.remove_theme_constant_override("separation")  # _fit_header() may tighten it again.
 	for row: HBoxContainer in [_row1, _row2]:
 		for child in row.get_children():
 			row.remove_child(child)
@@ -578,31 +582,38 @@ func _arrange_header() -> void:
 		_put(_logout_button, _row1)
 		_row2.visible = false
 		_logo_holder.custom_minimum_size = Vector2(110, 64)
-	_fit_header()
 
 
-## Landscape: when the header row is wider than the screen (a 16:9 phone less its rounded corners
-## or camera cutout, a wide theme font), its gaps close up and the name and the XP bar give up
-## width, a step at a time, until it fits.
+## Landscape: when the header row is wider than the screen (a 16:9 phone, a wide theme font), its
+## gaps close up and the name and the XP bar give up width, a step at a time, until it fits. Runs
+## after each layout (which puts the full sizes back) and whenever the header's content changes
+## (the daily reward button appears, the credits grow); it only ever tightens, so it settles.
 func _fit_header() -> void:
-	_row1.remove_theme_constant_override("separation")
-	if _portrait:
+	_fit_header_queued = false
+	if _portrait or not is_inside_tree() or _frame.size.x <= 0.0:
 		return
 	var room := _frame.size.x - 20.0  # _wide's margins.
+	var gap := _row1.get_theme_constant("separation")
 	for step in 5:
 		if _header.get_combined_minimum_size().x <= room:
 			return
 		match step:
 			0:
-				_row1.add_theme_constant_override("separation", 8)
+				_row1.add_theme_constant_override("separation", mini(gap, 8))
 			1:
 				_names.custom_minimum_size.x = minf(_names.custom_minimum_size.x, 72.0)
 			2:
 				_xp_bar.custom_minimum_size.x = minf(_xp_bar.custom_minimum_size.x, 72.0)
 			3:
-				_row1.add_theme_constant_override("separation", 4)
+				_row1.add_theme_constant_override("separation", mini(gap, 4))
 			4:
-				_names.custom_minimum_size.x = 48.0
+				_names.custom_minimum_size.x = minf(_names.custom_minimum_size.x, 48.0)
+
+
+func _queue_fit_header() -> void:
+	if not _fit_header_queued:
+		_fit_header_queued = true
+		_fit_header.call_deferred()
 
 
 ## Narrows a button's side padding, or puts the normal padding back. Starts from the styles kept
@@ -771,10 +782,7 @@ func _refresh_daily() -> void:
 
 func _paint_reward() -> void:
 	var daily := Economy.daily
-	var had_reward := _reward_button.visible
 	_reward_button.visible = ApiManager.is_logged_in() and not daily.is_empty()
-	if _reward_button.visible != had_reward and _row1 != null:
-		_fit_header()  # One more button in the header row.
 	var waiting: bool = not daily.is_empty() and not daily.get("claimed_today", true)
 	_reward_badge.set_count(1 if waiting else 0)
 	var left := EconomyUi.time_left(str(daily.get("next_reset_at", "")))

@@ -27,7 +27,7 @@ func _ready() -> void:
 	groups.add_theme_constant_override("v_separation", 8)
 	for group: Dictionary in UiThemes.GROUPS:
 		var b := AppTheme.button(group["label"], "Ghost", _show_group.bind(group["key"]), 42)
-		b.add_theme_font_size_override("font_size", roundi(17 * AppTheme.display_scale()))
+		b.add_theme_font_size_override("font_size", 17)
 		_group_buttons[group["key"]] = b
 		groups.add_child(b)
 	body.add_child(_hover_room(groups))
@@ -86,7 +86,7 @@ func _layout() -> void:
 	_theme_grid.columns = 2 if ProfileUi.narrow else 4
 	for b: Button in _choices:  # Three to a row must fit a phone in every theme's font.
 		if ProfileUi.narrow:
-			b.add_theme_font_size_override("font_size", roundi(18 * AppTheme.display_scale()))
+			b.add_theme_font_size_override("font_size", 18)
 		else:
 			b.remove_theme_font_size_override("font_size")
 

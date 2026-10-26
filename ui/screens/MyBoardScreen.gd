@@ -141,8 +141,7 @@ func _ready() -> void:
 		var b := AppTheme.button(spec[0], spec[1], spec[2], 44)
 		if spec[0] == "Get more":
 			_get_more_button = b
-		# Wide theme fonts are set smaller, so the three still share a phone's width.
-		b.add_theme_font_size_override("font_size", roundi(16 * AppTheme.display_scale()))
+		b.add_theme_font_size_override("font_size", 16)  # Wide theme fonts are set smaller (display scale).
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_footer.add_child(b)
 	box.add_child(_footer)

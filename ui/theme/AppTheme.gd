@@ -115,6 +115,7 @@ static func button(text: String, kind := "Primary", action := Callable(), height
 	b.focus_mode = Control.FOCUS_NONE
 	if action.is_valid():
 		b.pressed.connect(action)
+	b.theme_changed.connect(_scale_size.bind(b))
 	b.resized.connect(func() -> void: b.pivot_offset = b.size * 0.5)
 	# Hover grows a button a little; not on touch screens, where a finger dragging a list would
 	# set every button it passes bouncing (and cost a tween each).
@@ -125,6 +126,23 @@ static func button(text: String, kind := "Primary", action := Callable(), height
 		if not UiScale.is_handheld() or not b.scale.is_equal_approx(Vector2.ONE):
 			_bounce(b, 1.0))
 	return b
+
+
+## A text size a screen gives a button (add_theme_font_size_override) is in Cartoon Candy's terms,
+## like the theme's own button size: in a theme whose display face is set smaller (wide faces) or
+## larger, it follows that scale too. Runs as the button joins the tree and on each new size.
+static func _scale_size(b: Button) -> void:
+	if not b.has_theme_font_size_override("font_size"):
+		return
+	var size := b.get_theme_font_size("font_size")
+	if size == int(b.get_meta("scaled_size", -1)):
+		return  # The size set here.
+	var scaled := size
+	if b.get_theme_font("font") == display_font():  # Not a button given a font of its own.
+		scaled = roundi(size * display_scale())
+	b.set_meta("scaled_size", scaled)
+	if scaled != size:
+		b.add_theme_font_size_override("font_size", scaled)
 
 
 static func label(text: String, kind := "", size := 0, color := Color(0, 0, 0, 0)) -> Label:

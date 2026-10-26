@@ -27,11 +27,11 @@ func _init(ui_root: UIRoot, theme_id: String) -> void:
 	box.add_child(title)
 	var row := AppTheme.hbox(10)
 	var back := AppTheme.button("Go back", "Ghost", func() -> void: _ui.end_ui_theme_trial(false), 48)
-	back.add_theme_font_size_override("font_size", roundi(18 * AppTheme.display_scale()))
+	back.add_theme_font_size_override("font_size", 18)
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(back)
 	_main = AppTheme.button("", "Success", _on_main, 48)
-	_main.add_theme_font_size_override("font_size", roundi(18 * AppTheme.display_scale()))
+	_main.add_theme_font_size_override("font_size", 18)
 	_main.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_main)
 	box.add_child(row)

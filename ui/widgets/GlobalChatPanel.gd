@@ -3,9 +3,15 @@ extends PanelContainer
 ## Dashboard panel: the everyone-online chat room. Live through the public `global` channel
 ## (Social), history from GET /api/chat/global. Logged-out players can read along and get a
 ## "Log in to chat" button instead of the input row. It folds down to its header (folded by
-## default on phones); while folded, a badge counts new messages from others.
+## default on phones held upright); while folded, a badge counts new messages from others.
+## On short screens (landscape phones) the home's column sets its height: the message list takes
+## what the header and the input row leave, and scrolls. When the keyboard leaves even less (the
+## page gets shorter), only the input row shows, at the bottom, so it stays whole on the screen.
 
 const MIN_HEIGHT := 320.0  ## Tall enough for a few messages; the home stretches it to fill its column.
+const SHORT_SCREEN := 560.0  ## Screens shorter than this (landscape phones) give the panel its height.
+const TINY_SCREEN := 300.0  ## Shorter than this (a keyboard up), the input row keeps the room.
+const PADDING := 16
 
 var ui: UIRoot
 
@@ -24,6 +30,9 @@ var _fold: Button
 var _badge: UnreadBadge
 var _online_box: HBoxContainer  # "(green dot) 12 online"
 var _online: Label
+var _box: VBoxContainer
+var _header: HBoxContainer
+var _style: StyleBoxFlat
 var _collapsed := false
 var _folded_once := false
 
@@ -32,16 +41,18 @@ func _init() -> void:
 	theme_type_variation = "CardPanel"
 	custom_minimum_size = Vector2(300, MIN_HEIGHT)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var style := ProfileUi.box(AppTheme.PAPER, 24, 4)  # In the interface theme's corner style.
-	style.set_content_margin_all(16)
-	style.shadow_color = Color(AppTheme.INK, 0.3)
-	style.shadow_offset = Vector2(0, 6)
-	style.shadow_size = 2
-	add_theme_stylebox_override("panel", style)
+	_style = ProfileUi.box(AppTheme.PAPER, 24, 4)  # In the interface theme's corner style.
+	_style.set_content_margin_all(PADDING)
+	_style.shadow_color = Color(AppTheme.INK, 0.3)
+	_style.shadow_offset = Vector2(0, 6)
+	_style.shadow_size = 2
+	add_theme_stylebox_override("panel", _style)
 
 	var box := AppTheme.vbox(10)
 	add_child(box)
+	_box = box
 	var header := AppTheme.hbox(8)
+	_header = header
 	var icon := TileIcon.new("chat", Vector2(28, 28))  # In the interface theme's icon style.
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(icon)
@@ -116,6 +127,7 @@ func _init() -> void:
 	_field = AppTheme.field("Say hi to everyone...")
 	_field.max_length = Social.MAX_CHAT_LENGTH
 	_field.custom_minimum_size.y = 46
+	_field.add_theme_constant_override("minimum_character_width", 2)  # Narrow columns (landscape phones).
 	_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_field.text_submitted.connect(func(_text: String) -> void: _submit())
 	_input_row.add_child(_field)
@@ -163,7 +175,6 @@ func _fold_on_phones() -> void:
 ## Folds the panel down to its header (or opens it). Opening clears the unread badge.
 func set_collapsed(collapsed: bool) -> void:
 	_collapsed = collapsed
-	_well.visible = not collapsed
 	if collapsed:
 		_picker.visible = false
 		_gifs.visible = false
@@ -174,8 +185,23 @@ func set_collapsed(collapsed: bool) -> void:
 		_badge.set_count(0)
 		_chat.scroll_to_end()
 	_fold.text = "Open" if collapsed else "Hide"
-	custom_minimum_size.y = 0.0 if collapsed else MIN_HEIGHT
-	size_flags_vertical = Control.SIZE_SHRINK_BEGIN if collapsed else Control.SIZE_EXPAND_FILL
+	_fit_height()
+
+
+## Its height for the screen: MIN_HEIGHT at least on tall screens; on short ones whatever the home's
+## column leaves (the message list shrinks and scrolls). On very short ones (the keyboard up) just
+## the input row with slim padding, at the bottom of the column, so it stays whole on the screen.
+func _fit_height() -> void:
+	var view_height := get_viewport().get_visible_rect().size.y if is_inside_tree() else 720.0
+	var short := view_height < SHORT_SCREEN
+	var tiny := view_height < TINY_SCREEN and not _collapsed
+	custom_minimum_size.y = 0.0 if _collapsed or short else maxf(MIN_HEIGHT, custom_minimum_size.y)
+	size_flags_vertical = Control.SIZE_SHRINK_BEGIN if _collapsed else Control.SIZE_EXPAND_FILL
+	_header.visible = not tiny
+	_well.visible = not _collapsed and not tiny
+	_box.alignment = BoxContainer.ALIGNMENT_END if tiny else BoxContainer.ALIGNMENT_BEGIN
+	_style.set_content_margin_all(8 if tiny else (12 if short else PADDING))
+	update_minimum_size()
 
 
 func is_collapsed() -> bool:
@@ -205,6 +231,8 @@ func refresh() -> void:
 
 
 func _ready() -> void:
+	get_viewport().size_changed.connect(_fit_height)
+	_fit_height()
 	var timer := Timer.new()  # Keeps the online count fresh while the panel is shown.
 	timer.wait_time = 30.0
 	timer.autostart = true

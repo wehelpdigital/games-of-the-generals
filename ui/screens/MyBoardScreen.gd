@@ -285,7 +285,9 @@ func _layout() -> void:
 		shift = Vector2(0.0, -(sheet / view.y) * 0.5 + (TOP_BAR / view.y) * 0.5)
 	else:
 		var width := minf(PANEL_WIDTH + 80.0, view.x * 0.52) if short else minf(PANEL_WIDTH, view.x * 0.42)
+		width = maxf(width, _panel.get_combined_minimum_size().x)  # Never narrower than its content.
 		_panel.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE, Control.PRESET_MODE_MINSIZE, 14)
+		_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		_panel.offset_left = -width - 14.0
 		_panel.offset_right = -14.0
 		_panel.offset_top = 14.0 if short else TOP_BAR + 6.0

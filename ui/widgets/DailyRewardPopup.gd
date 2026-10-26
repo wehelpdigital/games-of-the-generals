@@ -31,11 +31,12 @@ static func open(ui: UIRoot) -> void:
 	var grid := GridContainer.new()
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.columns = 4 if portrait else 7  # Portrait: two rows, so the claimed card still fits a short phone.
-	grid.add_theme_constant_override("h_separation", 8)
+	var tight := not portrait and SafeArea.size(ui).x < 640.0  # The narrowest landscape phones.
+	grid.add_theme_constant_override("h_separation", 4 if tight else 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	var today_card: Control = null
 	for day: Dictionary in daily.get("calendar", []):
-		var day_card := _day_card(day, short)
+		var day_card := _day_card(day, short, tight)
 		grid.add_child(day_card)
 		if day.get("today", false):
 			today_card = day_card
@@ -56,13 +57,13 @@ static func open(ui: UIRoot) -> void:
 		_bounce(today_card)
 
 
-static func _day_card(day: Dictionary, short := false) -> PanelContainer:
+static func _day_card(day: Dictionary, short := false, tight := false) -> PanelContainer:
 	var today: bool = day.get("today", false)
 	var claimed: bool = day.get("claimed", false)
 	var panel := PanelContainer.new()
 	var bg := AppTheme.YELLOW if today else (Color("d9f5e8") if claimed else Color.WHITE)
 	var style := ProfileUi.box(bg, 16, 3)
-	style.set_content_margin_all(8)
+	style.set_content_margin_all(5 if tight else 8)
 	if today:
 		style.border_width_bottom = 6
 	panel.add_theme_stylebox_override("panel", style)

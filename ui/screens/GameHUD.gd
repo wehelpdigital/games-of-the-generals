@@ -36,6 +36,8 @@ var _cancel_card_for := -1  # The match whose "cancelled" card was shown.
 var _slots: Dictionary = {}  # HudRegistry slot name -> container
 var _refit_queued := false
 
+const TAUNT_TILE_WIDTH := 270.0  ## Taunt tiles in the menu: wide enough for whole names.
+
 
 func _ready() -> void:
 	var top := AppTheme.hbox(10)
@@ -1004,7 +1006,7 @@ func _on_taunt(side: String, slug: String) -> void:
 
 
 func _toggle_taunt_menu() -> void:
-	if AppTheme.short_screen(self) or (_portrait and UiScale.is_phone()):
+	if AppTheme.short_screen(self) or (_portrait and UiScale.is_phone()) or _taunt_menu_columns() == 0:
 		_open_taunt_sheet()
 		return
 	_taunt_menu.visible = not _taunt_menu.visible
@@ -1018,7 +1020,7 @@ func _build_taunt_menu() -> void:
 	var panel := AppTheme.card("Row")
 	var box := AppTheme.vbox(6)
 	panel.add_child(box)
-	var grid := _taunt_grid(2, 270.0)  # Wide enough for whole names: the column widens to fit them.
+	var grid := _taunt_grid(_taunt_menu_columns(), TAUNT_TILE_WIDTH)  # Wide enough for whole names: the column widens to fit them.
 	var list := ScrollContainer.new()  # A full locker scrolls (_fit_taunt_menu) instead of running off the screen.
 	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	list.add_child(grid)
@@ -1047,6 +1049,21 @@ func _open_taunt_sheet() -> void:
 	_taunt_extras(box)
 	_taunt_sheet = card
 	ProfileUi.overlay(ui, card, 760.0 if wide else 460.0)
+
+
+## How many columns of taunts the menu under the Taunt! button takes: in landscape as many (2 or
+## 1) as leave the turn banner, the status line and the clock in the middle clear, else 0 (they open
+## as a sheet: 4:3 tablets). The action column widens to the menu.
+func _taunt_menu_columns() -> int:
+	if _portrait:
+		return 2
+	var screen := SafeArea.size(self)
+	var middle_right := (screen.x + _center.get_combined_minimum_size().x) / 2.0 + 12.0
+	var room := screen.x + _column.offset_right - middle_right
+	for columns: int in [2, 1]:
+		if columns * TAUNT_TILE_WIDTH + (columns - 1) * 6.0 + 44.0 <= room:  # Tiles, gaps, the card's padding.
+			return columns
+	return 0
 
 
 ## The taunts in the player's locker, each with its picture, name and what it does (TauntTile).
@@ -1100,7 +1117,7 @@ func _fit_taunt_menu(list: ScrollContainer, grid: GridContainer) -> void:
 			if after and node is Control and (node as Control).visible:
 				below += (node as Control).get_combined_minimum_size().y + float(_column.get_theme_constant("separation"))
 			after = after or node == _taunt_menu
-		room = get_viewport().get_visible_rect().size.y - menu.position.y - below - 12.0
+		room = _chat_buttons_top() - 10.0 - menu.position.y - below  # The column ends above the chat buttons.
 	var rows := grid.get_combined_minimum_size().y
 	list.custom_minimum_size.y = clampf(room - others, minf(rows, 86.0), rows)
 

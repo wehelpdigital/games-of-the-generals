@@ -133,10 +133,14 @@ func _layout() -> void:
 	var guest_in_column := not wide and _showcase.visible
 	var height := clampf(view.y * (0.24 if guest_in_column else 0.38), 120.0, 300.0)
 	height = minf(height, minf(view.x - 32.0, 420.0) * GameLogo.VIEW.y / GameLogo.VIEW.x)
+	_column.custom_minimum_size.x = minf(420.0, (view.x - 80.0) * 0.5 if short else view.x - 32.0)
+	_body.add_theme_constant_override("separation", 20 if short and view.x < 700.0 else 36)
 	if short:
 		height = clampf(view.y * 0.52, 120.0, 260.0)
+		# Whatever width the buttons leave (small phones): the logo is never wider than that.
+		var room := view.x - 16.0 - _body.get_theme_constant("separation") - _column.get_combined_minimum_size().x
+		height = minf(height, maxf(room, 96.0) * GameLogo.VIEW.y / GameLogo.VIEW.x)
 	_logo.set_height(height)
-	_column.custom_minimum_size.x = minf(420.0, (view.x - 80.0) * 0.5 if short else view.x - 32.0)
 
 
 ## Like AppTheme.centered, but the title sizes its own content (one or two columns).

@@ -25,8 +25,8 @@ static func _wide(node: Node, limit: float, found: Array[String]) -> bool:
 	for child in node.get_children():
 		if _wide(child, limit, found):
 			child_wide = true
-	if not (node is Control) or not (node as Control).is_visible_in_tree() or node is ScrollContainer:
-		return child_wide
+	if not (node is Control) or not (node as Control).is_visible_in_tree() or node is ScrollContainer or _clipped(node as Control):
+		return child_wide  # Content of a sideways-scrolling box (the shop's tab row) may be wider by design.
 	var c := node as Control
 	var w := c.get_combined_minimum_size().x
 	if w > limit and not child_wide:

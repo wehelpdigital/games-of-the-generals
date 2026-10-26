@@ -17,6 +17,7 @@ const SEASONAL := "seasonal"
 const EXTRAS := "extras"
 const WIDE := 900.0  # From this width (UI pixels) the categories sit in a rail on the left.
 const SHORT := 520.0  ## Landscape phones: below this height the shop goes compact (slim header, narrow rail).
+var _tight_header := false  # The header didn't fit at full size (_fit_header): the wallet says less.
 
 var _frame: Control  # Everything; scaled up on portrait phones (ProfileUi.fit).
 var _page: Control  # The catalogue.
@@ -209,7 +210,9 @@ func _layout() -> void:
 		_shop_search.reparent(_search_slot, false)
 	_search_slot.visible = not search_up
 	_shop_search.custom_minimum_size.x = (clampf(view.x - 560.0, 160.0, 260.0) if _short else 260.0) if search_up else 0.0
+	_tight_header = false
 	_update_wallet()
+	_fit_header(view.x - pad * 2.0)
 	# Cards: as many ~210 px columns as fit (2 on phones, up to 5).
 	var content_width := view.x - pad * 2 - (_rail_width() + 18.0 if _wide else 0.0) - 16.0
 	_content_width = content_width
@@ -217,6 +220,29 @@ func _layout() -> void:
 	_card_width = (content_width - (_columns - 1) * 14.0) / _columns
 	# Pictures follow the card width, but stay short on short screens (landscape phones).
 	_thumb_height = roundf(clampf(minf(_card_width * 0.6, view.y * 0.3), 90.0, 170.0))
+
+
+## Steps a header wider than `room` down until it fits: the wallet's short text, My Board as an
+## icon, a narrower search box, then the search on its own line under the header.
+func _fit_header(room: float) -> void:
+	for step in 4:
+		if _header.get_combined_minimum_size().x <= room:
+			return
+		match step:
+			0:
+				_tight_header = true
+				_update_wallet()
+			1:
+				_board_wide.visible = false
+				_board_icon.visible = true
+			2:
+				if _shop_search.get_parent() == _header:
+					_shop_search.custom_minimum_size.x = 160.0
+			3:
+				if _shop_search.get_parent() == _header:
+					_shop_search.reparent(_search_slot, false)
+					_shop_search.custom_minimum_size.x = 0.0
+					_search_slot.visible = true
 
 
 func _rail_width() -> float:
@@ -319,7 +345,7 @@ func _sample_slug(category: String) -> String:
 
 ## The wallet: the coin and your credits, or ALL FREE in test mode.
 func _update_wallet() -> void:
-	var short := _frame != null and (_frame.size.x < 700.0 or _short)  # Phones: keep the header on one line.
+	var short := _frame != null and (_frame.size.x < 700.0 or _short or _tight_header)  # Phones: keep the header on one line.
 	var credits := int(ApiManager.user.get("credits", 0))
 	if Loadout.test_mode():
 		if _wallet.has_meta("coins"):

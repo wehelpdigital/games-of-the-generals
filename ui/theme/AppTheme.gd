@@ -549,7 +549,7 @@ static func page_scroll(owner: Control, card: Control, max_width: float) -> Scro
 	scroll_fit(scroll, center)  # A card just a little too tall shrinks to show whole.
 	var fit := func() -> void:
 		var narrow := UiScale.narrow(owner)
-		var gap := 8 if narrow else 16
+		var gap := 8 if narrow or SafeArea.size(owner).x < 640.0 else 16  # Phones, 16:9 ones in landscape too.
 		for side: String in ["left", "right", "top", "bottom"]:
 			margin.add_theme_constant_override("margin_" + side, gap)
 		if narrow and not card.has_meta("compact"):

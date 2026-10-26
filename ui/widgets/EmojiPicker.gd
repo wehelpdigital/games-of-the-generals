@@ -38,6 +38,8 @@ const VARIATION_SELECTOR := 0xFE0F
 const COLOR_FONT := "res://assets/fonts/emoji/TwemojiMozilla.ttf"
 
 static var _known: Dictionary = {}  # code point -> hex
+
+var _grid: GridContainer
 static var _color_font: Font
 
 
@@ -62,6 +64,7 @@ func _init() -> void:
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(center)
 	var grid := GridContainer.new()
+	_grid = grid
 	grid.columns = COLUMNS
 	grid.add_theme_constant_override("h_separation", 2)
 	grid.add_theme_constant_override("v_separation", 2)
@@ -69,6 +72,11 @@ func _init() -> void:
 	for hex: String in PICKER:
 		grid.add_child(_emoji_button(hex))
 	# The Twemoji attribution (CC BY 4.0) is on the Credits screen.
+
+
+## Fewer columns for a narrow spot (the DM sheet's side pane); the rest scrolls.
+func set_columns(count: int) -> void:
+	_grid.columns = clampi(count, 4, COLUMNS)
 
 
 func _emoji_button(hex: String) -> TextureButton:

@@ -142,6 +142,7 @@ func _fit() -> void:
 	_side.visible = side
 	_side.custom_minimum_size.x = 236.0 if side else 0.0  # Room for the search box and two GIF columns.
 	_gifs.set_columns(2 if side and view.x < 800.0 else 3)  # Small phones: a slimmer side pane.
+	_emoji.set_columns(6 if side else EmojiPicker.COLUMNS)  # Six fit the side pane's 236 px.
 	_gifs.set_list_height()
 	if side:  # Beside the messages the GIF list gets the sheet's height (under the heading).
 		var column := _room() - get_theme_stylebox("panel").get_minimum_size().y 			- (get_child(0).get_child(0) as Control).get_combined_minimum_size().y - 10.0

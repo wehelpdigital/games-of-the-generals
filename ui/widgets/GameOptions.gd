@@ -163,7 +163,7 @@ func _build() -> void:
 		var row := AppTheme.hbox(14)
 		add_child(row)
 		_side = AppTheme.vbox(8)
-		_side.custom_minimum_size.x = SIDE_WIDTH
+		_side.custom_minimum_size.x = _side_width()
 		row.add_child(_side)
 		column = _side
 	var head := AppTheme.hbox(8)
@@ -214,7 +214,12 @@ func _short() -> bool:
 
 ## The width beside the side column, for the filters and the cards.
 func _card_room() -> float:
-	return _dialog_width() - DIALOG_MARGIN * 2.0 - SIDE_WIDTH - 14.0 - 8.0
+	return _dialog_width() - DIALOG_MARGIN * 2.0 - _side_width() - 14.0 - 8.0
+
+
+## The side column's width: slimmer on the narrowest landscape phones (16:9).
+func _side_width() -> float:
+	return SIDE_WIDTH if _view().x >= 640.0 else SIDE_WIDTH - 30.0
 
 
 ## Beside the side column on the narrowest phones the filters take two lines.
@@ -308,6 +313,8 @@ func _random_row() -> HBoxContainer:
 	var row := AppTheme.hbox(8)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	var width := 52.0 if _narrow() else 64.0
+	if _side != null:  # Beside the side column: as wide as the room there allows (16:9 phones).
+		width = clampf(floorf((_card_room() - 8.0 * (PowerupLibrary.MAX_SLOTS - 1)) / PowerupLibrary.MAX_SLOTS), 44.0, width)
 	for i in PowerupLibrary.MAX_SLOTS:
 		var back := PowerupCard.new("", width, true)
 		back.interactive = false

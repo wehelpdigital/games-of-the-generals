@@ -324,11 +324,18 @@ func _fill_tiles() -> void:
 
 ## Seven or more tiles go four wide on wide screens so the column stays short.
 func _fit_tiles() -> void:
-	_tile_grid.columns = 4 if _tile_grid.get_child_count() > 6 and not _portrait else 3
+	var columns := 4 if _tile_grid.get_child_count() > 6 and not _portrait else 3
+	var small := columns == 4
+	if columns == 4 and _phone_landscape:
+		# The left column is half the screen: the narrowest phones (16:9) fit three small tiles.
+		var room := roundf(_frame.size.x * (0.5 if _frame.size.x < 800.0 else 0.52)) - 40.0  # Card padding, scroll room.
+		if 4 * 76.0 + 3 * 10.0 > room:
+			columns = 3
+	_tile_grid.columns = columns
 	for t: Control in _tile_grid.get_children():
-		t.custom_minimum_size.x = 76 if _tile_grid.columns == 4 else 96
+		t.custom_minimum_size.x = 76 if small else 96
 		for label: Node in t.find_children("*", "Label", true, false):
-			(label as Label).add_theme_font_size_override("font_size", 13 if _tile_grid.columns == 4 else 15)
+			(label as Label).add_theme_font_size_override("font_size", 13 if small else 15)
 
 
 func _fill_play() -> void:
@@ -571,6 +578,31 @@ func _arrange_header() -> void:
 		_put(_logout_button, _row1)
 		_row2.visible = false
 		_logo_holder.custom_minimum_size = Vector2(110, 64)
+	_fit_header()
+
+
+## Landscape: when the header row is wider than the screen (a 16:9 phone less its rounded corners
+## or camera cutout, a wide theme font), its gaps close up and the name and the XP bar give up
+## width, a step at a time, until it fits.
+func _fit_header() -> void:
+	_row1.remove_theme_constant_override("separation")
+	if _portrait:
+		return
+	var room := _frame.size.x - 20.0  # _wide's margins.
+	for step in 5:
+		if _header.get_combined_minimum_size().x <= room:
+			return
+		match step:
+			0:
+				_row1.add_theme_constant_override("separation", 8)
+			1:
+				_names.custom_minimum_size.x = minf(_names.custom_minimum_size.x, 72.0)
+			2:
+				_xp_bar.custom_minimum_size.x = minf(_xp_bar.custom_minimum_size.x, 72.0)
+			3:
+				_row1.add_theme_constant_override("separation", 4)
+			4:
+				_names.custom_minimum_size.x = 48.0
 
 
 ## Narrows a button's side padding, or puts the normal padding back. Starts from the styles kept
@@ -739,7 +771,10 @@ func _refresh_daily() -> void:
 
 func _paint_reward() -> void:
 	var daily := Economy.daily
+	var had_reward := _reward_button.visible
 	_reward_button.visible = ApiManager.is_logged_in() and not daily.is_empty()
+	if _reward_button.visible != had_reward and _row1 != null:
+		_fit_header()  # One more button in the header row.
 	var waiting: bool = not daily.is_empty() and not daily.get("claimed_today", true)
 	_reward_badge.set_count(1 if waiting else 0)
 	var left := EconomyUi.time_left(str(daily.get("next_reset_at", "")))

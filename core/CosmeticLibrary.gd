@@ -702,6 +702,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "chrome", "frame_colors": [Color("8a1420")],
 		"sky_top": Color("5a9ae8"), "sky_horizon": Color("e8f4ff"), "ambient": Color("f4f2ee"),
 	},
+	"board_autumn_maple": {
+		"name": "Autumn Maple", "rarity": "epic", "collection": "world_canada", "desc": "Warm wooden squares, each with a maple leaf turning amber, orange, gold or crimson and a smaller one beside it.",
+		"swatch": [Color("d8a868"), Color("f0702a"), Color("d8342a"), Color("f6b62a")],
+		"frame": Color("1f5a3a"), "bed": Color("2a1a10"), "tile_a": Color("e0b478"), "tile_b": Color("d8aa6c"),
+		"divider": Color("f2b030"), "glow": 0.0, "tile_pattern": "autumn_maple", "tile_shine": 0.35,
+		"pattern_colors": [Color("e8902a"), Color("f0642a"), Color("f6b62a"), Color("c8282a"), Color("8a5a30")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("143a26")],
+		"sky_top": Color("5a98d8"), "sky_horizon": Color("fff0dc"), "ambient": Color("f6f0e6"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1190,6 +1199,12 @@ const TERRITORIES := {
 		"swatch": [Color("e0a050"), Color("b81c2a"), Color("fbf8f0")],
 		"tile_a": Color("b81c2a"), "tile_b": Color("ae1a28"), "pattern": "pie_lattice",
 		"pattern_colors": [Color("e8a858"), Color("6a0a14"), Color("b8702a"), Color("ffffff"), Color("ffffff")],
+	},
+	"territory_birch_bark": {
+		"name": "Birch Bark", "rarity": "rare", "collection": "world_canada", "desc": "Creamy white birch bark with dark marks running across it, grey patches and curls of peeling bark.",
+		"swatch": [Color("f4f0e6"), Color("2a2624"), Color("b8b4ac")],
+		"tile_a": Color("f2eee4"), "tile_b": Color("ece8de"), "pattern": "birch_bark",
+		"pattern_colors": [Color("2a2624"), Color("c4beb4"), Color("8a8680"), Color("e8a860"), Color("ffffff")],
 	},
 }
 
@@ -1860,6 +1875,14 @@ const PIECE_SKINS := {
 			"pattern": "denim", "pattern_colors": [Color("5a7aa8"), Color("e8902a")]},
 		"black": {"body": Color("24345e"), "base": Color("f6c02a"), "ink": Color("fff0d8"), "label": Color("ffffff"), "label_outline": Color("101830"), "shine": 0.1,
 			"pattern": "denim", "pattern_colors": [Color("141e3e"), Color("e8902a")]},
+	},
+	"pieces_lumber_check": {
+		"name": "Lumber Check", "rarity": "epic", "collection": "world_canada", "desc": "Brushed flannel in big woven checks: red and cream, or the classic red and black.",
+		"swatch": [Color("c8302a"), Color("1d1a1a"), Color("f2ead8")],
+		"white": {"body": Color("f2ead8"), "base": Color("1f5a3a"), "ink": Color("1f1a16"), "label": Color("1f1a16"), "label_outline": Color("ffffff"), "shine": 0.05,
+			"pattern": "buffalo_check", "pattern_colors": [Color("c8302a"), Color("2a2624")]},
+		"black": {"body": Color("b8282a"), "base": Color("f2b030"), "ink": Color("fff0d8"), "label": Color("ffffff"), "label_outline": Color("1d1a1a"), "shine": 0.05,
+			"pattern": "buffalo_check", "pattern_colors": [Color("1d1a1a"), Color("f2b030")]},
 	},
 }
 

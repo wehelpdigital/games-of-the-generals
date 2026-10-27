@@ -46,7 +46,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -54,7 +54,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -1982,6 +1982,43 @@ const THEMES := {
 			"tint_top": Color("1aa8a0"), "tint_top_a": 0.26, "tint_bottom": Color("fbf8f0"),
 			"tint_bottom_a": 0.72, "accent": Color("d02a3a"), "accent2": Color("f6c02a"),
 			"card": Color("fbf8f0"),
+		},
+	},
+	"maple_lodge": {
+		"name": "Maple Lodge",
+		"blurb": "Maple red, spruce green and birch.",
+		"desc": "A lakeside lodge in autumn: maple red and amber, deep spruce green and birch-bark cream, solid printed shadows, and a sturdy, friendly slab display face.",
+		"rarity": "legendary", "collection": "world_canada", "swatch": [Color("b8401e"), Color("fbf6ec"), Color("1f5a3a")],
+		"colors": {
+			"ink": Color("1f1a16"), "paper": Color("fbf6ec"), "surface": Color("ffffff"), "muted": Color("4e4640"),
+			"line": Color("1f1a16"), "outline": Color("1f1a16"), "yellow": Color("f2b030"), "red": Color("b0281e"),
+			"silver": Color("ddd6cc"), "focus": Color("b8401e"), "glow": Color("fbf6ec"), "title": Color("fbf6ec"),
+			"title_outline": Color("1f3a2a"), "page": Color("f2ece0"),
+		},
+		"buttons": {
+			"Primary": [Color("b8401e"), Color("ffffff")], "Secondary": [Color("1f5a3a"), Color("ffffff")],
+			"Accent": [Color("f2b030"), Color("1f1a16")], "Success": [Color("2a7a3a"), Color("ffffff")],
+			"Danger": [Color("8a1a1a"), Color("ffffff")], "Ghost": [Color("fbf6ec"), Color("1f1a16")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "patuaone/PatuaOne-Regular.ttf", "scale": 0.96},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "flat", "button_radius": 10, "button_border": 2, "button_line": Color("1f1a16"), "lip": 0,
+			"text_outline": 0, "button_shadow": [0.9, Vector2(0, 4), 0],
+			"card_radius": 14, "card_border": 3, "card_shadow": [0.85, Vector2(0, 7), 0], "shadow_color": Color("1f3a2a"),
+			"row_radius": 10, "row_border": 2, "row_line": Color("e0d6c8"), "bar_radius": 12, "bar_border": 2,
+			"field_radius": 10, "field_border": 2, "pill_radius": 999, "pill_border": 2, "tip_radius": 10,
+			"title_outline": 12, "title_shadow": [0.6, 5], "title_shadow_color": Color("b8401e"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "stamp", "plate_fill": Color("1f5a3a"), "plate_line": Color("f2b030")},
+		"dashboard": {
+			"label": "Maple Lodge", "deco": "autumn",
+			"tint_top": Color("b8401e"), "tint_top_a": 0.26, "tint_bottom": Color("fbf6ec"),
+			"tint_bottom_a": 0.72, "accent": Color("1f5a3a"), "accent2": Color("f2b030"),
+			"card": Color("fbf6ec"),
 		},
 	},
 }

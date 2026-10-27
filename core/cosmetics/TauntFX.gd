@@ -227,6 +227,8 @@ const STYLES := {
 		"swatch": [Color("d8964a"), Color("c07a34"), Color("fbf8f0")]},
 	"fastball": {"name": "Fastball", "rarity": "rare", "collection": "world_usa", "desc": "A baseball comes whizzing in and a big leather catcher's mitt pops up on their side and snaps it out of the air in a puff of dust. STRIKE!",
 		"swatch": [Color("fbf8f0"), Color("c8302a"), Color("a8642a")]},
+	"slapshot": {"name": "Slapshot", "rarity": "rare", "collection": "world_canada", "desc": "A hockey puck smacks down on their side and shoots across the squares, spinning, scraping a white streak of ice behind it in a spray of ice chips. SLAPSHOT!",
+		"swatch": [Color("1d1a22"), Color("eaf6ff"), Color("b8301e")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -308,6 +310,7 @@ const WORDS := {
 	"yarn_bomb": ["YARN BOMB!", Color("ff6aa8")],
 	"empanada_toss": ["YUM!", Color("f2c070")],
 	"fastball": ["STRIKE!", Color("ffffff")],
+	"slapshot": ["SLAPSHOT!", Color("eaf6ff")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -504,6 +507,7 @@ func _land() -> void:
 		"hat_frisbee": _splat_hat()
 		"dragon_dance": _splat_dragon_dance()
 		"simit_toss": _splat_simit()
+		"slapshot": _splat_slapshot()
 		"fastball": _splat_fastball()
 		"empanada_toss": _splat_empanada()
 		"yarn_bomb": _splat_yarn()
@@ -2260,6 +2264,10 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_part(root, _sphere(0.12), Color("fbf8f0"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.08, 0.5)
 			_part(root, _torus(0.112, 0.124), Color("d02a3a"), Vector3(0.0, 0.0, 0.0), Vector3(PI * 0.5, 0.0, 0.5), Vector3(1.0, 1.0, 0.55), 0.0, 0.4)
 			_part(root, _torus(0.112, 0.124), Color("d02a3a"), Vector3(0.0, 0.0, 0.0), Vector3(0.4, 0.0, PI * 0.5), Vector3(1.0, 1.0, 0.55), 0.0, 0.4)
+		"slapshot":
+			# A hockey puck: a squat black disc with a ribbed edge.
+			_part(root, _cyl(0.17, 0.17, 0.1), Color("1d1a22"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.08, 0.6)
+			_part(root, _cyl(0.172, 0.172, 0.03), Color("3a3640"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 0.0, 0.4)
 		"dragon_dance":
 			_dragon_head(root)
 		"hat_frisbee":
@@ -3939,3 +3947,30 @@ func _splat_fastball() -> void:
 	snap.parallel().tween_property(_proj, "position", target_local + Vector3(0.0, 0.3, 0.0) + pocket * 0.1, 0.14)
 	_particles(target_local + Vector3(0.0, 0.1, 0.0), 16, _circle_mesh(0.05), [Color("d8c0a0"), Color("c8ac88"), Color("e8d8c0")], Vector2(0.6, 1.4), {"spread": 85.0, "lifetime": 0.8, "gravity": Vector3(0.0, -2.0, 0.0)})
 	_particles(target_local + Vector3(0.0, 0.5, 0.0), 10, _star_mesh(0.06), [Color("ffffff"), Color("ffd23f")], Vector2(1.0, 2.0), {"spin": 360.0, "lifetime": 0.7})
+
+
+## Slapshot: the puck slides away across their side, spinning, scraping a white streak of ice.
+func _splat_slapshot() -> void:
+	_rest_projectile(Basis.IDENTITY, 0.06, 1.4)
+	var ang := _rng.randf() * TAU
+	var dir := Vector3(cos(ang), 0.0, sin(ang))
+	var end := target_local + dir * 1.4
+	var slide := create_tween()
+	slide.tween_interval(0.3)
+	slide.tween_property(_proj, "position", end + Vector3(0.0, 0.06, 0.0), 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	slide.parallel().tween_property(_proj, "rotation:y", _proj.rotation.y + TAU * 2.5, 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	for k in 10:
+		var u := (k + 0.5) / 10.0
+		var mark := _mesh_node(_box(Vector3(0.2, 0.004, 0.15)), _flat(Color(0.94, 0.98, 1.0, 0.9 - u * 0.4), 3))
+		mark.position = target_local + dir * (1.4 * u) + Vector3(0.0, DECAL_Y + 0.004, 0.0)
+		mark.rotation.y = atan2(dir.x, dir.z)
+		add_child(mark)
+		_keep.append(mark)
+		mark.scale = Vector3.ONE * 0.01
+		var show := create_tween()
+		show.tween_interval(0.3 + u * 0.55)
+		show.tween_property(mark, "scale", Vector3.ONE, 0.08)
+	_particles(target_local + Vector3(0.0, 0.1, 0.0), 14, _box(Vector3(0.04, 0.04, 0.04)), [Color("eaf6ff"), Color("ffffff"), Color("bfe3ff")], Vector2(0.8, 1.8), {"spread": 80.0, "spin": 300.0, "lifetime": 0.7})
+	get_tree().create_timer(1.1).timeout.connect(func() -> void:
+		if is_inside_tree():
+			_particles(end + Vector3(0.0, 0.1, 0.0), 16, _box(Vector3(0.035, 0.035, 0.035)), [Color("eaf6ff"), Color("ffffff"), Color("bfe3ff")], Vector2(0.8, 1.6), {"spread": 70.0, "spin": 300.0, "lifetime": 0.7}))

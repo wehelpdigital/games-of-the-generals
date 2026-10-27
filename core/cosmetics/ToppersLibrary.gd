@@ -282,6 +282,12 @@ const STYLES := {
 		"swatch": [Color("d02a3a"), Color("f6c02a"), Color("1aa8a0")]},
 	"topper_jukebox": {"name": "Jukebox", "rarity": "rare", "kind": "object", "collection": "world_usa", "desc": "An arched jukebox in wood and chrome with glowing bubble tubes, a record behind the glass and a row of buttons, on a checkered floor.",
 		"swatch": [Color("8a3a2a"), Color("ff5a8a"), Color("7affe0")]},
+	"topper_moose": {"name": "Moose", "rarity": "epic", "kind": "object", "collection": "world_canada", "desc": "A big moose with broad flat antlers and a shaggy beard, turning its head to look about, among fallen maple leaves.",
+		"swatch": [Color("4a3426"), Color("d8c8a8"), Color("d8342a")]},
+	"topper_canoe": {"name": "Canoe", "rarity": "rare", "kind": "object", "collection": "world_canada", "desc": "A red canoe with two paddles rocking on a blue lake by a little rock island with a spruce.",
+		"swatch": [Color("d0302a"), Color("3a7aa8"), Color("2a5a3a")]},
+	"topper_log_cabin": {"name": "Log Cabin", "rarity": "rare", "kind": "object", "collection": "world_canada", "desc": "A cabin of round logs with a red door, a warm lit window and a stone chimney puffing smoke, and firewood stacked by the wall.",
+		"swatch": [Color("a8703a"), Color("4a4a50"), Color("b8301e")]},
 }
 
 const MAX_SLOTS := 9

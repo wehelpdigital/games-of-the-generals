@@ -711,6 +711,16 @@ const ARENAS := {
 		"ground": {"pattern": 2, "a": Color("7ab84a"), "b": Color("6aa840"), "c": Color("f8e070"), "scale": 0.6},
 		"particles": "",
 	},
+	"maple_lake": {
+		"name": "Maple Lake", "rarity": "legendary", "collection": "world_canada",
+		"desc": "A lake in the woods in autumn: log cabins with stone chimneys and porches on the shore, a wooden dock with canoes and a pair of lake chairs, maples blazing red, orange and gold among dark spruce, granite boulders, a moose in the shallows and blue hills beyond the water.",
+		"swatch": [Color("d8342a"), Color("f6b62a"), Color("3a7aa8")],
+		"sky": [Color("5a98d8"), Color("fff0dc"), Color("c8c0a8")], "ambient": Color("f6f0e6"), "ambient_energy": 0.64,
+		"light": Color("fff0dc"), "light_energy": 0.26,
+		"fog": Color("ecece4"), "fog_range": Vector2(80.0, 220.0),
+		"ground": {"pattern": 2, "a": Color("7a9a4a"), "b": Color("6a8c42"), "c": Color("e8702a"), "scale": 0.6},
+		"particles": "",
+	},
 }
 
 

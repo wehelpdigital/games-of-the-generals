@@ -33,6 +33,7 @@ const RECIPES := {
 	"andean_terraces": "_andean_terraces",
 	"tango_harbour": "_tango_harbour",
 	"county_fair": "_county_fair",
+	"maple_lake": "_maple_lake",
 }
 
 
@@ -3894,3 +3895,202 @@ static func _county_fair(a: Arena3D) -> void:
 	a._put(steel, a._cyl(3.4, 3.4, 4.0, 16), tower + Vector3(0, GROUND_Y + 11.0, 0))
 	a._put(steel, a._cyl(0.0, 3.6, 1.6, 16), tower + Vector3(0, GROUND_Y + 13.8, 0))
 	far_hills(a, [a._toon("cf_hill_a", Color("7aa85a"), 0.0), a._toon("cf_hill_b", Color("8ab868"), 0.0)], 9, 80.0, 95.0, 5.0, 9.0, true)
+
+
+## A maple leaf's outline (XY, y up), about `s` across and centred: five lobes with toothed edges,
+## the stem notch at the bottom. Toys leave the teeth off (`teeth` false) so their bevel stays clean.
+static func maple_leaf_outline(s: float, teeth := true) -> PackedVector2Array:
+	var lobes := [[90.0, 1.0], [35.0, 0.9], [145.0, 0.9], [-12.0, 0.62], [192.0, 0.62]]
+	var out := PackedVector2Array()
+	for k in 72:
+		var deg := -90.0 + k * 5.0
+		var r := 0.28
+		for lobe: Array in lobes:
+			var diff := absf(wrapf(deg - float(lobe[0]), -180.0, 180.0))
+			var w := maxf(0.0, 1.0 - diff / 26.0)
+			r = maxf(r, 0.36 + (float(lobe[1]) - 0.36) * pow(w, 0.8))
+		if absf(wrapf(deg + 90.0, -180.0, 180.0)) < 24.0:
+			r = 0.22
+		if teeth:
+			r += 0.035 * absf(sin(deg_to_rad(deg) * 18.0)) * float(r > 0.4)
+		out.append(Vector2(cos(deg_to_rad(deg)), sin(deg_to_rad(deg))) * r * s * 0.5 + Vector2(0.0, 0.04 * s))
+	return out
+
+
+## A log cabin facing along `yaw`: walls of stacked round logs with the ends crossing at the corners,
+## a shingle roof, a stone chimney, a porch with posts and a stack of firewood.
+static func log_cabin(a: Arena3D, at: Vector3, yaw: float, keys: Dictionary) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var w := 7.0
+	var d := 5.0
+	var front := d * 0.5
+	var turn := Basis(Vector3.UP, yaw)
+	a._put(keys["log_dark"], a._box(Vector3(w - 0.3, 3.0, d - 0.3)), at + Vector3(0, GROUND_Y + 1.5, 0), yaw)
+	for k in 7:
+		var y := GROUND_Y + 0.22 + k * 0.42
+		var course: String = keys["log"] if k % 2 == 0 else keys["log_b"]
+		for side: float in [-1.0, 1.0]:
+			a._put(course, a._cyl(0.24, 0.24, w + 0.8, 7), at + turn * Vector3(0, 0, side * (d * 0.5 - 0.1)) + Vector3(0, y, 0), yaw, Vector3.ONE, Vector3(0, 0, PI / 2.0))
+			a._put(course, a._cyl(0.24, 0.24, d + 0.8, 7), at + turn * Vector3(side * (w * 0.5 - 0.1), 0, 0) + Vector3(0, y + 0.21, 0), yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	a._put(keys["roof"], roof(w * 0.5 + 0.7, front + 0.7, [[front + 0.7, 2.0]]), at + Vector3(0, GROUND_Y + 3.0, 0), yaw)
+	# Gable ends in logs too, under the roof.
+	var gable := PackedVector2Array([Vector2(-d * 0.5, 0.0), Vector2(0.0, 1.8), Vector2(d * 0.5, 0.0)])
+	a._put(keys["log"], a._slab(gable, w - 0.2, 0.05), at + Vector3(0, GROUND_Y + 3.0, 0), yaw + PI / 2.0)
+	a._put(keys["door"], a._box(Vector3(1.0, 2.0, 0.2)), a._at(at, hf, hs, Vector3(-w * 0.2, 1.0, front + 0.12)), yaw)
+	for side: float in [-1.0, 1.0]:
+		var wx := w * 0.22 if side > 0.0 else -w * 0.42
+		if side < 0.0:
+			continue
+		a._put(keys["trim"], a._box(Vector3(1.2, 1.0, 0.2)), a._at(at, hf, hs, Vector3(wx, 1.7, front + 0.12)), yaw)
+		a._put(keys["glass"], a._box(Vector3(0.95, 0.78, 0.24)), a._at(at, hf, hs, Vector3(wx, 1.7, front + 0.12)), yaw)
+	# The porch.
+	a._put(keys["plank"], a._box(Vector3(w, 0.2, 1.8)), a._at(at, hf, hs, Vector3(0, 0.1, front + 0.9)), yaw)
+	for k in 4:
+		a._put(keys["log"], a._cyl(0.12, 0.12, 2.6, 6), a._at(at, hf, hs, Vector3(-w * 0.45 + k * w * 0.3, 1.3, front + 1.6)))
+	a._put(keys["roof"], a._box(Vector3(w + 0.2, 0.18, 2.1)), a._at(at, hf, hs, Vector3(0, 2.7, front + 1.0)), yaw, Vector3.ONE, Vector3(-0.2, 0, 0))
+	# A stone chimney up the side wall, and firewood stacked on the other side.
+	var chim := at + hs * (w * 0.5 + 0.35)
+	a._put(keys["stone"], a._box(Vector3(1.1, 5.6, 1.2)), chim + Vector3(0, GROUND_Y + 2.8, 0), yaw)
+	a._put(keys["stone_dark"], a._box(Vector3(1.25, 0.25, 1.35)), chim + Vector3(0, GROUND_Y + 5.6, 0), yaw)
+	for k in 9:
+		var p := at - hs * (w * 0.5 + 0.7) + hf * (-1.2 + (k % 3) * 0.55) + Vector3(0, GROUND_Y + 0.25 + (k / 3) * 0.45, 0)
+		a._put(keys["log_b"], a._cyl(0.22, 0.22, 1.4, 6), p, yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+		a._put(keys["log_end"], a._cyl(0.18, 0.18, 1.44, 6), p, yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+
+
+## A maple in autumn: a grey trunk under a round crown of red, orange or gold.
+static func autumn_maple(a: Arena3D, at: Vector3, s: float, bark: String, crowns: Array) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(bark, a._cyl(0.18 * s, 0.3 * s, 2.6 * s, 6), base + Vector3(0, 1.3 * s, 0))
+	for k in 5:
+		var ang := TAU * k / 5.0 + a._rng.randf()
+		var off := Vector3(cos(ang) * 1.0, a._rng.randf_range(-0.2, 0.5), sin(ang) * 1.0) * s
+		a._put(crowns[(k + int(absf(at.x))) % crowns.size()], ball(), base + Vector3(0, 3.4, 0) * s + off, 0.0, Vector3(1.3, 1.05, 1.3) * s)
+	a._put(crowns[int(absf(at.z)) % crowns.size()], ball(), base + Vector3(0, 4.2, 0) * s, 0.0, Vector3(1.4, 1.1, 1.4) * s)
+
+
+## A spruce: a tall, narrow stack of dark green tiers.
+static func spruce(a: Arena3D, at: Vector3, h: float, green: String, dark: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(dark, a._cyl(0.15, 0.2, h * 0.3, 5), base + Vector3(0, h * 0.15, 0))
+	for k in 4:
+		var y := h * (0.2 + k * 0.19)
+		var r := h * (0.26 - k * 0.05)
+		a._put(green if k % 2 == 0 else dark, a._cyl(0.0, r, h * 0.34, 8), base + Vector3(0, y + h * 0.17, 0), k * 0.4)
+
+
+## A moose standing in the shallows, facing `yaw`: long pale legs, a dark humped body and broad
+## flat antlers.
+static func lake_moose(a: Arena3D, at: Vector3, yaw: float, s: float, keys: Dictionary) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var base := at + Vector3(0, GROUND_Y, 0)
+	for k in 4:
+		a._put(keys["leg"], a._cyl(0.09 * s, 0.07 * s, 1.5 * s, 5), base + turn * Vector3((k % 2 - 0.5) * 0.5, 0.75, (k / 2 - 0.5) * 1.3) * s)
+	a._put(keys["hide"], a._bead(0.7 * s), base + turn * Vector3(0, 1.8, 0) * s, yaw, Vector3(0.75, 0.75, 1.3))
+	a._put(keys["hide"], a._bead(0.5 * s), base + turn * Vector3(0, 2.15, 0.5) * s, yaw, Vector3(0.8, 0.9, 0.9))
+	a._put(keys["hide"], a._cyl(0.2 * s, 0.26 * s, 0.7 * s, 6), base + turn * Vector3(0, 2.2, 1.0) * s, yaw, Vector3.ONE, Vector3(0.9, 0, 0))
+	a._put(keys["hide"], a._bead(0.3 * s), base + turn * Vector3(0, 2.2, 1.45) * s, yaw, Vector3(0.75, 0.75, 1.6))
+	a._put(keys["hide"], a._cyl(0.06 * s, 0.1 * s, 0.4 * s, 4), base + turn * Vector3(0, 1.85, 1.35) * s)
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["antler"], a._box(Vector3(0.9, 0.12, 0.55) * s), base + turn * Vector3(side * 0.6, 2.7, 1.2) * s, yaw, Vector3.ONE, Vector3(0, 0, side * 0.4))
+		for k in 3:
+			a._put(keys["antler"], a._cyl(0.0, 0.08 * s, 0.4 * s, 4), base + turn * Vector3(side * (0.45 + k * 0.25), 2.95 + k * 0.08, 1.2 + (k - 1) * 0.15) * s)
+
+
+# --- Maple Lake (Canada) --------------------------------------------------------------------------
+
+static func _maple_lake(a: Arena3D) -> void:
+	# A lake in the woods in autumn: log cabins with stone chimneys and porches on the shore, a
+	# wooden dock with red canoes and a pair of lake chairs, maples blazing red, orange and gold among
+	# dark spruce, granite boulders, a moose in the shallows and blue hills beyond the water.
+	var keys := {"log": a._toon("ml_log", Color("a8703a"), 0.05), "log_b": a._toon("ml_log_b", Color("8a5a30"), 0.05),
+		"log_dark": a._toon("ml_log_dark", Color("5a3a20"), 0.0), "log_end": a._toon("ml_log_end", Color("e8c890"), 0.0),
+		"roof": a._toon("ml_roof", Color("4a4a50"), 0.06), "door": a._toon("ml_door", Color("b8301e"), 0.03),
+		"trim": a._toon("ml_trim", Color("1f4a32"), 0.03), "glass": a._toon("ml_glass", Color("2a3038"), 0.0),
+		"plank": a._toon("ml_plank", Color("9a7a52"), 0.04), "stone": a._toon("ml_stone", Color("8a8a86"), 0.05),
+		"stone_dark": a._toon("ml_stone_dark", Color("5a5a58"), 0.03)}
+	for at: Vector3 in [Vector3(-19.0, 0, -15.0), Vector3(21.0, 0, -12.0), Vector3(-25.0, 0, 3.0)]:
+		log_cabin(a, at, atan2(at.x, at.z), keys)
+	# The lake: a broad sheet of water behind the table, granite along its shore.
+	var water := a._toon("ml_water", Color("3a7aa8"), 0.0)
+	a._put(water, a._cyl(60.0, 60.0, 0.08, 40), Vector3(0, GROUND_Y + 0.04, -80.0), 0.0, Vector3(1.4, 1.0, 1.0))
+	var rock := [a._toon("ml_granite_a", Color("a8a4a0"), 0.05), a._toon("ml_granite_b", Color("c8b8a8"), 0.05), a._toon("ml_granite_c", Color("8a8680"), 0.05)]
+	for k in 26:
+		var x := -48.0 + k * 3.8 + a._rng.randf_range(-1.0, 1.0)
+		var z := -80.0 + sqrt(maxf(0.0, 3600.0 - (x / 1.4) * (x / 1.4))) * 1.0 + a._rng.randf_range(-0.5, 1.0)
+		if absf(x) < 4.0:
+			continue
+		a._put(rock[k % rock.size()], ball(), Vector3(x, GROUND_Y + 0.1, z), a._rng.randf() * TAU, Vector3(1.3, 0.6, 1.0) * a._rng.randf_range(0.8, 1.5))
+	# The dock reaching out into the lake, with canoes tied alongside and two lake chairs.
+	var dock := a._toon("ml_dock", Color("8a6a48"), 0.04)
+	a._put(dock, a._box(Vector3(2.6, 0.22, 12.0)), Vector3(4.0, GROUND_Y + 0.45, -24.0))
+	for k in 6:
+		for side: float in [-1.0, 1.0]:
+			a._put(keys["log_b"], a._cyl(0.15, 0.15, 1.2, 5), Vector3(4.0 + side * 1.2, GROUND_Y + 0.2, -19.0 - k * 2.0))
+	var canoes := [a._toon("ml_canoe_red", Color("d0302a"), 0.05), a._toon("ml_canoe_green", Color("2a7a4a"), 0.05), a._toon("ml_canoe_yellow", Color("f0b030"), 0.05)]
+	var inside := a._toon("ml_canoe_in", Color("c8a070"), 0.0)
+	for k in 3:
+		var at := Vector3(4.0 + (2.3 if k % 2 == 0 else -2.3), GROUND_Y + 0.25, -21.0 - k * 3.5)
+		a._put(canoes[k], a._lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.45, 0.05), Vector2(0.55, 0.4), Vector2(0.0, 0.4)]), 12), at - Vector3(0, 0.1, 0), 0.05 * (k - 1), Vector3(1.0, 1.0, 4.4))
+		a._put(inside, a._cyl(0.46, 0.46, 0.04, 12), at + Vector3(0, 0.31, 0), 0.05 * (k - 1), Vector3(1.0, 1.0, 4.6))
+	var chair := a._toon("ml_chair", Color("2a8a9a"), 0.04)
+	for side: float in [-1.0, 1.0]:
+		var at := Vector3(4.0 + side * 0.7, GROUND_Y + 0.56, -28.5)
+		a._put(chair, a._box(Vector3(0.7, 0.12, 0.8)), at + Vector3(0, 0.35, 0))
+		a._put(chair, a._box(Vector3(0.7, 1.1, 0.12)), at + Vector3(0, 0.85, 0.45), 0.0, Vector3.ONE, Vector3(0.35, 0, 0))
+		a._put(chair, a._box(Vector3(0.12, 0.08, 0.9)), at + Vector3(0.38, 0.65, 0.05))
+		a._put(chair, a._box(Vector3(0.12, 0.08, 0.9)), at + Vector3(-0.38, 0.65, 0.05))
+	# A moose in the shallows, and maples blazing among the dark spruce.
+	var moose := {"hide": a._toon("ml_moose", Color("4a3426"), 0.05), "leg": a._toon("ml_moose_leg", Color("8a7a68"), 0.04), "antler": a._toon("ml_antler", Color("d8c8a8"), 0.04)}
+	lake_moose(a, Vector3(-12.0, 0, -27.0), 0.9, 1.35, moose)
+	var bark := a._toon("ml_bark", Color("6a6460"), 0.04)
+	var crowns := [a._toon("ml_maple_red", Color("d8342a"), 0.05), a._toon("ml_maple_orange", Color("f0702a"), 0.05), a._toon("ml_maple_gold", Color("f6b62a"), 0.05),
+		a._toon("ml_maple_crimson", Color("b8242a"), 0.05)]
+	var green := a._toon("ml_spruce", Color("2a5a3a"), 0.05)
+	var dark := a._toon("ml_spruce_dark", Color("1f4a30"), 0.05)
+	var n := 0
+	for at in a._ring(22, 17.0, 30.0):
+		if a._in_front(at) or not a._off_tables(at, 2.0):
+			continue
+		if at.z < -18.0 and absf(at.x) < 22.0:
+			continue
+		if n % 3 == 2:
+			spruce(a, at, a._rng.randf_range(7.0, 9.0), green, dark)
+		else:
+			autumn_maple(a, at, a._rng.randf_range(1.1, 1.4), bark, crowns)
+		n += 1
+	# A fire pit ringed with stones and lake chairs on the grass, a canoe turned over on trestles and
+	# more maples and spruce along the shore.
+	var pit := Vector3(-9.0, 0, -16.5)
+	for k in 10:
+		var ang := TAU * k / 10.0
+		a._put(rock[k % rock.size()], ball(), pit + Vector3(cos(ang) * 1.1, GROUND_Y + 0.15, sin(ang) * 1.1), ang, Vector3(0.4, 0.3, 0.35))
+	a._put(keys["log_b"], a._cyl(0.15, 0.15, 1.2, 5), pit + Vector3(0, GROUND_Y + 0.2, 0), 0.5, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	a._put(keys["log_b"], a._cyl(0.15, 0.15, 1.2, 5), pit + Vector3(0, GROUND_Y + 0.3, 0), -0.6, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	a._put(a._glow("ml_fire", Color("ffaa3a"), 1.8), a._cyl(0.0, 0.45, 0.9, 6), pit + Vector3(0, GROUND_Y + 0.65, 0))
+	for k in 3:
+		var ang := PI * 0.35 + k * 0.7
+		var at := pit + Vector3(cos(ang) * 2.4, GROUND_Y, sin(ang) * 2.4)
+		var yaw := atan2(pit.x - at.x, pit.z - at.z) + PI
+		a._put(chair, a._box(Vector3(0.7, 0.12, 0.8)), at + Vector3(0, 0.45, 0), yaw)
+		a._put(chair, a._box(Vector3(0.7, 1.1, 0.12)), at + Basis(Vector3.UP, yaw) * Vector3(0, 0.95, 0.45), yaw, Vector3.ONE, Vector3(0.35, 0, 0))
+		for side: float in [-1.0, 1.0]:
+			a._put(chair, a._box(Vector3(0.1, 0.45, 0.8)), at + Basis(Vector3.UP, yaw) * Vector3(side * 0.38, 0.22, 0), yaw)
+	var trestle := Vector3(12.0, 0, -17.0)
+	for k in 2:
+		a._put(keys["log_b"], a._box(Vector3(1.4, 0.9, 0.2)), trestle + Vector3(0, GROUND_Y + 0.45, -1.4 + k * 2.8))
+	a._put(canoes[1], a._lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.45, 0.05), Vector2(0.55, 0.4), Vector2(0.0, 0.4)]), 12), trestle + Vector3(0, GROUND_Y + 1.3, 0), 0.0, Vector3(1.0, 1.0, 4.4), Vector3(PI, 0, 0))
+	for at: Vector3 in [Vector3(-15.0, 0, -21.0), Vector3(17.5, 0, -19.0), Vector3(-30.0, 0, -12.0), Vector3(29.0, 0, -6.0), Vector3(-15.5, 0, -8.5), Vector3(16.0, 0, -6.5)]:
+		if int(absf(at.x)) % 2 == 0:
+			spruce(a, at, a._rng.randf_range(6.5, 8.0), green, dark)
+		else:
+			autumn_maple(a, at, a._rng.randf_range(1.0, 1.2), bark, crowns)
+	# The far shore: a ribbon of autumn woods and blue hills.
+	for k in 40:
+		var at := Vector3(-90.0 + k * 4.6 + a._rng.randf_range(-1.5, 1.5), 0, -143.0 - a._rng.randf_range(0.0, 8.0))
+		if k % 3 == 0:
+			spruce(a, at, a._rng.randf_range(6.0, 9.0), green, dark)
+		else:
+			a._put(crowns[k % crowns.size()], ball(), at + Vector3(0, GROUND_Y + 2.5, 0), 0.0, Vector3(3.0, 2.6, 2.4))
+	far_hills(a, [a._toon("ml_hill_a", Color("6a8aa8"), 0.0), a._toon("ml_hill_b", Color("7a98b4"), 0.0)], 9, 140.0, 155.0, 9.0, 14.0, true)

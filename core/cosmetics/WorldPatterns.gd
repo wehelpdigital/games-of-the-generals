@@ -10,10 +10,10 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic"]
+	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
 	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check"]
 const HALF: Array = []
 
 
@@ -1491,3 +1491,70 @@ static func _px_denim(u: float, v: float, x: int, y: int) -> int:
 	if L._h(x, y) > 0.9:
 		return L._px(7, 0.85)
 	return L._px(0, fade)
+
+
+# --- Canada ---------------------------------------------------------------------------------------
+
+## A maple leaf's outline for SVG (y down), about `s` across, centred.
+static func _maple_svg(s: float) -> Array:
+	var out: Array = []
+	for p in WorldArenas.maple_leaf_outline(s):
+		out.append(Vector2(p.x, -p.y))
+	return out
+
+
+# Autumn maple: warm wood tiles, each with a maple leaf turning amber, orange, gold or crimson and a
+# smaller one tucked beside it, veined, at a slant; the grain runs across the wood.
+static func _tile_autumn_maple(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	for k in 7:
+		var y := 14.0 + k * 16.0 + L._h(k, cx + cy * 3) * 6.0
+		s += F.line("M8 %s C 40 %s, 80 %s, 120 %s" % [F.f(y), F.f(y - 4.0), F.f(y + 5.0), F.f(y)], c[5], 1.4, "stroke-opacity=\"0.35\"")
+	s += F.rect(9, 9, 110, 110, 10, "none", 0.0, "stroke=\"%s\" stroke-width=\"2\" stroke-opacity=\"0.5\"" % c[5])
+	var tones := [c[1], c[2], c[3], c[4]]
+	var n := cx + cy * 2
+	var leaves := [[Vector2(96, 98), 34.0, 40.0 - n * 20.0, tones[(n + 2) % 4]], [Vector2(58, 58), 70.0, -18.0 + n * 14.0, tones[n % 4]]]
+	for leaf: Array in leaves:
+		var p: Vector2 = leaf[0]
+		var r: float = leaf[1]
+		var g := F.path(F.poly(_maple_svg(r)), leaf[3], 2.0)
+		g += F.line("M0 %s L0 %s" % [F.f(r * 0.1), F.f(r * 0.42)], F.INK, 2.4)
+		var veins := ""
+		for ang: float in [-90.0, -35.0, -145.0, 15.0, 165.0]:
+			veins += L._seg(Vector2(0, r * 0.12), L._polar(Vector2(0, r * 0.12), r * 0.38, ang))
+		g += F.line(veins, c[7], 1.3, "stroke-opacity=\"0.55\"")
+		s += "<g transform=\"translate(%s %s) rotate(%s)\">%s</g>" % [F.f(p.x), F.f(p.y), F.f(leaf[2]), g]
+	return s
+
+
+# Birch bark: creamy white bark with dark lenticel dashes running across, grey patches and curls of
+# peeling bark catching the light.
+static func _px_birch_bark(u: float, v: float, x: int, _y: int) -> int:
+	var band := int(floorf(v * 22.0))
+	var lv := fposmod(v * 22.0, 1.0)
+	var off := L._h(band, 7) * 3.0
+	var dash := fposmod(u * 3.0 + off, 1.0)
+	var len := 0.3 + 0.4 * L._h(band, int(floorf(u * 3.0 + off)))
+	if lv > 0.42 and lv < 0.58 and dash < len and L._h(band, 31) > 0.25:
+		return L._px(1, 0.9 + 0.2 * absf(lv - 0.5) * 6.0)
+	var patch := L._fbm(u, v, 6, 3, 41)
+	if patch > 0.7:
+		return L._px(2, 0.95 + 0.1 * L._h(x, band))
+	if patch < 0.24 and lv < 0.2:
+		return L._px(7, 1.05)
+	return L._px(0, 0.95 + 0.08 * L._fbm(u * 4.0, v, 8, 2, 9))
+
+
+# Buffalo check: big woven squares of two colours, darkest where the stripes cross, with the fuzzy
+# grain of brushed flannel.
+static func _px_buffalo_check(u: float, v: float, x: int, y: int) -> int:
+	var cu := fposmod(u * 4.0, 1.0) < 0.5
+	var cv := fposmod(v * 4.0, 1.0) < 0.5
+	var fuzz := 0.94 + 0.1 * L._h(x, y)
+	if cu and cv:
+		return L._px(1, fuzz * 0.85)
+	if cu or cv:
+		return L._px(L._code(0, 1, 2), fuzz) if (x + y) % 2 == 0 else L._px(L._code(0, 1, 2), fuzz * 0.95)
+	if absf(fposmod(u * 4.0, 1.0) - 0.75) < 0.02 or absf(fposmod(v * 4.0, 1.0) - 0.75) < 0.02:
+		return L._px(2, fuzz)
+	return L._px(0, fuzz)

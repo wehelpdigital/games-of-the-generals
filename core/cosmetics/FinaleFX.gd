@@ -241,6 +241,9 @@ const STYLES := {
 	"finale_blue_ribbon": {"name": "Blue Ribbon", "rarity": "epic", "collection": "world_usa", "act": "blue_ribbon",
 		"desc": "A giant first-prize rosette spins down behind your army, its blue pleats and ribbon tails fluttering, and your pieces hop for joy under a shower of gold.",
 		"swatch": [Color("2a5ad8"), Color("f6c02a"), Color("fbf8f0"), Color("d02a3a")]},
+	"finale_autumn_whirl": {"name": "Autumn Whirl", "rarity": "epic", "collection": "world_canada", "act": "autumn_whirl",
+		"desc": "A whirlwind of red, orange and gold maple leaves spins up round your army and swirls into the sky while your pieces twirl and hop.",
+		"swatch": [Color("d8342a"), Color("f0702a"), Color("f6b62a"), Color("6a9a4a")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -2898,3 +2901,35 @@ func _act_blue_ribbon() -> void:
 		_hop(piece, 0.8 + absf(piece.position.x) * 0.03, 0.45)
 		_hop(piece, 1.5 + absf(piece.position.x) * 0.03, 0.35)
 	_rain("square", 36, [Color("f6c02a"), Color("2a5ad8"), Color("d02a3a"), Color("fbf8f0")], 2.2, 0.15, false, -1.1)
+
+
+func _act_autumn_whirl() -> void:
+	# Maple leaves whirl up round the army in a spiral and swirl into the sky; the pieces twirl on
+	# the spot and hop, and more leaves drift down after.
+	var colours := ["e8402a", "f0782a", "f6b62a", "f09030"]
+	for k in 18:
+		var leaf := _prop("finale_maple_%s" % colours[k % colours.size()], [PropKit.pt(colours[k % colours.size()] + "|g0.7", ShapeKit.prism(WorldArenas.maple_leaf_outline(0.5, false), 0.03, 0.006), Vector3.ZERO, Vector3.ZERO, 0.006),
+			PropKit.pt("6a3a1a", ShapeKit.cylinder(0.012, 0.012, 0.16, 4), Vector3(0.0, -0.3, 0.0), Vector3.ZERO, 0.0)])
+		var phase := TAU * k / 18.0
+		var radius := 2.4 + (k % 3) * 0.6
+		var path := func(u: float) -> Vector3:
+			var a := phase + u * TAU * 1.3
+			return _center + Vector3(cos(a) * radius * (1.0 - u * 0.3), 0.3 + u * 3.6 + (k % 4) * 0.2, sin(a) * radius * 0.5 * (1.0 - u * 0.3))
+		leaf.position = path.call(0.0)
+		_grow(leaf, k * 0.03, 0.2, Vector3.ONE * 1.1)
+		_fly(leaf, path, 0.05 + k * 0.03, 2.3)
+		# Faced to the winner (lit side out), spinning flat like a falling leaf.
+		leaf.rotation = Vector3(-0.6 * _back, 0.0 if _back > 0.0 else PI, 0.0)
+		var spin := _tween()
+		spin.tween_property(leaf, "rotation:z", TAU * (2.0 if k % 2 == 0 else -2.0), 2.4)
+	for i in _pieces.size():
+		var piece: Piece3D = _pieces[i]
+		var rig := piece.rig()
+		var twirl := _tween()
+		twirl.tween_interval(0.3 + (i % 5) * 0.05)
+		twirl.tween_property(rig, "rotation:y", TAU, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		twirl.tween_property(rig, "rotation:y", 0.0, 0.0)
+		_hop(piece, 1.15 + (i % 5) * 0.05, 0.42)
+	_after(1.4, func() -> void:
+		_burst("leaf", _center + Vector3(0.0, 2.6, 0.0), 40, [Color("d8342a"), Color("f0702a"), Color("f6b62a")], 3.0, -1.0, 1.2, 0.24))
+	_rain("leaf", 30, [Color("d8342a"), Color("f0702a"), Color("f6b62a")], 2.2, 0.2, false, -0.8)

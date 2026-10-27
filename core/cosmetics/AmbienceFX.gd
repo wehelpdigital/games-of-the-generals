@@ -248,6 +248,9 @@ const STYLES := {
 	"ambience_hayride": {"name": "Hayride", "rarity": "epic", "collection": "world_usa",
 		"desc": "A little red tractor puffs round the edge of your half pulling a wagon of hay bales and sunflowers, while bits of straw drift on the summer breeze.",
 		"swatch": [Color("c8302a"), Color("e8c86a"), Color("f8c824"), Color("2a2428")]},
+	"ambience_moose_wander": {"name": "Moose Wander", "rarity": "epic", "collection": "world_canada",
+		"desc": "A moose and her calf amble round the edge of your half, stopping to look about, while red, orange and gold maple leaves drift gently down.",
+		"swatch": [Color("4a3426"), Color("d8c8a8"), Color("d8342a"), Color("f6b62a")]},
 }
 
 
@@ -516,6 +519,8 @@ func _ready() -> void:
 			_sheep_stroll()
 		"ambience_bazaar_lamps":
 			_bazaar_lamps()
+		"ambience_moose_wander":
+			_moose_wander()
 		"ambience_hayride":
 			_hayride()
 		"ambience_colectivos":
@@ -3759,3 +3764,39 @@ func _tick_hay(actor: Dictionary, t: float, _delta: float) -> void:
 	node.position.y += 0.01 * absf(sin(t * 7.0 + float(actor["offset"])))
 	if actor.has("smoke"):
 		(actor["smoke"] as CPUParticles3D).emitting = node.visible
+
+
+## Moose Wander: a moose and her calf amble round the rim of your half, stopping to look about, while
+## maple leaves drift gently down.
+func _moose_wander() -> void:
+	for i in 2:
+		var calf := i == 1
+		var parts := [
+			PropKit.pt("4a3426", ShapeKit.capsule(0.08, 0.28, 12), Vector3(0, 0.3, 0.02), Vector3(PI / 2.0, 0, 0), 0.012),
+			PropKit.pt("4a3426", ShapeKit.sphere(0.075, -1.0, 10), Vector3(0, 0.35, -0.07), Vector3.ZERO, 0.01),
+			PropKit.pt("4a3426", ShapeKit.capsule(0.04, 0.16, 10), Vector3(0, 0.36, -0.16), Vector3(-1.1, 0, 0), 0.01),
+			PropKit.pt("3a281c", ShapeKit.sphere(0.045, 0.05, 8), Vector3(0, 0.315, -0.225), Vector3.ZERO, 0.008),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.009, -1.0, 6), Vector3(0.032, 0.38, -0.17), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.009, -1.0, 6), Vector3(-0.032, 0.38, -0.17), Vector3.ZERO, 0.0),
+		]
+		for side: float in [-1.0, 1.0]:
+			parts.append(PropKit.pt("4a3426", ShapeKit.sphere(0.018, 0.03, 8), Vector3(side * 0.04, 0.42, -0.13), Vector3(0, 0, side * 0.6), 0.005))
+			if not calf:
+				parts.append(PropKit.pt("d8c8a8", ShapeKit.box(Vector3(0.09, 0.012, 0.06), 0.02, 0.004), Vector3(side * 0.08, 0.45, -0.13), Vector3(0, 0, side * 0.45), 0.006))
+				for k in 3:
+					parts.append(PropKit.pt("d8c8a8", ShapeKit.cone(0.008, 0.035, 5), Vector3(side * (0.06 + k * 0.025), 0.47 + k * 0.01, -0.13 + (k - 1) * 0.015), Vector3.ZERO, 0.004))
+		for k in 4:
+			parts.append(PropKit.pt("8a7a68", ShapeKit.cylinder(0.016, 0.013, 0.24, 6), Vector3((k % 2 - 0.5) * 0.1, 0.12, (k / 2 - 0.5) * 0.2), Vector3.ZERO, 0.006))
+		var node := PropKit.model("wander_moose_%d" % i, parts)
+		_actor(node, _tick_moose, {"speed": 0.2, "offset": 3.0 - i * 0.75, "phase": 0.3, "size": 1.6 if calf else 2.2})
+	var leaves := _fall("leaf", false, 20, 0.2, [Color("d8342a"), Color("f0702a"), Color("f6b62a")], 0.35, Vector3(0.3, 0.0, 0.0), 120.0)
+	leaves.position.y = 4.0
+
+
+func _tick_moose(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var walk := t * float(actor["speed"]) - 0.4 * maxf(0.0, sin(t * 0.45 + float(actor["phase"])))
+	var length := _rim_length()
+	var along := fposmod(walk + float(actor["offset"]), length + 2.0) - 1.0
+	_place_on_rim(node, along, true, t * 5.0)
+	node.scale = node.scale * (float(actor["size"]) / PEOPLE_SCALE)

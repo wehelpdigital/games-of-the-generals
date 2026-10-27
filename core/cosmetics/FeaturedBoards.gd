@@ -215,6 +215,9 @@ const BOARDS := {
 	"fb_world_usa": {"name": "Summer Fair", "theme": "world_usa",
 		"arena": "county_fair", "board": "board_atomic_formica", "territory": "territory_cherry_lattice", "chip": "pieces_blue_denim", "shape": "shape_bottle_cap", "icons": "classic", "aura": "aura_lucky_dice", "glow": "glow_picket", "trail": "trail_sparkle", "kill": "kill_cork_gun", "ambience": "ambience_hayride",
 		"toppers": ["topper_red_barn", "topper_ferris_wheel", "topper_jukebox"]},
+	"fb_world_canada": {"name": "Lakeside Lodge", "theme": "world_canada",
+		"arena": "maple_lake", "board": "board_autumn_maple", "territory": "territory_birch_bark", "chip": "pieces_lumber_check", "shape": "shape_classic", "icons": "safari", "aura": "aura_compass_rose", "glow": "glow_meadow", "trail": "trail_boot_prints", "kill": "kill_snowball_roll", "ambience": "ambience_moose_wander",
+		"toppers": ["topper_moose", "topper_canoe", "topper_log_cabin"]},
 }
 
 

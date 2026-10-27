@@ -294,6 +294,12 @@ const STYLES := {
 		"swatch": [Color("f8b0c0"), Color("fbfaf6"), Color("18a8b0")]},
 	"topper_palm_hammock": {"name": "Palm Hammock", "rarity": "rare", "kind": "object", "collection": "world_caribbean", "desc": "A striped hammock swinging between two palms on a little island of sand in turquoise water.",
 		"swatch": [Color("3a9a4a"), Color("f0604a"), Color("4ad0d0")]},
+	"topper_kangaroo": {"name": "Kangaroo", "rarity": "epic", "kind": "object", "collection": "world_australia", "desc": "A kangaroo sitting up on its big feet and tail with a joey peeking out of the pouch, turning its head to listen.",
+		"swatch": [Color("b87a52"), Color("f0dcc0"), Color("c8643a")]},
+	"topper_koala": {"name": "Koala", "rarity": "rare", "kind": "object", "collection": "world_australia", "desc": "A fluffy grey koala hugging a pale gum tree, looking about under swaying gum leaves.",
+		"swatch": [Color("9a9aa2"), Color("e8e0d0"), Color("7a9a7a")]},
+	"topper_queenslander": {"name": "Queenslander", "rarity": "rare", "kind": "object", "collection": "world_australia", "desc": "A timber house up on stumps with a white-railed verandah and a corrugated iron roof, and a water tank on its stand.",
+		"swatch": [Color("f4ead8"), Color("a8b0b4"), Color("c8643a")]},
 }
 
 const MAX_SLOTS := 9

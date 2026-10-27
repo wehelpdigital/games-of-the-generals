@@ -10,10 +10,10 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork"]
+	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork", "wattle_gum"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
 	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda", "palm_fronds"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch", "red_sand", "opal"]
 const HALF: Array = []
 
 
@@ -1621,3 +1621,70 @@ static func _px_conch(u: float, v: float, x: int, y: int) -> int:
 		return L._px(7, 1.1)
 	var sheen := 0.96 + 0.1 * sin(d * 30.0 + a * 2.0)
 	return L._px(0 if whorl < 0.55 else 2, sheen)
+
+
+# --- Australia ------------------------------------------------------------------------------------
+
+# Wattle and gum: cream tiles with a sprig of golden wattle puffs on a fine stem, grey-green
+# sickle-shaped gum leaves and a fluffy red gum blossom, mirrored from tile to tile.
+static func _tile_wattle_gum(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	s += F.rect(10, 10, 108, 108, 10, "none", 0.0, "stroke=\"%s\" stroke-width=\"2.4\" stroke-opacity=\"0.55\"" % c[3])
+	var flip := -1.0 if (cx + cy) % 2 == 1 else 1.0
+	var g := ""
+	# Gum leaves: long sickles curving off a twig.
+	g += F.line("M-40 34 C -20 20, 0 6, 30 -30", c[5], 3.0)
+	for leaf: Array in [[Vector2(-30, 28), -30.0], [Vector2(-8, 10), 35.0], [Vector2(10, -8), -60.0], [Vector2(-18, 18), 150.0]]:
+		var p: Vector2 = leaf[0]
+		var body := "M0 0 C 12 -10, 38 -10, 54 3 C 34 0, 14 5, 0 0 Z"
+		g += "<g transform=\"translate(%s %s) rotate(%s)\">%s</g>" % [F.f(p.x), F.f(p.y), F.f(leaf[1]), F.path(body, c[3], 1.8)]
+	# A sprig of wattle: golden puff-balls along a thin stem.
+	g += F.line("M-34 -38 C -12 -26, 10 -16, 38 -6", c[5], 2.0)
+	for k in 6:
+		var t := k / 5.0
+		var p := Vector2(lerpf(-30.0, 36.0, t), lerpf(-36.0, -8.0, t))
+		g += F.line(L._seg(p, p + Vector2(-2, -9)) + L._seg(p, p + Vector2(4, 8)), c[5], 1.4)
+		g += F.circle(p + Vector2(-2, -10), 7.5, c[1], 1.4) + F.circle(p + Vector2(4, 9), 6.0, c[2], 1.2)
+		g += F.circle(p + Vector2(-4, -12), 2.2, c[7], 0.0, "fill-opacity=\"0.7\"")
+	# A red gum blossom: a ring of fine stamens round a cap.
+	var o := Vector2(26, 30)
+	for k in 14:
+		g += F.line(L._seg(o, L._polar(o, 11.0, k * 360.0 / 14.0)), c[4], 2.0)
+	g += F.circle(o, 4.0, c[2], 1.2)
+	s += "<g transform=\"translate(64 64) scale(%s 1)\">%s</g>" % [F.f(flip), g]
+	return s
+
+
+# Red sand: rippled red desert sand, ridges lit on one side, with pebbles and spiky tufts of
+# spinifex here and there.
+static func _px_red_sand(u: float, v: float, x: int, y: int) -> int:
+	var tufts := L._fbm(u, v, 5, 2, 63)
+	L._voronoi(u, v, 6, 17, 0.8)
+	if L._vd1 < 0.035 and L._h(L._vid, 3) > 0.55:
+		var ang := atan2(L._voff.y, L._voff.x)
+		var spike := absf(sin(ang * 7.0))
+		if L._vd1 < 0.035 * (0.45 + 0.55 * spike):
+			return L._px(2 if spike > 0.6 else 3, 0.95 + 0.15 * spike)
+	var ripple := sin((v * 28.0 + sin(u * TAU * 2.0) * 0.6 + tufts * 1.2) * TAU)
+	if L._h(x / 3, y / 3) > 0.985:
+		return L._px(1, 0.85)
+	if ripple > 0.82:
+		return L._px(0, 1.12)
+	if ripple < -0.7:
+		return L._px(1, 0.95)
+	return L._px(0, 0.97 + 0.04 * ripple)
+
+
+# Opal: milky or black stone with patches of fire, green, blue and violet flashing through it.
+static func _px_opal(u: float, v: float, _x: int, _y: int) -> int:
+	L._voronoi(u, v, 9, 87, 0.95)
+	var id := L._vid
+	var pick := L._h(id, 11)
+	var glow := 1.0 - clampf(L._vd1 * 5.5, 0.0, 1.0)
+	var wave := L._fbm(u, v, 7, 3, 5)
+	if pick < 0.3 and wave < 0.55:
+		return L._px(0, 0.95 + 0.1 * wave)
+	var slot := 1 + int(L._h(id, 29) * 5.0) % 5
+	if L._vd2 - L._vd1 < 0.025:
+		return L._px(L._code(slot, 0, 2), 1.0)
+	return L._px(slot, 0.9 + 0.35 * glow)

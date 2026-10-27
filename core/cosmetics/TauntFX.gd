@@ -231,6 +231,8 @@ const STYLES := {
 		"swatch": [Color("1d1a22"), Color("eaf6ff"), Color("b8301e")]},
 	"coconut_crack": {"name": "Coconut Crack", "rarity": "rare", "collection": "world_caribbean", "desc": "A hairy brown coconut thumps down on their side and cracks clean in two, the white halves rocking apart in a splash of coconut water. CRACK!",
 		"swatch": [Color("6a4a2a"), Color("fbf8f0"), Color("bfe8ff")]},
+	"sausage_sizzle": {"name": "Sausage Sizzle", "rarity": "rare", "collection": "world_australia", "desc": "A sausage on a slice of bread with fried onions and a zigzag of red sauce slaps down on their side, sizzling, in little puffs of barbecue smoke. SIZZLE!",
+		"swatch": [Color("8a3a20"), Color("fbf4e0"), Color("d8202a")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -314,6 +316,7 @@ const WORDS := {
 	"fastball": ["STRIKE!", Color("ffffff")],
 	"slapshot": ["SLAPSHOT!", Color("eaf6ff")],
 	"coconut_crack": ["CRACK!", Color("fbf0d8")],
+	"sausage_sizzle": ["SIZZLE!", Color("ffb05a")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -510,6 +513,7 @@ func _land() -> void:
 		"hat_frisbee": _splat_hat()
 		"dragon_dance": _splat_dragon_dance()
 		"simit_toss": _splat_simit()
+		"sausage_sizzle": _splat_sizzle()
 		"coconut_crack": _splat_coconut()
 		"slapshot": _splat_slapshot()
 		"fastball": _splat_fastball()
@@ -2280,6 +2284,15 @@ func _build_more(root: Node3D, slug: String) -> void:
 				_part(root, _box(Vector3(0.03, 0.12, 0.012)), Color("4a3018"), Vector3(cos(ang) * 0.17, sin(k * 1.7) * 0.08, sin(ang) * 0.17), Vector3(0.0, -ang, 0.3 * sin(k)), Vector3.ONE, 0.0, 0.2)
 			for k in 3:
 				_part(root, _sphere(0.025), Color("2a1a10"), Vector3(cos(k * 2.1) * 0.05, 0.19, sin(k * 2.1) * 0.05), Vector3.ZERO, Vector3.ONE, 0.0, 0.2)
+		"sausage_sizzle":
+			# A sausage on a slice of white bread with fried onions and a zigzag of red sauce.
+			_part(root, _box(Vector3(0.36, 0.05, 0.34)), Color("c8904a"), Vector3(0.0, -0.01, 0.0), Vector3.ZERO, Vector3.ONE, 1.07, 0.3)
+			_part(root, _box(Vector3(0.32, 0.052, 0.3)), Color("fbf4e0"), Vector3(0.0, -0.008, 0.0), Vector3.ZERO, Vector3.ONE, 0.0, 0.2)
+			_part(root, _capsule(0.055, 0.44), Color("8a3a20"), Vector3(0.0, 0.05, 0.0), Vector3(0.0, 0.6, PI * 0.5), Vector3.ONE, 1.08, 0.6)
+			for k in 5:
+				_part(root, _torus(0.02, 0.034), Color("e8b860"), Vector3(-0.12 + k * 0.06, 0.03, 0.09 - (k % 2) * 0.18), Vector3(0.3, k, 0.2), Vector3.ONE, 0.0, 0.3)
+			for k in 6:
+				_part(root, _box(Vector3(0.09, 0.014, 0.022)), Color("d8202a"), Vector3(-0.15 + k * 0.06, 0.1, 0.03 * (1.0 if k % 2 == 0 else -1.0)), Vector3(0.0, 0.6 + (0.5 if k % 2 == 0 else -0.5), 0.0), Vector3.ONE, 0.0, 0.4)
 		"dragon_dance":
 			_dragon_head(root)
 		"hat_frisbee":
@@ -4028,3 +4041,20 @@ func _splat_coconut() -> void:
 			open.tween_property(cup, "rotation:z", side * (PI * 0.5 + (0.18 if k % 2 == 0 else -0.08)), 0.18).set_trans(Tween.TRANS_SINE)
 	_decal(Color(0.85, 0.95, 1.0, 0.75), 0.36, 9, 6, 0.2, Vector3.ZERO, true, true)
 	_particles(target_local + Vector3(0.0, 0.25, 0.0), 22, _drop_mesh(), [Color("e8f8ff"), Color("bfe8ff"), Color("ffffff")], Vector2(1.0, 2.2), {"spread": 75.0})
+
+
+## Sausage sizzle: it slaps down and sizzles in little puffs of smoke, sauce spattering about.
+func _splat_sizzle() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU), 0.06, 1.5)
+	_decal(Color(0.85, 0.15, 0.15, 0.85), 0.3, 8, 7, 0.22, Vector3(0.1, 0.0, 0.08), true, true)
+	var sizzle := create_tween()
+	sizzle.tween_interval(0.3)
+	for k in 6:
+		sizzle.tween_property(_proj, "position:y", 0.09, 0.05)
+		sizzle.tween_property(_proj, "position:y", 0.06, 0.05)
+	for k in 4:
+		get_tree().create_timer(0.3 + k * 0.32).timeout.connect(func() -> void:
+			if is_inside_tree():
+				_particles(target_local + Vector3(_rng.randf_range(-0.1, 0.1), 0.2, _rng.randf_range(-0.1, 0.1)), 4, _circle_mesh(0.06), [Color(0.72, 0.7, 0.68, 0.7), Color(0.85, 0.84, 0.82, 0.6)], Vector2(0.3, 0.5),
+					{"gravity": Vector3(0.0, 0.6, 0.0), "spread": 20.0, "lifetime": 1.0, "explosiveness": 0.5}))
+	_particles(target_local + Vector3(0.0, 0.15, 0.0), 14, _circle_mesh(0.03), [Color("d8202a"), Color("e8b860"), Color("ffd890")], Vector2(0.8, 1.6), {"spread": 80.0, "lifetime": 0.7})

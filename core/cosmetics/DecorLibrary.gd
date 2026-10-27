@@ -415,6 +415,10 @@ const STYLES := {
 		"desc": "A green coconut opened at the top with a pink straw and a little paper parasol, and a brown one cracked in half.", "swatch": [Color("5a9a3a"), Color("fbf6e6"), Color("ff6aa0")]},
 	"decor_tropical_fruit": {"name": "Tropical Fruit", "rarity": "rare", "collection": "world_caribbean", "r": 0.24,
 		"desc": "A platter of pineapple, a mango cut like a hedgehog, half a papaya with its seeds, bananas and star fruit.", "swatch": [Color("e8a830"), Color("f8902a"), Color("f86a3a")]},
+	"decor_lamingtons": {"name": "Lamingtons", "rarity": "common", "collection": "world_australia", "r": 0.22,
+		"desc": "Squares of sponge dipped in chocolate and rolled in coconut, one cut to show a line of jam.", "swatch": [Color("4a2a1a"), Color("fbf8f0"), Color("f6dc90")]},
+	"decor_pavlova": {"name": "Pavlova", "rarity": "rare", "collection": "world_australia", "r": 0.24,
+		"desc": "A crisp meringue nest piled with cream, strawberries, kiwi slices and passionfruit.", "swatch": [Color("fbf6ee"), Color("e8243a"), Color("6ab83a")]},
 }
 
 static func exists(slug: String) -> bool:

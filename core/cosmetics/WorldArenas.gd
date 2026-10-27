@@ -35,6 +35,7 @@ const RECIPES := {
 	"county_fair": "_county_fair",
 	"maple_lake": "_maple_lake",
 	"pastel_bay": "_pastel_bay",
+	"outback_station": "_outback_station",
 }
 
 
@@ -4230,3 +4231,149 @@ static func _pastel_bay(a: Arena3D) -> void:
 	a._put(a._toon("pb_isle_top", Color("4a9a54"), 0.0), ball(), isle + Vector3(0, GROUND_Y + 17.0, 0), 0.0, Vector3(5.0, 2.6, 5.0))
 	a._put(a._toon("pb_isle_sand", Color("f4e0b0"), 0.0), a._cyl(27.0, 28.0, 0.3, 12), isle + Vector3(0, GROUND_Y + 0.15, 0))
 	far_hills(a, [a._toon("pb_far_a", Color("6aa8a0"), 0.0), a._toon("pb_far_b", Color("7ab4b0"), 0.0)], 6, 150.0, 165.0, 6.0, 10.0, true)
+
+
+## A raised timber homestead facing along `yaw`: weatherboard walls up on stumps with lattice between
+## them, a corrugated iron hip roof, a deep verandah with white posts and rails all along the front,
+## and steps up to it.
+static func homestead(a: Arena3D, at: Vector3, yaw: float, keys: Dictionary) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var w := 9.0
+	var d := 6.0
+	var front := d * 0.5
+	var lift := 1.4
+	var h := 3.0
+	for k in 5:
+		for side: float in [-1.0, 1.0]:
+			a._put(keys["stump"], a._box(Vector3(0.3, lift, 0.3)), a._at(at, hf, hs, Vector3(-w * 0.5 + 0.3 + k * (w - 0.6) / 4.0, lift * 0.5, side * (front - 0.3))), yaw)
+	a._put(keys["lattice"], a._box(Vector3(w - 0.4, lift - 0.2, d - 0.4)), at + Vector3(0, GROUND_Y + lift * 0.5, 0), yaw)
+	a._put(keys["wall"], a._box(Vector3(w, h, d)), at + Vector3(0, GROUND_Y + lift + h * 0.5, 0), yaw)
+	a._put(keys["roof"], roof(w * 0.5 + 0.4, front + 2.6, [[0.8, 0.9], [front + 2.6, 2.2]]), at + hf * 1.1 + Vector3(0, GROUND_Y + lift + h, 0), yaw)
+	# The verandah: a deck on the stumps, white posts and a rail, and steps down.
+	a._put(keys["deck"], a._box(Vector3(w, 0.2, 2.2)), a._at(at, hf, hs, Vector3(0, lift - 0.1, front + 1.1)), yaw)
+	for k in 6:
+		var x := -w * 0.5 + 0.15 + k * (w - 0.3) / 5.0
+		a._put(keys["white"], a._box(Vector3(0.16, h, 0.16)), a._at(at, hf, hs, Vector3(x, lift + h * 0.5, front + 2.05)), yaw)
+		a._put(keys["stump"], a._box(Vector3(0.26, lift, 0.26)), a._at(at, hf, hs, Vector3(x, lift * 0.5, front + 2.05)), yaw)
+	a._put(keys["white"], a._box(Vector3(w, 0.12, 0.1)), a._at(at, hf, hs, Vector3(0, lift + 0.9, front + 2.08)), yaw)
+	for k in 18:
+		var x := -w * 0.5 + 0.3 + k * (w - 0.6) / 17.0
+		if absf(x) < 0.8:
+			continue
+		a._put(keys["white"], a._box(Vector3(0.07, 0.8, 0.07)), a._at(at, hf, hs, Vector3(x, lift + 0.45, front + 2.08)), yaw)
+	for k in 4:
+		a._put(keys["deck"], a._box(Vector3(1.4, 0.16, 0.45)), a._at(at, hf, hs, Vector3(0, 0.2 + k * 0.33, front + 2.3 + (3 - k) * 0.42)), yaw)
+	a._put(keys["door"], a._box(Vector3(1.0, 2.1, 0.12)), a._at(at, hf, hs, Vector3(0, lift + 1.05, front + 0.04)), yaw)
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["glass"], a._box(Vector3(1.2, 1.4, 0.1)), a._at(at, hf, hs, Vector3(side * w * 0.28, lift + 1.6, front + 0.03)), yaw)
+		for k in 5:
+			a._put(keys["white"], a._box(Vector3(1.24, 0.07, 0.14)), a._at(at, hf, hs, Vector3(side * w * 0.28, lift + 1.0 + k * 0.3, front + 0.05)), yaw)
+
+
+## A gum tree: a pale, smooth trunk forking into crooked limbs and loose clumps of grey-green leaves.
+static func gum_tree(a: Arena3D, at: Vector3, s: float, bark: String, leaves: Array) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var top := base + Vector3(a._rng.randf_range(-0.4, 0.4), 3.4, a._rng.randf_range(-0.4, 0.4)) * s
+	a._put(bark, a._tube([base, base + Vector3(0, 1.8, 0) * s, top], 0.35 * s, 6, 0.55), Vector3.ZERO)
+	for k in 3:
+		var ang := TAU * k / 3.0 + a._rng.randf()
+		var tip := top + Vector3(cos(ang) * 1.7, a._rng.randf_range(0.8, 1.6), sin(ang) * 1.7) * s
+		a._put(bark, a._tube([top, top + (tip - top) * 0.5 + Vector3(0, 0.3, 0) * s, tip], 0.18 * s, 5, 0.5), Vector3.ZERO)
+		a._put(leaves[k % leaves.size()], ball(), tip + Vector3(0, 0.3, 0) * s, a._rng.randf() * TAU, Vector3(1.5, 0.75, 1.3) * s)
+		a._put(leaves[(k + 1) % leaves.size()], ball(), tip + Vector3(0.6, -0.1, 0.3) * s, a._rng.randf() * TAU, Vector3(0.9, 0.5, 0.8) * s)
+
+
+## A kangaroo sitting up on its big feet and tail, facing `yaw`, ears up.
+static func field_kangaroo(a: Arena3D, at: Vector3, yaw: float, s: float, keys: Dictionary) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var base := at + Vector3(0, GROUND_Y, 0)
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["fur"], a._box(Vector3(0.18, 0.12, 0.8) * s), base + turn * Vector3(side * 0.2, 0.06, 0.15) * s, yaw)
+	a._put(keys["fur"], a._bead(0.42 * s), base + turn * Vector3(0, 0.55, -0.05) * s, yaw, Vector3(0.9, 0.9, 1.0))
+	a._put(keys["fur"], a._cyl(0.22 * s, 0.34 * s, 1.0 * s, 6), base + turn * Vector3(0, 1.15, 0.05) * s, yaw, Vector3.ONE, Vector3(0.15, 0, 0))
+	a._put(keys["belly"], a._bead(0.22 * s), base + turn * Vector3(0, 0.95, 0.28) * s, yaw, Vector3(0.9, 1.3, 0.6))
+	a._put(keys["fur"], a._bead(0.2 * s), base + turn * Vector3(0, 1.85, 0.2) * s, yaw, Vector3(0.85, 0.9, 1.3))
+	a._put(keys["fur"], a._cyl(0.06 * s, 0.11 * s, 0.4 * s, 4), base + turn * Vector3(0, 1.82, 0.5) * s, yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["fur"], a._cyl(0.0, 0.1 * s, 0.38 * s, 4), base + turn * Vector3(side * 0.1, 2.15, 0.12) * s, yaw, Vector3(1.0, 1.0, 0.5), Vector3(0, 0, side * 0.2))
+	a._put(keys["fur"], a._tube([base + turn * Vector3(0, 0.45, -0.35) * s, base + turn * Vector3(0, 0.15, -0.9) * s, base + turn * Vector3(0, 0.08, -1.4) * s], 0.13 * s, 5, 0.4), Vector3.ZERO)
+
+
+## A termite mound: a tall lumpy spire of red earth.
+static func termite_mound(a: Arena3D, at: Vector3, h: float, earth: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(earth, a._cyl(0.25 * h * 0.3, 0.55 * h * 0.3, h, 7), base + Vector3(0, h * 0.5, 0), a._rng.randf() * TAU)
+	for k in 3:
+		var ang := TAU * k / 3.0 + a._rng.randf()
+		var hh := h * a._rng.randf_range(0.4, 0.7)
+		a._put(earth, a._cyl(0.08 * h, 0.16 * h, hh, 6), base + Vector3(cos(ang), 0, sin(ang)) * h * 0.14 + Vector3(0, hh * 0.5, 0), ang)
+
+
+## A clump of spinifex: a low dome of spiky gold-green grass.
+static func spinifex(a: Arena3D, at: Vector3, s: float, grass: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	for k in 7:
+		var ang := TAU * k / 7.0
+		a._put(grass, a._cyl(0.0, 0.16 * s, 0.9 * s, 4), base + Vector3(cos(ang) * 0.35, 0.35, sin(ang) * 0.35) * s, 0.0, Vector3.ONE, Vector3(sin(ang) * 0.6, 0, -cos(ang) * 0.6))
+	a._put(grass, ball(), base + Vector3(0, 0.15, 0) * s, 0.0, Vector3(0.6, 0.3, 0.6) * s)
+
+
+# --- Outback Station (Australia) ------------------------------------------------------------------
+
+static func _outback_station(a: Arena3D) -> void:
+	# A homestead in the red-dust outback: a timber house up on stumps with a wide verandah and a
+	# corrugated iron roof, a windmill pump and a water tank, gum trees, kangaroos sitting up,
+	# termite mounds and spinifex, a wire fence on the dusty track, and a long flat-topped range of
+	# red rock on the horizon.
+	var keys := {"stump": a._toon("os_stump", Color("6a5040"), 0.03), "lattice": a._toon("os_lattice", Color("4a3a30"), 0.0),
+		"wall": a._toon("os_wall", Color("f4ead8"), 0.06), "roof": a._toon("os_roof", Color("a8b0b4"), 0.06), "rib": a._toon("os_rib", Color("8a9094"), 0.0),
+		"deck": a._toon("os_deck", Color("a8805a"), 0.04), "white": a._toon("os_white", Color("fbfaf6"), 0.03), "door": a._toon("os_door", Color("3a7a5a"), 0.03),
+		"glass": a._toon("os_glass", Color("2a3038"), 0.0)}
+	homestead(a, Vector3(-17.0, 0, -20.0), atan2(-17.0, -20.0), keys)
+	# The windmill pump and a corrugated water tank on a stand.
+	windpump(a, Vector3(17.0, 0, -22.0), -0.5, a._toon("os_steel", Color("9aa0a8"), 0.04), a._toon("os_blades", Color("e8e4dc"), 0.03), a._toon("os_tank", Color("a8b0b4"), 0.05))
+	var tank := Vector3(23.0, 0, -15.0)
+	for k in 4:
+		var ang := PI / 4.0 + k * PI / 2.0
+		a._put(keys["stump"], a._box(Vector3(0.3, 2.0, 0.3)), tank + Vector3(cos(ang) * 1.5, GROUND_Y + 1.0, sin(ang) * 1.5))
+	a._put(keys["roof"], a._cyl(2.1, 2.1, 2.6, 16), tank + Vector3(0, GROUND_Y + 3.3, 0))
+	for k in 6:
+		a._put(keys["rib"], a._cyl(2.14, 2.14, 0.08, 16), tank + Vector3(0, GROUND_Y + 2.2 + k * 0.42, 0))
+	a._put(keys["roof"], a._cyl(0.0, 2.25, 0.6, 16), tank + Vector3(0, GROUND_Y + 4.9, 0))
+	# Gum trees, kangaroos, termite mounds and spinifex.
+	var bark := a._toon("os_bark", Color("e8e0d0"), 0.04)
+	var leaves := [a._toon("os_gum_a", Color("7a9a7a"), 0.05), a._toon("os_gum_b", Color("8aa888"), 0.05), a._toon("os_gum_c", Color("6a8a6a"), 0.05)]
+	for at: Vector3 in [Vector3(-26.0, 0, -6.0), Vector3(-9.0, 0, -24.0), Vector3(9.0, 0, -18.0), Vector3(27.0, 0, -4.0), Vector3(-30.0, 0, 10.0), Vector3(31.0, 0, 12.0), Vector3(-2.0, 0, -32.0)]:
+		gum_tree(a, at, a._rng.randf_range(1.2, 1.5), bark, leaves)
+	var roo := {"fur": a._toon("os_roo", Color("b87a52"), 0.04), "belly": a._toon("os_roo_belly", Color("f0dcc0"), 0.03)}
+	for spot: Array in [[Vector3(-15.0, 0, -9.0), 0.8], [Vector3(-12.5, 0, -11.5), 1.4], [Vector3(14.5, 0, -11.0), -0.9], [Vector3(4.0, 0, -18.5), 0.3], [Vector3(-4.0, 0, -19.5), -0.4],
+			[Vector3(22.0, 0, 2.0), -1.6]]:
+		var at: Vector3 = spot[0]
+		field_kangaroo(a, at, spot[1], a._rng.randf_range(1.0, 1.25), roo)
+	var earth := [a._toon("os_mound_a", Color("c8643a"), 0.05), a._toon("os_mound_b", Color("b85a34"), 0.05)]
+	for k in 8:
+		var at := Vector3(a._rng.randf_range(-40.0, 40.0), 0, a._rng.randf_range(-48.0, -26.0))
+		if absf(at.x) < 8.0:
+			continue
+		termite_mound(a, at, a._rng.randf_range(2.5, 4.5), earth[k % 2])
+	var grass := a._toon("os_spinifex", Color("c8b860"), 0.03)
+	for at in a._ring(26, 14.0, 34.0):
+		if a._in_front(at) or not a._off_tables(at, 1.5):
+			continue
+		spinifex(a, at, a._rng.randf_range(1.0, 1.6), grass)
+	# A wire fence along the track.
+	var post := a._toon("os_post", Color("7a5a40"), 0.03)
+	var wire := a._toon("os_wire", Color("4a4448"), 0.0)
+	for k in 15:
+		a._put(post, a._cyl(0.08, 0.1, 1.3, 5), Vector3(-36.0 + k * 5.0, GROUND_Y + 0.65, -29.0 + sin(k * 0.7) * 0.4))
+	for y: float in [0.6, 1.1]:
+		a._put(wire, a._box(Vector3(72.0, 0.04, 0.04)), Vector3(-1.0, GROUND_Y + y, -29.0))
+	# The range: long flat-topped mesas of red rock along the horizon.
+	var rock := [a._toon("os_range_a", Color("b85a3a"), 0.0), a._toon("os_range_b", Color("c8704a"), 0.0), a._toon("os_range_c", Color("a85034"), 0.0)]
+	for k in 9:
+		var x := -110.0 + k * 27.0 + a._rng.randf_range(-6.0, 6.0)
+		var h := a._rng.randf_range(6.0, 10.0)
+		var w := a._rng.randf_range(18.0, 30.0)
+		a._put(rock[k % rock.size()], a._cyl(w * 0.42, w * 0.5, h, 9), Vector3(x, GROUND_Y + h * 0.5, -120.0 - a._rng.randf_range(0.0, 15.0)), a._rng.randf() * TAU, Vector3(1.0, 1.0, 0.45))
+	far_hills(a, [a._toon("os_far_a", Color("d89a6a"), 0.0), a._toon("os_far_b", Color("c88a60"), 0.0)], 8, 75.0, 90.0, 3.0, 5.0, true)

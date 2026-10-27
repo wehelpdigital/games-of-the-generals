@@ -731,6 +731,16 @@ const ARENAS := {
 		"ground": {"pattern": 5, "a": Color("f4e0b0"), "b": Color("ecd6a2"), "scale": 0.5},
 		"particles": "",
 	},
+	"outback_station": {
+		"name": "Outback Station", "rarity": "legendary", "collection": "world_australia",
+		"desc": "A homestead in the red-dust outback: a timber house up on stumps with a wide verandah and a corrugated iron roof, a windmill pump and a water tank, gum trees, kangaroos sitting up, termite mounds and spinifex, a wire fence and a long flat-topped range of red rock on the horizon.",
+		"swatch": [Color("d07a48"), Color("7a9a7a"), Color("3a8ae0")],
+		"sky": [Color("3a8ae0"), Color("ffe8c8"), Color("e0b090")], "ambient": Color("f8eee2"), "ambient_energy": 0.64,
+		"light": Color("fff0dc"), "light_energy": 0.26,
+		"fog": Color("f0dcc8"), "fog_range": Vector2(80.0, 220.0),
+		"ground": {"pattern": 5, "a": Color("d4844e"), "b": Color("c87848"), "scale": 0.5},
+		"particles": "dust",
+	},
 }
 
 

@@ -247,6 +247,9 @@ const STYLES := {
 	"finale_steel_band": {"name": "Steel Band", "rarity": "epic", "collection": "world_caribbean", "act": "steel_band",
 		"desc": "A row of steel pans pops up behind your army and rings out a calypso tune, notes bouncing from pan to pan, while your pieces sway and bright confetti flies.",
 		"swatch": [Color("f0604a"), Color("d8dce4"), Color("f8c830"), Color("18a8b0")]},
+	"finale_kookaburra_call": {"name": "Kookaburra Call", "rarity": "epic", "collection": "world_australia", "act": "kookaburra_call",
+		"desc": "A gum branch swings up behind your army and three kookaburras perched on it throw back their heads and laugh, while your pieces hop along and gum leaves flutter down.",
+		"swatch": [Color("8a6a4a"), Color("f4ecdc"), Color("3a7ab8"), Color("7a9a7a")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -2975,3 +2978,66 @@ func _act_steel_band() -> void:
 	for piece: Piece3D in _pieces:
 		_sway(piece, 0.4 + absf(piece.position.x) * 0.02, 6, 0.32, 0.2, 0.1)
 	_rain("square", 40, [Color("f0604a"), Color("f8c830"), Color("18a8b0"), Color("ff6aa0"), Color("2a9a5a")], 2.2, 0.15, false, -1.1)
+
+
+func _act_kookaburra_call() -> void:
+	# A gum branch rises behind the army with three kookaburras on it; they throw back their heads and
+	# laugh in turn, the pieces hopping along with each laugh, gum leaves fluttering down.
+	var b := _back
+	var branch := _prop("finale_gum_branch", [
+		PropKit.pt("e8e0d0", ShapeKit.cylinder(0.07, 0.09, 4.2, 8), Vector3.ZERO, Vector3(0.0, 0.0, PI / 2.0 - 0.05), 0.014),
+		PropKit.pt("7a9a7a", ShapeKit.sphere(0.5, 0.35, 10), Vector3(-2.2, 0.25, 0.0), Vector3.ZERO, 0.012),
+		PropKit.pt("8aa888", ShapeKit.sphere(0.42, 0.3, 10), Vector3(2.2, 0.2, 0.05), Vector3.ZERO, 0.012),
+		PropKit.pt("6a8a6a", ShapeKit.sphere(0.32, 0.25, 10), Vector3(-1.9, 0.0, 0.25), Vector3.ZERO, 0.012),
+	])
+	branch.position = _center + Vector3(0.0, 1.0, -1.3 * b)
+	_face(branch)
+	_grow(branch, 0.0, 0.3, Vector3.ONE * 1.4)
+	var birds: Array[Node3D] = []
+	for k in 3:
+		var body := _prop("finale_kookaburra", [
+			PropKit.pt("f4ecdc", ShapeKit.sphere(0.16, 0.24, 12), Vector3(0.0, 0.14, 0.02), Vector3.ZERO, 0.012),
+			PropKit.pt("8a6a4a", ShapeKit.sphere(0.15, 0.24, 12), Vector3(0.0, 0.15, -0.06), Vector3.ZERO, 0.012),
+			PropKit.pt("3a7ab8", ShapeKit.box(Vector3(0.24, 0.08, 0.05), 0.02, 0.006), Vector3(0.0, 0.18, -0.12), Vector3.ZERO, 0.006),
+			PropKit.pt("8a6a4a", ShapeKit.sphere(0.09, 0.24, 10), Vector3(0.13, 0.13, -0.01), Vector3(0.0, 0.0, 0.25), 0.01),
+			PropKit.pt("8a6a4a", ShapeKit.sphere(0.09, 0.24, 10), Vector3(-0.13, 0.13, -0.01), Vector3(0.0, 0.0, -0.25), 0.01),
+			PropKit.pt("3a7ab8", ShapeKit.sphere(0.045, 0.08, 8), Vector3(0.17, 0.2, 0.03), Vector3(0.0, 0.0, 0.25), 0.006),
+			PropKit.pt("3a7ab8", ShapeKit.sphere(0.045, 0.08, 8), Vector3(-0.17, 0.2, 0.03), Vector3(0.0, 0.0, -0.25), 0.006),
+			PropKit.pt("8a6a4a", ShapeKit.box(Vector3(0.08, 0.22, 0.04), 0.02, 0.006), Vector3(0.0, -0.02, -0.16), Vector3(0.5, 0.0, 0.0), 0.008),
+		])
+		body.position = _center + Vector3(-1.9 + k * 1.9, 1.14, -1.3 * b)
+		_face(body)
+		_grow(body, 0.1 + k * 0.08, 0.25, Vector3.ONE * 2.0)
+		var head := PropKit.model("finale_kookaburra_head", [
+			PropKit.pt("f4ecdc", ShapeKit.sphere(0.12, -1.0, 12), Vector3(0.0, 0.08, 0.0), Vector3.ZERO, 0.01),
+			PropKit.pt("8a6a4a", ShapeKit.sphere(0.115, 0.1, 10), Vector3(0.0, 0.155, -0.01), Vector3.ZERO, 0.0),
+			PropKit.pt("4a3020", ShapeKit.box(Vector3(0.27, 0.045, 0.06), 0.012, 0.004), Vector3(0.0, 0.1, 0.06), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.022, -1.0, 6), Vector3(0.06, 0.1, 0.1), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.022, -1.0, 6), Vector3(-0.06, 0.1, 0.1), Vector3.ZERO, 0.0),
+			PropKit.pt("3a3438", ShapeKit.cone(0.045, 0.2, 8), Vector3(0.0, 0.05, 0.19), Vector3(PI / 2.0 - 0.1, 0.0, 0.0), 0.008),
+			PropKit.pt("e8dcc0", ShapeKit.cone(0.035, 0.16, 8), Vector3(0.0, 0.0, 0.17), Vector3(PI / 2.0 + 0.25, 0.0, 0.0), 0.006),
+		])
+		head.position = Vector3(0.0, 0.3, 0.06)
+		body.add_child(head)
+		birds.append(head)
+		for n in 3:
+			var when := 0.55 + n * 0.55 + k * 0.15
+			var laugh := _tween()
+			laugh.tween_interval(when)
+			for m in 3:
+				laugh.tween_property(head, "rotation:x", -0.7, 0.08)
+				laugh.tween_property(head, "rotation:x", -0.2, 0.08)
+			laugh.tween_property(head, "rotation:x", 0.0, 0.1)
+	for n in 3:
+		_after(0.55 + n * 0.55, func() -> void:
+			var word := _label("HA-HA-HA!", Color("fff2b0"), Color("4a3020"), 0.5)
+			add_child(word)
+			_face(word)
+			word.position = _center + Vector3(-1.9 + n * 1.9, 2.35, -1.2 * b)
+			_grow(word, 0.0, 0.14)
+			var rise := _tween()
+			rise.tween_property(word, "position:y", word.position.y + 0.4, 0.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			rise.tween_property(word, "scale", Vector3.ONE * 0.01, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN))
+		for piece: Piece3D in _pieces:
+			_hop(piece, 0.6 + n * 0.55 + absf(piece.position.x) * 0.02, 0.32, 0.36)
+	_rain("leaf", 34, [Color("7a9a7a"), Color("8aa888"), Color("c8a060")], 2.2, 0.18, false, -0.9)

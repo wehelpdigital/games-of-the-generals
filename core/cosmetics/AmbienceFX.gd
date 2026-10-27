@@ -254,6 +254,9 @@ const STYLES := {
 	"ambience_hummingbirds": {"name": "Hummingbirds", "rarity": "epic", "collection": "world_caribbean",
 		"desc": "Hibiscus bushes bloom at the corners of your half and tiny jewel-bright hummingbirds whirr from flower to flower, while red and pink petals drift by.",
 		"swatch": [Color("2ab07a"), Color("e82a3a"), Color("2a6ac8"), Color("ffd23f")]},
+	"ambience_kangaroo_hop": {"name": "Kangaroo Hop", "rarity": "epic", "collection": "world_australia",
+		"desc": "Kangaroos bound round the edge of your half in big springy hops, tails out behind, while gum leaves and puffs of red dust drift by.",
+		"swatch": [Color("b87a52"), Color("f0dcc0"), Color("c8643a"), Color("7a9a7a")]},
 }
 
 
@@ -522,6 +525,8 @@ func _ready() -> void:
 			_sheep_stroll()
 		"ambience_bazaar_lamps":
 			_bazaar_lamps()
+		"ambience_kangaroo_hop":
+			_kangaroo_hop()
 		"ambience_hummingbirds":
 			_hummingbirds()
 		"ambience_moose_wander":
@@ -3849,3 +3854,38 @@ func _hummingbirds() -> void:
 		_actor(node, _tick_bumblebee, {"from": Vector3(from.x, 1.0, from.y), "to": Vector3(to.x, 1.0, to.y), "phase": i * 1.7})
 	var petals := _fall("petal", false, 18, 0.17, [Color("e82a3a"), Color("ff6aa0"), Color("ffd23f")], 0.45, Vector3(0.5, 0.0, 0.0), 220.0)
 	petals.position.y = 4.0
+
+
+## Kangaroo Hop: kangaroos bound round the rim of your half in big springy hops, while gum leaves
+## drift by.
+func _kangaroo_hop() -> void:
+	for i in 3:
+		var fur := "b87a52" if i != 1 else "9a7a6a"
+		var parts := [
+			PropKit.pt(fur, ShapeKit.sphere(0.075, 0.1, 12), Vector3(0, 0.13, 0.03), Vector3.ZERO, 0.01),
+			PropKit.pt(fur, ShapeKit.capsule(0.06, 0.2, 10), Vector3(0, 0.24, -0.04), Vector3(-0.6, 0, 0), 0.01),
+			PropKit.pt("f0dcc0", ShapeKit.sphere(0.045, 0.09, 8), Vector3(0, 0.22, -0.09), Vector3(-0.5, 0, 0), 0.006),
+			PropKit.pt(fur, ShapeKit.sphere(0.04, 0.05, 10), Vector3(0, 0.36, -0.13), Vector3.ZERO, 0.008),
+			PropKit.pt(fur, ShapeKit.capsule(0.022, 0.07, 8), Vector3(0, 0.35, -0.17), Vector3(-PI / 2.0 - 0.15, 0, 0), 0.006),
+			PropKit.pt("2a1e1a", ShapeKit.sphere(0.008, -1.0, 6), Vector3(0, 0.355, -0.205), Vector3.ZERO, 0.0),
+			PropKit.pt(fur, ShapeKit.capsule(0.025, 0.24, 8), Vector3(0, 0.1, 0.17), Vector3(PI / 2.0 - 0.35, 0, 0), 0.008),
+		]
+		for side: float in [-1.0, 1.0]:
+			parts.append(PropKit.pt(fur, ShapeKit.sphere(0.016, 0.06, 8), Vector3(side * 0.022, 0.41, -0.12), Vector3(0.2, 0, side * 0.25), 0.005))
+			parts.append(PropKit.pt(fur, ShapeKit.capsule(0.02, 0.13, 8), Vector3(side * 0.04, 0.03, -0.01), Vector3(PI / 2.0, 0, 0), 0.006))
+			parts.append(PropKit.pt(fur, ShapeKit.capsule(0.01, 0.06, 6), Vector3(side * 0.03, 0.22, -0.11), Vector3(-0.8, 0, 0), 0.004))
+		var node := PropKit.model("hop_kangaroo_%d" % i, parts)
+		_actor(node, _tick_roo, {"speed": 0.55, "offset": 3.6 - i * 2.2, "phase": i * 0.9})
+	var leaves := _fall("leaf", false, 14, 0.18, [Color("7a9a7a"), Color("8aa888"), Color("c8643a")], 0.35, Vector3(0.6, 0.0, 0.0), 140.0)
+	leaves.position.y = 4.0
+
+
+func _tick_roo(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var hop := fposmod(t * 1.6 + float(actor["phase"]), 1.0)
+	var length := _rim_length()
+	var along := fposmod(t * float(actor["speed"]) + float(actor["offset"]), length + 2.0) - 1.0
+	_place_on_rim(node, along, true, 0.0)
+	node.scale = node.scale * (2.3 / PEOPLE_SCALE)
+	node.position.y += 0.32 * sin(hop * PI)
+	node.rotation.x = 0.25 * cos(hop * PI)

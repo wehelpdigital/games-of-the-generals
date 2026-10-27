@@ -221,6 +221,9 @@ const BOARDS := {
 	"fb_world_caribbean": {"name": "Island Breeze", "theme": "world_caribbean",
 		"arena": "pastel_bay", "board": "board_pastel_fretwork", "territory": "territory_palm_fronds", "chip": "pieces_pink_conch", "shape": "shape_seashell", "icons": "music", "aura": "aura_sea_spray", "glow": "glow_rolling_surf", "trail": "trail_bubbles", "kill": "kill_confetti", "ambience": "ambience_hummingbirds",
 		"toppers": ["topper_steel_pan", "topper_pastel_cottage", "topper_palm_hammock"]},
+	"fb_world_australia": {"name": "Red Dust Days", "theme": "world_australia",
+		"arena": "outback_station", "board": "board_wattle_gum", "territory": "territory_red_sand", "chip": "pieces_opal", "shape": "shape_gem", "icons": "safari", "aura": "aura_sunset_haze", "glow": "glow_meadow", "trail": "trail_paw_prints", "kill": "kill_star_shower", "ambience": "ambience_kangaroo_hop",
+		"toppers": ["topper_kangaroo", "topper_koala", "topper_queenslander"]},
 }
 
 

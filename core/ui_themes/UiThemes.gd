@@ -46,7 +46,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -54,7 +54,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -2055,6 +2055,42 @@ const THEMES := {
 			"tint_top": Color("18a8b0"), "tint_top_a": 0.28, "tint_bottom": Color("fff9ee"),
 			"tint_bottom_a": 0.72, "accent": Color("e04a3a"), "accent2": Color("f8c830"),
 			"card": Color("fff9ee"),
+		},
+	},
+	"outback_sun": {
+		"name": "Outback Sun",
+		"blurb": "Red earth, gum green and wattle gold.",
+		"desc": "Red-earth ochre and gum-leaf green with wattle gold and big-sky blue on sand, and a broad, sturdy small-caps display face like a roadhouse sign.",
+		"rarity": "legendary", "collection": "world_australia", "swatch": [Color("b8501e"), Color("fdf5e8"), Color("4a7a6a")],
+		"colors": {
+			"ink": Color("2a1a14"), "paper": Color("fdf5e8"), "surface": Color("ffffff"), "muted": Color("5a4a40"),
+			"line": Color("2a1a14"), "outline": Color("2a1a14"), "yellow": Color("f4b82a"), "red": Color("b0341a"),
+			"silver": Color("e0d6c8"), "focus": Color("b8501e"), "glow": Color("fdf5e8"), "title": Color("fdf5e8"),
+			"title_outline": Color("8a3a1a"), "page": Color("f6ebdc"),
+		},
+		"buttons": {
+			"Primary": [Color("b0461a"), Color("ffffff")], "Secondary": [Color("3e6e5e"), Color("ffffff")],
+			"Accent": [Color("f4b82a"), Color("2a1a14")], "Success": [Color("2a7a3a"), Color("ffffff")],
+			"Danger": [Color("8a1a14"), Color("ffffff")], "Ghost": [Color("fdf5e8"), Color("2a1a14")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "bowlbyonesc/BowlbyOneSC-Regular.ttf", "scale": 0.8},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 10, "button_border": 3, "button_line": Color("2a1a14"), "lip": 5,
+			"text_outline": 0, "card_radius": 14, "card_border": 3, "card_shadow": [0.4, Vector2(0, 7), 2],
+			"shadow_color": Color("8a3a1a"), "row_radius": 10, "row_border": 2, "row_line": Color("ecdcc8"),
+			"bar_radius": 12, "bar_border": 3, "field_radius": 10, "field_border": 2, "pill_radius": 999,
+			"pill_border": 2, "tip_radius": 10, "title_outline": 12, "title_shadow": [0.5, 5], "title_shadow_color": Color("f4b82a"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "ring", "plate_fill": Color("b0461a"), "plate_line": Color("f4b82a")},
+		"dashboard": {
+			"label": "Outback Sun", "deco": "sun",
+			"tint_top": Color("c8642a"), "tint_top_a": 0.28, "tint_bottom": Color("fdf5e8"),
+			"tint_bottom_a": 0.72, "accent": Color("3e6e5e"), "accent2": Color("f4b82a"),
+			"card": Color("fdf5e8"),
 		},
 	},
 }

@@ -720,6 +720,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("0f6e72")],
 		"sky_top": Color("3aa0e8"), "sky_horizon": Color("e8f8ff"), "ambient": Color("f4f6f2"),
 	},
+	"board_wattle_gum": {
+		"name": "Wattle & Gum", "rarity": "epic", "collection": "world_australia", "desc": "Cream squares with a sprig of golden wattle puffs, grey-green gum leaves and a fluffy red gum blossom.",
+		"swatch": [Color("fdf3dc"), Color("f4c020"), Color("7a9a7a"), Color("d8302a")],
+		"frame": Color("b0461a"), "bed": Color("3a2014"), "tile_a": Color("fdf3dc"), "tile_b": Color("f8ecd2"),
+		"divider": Color("f4b82a"), "glow": 0.0, "tile_pattern": "wattle_gum", "tile_shine": 0.2,
+		"pattern_colors": [Color("f4c020"), Color("e8a818"), Color("7a9a7a"), Color("d8302a"), Color("6a5040")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("6a2a10")],
+		"sky_top": Color("3a8ae0"), "sky_horizon": Color("ffe8c8"), "ambient": Color("f8eee2"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1220,6 +1229,12 @@ const TERRITORIES := {
 		"swatch": [Color("3a9a4a"), Color("f4e0b0"), Color("ff9ab0")],
 		"tile_a": Color("f4e0b0"), "tile_b": Color("eed8a8"), "pattern": "palm_fronds",
 		"pattern_colors": [Color("3a9a4a"), Color("5ab858"), Color("2a6a3a"), Color("ff9ab0"), Color("c86a7a")],
+	},
+	"territory_red_sand": {
+		"name": "Red Sand", "rarity": "rare", "collection": "world_australia", "desc": "Rippled red desert sand with pebbles and spiky tufts of gold-green spinifex.",
+		"swatch": [Color("d07a48"), Color("a8502e"), Color("c8b860")],
+		"tile_a": Color("d07a48"), "tile_b": Color("c87244"), "pattern": "red_sand",
+		"pattern_colors": [Color("a8502e"), Color("c8b860"), Color("8a9a4a"), Color("ffffff"), Color("ffffff")],
 	},
 }
 
@@ -1906,6 +1921,14 @@ const PIECE_SKINS := {
 			"pattern": "conch", "pattern_colors": [Color("e8908a"), Color("fbeee6")]},
 		"black": {"body": Color("9a3040"), "base": Color("f8c830"), "ink": Color("fff0e8"), "label": Color("ffffff"), "label_outline": Color("3a0a14"), "shine": 0.95,
 			"pattern": "conch", "pattern_colors": [Color("6a1a28"), Color("c8606a")]},
+	},
+	"pieces_opal": {
+		"name": "Opal", "rarity": "epic", "collection": "world_australia", "desc": "Polished opal with patches of fire, green, blue and violet flashing through it: milky white, or black opal.",
+		"swatch": [Color("eef2f4"), Color("2ab8a0"), Color("4a6ae8"), Color("1d1a26")],
+		"white": {"body": Color("eaeef2"), "base": Color("b0461a"), "ink": Color("2a1a14"), "label": Color("2a1a14"), "label_outline": Color("ffffff"), "shine": 0.95,
+			"pattern": "opal", "pattern_colors": [Color("8ad8ff"), Color("9af0b8"), Color("ffb0d8"), Color("ffd890"), Color("b8a8ff")]},
+		"black": {"body": Color("1d1a26"), "base": Color("f4b82a"), "ink": Color("f0f4ff"), "label": Color("ffffff"), "label_outline": Color("0a0a12"), "shine": 0.95,
+			"pattern": "opal", "pattern_colors": [Color("2a7aff"), Color("2ad8a0"), Color("ff4a8a"), Color("ff9a2a"), Color("8a4aff")]},
 	},
 }
 

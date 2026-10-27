@@ -150,7 +150,7 @@ func _bake(category: String, slug: String) -> void:
 			fx.set("_flock_start", float(fx.get("_time")) - float(fx.get("_flock_time")) * 0.35)
 		if fx != null and slug in ["ambience_army_march", "ambience_parade", "ambience_villagers",
 				"ambience_jeepney_traffic", "ambience_penguin_parade", "ambience_ant_trail", "ambience_dragon_dance", "ambience_higantes", "ambience_turkey_stroll",
-				"ambience_gondola_glide", "ambience_toy_railway", "ambience_sheep_stroll", "ambience_moose_wander", "ambience_hayride", "ambience_colectivos", "ambience_llama_trek"]:
+				"ambience_gondola_glide", "ambience_toy_railway", "ambience_sheep_stroll", "ambience_kangaroo_hop", "ambience_moose_wander", "ambience_hayride", "ambience_colectivos", "ambience_llama_trek"]:
 			fx.set("_time", 7.0)  # Walkers: well along the rim instead of just popping in.
 	if not ShopThumbs.is_clip(category):
 		_save(_grab(STILL), category, slug)
@@ -371,7 +371,7 @@ func _frame_camera(category: String, slug := "") -> void:
 	if category == "ambience":
 		if slug in ["ambience_villagers", "ambience_army_march", "ambience_parade",
 				"ambience_jeepney_traffic", "ambience_penguin_parade", "ambience_ant_trail", "ambience_dragon_dance", "ambience_higantes", "ambience_turkey_stroll",
-				"ambience_gondola_glide", "ambience_toy_railway", "ambience_sheep_stroll", "ambience_moose_wander", "ambience_hayride", "ambience_colectivos", "ambience_llama_trek"]:
+				"ambience_gondola_glide", "ambience_toy_railway", "ambience_sheep_stroll", "ambience_kangaroo_hop", "ambience_moose_wander", "ambience_hayride", "ambience_colectivos", "ambience_llama_trek"]:
 			_aim(Vector3(-2.3, 1.9, 4.6), Vector3(-4.74, 0.3, 1.6), 40.0)  # The left rim, where they march.
 		elif slug in ["ambience_birds", "ambience_bats", "ambience_butterflies", "ambience_paper_planes",
 				"ambience_balloons", "ambience_ufo", "ambience_clouds", "ambience_meteors", "ambience_aurora", "ambience_fireworks",

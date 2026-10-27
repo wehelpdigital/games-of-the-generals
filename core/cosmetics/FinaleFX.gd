@@ -235,6 +235,9 @@ const STYLES := {
 	"finale_condor_flight": {"name": "Condor Flight", "rarity": "epic", "collection": "world_peru", "act": "condor_flight",
 		"desc": "A great condor glides in low over the board on wings spread wide, banking this way and that, while your pieces hop and woven-colour confetti falls.",
 		"swatch": [Color("2a2428"), Color("fbfaf6"), Color("c8306a"), Color("4a8ae0")]},
+	"finale_tango_dip": {"name": "Tango Dip", "rarity": "epic", "collection": "world_argentina", "act": "tango_dip",
+		"desc": "A bandoneón plays a tango behind your army and your pieces pair up, step sharply side to side and finish in a dramatic dip, under a shower of red rose petals.",
+		"swatch": [Color("c8102e"), Color("1d1a22"), Color("e8c060"), Color("fbf6ee")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -2792,3 +2795,67 @@ func _act_condor_flight() -> void:
 		_hop(piece, 1.3 + (piece.position.x + 4.5) * 0.06, 0.32)
 	_after(0.6, func() -> void: _burst("leaf", body.position, 8, [Color("2a2428"), Color("4a4448")], 1.0, -0.6, 1.2, 0.2))
 	_rain("square", 36, [Color("c8306a"), Color("f2b42a"), Color("1a8a8a"), Color("f07a2a")], 2.2, 0.15, false, -1.0)
+
+
+func _act_tango_dip() -> void:
+	# A bandoneón plays behind the army, its bellows opening and closing; the pieces pair up, step
+	# sharply side to side on the beat and finish in a dramatic dip under falling rose petals.
+	var b := _back
+	# The bandoneón: two wooden ends with pearl buttons and a red-edged bellows between them that
+	# stretches as the ends draw apart. Turned a little so one end's buttons show.
+	var squeeze := Node3D.new()
+	add_child(squeeze)
+	squeeze.position = _center + Vector3(0.0, 1.3, -1.5 * b)
+	squeeze.rotation = Vector3(-0.2 * b, (0.0 if b > 0.0 else PI) + 0.45, 0.0)
+	_grow(squeeze, 0.05, 0.3, Vector3.ONE * 1.9)
+	var folds: Array = []
+	for k in 8:
+		var x := -0.25 + (k + 0.5) * 0.5 / 8.0
+		folds.append(PropKit.pt("1d1a22" if k % 2 == 0 else "2e2a34", ShapeKit.box(Vector3(0.34, 0.34, 0.0625), 0.02, 0.006), Vector3(x, 0.0, 0.0), Vector3(0.0, PI / 2.0, 0.0), 0.012))
+		folds.append(PropKit.pt("c8102e", ShapeKit.box(Vector3(0.352, 0.352, 0.012), 0.02, 0.003), Vector3(x + 0.031, 0.0, 0.0), Vector3(0.0, PI / 2.0, 0.0), 0.0))
+	var bellows := PropKit.model("finale_bandoneon_bellows", folds)
+	squeeze.add_child(bellows)
+	var ends: Array[Node3D] = []
+	for side: float in [-1.0, 1.0]:
+		var parts := [PropKit.pt("3a2418", ShapeKit.box(Vector3(0.4, 0.4, 0.14), 0.05, 0.014), Vector3.ZERO, Vector3(0.0, PI / 2.0, 0.0), 0.016),
+			PropKit.pt("e8c060", ShapeKit.box(Vector3(0.36, 0.36, 0.02), 0.04, 0.006), Vector3(side * 0.072, 0.0, 0.0), Vector3(0.0, PI / 2.0, 0.0), 0.0),
+			PropKit.pt("3a2418", ShapeKit.box(Vector3(0.32, 0.32, 0.02), 0.035, 0.006), Vector3(side * 0.08, 0.0, 0.0), Vector3(0.0, PI / 2.0, 0.0), 0.0)]
+		for k in 9:
+			parts.append(PropKit.pt("fbf6ee", ShapeKit.sphere(0.026, -1.0, 8), Vector3(side * 0.092, -0.09 + (k / 3) * 0.09, -0.09 + (k % 3) * 0.09), Vector3.ZERO, 0.0))
+		parts.append(PropKit.pt("c8102e", ShapeKit.box(Vector3(0.06, 0.3, 0.03), 0.01, 0.004), Vector3(side * 0.02, 0.0, 0.215), Vector3.ZERO, 0.006))
+		var end := PropKit.model("finale_bandoneon_end_%s" % ("l" if side < 0.0 else "r"), parts)
+		end.position.x = side * 0.32
+		squeeze.add_child(end)
+		ends.append(end)
+	var breathe := _tween()
+	breathe.tween_interval(0.3)
+	for n in 4:
+		breathe.tween_property(bellows, "scale:x", 2.2, 0.28).set_trans(Tween.TRANS_SINE)
+		breathe.parallel().tween_property(ends[0], "position:x", -0.62, 0.28).set_trans(Tween.TRANS_SINE)
+		breathe.parallel().tween_property(ends[1], "position:x", 0.62, 0.28).set_trans(Tween.TRANS_SINE)
+		breathe.tween_property(bellows, "scale:x", 1.0, 0.2).set_trans(Tween.TRANS_SINE)
+		breathe.parallel().tween_property(ends[0], "position:x", -0.32, 0.2).set_trans(Tween.TRANS_SINE)
+		breathe.parallel().tween_property(ends[1], "position:x", 0.32, 0.2).set_trans(Tween.TRANS_SINE)
+	for k in 5:
+		_after(0.4 + k * 0.4, func() -> void:
+			_burst("note", _center + Vector3(randf_range(-1.2, 1.2), 2.2, -1.5 * b), 6, [Color("1d1a22"), Color("c8102e"), Color("e8c060")], 1.4, 0.5, 1.3, 0.24, 70.0))
+	for i in _pieces.size():
+		var piece: Piece3D = _pieces[i]
+		var lead := i % 2 == 0
+		var rig := piece.rig()
+		var steps := _tween()
+		steps.tween_interval(0.3)
+		for n in 4:
+			var dir := (1.0 if n % 2 == 0 else -1.0) * (1.0 if lead else -1.0)
+			steps.tween_property(rig, "position:x", dir * 0.12, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			steps.parallel().tween_property(rig, "rotation:z", -dir * 0.12, 0.1)
+			steps.tween_interval(0.24)
+		steps.tween_property(rig, "position:x", 0.0, 0.1)
+		steps.tween_property(rig, "rotation:z", 0.55 if lead else -0.55, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		steps.parallel().tween_property(rig, "position:y", 0.08 if lead else 0.0, 0.22)
+		steps.tween_interval(0.4)
+		steps.tween_property(rig, "rotation:z", 0.0, 0.25)
+		steps.parallel().tween_property(rig, "position:y", 0.0, 0.25)
+	_after(1.9, func() -> void:
+		_burst("petal", _center + Vector3(0.0, 1.0, 0.0), 50, [Color("c8102e"), Color("e8243a"), Color("8a0a1e")], 2.6, -1.2, 1.2, 0.22))
+	_rain("petal", 30, [Color("c8102e"), Color("e8243a"), Color("8a0a1e")], 2.2, 0.18, false, -0.9)

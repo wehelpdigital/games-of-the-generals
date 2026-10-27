@@ -209,6 +209,9 @@ const BOARDS := {
 	"fb_world_peru": {"name": "Highland Market", "theme": "world_peru",
 		"arena": "andean_terraces", "board": "board_llama_weave", "territory": "territory_manta_stripes", "chip": "pieces_alpaca_fleece", "shape": "shape_hex", "icons": "classic", "aura": "aura_music", "glow": "glow_meadow", "trail": "trail_paw_prints", "kill": "kill_confetti", "ambience": "ambience_llama_trek",
 		"toppers": ["topper_alpaca", "topper_reed_boat", "topper_panpipes"]},
+	"fb_world_argentina": {"name": "Port Tango", "theme": "world_argentina",
+		"arena": "tango_harbour", "board": "board_filete_scroll", "territory": "territory_jacaranda", "chip": "pieces_painted_tin", "shape": "shape_classic", "icons": "music", "aura": "aura_spotlight", "glow": "glow_marquee", "trail": "trail_star_steps", "kill": "kill_star_shower", "ambience": "ambience_colectivos",
+		"toppers": ["topper_tin_house", "topper_bandoneon", "topper_jacaranda"]},
 }
 
 

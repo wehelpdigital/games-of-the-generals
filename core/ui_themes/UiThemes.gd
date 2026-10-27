@@ -46,7 +46,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -54,7 +54,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -1909,6 +1909,43 @@ const THEMES := {
 			"tint_top": Color("c8306a"), "tint_top_a": 0.26, "tint_bottom": Color("fdf6ea"),
 			"tint_bottom_a": 0.72, "accent": Color("1a8a8a"), "accent2": Color("f2b42a"),
 			"card": Color("fdf6ea"),
+		},
+	},
+	"filete": {
+		"name": "Filete",
+		"blurb": "Painted-sign red, gold and green on cream.",
+		"desc": "Cream like an old shop sign, painted in tango red, sky blue, leaf green and gold with crisp black lines and printed shadows, and a hand-lettered script from a Buenos Aires type foundry.",
+		"rarity": "legendary", "collection": "world_argentina", "swatch": [Color("c8102e"), Color("fbf4e6"), Color("f2c230")],
+		"colors": {
+			"ink": Color("1d1a1a"), "paper": Color("fbf4e6"), "surface": Color("ffffff"), "muted": Color("4e4846"),
+			"line": Color("1d1a1a"), "outline": Color("1d1a1a"), "yellow": Color("f2c230"), "red": Color("b80e28"),
+			"silver": Color("dcd8d0"), "focus": Color("c8102e"), "glow": Color("fbf4e6"), "title": Color("f2c230"),
+			"title_outline": Color("1d1a1a"), "page": Color("f2eadc"),
+		},
+		"buttons": {
+			"Primary": [Color("c8102e"), Color("ffffff")], "Secondary": [Color("1f5fa8"), Color("ffffff")],
+			"Accent": [Color("f2c230"), Color("1d1a1a")], "Success": [Color("1f7a3a"), Color("ffffff")],
+			"Danger": [Color("8a1420"), Color("ffffff")], "Ghost": [Color("fbf4e6"), Color("1d1a1a")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "oleoscript/OleoScript-Bold.ttf", "scale": 0.96},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "ink", "button_radius": 10, "button_border": 2, "lip": 0, "text_outline": 0,
+			"button_shadow": [0.85, Vector2(3, 3), 1], "card_radius": 16, "card_border": 3,
+			"card_shadow": [0.8, Vector2(5, 6), 1], "hand_cut": true, "row_radius": 12, "row_border": 2,
+			"bar_radius": 14, "bar_border": 2, "field_radius": 8, "field_border": 2, "pill_radius": 999,
+			"pill_border": 2, "tip_radius": 8, "title_outline": 12, "title_shadow": [0.7, 5],
+			"title_shadow_color": Color("c8102e"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "crest", "plate_fill": Color("1d1a1a"), "plate_line": Color("f2c230")},
+		"dashboard": {
+			"label": "Filete", "deco": "lights",
+			"tint_top": Color("1f5fa8"), "tint_top_a": 0.24, "tint_bottom": Color("fbf4e6"),
+			"tint_bottom_a": 0.74, "accent": Color("c8102e"), "accent2": Color("f2c230"),
+			"card": Color("fbf4e6"),
 		},
 	},
 }

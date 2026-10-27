@@ -10,10 +10,10 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave"]
+	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
-	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece"]
+	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin"]
 const HALF: Array = []
 
 
@@ -1355,3 +1355,72 @@ static func _px_fleece(u: float, v: float, _x: int, _y: int) -> int:
 	if curl > 0.75 and L._vd1 > 0.02:
 		return L._px(1, 1.05)
 	return L._px(0, 0.9 + 0.24 * lit)
+
+
+# --- Argentina ------------------------------------------------------------------------------------
+
+# Filete: black tiles painted like an old sign: a gold border with a fine line inside it, a curling
+# leaf scroll in each corner, shaded with a white highlight, and a little flower in the middle; the
+# scrolls swap red and green from tile to tile.
+static func _tile_filete(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	s += F.rect(12, 12, 104, 104, 8, "none", 0.0, "stroke=\"%s\" stroke-width=\"4\"" % c[2])
+	s += F.rect(19, 19, 90, 90, 5, "none", 0.0, "stroke=\"%s\" stroke-width=\"1.4\" stroke-opacity=\"0.7\"" % c[7])
+	var swap := (cx + cy) % 2 == 1
+	var scroll := "M-6 -6 C 14 -10, 32 2, 30 18 C 29 30, 17 33, 13 25 C 10 19, 16 14, 21 17"
+	var leaf := "M-4 -2 C 4 8, 6 16, 1 25"
+	var corners := [Vector2(25, 25), Vector2(103, 25), Vector2(103, 103), Vector2(25, 103)]
+	for k in 4:
+		var corner: Vector2 = corners[k]
+		var main := c[1] if (k % 2 == 0) != swap else c[3]
+		var g := F.inked(leaf, c[4], 4.5, 1.6)
+		g += F.inked(scroll, main, 7.0, 2.0)
+		g += F.line(scroll, c[7], 1.5, "stroke-opacity=\"0.8\"")
+		g += F.circle(Vector2(21, 17), 2.6, c[2], 1.2)
+		s += "<g transform=\"translate(%s %s) rotate(%s)\">%s</g>" % [F.f(corner.x), F.f(corner.y), F.f(k * 90.0), g]
+	for p: Vector2 in [Vector2(64, 19), Vector2(109, 64), Vector2(64, 109), Vector2(19, 64)]:
+		s += F.path(F.poly([p + Vector2(0, -4), p + Vector2(4, 0), p + Vector2(0, 4), p + Vector2(-4, 0)]), c[2], 1.0)
+	var o := Vector2(64, 64)
+	for k in 6:
+		s += F.ellipse(L._polar(o, 9.0, k * 60.0), Vector2(8.0, 4.6), c[5] if swap else c[2], 1.4, k * 60.0)
+	s += F.circle(o, 5.0, c[3] if swap else c[1], 1.4)
+	s += F.circle(o, 1.8, c[7])
+	return s
+
+
+# Jacaranda: clusters of violet trumpet flowers with white throats and feathery green leaves over a
+# soft lilac ground strewn with fallen petals.
+static func _svg_jacaranda(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(9, 41, 0.95):
+		s += L._place(F.ellipse(Vector2.ZERO, Vector2(4.6, 2.6), c[2], 1.0), p[0], p[1], 6, float(p[2]) * 360.0)
+	for p: Array in L._scatter(3, 77, 0.9):
+		var leaf := F.line("M-27 0 L27 0", c[3], 2.2)
+		for k in 7:
+			var x := -22.0 + k * 7.2
+			leaf += F.ellipse(Vector2(x, -5), Vector2(4.6, 2.2), c[3], 1.0, -30.0) + F.ellipse(Vector2(x, 5), Vector2(4.6, 2.2), c[3], 1.0, 30.0)
+		s += L._place(leaf, p[0], p[1], 30, float(p[2]) * 360.0)
+	for p: Array in L._scatter(4, 13, 0.85):
+		var cluster := ""
+		for k in 7:
+			var at := L._polar(Vector2.ZERO, 0.0 if k == 0 else 11.5, k * 60.0)
+			cluster += F.ellipse(at, Vector2(7.6, 6.2), c[1] if k % 2 == 0 else c[4], 1.5)
+			cluster += F.circle(at + Vector2(1.6, -1.2), 2.2, c[7])
+		s += L._place(cluster, p[0], p[1], 22, float(p[2]) * 360.0)
+	return s
+
+
+# Painted tin: corrugated sheets nailed up in patches of every colour, like a port house: ribbed,
+# with dark seams between the sheets and rivet heads along them.
+static func _px_painted_tin(u: float, v: float, _x: int, _y: int) -> int:
+	var col := int(floorf(u * 5.0))
+	var lv := v + L._h(col, 3) * 0.6
+	var row := int(floorf(lv * 3.0)) % 3
+	var lu := fposmod(u * 5.0, 1.0)
+	var lr := fposmod(lv * 3.0, 1.0)
+	if lu < 0.03 or lu > 0.97 or lr < 0.025:
+		return L._px(6, 1.0)
+	if (lr > 0.93 or lr < 0.07) and absf(fposmod(lu * 6.0, 1.0) - 0.5) < 0.1:
+		return L._px(7, 0.92)
+	var slot := 1 + int(L._h(col + 11, row + 5) * 5.0) % 5
+	return L._px(slot, 0.9 + 0.14 * (0.5 + 0.5 * sin(u * TAU * 40.0)))

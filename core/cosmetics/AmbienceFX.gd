@@ -242,6 +242,9 @@ const STYLES := {
 	"ambience_llama_trek": {"name": "Llama Trek", "rarity": "epic", "collection": "world_peru",
 		"desc": "Llamas in coloured ear tassels and striped packs amble round the edge of your half, stopping now and then to look about, while panpipe notes drift up.",
 		"swatch": [Color("f4ecdc"), Color("8a5a3a"), Color("c8306a"), Color("1a8a8a")]},
+	"ambience_colectivos": {"name": "Colectivos", "rarity": "epic", "collection": "world_argentina",
+		"desc": "Little city buses painted in bright colours with golden scrollwork trundle round the edge of your half, headlights on, while violet jacaranda petals drift down.",
+		"swatch": [Color("d8302a"), Color("f2c230"), Color("2a74c0"), Color("a07ae0")]},
 }
 
 
@@ -510,6 +513,8 @@ func _ready() -> void:
 			_sheep_stroll()
 		"ambience_bazaar_lamps":
 			_bazaar_lamps()
+		"ambience_colectivos":
+			_colectivos()
 		"ambience_llama_trek":
 			_llama_trek()
 		"ambience_plum_snow":
@@ -3648,3 +3653,40 @@ func _llama_trek() -> void:
 		var node := PropKit.model("trek_llama_%d" % i, parts)
 		_actor(node, _tick_sheep, {"speed": 0.22, "offset": 3.4 - i * 1.4, "phase": i * 1.9})
 	_rising("note", 10, 0.16, [Color("c8306a"), Color("1a8a8a"), Color("f2b42a")], 0.3)
+
+
+## Colectivos: little city buses in bright colours with golden scrollwork trundle round the rim of your
+## half with their headlights on, while violet jacaranda petals drift down.
+func _colectivos() -> void:
+	var looks := [["d8302a", "f2c230"], ["2a74c0", "fbf8f0"], ["2a9a5a", "f2c230"]]
+	for i in looks.size():
+		var body: String = looks[i][0]
+		var trim: String = looks[i][1]
+		var parts := [
+			PropKit.pt(body, ShapeKit.box(Vector3(0.2, 0.15, 0.5), 0.03, 0.01), Vector3(0, 0.14, 0), Vector3.ZERO, 0.012),
+			PropKit.pt("fbf8f0", ShapeKit.box(Vector3(0.205, 0.035, 0.49), 0.015, 0.006), Vector3(0, 0.23, 0), Vector3.ZERO, 0.01),
+			PropKit.pt("2a2630", ShapeKit.box(Vector3(0.16, 0.06, 0.01), 0.01, 0.002), Vector3(0, 0.18, -0.252), Vector3.ZERO, 0.0),
+			PropKit.pt("ffe8a0|g2.0", ShapeKit.sphere(0.018, -1.0, 8), Vector3(0.065, 0.1, -0.252), Vector3.ZERO, 0.004),
+			PropKit.pt("ffe8a0|g2.0", ShapeKit.sphere(0.018, -1.0, 8), Vector3(-0.065, 0.1, -0.252), Vector3.ZERO, 0.004),
+			PropKit.pt("1d1a22", ShapeKit.box(Vector3(0.21, 0.03, 0.01), 0.008, 0.002), Vector3(0, 0.07, -0.252), Vector3.ZERO, 0.004),
+		]
+		for side: float in [-1.0, 1.0]:
+			parts.append(PropKit.pt("2a2630", ShapeKit.box(Vector3(0.01, 0.055, 0.36), 0.01, 0.002), Vector3(side * 0.102, 0.18, 0.02), Vector3.ZERO, 0.0))
+			parts.append(PropKit.pt(trim, ShapeKit.box(Vector3(0.01, 0.014, 0.46), 0.004, 0.001), Vector3(side * 0.103, 0.115, 0.0), Vector3.ZERO, 0.0))
+			for k in 4:
+				parts.append(PropKit.pt(["f2c230", "d8302a", "2a9a5a", "fbf8f0"][(k + i) % 4], ShapeKit.sphere(0.012, -1.0, 6), Vector3(side * 0.104, 0.095, -0.15 + k * 0.1), Vector3.ZERO, 0.0))
+			for z: float in [-0.15, 0.15]:
+				parts.append(PropKit.pt("1d1a22", ShapeKit.cylinder(0.04, 0.04, 0.03, 12), Vector3(side * 0.09, 0.045, z), Vector3(0, 0, PI / 2.0), 0.008))
+		var bus := PropKit.model("colectivo_%d" % i, parts)
+		_actor(bus, _tick_colectivo, {"speed": 0.42, "offset": 1.4 - i * 3.0})
+	var petals := _fall("petal", false, 22, 0.16, [Color("a07ae0"), Color("8a62d0"), Color("c8a8f0")], 0.45, Vector3(0.5, 0.0, 0.0), 220.0)
+	petals.position.y = 4.0
+
+
+func _tick_colectivo(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var length := _rim_length()
+	var along := fposmod(t * float(actor["speed"]) + float(actor["offset"]), length + 3.0) - 1.5
+	_place_on_rim(node, along, true, 0.0)
+	node.scale = node.scale * (2.1 / PEOPLE_SCALE)
+	node.position.y += 0.012 * absf(sin(t * 9.0 + float(actor["offset"])))

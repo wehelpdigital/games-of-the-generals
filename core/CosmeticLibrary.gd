@@ -684,6 +684,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("5a1430")],
 		"sky_top": Color("4a8ae0"), "sky_horizon": Color("e0f0ff"), "ambient": Color("f4f0ea"),
 	},
+	"board_filete_scroll": {
+		"name": "Filete Scroll", "rarity": "epic", "collection": "world_argentina", "desc": "Black squares painted like an old shop sign: a gold border, curling leaf scrolls in red and green with white highlights, and a little flower in the middle.",
+		"swatch": [Color("1d1a1a"), Color("f2c230"), Color("c8102e"), Color("2a9a5a")],
+		"frame": Color("c8102e"), "bed": Color("1d1a1a"), "tile_a": Color("1d1a1a"), "tile_b": Color("231e1e"),
+		"divider": Color("f2c230"), "glow": 0.0, "tile_pattern": "filete", "tile_shine": 0.45,
+		"pattern_colors": [Color("d8202e"), Color("f2c230"), Color("2a9a5a"), Color("3a8ad8"), Color("f08aa8")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("8a0a1e")],
+		"sky_top": Color("6aa8e8"), "sky_horizon": Color("ffe8d0"), "ambient": Color("f6eee6"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1160,6 +1169,12 @@ const TERRITORIES := {
 		"swatch": [Color("d8302a"), Color("c8306a"), Color("1a8a8a")],
 		"tile_a": Color("d8302a"), "tile_b": Color("d02c28"), "pattern": "manta",
 		"pattern_colors": [Color("c8306a"), Color("f2b42a"), Color("1a8a8a"), Color("f07a2a"), Color("3a1a14")],
+	},
+	"territory_jacaranda": {
+		"name": "Jacaranda Bloom", "rarity": "rare", "collection": "world_argentina", "desc": "Clusters of violet trumpet flowers with white throats and feathery green leaves, with fallen petals all around.",
+		"swatch": [Color("a07ae0"), Color("e8e0f4"), Color("5a9a48")],
+		"tile_a": Color("e8e0f2"), "tile_b": Color("e2daee"), "pattern": "jacaranda",
+		"pattern_colors": [Color("8a62d0"), Color("c0a8ec"), Color("5a9a48"), Color("a07ae0"), Color("4a3a34")],
 	},
 }
 
@@ -1814,6 +1829,14 @@ const PIECE_SKINS := {
 			"pattern": "fleece", "pattern_colors": [Color("b89e7a")]},
 		"black": {"body": Color("6a4a34"), "base": Color("1a8a8a"), "ink": Color("fff0d8"), "label": Color("ffffff"), "label_outline": Color("2a1408"), "shine": 0.1,
 			"pattern": "fleece", "pattern_colors": [Color("2e1c10")]},
+	},
+	"pieces_painted_tin": {
+		"name": "Painted Tin", "rarity": "epic", "collection": "world_argentina", "desc": "Corrugated tin sheets nailed up in patches of colour like a port house: sunny pastels, or deep red, green and navy.",
+		"swatch": [Color("f2c230"), Color("7ac0e8"), Color("d8302a"), Color("1f3a6a")],
+		"white": {"body": Color("f4ecd8"), "base": Color("c8102e"), "ink": Color("1d1a1a"), "label": Color("1d1a1a"), "label_outline": Color("ffffff"), "shine": 0.5,
+			"pattern": "painted_tin", "pattern_colors": [Color("f2c230"), Color("7ac0e8"), Color("f0a0b8"), Color("9ad8a8"), Color("fbf8f0")]},
+		"black": {"body": Color("3a2a2a"), "base": Color("f2c230"), "ink": Color("fff0d8"), "label": Color("ffffff"), "label_outline": Color("1d1a1a"), "shine": 0.5,
+			"pattern": "painted_tin", "pattern_colors": [Color("a81e24"), Color("1f6a4a"), Color("1f3a6a"), Color("8a4a1e"), Color("2a2630")]},
 	},
 }
 

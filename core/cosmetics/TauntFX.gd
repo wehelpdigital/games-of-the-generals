@@ -223,6 +223,8 @@ const STYLES := {
 		"swatch": [Color("c8843a"), Color("f6e6b8"), Color("8a4a1e")]},
 	"yarn_bomb": {"name": "Yarn Bomb", "rarity": "rare", "collection": "world_peru", "desc": "A big ball of alpaca yarn bounces onto their side and rolls away, unwinding a woven stripe across the squares and shedding pompoms. YARN BOMB!",
 		"swatch": [Color("c8306a"), Color("f2b42a"), Color("1a8a8a")]},
+	"empanada_toss": {"name": "Empanada Toss", "rarity": "rare", "collection": "world_argentina", "desc": "A golden empanada with a crimped edge lands on their side, bounces twice and lets off a puff of steam, scattering crumbs. YUM!",
+		"swatch": [Color("d8964a"), Color("c07a34"), Color("fbf8f0")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -302,6 +304,7 @@ const WORDS := {
 	"hurley_whack": ["WHACK!", Color("ffffff")],
 	"simit_toss": ["SIMIT!", Color("f0c060")],
 	"yarn_bomb": ["YARN BOMB!", Color("ff6aa8")],
+	"empanada_toss": ["YUM!", Color("f2c070")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -498,6 +501,7 @@ func _land() -> void:
 		"hat_frisbee": _splat_hat()
 		"dragon_dance": _splat_dragon_dance()
 		"simit_toss": _splat_simit()
+		"empanada_toss": _splat_empanada()
 		"yarn_bomb": _splat_yarn()
 		"hurley_whack": _splat_hurley()
 		"clog_clomp": _splat_clog()
@@ -2245,6 +2249,8 @@ func _build_more(root: Node3D, slug: String) -> void:
 			for k in 7:
 				_part(root, _torus(0.19, 0.205), Color("e8508a"), Vector3.ZERO, Vector3(k * 0.45, k * 0.9, 0.3 + k * 0.2), Vector3.ONE, 0.0, 0.3)
 			_part(root, _capsule(0.018, 0.2), Color("c8306a"), Vector3(0.12, -0.16, 0.0), Vector3(0.0, 0.0, 1.1), Vector3.ONE, 1.15, 0.3)
+		"empanada_toss":
+			_empanada(root)
 		"dragon_dance":
 			_dragon_head(root)
 		"hat_frisbee":
@@ -3859,3 +3865,38 @@ func _splat_yarn() -> void:
 		if is_inside_tree():
 			_particles(end + Vector3(0.0, 0.25, 0.0), 18, _circle_mesh(0.05), [Color("c8306a"), Color("f2b42a"), Color("1a8a8a"), Color("f07a2a")], Vector2(1.0, 2.2), {"spread": 75.0}))
 	_particles(target_local + Vector3(0.0, 0.2, 0.0), 12, _circle_mesh(0.04), [Color("c8306a"), Color("f2b42a")], Vector2(0.8, 1.6), {"spread": 70.0})
+
+
+## An empanada: a puffy golden half-moon pastry with a twisted, crimped edge, lying flat.
+func _empanada(root: Node3D) -> void:
+	var pie := Node3D.new()
+	pie.rotation.x = -PI * 0.5
+	root.add_child(pie)
+	var moon := PackedVector2Array()
+	for k in 17:
+		var ang := PI * k / 16.0
+		moon.append(Vector2(cos(ang) * 0.24, sin(ang) * 0.17 - 0.06))
+	_part(pie, InsigniaFactory.beveled_prism(moon, 0.11, 0.045, 0.0, true), Color("dca05a"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.06, 0.5)
+	for k in 13:
+		var ang := PI * (k + 0.5) / 13.0
+		_part(pie, _sphere(0.03), Color("c07a34"), Vector3(cos(ang) * 0.235, sin(ang) * 0.165 - 0.06, 0.0), Vector3(0.0, 0.0, ang + 0.6), Vector3(1.5, 0.75, 1.1), 1.1, 0.5)
+	_part(pie, _sphere(0.07), Color("f2c880"), Vector3(-0.04, 0.0, 0.05), Vector3.ZERO, Vector3(1.4, 0.7, 0.2), 0.0, 0.8)
+
+
+## Empanada: it bounces twice, lets off a puff of steam and scatters crumbs.
+func _splat_empanada() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU), 0.08, 1.6)
+	var bounce := create_tween()
+	bounce.tween_interval(0.3)
+	for k in 2:
+		bounce.tween_property(_proj, "position:y", 0.34 - k * 0.14, 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		bounce.tween_property(_proj, "position:y", 0.08, 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		bounce.tween_property(_proj, "scale", Vector3(1.8, 1.3, 1.8), 0.05)
+		bounce.tween_property(_proj, "scale", Vector3.ONE * 1.6, 0.1)
+	for k in 3:
+		get_tree().create_timer(0.85 + k * 0.25).timeout.connect(func() -> void:
+			if is_inside_tree():
+				_particles(target_local + Vector3(0.0, 0.2, 0.0), 5, _circle_mesh(0.07), [Color(1.0, 1.0, 1.0, 0.75)], Vector2(0.3, 0.6),
+					{"gravity": Vector3(0.0, 0.7, 0.0), "spread": 20.0, "lifetime": 1.0, "explosiveness": 0.4}))
+	_particles(target_local + Vector3(0.0, 0.1, 0.0), 16, _circle_mesh(0.03), [Color("f0c070"), Color("d8964a"), Color("fbf0d8")], Vector2(0.8, 1.8), {"spread": 80.0, "lifetime": 0.8})
+	_dots(Color("e8b060"), 12, 0.38, Vector2(0.012, 0.024))

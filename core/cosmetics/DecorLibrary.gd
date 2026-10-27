@@ -399,6 +399,10 @@ const STYLES := {
 		"desc": "A jug and two glasses of deep purple corn drink on a woven cloth, a cob of purple corn, cinnamon and a slice of lime.", "swatch": [Color("5a1a4a"), Color("c8306a"), Color("8ac040")]},
 	"decor_picarones": {"name": "Picarones", "rarity": "rare", "collection": "world_peru", "r": 0.22,
 		"desc": "Golden sweet-potato doughnut rings on a plate, drizzled with dark syrup, with the syrup jug alongside.", "swatch": [Color("c8843a"), Color("6a2e14"), Color("1a8a8a")]},
+	"decor_mate_gourd": {"name": "Mate Gourd", "rarity": "common", "collection": "world_argentina", "r": 0.24,
+		"desc": "A gourd of mate with a silver rim and straw, a flask of hot water and a plate of alfajores.", "swatch": [Color("6a3a1a"), Color("6a9a3a"), Color("d8dce4")]},
+	"decor_asado_grill": {"name": "Asado Grill", "rarity": "rare", "collection": "world_argentina", "r": 0.24,
+		"desc": "A little iron grill over glowing coals with chorizos, a steak and a red pepper sizzling, and a bowl of chimichurri.", "swatch": [Color("2a2630"), Color("ff6a2a"), Color("9a2a1e")]},
 }
 
 static func exists(slug: String) -> bool:

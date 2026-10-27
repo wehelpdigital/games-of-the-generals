@@ -691,6 +691,16 @@ const ARENAS := {
 		"ground": {"pattern": 8, "a": Color("d4bc9c"), "b": Color("c8b090"), "c": Color("8a7458"), "scale": 0.55},
 		"particles": "",
 	},
+	"tango_harbour": {
+		"name": "Tango Harbour", "rarity": "legendary", "collection": "world_argentina",
+		"desc": "An old port street: two-storey houses of corrugated tin painted in patches of every colour, with balconies, shutters, painted signs and outside stairs, jacarandas in violet bloom, iron lamps and a brick grill, and past the cobbled quay little fishing boats, an old crane and the warehouses across the water.",
+		"swatch": [Color("d8302a"), Color("f2c230"), Color("2a74c0"), Color("a07ae0")],
+		"sky": [Color("5a98e0"), Color("ffe8d0"), Color("d8c8b8")], "ambient": Color("f6eee6"), "ambient_energy": 0.64,
+		"light": Color("fff0dc"), "light_energy": 0.26,
+		"fog": Color("e8e4e0"), "fog_range": Vector2(70.0, 200.0),
+		"ground": {"pattern": 8, "a": Color("aaa49a"), "b": Color("9c968c"), "c": Color("6a665e"), "scale": 0.6},
+		"particles": "",
+	},
 }
 
 

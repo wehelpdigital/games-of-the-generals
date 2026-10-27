@@ -31,6 +31,7 @@ const RECIPES := {
 	"emerald_hills": "_emerald_hills",
 	"balloon_valley": "_balloon_valley",
 	"andean_terraces": "_andean_terraces",
+	"tango_harbour": "_tango_harbour",
 }
 
 
@@ -3490,3 +3491,177 @@ static func _andean_terraces(a: Arena3D) -> void:
 		var at := Vector3(-70.0 + k * 23.0 + a._rng.randf_range(-5.0, 5.0), 0, -96.0 - a._rng.randf_range(0.0, 14.0))
 		snowy_peak(a, at, a._rng.randf_range(20.0, 28.0), a._rng.randf_range(14.0, 18.0), rock[k % 2], snow)
 	far_hills(a, [a._toon("at_hill_a", Color("8aa860"), 0.0), a._toon("at_hill_b", Color("a8a070"), 0.0)], 9, 70.0, 82.0, 6.0, 10.0, true)
+
+
+## A port house of corrugated tin facing along `yaw`: two storeys sheeted in patches of colour, a
+## tin roof, a balcony with an iron rail upstairs, shutters, a painted sign over the door, and on
+## some an outside stair up to the balcony.
+static func tin_house(a: Arena3D, at: Vector3, yaw: float, w: float, keys: Dictionary, sheets: Array, base: String, stair: bool) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var d := 4.6
+	var front := d * 0.5
+	var h := 6.2
+	a._put(base, a._box(Vector3(w, h, d)), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw)
+	var cols := maxi(3, int(w / 1.7))
+	var pw := w / cols
+	for row in 2:
+		for k in cols:
+			var x := -w * 0.5 + (k + 0.5) * pw
+			var y := h * 0.25 + row * h * 0.5
+			a._put(sheets[(k * 2 + row * 3 + int(absf(at.x))) % sheets.size()], a._box(Vector3(pw - 0.04, h * 0.5 - 0.06, 0.06)), a._at(at, hf, hs, Vector3(x, y, front + 0.03)), yaw)
+			for r in 3:
+				a._put(keys["seam"], a._box(Vector3(0.04, h * 0.5 - 0.2, 0.04)), a._at(at, hf, hs, Vector3(x - pw * 0.5 + (r + 0.75) * pw / 3.5, y, front + 0.07)), yaw)
+	a._put(keys["roof"], roof(w * 0.5 + 0.4, front + 0.5, [[front + 0.5, 1.1]]), at + Vector3(0, GROUND_Y + h, 0), yaw)
+	# Downstairs: a door, a window with shutters and a painted sign over the door.
+	a._put(keys["door"], a._box(Vector3(1.1, 2.2, 0.14)), a._at(at, hf, hs, Vector3(-w * 0.22, 1.1, front + 0.08)), yaw)
+	a._put(keys["sign"], a._box(Vector3(1.8, 0.6, 0.1)), a._at(at, hf, hs, Vector3(-w * 0.22, 2.65, front + 0.1)), yaw)
+	a._put(keys["gold"], a._box(Vector3(1.86, 0.08, 0.12)), a._at(at, hf, hs, Vector3(-w * 0.22, 2.95, front + 0.1)), yaw)
+	a._put(keys["gold"], a._box(Vector3(1.86, 0.08, 0.12)), a._at(at, hf, hs, Vector3(-w * 0.22, 2.35, front + 0.1)), yaw)
+	for k in 3:
+		a._put(sheets[(k * 2 + 1) % sheets.size()], a._bead(0.16), a._at(at, hf, hs, Vector3(-w * 0.22 - 0.5 + k * 0.5, 2.65, front + 0.16)))
+	a._put(keys["glass"], a._box(Vector3(1.0, 1.1, 0.12)), a._at(at, hf, hs, Vector3(w * 0.2, 1.6, front + 0.08)), yaw)
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["shutter"], a._box(Vector3(0.5, 1.15, 0.1)), a._at(at, hf, hs, Vector3(w * 0.2 + side * 0.78, 1.6, front + 0.1)), yaw)
+	# Upstairs: a balcony with an iron rail, and French windows behind it.
+	var bw := w * 0.78
+	a._put(keys["wood"], a._box(Vector3(bw, 0.16, 1.1)), a._at(at, hf, hs, Vector3(0, 3.25, front + 0.55)), yaw)
+	a._put(keys["iron"], a._box(Vector3(bw, 0.08, 0.08)), a._at(at, hf, hs, Vector3(0, 4.25, front + 1.06)), yaw)
+	for k in 9:
+		a._put(keys["iron"], a._box(Vector3(0.05, 0.92, 0.05)), a._at(at, hf, hs, Vector3(-bw * 0.5 + 0.06 + k * (bw - 0.12) / 8.0, 3.8, front + 1.06)), yaw)
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["glass"], a._box(Vector3(0.8, 1.7, 0.12)), a._at(at, hf, hs, Vector3(side * w * 0.22, 4.3, front + 0.08)), yaw)
+		a._put(keys["shutter"], a._box(Vector3(0.4, 1.75, 0.1)), a._at(at, hf, hs, Vector3(side * w * 0.22 + side * 0.62, 4.3, front + 0.1)), yaw)
+	if stair:
+		# An outside stair climbing the side wall to the balcony.
+		var sx := w * 0.5 + 0.55
+		for k in 8:
+			a._put(keys["wood"], a._box(Vector3(1.0, 0.16, 0.5)), a._at(at, hf, hs, Vector3(sx, 0.4 + k * 0.4, front - 0.3 - k * 0.42)), yaw)
+		a._put(keys["iron"], a._tube([a._at(at, hf, hs, Vector3(sx + 0.48, 1.3, front - 0.2)), a._at(at, hf, hs, Vector3(sx + 0.48, 4.1, front - 3.4))], 0.05, 4), Vector3.ZERO)
+
+
+## A little fishing boat: a painted hull with a stripe, a cabin and a mast, afloat at `at`.
+static func port_boat(a: Arena3D, at: Vector3, yaw: float, s: float, hull: String, stripe: String, cabin: String, mast: String) -> void:
+	var outline := PackedVector2Array([Vector2(-0.9, -2.0), Vector2(0.9, -2.0), Vector2(1.05, 0.4), Vector2(0.7, 1.6), Vector2(0.0, 2.5), Vector2(-0.7, 1.6), Vector2(-1.05, 0.4)])
+	var turn := Basis(Vector3.UP, yaw)
+	a._put(hull, a._slab(outline, 0.9, 0.12), at + Vector3(0, GROUND_Y + 0.45 * s, 0), yaw, Vector3.ONE * s, Vector3(PI / 2.0, 0, 0))
+	a._put(stripe, a._slab(outline, 0.18, 0.04), at + Vector3(0, GROUND_Y + 0.72 * s, 0), yaw, Vector3(1.03, 1.03, 1.0) * s, Vector3(PI / 2.0, 0, 0))
+	a._put(cabin, a._box(Vector3(1.1, 0.9, 1.2) * s), at + turn * Vector3(0, 1.35, -0.6) * s + Vector3(0, GROUND_Y, 0), yaw)
+	a._put(stripe, a._box(Vector3(1.25, 0.14, 1.35) * s), at + turn * Vector3(0, 1.86, -0.6) * s + Vector3(0, GROUND_Y, 0), yaw)
+	a._put(mast, a._cyl(0.06 * s, 0.07 * s, 2.6 * s, 5), at + turn * Vector3(0, 2.1, 0.7) * s + Vector3(0, GROUND_Y, 0))
+
+
+## An old dockside crane in rusty red: a lattice tower, a long jib and a hook on its cable.
+static func dock_crane(a: Arena3D, at: Vector3, yaw: float, steel: String, dark: String) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var base := at + Vector3(0, GROUND_Y, 0)
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			a._put(steel, a._box(Vector3(0.25, 6.0, 0.25)), base + turn * Vector3(sx * 0.8, 3.0, sz * 0.8), yaw)
+	for k in 4:
+		a._put(steel, a._box(Vector3(1.85, 0.14, 0.14)), base + turn * Vector3(0, 1.2 + k * 1.5, 0.8), yaw)
+		a._put(steel, a._box(Vector3(1.85, 0.14, 0.14)), base + turn * Vector3(0, 1.2 + k * 1.5, -0.8), yaw)
+	a._put(dark, a._box(Vector3(2.2, 1.2, 2.2)), base + turn * Vector3(0, 6.6, 0), yaw)
+	a._put(steel, a._box(Vector3(0.35, 0.35, 8.0)), base + turn * Vector3(0, 7.6, -3.0), yaw, Vector3.ONE, Vector3(0.18, 0, 0))
+	a._put(dark, a._box(Vector3(0.06, 3.4, 0.06)), base + turn * Vector3(0, 6.2, -6.4), yaw)
+	a._put(dark, a._box(Vector3(0.5, 0.5, 0.5)), base + turn * Vector3(0, 4.4, -6.4), yaw)
+
+
+## A jacaranda: a dark, leaning trunk under a wide crown of violet blossom.
+static func jacaranda(a: Arena3D, at: Vector3, s: float, bark: String, blooms: Array) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var lean := Vector3(a._rng.randf_range(-0.6, 0.6), 0, a._rng.randf_range(-0.6, 0.6))
+	a._put(bark, a._tube([base, base + Vector3(0, 1.6, 0) * s + lean * 0.4, base + Vector3(0, 3.0, 0) * s + lean], 0.3 * s, 6, 0.6), Vector3.ZERO)
+	for k in 5:
+		var ang := TAU * k / 5.0 + a._rng.randf()
+		var off := Vector3(cos(ang) * 1.3, a._rng.randf_range(-0.2, 0.4), sin(ang) * 1.3) * s
+		a._put(blooms[k % blooms.size()], ball(), base + Vector3(0, 3.6, 0) * s + lean + off, 0.0, Vector3(1.35, 0.85, 1.35) * s)
+	a._put(blooms[0], ball(), base + Vector3(0, 4.3, 0) * s + lean, 0.0, Vector3(1.5, 0.9, 1.5) * s)
+
+
+## A brick barbecue grill with glowing coals and sausages on the bars.
+static func parrilla(a: Arena3D, at: Vector3, yaw: float, keys: Dictionary) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	a._put(keys["brick"], a._box(Vector3(2.8, 1.0, 1.3)), a._at(at, hf, hs, Vector3(0, 0.5, 0)), yaw)
+	a._put(keys["coal"], a._box(Vector3(2.4, 0.1, 1.0)), a._at(at, hf, hs, Vector3(0, 1.05, 0)), yaw)
+	a._put(keys["iron"], a._box(Vector3(2.6, 0.08, 1.15)), a._at(at, hf, hs, Vector3(0, 1.25, 0)), yaw)
+	for k in 4:
+		a._put(keys["sausage"], a._capsule(0.11, 0.8), a._at(at, hf, hs, Vector3(-0.9 + k * 0.45, 1.38, 0.0)), yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	a._put(keys["brick"], a._box(Vector3(0.6, 1.6, 0.6)), a._at(at, hf, hs, Vector3(1.6, 0.8, -0.3)), yaw)
+
+
+# --- Tango Harbour (Argentina) --------------------------------------------------------------------
+
+static func _tango_harbour(a: Arena3D) -> void:
+	# An old port street: two-storey houses of corrugated tin painted in patches of every colour, with
+	# balconies, shutters, painted signs and outside stairs; jacarandas in violet bloom, iron street
+	# lamps and a brick grill, and past the cobbled quay little fishing boats, an old crane and the
+	# warehouses across the water.
+	var keys := {"seam": a._toon("th_seam", Color("3a3438"), 0.0), "roof": a._toon("th_roof", Color("b8402e"), 0.06),
+		"door": a._toon("th_door", Color("1f6a4a"), 0.03), "sign": a._toon("th_sign", Color("1d1a1a"), 0.03),
+		"gold": a._toon("th_gold", Color("f2c230"), 0.0), "glass": a._toon("th_glass", Color("2a2630"), 0.0),
+		"shutter": a._toon("th_shutter", Color("2a8a5a"), 0.03), "wood": a._toon("th_wood", Color("7a5034"), 0.03),
+		"iron": a._toon("th_iron", Color("1d1a22"), 0.02), "brick": a._toon("th_brick", Color("b8583a"), 0.04),
+		"coal": a._glow("th_coal", Color("ff6a2a"), 1.6), "sausage": a._toon("th_sausage", Color("8a2a1e"), 0.03)}
+	var sheets := [a._toon("th_tin_red", Color("d8302a"), 0.0), a._toon("th_tin_yellow", Color("f2c230"), 0.0), a._toon("th_tin_blue", Color("2a74c0"), 0.0),
+		a._toon("th_tin_green", Color("2a9a5a"), 0.0), a._toon("th_tin_pink", Color("f08aa8"), 0.0), a._toon("th_tin_sky", Color("7ac0e8"), 0.0),
+		a._toon("th_tin_orange", Color("f0802a"), 0.0)]
+	var bases := [a._toon("th_base_a", Color("e8e0d0"), 0.06), a._toon("th_base_b", Color("d0c8b8"), 0.06)]
+	var n := 0
+	for at in a._ring(11, 21.0, 24.5):
+		if a._in_front(at) or at.z < -14.0:
+			continue
+		var turn := atan2(at.x, at.z)
+		tin_house(a, at, turn, a._rng.randf_range(6.4, 7.6), keys, sheets.slice(n % 3) + sheets.slice(0, n % 3), bases[n % 2], n % 3 == 0)
+		n += 1
+	# The quay: a stone kerb along the water with bollards, boats moored beyond it.
+	var stone := a._toon("th_stone", Color("8a8680"), 0.05)
+	a._put(stone, a._box(Vector3(120.0, 0.6, 1.0)), Vector3(0, GROUND_Y + 0.3, -20.5))
+	a._put(a._toon("th_water", Color("4a7aa8"), 0.0), a._box(Vector3(220.0, 0.08, 100.0)), Vector3(0, GROUND_Y + 0.04, -71.0))
+	for k in 9:
+		var x := -24.0 + k * 6.0
+		a._put(keys["iron"], a._cyl(0.25, 0.3, 0.8, 8), Vector3(x, GROUND_Y + 0.6, -20.2))
+		a._put(keys["iron"], a._cyl(0.36, 0.36, 0.14, 8), Vector3(x, GROUND_Y + 1.05, -20.2))
+	var hulls := [a._toon("th_hull_red", Color("c8302a"), 0.05), a._toon("th_hull_blue", Color("2a5ab0"), 0.05), a._toon("th_hull_green", Color("2a8a5a"), 0.05),
+		a._toon("th_hull_yellow", Color("f2c230"), 0.05)]
+	var white := a._toon("th_white", Color("fbf8f0"), 0.03)
+	var boats := [Vector3(-13.0, 0, -26.0), Vector3(-5.0, 0, -29.0), Vector3(4.0, 0, -26.5), Vector3(12.0, 0, -30.0), Vector3(-20.0, 0, -33.0), Vector3(20.0, 0, -27.0)]
+	for k in boats.size():
+		port_boat(a, boats[k], 0.3 * (k % 3 - 1) + (PI if k % 2 == 0 else 0.0), a._rng.randf_range(0.9, 1.1), hulls[k % hulls.size()], white, hulls[(k + 2) % hulls.size()], keys["wood"])
+	dock_crane(a, Vector3(17.0, 0, -18.5), PI * 0.1, a._toon("th_crane", Color("c8502a"), 0.04), a._toon("th_crane_dark", Color("4a3430"), 0.03))
+	# Warehouses and cranes across the water.
+	var brick := [a._toon("th_ware_a", Color("a8503a"), 0.0), a._toon("th_ware_b", Color("c0684a"), 0.0), a._toon("th_ware_c", Color("8a8a80"), 0.0)]
+	var roofs := a._toon("th_ware_roof", Color("6a6a70"), 0.0)
+	for k in 9:
+		var x := -64.0 + k * 16.0 + a._rng.randf_range(-3.0, 3.0)
+		var wh := a._rng.randf_range(4.0, 6.5)
+		a._put(brick[k % brick.size()], a._box(Vector3(13.0, wh, 7.0)), Vector3(x, GROUND_Y + wh * 0.5, -82.0))
+		a._put(roofs, roof(6.8, 3.8, [[3.8, 1.8]]), Vector3(x, GROUND_Y + wh, -82.0))
+	a._put(a._toon("th_far_quay", Color("a8a49a"), 0.0), a._box(Vector3(220.0, 0.12, 30.0)), Vector3(0, GROUND_Y + 0.06, -89.0))
+	for x: float in [-30.0, 26.0]:
+		dock_crane(a, Vector3(x, 0, -76.0), PI, a._toon("th_crane_far", Color("d8683a"), 0.0), a._toon("th_crane_far_dark", Color("5a4440"), 0.0))
+	# Jacarandas in bloom, iron lamps and a grill on the street.
+	var bark := a._toon("th_bark", Color("4a3a34"), 0.04)
+	var blooms := [a._toon("th_bloom_a", Color("a07ae0"), 0.05), a._toon("th_bloom_b", Color("8a62d0"), 0.05), a._toon("th_bloom_c", Color("b894ec"), 0.05)]
+	for at: Vector3 in [Vector3(-12.0, 0, -16.5), Vector3(-25.0, 0, -11.0), Vector3(25.5, 0, -9.0), Vector3(-30.0, 0, 6.0), Vector3(29.0, 0, 9.0), Vector3(6.0, 0, -17.5)]:
+		jacaranda(a, at, a._rng.randf_range(1.0, 1.25), bark, blooms)
+	var lamp := a._glow("th_lamp", Color("ffe0a0"), 1.6)
+	for at: Vector3 in [Vector3(-6.0, 0, -18.0), Vector3(-17.5, 0, -2.0), Vector3(17.5, 0, -1.0), Vector3(12.5, 0, -17.0)]:
+		street_lamp(a, at, 3.6, keys["iron"], lamp)
+	parrilla(a, Vector3(-17.5, 0, 6.5), atan2(-17.5, 6.5), keys)
+	# Crates and barrels waiting on the quay, and benches facing the water.
+	var crate := a._toon("th_crate", Color("b88a5a"), 0.04)
+	var barrel := a._toon("th_barrel", Color("8a5a3a"), 0.04)
+	for at: Vector3 in [Vector3(-16.5, 0, -17.0), Vector3(9.0, 0, -18.0), Vector3(22.0, 0, -15.0)]:
+		for k in 3:
+			a._put(crate, a._box(Vector3(1.1, 1.0, 1.1)), at + Vector3((k % 2) * 1.15, GROUND_Y + 0.5 + (k / 2) * 1.0, (k / 2) * 0.3), a._rng.randf_range(-0.2, 0.2))
+		for k in 2:
+			a._put(barrel, a._cyl(0.5, 0.5, 1.1, 10), at + Vector3(-1.4, GROUND_Y + 0.55, 0.6 - k * 1.2))
+			a._put(keys["iron"], a._cyl(0.52, 0.52, 0.1, 10), at + Vector3(-1.4, GROUND_Y + 0.75, 0.6 - k * 1.2))
+	for at: Vector3 in [Vector3(-2.5, 0, -18.0), Vector3(3.0, 0, -18.0)]:
+		a._put(keys["wood"], a._box(Vector3(2.4, 0.14, 0.6)), at + Vector3(0, GROUND_Y + 0.6, 0))
+		a._put(keys["wood"], a._box(Vector3(2.4, 0.5, 0.12)), at + Vector3(0, GROUND_Y + 0.95, 0.28), 0.0, Vector3.ONE, Vector3(0.15, 0, 0))
+		for side: float in [-1.0, 1.0]:
+			a._put(keys["iron"], a._box(Vector3(0.1, 0.6, 0.55)), at + Vector3(side * 1.05, GROUND_Y + 0.3, 0))
+	far_hills(a, [a._toon("th_far_a", Color("8aa8b8"), 0.0), a._toon("th_far_b", Color("9ab4c0"), 0.0)], 8, 110.0, 125.0, 5.0, 8.0, true)

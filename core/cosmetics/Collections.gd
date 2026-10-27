@@ -100,6 +100,8 @@ const LIST := {
 		"blurb": "Türkiye: a bazaar of spice cones, copper and glowing mosaic lamps by a valley of fairy chimneys and hot-air balloons, Iznik tiles, kilims, tulip tea and simit."},
 	"world_peru": {"name": "Llamas & Looms", "color": Color("c8306a"),
 		"blurb": "Peru: an adobe village plaza below green terraces and snowy peaks, llamas in ear tassels, woven stripes and diamonds, panpipes and reed boats on a mountain lake."},
+	"world_argentina": {"name": "Tango & Filete", "color": Color("2a74c0"),
+		"blurb": "Argentina: a port street of colourful corrugated-tin houses, filete scrolls and jacarandas in bloom, a bandoneón tango, mate, empanadas and an asado on the grill."},
 	# General looks.
 	"sakura_blossom": {"name": "Cherry Blossom", "color": Color("ff7ab0"),
 		"blurb": "Blossom gardens, paper lanterns and pink petals on the breeze."},

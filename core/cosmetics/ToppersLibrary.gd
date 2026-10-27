@@ -270,6 +270,12 @@ const STYLES := {
 		"swatch": [Color("d8b860"), Color("3a8ac8"), Color("c8306a")]},
 	"topper_panpipes": {"name": "Panpipes", "rarity": "rare", "kind": "object", "collection": "world_peru", "desc": "Two rows of cane pipes tied with a woven band, standing in a wooden block with pompom tassels swinging below.",
 		"swatch": [Color("e8cc80"), Color("c8306a"), Color("1a8a8a")]},
+	"topper_tin_house": {"name": "Tin House", "rarity": "epic", "kind": "object", "collection": "world_argentina", "desc": "A little port house of corrugated tin in patches of red, yellow, blue and green, with a balcony, an outside stair and a painted sign swinging by the door.",
+		"swatch": [Color("d8302a"), Color("f2c230"), Color("2a74c0")]},
+	"topper_bandoneon": {"name": "Bandoneón", "rarity": "rare", "kind": "object", "collection": "world_argentina", "desc": "A bandoneón with pearl buttons and a red-edged bellows, rocking to a tango on a bentwood café chair.",
+		"swatch": [Color("1d1a22"), Color("c8102e"), Color("e8c060")]},
+	"topper_jacaranda": {"name": "Jacaranda Tree", "rarity": "rare", "kind": "object", "collection": "world_argentina", "desc": "A dark, twisting tree under a wide crown of violet blossom, with fallen petals around its roots.",
+		"swatch": [Color("a07ae0"), Color("8a62d0"), Color("4a3a34")]},
 }
 
 const MAX_SLOTS := 9

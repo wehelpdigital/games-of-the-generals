@@ -1,6 +1,6 @@
 extends SmokeTestBase
-## Sounds: every file in SoundIndex exists and loads, every shop item in every category plays a
-## sound that exists (or is deliberately silent), music follows the screens, and the listening
+## Sounds: every file in SoundIndex exists and loads, every voice reaction has its sound, every shop
+## item in every category plays a sound that exists (or is deliberately silent), music follows the screens, and the listening
 ## hooks (kill effects, taunts, equipping) pick the right sounds.
 ##   godot --headless --path . res://tests/AudioTest.tscn
 
@@ -10,6 +10,7 @@ var _played: Array[String] = []
 func _ready() -> void:
 	await boot()
 	var ui: UIRoot = main.get_node("UI")
+	Audio.set("_music_theme", MusicThemes.DEFAULT)  # A theme picked on this machine would change the music checked below.
 
 	# Files.
 	var missing: Array[String] = []
@@ -25,6 +26,16 @@ func _ready() -> void:
 	var total := SoundIndex.SFX.size() + SoundIndex.LOOPS.size() + SoundIndex.MUSIC.size()
 	check(missing.is_empty(), "all %d sound files load%s" % [total, "" if missing.is_empty() else " (missing: %s)" % ", ".join(missing)])
 	check(silent_files.is_empty(), "no sound file is empty%s" % ("" if silent_files.is_empty() else ": %s" % ", ".join(silent_files)))
+
+	# Voice reactions: every line has its sound.
+	var lines := 0
+	var unknown: Array[String] = []
+	for kind: String in Audio.VOICE_LINES:
+		for line: String in Audio.VOICE_LINES[kind]:
+			lines += 1
+			if not SoundIndex.SFX.has(line):
+				unknown.append(line)
+	check(lines >= 30 and unknown.is_empty(), "every voice reaction (%d) has its sound%s" % [lines, "" if unknown.is_empty() else " (missing: %s)" % ", ".join(unknown)])
 
 	# Every shop item resolves to a sound that exists.
 	var items := 0

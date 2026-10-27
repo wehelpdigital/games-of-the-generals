@@ -86,10 +86,26 @@ func _ready() -> void:
 	await _up(0, a)
 	await _up(1, b)
 
-	for category: String in ["topper", "kill", "arena"]:
+	for category: String in ["topper", "kill", "arena", "chip"]:
 		screen.call("_switch", category)
 		await _settle()
 		_fits("the %s shot fits beside the locker" % category)
+
+	# Trying a chip on: its close shot still fits, turned away it centres back, and the centre
+	# button takes it back to that same fitted shot.
+	screen.call("_try_on", "chip", "pieces_venetian_glass")
+	await _settle()
+	_fits("a chip being tried on fits beside the locker")
+	await _down(0, mid)
+	for i in 12:
+		await _move(0, mid + Vector2(12 * (i + 1), -4 * (i + 1)))
+	await _up(0, mid + Vector2(144, -48))
+	await get_tree().create_timer(2.5).timeout
+	screen.call("_frame_shot", Game3D.PREVIEW_SHOTS["chip"])
+	await _settle()
+	check(absf(rig.get("_yaw")) < 1.0, "the centre button turns a tried-on board back to face you")
+	_fits("and it fits beside the locker again")
+	screen.call("_end_try")
 
 	ui.home()
 	await frames(3)

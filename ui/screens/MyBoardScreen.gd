@@ -1095,6 +1095,7 @@ func _try_on(category: String, slug: String) -> void:
 		_switch(category)
 	ui.game.preview_item(category, slug)
 	_zoom_for(Game3D.PREVIEW_SHOTS.get(category, "half"))
+	ui.game.rig.fit_shot()  # As _frame_shot: whatever the zoom, the board shows whole beside the locker.
 	_try_label.text = "Trying on: %s" % str(CosmeticCatalog.info(category, slug).get("name", slug))
 	_try_bar.visible = true
 	_show_try_actions()
@@ -1141,6 +1142,7 @@ func _try_look(slug: String) -> void:
 	_trying = ["look", slug]
 	ui.game.preview_look(FeaturedBoards.look(slug))
 	ui.game.rig.zoom_by(0.8 if _portrait else 1.15)
+	ui.game.rig.fit_shot()
 	_try_label.text = "Trying on: %s (the whole set)" % FeaturedBoards.name_of(slug)
 	_try_bar.visible = true
 	_show_try_actions()

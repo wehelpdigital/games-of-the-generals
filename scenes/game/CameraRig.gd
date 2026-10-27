@@ -229,7 +229,8 @@ func frame(shot: String) -> void:
 
 ## Steps back from the shot frame() set (never closer) until what the shot is about fits in
 ## `fit_room` with a margin: the whole board for "wide", your half (with the toppers' spots behind
-## it) for "half", "sky" and "toppers". "close" stays close and "decors" is far already. What it
+## it) for "half", "close", "sky" and "toppers" ("close" only steps back where the room is too
+## narrow for your army, as beside a phone's locker). "decors" is far already. What it
 ## settles on becomes the shot: showcase gestures zoom and move from there. Call it again after
 ## zooming a shot (zoom_by).
 func fit_shot() -> void:
@@ -264,7 +265,7 @@ func _shot_points() -> Array[Vector3]:
 	match _shot:
 		"wide":
 			depth = Vector2(-half_d, half_d)
-		"half":
+		"half", "close":
 			depth = Vector2(0.0, half_d)
 		"sky":
 			depth = Vector2(0.0, half_d)

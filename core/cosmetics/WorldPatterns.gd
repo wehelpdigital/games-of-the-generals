@@ -10,10 +10,10 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork", "wattle_gum", "hot_springs"]
+	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork", "wattle_gum", "hot_springs", "island_blooms"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
-	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda", "palm_fronds", "fern_fronds"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch", "red_sand", "opal", "kiwifruit"]
+	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda", "palm_fronds", "fern_fronds", "island_print"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch", "red_sand", "opal", "kiwifruit", "turtle_shell"]
 const HALF: Array = []
 
 
@@ -1758,3 +1758,67 @@ static func _px_kiwifruit(u: float, v: float, x: int, y: int) -> int:
 	if d < 0.15:
 		return L._px(L._code(2, 1, 2), 1.0)
 	return L._px(1, 0.92 + 0.12 * rays * (d - 0.15) * 3.0)
+
+
+# --- Polynesia ------------------------------------------------------------------------------------
+
+## A plumeria flower (SVG): five overlapping rounded petals with a warm heart, `r` across.
+static func _plumeria(o: Vector2, r: float, rot: float, petal: String, heart: String, ink := 1.4) -> String:
+	var g := ""
+	for k in 5:
+		var ang := rot + k * 72.0
+		var p := L._polar(o, r * 0.42, ang)
+		g += F.ellipse(p, Vector2(r * 0.5, r * 0.3), petal, ink, ang + 25.0)
+	for k in 5:
+		var ang := rot + k * 72.0
+		g += F.ellipse(L._polar(o, r * 0.2, ang), Vector2(r * 0.22, r * 0.12), heart, 0.0, ang + 25.0, "fill-opacity=\"0.85\"")
+	return g + F.circle(o, r * 0.1, heart)
+
+
+# Island blooms: lagoon-blue or sand tiles, each with a big plumeria flower in white, pink or
+# yellow over a glossy green leaf, turned a little from tile to tile.
+static func _tile_island_blooms(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var n := cx + cy * 2
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	s += F.rect(10, 10, 108, 108, 12, "none", 0.0, "stroke=\"%s\" stroke-width=\"2.2\" stroke-opacity=\"0.5\"" % c[7])
+	var leaf := "M0 0 C 18 -14, 46 -12, 58 0 C 46 12, 18 14, 0 0 Z"
+	s += "<g transform=\"translate(%s %s) rotate(%s)\">%s%s</g>" % [F.f(54.0), F.f(70.0), F.f(-30.0 + n * 25.0), F.path(leaf, c[3], 1.6), F.line("M4 0 L54 0", c[4], 1.4, "stroke-opacity=\"0.7\"")]
+	var petals := [c[7], c[1], c[2], c[7]]
+	s += _plumeria(Vector2(62, 58), 46.0, n * 17.0, petals[n % 4], c[2] if n % 4 != 2 else c[1], 1.8)
+	s += _plumeria(Vector2(100, 100), 20.0, 30.0 + n * 11.0, petals[(n + 1) % 4], c[2], 1.2)
+	return s
+
+
+# Island print: a breezy print of big split leaves, palm fronds and plumeria on deep sea blue.
+static func _svg_island_print(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(3, 71, 0.85):
+		var leaf := F.path("M0 -34 C 26 -30, 36 0, 20 26 C 10 36, -10 36, -20 26 C -36 0, -26 -30, 0 -34 Z", c[3], 1.8)
+		for k in 4:
+			var y := -20.0 + k * 13.0
+			leaf += F.line("M%s %s L%s %s" % [F.f(-28.0 + k * 2.0), F.f(y + 4.0), F.f(-12.0), F.f(y)], c[0], 3.0)
+			leaf += F.line("M%s %s L%s %s" % [F.f(28.0 - k * 2.0), F.f(y + 4.0), F.f(12.0), F.f(y)], c[0], 3.0)
+		leaf += F.line("M0 -30 L0 32", c[4], 1.6)
+		s += L._place(leaf, p[0], p[1], 40, float(p[2]) * 360.0)
+	for p: Array in L._scatter(4, 23, 0.9):
+		s += L._place(_plumeria(Vector2.ZERO, 22.0, float(p[2]) * 72.0, c[7] if float(p[2]) < 0.6 else c[1], c[2], 1.2), p[0], p[1], 14, 0.0)
+	for p: Array in L._scatter(6, 5, 0.95):
+		s += L._place(F.circle(Vector2.ZERO, 2.0, c[5], 0.0, "fill-opacity=\"0.7\""), p[0], p[1], 3, 0.0)
+	return s
+
+
+# Turtle shell: the plates of a sea turtle's shell, amber streaked with dark brown radiating from
+# each plate's edge, with glossy seams between them.
+static func _px_turtle_shell(u: float, v: float, _x: int, _y: int) -> int:
+	L._voronoi(u, v, 3, 41, 0.55)
+	var rim := L._vd2 - L._vd1
+	if rim < 0.035:
+		return L._px(L._code(0, 7, 2), 1.05)
+	var edge := 1.0 - clampf(rim / 0.4, 0.0, 1.0)
+	var ang := atan2(L._voff.y, L._voff.x)
+	var flame := absf(sin(ang * 3.0 + L._h(L._vid, 3) * 6.0 + sin(L._vd1 * 9.0 + ang * 2.0) * 0.6))
+	if flame > 1.0 - 0.5 * edge * edge:
+		return L._px(2, 0.95 + 0.1 * (1.0 - edge))
+	if flame > 1.0 - 0.85 * edge:
+		return L._px(1, 0.95 + 0.1 * (1.0 - edge))
+	return L._px(0, 0.92 + 0.22 * (1.0 - edge))

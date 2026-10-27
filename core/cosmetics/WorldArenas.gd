@@ -37,6 +37,7 @@ const RECIPES := {
 	"pastel_bay": "_pastel_bay",
 	"outback_station": "_outback_station",
 	"geyser_valley": "_geyser_valley",
+	"island_lagoon": "_island_lagoon",
 }
 
 
@@ -4513,3 +4514,112 @@ static func _geyser_valley(a: Arena3D) -> void:
 	for k in 8:
 		var at := Vector3(-80.0 + k * 22.0 + a._rng.randf_range(-5.0, 5.0), 0, -100.0 - a._rng.randf_range(0.0, 12.0))
 		snowy_peak(a, at, a._rng.randf_range(22.0, 30.0), a._rng.randf_range(11.0, 15.0), rock[k % 2], snow)
+
+
+## An overwater hut: a thatched hut up on stilts over the lagoon, a little deck in front and a
+## ladder down to the water, facing along `yaw`.
+static func overwater_hut(a: Arena3D, at: Vector3, yaw: float, keys: Dictionary) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var lift := 1.4
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			a._put(keys["pole"], a._cyl(0.14, 0.16, lift + 0.4, 5), a._at(at, hf, hs, Vector3(sx * 1.6, lift * 0.5, sz * 1.6)))
+	a._put(keys["deck"], a._box(Vector3(4.0, 0.2, 4.6)), a._at(at, hf, hs, Vector3(0, lift, 0.3)), yaw)
+	a._put(keys["wall"], a._box(Vector3(3.2, 1.9, 3.0)), a._at(at, hf, hs, Vector3(0, lift + 1.05, -0.2)), yaw)
+	a._put(keys["thatch"], roof(2.3, 2.1, [[0.5, 0.7], [2.1, 2.6]]), a._at(at, hf, hs, Vector3(0, lift + 1.95, -0.2)), yaw)
+	a._put(keys["thatch_dark"], a._cyl(0.0, 0.35, 0.6, 6), a._at(at, hf, hs, Vector3(0, lift + 4.7, -0.2)))
+	a._put(keys["door"], a._box(Vector3(0.9, 1.4, 0.12)), a._at(at, hf, hs, Vector3(0, lift + 0.8, 1.32)), yaw)
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["door"], a._box(Vector3(0.7, 0.6, 0.12)), a._at(at, hf, hs, Vector3(side * 1.0, lift + 1.3, 1.32)), yaw)
+	for k in 6:
+		a._put(keys["pole"], a._cyl(0.05, 0.05, 0.8, 4), a._at(at, hf, hs, Vector3(-1.9 + k * 0.76, lift + 0.5, 2.55)))
+	a._put(keys["pole"], a._box(Vector3(4.0, 0.08, 0.08)), a._at(at, hf, hs, Vector3(0, lift + 0.9, 2.55)), yaw)
+
+
+## An outrigger canoe facing along `yaw`: a slim hull with an outrigger float on two booms.
+static func outrigger(a: Arena3D, at: Vector3, yaw: float, s: float, hull: String, wood: String) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(hull, a._lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.4, 0.04), Vector2(0.48, 0.5), Vector2(0.0, 0.5)]), 10), base, yaw, Vector3(1.0, 1.0, 6.0) * s)
+	a._put(wood, a._cyl(0.36, 0.36, 0.06, 10), base + Vector3(0, 0.5 * s, 0), yaw, Vector3(1.0, 1.0, 6.4) * s)
+	for z: float in [-1.0, 1.0]:
+		a._put(wood, a._box(Vector3(3.0, 0.1, 0.12) * s), base + turn * Vector3(1.3, 0.55, z) * s, yaw)
+	a._put(wood, a._capsule(0.18 * s, 3.6 * s), base + turn * Vector3(2.7, 0.18, 0) * s, yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+
+
+## A beach fale: an open-sided house on a raised platform, a big oval thatched roof on posts.
+static func beach_fale(a: Arena3D, at: Vector3, keys: Dictionary) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(keys["stone"], a._cyl(4.2, 4.4, 0.5, 18), base + Vector3(0, 0.25, 0), 0.0, Vector3(1.0, 1.0, 0.7))
+	for k in 10:
+		var ang := TAU * k / 10.0
+		a._put(keys["pole"], a._cyl(0.14, 0.16, 2.6, 5), base + Vector3(cos(ang) * 3.7, 1.8, sin(ang) * 3.7 * 0.7))
+	a._put(keys["thatch"], a._cyl(1.2, 4.9, 2.6, 18), base + Vector3(0, 4.3, 0), 0.0, Vector3(1.0, 1.0, 0.72))
+	a._put(keys["thatch_dark"], a._cyl(0.0, 1.3, 1.0, 18), base + Vector3(0, 6.1, 0), 0.0, Vector3(1.0, 1.0, 0.72))
+	a._put(keys["mat"], a._cyl(3.4, 3.4, 0.06, 16), base + Vector3(0, 0.53, 0), 0.0, Vector3(1.0, 1.0, 0.65))
+
+
+# --- Island Lagoon (Polynesia) --------------------------------------------------------------------
+
+static func _island_lagoon(a: Arena3D) -> void:
+	# A white beach on a turquoise lagoon: thatched huts on stilts out over the water joined by a
+	# wooden walkway, an open-sided fale on a stone platform, outrigger canoes on the sand and the
+	# water, palms and flowering plumeria trees, and a jagged green volcanic island ringed with surf.
+	var keys := {"pole": a._toon("il_pole", Color("7a5a3a"), 0.04), "deck": a._toon("il_deck", Color("b08a5a"), 0.04),
+		"wall": a._toon("il_wall", Color("d8b880"), 0.05), "thatch": a._toon("il_thatch", Color("d8a850"), 0.06),
+		"thatch_dark": a._toon("il_thatch_dark", Color("b88a3a"), 0.04), "door": a._toon("il_door", Color("5a3a24"), 0.0),
+		"stone": a._toon("il_stone", Color("6a6a6a"), 0.05), "mat": a._toon("il_mat", Color("e8d098"), 0.0)}
+	# The lagoon: turquoise shallows, deeper blue beyond the reef.
+	a._put(a._toon("il_shallow", Color("4cbcc0"), 0.0), a._box(Vector3(260.0, 0.08, 60.0)), Vector3(0, GROUND_Y + 0.04, -46.0))
+	a._put(a._toon("il_deep", Color("2a78b0"), 0.0), a._box(Vector3(260.0, 0.07, 100.0)), Vector3(0, GROUND_Y + 0.025, -126.0))
+	var surf := a._toon("il_surf", Color("f4fcff"), 0.0)
+	for k in 34:
+		var x := -70.0 + k * 4.2 + a._rng.randf_range(-1.0, 1.0)
+		a._put(surf, a._box(Vector3(3.6, 0.1, 0.5)), Vector3(x, GROUND_Y + 0.06, -16.2 + sin(x * 0.27) * 0.4), a._rng.randf_range(-0.12, 0.12))
+		a._put(surf, a._box(Vector3(3.2, 0.12, 0.7)), Vector3(x + 1.5, GROUND_Y + 0.07, -76.0 + sin(x * 0.2) * 1.5), a._rng.randf_range(-0.2, 0.2))
+	# Overwater huts along a walkway curving out over the lagoon.
+	var walk := [Vector3(-14.0, 0, -13.5), Vector3(-15.0, 0, -26.0), Vector3(-6.0, 0, -32.0), Vector3(6.0, 0, -32.0), Vector3(15.0, 0, -26.0), Vector3(14.0, 0, -13.5)]
+	for k in walk.size() - 1:
+		var p0: Vector3 = walk[k]
+		var p1: Vector3 = walk[k + 1]
+		var mid := (p0 + p1) * 0.5
+		var yaw := atan2(p1.x - p0.x, p1.z - p0.z)
+		a._put(keys["deck"], a._box(Vector3(1.6, 0.16, p0.distance_to(p1) + 0.6)), mid + Vector3(0, GROUND_Y + 1.35, 0), yaw)
+		for n in 4:
+			var at: Vector3 = p0.lerp(p1, (n + 0.5) / 4.0)
+			a._put(keys["pole"], a._cyl(0.1, 0.12, 1.4, 4), at + Vector3(0, GROUND_Y + 0.6, 0))
+	# Each hut sits off a bend in the walkway, a short gangway leading to its door.
+	for spot: Array in [[Vector3(-19.5, 0, -29.5), walk[1]], [Vector3(-7.5, 0, -37.0), walk[2]], [Vector3(7.5, 0, -37.0), walk[3]], [Vector3(19.5, 0, -29.5), walk[4]]]:
+		var hut: Vector3 = spot[0]
+		var bend: Vector3 = spot[1]
+		var to := bend - hut
+		var yaw := atan2(-to.x, -to.z)
+		overwater_hut(a, hut, yaw, keys)
+		a._put(keys["deck"], a._box(Vector3(1.2, 0.14, to.length())), (hut + bend) * 0.5 + Vector3(0, GROUND_Y + 1.36, 0), atan2(to.x, to.z))
+	# The fale on the beach, outrigger canoes, palms and plumeria.
+	beach_fale(a, Vector3(-22.0, 0, -4.0), keys)
+	var hulls := [a._toon("il_hull_a", Color("e8e0d0"), 0.05), a._toon("il_hull_b", Color("c8402a"), 0.05), a._toon("il_hull_c", Color("2a6aa8"), 0.05)]
+	outrigger(a, Vector3(19.0, 0, -8.0), 0.3, 1.0, hulls[0], keys["pole"])
+	outrigger(a, Vector3(23.0, 0, -4.0), 0.5, 1.0, hulls[1], keys["pole"])
+	outrigger(a, Vector3(-3.0, 0, -22.0), PI * 0.5, 0.9, hulls[2], keys["pole"])
+	var trunk := a._toon("il_trunk", Color("a8805a"), 0.04)
+	var frond := a._toon("il_frond", Color("3aa04a"), 0.04)
+	var nut := a._toon("il_nut", Color("6a4a2a"), 0.03)
+	for at: Vector3 in [Vector3(-10.0, 0, -13.0), Vector3(10.5, 0, -13.0), Vector3(-29.0, 0, -12.0), Vector3(28.0, 0, -12.0), Vector3(-31.0, 0, 8.0), Vector3(30.0, 0, 6.0)]:
+		a._palm(at, a._rng.randf_range(6.0, 7.5), trunk, frond, nut)
+	var bark := a._toon("il_bark", Color("8a7a6a"), 0.04)
+	var leaf := a._toon("il_leaf", Color("3a8a44"), 0.05)
+	var petal := a._toon("il_petal", Color("fbf6ee"), 0.03)
+	var heart := a._toon("il_heart", Color("f8c840"), 0.0)
+	for at: Vector3 in [Vector3(-17.0, 0, 5.0), Vector3(18.0, 0, 4.0), Vector3(25.0, 0, -15.0)]:
+		frangipani_tree(a, at, 1.2, bark, leaf, petal, heart)
+	# A jagged green volcanic island beyond the reef.
+	var green := [a._toon("il_peak_a", Color("2f7a3a"), 0.0), a._toon("il_peak_b", Color("3a8a44"), 0.0)]
+	var isle := Vector3(10.0, 0, -110.0)
+	a._put(a._toon("il_isle_sand", Color("f4e8c8"), 0.0), a._cyl(34.0, 36.0, 0.3, 16), isle + Vector3(0, GROUND_Y + 0.15, 0), 0.0, Vector3(1.0, 1.0, 0.5))
+	for spike: Array in [[Vector3(-8.0, 0, 0.0), 21.0, 12.0], [Vector3(4.0, 0, -4.0), 27.0, 11.0], [Vector3(14.0, 0, 2.0), 18.0, 10.0], [Vector3(-18.0, 0, 3.0), 12.0, 12.0], [Vector3(24.0, 0, 5.0), 10.0, 10.0]]:
+		var h: float = spike[1]
+		var r: float = spike[2]
+		a._put(green[int(h) % 2], a._cyl(r * 0.18, r, h, 9), isle + spike[0] + Vector3(0, GROUND_Y + h * 0.5, 0), a._rng.randf() * TAU)
+	far_hills(a, [a._toon("il_far_a", Color("5a9a8a"), 0.0), a._toon("il_far_b", Color("6aa898"), 0.0)], 6, 160.0, 175.0, 6.0, 10.0, true)

@@ -235,6 +235,8 @@ const STYLES := {
 		"swatch": [Color("8a3a20"), Color("fbf4e0"), Color("d8202a")]},
 	"gumboot_toss": {"name": "Gumboot Toss", "rarity": "rare", "collection": "world_nz", "desc": "A muddy black gumboot comes tumbling over and lands on their side with a squelch, bouncing over in a splat of mud. GUMBOOT!",
 		"swatch": [Color("1d1a22"), Color("6a5040"), Color("4a9a3a")]},
+	"pineapple_plop": {"name": "Pineapple Plop", "rarity": "rare", "collection": "world_polynesia", "desc": "A spiky-topped pineapple plonks down on their side, wobbles, and splashes sweet juice about as its leaves fly off. PLONK!",
+		"swatch": [Color("e8a830"), Color("3a8a3a"), Color("fbe070")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -320,6 +322,7 @@ const WORDS := {
 	"coconut_crack": ["CRACK!", Color("fbf0d8")],
 	"sausage_sizzle": ["SIZZLE!", Color("ffb05a")],
 	"gumboot_toss": ["GUMBOOT!", Color("8ad870")],
+	"pineapple_plop": ["PLONK!", Color("fbe070")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -516,6 +519,7 @@ func _land() -> void:
 		"hat_frisbee": _splat_hat()
 		"dragon_dance": _splat_dragon_dance()
 		"simit_toss": _splat_simit()
+		"pineapple_plop": _splat_pineapple()
 		"gumboot_toss": _splat_gumboot()
 		"sausage_sizzle": _splat_sizzle()
 		"coconut_crack": _splat_coconut()
@@ -2304,6 +2308,15 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_part(root, _box(Vector3(0.38, 0.04, 0.18)), Color("4a4448"), Vector3(0.04, -0.2, 0.0), Vector3.ZERO, Vector3.ONE, 1.08, 0.3)
 			_part(root, _torus(0.095, 0.115), Color("3a3640"), Vector3(-0.06, 0.32, 0.0), Vector3.ZERO, Vector3(1.0, 1.0, 0.9), 0.0, 0.6)
 			_part(root, _sphere(0.08), Color("6a5040"), Vector3(0.19, -0.13, 0.0), Vector3.ZERO, Vector3(0.8, 0.6, 1.1), 0.0, 0.2)
+		"pineapple_plop":
+			# A pineapple: a golden diamond-patterned body under a crown of spiky leaves.
+			_part(root, _sphere(0.16), Color("e8a830"), Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 1.35, 1.0), 1.06, 0.4)
+			for k in 18:
+				var ang := TAU * k / 6.0 + (k / 6) * 0.5
+				_part(root, _sphere(0.022), Color("a8701e"), Vector3(cos(ang) * 0.15, -0.1 + (k / 6) * 0.1, sin(ang) * 0.15), Vector3.ZERO, Vector3.ONE, 0.0, 0.2)
+			for k in 7:
+				var ang := TAU * k / 7.0
+				_part(root, _cyl(0.0, 0.035, 0.22), Color("3a8a3a"), Vector3(cos(ang) * 0.03, 0.3, sin(ang) * 0.03), Vector3(sin(ang) * 0.4, 0.0, -cos(ang) * 0.4), Vector3(1.0, 1.0, 0.4), 1.12, 0.3)
 		"dragon_dance":
 			_dragon_head(root)
 		"hat_frisbee":
@@ -4083,3 +4096,20 @@ func _splat_gumboot() -> void:
 	flop.tween_property(_proj, "position:y", 0.2, 0.16).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	flop.parallel().tween_property(_proj, "rotation:x", PI * 0.5, 0.16)
 	_particles(target_local + Vector3(0.0, 0.12, 0.0), 18, _circle_mesh(0.05), [Color("6a5040"), Color("4a3428"), Color("8a7060")], Vector2(1.0, 2.0), {"spread": 75.0})
+
+
+## Pineapple: it plonks down, wobbles on its base and splashes juice while its leaves fly off.
+func _splat_pineapple() -> void:
+	_rest_projectile(Basis.IDENTITY, 0.22, 1.4)
+	var wobble := create_tween()
+	wobble.tween_interval(0.3)
+	for k in 4:
+		wobble.tween_property(_proj, "rotation:z", 0.25 * (1.0 if k % 2 == 0 else -1.0) * (1.0 - k * 0.2), 0.13).set_trans(Tween.TRANS_SINE)
+	wobble.tween_property(_proj, "rotation:z", 0.0, 0.12)
+	_decal(Color(0.98, 0.88, 0.45, 0.8), 0.34, 9, 7, 0.2, Vector3.ZERO, true, true)
+	_particles(target_local + Vector3(0.0, 0.55, 0.0), 12, _leaf_bit(), [Color("3a8a3a"), Color("5aaa44")], Vector2(1.0, 2.0), {"spin": 360.0, "spread": 70.0, "lifetime": 1.1})
+	_particles(target_local + Vector3(0.0, 0.2, 0.0), 18, _drop_mesh(), [Color("fbe070"), Color("f8d040"), Color("fff4c0")], Vector2(1.0, 2.0), {"spread": 75.0})
+
+
+static func _leaf_bit() -> ArrayMesh:
+	return _flat_mesh("pineapple_leaf", PackedVector2Array([Vector2(0.0, 0.08), Vector2(0.018, 0.0), Vector2(0.0, -0.05), Vector2(-0.018, 0.0)]))

@@ -227,6 +227,9 @@ const BOARDS := {
 	"fb_world_nz": {"name": "Fern Valley", "theme": "world_nz",
 		"arena": "geyser_valley", "board": "board_hot_springs", "territory": "territory_fern_fronds", "chip": "pieces_kiwifruit", "shape": "shape_cloud", "icons": "classic", "aura": "aura_soap_bubble", "glow": "glow_steam_vent", "trail": "trail_puddle_splash", "kill": "kill_volcano_pop", "ambience": "ambience_kiwi_trot",
 		"toppers": ["topper_kiwi_bird", "topper_tree_fern", "topper_geyser"]},
+	"fb_world_polynesia": {"name": "Lagoon Isle", "theme": "world_polynesia",
+		"arena": "island_lagoon", "board": "board_island_blooms", "territory": "territory_island_print", "chip": "pieces_turtle_shell", "shape": "shape_seashell", "icons": "ocean", "aura": "aura_rainbow", "glow": "glow_rolling_surf", "trail": "trail_flower_path", "kill": "kill_whirlpool", "ambience": "ambience_sea_turtles",
+		"toppers": ["topper_outrigger", "topper_overwater_hut", "topper_ukulele"]},
 }
 
 

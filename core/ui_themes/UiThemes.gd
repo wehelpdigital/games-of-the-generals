@@ -46,7 +46,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -54,7 +54,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -2128,6 +2128,42 @@ const THEMES := {
 			"tint_top": Color("1a7a6a"), "tint_top_a": 0.28, "tint_bottom": Color("f8faf4"),
 			"tint_bottom_a": 0.72, "accent": Color("c8202e"), "accent2": Color("f0c040"),
 			"card": Color("f8faf4"),
+		},
+	},
+	"plumeria": {
+		"name": "Plumeria",
+		"blurb": "Lagoon turquoise, sea blue and blossom.",
+		"desc": "Lagoon turquoise and deep sea blue with plumeria cream, blossom pink and sunny gold on white sand, round shapes and an easy-going surf-style display face.",
+		"rarity": "legendary", "collection": "world_polynesia", "swatch": [Color("13808e"), Color("fbfaf2"), Color("e8507a")],
+		"colors": {
+			"ink": Color("102a36"), "paper": Color("fbfaf2"), "surface": Color("ffffff"), "muted": Color("465a64"),
+			"line": Color("102a36"), "outline": Color("102a36"), "yellow": Color("f6c84a"), "red": Color("c42a44"),
+			"silver": Color("d8e6e8"), "focus": Color("13808e"), "glow": Color("fbfaf2"), "title": Color("fbfaf2"),
+			"title_outline": Color("0e5a6a"), "page": Color("e8f6f4"),
+		},
+		"buttons": {
+			"Primary": [Color("13808e"), Color("ffffff")], "Secondary": [Color("d8406c"), Color("ffffff")],
+			"Accent": [Color("f6c84a"), Color("102a36")], "Success": [Color("1f7a3a"), Color("ffffff")],
+			"Danger": [Color("9a1a2a"), Color("ffffff")], "Ghost": [Color("fbfaf2"), Color("102a36")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "originalsurfer/OriginalSurfer-Regular.ttf", "scale": 0.92},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 999, "button_border": 3, "button_line": Color("102a36"), "lip": 5,
+			"text_outline": 0, "card_radius": 24, "card_border": 3, "card_shadow": [0.3, Vector2(0, 7), 6],
+			"shadow_color": Color("0e5a6a"), "row_radius": 16, "row_border": 2, "row_line": Color("cfeae6"),
+			"bar_radius": 999, "bar_border": 3, "field_radius": 16, "field_border": 2, "pill_radius": 999,
+			"pill_border": 2, "tip_radius": 14, "title_outline": 12, "title_shadow": [0.5, 5], "title_shadow_color": Color("e8507a"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "circle", "plate_fill": Color("13808e"), "plate_line": Color("f6c84a")},
+		"dashboard": {
+			"label": "Plumeria", "deco": "petals",
+			"tint_top": Color("13808e"), "tint_top_a": 0.28, "tint_bottom": Color("fbfaf2"),
+			"tint_bottom_a": 0.72, "accent": Color("e8507a"), "accent2": Color("f6c84a"),
+			"card": Color("fbfaf2"),
 		},
 	},
 }

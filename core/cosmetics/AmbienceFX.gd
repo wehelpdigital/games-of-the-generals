@@ -260,6 +260,9 @@ const STYLES := {
 	"ambience_kiwi_trot": {"name": "Kiwi Trot", "rarity": "epic", "collection": "world_nz",
 		"desc": "Round brown kiwi birds trot round the edge of your half, stopping to poke their long beaks into the ground, while crimson blossom drifts down.",
 		"swatch": [Color("8a6a4a"), Color("e8d0a0"), Color("d81e2e"), Color("4a9a3a")]},
+	"ambience_sea_turtles": {"name": "Sea Turtles", "rarity": "epic", "collection": "world_polynesia",
+		"desc": "Green sea turtles paddle slowly round the edge of your half, rising and dipping as they swim, while bubbles drift up through the warm light.",
+		"swatch": [Color("4a8a5a"), Color("c8a060"), Color("38d0c8"), Color("e8fcff")]},
 }
 
 
@@ -528,6 +531,8 @@ func _ready() -> void:
 			_sheep_stroll()
 		"ambience_bazaar_lamps":
 			_bazaar_lamps()
+		"ambience_sea_turtles":
+			_sea_turtles()
 		"ambience_kiwi_trot":
 			_kiwi_trot()
 		"ambience_kangaroo_hop":
@@ -3713,7 +3718,8 @@ func _tick_colectivo(actor: Dictionary, t: float, _delta: float) -> void:
 	var length := _rim_length()
 	var along := fposmod(t * float(actor["speed"]) + float(actor["offset"]), length + 3.0) - 1.5
 	_place_on_rim(node, along, true, 0.0)
-	node.scale = node.scale * (2.1 / PEOPLE_SCALE)
+	if node.visible:  # Off the rim it keeps its last scale; don't keep growing it.
+		node.scale = node.scale * (2.1 / PEOPLE_SCALE)
 	node.position.y += 0.012 * absf(sin(t * 9.0 + float(actor["offset"])))
 
 
@@ -3775,7 +3781,8 @@ func _tick_hay(actor: Dictionary, t: float, _delta: float) -> void:
 	var length := _rim_length()
 	var along := fposmod(t * float(actor["speed"]) + float(actor["offset"]), length + 3.0) - 1.5
 	_place_on_rim(node, along, true, 0.0)
-	node.scale = node.scale * (2.4 / PEOPLE_SCALE)
+	if node.visible:  # Off the rim it keeps its last scale; don't keep growing it.
+		node.scale = node.scale * (2.4 / PEOPLE_SCALE)
 	node.position.y += 0.01 * absf(sin(t * 7.0 + float(actor["offset"])))
 	if actor.has("smoke"):
 		(actor["smoke"] as CPUParticles3D).emitting = node.visible
@@ -3814,7 +3821,8 @@ func _tick_moose(actor: Dictionary, t: float, _delta: float) -> void:
 	var length := _rim_length()
 	var along := fposmod(walk + float(actor["offset"]), length + 2.0) - 1.0
 	_place_on_rim(node, along, true, t * 5.0)
-	node.scale = node.scale * (float(actor["size"]) / PEOPLE_SCALE)
+	if node.visible:  # Off the rim it keeps its last scale; don't keep growing it.
+		node.scale = node.scale * (float(actor["size"]) / PEOPLE_SCALE)
 
 
 ## Hummingbirds: hibiscus bushes at the corners of your half, and tiny bright hummingbirds whirring
@@ -3891,7 +3899,8 @@ func _tick_roo(actor: Dictionary, t: float, _delta: float) -> void:
 	var length := _rim_length()
 	var along := fposmod(t * float(actor["speed"]) + float(actor["offset"]), length + 2.0) - 1.0
 	_place_on_rim(node, along, true, 0.0)
-	node.scale = node.scale * (2.3 / PEOPLE_SCALE)
+	if node.visible:  # Off the rim it keeps its last scale; don't keep growing it.
+		node.scale = node.scale * (2.3 / PEOPLE_SCALE)
 	node.position.y += 0.32 * sin(hop * PI)
 	node.rotation.x = 0.25 * cos(hop * PI)
 
@@ -3926,5 +3935,42 @@ func _tick_kiwi(actor: Dictionary, t: float, _delta: float) -> void:
 	var length := _rim_length()
 	var along := fposmod(walk + float(actor["offset"]), length + 2.0) - 1.0
 	_place_on_rim(node, along, true, t * 12.0)
-	node.scale = node.scale * (2.4 / PEOPLE_SCALE)
+	if node.visible:  # Off the rim it keeps its last scale; don't keep growing it.
+		node.scale = node.scale * (2.4 / PEOPLE_SCALE)
 	node.rotation.x = -0.5 * pow(peck, 3.0) * absf(sin(t * 9.0))
+
+
+## Sea Turtles: green sea turtles paddle slowly round the rim of your half, rising and dipping, while
+## bubbles drift up.
+func _sea_turtles() -> void:
+	var shell := ["8a6a3a", "6a5a30", "9a7a4a"]
+	for i in 3:
+		var parts := [
+			PropKit.pt(shell[i], ShapeKit.sphere(0.16, 0.1, 14), Vector3(0, 0.1, 0.0), Vector3.ZERO, 0.01),
+			PropKit.pt("e8d0a0", ShapeKit.sphere(0.15, 0.04, 12), Vector3(0, 0.07, 0.0), Vector3.ZERO, 0.0),
+			PropKit.pt("6a9a6a", ShapeKit.sphere(0.05, 0.05, 10), Vector3(0, 0.11, -0.19), Vector3.ZERO, 0.008),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.008, -1.0, 6), Vector3(0.03, 0.125, -0.21), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.008, -1.0, 6), Vector3(-0.03, 0.125, -0.21), Vector3.ZERO, 0.0),
+		]
+		for k in 5:
+			var ang := TAU * k / 5.0 + 0.3
+			parts.append(PropKit.pt("c8a060", ShapeKit.sphere(0.045, 0.012, 8), Vector3(cos(ang) * 0.07, 0.148, sin(ang) * 0.08), Vector3.ZERO, 0.0))
+		parts.append(PropKit.pt("c8a060", ShapeKit.sphere(0.04, 0.012, 8), Vector3(0, 0.153, 0.0), Vector3.ZERO, 0.0))
+		for side: float in [-1.0, 1.0]:
+			parts.append(PropKit.pt("6a9a6a", ShapeKit.box(Vector3(0.2, 0.06, 0.016), 0.028, 0.004), Vector3(side * 0.2, 0.08, -0.06), Vector3(PI / 2.0, side * -0.45, 0), 0.006))
+			parts.append(PropKit.pt("6a9a6a", ShapeKit.box(Vector3(0.09, 0.05, 0.014), 0.022, 0.003), Vector3(side * 0.13, 0.07, 0.15), Vector3(PI / 2.0, side * 0.8, 0), 0.006))
+		var node := PropKit.model("swim_turtle_%d" % i, parts)
+		_actor(node, _tick_turtle, {"speed": 0.2, "offset": 3.2 - i * 1.9, "phase": i * 1.4})
+	_rising("bubble", 16, 0.12, [Color("e8fcff"), Color("bfeef0"), Color("ffffff")], 0.35)
+
+
+func _tick_turtle(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var ph: float = actor["phase"]
+	var length := _rim_length()
+	var along := fposmod(t * float(actor["speed"]) + float(actor["offset"]), length + 2.0) - 1.0
+	_place_on_rim(node, along, true, 0.0)
+	if node.visible:  # Off the rim it keeps its last scale; don't keep growing it.
+		node.scale = node.scale * (2.6 / PEOPLE_SCALE)
+	node.position.y += 0.06 + 0.05 * sin(t * 1.6 + ph)
+	node.rotation.z = 0.12 * sin(t * 1.6 + ph)

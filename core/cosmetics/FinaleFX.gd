@@ -253,6 +253,9 @@ const STYLES := {
 	"finale_geyser_burst": {"name": "Geyser Burst", "rarity": "epic", "collection": "world_nz", "act": "geyser_burst",
 		"desc": "Three geysers shoot up one after another from little sinter mounds beyond your army, showering spray, while your pieces hop with every burst.",
 		"swatch": [Color("eef8fc"), Color("4ac0c8"), Color("f2ece0"), Color("e8a048")]},
+	"finale_lei_shower": {"name": "Lei Shower", "rarity": "epic", "collection": "world_polynesia", "act": "lei_shower",
+		"desc": "Garlands of plumeria and hibiscus float down out of the sky and settle round your pieces one after another, while they sway and petals drift down.",
+		"swatch": [Color("fbf6ee"), Color("ff9ab0"), Color("f8d040"), Color("38d0c8")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -3081,3 +3084,28 @@ func _act_geyser_burst() -> void:
 		for piece: Piece3D in _pieces:
 			_hop(piece, when + 0.15 + absf(piece.position.x - at.x) * 0.04, 0.32, 0.36)
 	_rain("dot", 30, [Color("ffffff"), Color("cfe8f4"), Color("8ad0e8")], 2.2, 0.1, false, -2.2)
+
+
+func _act_lei_shower() -> void:
+	# Flower garlands float down from the sky and settle round the pieces one after another; the
+	# pieces sway as theirs lands, and petals drift down.
+	var looks := [["fbf6ee", "f8d040"], ["ff9ab0", "fbf6ee"], ["f8d040", "ff6a8a"], ["ff6a8a", "fbf6ee"]]
+	for i in _pieces.size():
+		var piece: Piece3D = _pieces[i]
+		var look: Array = looks[i % looks.size()]
+		var parts: Array = []
+		for k in 12:
+			var ang := TAU * k / 12.0
+			parts.append(PropKit.pt(look[k % 2], ShapeKit.sphere(0.1, 0.065, 8), Vector3(cos(ang) * 0.42, 0.0, sin(ang) * 0.42), Vector3.ZERO, 0.008))
+		for k in 4:
+			var ang := TAU * k / 4.0 + 0.4
+			parts.append(PropKit.pt("3a8a44", ShapeKit.sphere(0.07, 0.025, 6), Vector3(cos(ang) * 0.47, -0.02, sin(ang) * 0.47), Vector3(0, -ang, 0), 0.0))
+		var lei := _prop("finale_lei_%d" % (i % looks.size()), parts)
+		var rest := Vector3(piece.position.x, 0.34, piece.position.z)
+		var top := rest + Vector3(randf_range(-0.4, 0.4), 3.2, randf_range(-0.3, 0.3))
+		lei.position = top
+		var when := 0.15 + float(i) * 1.6 / maxf(1.0, float(_pieces.size()))
+		_grow(lei, when, 0.15)
+		_fly(lei, func(u: float) -> Vector3: return top.lerp(rest, 1.0 - pow(1.0 - u, 2.0)) + Vector3(sin(u * TAU) * 0.15, 0.0, 0.0), when, 0.7)
+		_sway(piece, when + 0.7, 3, 0.36, 0.16, 0.05)
+	_rain("petal", 36, [Color("fbf6ee"), Color("ff9ab0"), Color("f8d040"), Color("ff6a8a")], 2.2, 0.18, false, -0.8)

@@ -738,6 +738,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("0f4a40")],
 		"sky_top": Color("4a9ae0"), "sky_horizon": Color("e8f4f8"), "ambient": Color("f2f6f2"),
 	},
+	"board_island_blooms": {
+		"name": "Island Blooms", "rarity": "epic", "collection": "world_polynesia", "desc": "Lagoon-blue and sand squares, each with a big plumeria flower in white, pink or gold over a glossy green leaf.",
+		"swatch": [Color("38c0c8"), Color("fbf6ee"), Color("ff9ab0"), Color("3a8a44")],
+		"frame": Color("13808e"), "bed": Color("0e3a4a"), "tile_a": Color("6ad0d0"), "tile_b": Color("f4e8cc"),
+		"divider": Color("f6c84a"), "glow": 0.0, "tile_pattern": "island_blooms", "tile_shine": 0.3,
+		"pattern_colors": [Color("ff9ab0"), Color("f8c840"), Color("3a8a44"), Color("8ac870"), Color("f4e8cc")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("0e5a6a")],
+		"sky_top": Color("3aa0e8"), "sky_horizon": Color("e8f8ff"), "ambient": Color("f4f6f2"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1250,6 +1259,12 @@ const TERRITORIES := {
 		"swatch": [Color("2a4a30"), Color("5aaa44"), Color("3a8a34")],
 		"tile_a": Color("2f5236"), "tile_b": Color("2d4e34"), "pattern": "fern_fronds",
 		"pattern_colors": [Color("6ab854"), Color("8ad064"), Color("4a7a3a"), Color("5a7a44"), Color("ffffff")],
+	},
+	"territory_island_print": {
+		"name": "Island Print", "rarity": "rare", "collection": "world_polynesia", "desc": "A breezy print of big split leaves and plumeria flowers on deep sea blue.",
+		"swatch": [Color("1a4a7a"), Color("3a9a5a"), Color("fbf6ee")],
+		"tile_a": Color("1a4a7a"), "tile_b": Color("184676"), "pattern": "island_print",
+		"pattern_colors": [Color("ff9ab0"), Color("f8c840"), Color("3a9a5a"), Color("8ac870"), Color("38c0c8")],
 	},
 }
 
@@ -1952,6 +1967,14 @@ const PIECE_SKINS := {
 			"pattern": "kiwifruit", "pattern_colors": [Color("f6dc60"), Color("fff8d8"), Color("3a2a1a")]},
 		"black": {"body": Color("5a4028"), "base": Color("c8202e"), "ink": Color("f4fff0"), "label": Color("ffffff"), "label_outline": Color("102010"), "shine": 0.6,
 			"pattern": "kiwifruit", "pattern_colors": [Color("5ab030"), Color("e8f0c8"), Color("1d1a14")]},
+	},
+	"pieces_turtle_shell": {
+		"name": "Turtle Shell", "rarity": "epic", "collection": "world_polynesia", "desc": "Glossy plates like a sea turtle's shell, amber streaked with brown: honey gold, or deep olive brown.",
+		"swatch": [Color("e8b860"), Color("6a4a20"), Color("3a3a1a")],
+		"white": {"body": Color("eac078"), "base": Color("13808e"), "ink": Color("102a36"), "label": Color("102a36"), "label_outline": Color("ffffff"), "shine": 0.95,
+			"pattern": "turtle_shell", "pattern_colors": [Color("a8702a"), Color("6a4a20")]},
+		"black": {"body": Color("5a4a24"), "base": Color("f6c84a"), "ink": Color("fff4dc"), "label": Color("ffffff"), "label_outline": Color("1a1408"), "shine": 0.95,
+			"pattern": "turtle_shell", "pattern_colors": [Color("2a2410"), Color("1a1408")]},
 	},
 }
 

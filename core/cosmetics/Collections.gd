@@ -112,6 +112,8 @@ const LIST := {
 		"blurb": "Australia: a red-dust outback station with a timber homestead up on stumps, gum trees, kangaroos and a koala, wattle in bloom, opals, lamingtons, pavlova and a sausage sizzle."},
 	"world_nz": {"name": "Ferns & Geysers", "color": Color("1a7a6a"),
 		"blurb": "New Zealand: a geothermal valley of hot pools and a geyser under snowy peaks, tree ferns and crimson-flowering pōhutukawa, kiwi birds, kiwifruit, hokey pokey and green-lipped mussels."},
+	"world_polynesia": {"name": "Lagoon & Lei", "color": Color("1a98a8"),
+		"blurb": "Polynesia: thatched huts on stilts over a turquoise lagoon below green volcanic peaks, outrigger canoes, flower leis and plumeria, ukuleles, sea turtles, pineapple and a poke bowl."},
 	# General looks.
 	"sakura_blossom": {"name": "Cherry Blossom", "color": Color("ff7ab0"),
 		"blurb": "Blossom gardens, paper lanterns and pink petals on the breeze."},

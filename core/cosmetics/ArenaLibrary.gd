@@ -751,6 +751,16 @@ const ARENAS := {
 		"ground": {"pattern": 2, "a": Color("6aa84a"), "b": Color("5e9a42"), "c": Color("d81e2e"), "scale": 0.6},
 		"particles": "mist",
 	},
+	"island_lagoon": {
+		"name": "Island Lagoon", "rarity": "legendary", "collection": "world_polynesia",
+		"desc": "A white beach on a turquoise lagoon: thatched huts on stilts out over the water joined by a wooden walkway, an open-sided fale on a stone platform, outrigger canoes on the sand and the water, palms and flowering plumeria, and a jagged green volcanic island ringed with surf.",
+		"swatch": [Color("38d0c8"), Color("f4ecd8"), Color("2f7a3a")],
+		"sky": [Color("3aa0e8"), Color("e8f8ff"), Color("f0e8d0")], "ambient": Color("f6f6f0"), "ambient_energy": 0.66,
+		"light": Color("fff6e4"), "light_energy": 0.26,
+		"fog": Color("e8f4f4"), "fog_range": Vector2(80.0, 230.0),
+		"ground": {"pattern": 5, "a": Color("f4ecd8"), "b": Color("ece2ca"), "scale": 0.5},
+		"particles": "",
+	},
 }
 
 

@@ -306,6 +306,12 @@ const STYLES := {
 		"swatch": [Color("4a3424"), Color("4a9a3a"), Color("5aaa44")]},
 	"topper_geyser": {"name": "Geyser", "rarity": "rare", "kind": "object", "collection": "world_nz", "desc": "A stepped mound of white and orange sinter with a jet of water surging up from it, and a hot pool at its foot.",
 		"swatch": [Color("eef8fc"), Color("f2ece0"), Color("e8a048")]},
+	"topper_outrigger": {"name": "Outrigger", "rarity": "epic", "kind": "object", "collection": "world_polynesia", "desc": "A red outrigger canoe with its float on two booms and a crab-claw sail of woven leaves, rocking on the lagoon.",
+		"swatch": [Color("c8402a"), Color("e8cc90"), Color("38d0c8")]},
+	"topper_overwater_hut": {"name": "Overwater Hut", "rarity": "rare", "kind": "object", "collection": "world_polynesia", "desc": "A thatched hut up on stilts over turquoise water, with a railed deck, a ladder down to the lagoon and a flower by the door.",
+		"swatch": [Color("d8a850"), Color("b08a5a"), Color("38d0c8")]},
+	"topper_ukulele": {"name": "Ukulele", "rarity": "rare", "kind": "object", "collection": "world_polynesia", "desc": "A little ukulele leaning on its stand, with a garland of plumeria swinging from the top.",
+		"swatch": [Color("c8843a"), Color("fbf6ee"), Color("ff9ab0")]},
 }
 
 const MAX_SLOTS := 9

@@ -218,6 +218,9 @@ const STYLES := {
 	"ambience_gondola_glide": {"name": "Gondola Glide", "rarity": "epic", "collection": "world_italy",
 		"desc": "Little gondolas glide round the edge of your half past striped mooring poles with gold caps, while the sun glints on the water.",
 		"swatch": [Color("1d1a22"), Color("2a4ab0"), Color("fbf6ea")]},
+	"ambience_cafe_lights": {"name": "Café Lights", "rarity": "epic", "collection": "world_france",
+		"desc": "Strings of warm café bulbs swing between iron lamp posts over your half while lavender petals drift past.",
+		"swatch": [Color("ffe0a0"), Color("2a4a3a"), Color("a486e0")]},
 }
 
 
@@ -472,6 +475,8 @@ func _ready() -> void:
 			_turkey_stroll()
 		"ambience_gondola_glide":
 			_gondola_glide()
+		"ambience_cafe_lights":
+			_cafe_lights()
 		"ambience_plum_snow":
 			var plum := _fall("petal", false, 40, 0.24, [Color("ffd6e2"), Color("ff7a9a"), Color("e83a5a")], 0.5, Vector3(0.5, 0.0, 0.0), 220.0)
 			plum.tangential_accel_min = -0.5
@@ -3266,3 +3271,41 @@ func _tick_gondola(actor: Dictionary, t: float, _delta: float) -> void:
 	node.scale = node.scale * (2.2 / PEOPLE_SCALE)
 	node.position.y += 0.025 * sin(t * 1.4 + float(actor["offset"]))
 	node.rotation.z = 0.05 * sin(t * 1.1 + float(actor["offset"]))
+
+
+## Café Lights: iron lamp posts at the corners of your half with strings of warm bulbs swagged
+## between them, swaying a little, while lavender petals drift by.
+func _cafe_lights() -> void:
+	var posts: Array = []
+	for z: float in [0.4, 2.6]:
+		for side: float in [-1.0, 1.0]:
+			var x := side * (RIM_X + 0.35)
+			posts.append_array([
+				PropKit.pt("2a4a3a", ShapeKit.cylinder(0.045, 0.065, 3.1, 10), Vector3(x, Board3D.GROUND_Y + 1.55, z)),
+				PropKit.pt("2a4a3a", ShapeKit.cylinder(0.12, 0.16, 0.3, 10), Vector3(x, Board3D.GROUND_Y + 0.15, z)),
+				PropKit.pt("ffe8a8|g1.4", ShapeKit.frustum(4, 0.08, 0.12, 0.22, PI / 4.0), Vector3(x, Board3D.GROUND_Y + 3.2, z)),
+				PropKit.pt("2a4a3a", ShapeKit.frustum(4, 0.16, 0.0, 0.12, PI / 4.0), Vector3(x, Board3D.GROUND_Y + 3.37, z)),
+			])
+	add_child(PropKit.model("cafe_light_posts", posts))
+	for row in 2:
+		var z := 0.4 + row * 2.2
+		var cord: Array = []
+		var prev := Vector3.ZERO
+		for i in 21:
+			var x := lerpf(-RIM_X - 0.35, RIM_X + 0.35, i / 20.0)
+			var at := Vector3(x, _sag(x) - 0.2 - row * 0.15, z)
+			if i > 0:
+				cord.append(PropKit.pt("2a2630", ShapeKit.cylinder(0.008, 0.008, (at - prev).length(), 4), (at + prev) * 0.5,
+					Vector3(0, 0, atan2(at.y - prev.y, at.x - prev.x) - PI / 2.0), 0.0))
+			if i % 2 == 1:
+				cord.append(PropKit.pt("2a2630", ShapeKit.cylinder(0.026, 0.026, 0.06, 6), at - Vector3(0, 0.045, 0), Vector3.ZERO, 0.0))
+				cord.append(PropKit.pt("ffc850|g2.4" if (i / 2) % 3 != 1 else "ff9a40|g2.2", ShapeKit.sphere(0.08, 0.12, 10), at - Vector3(0, 0.13, 0), Vector3.ZERO, 0.01))
+			prev = at
+		var string := PropKit.model("cafe_light_string_%d" % row, cord)
+		_actor(string, _tick_swag, {"phase": row * 1.3})
+	var petals := _fall("petal", false, 24, 0.16, [Color("b89ae8"), Color("8a6ad0"), Color("e0d0f8")], 0.45, Vector3(0.5, 0.0, 0.0), 200.0)
+	petals.position.y = 4.0
+
+
+func _tick_swag(actor: Dictionary, t: float, _delta: float) -> void:
+	(actor["node"] as Node3D).rotation.x = sin(t * 1.1 + float(actor["phase"])) * 0.03

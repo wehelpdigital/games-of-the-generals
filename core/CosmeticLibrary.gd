@@ -612,6 +612,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("1a2e72")],
 		"sky_top": Color("6ab0e8"), "sky_horizon": Color("fff0d0"), "ambient": Color("f4ece0"),
 	},
+	"board_toile": {
+		"name": "Rose Toile", "rarity": "epic", "collection": "world_france", "desc": "Cream tiles printed in rose red with little country pictures: a cottage, a songbird, a flower basket and a sheep.",
+		"swatch": [Color("a8304a"), Color("f8f0e2"), Color("e8c060"), Color("8a2034")],
+		"frame": Color("8a2034"), "bed": Color("5a1424"), "tile_a": Color("f8f0e2"), "tile_b": Color("f2e8d6"),
+		"divider": Color("e8c060"), "glow": 0.0, "tile_pattern": "toile", "tile_shine": 0.2,
+		"pattern_colors": [Color("a8304a"), Color("f4d4d8")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("5a1424")],
+		"sky_top": Color("7ab4e8"), "sky_horizon": Color("fbe8d8"), "ambient": Color("f2ecf4"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1040,6 +1049,12 @@ const TERRITORIES := {
 		"swatch": [Color("e8e6cc"), Color("6a8a4a"), Color("3a2a3a")],
 		"tile_a": Color("e8e6cc"), "tile_b": Color("e0dec0"), "pattern": "olive_branch",
 		"pattern_colors": [Color("6a5038"), Color("6a8a4a"), Color("a8b890"), Color("3a2a3a"), Color("8a9a3a")],
+	},
+	"territory_lavender_linen": {
+		"name": "Lavender Linen", "rarity": "rare", "collection": "world_france", "desc": "Bunches of lavender tied with a ribbon and loose buds on undyed linen.",
+		"swatch": [Color("ece4d4"), Color("8a6ad0"), Color("6a8a4a")],
+		"tile_a": Color("ece4d4"), "tile_b": Color("e6dccc"), "pattern": "lavender",
+		"pattern_colors": [Color("8a6ad0"), Color("6a8a4a"), Color("b89ae8"), Color("c8a050"), Color("c8baa4")],
 	},
 }
 
@@ -1630,6 +1645,14 @@ const PIECE_SKINS := {
 			"pattern": "millefiori", "pattern_colors": [Color("2a6ad8"), Color("ffffff"), Color("ffd23f"), Color("ff6a8a"), Color("27a86a")]},
 		"black": {"body": Color("1a2a6a"), "base": Color("e8b43a"), "ink": Color("ffd23f"), "label": Color("ffffff"), "label_outline": Color("0a1028"), "shine": 0.8,
 			"pattern": "millefiori", "pattern_colors": [Color("ff6a8a"), Color("ffffff"), Color("ffd23f"), Color("3ab8e8"), Color("f08a20")]},
+	},
+	"pieces_provence_print": {
+		"name": "Provence Print", "rarity": "epic", "collection": "world_france", "desc": "Printed cotton in a small all-over pattern of flower medallions and sprigs: sunny ochre, or deep Provence blue.",
+		"swatch": [Color("f0b830"), Color("2a4a9a"), Color("c8302a"), Color("fbf6e8")],
+		"white": {"body": Color("f0b830"), "base": Color("c8302a"), "ink": Color("2a4a9a"), "label": Color("2a1a10"), "label_outline": Color("fff6e0"), "shine": 0.35,
+			"pattern": "provence_print", "pattern_colors": [Color("c8302a"), Color("fbf6e8"), Color("4a7a2a"), Color("2a4a9a"), Color("8a5a1a")]},
+		"black": {"body": Color("2a4a9a"), "base": Color("f0b830"), "ink": Color("f0b830"), "label": Color("ffffff"), "label_outline": Color("0a1438"), "shine": 0.35,
+			"pattern": "provence_print", "pattern_colors": [Color("fbf6e8"), Color("f0b830"), Color("8ac0e8"), Color("c8302a"), Color("8ab0e0")]},
 	},
 }
 

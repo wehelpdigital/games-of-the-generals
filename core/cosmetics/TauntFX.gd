@@ -207,6 +207,8 @@ const STYLES := {
 		"swatch": [Color("b8402a"), Color("f4e8cc"), Color("ffc2da")]},
 	"gelato_drop": {"name": "Gelato Drop", "rarity": "rare", "collection": "world_italy", "desc": "A three-scoop gelato cone tumbles in and lands scoops-first on their side: pistachio, strawberry and lemon everywhere. SPLAT!",
 		"swatch": [Color("a8d878"), Color("ff8aa8"), Color("e0a860")]},
+	"baguette_bonk": {"name": "Baguette Bonk", "rarity": "rare", "collection": "world_france", "desc": "A long crusty baguette spins in and bonks down on their side, bouncing twice in a puff of crumbs and flour. BONK!",
+		"swatch": [Color("d8964a"), Color("f2d8a0"), Color("fff6e0")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -278,6 +280,7 @@ const WORDS := {
 	"hat_frisbee": ["WHOOSH!", Color("f0dca0")],
 	"dragon_dance": ["ROAR!", Color("f0c030")],
 	"gelato_drop": ["SPLAT!", Color("ff8aa8")],
+	"baguette_bonk": ["BONK!", Color("f2c070")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -473,6 +476,7 @@ func _land() -> void:
 		"elephant_splash": _splat_elephant()
 		"hat_frisbee": _splat_hat()
 		"dragon_dance": _splat_dragon_dance()
+		"baguette_bonk": _splat_baguette()
 		"gelato_drop": _splat_gelato()
 	var t := create_tween()
 	t.tween_interval(LINGER)
@@ -2171,6 +2175,8 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_gong_frame(root)
 		"gelato_drop":
 			_gelato_cone(root)
+		"baguette_bonk":
+			_baguette(root)
 		"dragon_dance":
 			_dragon_head(root)
 		"hat_frisbee":
@@ -3548,3 +3554,26 @@ func _splat_gelato() -> void:
 	for k in 3:
 		squash.tween_property(_proj, "scale", Vector3(1.55, 1.25, 1.55), 0.1)
 		squash.tween_property(_proj, "scale", Vector3.ONE * 1.4, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## A long baguette with pale slashes along its golden crust.
+func _baguette(root: Node3D) -> void:
+	_part(root, _capsule(0.07, 0.64), Color("d8964a"), Vector3.ZERO, Vector3(0.0, 0.0, PI * 0.5), Vector3(1.0, 1.0, 0.85), 1.07, 0.4)
+	for k in 4:
+		_part(root, _capsule(0.018, 0.12), Color("f2d8a0"), Vector3(-0.18 + k * 0.12, 0.052, 0.0), Vector3(0.0, 0.0, PI * 0.5 - 0.5), Vector3(1.0, 1.0, 0.6), 0.0, 0.2)
+
+
+func _splat_baguette() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU), 0.08, 1.5)
+	var bounce := create_tween()
+	for k in 2:
+		bounce.tween_property(_proj, "position:y", 0.44 - k * 0.2, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		bounce.parallel().tween_property(_proj, "rotation:z", 0.3 * (1.0 if k == 0 else -1.0), 0.14)
+		bounce.tween_property(_proj, "position:y", 0.08, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		bounce.parallel().tween_property(_proj, "rotation:z", 0.0, 0.14)
+	_decal(Color(1.0, 0.97, 0.9, 0.6), 0.34, 9, 4, 0.2, Vector3.ZERO, false, false)
+	for k in 3:
+		get_tree().create_timer(0.02 + k * 0.28).timeout.connect(func() -> void:
+			if is_inside_tree():
+				_particles(target_local + Vector3(0.0, 0.12, 0.0), 14, _circle_mesh(0.03), [Color("f2d8a0"), Color("d8964a"), Color("fff6e0")], Vector2(0.8, 1.8),
+					{"spread": 80.0, "lifetime": 0.8}))

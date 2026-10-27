@@ -1452,3 +1452,196 @@ static func _fresh_pasta() -> Dictionary:
 	for k in 3:
 		parts.append(_p(_c("3faa4a", 0.3), ShapeKit.sphere(0.02, 0.008, 10), Vector3(-0.06 + k * 0.024, 0.024, -0.1 + (k % 2) * 0.016), _tilt(Vector3.UP, k * 1.1) * Basis.from_scale(Vector3(1.0, 1.0, 0.55)), 0.004))
 	return {"parts": parts}
+
+
+## A thin flat triangle through three points (canopy panels, roof gores).
+static func _tri_panel(color: Variant, p0: Vector3, p1: Vector3, p2: Vector3, depth := 0.004, hull := 0.004) -> Dictionary:
+	var x := (p1 - p0).normalized()
+	var n := (p1 - p0).cross(p2 - p0).normalized()
+	var y := n.cross(x)
+	var o := (p0 + p1 + p2) / 3.0
+	var poly := PackedVector2Array()
+	for p: Vector3 in [p0, p1, p2]:
+		poly.append(Vector2((p - o).dot(x), (p - o).dot(y)))
+	return _p(color, ShapeKit.prism(poly, depth, depth * 0.3), o, Basis(x, y, n), hull)
+
+
+## A striped cone canopy (parasol, carousel roof): `count` panels from the rim up to the apex.
+static func _striped_canopy(colors: Array, r: float, h: float, y: float, count: int) -> Array:
+	var parts: Array = []
+	var apex := Vector3(0, y + h, 0)
+	for k in count:
+		var a0 := TAU * k / count
+		var a1 := TAU * (k + 1) / count
+		parts.append(_tri_panel(colors[k % colors.size()], Vector3(cos(a0) * r, y, sin(a0) * r), Vector3(cos(a1) * r, y, sin(a1) * r), apex, 0.006, 0.006))
+	return parts
+
+
+# --- France: toppers ------------------------------------------------------------------------------
+
+static func _cafe_table() -> Dictionary:
+	var iron := _c("2a2a34", 0.4)
+	var rattan := _c("d8b070", 0.3)
+	var wood := _c("6a3a24", 0.3)
+	var china := _c("fbf8f2", 0.6)
+	var parts := [
+		_p(_c("b8b4ac", 0.2), ShapeKit.cylinder(0.2, 0.21, 0.03, 24), Vector3(0, 0.015, 0)),
+		_p(iron, ShapeKit.cylinder(0.05, 0.06, 0.012, 16), Vector3(0, 0.036, 0)),
+		_post(iron, 0.008, 0.17, Vector3(0, 0.03, 0), 8),
+		_p(_c("f6f2ea", 0.7), ShapeKit.cylinder(0.08, 0.08, 0.012, 24), Vector3(0, 0.206, 0)),
+		_p(_c("c8c0b0", 0.3), ShapeKit.torus(0.075, 0.083, 24, 3), Vector3(0, 0.2, 0), Basis.IDENTITY, 0.0),
+		_post(_c("fbf6ea", 0.3), 0.006, 0.42, Vector3(0, 0.212, 0), 8),
+		_p(_c("e8c060", 0.8), ShapeKit.sphere(0.012, -1.0, 8), Vector3(0, 0.66, 0), Basis.IDENTITY, 0.006),
+	]
+	parts.append_array(_striped_canopy([_c("c8302a", 0.3), _c("fbf6ea", 0.3)], 0.21, 0.08, 0.565, 10))
+	for side: float in [-1.0, 1.0]:
+		var cx := side * 0.13
+		parts.append(_p(rattan, ShapeKit.cylinder(0.042, 0.042, 0.012, 16), Vector3(cx, 0.12, 0.02)))
+		for leg in 4:
+			parts.append(_post(wood, 0.004, 0.09, Vector3(cx + (0.03 if leg % 2 == 0 else -0.03), 0.03, 0.02 + (0.03 if leg < 2 else -0.03)), 6, Basis.IDENTITY, 0.006))
+		parts.append(_p(wood, ShapeKit.torus(0.028, 0.036, 16, 4), Vector3(cx + side * 0.038, 0.168, 0.02), _tilt(Vector3.BACK, PI / 2.0), 0.006))
+		parts.append(_p(rattan, ShapeKit.cylinder(0.029, 0.029, 0.006, 14), Vector3(cx + side * 0.038, 0.168, 0.02), _tilt(Vector3.BACK, PI / 2.0), 0.0))
+	# A cup of coffee and a croissant on the table.
+	parts.append(DecorLibrary._cyl(china, 0.024, 0.004, Vector3(0.03, 0.212, 0.02), 14))
+	parts.append(_p(china, ShapeKit.lathe(PackedVector2Array([Vector2(0.011, 0.0), Vector2(0.016, 0.014), Vector2(0.016, 0.022), Vector2(0.013, 0.022), Vector2(0.0, 0.018)]), 14),
+		Vector3(0.03, 0.216, 0.02)))
+	parts.append(_p(_c("d89a48", 0.4), ShapeKit.capsule(0.01, 0.045, 10), Vector3(-0.03, 0.222, -0.01), _tilt(Vector3.UP, 0.4) * _tilt(Vector3.BACK, PI / 2.0), 0.006))
+	return {"parts": parts}
+
+
+static func _boulevard_lamp() -> Dictionary:
+	var iron := _c("2a4a3a", 0.5)
+	var gold := _c("e8c060", 0.8)
+	var parts := [
+		_block(_c("b8b4ac", 0.2), Vector3(0.17, 0.03, 0.17), Vector3.ZERO),
+		_p(iron, ShapeKit.lathe(PackedVector2Array([Vector2(0.065, 0.0), Vector2(0.065, 0.02), Vector2(0.048, 0.045), Vector2(0.032, 0.1), Vector2(0.024, 0.12),
+			Vector2(0.024, 0.13), Vector2(0.0, 0.13)]), 16), Vector3(0, 0.03, 0)),
+		_post(iron, 0.014, 0.42, Vector3(0, 0.15, 0), 10),
+		_p(gold, ShapeKit.torus(0.012, 0.024, 12, 4), Vector3(0, 0.3, 0), Basis.IDENTITY, 0.0),
+		_p(iron, ShapeKit.torus(0.012, 0.026, 12, 4), Vector3(0, 0.565, 0), Basis.IDENTITY, 0.006),
+		_p(iron, ShapeKit.frustum(4, 0.03, 0.042, 0.022, PI / 4.0), Vector3(0, 0.585, 0)),
+		_p(_c("ffe8a8", 0.2, 1.3), ShapeKit.frustum(4, 0.042, 0.058, 0.09, PI / 4.0), Vector3(0, 0.64, 0)),
+		_p(iron, ShapeKit.frustum(4, 0.074, 0.0, 0.055, PI / 4.0), Vector3(0, 0.712, 0)),
+		_p(gold, ShapeKit.sphere(0.012, -1.0, 8), Vector3(0, 0.748, 0), Basis.IDENTITY, 0.006),
+		# A hanging basket of geraniums on a little arm.
+		_limb(iron, Vector3(0, 0.5, 0), Vector3(0.11, 0.52, 0), 0.005, 0.005, 6, 0.006),
+		_limb(iron, Vector3(0.11, 0.52, 0), Vector3(0.11, 0.47, 0), 0.003, 0.003, 4, 0.0),
+		_p(_c("8a5a30", 0.3), ShapeKit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.03, 0.01), Vector2(0.04, 0.035), Vector2(0.0, 0.035)]), 14), Vector3(0.11, 0.42, 0)),
+	]
+	for k in 4:
+		var ang := PI / 4.0 + k * PI / 2.0
+		parts.append(_limb(iron, Vector3(cos(ang) * 0.042, 0.595, sin(ang) * 0.042), Vector3(cos(ang) * 0.058, 0.685, sin(ang) * 0.058), 0.004, 0.004, 4, 0.004))
+	for k in 6:
+		var ang := TAU * k / 6.0
+		parts.append(_p(_c("e8344a" if k % 2 == 0 else "ff7aa0", 0.3), ShapeKit.sphere(0.014, -1.0, 8), Vector3(0.11 + cos(ang) * 0.03, 0.46, sin(ang) * 0.03), Basis.IDENTITY, 0.004))
+	parts.append(_p(_c("3f8a3a", 0.3), ShapeKit.sphere(0.026, 0.02, 10), Vector3(0.11, 0.455, 0), Basis.IDENTITY, 0.0))
+	return {"parts": parts}
+
+
+## A carousel horse facing +x: a white body with a gold mane and tail, a red saddle, galloping legs.
+static func _carousel_horse(coat: String) -> Array:
+	var body := _c(coat, 0.5)
+	var gold := _c("e8c060", 0.8)
+	var parts := [
+		_p(body, ShapeKit.capsule(0.022, 0.09, 12), Vector3.ZERO, _tilt(Vector3.BACK, PI / 2.0), 0.006),
+		_limb(body, Vector3(0.03, 0.008, 0), Vector3(0.05, 0.05, 0), 0.013, 0.01, 8, 0.006),
+		_limb(body, Vector3(0.048, 0.056, 0), Vector3(0.075, 0.036, 0), 0.012, 0.008, 8, 0.006),
+		_limb(gold, Vector3(0.026, 0.028, 0), Vector3(0.046, 0.066, 0), 0.006, 0.004, 6, 0.004),
+		_limb(gold, Vector3(-0.045, 0.006, 0), Vector3(-0.072, -0.022, 0), 0.006, 0.003, 6, 0.004),
+		_p(_c("c8302a", 0.4), ShapeKit.box(Vector3(0.032, 0.008, 0.044), 0.004, 0.001), Vector3(0.0, 0.022, 0), Basis.IDENTITY, 0.004),
+		_p(_c("1d1736", 0.2), ShapeKit.sphere(0.004, -1.0, 6), Vector3(0.062, 0.05, 0.009), Basis.IDENTITY, 0.0),
+		_p(_c("1d1736", 0.2), ShapeKit.sphere(0.004, -1.0, 6), Vector3(0.062, 0.05, -0.009), Basis.IDENTITY, 0.0),
+	]
+	for z: float in [-0.01, 0.01]:
+		parts.append(_limb(body, Vector3(0.03, -0.012, z), Vector3(0.062, -0.04, z), 0.006, 0.004, 6, 0.004))
+		parts.append(_limb(body, Vector3(-0.03, -0.012, z), Vector3(-0.058, -0.045, z), 0.006, 0.004, 6, 0.004))
+	return parts
+
+
+static func _carousel() -> Dictionary:
+	var gold := _c("e8c060", 0.8)
+	var red := _c("c8302a", 0.4)
+	var cream := _c("fbf4e4", 0.3)
+	var parts := [
+		_p(_c("2a4a7a", 0.3), ShapeKit.cylinder(0.235, 0.245, 0.045, 32), Vector3(0, 0.0225, 0)),
+		_p(gold, ShapeKit.torus(0.23, 0.245, 32, 4), Vector3(0, 0.045, 0), Basis.IDENTITY, 0.0),
+	]
+	var ride := [
+		_p(cream, ShapeKit.cylinder(0.215, 0.215, 0.022, 32), Vector3(0, 0.011, 0)),
+		_p(red, ShapeKit.torus(0.205, 0.22, 32, 4), Vector3(0, 0.011, 0), Basis.IDENTITY, 0.0),
+		_post(gold, 0.028, 0.37, Vector3(0, 0.02, 0), 12),
+		_p(red, ShapeKit.cylinder(0.055, 0.055, 0.12, 12), Vector3(0, 0.28, 0)),
+		_p(gold, ShapeKit.torus(0.05, 0.062, 12, 4), Vector3(0, 0.22, 0), Basis.IDENTITY, 0.0),
+		_p(gold, ShapeKit.torus(0.05, 0.062, 12, 4), Vector3(0, 0.34, 0), Basis.IDENTITY, 0.0),
+		_p(gold, ShapeKit.sphere(0.022, -1.0, 10), Vector3(0, 0.555, 0), Basis.IDENTITY, 0.006),
+		_p(red, ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.06, 0.02), Vector2(0.0, 0.04)]), 0.004, 0.001), Vector3(0.004, 0.57, 0), Basis.IDENTITY, 0.004),
+		_post(gold, 0.004, 0.05, Vector3(0, 0.56, 0), 6, Basis.IDENTITY, 0.0),
+	]
+	ride.append_array(_striped_canopy([red, cream], 0.25, 0.15, 0.39, 12))
+	for k in 12:
+		var ang := TAU * (k + 0.5) / 12.0
+		ride.append(_p(gold if k % 2 == 0 else red, ShapeKit.sphere(0.022, 0.03, 8), Vector3(cos(ang) * 0.24, 0.382, sin(ang) * 0.24), Basis.IDENTITY, 0.004))
+	var coats := ["fbf6ee", "f2e2c8", "fbf6ee", "c8c4cc"]
+	for k in 4:
+		var ang := PI / 4.0 + k * PI / 2.0
+		var at := Vector3(cos(ang) * 0.15, 0.13 + (k % 2) * 0.05, sin(ang) * 0.15)
+		ride.append(_limb(gold, Vector3(at.x, 0.022, at.z), Vector3(at.x, 0.39, at.z), 0.004, 0.004, 6, 0.004))
+		ride.append_array(_moved(_carousel_horse(coats[k]), Transform3D(Basis(Vector3.UP, PI / 2.0 - ang), at)))
+	return {"parts": parts, "anims": [{"at": Vector3(0, 0.045, 0), "parts": ride, "anim": {"kind": "spin", "speed": 0.8}}]}
+
+
+# --- France: decors -------------------------------------------------------------------------------
+
+## A croissant lying at `at`, turned by `yaw`: puffy rolled layers along a crescent.
+static func _croissant(at: Vector3, s: float, yaw: float) -> Array:
+	var parts: Array = []
+	var turn := Basis(Vector3.UP, yaw)
+	for k in 5:
+		var t := (k - 2) / 2.0
+		var ang := t * 1.15
+		var r := 0.032 * s * (1.0 - absf(t) * 0.45)
+		var pos := Vector3(sin(ang) * 0.05 * s, r * 0.75, 0.05 * s - cos(ang) * 0.05 * s)
+		parts.append(_p(_c("d8984a" if k % 2 == 0 else "e8b462", 0.45), ShapeKit.sphere(r, r * 1.5, 12), at + turn * pos, turn * Basis(Vector3.UP, -ang) * Basis.from_scale(Vector3(0.75, 1.0, 1.25)), 0.008))
+	return parts
+
+
+static func _croissants() -> Dictionary:
+	var china := _c("fbf8f2", 0.6)
+	var parts := [DecorLibrary._cyl(china, 0.11, 0.01, Vector3(-0.05, 0.0, 0.02), 24)]
+	parts.append_array(_croissant(Vector3(-0.07, 0.01, 0.0), 1.3, 0.3))
+	parts.append_array(_croissant(Vector3(-0.03, 0.01, 0.06), 1.1, -0.6))
+	# A bowl of café au lait with a blue band, and a pot of jam.
+	parts.append(_p(china, ShapeKit.lathe(PackedVector2Array([Vector2(0.03, 0.0), Vector2(0.05, 0.012), Vector2(0.058, 0.05), Vector2(0.056, 0.05), Vector2(0.05, 0.042), Vector2(0.0, 0.04)]), 20),
+		Vector3(0.1, 0.0, -0.05)))
+	parts.append(_p(_c("3a5ab0", 0.4), ShapeKit.torus(0.052, 0.059, 20, 3), Vector3(0.1, 0.035, -0.05), Basis.IDENTITY, 0.0))
+	parts.append(DecorLibrary._cyl(_c("c89060", 0.3), 0.049, 0.004, Vector3(0.1, 0.04, -0.05), 18, Basis.IDENTITY, 0.0))
+	parts.append(DecorLibrary._cyl(_c("c8304a", 0.6, 0.0, 0.9), 0.024, 0.04, Vector3(0.11, 0.0, 0.07), 14))
+	parts.append(DecorLibrary._cyl(_c("fbf6ee", 0.3), 0.028, 0.012, Vector3(0.11, 0.04, 0.07), 14))
+	parts.append(DecorLibrary._cyl(_c("c8302a", 0.3), 0.022, 0.003, Vector3(0.11, 0.052, 0.07), 14, Basis.IDENTITY, 0.0))
+	return {"parts": parts, "anims": DecorLibrary._steam(Vector3(0.1, 0.09, -0.05))}
+
+
+static func _accordion() -> Dictionary:
+	var red := _c("c8302a", 0.7)
+	var pearl := _c("fbf6ee", 0.8)
+	var parts := [
+		DecorLibrary._box(_c("fbf6ee", 0.2), Vector3(0.16, 0.004, 0.12), Vector3(0.1, 0.0, 0.05), _tilt(Vector3.UP, 0.3), 0.004, 0.004),
+		_p(red, ShapeKit.box(Vector3(0.03, 0.2, 0.09), 0.012, 0.004), Vector3(-0.07, 0.1, 0)),
+		_p(red, ShapeKit.box(Vector3(0.045, 0.2, 0.09), 0.012, 0.004), Vector3(0.075, 0.1, 0)),
+		_p(pearl, ShapeKit.box(Vector3(0.026, 0.17, 0.012), 0.004, 0.001), Vector3(0.083, 0.1, 0.046), Basis.IDENTITY, 0.004),
+		_p(_c("e8c060", 0.8), ShapeKit.torus(0.016, 0.022, 14, 3), Vector3(-0.087, 0.12, 0), _tilt(Vector3.BACK, PI / 2.0), 0.0),
+	]
+	for k in 5:
+		parts.append(_p(_c("1d1a22", 0.3), ShapeKit.box(Vector3(0.012, 0.006, 0.006), 0.001, 0.0), Vector3(0.078, 0.045 + k * 0.03, 0.053), Basis.IDENTITY, 0.0))
+	for row in 4:
+		for col in 2:
+			parts.append(_p(pearl, ShapeKit.sphere(0.005, -1.0, 6), Vector3(-0.07 + (col - 0.5) * 0.012, 0.06 + row * 0.025, 0.047), Basis.IDENTITY, 0.0))
+	var bellows: Array = []
+	for k in 7:
+		bellows.append(_p(_c("1d1a22" if k % 2 == 0 else "e8e0f0", 0.4), ShapeKit.box(Vector3(0.016, 0.19 - (k % 2) * 0.01, 0.088 - (k % 2) * 0.008), 0.004, 0.002),
+			Vector3(-0.045 + k * 0.016, 0.0, 0), Basis.IDENTITY, 0.004))
+	for k in 8:
+		var ang := TAU * k / 8.0
+		parts.append(_p(_c("e8344a" if k % 2 == 0 else "ffd0dc", 0.3), ShapeKit.sphere(0.012, 0.008, 8), Vector3(0.13 + cos(ang) * 0.014, 0.006, 0.09 + sin(ang) * 0.014), Basis.IDENTITY, 0.004))
+	parts.append(_limb(_c("3a8a3a", 0.3), Vector3(0.13, 0.006, 0.09), Vector3(0.2, 0.006, 0.13), 0.003, 0.003, 4, 0.004))
+	return {"parts": parts, "anims": [{"at": Vector3(0.0, 0.1, 0.0), "parts": bellows, "anim": {"kind": "pulse", "amount": 0.04, "speed": 3.0}}]}

@@ -10,9 +10,9 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica"]
+	"cloud_scroll", "majolica", "toile"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
-	"plum", "olive_branch"]
+	"plum", "olive_branch", "lavender", "provence_print"]
 const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori"]
 const HALF: Array = []
 
@@ -741,3 +741,99 @@ static func _px_millefiori(u: float, v: float, _x: int, _y: int) -> int:
 	if d < 0.47:
 		return L._px(ring, 0.95 + 0.1 * lit)
 	return L._px(0, 0.95 + 0.1 * maxf(lit, 0.0))
+
+
+# --- France ---------------------------------------------------------------------------------------
+
+# Toile: little pastoral pictures printed in one colour on cream, a different one on each tile: a
+# cottage under a tree, a songbird on a branch, a basket of flowers and a sheep under a tree.
+static func _tile_toile(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	var ink := c[1]
+	var tint := c[2]
+	var outline := "stroke=\"%s\" stroke-width=\"1.8\"" % ink
+	var pic := ""
+	match (cx + cy * 2) % 4:
+		0:
+			pic += F.line("M18 98 C 44 92, 84 92, 110 98", ink, 2.2)
+			pic += F.path("M38 96 L38 70 L56 56 L74 70 L74 96 Z", tint) + F.line("M38 96 L38 70 L56 56 L74 70 L74 96", ink, 2.2)
+			pic += F.line("M33 73 L56 52 L79 73", ink, 3.0) + F.line("M64 62 L64 50 L70 50 L70 66", ink, 2.0)
+			pic += F.rect(52, 80, 8, 16, 1, ink) + F.rect(42, 74, 7, 7, 1, "none", 0.0, outline) + F.rect(63, 74, 7, 7, 1, "none", 0.0, outline)
+			pic += F.line("M92 97 L92 68 M92 78 L86 70 M92 74 L98 66", ink, 2.6)
+			for blob: Vector3 in [Vector3(92, 56, 11), Vector3(83, 63, 8), Vector3(101, 63, 8), Vector3(92, 46, 7)]:
+				pic += F.circle(Vector2(blob.x, blob.y), blob.z, tint, 0.0, outline)
+			pic += F.line("M24 102 l2 -5 M30 103 l1 -5 M98 103 l2 -5 M104 102 l1 -4", ink, 1.4)
+		1:
+			pic += F.line("M16 86 C 40 78, 70 82, 112 66", ink, 3.0)
+			for leaf: Vector3 in [Vector3(30, 78, -40.0), Vector3(48, 86, 30.0), Vector3(92, 66, -30.0), Vector3(104, 76, 40.0)]:
+				pic += F.ellipse(Vector2(leaf.x, leaf.y), Vector2(9, 4), tint, 0.0, leaf.z, outline)
+			for berry: Vector2 in [Vector2(40, 90), Vector2(44, 93), Vector2(98, 80)]:
+				pic += F.circle(berry, 2.6, ink)
+			pic += F.path("M48 66 L28 72 L34 62 Z", tint) + F.line("M48 66 L28 72 L34 62 Z", ink, 1.8)
+			pic += F.ellipse(Vector2(60, 64), Vector2(16, 10), tint, 0.0, -12.0, outline)
+			pic += F.circle(Vector2(75, 55), 7.0, tint, 0.0, outline) + F.circle(Vector2(77, 54), 1.6, ink)
+			pic += F.path("M81 54 L90 56 L81 58 Z", ink) + F.line("M52 60 C 58 66, 66 66, 70 62", ink, 1.6)
+			pic += F.line("M58 74 L56 82 M64 74 L64 82", ink, 1.6)
+		2:
+			pic += F.line(L._arc(Vector2(64, 84), 24, 180.0, 360.0), ink, 2.6)
+			for flower: Vector3 in [Vector3(50, 74, 7), Vector3(64, 66, 8), Vector3(78, 74, 7), Vector3(57, 80, 5), Vector3(72, 80, 5)]:
+				for k in 5:
+					pic += F.circle(L._polar(Vector2(flower.x, flower.y), flower.z * 0.6, k * 72.0), flower.z * 0.5, tint, 0.0, "stroke=\"%s\" stroke-width=\"1.2\"" % ink)
+				pic += F.circle(Vector2(flower.x, flower.y), flower.z * 0.35, ink)
+			pic += F.ellipse(Vector2(40, 82), Vector2(8, 3.4), tint, 0.0, -30.0, outline) + F.ellipse(Vector2(88, 82), Vector2(8, 3.4), tint, 0.0, 30.0, outline)
+			pic += F.path("M38 84 L90 84 L84 106 L44 106 Z", tint) + F.line("M38 84 L90 84 L84 106 L44 106 Z", ink, 2.0)
+			pic += F.line("M41 91 L87 91 M43 98 L85 98 M52 84 L54 106 M64 84 L64 106 M76 84 L74 106", ink, 1.2)
+		_:
+			pic += F.line("M16 98 C 44 94, 84 94, 112 98", ink, 2.2)
+			pic += F.line("M34 97 L34 64 M34 76 L28 68", ink, 2.6)
+			for blob: Vector3 in [Vector3(34, 54, 11), Vector3(25, 62, 8), Vector3(43, 62, 8)]:
+				pic += F.circle(Vector2(blob.x, blob.y), blob.z, tint, 0.0, outline)
+			pic += F.line("M66 86 L66 96 M74 87 L74 96 M86 87 L86 96 M94 86 L94 96", ink, 2.0)
+			for wool: Vector3 in [Vector3(68, 80, 7), Vector3(78, 76, 8), Vector3(88, 78, 7), Vector3(73, 85, 6), Vector3(85, 85, 6), Vector3(94, 82, 5)]:
+				pic += F.circle(Vector2(wool.x, wool.y), wool.z, tint, 0.0, "stroke=\"%s\" stroke-width=\"1.4\"" % ink)
+			pic += F.ellipse(Vector2(102, 76), Vector2(6, 4.5), ink, 0.0, -20.0) + F.line("M98 72 l-3 -4", ink, 1.6)
+	s += pic
+	s += F.rect(12, 12, 104, 104, 6, "none", 0.0, "stroke=\"%s\" stroke-width=\"1.2\" stroke-opacity=\"0.45\"" % ink)
+	return s
+
+
+# Lavender linen: bunches of lavender tied with a ribbon and loose buds on undyed linen.
+static func _svg_lavender(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for k in 16:
+		s += F.line("M0 %s H256" % F.f(k * 16.0 + 4.0), c[5], 1.0, "stroke-opacity=\"0.25\"")
+		s += F.line("M%s 0 V256" % F.f(k * 16.0 + 10.0), c[5], 1.0, "stroke-opacity=\"0.18\"")
+	for p: Array in L._scatter(3, 37, 0.8):
+		var bunch := ""
+		var root := Vector2(0, 22)
+		for k in 5:
+			var ang := -30.0 + k * 15.0
+			var tip := L._polar(root, 46.0, -90.0 + ang)
+			bunch += F.line(L._seg(root, tip), c[2], 2.2)
+			for n in 6:
+				var at := root.lerp(tip, 0.55 + n * 0.08)
+				bunch += F.ellipse(at, Vector2(3.0, 4.6), c[1] if n % 2 == 0 else c[3], 1.0, ang)
+		bunch += F.line("M0 22 C -10 28, -14 36, -8 42 M0 22 C 10 28, 12 36, 6 44", c[4], 2.6)
+		bunch += F.ellipse(root, Vector2(7, 4), c[4], 1.4)
+		s += L._place(bunch, p[0], p[1], 58, float(p[2]) * 360.0)
+	for p: Array in L._scatter(6, 61, 0.9):
+		s += L._place(F.ellipse(Vector2.ZERO, Vector2(2.4, 3.8), c[1], 0.8, float(p[2]) * 180.0), p[0], p[1], 5)
+	return s
+
+
+# Provence print: a small all-over print of flower medallions, leafy sprigs and dots, like a printed
+# cotton tablecloth.
+static func _svg_provence_print(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(6, 17, 0.3):
+		var m := ""
+		for k in 8:
+			m += F.ellipse(L._polar(Vector2.ZERO, 7.0, k * 45.0), Vector2(5.0, 2.6), c[1], 1.0, k * 45.0)
+		m += F.circle(Vector2.ZERO, 4.2, c[2], 1.0) + F.circle(Vector2.ZERO, 1.7, c[4])
+		s += L._place(m, p[0], p[1], 14, float(p[2]) * 45.0)
+	for p: Array in L._scatter(6, 43, 0.4):
+		var sprig := F.line("M-8 6 Q 0 0, 8 -6", c[3], 1.6) + F.ellipse(Vector2(-3, 1), Vector2(3.8, 1.9), c[3], 0.0, -40.0) + F.ellipse(Vector2(4, -3), Vector2(3.8, 1.9), c[3], 0.0, -40.0)
+		s += L._place(sprig, p[0] + 21.0, p[1] + 21.0, 12, float(p[2]) * 360.0)
+	for p: Array in L._scatter(12, 71, 0.6):
+		s += L._place(F.circle(Vector2.ZERO, 1.8, c[5]), p[0], p[1], 3)
+	return s

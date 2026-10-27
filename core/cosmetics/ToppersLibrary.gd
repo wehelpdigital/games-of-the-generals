@@ -222,6 +222,12 @@ const STYLES := {
 		"swatch": [Color("f0e6d4"), Color("c8643a"), Color("ff9a3a")]},
 	"topper_tuscan_tower": {"name": "Tuscan Tower", "rarity": "rare", "kind": "object", "collection": "world_italy", "desc": "A tall stone tower on a green hill with a little ochre house and two dark cypress trees.",
 		"swatch": [Color("d8c49a"), Color("f0c070"), Color("2f5a32")]},
+	"topper_cafe_table": {"name": "Café Table", "rarity": "rare", "kind": "object", "collection": "world_france", "desc": "A marble-topped bistro table and two rattan chairs under a red-and-white parasol, a coffee and a croissant waiting.",
+		"swatch": [Color("c8302a"), Color("f6f2ea"), Color("d8b070")]},
+	"topper_boulevard_lamp": {"name": "Boulevard Lamp", "rarity": "rare", "kind": "object", "collection": "world_france", "desc": "A green cast-iron street lamp with a glowing lantern and a little hanging basket of geraniums.",
+		"swatch": [Color("2a4a3a"), Color("ffe8a8"), Color("e8344a")]},
+	"topper_carousel": {"name": "Carousel", "rarity": "epic", "kind": "object", "collection": "world_france", "desc": "An old-fashioned merry-go-round: four painted horses on gold poles turn under a striped canopy.",
+		"swatch": [Color("c8302a"), Color("fbf4e4"), Color("e8c060")]},
 }
 
 const MAX_SLOTS := 9

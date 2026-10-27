@@ -611,6 +611,16 @@ const ARENAS := {
 		"ground": {"pattern": 14, "a": Color("d89a6a"), "b": Color("c8805a"), "c": Color("8a5a3a"), "glow": Color("f0dcb8")},
 		"particles": "",
 	},
+	"cafe_lavender": {
+		"name": "Café & Lavender", "rarity": "legendary", "collection": "world_france",
+		"desc": "A café square under grey zinc rooftops: cream stone buildings with tall windows, iron balconies and striped awnings, bistro tables, street lamps, a poster column, a fountain and plane trees; at the back the square opens onto lavender fields rolling away in long purple rows to a stone farmhouse, cypresses and blue hills.",
+		"swatch": [Color("efe2c8"), Color("8896a8"), Color("8a6ad0")],
+		"sky": [Color("7ab4e8"), Color("fbe8d8"), Color("c8b8d8")], "ambient": Color("f2ecf4"), "ambient_energy": 0.64,
+		"light": Color("fff4e8"), "light_energy": 0.24,
+		"fog": Color("ece4ee"), "fog_range": Vector2(60.0, 180.0),
+		"ground": {"pattern": 8, "a": Color("c8c4bc"), "b": Color("bcb8b0"), "c": Color("8a8680"), "scale": 0.6},
+		"particles": "",
+	},
 }
 
 

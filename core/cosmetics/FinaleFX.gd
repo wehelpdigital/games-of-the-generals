@@ -211,6 +211,9 @@ const STYLES := {
 	"finale_bravo": {"name": "Bravissimo", "rarity": "epic", "collection": "world_italy", "act": "bravo",
 		"desc": "Red velvet curtains part behind your army, BRAVO! rises in gold and roses fly in from the crowd while your pieces take their bows.",
 		"swatch": [Color("a8182a"), Color("e8b43a"), Color("fbf6ea")]},
+	"finale_musette": {"name": "Musette Waltz", "rarity": "epic", "collection": "world_france", "act": "musette",
+		"desc": "An accordion floats up over your army squeezing out a waltz, notes drift through the air and your pieces turn in pairs under falling lavender.",
+		"swatch": [Color("c8302a"), Color("fbf6ee"), Color("a486e0")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -2469,3 +2472,44 @@ func _act_bravo() -> void:
 		for piece: Piece3D in _pieces:
 			_bow(piece, 0.95 + pass_index * 0.8 + (piece.position.x + 4.0) * 0.03, 0.6, 0.1)
 	_rain("petal", 36, [Color("ff4f6b"), Color("c8102e"), Color("ffd1dc")], 2.2, 0.2, false, -1.0)
+
+
+func _act_musette() -> void:
+	# A bal-musette: an accordion floats up behind the army squeezing out a tune, notes drift out,
+	# and the pieces waltz, turning and swaying, under a shower of lavender petals.
+	var b := _back
+	var parts := [PropKit.pt("c8302a", ShapeKit.box(Vector3(0.22, 1.2, 0.5), 0.06, 0.02), Vector3(-0.62, 0.0, 0.0)),
+		PropKit.pt("c8302a", ShapeKit.box(Vector3(0.3, 1.2, 0.5), 0.06, 0.02), Vector3(0.66, 0.0, 0.0)),
+		PropKit.pt("fbf6ee", ShapeKit.box(Vector3(0.18, 1.05, 0.06), 0.02, 0.005), Vector3(0.7, 0.0, 0.26), Vector3.ZERO, 0.014),
+		PropKit.pt("e8c060", ShapeKit.torus(0.09, 0.13, 14, 4), Vector3(-0.74, 0.1, 0.0), Vector3(0.0, 0.0, PI / 2.0), 0.0)]
+	for k in 9:
+		parts.append(PropKit.pt("1d1a22" if k % 2 == 0 else "e8e0f0", ShapeKit.box(Vector3(0.11, 1.15 - (k % 2) * 0.06, 0.48 - (k % 2) * 0.05), 0.02, 0.01),
+			Vector3(-0.44 + k * 0.11, 0.0, 0.0), Vector3.ZERO, 0.014))
+	for k in 6:
+		parts.append(PropKit.pt("1d1a22", ShapeKit.box(Vector3(0.07, 0.04, 0.03), 0.005, 0.001), Vector3(0.68, -0.38 + k * 0.15, 0.3), Vector3.ZERO, 0.0))
+	var accordion := _prop("finale_accordion", parts)
+	_face(accordion)
+	accordion.position = _center + Vector3(0.0, 1.9, -1.1 * b)
+	_grow(accordion, 0.1, 0.3, Vector3.ONE * 1.7)
+	var squeeze := _tween()
+	squeeze.tween_interval(0.4)
+	for k in 4:
+		squeeze.tween_property(accordion, "scale:x", 2.1, 0.26).set_trans(Tween.TRANS_SINE)
+		squeeze.tween_property(accordion, "scale:x", 1.45, 0.26).set_trans(Tween.TRANS_SINE)
+	for k in 5:
+		_after(0.45 + k * 0.4, func() -> void:
+			_burst("note", _center + Vector3(randf_range(-0.8, 0.8), 2.3, -1.0 * b), 6, [Color("1d1a22"), Color("c8302a"), Color("6a4ab8")], 1.5, 0.8, 1.5, 0.26, 70.0))
+	for i in _pieces.size():
+		var piece: Piece3D = _pieces[i]
+		var dir := 1.0 if i % 2 == 0 else -1.0
+		_sway(piece, 0.35, 4, 0.5, 0.16 * dir, 0.1)
+		if is_instance_valid(piece):
+			var turn := _tween()
+			turn.tween_interval(0.35 + (i % 4) * 0.05)
+			for k in 2:
+				turn.tween_property(piece.rig(), "rotation:y", 0.55 * dir, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+				turn.tween_property(piece.rig(), "rotation:y", -0.55 * dir, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			turn.tween_property(piece.rig(), "rotation:y", 0.0, 0.3)
+	var petals := _rain("petal", 40, [Color("b89ae8"), Color("8a6ad0"), Color("e0d0f8")], 2.2, 0.18, false, -0.7)
+	petals.tangential_accel_min = 1.0
+	petals.tangential_accel_max = 2.0

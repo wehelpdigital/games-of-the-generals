@@ -46,7 +46,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun"]},
+		"plum_ink", "tuscan_sun", "belle_epoque"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -54,7 +54,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -1619,6 +1619,42 @@ const THEMES := {
 			"tint_top": Color("f2b42a"), "tint_top_a": 0.3, "tint_bottom": Color("fdf6e8"),
 			"tint_bottom_a": 0.72, "accent": Color("c4502a"), "accent2": Color("3f5a2a"),
 			"card": Color("fdf6e8"),
+		},
+	},
+	"belle_epoque": {
+		"name": "Belle Époque",
+		"blurb": "Lavender, zinc grey and gilded café signs.",
+		"desc": "Lavender and zinc grey with cream paper, bistro red and gilded trim, cut-corner Art Deco buttons and a poster-style display face from the café boulevards.",
+		"rarity": "legendary", "collection": "world_france", "swatch": [Color("6a4ab8"), Color("fbf7f0"), Color("e8c060")],
+		"colors": {
+			"ink": Color("1e1a2e"), "paper": Color("fbf7f0"), "surface": Color("fffdf8"), "muted": Color("5a5468"),
+			"line": Color("1e1a2e"), "outline": Color("1e1a2e"), "yellow": Color("e8c060"), "red": Color("b02838"),
+			"silver": Color("d8d4dc"), "focus": Color("6a4ab8"), "glow": Color("fbf7f0"), "title": Color("fbf7f0"),
+			"title_outline": Color("3a2a6a"), "page": Color("efe8f2"),
+		},
+		"buttons": {
+			"Primary": [Color("6a4ab8"), Color("ffffff")], "Secondary": [Color("4a5a6e"), Color("ffffff")],
+			"Accent": [Color("e8c060"), Color("1e1a2e")], "Success": [Color("2f6a4a"), Color("ffffff")],
+			"Danger": [Color("a82030"), Color("ffffff")], "Ghost": [Color("fbf7f0"), Color("1e1a2e")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "limelight/Limelight-Regular.ttf", "scale": 0.86},
+			"heading": {"path": FONTS + "manrope/Manrope-Variable.ttf", "wght": 800, "spacing": [-3, -2]},
+			"body": {"path": FONTS + "manrope/Manrope-Variable.ttf", "wght": 600, "spacing": [-2, -2]},
+		},
+		"shape": {
+			"button": "chamfer", "button_radius": 8, "button_border": 2, "button_line": Color("e8c060"), "lip": 5,
+			"text_outline": 0, "card_radius": 12, "card_border": 3, "card_shadow": [0.35, Vector2(0, 6), 2],
+			"shadow_color": Color("3a2a6a"), "chamfer": true, "row_radius": 8, "row_border": 2, "row_line": Color("ddd2ea"),
+			"bar_radius": 10, "bar_border": 2, "field_radius": 8, "field_border": 2, "pill_radius": 999, "pill_border": 2,
+			"tip_radius": 8, "title_outline": 12, "title_shadow": [0.5, 5], "title_shadow_color": Color("e8c060"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "hex", "plate_fill": Color("6a4ab8"), "plate_line": Color("e8c060"), "corners": "chamfer"},
+		"dashboard": {
+			"label": "Belle Époque", "deco": "lights",
+			"tint_top": Color("6a4ab8"), "tint_top_a": 0.25, "tint_bottom": Color("fbf7f0"),
+			"tint_bottom_a": 0.72, "accent": Color("6a4ab8"), "accent2": Color("e8c060"),
+			"card": Color("fbf7f0"),
 		},
 	},
 }

@@ -23,6 +23,7 @@ const RECIPES := {
 	"lantern_river": "_lantern_river",
 	"moon_gate_garden": "_moon_gate_garden",
 	"canal_piazza": "_canal_piazza",
+	"cafe_lavender": "_cafe_lavender",
 }
 
 
@@ -2193,3 +2194,191 @@ static func _canal_piazza(a: Arena3D) -> void:
 		cypress(a, town + Vector3(dx, top - 0.5, 9.0), a._rng.randf_range(4.5, 6.0), cyp, trunk)
 	far_hills(a, [a._toon("cp_far_gold", Color("d8b868"), 0.0), a._toon("cp_far_green", Color("9aac68"), 0.0), a._toon("cp_far_sage", Color("b0b88a"), 0.0)],
 		12, 82.0, 100.0, 7.0, 13.0)
+
+
+## A Paris-style building facing along `yaw`: cream stone, two storeys of tall windows with iron
+## rails and a long balcony, a grey zinc mansard roof with dormers and chimney pots, and a shop or
+## café front under a striped awning on the ground floor.
+static func paris_building(a: Arena3D, at: Vector3, yaw: float, w: float, keys: Dictionary, shop: String, awning: Array) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var d := 5.0
+	var front := d * 0.5
+	var h := 7.0
+	a._put(keys["stone"], a._box(Vector3(w, h, d)), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw)
+	a._put(keys["cornice"], a._box(Vector3(w + 0.3, 0.3, d + 0.3)), at + Vector3(0, GROUND_Y + h - 0.15, 0), yaw)
+	a._put(keys["cornice"], a._box(Vector3(w + 0.1, 0.2, d + 0.1)), at + Vector3(0, GROUND_Y + 2.9, 0), yaw)
+	# The shop front and its striped awning.
+	a._put(shop, a._box(Vector3(w - 0.6, 2.5, 0.16)), a._at(at, hf, hs, Vector3(0, 1.25, front + 0.02)), yaw)
+	a._put(keys["glass"], a._box(Vector3(w - 1.6, 1.5, 0.18)), a._at(at, hf, hs, Vector3(0, 1.1, front + 0.03)), yaw)
+	a._put(keys["gilt"], a._box(Vector3(w - 1.0, 0.32, 0.2)), a._at(at, hf, hs, Vector3(0, 2.2, front + 0.04)), yaw)
+	var stripes := int((w - 0.6) / 0.55)
+	var sw := (w - 0.6) / stripes
+	for k in stripes:
+		var x := -w * 0.5 + 0.3 + (k + 0.5) * sw
+		a._put(awning[k % 2], a._box(Vector3(sw, 0.08, 1.7)), a._at(at, hf, hs, Vector3(x, 2.45, front + 0.78)), yaw, Vector3.ONE, Vector3(-0.42, 0, 0))
+		a._put(awning[k % 2], a._box(Vector3(sw, 0.35, 0.06)), a._at(at, hf, hs, Vector3(x, 1.96, front + 1.57)), yaw)
+	# Two storeys of tall windows; iron rails, and a long balcony on the first floor.
+	var cols := maxi(2, int(w / 1.9))
+	for row in 2:
+		var y := 3.3 + row * 1.85
+		for k in cols:
+			var x := -w * 0.5 + (k + 0.5) * w / cols
+			a._put(keys["frame"], a._box(Vector3(1.0, 1.55, 0.12)), a._at(at, hf, hs, Vector3(x, y + 0.75, front + 0.02)), yaw)
+			a._put(keys["glass"], a._box(Vector3(0.72, 1.3, 0.14)), a._at(at, hf, hs, Vector3(x, y + 0.72, front + 0.03)), yaw)
+			if row == 1:
+				a._put(keys["iron"], a._box(Vector3(1.0, 0.42, 0.08)), a._at(at, hf, hs, Vector3(x, y + 0.24, front + 0.28)), yaw)
+	a._put(keys["iron"], a._box(Vector3(w - 0.2, 0.12, 0.7)), a._at(at, hf, hs, Vector3(0, 3.2, front + 0.35)), yaw)
+	a._put(keys["iron"], a._box(Vector3(w - 0.2, 0.5, 0.06)), a._at(at, hf, hs, Vector3(0, 3.5, front + 0.68)), yaw)
+	# The zinc mansard roof with its dormers and a chimney stack with pots.
+	a._put(keys["zinc"], roof(w * 0.5, front, [[0.6, 1.9], [front, 2.5]]), at + Vector3(0, GROUND_Y + h, 0), yaw)
+	for k in cols:
+		var x := -w * 0.5 + (k + 0.5) * w / cols
+		a._put(keys["frame"], a._box(Vector3(0.8, 1.0, 0.7)), a._at(at, hf, hs, Vector3(x, h + 0.5, front - 0.45)), yaw)
+		a._put(keys["glass"], a._box(Vector3(0.5, 0.65, 0.72)), a._at(at, hf, hs, Vector3(x, h + 0.48, front - 0.44)), yaw)
+		a._put(keys["zinc"], roof(0.5, 0.42, [[0.42, 0.4]]), a._at(at, hf, hs, Vector3(x, h + 1.0, front - 0.45)), yaw)
+	var stack := at + hs * (w * 0.25)
+	a._put(keys["chimney"], a._box(Vector3(1.4, 1.3, 0.8)), stack + Vector3(0, GROUND_Y + h + 2.5, 0), yaw)
+	for k in 3:
+		a._put(keys["pot"], a._cyl(0.14, 0.16, 0.45, 6), stack + hs * (-0.45 + k * 0.45) + Vector3(0, GROUND_Y + h + 3.35, 0))
+
+
+## A bistro table with two rattan chairs, set along `yaw`.
+static func bistro_set(a: Arena3D, at: Vector3, yaw: float, keys: Dictionary) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var turn := Basis(Vector3.UP, yaw)
+	a._put(keys["iron"], a._cyl(0.06, 0.3, 1.0, 6), base + Vector3(0, 0.5, 0))
+	a._put(keys["marble"], a._cyl(0.55, 0.55, 0.08, 12), base + Vector3(0, 1.04, 0))
+	for side: float in [-1.0, 1.0]:
+		var c := base + turn * Vector3(side * 0.95, 0, 0)
+		a._put(keys["rattan"], a._cyl(0.32, 0.32, 0.1, 8), c + Vector3(0, 0.62, 0))
+		a._put(keys["bentwood"], a._cyl(0.04, 0.04, 0.6, 4), c + Vector3(0, 0.3, 0))
+		a._put(keys["bentwood"], a._torus(0.22, 0.3, 10), c + turn * Vector3(side * 0.3, 1.0, 0), yaw, Vector3.ONE, Vector3(0, 0, PI / 2.0))
+
+
+## A boulevard street lamp: a dark green iron post with a glowing lantern on top.
+static func street_lamp(a: Arena3D, at: Vector3, h: float, iron: String, glow: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(iron, a._cyl(0.32, 0.42, 0.7, 8), base + Vector3(0, 0.35, 0))
+	a._put(iron, a._cyl(0.1, 0.15, h, 8), base + Vector3(0, h * 0.5, 0))
+	a._put(iron, a._torus(0.1, 0.24, 10), base + Vector3(0, h * 0.45, 0))
+	a._put(glow, a._cyl(0.4, 0.27, 0.9, 4), base + Vector3(0, h + 0.5, 0), PI / 4.0)
+	a._put(iron, a._cyl(0.0, 0.55, 0.45, 4), base + Vector3(0, h + 1.15, 0), PI / 4.0)
+	a._put(iron, a._sphere(0.1), base + Vector3(0, h + 1.45, 0))
+
+
+## A plane tree: a pale, patchy trunk and a broad round crown.
+static func plane_tree(a: Arena3D, at: Vector3, s: float, bark: String, patch: String, crowns: Array) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(bark, a._cyl(0.3 * s, 0.4 * s, 4.2 * s, 7), base + Vector3(0, 2.1 * s, 0))
+	for k in 5:
+		var ang := a._rng.randf() * TAU
+		a._put(patch, a._bead(0.16 * s), base + Vector3(cos(ang) * 0.34 * s, (0.7 + k * 0.7) * s, sin(ang) * 0.34 * s))
+	for k in 4:
+		var off := Vector3(a._rng.randf_range(-1.2, 1.2), a._rng.randf_range(-0.2, 0.6), a._rng.randf_range(-1.2, 1.2)) * s
+		a._put(crowns[k % crowns.size()], ball(), base + Vector3(0, 5.2 * s, 0) + off, 0.0, Vector3(2.0, 1.5, 2.0) * s)
+
+
+## A round poster column: coloured posters round a cream drum under a green dome.
+static func poster_column(a: Arena3D, at: Vector3, green: String, cream: String, posters: Array) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(green, a._cyl(1.05, 1.15, 0.5, 14), base + Vector3(0, 0.25, 0))
+	a._put(cream, a._cyl(0.95, 0.95, 3.0, 14), base + Vector3(0, 2.0, 0))
+	for k in 6:
+		var ang := TAU * k / 6.0
+		a._put(posters[k % posters.size()], a._box(Vector3(0.85, 1.5, 0.08)), base + Vector3(cos(ang) * 0.95, 2.0, sin(ang) * 0.95), PI / 2.0 - ang)
+	a._put(green, a._cyl(1.1, 1.0, 0.3, 14), base + Vector3(0, 3.6, 0))
+	a._put(green, a._lathe(PackedVector2Array([Vector2(1.0, 0.0), Vector2(0.9, 0.45), Vector2(0.55, 0.85), Vector2(0.0, 1.0)]), 14), base + Vector3(0, 3.75, 0))
+	a._put(green, a._cyl(0.06, 0.12, 0.6, 6), base + Vector3(0, 5.0, 0))
+
+
+## A stone farmhouse of the south: rough walls, blue shutters and a low tiled roof.
+static func farmhouse(a: Arena3D, at: Vector3, yaw: float, w: float, keys: Dictionary) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var d := 5.0
+	a._put(keys["mas"], a._box(Vector3(w, 4.2, d)), at + Vector3(0, GROUND_Y + 2.1, 0), yaw)
+	for k in 3:
+		var x := -w * 0.32 + k * w * 0.32
+		for side: float in [-1.0, 1.0]:
+			a._put(keys["shutter"], a._box(Vector3(0.5, 1.2, 0.1)), a._at(at, hf, hs, Vector3(x + side * 0.55, 2.8, d * 0.5 + 0.03)), yaw)
+		a._put(keys["glass"], a._box(Vector3(0.6, 1.1, 0.08)), a._at(at, hf, hs, Vector3(x, 2.8, d * 0.5 + 0.02)), yaw)
+	a._put(keys["shutter"], a._box(Vector3(1.1, 2.0, 0.1)), a._at(at, hf, hs, Vector3(0, 1.0, d * 0.5 + 0.03)), yaw)
+	a._put(keys["tile"], roof(w * 0.5 + 0.4, d * 0.5 + 0.4, [[d * 0.5 + 0.4, 1.5]]), at + Vector3(0, GROUND_Y + 4.2, 0), yaw)
+
+
+# --- Café & Lavender (France) ---------------------------------------------------------------------
+
+static func _cafe_lavender(a: Arena3D) -> void:
+	# A café square under zinc rooftops: cream stone buildings with tall windows, iron balconies and
+	# striped awnings over the cafés, bistro tables, street lamps, a poster column, a fountain and
+	# plane trees; at the back the square opens onto lavender fields in long purple rows rolling
+	# away to a stone farmhouse, cypresses and blue hills.
+	var keys := {"stone": a._toon("cl_stone", Color("efe2c8"), 0.06), "cornice": a._toon("cl_cornice", Color("fbf4e4"), 0.04),
+		"frame": a._toon("cl_frame", Color("fbf4e4"), 0.03), "glass": a._toon("cl_glass", Color("3a3a50"), 0.0),
+		"iron": a._toon("cl_iron", Color("2a2a34"), 0.03), "zinc": a._toon("cl_zinc", Color("8896a8"), 0.06),
+		"chimney": a._toon("cl_chimney", Color("d8c8b0"), 0.05), "pot": a._toon("cl_pot", Color("c8704a"), 0.03),
+		"gilt": a._toon("cl_gilt", Color("e8c060"), 0.02), "marble": a._toon("cl_marble", Color("f6f2ea"), 0.03),
+		"rattan": a._toon("cl_rattan", Color("d8b070"), 0.03), "bentwood": a._toon("cl_bentwood", Color("5a3424"), 0.02),
+		"mas": a._toon("cl_mas", Color("e8d8b8"), 0.06), "shutter": a._toon("cl_shutter", Color("6a8ab8"), 0.03),
+		"tile": a._toon("cl_tile", Color("c8704a"), 0.06)}
+	var white := a._toon("cl_white", Color("fbf7f0"), 0.03)
+	var shops := [a._toon("cl_shop_green", Color("2a5a44"), 0.04), a._toon("cl_shop_red", Color("8a2034"), 0.04), a._toon("cl_shop_blue", Color("2a4a7a"), 0.04)]
+	var awnings := [[a._toon("cl_awning_red", Color("c8302a"), 0.03), white], [a._toon("cl_awning_green", Color("2f7a5a"), 0.03), white],
+		[a._toon("cl_awning_blue", Color("3a5ab0"), 0.03), white]]
+	# Buildings round the square, open at the back.
+	var n := 0
+	for at in a._ring(10, 23.0, 26.0):
+		if a._in_front(at) or at.z < -12.0:
+			continue
+		paris_building(a, at, atan2(at.x, at.z), a._rng.randf_range(6.5, 8.5), keys, shops[n % shops.size()], awnings[n % awnings.size()])
+		n += 1
+	for at: Vector3 in [Vector3(-23.0, 0, -15.0), Vector3(23.5, 0, -14.0)]:
+		paris_building(a, at, atan2(at.x, at.z), 8.0, keys, shops[n % shops.size()], awnings[n % awnings.size()])
+		n += 1
+	# Café tables, lamps, a poster column and a fountain on the square.
+	for spot: Vector3 in [Vector3(-17.5, 0, 3.0), Vector3(-19.5, 0, -2.0), Vector3(-18.0, 0, -6.5), Vector3(17.5, 0, 3.5), Vector3(19.5, 0, -1.5)]:
+		bistro_set(a, spot, atan2(spot.x, spot.z) + PI / 2.0, keys)
+	var lamp_iron := a._toon("cl_lamp_iron", Color("2a4a3a"), 0.03)
+	var lamp_glow := a._glow("cl_lamp_glow", Color("ffe8a8"), 1.3)
+	for spot: Vector3 in [Vector3(-13.0, 0, -12.5), Vector3(13.0, 0, -12.5), Vector3(-16.0, 0, 7.0), Vector3(16.0, 0, 7.0)]:
+		street_lamp(a, spot, 4.2, lamp_iron, lamp_glow)
+	var posters := [a._toon("cl_poster_a", Color("e8a03a"), 0.02), a._toon("cl_poster_b", Color("c8302a"), 0.02), a._toon("cl_poster_c", Color("3a6ab8"), 0.02),
+		a._toon("cl_poster_d", Color("f0d860"), 0.02)]
+	poster_column(a, Vector3(-14.5, 0, -10.0), lamp_iron, keys["marble"], posters)
+	var fountain := Vector3(15.0, 0, -9.0)
+	var basin := a._toon("cl_basin", Color("d8ccb4"), 0.05)
+	a._put(basin, a._cyl(2.6, 2.7, 0.7, 16), fountain + Vector3(0, GROUND_Y + 0.35, 0))
+	a._put(a._toon("cl_fountain_water", Color("6ab0c8"), 0.0), a._cyl(2.35, 2.35, 0.6, 16), fountain + Vector3(0, GROUND_Y + 0.38, 0))
+	a._put(basin, a._cyl(0.3, 0.45, 2.0, 8), fountain + Vector3(0, GROUND_Y + 1.4, 0))
+	a._put(basin, a._lathe(PackedVector2Array([Vector2(0.3, 0.0), Vector2(1.0, 0.35), Vector2(1.05, 0.45), Vector2(0.0, 0.45)]), 12), fountain + Vector3(0, GROUND_Y + 2.3, 0))
+	a._put(a._glow("cl_spray", Color("dff6ff"), 1.1), a._sphere(0.4), fountain + Vector3(0, GROUND_Y + 3.0, 0), 0.0, Vector3(1.0, 1.3, 1.0))
+	# Plane trees round the square.
+	var bark := a._toon("cl_bark", Color("c8c0a0"), 0.04)
+	var patch := a._toon("cl_bark_patch", Color("8a8a70"), 0.0)
+	var crowns := [a._toon("cl_plane_a", Color("6a9a4a"), 0.06), a._toon("cl_plane_b", Color("82ae58"), 0.06)]
+	for at in a._ring(12, 29.0, 34.0):
+		if not a._in_front(at) and at.z > -16.0:
+			plane_tree(a, at, a._rng.randf_range(1.0, 1.25), bark, patch, crowns)
+	# A low stone balustrade at the back of the square, and the lavender fields beyond.
+	a._put(basin, a._box(Vector3(26.0, 0.9, 0.6)), Vector3(0, GROUND_Y + 0.45, -15.0))
+	a._put(keys["cornice"], a._box(Vector3(26.4, 0.2, 0.8)), Vector3(0, GROUND_Y + 1.0, -15.0))
+	a._put(a._toon("cl_field", Color("8aa850"), 0.0), a._box(Vector3(160.0, 0.06, 80.0)), Vector3(0, GROUND_Y + 0.03, -57.0))
+	var lav := [a._toon("cl_lavender", Color("8a6ad0"), 0.04), a._toon("cl_lavender_hi", Color("a486e0"), 0.04)]
+	var mas_x := Vector2(13.0, 32.0)
+	for k in 41:
+		var x := -60.0 + k * 3.0
+		var spans: Array = [Vector2(-17.5, -90.0)]
+		if x > mas_x.x and x < mas_x.y:
+			spans = [Vector2(-17.5, -36.0), Vector2(-49.0, -90.0)]
+		for span: Vector2 in spans:
+			a._put(lav[k % 2], a._tube([Vector3(x, GROUND_Y + 0.15, span.x), Vector3(x, GROUND_Y + 0.15, span.y)], 0.85, 6), Vector3.ZERO)
+	farmhouse(a, Vector3(23.0, 0, -42.0), atan2(23.0, -42.0), 9.0, keys)
+	var cyp := a._toon("cl_cypress", Color("2f5a32"), 0.05)
+	var trunk := a._toon("cl_trunk", Color("5a4030"), 0.03)
+	for at: Vector3 in [Vector3(16.5, 0, -40.0), Vector3(15.0, 0, -44.5), Vector3(30.5, 0, -45.0)]:
+		cypress(a, at, a._rng.randf_range(6.5, 8.0), cyp, trunk)
+	for k in 9:
+		cypress(a, Vector3(-60.0 + k * 6.5 + a._rng.randf_range(-1.0, 1.0), 0, -92.0), a._rng.randf_range(7.0, 9.0), cyp, trunk)
+	far_hills(a, [a._toon("cl_hill_a", Color("8a92c4"), 0.0), a._toon("cl_hill_b", Color("a2aad0"), 0.0)], 9, 100.0, 115.0, 10.0, 16.0, true)
+	far_hills(a, [a._toon("cl_hill_c", Color("9aac70"), 0.0)], 8, 80.0, 95.0, 6.0, 10.0)

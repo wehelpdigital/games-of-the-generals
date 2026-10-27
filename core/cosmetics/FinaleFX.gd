@@ -217,6 +217,9 @@ const STYLES := {
 	"finale_flamenco": {"name": "Flamenco", "rarity": "epic", "collection": "world_spain", "act": "flamenco",
 		"desc": "A Spanish guitar rises behind your army and strums while your pieces stomp out the rhythm in waves and red carnation petals fall.",
 		"swatch": [Color("d8a058"), Color("c8102e"), Color("1d1a22")]},
+	"finale_maypole": {"name": "Maypole Dance", "rarity": "epic", "collection": "world_uk", "act": "maypole",
+		"desc": "A maypole springs up behind your army and its ribbons whirl round as your pieces skip and hop, under a shower of petals and bunting colours.",
+		"swatch": [Color("e8344a"), Color("3a6ad8"), Color("f0c030"), Color("3aa85a")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -2542,3 +2545,39 @@ func _act_flamenco() -> void:
 		_after(0.55 + wave * 0.7, func() -> void:
 			_burst("dot", _center + Vector3(0.0, 0.1, 0.0), 24, [Color("e8d8c0", 0.8), Color("c8b8a0", 0.6)], 1.4, -0.5, 0.8, 0.18, 90.0))
 	_rain("petal", 42, [Color("e8102e"), Color("ff4a6a"), Color("fbf6ea")], 2.2, 0.2, false, -1.0)
+
+
+func _act_maypole() -> void:
+	# A maypole springs up behind the army with a flower crown; its ribbons fan out and whirl round
+	# while the pieces skip in a ring-dance wave and petals and confetti fall.
+	var b := _back
+	var at := _center + Vector3(0.0, 0.0, -2.2 * b)
+	var pole := _prop("finale_maypole", [PropKit.pt("fbf8f0", ShapeKit.cylinder(0.06, 0.09, 2.5, 10), Vector3(0.0, 1.25, 0.0)),
+		PropKit.pt("3a8a3a", ShapeKit.torus(0.1, 0.26, 12, 6), Vector3(0.0, 2.5, 0.0)),
+		PropKit.pt("ff7aa0", ShapeKit.sphere(0.1, -1.0, 8), Vector3(0.2, 2.56, 0.0)), PropKit.pt("f0c030", ShapeKit.sphere(0.1, -1.0, 8), Vector3(-0.2, 2.56, 0.0)),
+		PropKit.pt("e8344a", ShapeKit.sphere(0.1, -1.0, 8), Vector3(0.0, 2.56, 0.2)), PropKit.pt("fbf8f0", ShapeKit.sphere(0.1, -1.0, 8), Vector3(0.0, 2.56, -0.2)),
+		PropKit.pt("e8b43a", ShapeKit.sphere(0.09, -1.0, 8), Vector3(0.0, 2.62, 0.0))])
+	pole.position = at
+	_grow(pole, 0.0, 0.35)
+	var colours := ["e8344a", "3a6ad8", "f0c030", "3aa85a", "ff7ab0", "fbf8f0"]
+	var ribbons: Array = []
+	for k in 12:
+		var ang := TAU * k / 12.0
+		var foot := Vector3(cos(ang) * 1.7, 0.45, sin(ang) * 1.7)
+		var top := Vector3(0.0, 2.42, 0.0)
+		ribbons.append(PropKit.pt(colours[k % colours.size()], ShapeKit.cylinder(0.025, 0.025, (foot - top).length(), 4), (foot + top) * 0.5,
+			Basis(Quaternion(Vector3.UP, (top - foot).normalized())).get_euler(), 0.0))
+	var whirl := _prop("finale_maypole_ribbons", ribbons)
+	whirl.position = at
+	_grow(whirl, 0.25, 0.35)
+	var spin := _tween()
+	spin.tween_interval(0.3)
+	spin.tween_property(whirl, "rotation:y", TAU * 1.5, 2.2)
+	for i in _pieces.size():
+		var piece: Piece3D = _pieces[i]
+		var phase := clampf((piece.position.x + 4.5) / 9.0, 0.0, 1.0)
+		_hop(piece, 0.3 + phase * 0.4, 0.32, 0.36)
+		_hop(piece, 1.2 + phase * 0.4, 0.32, 0.36)
+		_sway(piece, 0.3, 4, 0.5, 0.12, 0.0)
+	_rain("petal", 36, [Color("ffb0c8"), Color("ff7aa0"), Color("fbf8f0")], 2.2, 0.18, false, -0.8)
+	_rain("dot", 24, [Color("e8344a"), Color("3a6ad8"), Color("f0c030"), Color("3aa85a")], 2.0, 0.12, false, -1.0)

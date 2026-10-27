@@ -12,8 +12,8 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
 	"cloud_scroll", "majolica", "toile", "star_azulejo"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
-	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori"]
+	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid"]
 const HALF: Array = []
 
 
@@ -909,4 +909,74 @@ static func _svg_manton(c: PackedStringArray, _cols: Array) -> String:
 		for k in 5:
 			bloom += F.circle(L._polar(Vector2.ZERO, 3.6, k * 72.0), 3.0, c[5], 0.8)
 		s += L._place(bloom + F.circle(Vector2.ZERO, 1.6, c[3]), p[0] + 25.0, p[1] + 25.0, 8)
+	return s
+
+
+# --- United Kingdom -------------------------------------------------------------------------------
+
+# Highland plaid: a woven check of broad and narrow bands crossing at right angles, mirrored about
+# each pivot, with the twill's fine diagonal where the warp and weft colours mix.
+static func _px_plaid(u: float, v: float, x: int, y: int) -> int:
+	var su := _plaid_band(u)
+	var sv := _plaid_band(v)
+	if su == sv:
+		return L._px(su, 1.0)
+	var twill := ((x + y) / 3) % 2 == 0
+	return L._px(su if twill else sv, 0.94 if twill else 1.03)
+
+
+## The sett: which colour slot runs at `t` (0..1) across the texture (two mirrored repeats).
+static func _plaid_band(t: float) -> int:
+	var p := fposmod(t * 2.0, 1.0)
+	var m := p if p < 0.5 else 1.0 - p
+	if m < 0.025:
+		return 4
+	if m < 0.16:
+		return 2
+	if m < 0.19:
+		return 0
+	if m < 0.29:
+		return 3
+	if m < 0.305:
+		return 7
+	if m < 0.44:
+		return 0
+	if m < 0.46:
+		return 1
+	return 0
+
+
+# Chintz: big cabbage roses in pinks with leaves and little blue flowers on cream.
+static func _svg_chintz(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(3, 67, 0.75):
+		var g := ""
+		for k in 4:
+			var ang := 20.0 + k * 90.0 + float(p[2]) * 50.0
+			g += F.ellipse(L._polar(Vector2.ZERO, 27.0, ang), Vector2(14, 6), c[4], 1.4, ang) + F.line(L._seg(L._polar(Vector2.ZERO, 18.0, ang), L._polar(Vector2.ZERO, 37.0, ang)), c[0], 1.0, "stroke-opacity=\"0.5\"")
+		g += F.circle(Vector2.ZERO, 20.0, c[1], 1.8)
+		for k in 7:
+			g += F.line(L._arc(Vector2(0, 2), 15.0 - (k % 3) * 4.0, k * 52.0, k * 52.0 + 70.0), c[2], 2.6)
+		g += F.circle(Vector2(0, 1), 5.5, c[2]) + F.line(L._arc(Vector2(-3, -3), 11.0, 200.0, 290.0), c[7], 2.0, "stroke-opacity=\"0.7\"")
+		g += F.circle(L._polar(Vector2.ZERO, 30.0, 300.0 + float(p[2]) * 40.0), 7.0, c[1], 1.4) + F.circle(L._polar(Vector2.ZERO, 30.0, 300.0 + float(p[2]) * 40.0), 3.0, c[2])
+		s += L._place(g, p[0], p[1], 42, float(p[2]) * 360.0)
+	for p: Array in L._scatter(5, 7, 0.8):
+		var bloom := ""
+		for k in 5:
+			bloom += F.circle(L._polar(Vector2.ZERO, 3.6, k * 72.0), 3.0, c[3], 0.8)
+		s += L._place(bloom + F.circle(Vector2.ZERO, 1.6, c[5]), p[0] + 25.0, p[1] + 25.0, 8)
+	return s
+
+
+# China sprig: little sprays of rosebuds, leaves and forget-me-nots scattered on white bone china.
+static func _svg_china_sprig(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(4, 101, 0.7):
+		var g := F.line("M-14 10 C -6 4, 2 -2, 12 -10", c[2], 1.8)
+		g += F.ellipse(Vector2(-6, 2), Vector2(6, 2.6), c[2], 0.0, -40.0) + F.ellipse(Vector2(4, -2), Vector2(6, 2.6), c[2], 0.0, 30.0)
+		g += F.circle(Vector2(12, -10), 6.0, c[1], 1.2) + F.line(L._arc(Vector2(12, -9), 3.0, 180.0, 330.0), c[4], 1.4)
+		g += F.circle(Vector2(-12, 12), 3.2, c[3], 0.8) + F.circle(Vector2(-12, 12), 1.2, c[5])
+		s += L._place(g, p[0], p[1], 22, float(p[2]) * 360.0)
+	for p: Array in L._scatter(6, 31, 0.9):
+		s += L._place(F.circle(Vector2.ZERO, 1.6, c[5]), p[0] + 21.0, p[1] + 21.0, 3)
 	return s

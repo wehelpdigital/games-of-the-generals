@@ -46,7 +46,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -54,7 +54,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -1692,6 +1692,42 @@ const THEMES := {
 			"tint_top": Color("1a4a8a"), "tint_top_a": 0.25, "tint_bottom": Color("fdfaf2"),
 			"tint_bottom_a": 0.72, "accent": Color("d8601a"), "accent2": Color("1f7a5a"),
 			"card": Color("fdfaf2"),
+		},
+	},
+	"teatime": {
+		"name": "Teatime",
+		"blurb": "Hedge green, rose pink and bone-china cream.",
+		"desc": "Bone-china cream and hedge green with rose pink, navy and a touch of gold, letterpress-style buttons and a bold Victorian fat-face for headlines.",
+		"rarity": "legendary", "collection": "world_uk", "swatch": [Color("2f6a44"), Color("fbf8f0"), Color("e86a8a")],
+		"colors": {
+			"ink": Color("1e2a24"), "paper": Color("fbf8f0"), "surface": Color("ffffff"), "muted": Color("4e5a52"),
+			"line": Color("1e2a24"), "outline": Color("1e2a24"), "yellow": Color("e8b84a"), "red": Color("a82838"),
+			"silver": Color("d8dcd4"), "focus": Color("26365a"), "glow": Color("fbf8f0"), "title": Color("fbf8f0"),
+			"title_outline": Color("2f5a3a"), "page": Color("eef0e4"),
+		},
+		"buttons": {
+			"Primary": [Color("2f6a44"), Color("ffffff")], "Secondary": [Color("26365a"), Color("ffffff")],
+			"Accent": [Color("e8b84a"), Color("1e2a24")], "Success": [Color("2a7a4a"), Color("ffffff")],
+			"Danger": [Color("a82030"), Color("ffffff")], "Ghost": [Color("fbf8f0"), Color("1e2a24")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "abrilfatface/AbrilFatface-Regular.ttf", "scale": 0.92},
+			"heading": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 700, "spacing": [-1, -1]},
+			"body": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 600, "spacing": [-1, -1]},
+		},
+		"shape": {
+			"button": "ink", "button_radius": 10, "button_border": 2, "lip": 0, "text_outline": 0,
+			"button_shadow": [0.8, Vector2(3, 3), 1], "card_radius": 14, "card_border": 3,
+			"card_shadow": [0.7, Vector2(5, 6), 1], "hand_cut": true, "row_radius": 12, "row_border": 2,
+			"bar_radius": 14, "bar_border": 2, "field_radius": 8, "field_border": 2, "pill_radius": 999,
+			"pill_border": 2, "tip_radius": 8, "title_outline": 12, "title_shadow": [0.5, 4],
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "ring", "plate_fill": Color("2f6a44"), "plate_line": Color("e86a8a")},
+		"dashboard": {
+			"label": "Teatime", "deco": "bunting",
+			"tint_top": Color("2f6a44"), "tint_top_a": 0.28, "tint_bottom": Color("fbf8f0"),
+			"tint_bottom_a": 0.72, "accent": Color("e86a8a"), "accent2": Color("2f6a44"),
+			"card": Color("fbf8f0"),
 		},
 	},
 }

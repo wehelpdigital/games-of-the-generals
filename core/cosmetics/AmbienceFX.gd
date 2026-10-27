@@ -224,6 +224,9 @@ const STYLES := {
 	"ambience_feria_lanterns": {"name": "Feria Lanterns", "rarity": "epic", "collection": "world_spain",
 		"desc": "Strings of round paper lanterns, white with coloured spots and coloured with white spots, sway over your half while orange blossom drifts down.",
 		"swatch": [Color("fbf6ea"), Color("e8243e"), Color("2fa86a"), Color("ffd23f")]},
+	"ambience_cottage_garden": {"name": "Cottage Garden", "rarity": "epic", "collection": "world_uk",
+		"desc": "Rose bushes bloom at the corners of your half while plump bumblebees buzz from flower to flower and rose petals blow past.",
+		"swatch": [Color("ff7aa0"), Color("3a7a3a"), Color("f0c030")]},
 }
 
 
@@ -482,6 +485,8 @@ func _ready() -> void:
 			_cafe_lights()
 		"ambience_feria_lanterns":
 			_feria_lanterns()
+		"ambience_cottage_garden":
+			_cottage_garden()
 		"ambience_plum_snow":
 			var plum := _fall("petal", false, 40, 0.24, [Color("ffd6e2"), Color("ff7a9a"), Color("e83a5a")], 0.5, Vector3(0.5, 0.0, 0.0), 220.0)
 			plum.tangential_accel_min = -0.5
@@ -3346,3 +3351,48 @@ func _feria_lanterns() -> void:
 			_actor(lantern, _tick_hanging, {"phase": i * 1.1 + row * 0.8, "amount": 0.1})
 	var blossom := _fall("petal", false, 22, 0.15, [Color("fffaf0"), Color("fff2d0"), Color("ffe08a")], 0.45, Vector3(0.4, 0.0, 0.0), 200.0)
 	blossom.position.y = 4.0
+
+
+## Cottage Garden: rose bushes at the corners of your half and bumblebees bumbling from one to the
+## next, with rose petals on the breeze.
+func _cottage_garden() -> void:
+	var spots := [Vector2(-RIM_X - 0.45, 0.5), Vector2(RIM_X + 0.45, 0.5), Vector2(-RIM_X - 0.45, RIM_Z + 0.2), Vector2(RIM_X + 0.45, RIM_Z + 0.2)]
+	var bushes: Array = []
+	for n in spots.size():
+		var at: Vector2 = spots[n]
+		var base := Vector3(at.x, Board3D.GROUND_Y, at.y)
+		for k in 4:
+			var ang := TAU * k / 4.0 + n
+			bushes.append(PropKit.pt("3a7a3a", ShapeKit.sphere(0.34, 0.5, 10), base + Vector3(cos(ang) * 0.22, 0.42 + (k % 2) * 0.2, sin(ang) * 0.22)))
+		for k in 7:
+			var ang := TAU * k / 7.0 + n * 0.7
+			bushes.append(PropKit.pt("ff7aa0" if (k + n) % 3 != 0 else "d8243e", ShapeKit.sphere(0.1, 0.12, 8), base + Vector3(cos(ang) * 0.4, 0.55 + (k % 3) * 0.15, sin(ang) * 0.4), Vector3.ZERO, 0.01))
+	add_child(PropKit.model("cottage_roses", bushes))
+	var bee := [
+		PropKit.pt("f0c030", ShapeKit.sphere(0.07, 0.09, 10), Vector3.ZERO, Vector3(PI / 2.0, 0.0, 0.0), 0.01),
+		PropKit.pt("1d1a22", ShapeKit.torus(0.05, 0.072, 10, 4), Vector3(0, 0, 0.012), Vector3(PI / 2.0, 0.0, 0.0), 0.0),
+		PropKit.pt("1d1a22", ShapeKit.sphere(0.04, -1.0, 8), Vector3(0, 0.01, -0.07), Vector3.ZERO, 0.008),
+		PropKit.pt("e8f4ff|a0.7", ShapeKit.sphere(0.05, 0.016, 8), Vector3(0.045, 0.06, 0.0), Vector3(0, 0, 0.4), 0.006),
+		PropKit.pt("e8f4ff|a0.7", ShapeKit.sphere(0.05, 0.016, 8), Vector3(-0.045, 0.06, 0.0), Vector3(0, 0, -0.4), 0.006),
+	]
+	for i in 4:
+		var node := PropKit.model("bumblebee", bee)
+		node.scale = Vector3.ONE * 2.4
+		var from: Vector2 = spots[i]
+		var to: Vector2 = spots[(i + 1) % spots.size()]
+		_actor(node, _tick_bumblebee, {"from": Vector3(from.x, 1.0, from.y), "to": Vector3(to.x, 1.0, to.y), "phase": i * 1.7})
+	var petals := _fall("petal", false, 22, 0.17, [Color("ffb0c8"), Color("ff7aa0"), Color("d8243e")], 0.45, Vector3(0.5, 0.0, 0.0), 220.0)
+	petals.position.y = 4.0
+
+
+func _tick_bumblebee(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var ph: float = actor["phase"]
+	# Out to a bush and back in a lazy loop, with a bumbling wobble.
+	var u := 0.5 - 0.5 * cos(t * 0.45 + ph)
+	var from: Vector3 = actor["from"]
+	var to: Vector3 = actor["to"]
+	var pos := from.lerp(to, u) + Vector3(sin(t * 1.7 + ph) * 0.5, 0.35 * sin(t * 2.3 + ph) + 0.6 * sin(u * PI), cos(t * 1.3 + ph) * 0.5)
+	var ahead := from.lerp(to, minf(u + 0.01, 1.0))
+	node.position = pos
+	node.rotation = Vector3(0.0, atan2(ahead.x - pos.x, ahead.z - pos.z), sin(t * 9.0 + ph) * 0.15)

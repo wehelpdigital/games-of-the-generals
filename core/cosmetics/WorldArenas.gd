@@ -25,6 +25,7 @@ const RECIPES := {
 	"canal_piazza": "_canal_piazza",
 	"cafe_lavender": "_cafe_lavender",
 	"azulejo_patio": "_azulejo_patio",
+	"village_green": "_village_green",
 }
 
 
@@ -2539,3 +2540,160 @@ static func _azulejo_patio(a: Arena3D) -> void:
 		a._palm(at, a._rng.randf_range(8.0, 10.0), palm_trunk, frond, trunk)
 	far_hills(a, [a._toon("ap_sierra_a", Color("b0886a"), 0.0), a._toon("ap_sierra_b", Color("a0909a"), 0.0)], 10, 95.0, 115.0, 12.0, 18.0, true)
 	far_hills(a, [a._toon("ap_far_olive", Color("a8a870"), 0.0)], 8, 70.0, 85.0, 5.0, 9.0)
+
+
+## A thatched cottage facing along `yaw`: white or honey-stone walls, a deep rounded thatch with an
+## eyebrow over the upstairs window, a brick chimney, a coloured door with roses climbing round it,
+## hollyhocks and a white picket fence in front.
+static func thatched_cottage(a: Arena3D, at: Vector3, yaw: float, w: float, wall: String, door: String, keys: Dictionary) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var d := 4.6
+	var front := d * 0.5
+	var h := 3.4
+	a._put(wall, a._box(Vector3(w, h, d)), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw)
+	a._put(keys["thatch"], roof(w * 0.5 + 0.7, front + 0.8, [[0.35, 0.9], [0.9, 2.1], [front + 0.8, 3.4]]), at + Vector3(0, GROUND_Y + h - 0.3, 0), yaw)
+	a._put(keys["glass"], a._box(Vector3(0.9, 0.7, 0.4)), a._at(at, hf, hs, Vector3(0, h + 0.45, front + 0.42)), yaw)
+	a._put(keys["white"], a._box(Vector3(1.05, 0.12, 0.42)), a._at(at, hf, hs, Vector3(0, h + 0.1, front + 0.43)), yaw)
+	a._put(keys["thatch"], ball(), a._at(at, hf, hs, Vector3(0, h + 0.95, front + 0.3)), yaw, Vector3(0.95, 0.42, 0.62))
+	a._put(door, a._box(Vector3(1.0, 2.1, 0.12)), a._at(at, hf, hs, Vector3(0, 1.05, front + 0.02)), yaw)
+	for side: float in [-1.0, 1.0]:
+		var wx := side * w * 0.3
+		a._put(keys["white"], a._box(Vector3(1.2, 1.1, 0.12)), a._at(at, hf, hs, Vector3(wx, 1.8, front + 0.02)), yaw)
+		a._put(keys["glass"], a._box(Vector3(0.95, 0.85, 0.14)), a._at(at, hf, hs, Vector3(wx, 1.8, front + 0.03)), yaw)
+		a._put(keys["white"], a._box(Vector3(0.08, 0.85, 0.16)), a._at(at, hf, hs, Vector3(wx, 1.8, front + 0.04)), yaw)
+		a._put(keys["white"], a._box(Vector3(0.95, 0.08, 0.16)), a._at(at, hf, hs, Vector3(wx, 1.8, front + 0.04)), yaw)
+	for k in 9:
+		var ang := PI * k / 8.0
+		a._put(keys["rose"] if k % 2 == 0 else keys["rose_red"], ball(), a._at(at, hf, hs, Vector3(cos(ang) * 0.75, 1.0 + sin(ang) * 1.45, front + 0.2)), 0.0, Vector3.ONE * 0.28)
+		a._put(keys["leaf"], ball(), a._at(at, hf, hs, Vector3(cos(ang + 0.15) * 0.85, 0.85 + sin(ang + 0.15) * 1.45, front + 0.12)), 0.0, Vector3.ONE * 0.26)
+	var chimney := at + hs * (w * 0.5 - 0.5)
+	a._put(keys["brick"], a._box(Vector3(0.85, 3.6, 0.85)), chimney + Vector3(0, GROUND_Y + h + 1.0, 0), yaw)
+	a._put(keys["pot"], a._cyl(0.18, 0.2, 0.45, 6), chimney + Vector3(0, GROUND_Y + h + 3.0, 0))
+	# Hollyhocks by the door and a white picket fence with a gate.
+	for side: float in [-1.0, 1.0]:
+		var hx := side * (w * 0.5 - 0.6)
+		a._put(keys["leaf"], a._cyl(0.05, 0.06, 2.4, 4), a._at(at, hf, hs, Vector3(hx, 1.2, front + 0.6)))
+		for k in 4:
+			a._put(keys["hollyhock"] if side < 0.0 else keys["rose"], a._bead(0.2), a._at(at, hf, hs, Vector3(hx + 0.12 * (k % 2), 1.3 + k * 0.32, front + 0.66)))
+	var fence := front + 2.0
+	var posts := int((w + 1.0) / 0.42)
+	for k in posts:
+		var x := -(w + 1.0) * 0.5 + (k + 0.5) * (w + 1.0) / posts
+		if absf(x) < 0.7:
+			continue
+		a._put(keys["white"], a._box(Vector3(0.14, 1.0, 0.08)), a._at(at, hf, hs, Vector3(x, 0.5, fence)), yaw)
+	for side: float in [-1.0, 1.0]:
+		var half := (w + 1.0) * 0.5
+		a._put(keys["white"], a._box(Vector3(half - 0.7, 0.1, 0.06)), a._at(at, hf, hs, Vector3(side * (half + 0.7) * 0.5, 0.7, fence + 0.06)), yaw)
+
+
+## A white duck sitting on the water, facing `yaw`.
+static func pond_duck(a: Arena3D, at: Vector3, yaw: float, white: String, beak: String) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	a._put(white, a._bead(0.4), at, yaw, Vector3(1.3, 0.8, 1.0))
+	a._put(white, a._bead(0.22), at + turn * Vector3(0.38, 0.4, 0))
+	a._put(beak, a._cyl(0.0, 0.1, 0.2, 4), at + turn * Vector3(0.6, 0.38, 0), yaw, Vector3.ONE, Vector3(0, 0, -PI / 2.0))
+
+
+# --- Village Green (United Kingdom) ---------------------------------------------------------------
+
+static func _village_green(a: Arena3D) -> void:
+	# A village green in early summer: thatched cottages with roses round the doors, hollyhocks and
+	# picket fences, a maypole hung with ribbons, bunting, a duck pond with reeds, a big oak and a
+	# striped fete tent; beyond the green, a patchwork of fields and hedgerows with sheep, rolling
+	# away to green hills.
+	var keys := {"thatch": a._toon("vg_thatch", Color("c8a060"), 0.06), "glass": a._toon("vg_glass", Color("3a3a4a"), 0.0),
+		"white": a._toon("vg_white", Color("fbf8f0"), 0.03), "rose": a._toon("vg_rose", Color("ff7aa0"), 0.03),
+		"rose_red": a._toon("vg_rose_red", Color("d8243e"), 0.03), "leaf": a._toon("vg_leaf", Color("3a7a3a"), 0.03),
+		"brick": a._toon("vg_brick", Color("b8644a"), 0.05), "pot": a._toon("vg_pot", Color("c8704a"), 0.03),
+		"hollyhock": a._toon("vg_hollyhock", Color("e85ab0"), 0.02)}
+	var walls := [a._toon("vg_whitewash", Color("f6f0e2"), 0.06), a._toon("vg_honey", Color("ecd29a"), 0.06), a._toon("vg_cream", Color("f2e6c8"), 0.06)]
+	var doors := [a._toon("vg_door_red", Color("c8302a"), 0.03), a._toon("vg_door_green", Color("2f6a44"), 0.03), a._toon("vg_door_blue", Color("2a4a8a"), 0.03),
+		a._toon("vg_door_yellow", Color("e8b830"), 0.03)]
+	var n := 0
+	for at in a._ring(11, 23.0, 26.0):
+		if a._in_front(at):
+			continue
+		thatched_cottage(a, at, atan2(at.x, at.z), a._rng.randf_range(6.0, 7.5), walls[n % walls.size()], doors[n % doors.size()], keys)
+		n += 1
+	# The maypole and bunting behind the table.
+	var pole := Vector3(0, 0, -15.0)
+	a._put(keys["white"], a._cyl(0.18, 0.26, 9.0, 8), pole + Vector3(0, GROUND_Y + 4.5, 0))
+	var ribbons := [a._toon("vg_ribbon_red", Color("e8344a"), 0.0), a._toon("vg_ribbon_blue", Color("3a6ad8"), 0.0), a._toon("vg_ribbon_yellow", Color("f0c030"), 0.0),
+		a._toon("vg_ribbon_green", Color("3aa85a"), 0.0), a._toon("vg_ribbon_pink", Color("ff7ab0"), 0.0), a._toon("vg_ribbon_white", Color("fbf8f0"), 0.0)]
+	for k in 12:
+		var ang := TAU * k / 12.0
+		var foot := pole + Vector3(cos(ang) * 3.6, GROUND_Y + 0.3, sin(ang) * 3.6)
+		a._put(ribbons[k % ribbons.size()], a._tube([pole + Vector3(0, GROUND_Y + 8.6, 0), pole + Vector3(cos(ang) * 1.6, GROUND_Y + 5.0, sin(ang) * 1.6), foot], 0.07, 3), Vector3.ZERO)
+	for k in 10:
+		var ang := TAU * k / 10.0
+		a._put(keys["rose"] if k % 2 == 0 else keys["hollyhock"], a._bead(0.28), pole + Vector3(cos(ang) * 0.45, GROUND_Y + 8.7, sin(ang) * 0.45))
+	a._put(keys["leaf"], a._torus(0.3, 0.55, 12), pole + Vector3(0, GROUND_Y + 8.65, 0))
+	var rope := a._toon("vg_rope", Color("f6f0e2"), 0.0)
+	var flags := [ribbons[0], ribbons[1], ribbons[2], ribbons[3], ribbons[5]]
+	for side: float in [-1.0, 1.0]:
+		var post := Vector3(side * 13.0, 0, -13.0)
+		a._put(keys["white"], a._cyl(0.1, 0.14, 6.0, 6), post + Vector3(0, GROUND_Y + 3.0, 0))
+		a._bunting(post + Vector3(0, GROUND_Y + 5.8, 0), pole + Vector3(side * 0.3, GROUND_Y + 7.8, 0), 0.8, rope, flags, 12)
+		a._bunting(post + Vector3(0, GROUND_Y + 5.8, 0), Vector3(side * 21.0, GROUND_Y + 5.2, -4.0), 1.0, rope, flags, 10)
+	# The duck pond, the oak and the fete tent.
+	var pond := Vector3(-15.5, 0, -8.0)
+	var water := a._toon("vg_water", Color("5aa8c0"), 0.0)
+	a._put(a._toon("vg_bank", Color("8a7a50"), 0.0), a._cyl(4.6, 4.8, 0.12, 20), pond + Vector3(0, GROUND_Y + 0.06, 0), 0.0, Vector3(1.0, 1.0, 0.75))
+	a._put(water, a._cyl(4.2, 4.2, 0.16, 20), pond + Vector3(0, GROUND_Y + 0.08, 0), 0.0, Vector3(1.0, 1.0, 0.75))
+	var reed := a._toon("vg_reed", Color("6a9a3a"), 0.02)
+	var mace := a._toon("vg_bulrush", Color("6a4428"), 0.02)
+	for k in 14:
+		var ang := PI * 0.9 + k * 0.1
+		var at := pond + Vector3(cos(ang) * 4.1, GROUND_Y, sin(ang) * 3.1)
+		var rh := a._rng.randf_range(1.2, 2.0)
+		a._put(reed, a._cyl(0.03, 0.05, rh, 4), at + Vector3(0, rh * 0.5, 0))
+		if k % 3 == 0:
+			a._put(mace, a._cyl(0.08, 0.08, 0.4, 5), at + Vector3(0, rh - 0.1, 0))
+	var duck_white := a._toon("vg_duck", Color("fbfbf6"), 0.03)
+	var beak := a._toon("vg_beak", Color("f0a020"), 0.02)
+	for spot: Array in [[Vector3(-14.0, 0, -7.0), 0.3], [Vector3(-16.6, 0, -9.0), 2.5], [Vector3(-13.0, 0, -9.6), -1.2]]:
+		pond_duck(a, spot[0] + Vector3(0, GROUND_Y + 0.25, 0), spot[1], duck_white, beak)
+	var pad := a._toon("vg_pad", Color("4a8a3a"), 0.0)
+	for k in 5:
+		a._put(pad, a._cyl(0.45, 0.45, 0.04, 10), pond + Vector3(a._rng.randf_range(-2.8, 2.8), GROUND_Y + 0.18, a._rng.randf_range(-1.8, 1.8)))
+	var bark := a._toon("vg_bark", Color("6a4a30"), 0.05)
+	var oak := [a._toon("vg_oak_a", Color("4a8a3a"), 0.06), a._toon("vg_oak_b", Color("5f9a44"), 0.06)]
+	var tree := Vector3(16.0, 0, -10.5)
+	a._put(bark, a._tube([tree + Vector3(0, GROUND_Y, 0), tree + Vector3(0.3, GROUND_Y + 2.6, 0.1), tree + Vector3(-0.2, GROUND_Y + 4.2, 0)], 0.75, 7, 0.6), Vector3.ZERO)
+	for k in 6:
+		var ang := TAU * k / 6.0
+		a._put(oak[k % 2], ball(), tree + Vector3(cos(ang) * 2.2, GROUND_Y + 5.6 + (k % 2) * 0.8, sin(ang) * 2.0), 0.0, Vector3(2.4, 1.9, 2.4))
+	a._put(oak[0], ball(), tree + Vector3(0, GROUND_Y + 7.0, 0), 0.0, Vector3(2.6, 2.0, 2.6))
+	var tent := Vector3(-17.5, 0, 3.5)
+	var tent_green := a._toon("vg_tent", Color("3a8a5a"), 0.05)
+	a._put(keys["white"], a._box(Vector3(4.4, 2.2, 4.4)), tent + Vector3(0, GROUND_Y + 1.1, 0))
+	a._put(tent_green, a._cyl(0.0, 3.4, 2.0, 4), tent + Vector3(0, GROUND_Y + 3.2, 0), PI / 4.0)
+	for k in 4:
+		var ang := k * PI / 2.0
+		a._put(tent_green, a._box(Vector3(0.7, 2.2, 0.06)), tent + Vector3(sin(ang) * 2.23, GROUND_Y + 1.1, cos(ang) * 2.23), ang)
+	a._put(keys["white"], a._cyl(0.05, 0.05, 1.2, 4), tent + Vector3(0, GROUND_Y + 4.6, 0))
+	a._put(ribbons[0], a._slab(PackedVector2Array([Vector2(0.0, 0.0), Vector2(1.0, 0.25), Vector2(0.0, 0.5)]), 0.05), tent + Vector3(0.05, GROUND_Y + 4.7, 0))
+	# The patchwork of fields and hedgerows beyond the green, with sheep, and green hills.
+	var fields := [a._toon("vg_field_a", Color("8ac05a"), 0.0), a._toon("vg_field_b", Color("6aa848"), 0.0), a._toon("vg_field_c", Color("f0d040"), 0.0),
+		a._toon("vg_field_d", Color("c8b870"), 0.0), a._toon("vg_field_e", Color("9ac868"), 0.0)]
+	var hedge := a._toon("vg_hedge", Color("2f6a32"), 0.04)
+	for i in 9:
+		for j in 5:
+			var cx := -64.0 + i * 16.0
+			var cz := -36.0 - j * 14.0
+			a._put(fields[(i * 3 + j * 2) % fields.size()], a._box(Vector3(15.6, 0.05, 13.6)), Vector3(cx, GROUND_Y + 0.03, cz))
+	for i in 10:
+		a._put(hedge, ball(), Vector3(-72.0 + i * 16.0, GROUND_Y + 0.4, -63.0), 0.0, Vector3(0.9, 1.1, 28.0))
+	for j in 6:
+		a._put(hedge, ball(), Vector3(0, GROUND_Y + 0.4, -29.0 - j * 14.0), 0.0, Vector3(74.0, 1.1, 0.9))
+	var wool := a._toon("vg_sheep", Color("f6f2e8"), 0.03)
+	for k in 14:
+		var at := Vector3(a._rng.randf_range(-50.0, 50.0), GROUND_Y + 0.5, a._rng.randf_range(-34.0, -60.0))
+		a._put(wool, a._bead(0.6), at, 0.0, Vector3(1.3, 0.9, 1.0))
+	for at in a._ring(10, 30.0, 34.0):
+		if not a._in_front(at) and at.z > -24.0:
+			a._round_tree(at, a._rng.randf_range(2.0, 2.6), bark, oak)
+	far_hills(a, [a._toon("vg_hill_a", Color("6aa04a"), 0.0), a._toon("vg_hill_b", Color("82b05a"), 0.0)], 10, 92.0, 108.0, 9.0, 14.0, true)
+	far_hills(a, [a._toon("vg_hill_c", Color("8aba62"), 0.0)], 8, 72.0, 86.0, 5.0, 8.0)

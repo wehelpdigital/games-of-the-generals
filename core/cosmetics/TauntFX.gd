@@ -211,6 +211,8 @@ const STYLES := {
 		"swatch": [Color("d8964a"), Color("f2d8a0"), Color("fff6e0")]},
 	"fan_snap": {"name": "Fan Snap", "rarity": "rare", "collection": "world_spain", "desc": "A folded fan sails in spinning, lands on their side and snaps open in red and black with a flourish of petals. SNAP!",
 		"swatch": [Color("c8102e"), Color("1d1a22"), Color("e8c060")]},
+	"bowled_out": {"name": "Bowled Out", "rarity": "rare", "collection": "world_uk", "desc": "A red cricket ball bounces in and knocks their stumps flying, the bails spinning up into the air. HOWZAT!",
+		"swatch": [Color("b81c2a"), Color("f0d8a0"), Color("7ab84a")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -284,6 +286,7 @@ const WORDS := {
 	"gelato_drop": ["SPLAT!", Color("ff8aa8")],
 	"baguette_bonk": ["BONK!", Color("f2c070")],
 	"fan_snap": ["SNAP!", Color("ff4a5a")],
+	"bowled_out": ["HOWZAT!", Color("ffffff")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -479,6 +482,7 @@ func _land() -> void:
 		"elephant_splash": _splat_elephant()
 		"hat_frisbee": _splat_hat()
 		"dragon_dance": _splat_dragon_dance()
+		"bowled_out": _splat_bowled()
 		"fan_snap": _splat_fan()
 		"baguette_bonk": _splat_baguette()
 		"gelato_drop": _splat_gelato()
@@ -2185,6 +2189,9 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_part(root, _box(Vector3(0.07, 0.42, 0.05)), Color("c8102e"), Vector3(0.0, 0.08, 0.0), Vector3.ZERO, Vector3.ONE, 1.07, 0.5)
 			_part(root, _box(Vector3(0.075, 0.09, 0.056)), Color("1d1a22"), Vector3(0.0, -0.16, 0.0), Vector3.ZERO, Vector3.ONE, 1.08, 0.4)
 			_part(root, _sphere(0.032), Color("e8c060"), Vector3(0.0, -0.22, 0.0), Vector3.ZERO, Vector3.ONE, 1.12, 0.6)
+		"bowled_out":
+			_part(root, _sphere(0.12), Color("b81c2a"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.08, 0.8)
+			_part(root, _torus(0.115, 0.13), Color("fbf8f0"), Vector3.ZERO, Vector3(PI * 0.5, 0.0, 0.3), Vector3.ONE, 0.0, 0.4)
 		"dragon_dance":
 			_dragon_head(root)
 		"hat_frisbee":
@@ -3616,3 +3623,41 @@ func _splat_fan() -> void:
 	flutter.tween_property(fan, "rotation:z", 0.0, 0.16)
 	_particles(target_local + Vector3(0.0, 0.6, 0.0), 20, _petal_mesh(), [Color("e8102e"), Color("ff6a8a"), Color("fbf6ea")], Vector2(1.0, 2.2),
 		{"gravity": Vector3(0.0, -1.4, 0.0), "lifetime": 1.5, "spin": 260.0, "spread": 80.0})
+
+
+## Bowled out: the ball bounces once and knocks a set of stumps over; the bails spin up and away.
+func _splat_bowled() -> void:
+	var side := 1.0 if _rng.randf() < 0.5 else -1.0
+	var dir := Vector3(side, 0.0, _rng.randf_range(-0.25, 0.25)).normalized()
+	var stumps := Node3D.new()
+	stumps.position = target_local + dir * 0.4
+	add_child(stumps)
+	_keep.append(stumps)
+	for x: float in [-0.1, 0.0, 0.1]:
+		_part(stumps, _cyl(0.035, 0.03, 0.72), Color("f0d8a0"), Vector3(x, 0.36, 0.0), Vector3.ZERO, Vector3.ONE, 1.1, 0.4)
+	var bails: Array[Node3D] = []
+	for x: float in [-0.06, 0.06]:
+		var bail := Node3D.new()
+		bail.position = stumps.position + Vector3(x * 1.25, 0.92, 0.0)
+		add_child(bail)
+		_keep.append(bail)
+		_part(bail, _capsule(0.022, 0.12), Color("f0d8a0"), Vector3.ZERO, Vector3(0.0, 0.0, PI * 0.5), Vector3.ONE, 1.12, 0.4)
+		bails.append(bail)
+	_pop_up(stumps, 0.0, Vector3.ONE * 1.25)
+	# The ball skips on into the stumps and knocks them over sideways; the bails spin up and away.
+	_rest_projectile(Basis.IDENTITY, 0.12, 1.4)
+	var stop := target_local + dir * 0.2
+	var roll := create_tween()
+	roll.tween_property(_proj, "position:x", stop.x, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	roll.parallel().tween_property(_proj, "position:z", stop.z, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var knock := create_tween()
+	knock.tween_interval(0.16)
+	knock.tween_property(stumps, "rotation:z", -side * 0.6, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	for i in bails.size():
+		var bail: Node3D = bails[i]
+		var fly := create_tween()
+		fly.tween_interval(0.16)
+		fly.tween_property(bail, "position", bail.position + dir * 0.55 + Vector3(0.0, 0.5, (i - 0.5) * 0.5), 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		fly.parallel().tween_property(bail, "rotation:x", TAU * 1.5, 0.6)
+		fly.tween_property(bail, "position:y", 0.06, 0.3).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	_particles(target_local + dir * 0.3 + Vector3(0.0, 0.1, 0.0), 14, _circle_mesh(0.03), [Color("7ab84a"), Color("a8d878"), Color("c8b070")], Vector2(0.8, 1.6), {"spread": 75.0})

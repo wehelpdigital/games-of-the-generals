@@ -631,6 +631,16 @@ const ARENAS := {
 		"ground": {"pattern": 8, "a": Color("d8946a"), "b": Color("cc885e"), "c": Color("f0e2cc"), "scale": 0.5},
 		"particles": "",
 	},
+	"village_green": {
+		"name": "Village Green", "rarity": "legendary", "collection": "world_uk",
+		"desc": "A village green in early summer: thatched cottages with roses round the doors, hollyhocks and picket fences, a maypole hung with ribbons, bunting, a duck pond with reeds, a big oak and a fete tent; beyond, a patchwork of fields and hedgerows with sheep rolls away to green hills.",
+		"swatch": [Color("7ab84a"), Color("c8a060"), Color("f6f0e2")],
+		"sky": [Color("7ab0e0"), Color("eef4e8"), Color("c8dcb0")], "ambient": Color("eef2e8"), "ambient_energy": 0.64,
+		"light": Color("fff8ec"), "light_energy": 0.24,
+		"fog": Color("e8eee0"), "fog_range": Vector2(55.0, 170.0),
+		"ground": {"pattern": 2, "a": Color("7ab84a"), "b": Color("6aa840"), "c": Color("fffaf0"), "scale": 0.6},
+		"particles": "",
+	},
 }
 
 

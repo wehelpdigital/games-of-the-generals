@@ -234,6 +234,12 @@ const STYLES := {
 		"swatch": [Color("1f4ab0"), Color("fbf8f0"), Color("5ab8d0")]},
 	"topper_spanish_guitar": {"name": "Spanish Guitar", "rarity": "epic", "kind": "object", "collection": "world_spain", "desc": "A honey-coloured guitar with an inlaid rosette on a wooden stand, a red carnation tucked in its strings.",
 		"swatch": [Color("d8a058"), Color("4a2410"), Color("e8102e")]},
+	"topper_thatch_cottage": {"name": "Thatch Cottage", "rarity": "epic", "kind": "object", "collection": "world_uk", "desc": "A little white cottage under a deep golden thatch, roses round the red door, a picket fence and a smoking chimney.",
+		"swatch": [Color("f6f0e2"), Color("c8a060"), Color("c8302a")]},
+	"topper_cake_stand": {"name": "Cake Stand", "rarity": "rare", "kind": "object", "collection": "world_uk", "desc": "Three tiers of gold-rimmed china: little sandwiches, scones with jam and cream, and pink cakes with strawberries on top.",
+		"swatch": [Color("fbf8f2"), Color("e8c060"), Color("ff9ac0")]},
+	"topper_cricket_set": {"name": "Cricket Set", "rarity": "rare", "kind": "object", "collection": "world_uk", "desc": "Three stumps and their bails on a patch of pitch, a willow bat leaning on them and a red ball in the grass.",
+		"swatch": [Color("f0d8a0"), Color("b81c2a"), Color("7ab84a")]},
 }
 
 const MAX_SLOTS := 9

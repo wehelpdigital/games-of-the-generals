@@ -630,6 +630,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("124a32")],
 		"sky_top": Color("5aa8ec"), "sky_horizon": Color("fff2d8"), "ambient": Color("f6f0e4"),
 	},
+	"board_highland_plaid": {
+		"name": "Highland Plaid", "rarity": "epic", "collection": "world_uk", "desc": "A woven red plaid with broad green and navy bands and fine yellow and white lines, on a green-black frame.",
+		"swatch": [Color("b8202a"), Color("1f4a32"), Color("1a2a5a"), Color("e8c040")],
+		"frame": Color("1f3a2a"), "bed": Color("12261a"), "tile_a": Color("b8202a"), "tile_b": Color("a81c26"),
+		"divider": Color("e8c040"), "glow": 0.0, "tile_pattern": "plaid", "tile_shine": 0.0,
+		"pattern_colors": [Color("1a1a2a"), Color("1f4a32"), Color("1a2a5a"), Color("e8c040")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("12261a")],
+		"sky_top": Color("7ab0e0"), "sky_horizon": Color("eef4e8"), "ambient": Color("eef0e8"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1070,6 +1079,12 @@ const TERRITORIES := {
 		"swatch": [Color("f6ead4"), Color("f08a1a"), Color("2f7a3a")],
 		"tile_a": Color("f6ead4"), "tile_b": Color("f0e2c8"), "pattern": "oranges",
 		"pattern_colors": [Color("f08a1a"), Color("2f7a3a"), Color("fffaf0"), Color("f2c83a"), Color("c8a070")],
+	},
+	"territory_cottage_roses": {
+		"name": "Cottage Roses", "rarity": "rare", "collection": "world_uk", "desc": "Big cabbage roses in pinks with leaves and little blue flowers, like a cottage armchair's chintz.",
+		"swatch": [Color("f8f0e0"), Color("ff8ab0"), Color("4a8a4a")],
+		"tile_a": Color("f8f0e0"), "tile_b": Color("f2e8d4"), "pattern": "chintz",
+		"pattern_colors": [Color("ff8ab0"), Color("d8406a"), Color("6a9ae8"), Color("4a8a4a"), Color("f0c040")],
 	},
 }
 
@@ -1676,6 +1691,14 @@ const PIECE_SKINS := {
 			"pattern": "manton", "pattern_colors": [Color("c8102e"), Color("8a0820"), Color("ff7a9a"), Color("3a8a4a"), Color("e8a820")]},
 		"black": {"body": Color("1d1a22"), "base": Color("e8a820"), "ink": Color("ff7a9a"), "label": Color("ffffff"), "label_outline": Color("000000"), "shine": 0.7,
 			"pattern": "manton", "pattern_colors": [Color("e8304a"), Color("a81030"), Color("ffd0dc"), Color("4aa05a"), Color("f2c83a")]},
+	},
+	"pieces_bone_china": {
+		"name": "Bone China", "rarity": "epic", "collection": "world_uk", "desc": "Fine china with a gold edge, sprigged with rosebuds and forget-me-nots, or deep navy sprigged in gold.",
+		"swatch": [Color("fbf8f2"), Color("1e2a5a"), Color("ff7aa0"), Color("e8c060")],
+		"white": {"body": Color("fbf8f2"), "base": Color("e8c060"), "ink": Color("2f6a44"), "label": Color("1e2a24"), "label_outline": Color("ffffff"), "shine": 0.9,
+			"pattern": "china_sprig", "pattern_colors": [Color("ff7aa0"), Color("4a8a4a"), Color("6a9ae8"), Color("c8406a"), Color("e8c060")]},
+		"black": {"body": Color("1e2a5a"), "base": Color("e8c060"), "ink": Color("e8c060"), "label": Color("ffffff"), "label_outline": Color("0a1028"), "shine": 0.9,
+			"pattern": "china_sprig", "pattern_colors": [Color("e8c060"), Color("c8d8a8"), Color("fbf8f2"), Color("8a6a2a"), Color("e8c060")]},
 	},
 }
 

@@ -10,9 +10,9 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica", "toile"]
+	"cloud_scroll", "majolica", "toile", "star_azulejo"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
-	"plum", "olive_branch", "lavender", "provence_print"]
+	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton"]
 const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori"]
 const HALF: Array = []
 
@@ -836,4 +836,77 @@ static func _svg_provence_print(c: PackedStringArray, _cols: Array) -> String:
 		s += L._place(sprig, p[0] + 21.0, p[1] + 21.0, 12, float(p[2]) * 360.0)
 	for p: Array in L._scatter(12, 71, 0.6):
 		s += L._place(F.circle(Vector2.ZERO, 1.8, c[5]), p[0], p[1], 3)
+	return s
+
+
+# --- Spain ----------------------------------------------------------------------------------------
+
+# Star azulejos: Andalusian tiles with an eight-pointed star in a cobalt octagon, a small green star
+# and rosette in its heart and quarter stars in the corners (whole stars where four tiles meet), all
+# between dark raised lines.
+static func _tile_star_azulejo(c: PackedStringArray, _cols: Array, _cx: int, _cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	var o := Vector2(64, 64)
+	var lines := "stroke=\"%s\" stroke-width=\"2.4\" stroke-linejoin=\"round\"" % c[5]
+	for corner: Vector2 in [Vector2(0, 0), Vector2(128, 0), Vector2(0, 128), Vector2(128, 128)]:
+		s += F.path(F.poly(F.star_points(corner, 30.0, 0.62, 8, 22.5)), c[3], 0.0, lines)
+		s += F.circle(corner, 10.0, c[2], 0.0, lines)
+	for k in 4:
+		var mid: Vector2 = [Vector2(64, 0), Vector2(128, 64), Vector2(64, 128), Vector2(0, 64)][k]
+		s += F.path(F.poly([mid + Vector2(-9, 0).rotated(k * PI / 2.0), mid + Vector2(0, 9).rotated(k * PI / 2.0), mid + Vector2(9, 0).rotated(k * PI / 2.0)]), c[1], 0.0, lines)
+	var octagon: Array = []
+	for k in 8:
+		octagon.append(L._polar(o, 42.0, 22.5 + k * 45.0))
+	s += F.path(F.poly(octagon), c[1], 0.0, lines)
+	s += F.path(F.poly(F.star_points(o, 36.0, 0.6, 8, 22.5)), c[2], 0.0, lines)
+	s += F.path(F.poly(F.star_points(o, 19.0, 0.55, 8, 0.0)), c[3], 0.0, lines)
+	s += F.circle(o, 7.0, c[0], 0.0, lines) + F.circle(o, 2.6, c[4])
+	return s
+
+
+# Orange grove: oranges among glossy leaves and white orange blossom on warm cream.
+static func _svg_oranges(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(4, 29, 0.85):
+		var g := ""
+		for k in 4:
+			var ang := 30.0 + k * 90.0 + float(p[2]) * 40.0
+			var at := L._polar(Vector2.ZERO, 17.0, ang)
+			g += F.ellipse(at, Vector2(14, 6), c[2], 1.6, ang) + F.line(L._seg(L._polar(at, 10.0, ang + 180.0), L._polar(at, 10.0, ang)), c[7], 1.0, "stroke-opacity=\"0.4\"")
+		g += F.circle(Vector2(-4, 4), 13.0, c[1], 2.0) + F.circle(Vector2(-8, -1), 3.5, c[7], 0.0, "fill-opacity=\"0.55\"")
+		g += F.circle(Vector2(12, 11), 10.0, c[1], 2.0) + F.circle(Vector2(9, 8), 2.6, c[7], 0.0, "fill-opacity=\"0.55\"")
+		g += F.circle(Vector2(-4, -8), 2.2, c[2]) + F.circle(Vector2(12, 1.5), 1.8, c[2])
+		for k in 5:
+			g += F.circle(L._polar(Vector2(15, -15), 4.2, k * 72.0), 3.4, c[3], 1.0)
+		g += F.circle(Vector2(15, -15), 2.2, c[4])
+		s += L._place(g, p[0], p[1], 36, float(p[2]) * 360.0)
+	for p: Array in L._scatter(5, 83, 0.9):
+		var bloom := ""
+		for k in 5:
+			bloom += F.circle(L._polar(Vector2.ZERO, 3.4, k * 72.0), 2.8, c[3], 0.8)
+		s += L._place(bloom + F.circle(Vector2.ZERO, 1.6, c[4]), p[0] + 25.0, p[1] + 25.0, 8)
+	return s
+
+
+# Silk shawl: big embroidered roses, buds and leaves on silk with a soft sheen running across it.
+static func _svg_manton(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for k in 9:
+		s += F.line("M%s -10 L %s 266" % [F.f(k * 32.0 - 40.0), F.f(k * 32.0 + 30.0)], c[7], 7.0, "stroke-opacity=\"0.07\"")
+	for p: Array in L._scatter(3, 53, 0.7):
+		var g := ""
+		for k in 3:
+			var ang := 200.0 + k * 70.0 + float(p[2]) * 60.0
+			g += F.ellipse(L._polar(Vector2.ZERO, 26.0, ang), Vector2(13, 5.5), c[4], 1.4, ang)
+		g += F.circle(Vector2.ZERO, 19.0, c[1], 1.8)
+		for k in 6:
+			g += F.line(L._arc(Vector2.ZERO, 13.0 - (k % 3) * 3.5, k * 60.0, k * 60.0 + 80.0), c[2], 2.4)
+		g += F.circle(Vector2.ZERO, 5.0, c[2]) + F.line(L._arc(Vector2(-2, -2), 9.0, 200.0, 300.0), c[3], 2.0)
+		g += F.circle(L._polar(Vector2.ZERO, 31.0, 30.0 + float(p[2]) * 60.0), 6.5, c[3], 1.4)
+		s += L._place(g, p[0], p[1], 40, float(p[2]) * 360.0)
+	for p: Array in L._scatter(5, 19, 0.8):
+		var bloom := ""
+		for k in 5:
+			bloom += F.circle(L._polar(Vector2.ZERO, 3.6, k * 72.0), 3.0, c[5], 0.8)
+		s += L._place(bloom + F.circle(Vector2.ZERO, 1.6, c[3]), p[0] + 25.0, p[1] + 25.0, 8)
 	return s

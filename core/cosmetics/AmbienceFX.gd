@@ -221,6 +221,9 @@ const STYLES := {
 	"ambience_cafe_lights": {"name": "Café Lights", "rarity": "epic", "collection": "world_france",
 		"desc": "Strings of warm café bulbs swing between iron lamp posts over your half while lavender petals drift past.",
 		"swatch": [Color("ffe0a0"), Color("2a4a3a"), Color("a486e0")]},
+	"ambience_feria_lanterns": {"name": "Feria Lanterns", "rarity": "epic", "collection": "world_spain",
+		"desc": "Strings of round paper lanterns, white with coloured spots and coloured with white spots, sway over your half while orange blossom drifts down.",
+		"swatch": [Color("fbf6ea"), Color("e8243e"), Color("2fa86a"), Color("ffd23f")]},
 }
 
 
@@ -477,6 +480,8 @@ func _ready() -> void:
 			_gondola_glide()
 		"ambience_cafe_lights":
 			_cafe_lights()
+		"ambience_feria_lanterns":
+			_feria_lanterns()
 		"ambience_plum_snow":
 			var plum := _fall("petal", false, 40, 0.24, [Color("ffd6e2"), Color("ff7a9a"), Color("e83a5a")], 0.5, Vector3(0.5, 0.0, 0.0), 220.0)
 			plum.tangential_accel_min = -0.5
@@ -3309,3 +3314,35 @@ func _cafe_lights() -> void:
 
 func _tick_swag(actor: Dictionary, t: float, _delta: float) -> void:
 	(actor["node"] as Node3D).rotation.x = sin(t * 1.1 + float(actor["phase"])) * 0.03
+
+
+## Feria Lanterns: strings of round paper lanterns, white with coloured spots or coloured with white
+## spots, criss-crossing your half and swaying, while orange blossom drifts down.
+func _feria_lanterns() -> void:
+	var looks := [["fbf6ea", "e8243e"], ["e8243e", "fbf6ea"], ["2fa86a", "fbf6ea"], ["fbf6ea", "2f6ad8"], ["ffd23f", "e8243e"], ["fbf6ea", "2fa86a"]]
+	for row in 3:
+		var z := 0.5 + row * 1.5
+		var cord := []
+		for i in 10:
+			var x0 := lerpf(-HALF_X - 0.6, HALF_X + 0.6, i / 10.0)
+			var x1 := lerpf(-HALF_X - 0.6, HALF_X + 0.6, (i + 1) / 10.0)
+			var a := Vector3(x0, _sag(x0) - 0.25, z)
+			var b := Vector3(x1, _sag(x1) - 0.25, z)
+			cord.append(PropKit.pt("2a2630", ShapeKit.cylinder(0.008, 0.008, (b - a).length(), 4), (a + b) * 0.5, Vector3(0, 0, atan2(b.y - a.y, b.x - a.x) - PI / 2.0), 0.0))
+		add_child(PropKit.model("feria_cord_%d" % row, cord))
+		for i in 7:
+			var x := lerpf(-4.0, 4.0, i / 6.0) + (0.55 if row == 1 else 0.0)
+			var look: Array = looks[(i + row * 2) % looks.size()]
+			var parts := [PropKit.pt("2a2630", ShapeKit.cylinder(0.004, 0.004, 0.08, 4), Vector3(0, -0.04, 0), Vector3.ZERO, 0.0),
+				PropKit.pt(look[0], ShapeKit.sphere(0.17, 0.3, 14), Vector3(0, -0.24, 0), Vector3.ZERO, 0.012),
+				PropKit.pt("e8c060", ShapeKit.cylinder(0.05, 0.05, 0.03, 10), Vector3(0, -0.095, 0), Vector3.ZERO, 0.008)]
+			for k in 12:
+				var lon := TAU * k / 6.0 + (0.5 if k >= 6 else 0.0)
+				var lat := -0.35 if k < 6 else 0.3
+				parts.append(PropKit.pt(look[1], ShapeKit.sphere(0.034, -1.0, 6), Vector3(cos(lon) * 0.155 * cos(lat), -0.24 + 0.135 * sin(lat), sin(lon) * 0.155 * cos(lat)), Vector3.ZERO, 0.0))
+			var lantern := PropKit.model("feria_lantern_%s_%s" % [look[0], look[1]], parts)
+			lantern.position = Vector3(x, _sag(x) - 0.25, z)
+			lantern.scale = Vector3.ONE * 1.25
+			_actor(lantern, _tick_hanging, {"phase": i * 1.1 + row * 0.8, "amount": 0.1})
+	var blossom := _fall("petal", false, 22, 0.15, [Color("fffaf0"), Color("fff2d0"), Color("ffe08a")], 0.45, Vector3(0.4, 0.0, 0.0), 200.0)
+	blossom.position.y = 4.0

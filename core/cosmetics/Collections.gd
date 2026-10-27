@@ -86,6 +86,8 @@ const LIST := {
 		"blurb": "Italy: a sunny piazza by a canal with gondolas at striped poles, a hill town of stone towers and cypresses, lemon majolica and an espresso in the sun."},
 	"world_france": {"name": "Lavender & Café", "color": Color("6a4ab8"),
 		"blurb": "France: a café square under zinc rooftops opening onto lavender fields, striped awnings, a carousel, toile prints, croissants and an accordion waltz."},
+	"world_spain": {"name": "Azulejos & Oranges", "color": Color("d8601a"),
+		"blurb": "Spain: an Andalusian patio of whitewash, tiles and blue pots of geraniums, orange trees round a star fountain, feria lanterns, a guitar and a fan."},
 	# General looks.
 	"sakura_blossom": {"name": "Cherry Blossom", "color": Color("ff7ab0"),
 		"blurb": "Blossom gardens, paper lanterns and pink petals on the breeze."},

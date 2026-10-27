@@ -24,6 +24,7 @@ const RECIPES := {
 	"moon_gate_garden": "_moon_gate_garden",
 	"canal_piazza": "_canal_piazza",
 	"cafe_lavender": "_cafe_lavender",
+	"azulejo_patio": "_azulejo_patio",
 }
 
 
@@ -2382,3 +2383,159 @@ static func _cafe_lavender(a: Arena3D) -> void:
 		cypress(a, Vector3(-60.0 + k * 6.5 + a._rng.randf_range(-1.0, 1.0), 0, -92.0), a._rng.randf_range(7.0, 9.0), cyp, trunk)
 	far_hills(a, [a._toon("cl_hill_a", Color("8a92c4"), 0.0), a._toon("cl_hill_b", Color("a2aad0"), 0.0)], 9, 100.0, 115.0, 10.0, 16.0, true)
 	far_hills(a, [a._toon("cl_hill_c", Color("9aac70"), 0.0)], 8, 80.0, 95.0, 6.0, 10.0)
+
+
+## A whitewashed patio wall `length` long facing along `yaw`: a tiled dado of little blue, yellow and
+## green squares, green doors in ochre frames, barred windows upstairs, rows of blue pots of red
+## geraniums hung on the wall, and a tiled roof cap.
+static func patio_wall(a: Arena3D, at: Vector3, yaw: float, length: float, keys: Dictionary) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var h := 7.2
+	var d := 3.0
+	var front := d * 0.5
+	a._put(keys["white"], a._box(Vector3(length, h, d)), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw)
+	a._put(keys["blue"], a._box(Vector3(length, 1.3, 0.08)), a._at(at, hf, hs, Vector3(0, 0.65, front + 0.03)), yaw)
+	a._put(keys["yellow"], a._box(Vector3(length, 0.14, 0.12)), a._at(at, hf, hs, Vector3(0, 1.35, front + 0.04)), yaw)
+	var tiles := int(length / 0.65)
+	for k in tiles:
+		var x := -length * 0.5 + (k + 0.5) * length / tiles
+		for row in 2:
+			var key: String = [keys["yellow"], keys["white"], keys["green"]][(k + row * 2) % 3]
+			a._put(key, a._box(Vector3(0.36, 0.36, 0.1)), a._at(at, hf, hs, Vector3(x, 0.38 + row * 0.55, front + 0.05)), yaw, Vector3.ONE, Vector3(0, 0, PI / 4.0))
+	var doors := maxi(2, int(length / 8.0))
+	for k in doors:
+		var x := -length * 0.5 + (k + 0.5) * length / doors
+		a._put(keys["ochre"], a._slab(round_arch(2.2, 3.3), 0.12), a._at(at, hf, hs, Vector3(x, 0.0, front + 0.08)), yaw)
+		a._put(keys["door"], a._slab(round_arch(1.6, 3.0), 0.16), a._at(at, hf, hs, Vector3(x, 0.0, front + 0.1)), yaw)
+		a._put(keys["iron"], a._cyl(0.18, 0.12, 0.5, 4), a._at(at, hf, hs, Vector3(x + 1.6, 3.0, front + 0.3)), yaw + PI / 4.0)
+		for side: float in [-1.0, 1.0]:
+			var wx := x + side * length / doors * 0.3
+			a._put(keys["glass"], a._box(Vector3(1.1, 1.5, 0.1)), a._at(at, hf, hs, Vector3(wx, 5.4, front + 0.02)), yaw)
+			for bar in 4:
+				a._put(keys["iron"], a._box(Vector3(0.07, 1.6, 0.08)), a._at(at, hf, hs, Vector3(wx - 0.39 + bar * 0.26, 5.4, front + 0.18)), yaw)
+			a._put(keys["iron"], a._box(Vector3(1.3, 0.08, 0.3)), a._at(at, hf, hs, Vector3(wx, 4.6, front + 0.2)), yaw)
+	var pots := int(length / 1.3)
+	for row in 2:
+		for k in pots:
+			var x := -length * 0.5 + (k + 0.5 + row * 0.5) * length / pots
+			if x > length * 0.5 - 0.5:
+				continue
+			var y := 3.6 + row * 0.95
+			a._put(keys["pot"], a._cyl(0.24, 0.17, 0.42, 6), a._at(at, hf, hs, Vector3(x, y, front + 0.28)), yaw)
+			a._put(keys["geranium"] if (k + row) % 3 != 0 else keys["pink"], ball(), a._at(at, hf, hs, Vector3(x, y + 0.3, front + 0.32)), 0.0, Vector3(0.36, 0.26, 0.3))
+	a._put(keys["tile"], roof(length * 0.5 + 0.3, front + 0.45, [[front + 0.45, 1.2]]), at + Vector3(0, GROUND_Y + h, 0), yaw)
+
+
+## A low whitewashed arcade facing along `yaw`: round arches in ochre frames over shade, slim white
+## columns between them and a tiled roof cap.
+static func patio_arcade(a: Arena3D, at: Vector3, yaw: float, length: float, keys: Dictionary) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var h := 4.6
+	var d := 3.0
+	var front := d * 0.5
+	a._put(keys["white"], a._box(Vector3(length, h, d)), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw)
+	var bays := int(length / 3.3)
+	var bay := length / bays
+	for k in bays:
+		var x := -length * 0.5 + (k + 0.5) * bay
+		a._put(keys["ochre"], a._slab(round_arch(2.6, 3.7, 10), 0.12), a._at(at, hf, hs, Vector3(x, 0.0, front + 0.02)), yaw)
+		a._put(keys["shade"], a._slab(round_arch(2.1, 3.4, 10), 0.16), a._at(at, hf, hs, Vector3(x, 0.0, front + 0.04)), yaw)
+		if k > 0:
+			var cx := -length * 0.5 + k * bay
+			a._put(keys["white"], a._cyl(0.2, 0.24, 3.2, 8), a._at(at, hf, hs, Vector3(cx, 1.6, front + 0.35)))
+			a._put(keys["ochre"], a._box(Vector3(0.6, 0.3, 0.6)), a._at(at, hf, hs, Vector3(cx, 3.3, front + 0.35)), yaw)
+	a._put(keys["blue"], a._box(Vector3(length, 0.3, 0.1)), a._at(at, hf, hs, Vector3(0, 4.05, front + 0.03)), yaw)
+	a._put(keys["tile"], roof(length * 0.5 + 0.3, front + 0.45, [[front + 0.45, 1.1]]), at + Vector3(0, GROUND_Y + h, 0), yaw)
+
+
+## An orange tree in a tiled octagonal planter: a round dark crown hung with oranges and blossom.
+static func orange_tree(a: Arena3D, at: Vector3, s: float, keys: Dictionary) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(keys["blue"], a._cyl(1.0 * s, 1.05 * s, 0.7 * s, 8), base + Vector3(0, 0.35 * s, 0), PI / 8.0)
+	a._put(keys["white"], a._cyl(1.08 * s, 1.08 * s, 0.16 * s, 8), base + Vector3(0, 0.74 * s, 0), PI / 8.0)
+	a._put(keys["trunk"], a._cyl(0.14 * s, 0.2 * s, 1.8 * s, 6), base + Vector3(0, 1.6 * s, 0))
+	var crown := base + Vector3(0, 3.2 * s, 0)
+	a._put(keys["leaf"], ball(), crown, a._rng.randf() * TAU, Vector3(1.7, 1.45, 1.7) * s)
+	for k in 10:
+		var ang := TAU * k / 10.0 + a._rng.randf() * 0.4
+		var lat := a._rng.randf_range(-0.5, 0.6)
+		var dir := Vector3(cos(ang) * cos(lat), sin(lat), sin(ang) * cos(lat))
+		a._put(keys["orange"] if k % 3 != 2 else keys["blossom"], a._bead((0.2 if k % 3 != 2 else 0.14) * s), crown + Vector3(dir.x * 1.65, dir.y * 1.4, dir.z * 1.65) * s)
+
+
+# --- Azulejo Patio (Spain) ------------------------------------------------------------------------
+
+static func _azulejo_patio(a: Arena3D) -> void:
+	# An Andalusian courtyard: whitewashed walls with a tiled dado, green doors, barred windows and
+	# rows of blue pots of red geraniums, a low arcade of ochre-framed arches at the back, orange
+	# trees in tiled planters round a star-shaped tiled fountain, big clay jars and bougainvillea;
+	# over the arcade, a white hill village with tiled roofs among olive groves, and a dry sierra.
+	var keys := {"white": a._toon("ap_white", Color("fbf8f0"), 0.06), "blue": a._toon("ap_blue", Color("1f4ab0"), 0.04),
+		"yellow": a._toon("ap_yellow", Color("e8a820"), 0.03), "green": a._toon("ap_green", Color("2a8a5a"), 0.03),
+		"ochre": a._toon("ap_ochre", Color("e8b860"), 0.04), "door": a._toon("ap_door", Color("1f6a4a"), 0.03),
+		"glass": a._toon("ap_glass", Color("3a3444"), 0.0), "iron": a._toon("ap_iron", Color("2a2630"), 0.02),
+		"pot": a._toon("ap_pot", Color("2a5ab8"), 0.03), "geranium": a._toon("ap_geranium", Color("e8243a"), 0.03),
+		"pink": a._toon("ap_pink", Color("ff5a8a"), 0.03), "tile": a._toon("ap_tile", Color("c8704a"), 0.06),
+		"shade": a._toon("ap_shade", Color("5a4a50"), 0.0), "trunk": a._toon("ap_trunk", Color("6a4a30"), 0.04),
+		"leaf": a._toon("ap_leaf", Color("2f7a3a"), 0.06), "orange": a._toon("ap_orange", Color("f08a1a"), 0.02),
+		"blossom": a._toon("ap_blossom", Color("fffaf0"), 0.02)}
+	# The courtyard: two storeys of whitewashed walls on the sides, a low arcade at the back.
+	patio_arcade(a, Vector3(0, 0, -17.0), PI, 36.0, keys)
+	patio_wall(a, Vector3(-19.0, 0, -6.5), -PI / 2.0, 25.0, keys)
+	patio_wall(a, Vector3(19.0, 0, -6.5), PI / 2.0, 25.0, keys)
+	# Orange trees in tiled planters, and the star fountain.
+	for at: Vector3 in [Vector3(-13.5, 0, -11.5), Vector3(13.5, 0, -11.5), Vector3(-14.5, 0, -3.0), Vector3(14.5, 0, -3.0), Vector3(-14.0, 0, 5.0), Vector3(14.0, 0, 5.0)]:
+		if a._off_tables(at, 0.4):
+			orange_tree(a, at, 1.0, keys)
+	var fountain := Vector3(0, GROUND_Y, -11.0)
+	var flat := Basis(Vector3.RIGHT, PI / 2.0)
+	a._append(keys["blue"], a._slab(a._star_poly(8, 3.2, 2.55, 22.5), 0.8), Transform3D(flat, fountain + Vector3(0, 0.4, 0)))
+	a._append(keys["white"], a._slab(a._star_poly(8, 3.25, 2.6, 22.5), 0.12), Transform3D(flat, fountain + Vector3(0, 0.84, 0)))
+	a._append(a._toon("ap_water", Color("5ab8d0"), 0.0), a._slab(a._star_poly(8, 2.7, 2.15, 22.5), 0.1), Transform3D(flat, fountain + Vector3(0, 0.88, 0)))
+	a._put(keys["white"], a._cyl(0.25, 0.4, 1.8, 8), fountain + Vector3(0, 1.4, 0))
+	a._put(keys["blue"], a._lathe(PackedVector2Array([Vector2(0.25, 0.0), Vector2(1.0, 0.3), Vector2(1.05, 0.42), Vector2(0.0, 0.4)]), 12), fountain + Vector3(0, 2.25, 0))
+	a._put(keys["white"], a._cyl(0.12, 0.18, 0.6, 8), fountain + Vector3(0, 2.9, 0))
+	a._put(a._glow("ap_spray", Color("e0f6ff"), 1.1), a._sphere(0.35), fountain + Vector3(0, 3.35, 0), 0.0, Vector3(1.0, 1.3, 1.0))
+	# Big clay jars and bougainvillea in the corners.
+	var clay := a._toon("ap_clay", Color("c8805a"), 0.05)
+	for at: Vector3 in [Vector3(-16.0, 0, -14.6), Vector3(-15.0, 0, -15.0), Vector3(16.2, 0, -14.4)]:
+		a._put(clay, a._lathe(PackedVector2Array([Vector2(0.3, 0.0), Vector2(0.75, 0.5), Vector2(0.8, 0.9), Vector2(0.5, 1.5), Vector2(0.4, 1.6), Vector2(0.0, 1.6)]), 10),
+			at + Vector3(0, GROUND_Y, 0))
+	var bougain := [a._toon("ap_bougain", Color("d8247a"), 0.04), a._toon("ap_bougain_hi", Color("f04a9a"), 0.04)]
+	var vine := a._toon("ap_vine", Color("3a7a3a"), 0.04)
+	for corner: Vector3 in [Vector3(-17.0, 0, -14.6), Vector3(17.0, 0, -14.6)]:
+		var inward := -signf(corner.x)
+		for k in 16:
+			var at := corner + Vector3(inward * a._rng.randf_range(0.0, 2.6), GROUND_Y + 1.2 + a._rng.randf() * 5.4, a._rng.randf_range(-0.2, 0.9))
+			var key: String = vine if k % 3 == 0 else bougain[k % 2]
+			a._put(key, ball(), at, a._rng.randf() * TAU, Vector3(0.7, 0.55, 0.45) * a._rng.randf_range(0.7, 1.1))
+	# The white village on the hill behind, olive groves and the sierra.
+	var hill := a._toon("ap_hill", Color("c8b070"), 0.0)
+	var village := Vector3(-6.0, 0, -62.0)
+	a._put(hill, ball(), village + Vector3(0, GROUND_Y - 9.5, 0), 0.0, Vector3(46.0, 16.0, 24.0))
+	for k in 22:
+		var dx := a._rng.randf_range(-20.0, 20.0)
+		var dz := a._rng.randf_range(-6.0, 10.0)
+		var top := -9.5 + 16.0 * sqrt(maxf(0.0, 1.0 - pow(dx / 46.0, 2.0) - pow(dz / 24.0, 2.0)))
+		var at := village + Vector3(dx, GROUND_Y + top - 0.8, dz)
+		var hw := a._rng.randf_range(2.2, 3.4)
+		var hh := a._rng.randf_range(2.0, 3.0)
+		a._put(keys["white"], a._box(Vector3(hw, hh, 2.6)), at + Vector3(0, hh * 0.5, 0))
+		a._put(keys["tile"], roof(hw * 0.5 + 0.25, 1.55, [[1.55, 0.8]]), at + Vector3(0, hh, 0))
+	var trunk := a._toon("ap_olive_trunk", Color("6a5a40"), 0.03)
+	var olive := [a._toon("ap_olive_a", Color("8aa070"), 0.05), a._toon("ap_olive_b", Color("a8b48a"), 0.05)]
+	for at in a._ring(18, 30.0, 44.0):
+		if not a._in_front(at) and absf(at.x) > 22.0:
+			olive_tree(a, at, a._rng.randf_range(1.0, 1.4), trunk, olive)
+	for k in 10:
+		var x := lerpf(-50.0, 50.0, k / 9.0) + a._rng.randf_range(-3.0, 3.0)
+		if absf(x + 6.0) > 22.0:
+			olive_tree(a, Vector3(x, 0, -40.0 - a._rng.randf_range(0.0, 8.0)), a._rng.randf_range(1.1, 1.5), trunk, olive)
+	var palm_trunk := a._toon("ap_palm", Color("a8783a"), 0.04)
+	var frond := a._toon("ap_frond", Color("4a9a3a"), 0.04)
+	for at: Vector3 in [Vector3(-27.0, 0, -24.0), Vector3(28.0, 0, -26.0), Vector3(24.0, 0, -32.0)]:
+		a._palm(at, a._rng.randf_range(8.0, 10.0), palm_trunk, frond, trunk)
+	far_hills(a, [a._toon("ap_sierra_a", Color("b0886a"), 0.0), a._toon("ap_sierra_b", Color("a0909a"), 0.0)], 10, 95.0, 115.0, 12.0, 18.0, true)
+	far_hills(a, [a._toon("ap_far_olive", Color("a8a870"), 0.0)], 8, 70.0, 85.0, 5.0, 9.0)

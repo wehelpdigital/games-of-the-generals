@@ -214,6 +214,9 @@ const STYLES := {
 	"finale_musette": {"name": "Musette Waltz", "rarity": "epic", "collection": "world_france", "act": "musette",
 		"desc": "An accordion floats up over your army squeezing out a waltz, notes drift through the air and your pieces turn in pairs under falling lavender.",
 		"swatch": [Color("c8302a"), Color("fbf6ee"), Color("a486e0")]},
+	"finale_flamenco": {"name": "Flamenco", "rarity": "epic", "collection": "world_spain", "act": "flamenco",
+		"desc": "A Spanish guitar rises behind your army and strums while your pieces stomp out the rhythm in waves and red carnation petals fall.",
+		"swatch": [Color("d8a058"), Color("c8102e"), Color("1d1a22")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -2513,3 +2516,29 @@ func _act_musette() -> void:
 	var petals := _rain("petal", 40, [Color("b89ae8"), Color("8a6ad0"), Color("e0d0f8")], 2.2, 0.18, false, -0.7)
 	petals.tangential_accel_min = 1.0
 	petals.tangential_accel_max = 2.0
+
+
+func _act_flamenco() -> void:
+	# A guitar rises at the middle of the board and strums; the army stomps out the rhythm in three
+	# quick waves from left to right, kicking up a little dust, under red carnation petals.
+	var b := _back
+	var guitar := ToppersLibrary.create("topper_spanish_guitar")
+	add_child(guitar)
+	_face(guitar)
+	guitar.position = _center + Vector3(0.0, 0.0, -1.6 * b)
+	_grow(guitar, 0.0, 0.35, Vector3.ONE * 4.2)
+	var strum := _tween()
+	strum.tween_interval(0.45)
+	for k in 6:
+		strum.tween_property(guitar, "rotation:z", 0.07 * (1.0 if k % 2 == 0 else -1.0), 0.15).set_trans(Tween.TRANS_SINE)
+	strum.tween_property(guitar, "rotation:z", 0.0, 0.15)
+	for k in 5:
+		_after(0.45 + k * 0.35, func() -> void:
+			_burst("note", _center + Vector3(randf_range(-0.5, 0.5), 2.2, -1.5 * b), 6, [Color("1d1a22"), Color("c8102e"), Color("d8a058")], 1.5, 0.6, 1.4, 0.24, 70.0))
+	for wave in 3:
+		for piece: Piece3D in _pieces:
+			var when := 0.3 + wave * 0.7 + clampf((piece.position.x + 4.5) / 9.0, 0.0, 1.0) * 0.32
+			_hop(piece, when, 0.22, 0.24)
+		_after(0.55 + wave * 0.7, func() -> void:
+			_burst("dot", _center + Vector3(0.0, 0.1, 0.0), 24, [Color("e8d8c0", 0.8), Color("c8b8a0", 0.6)], 1.4, -0.5, 0.8, 0.18, 90.0))
+	_rain("petal", 42, [Color("e8102e"), Color("ff4a6a"), Color("fbf6ea")], 2.2, 0.2, false, -1.0)

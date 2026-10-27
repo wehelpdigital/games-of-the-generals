@@ -46,7 +46,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -54,7 +54,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -1655,6 +1655,43 @@ const THEMES := {
 			"tint_top": Color("6a4ab8"), "tint_top_a": 0.25, "tint_bottom": Color("fbf7f0"),
 			"tint_bottom_a": 0.72, "accent": Color("6a4ab8"), "accent2": Color("e8c060"),
 			"card": Color("fbf7f0"),
+		},
+	},
+	"orange_blossom": {
+		"name": "Orange Blossom",
+		"blurb": "Whitewash, tile blue, saffron and geranium red.",
+		"desc": "Whitewashed cream with patio-tile cobalt, saffron yellow, orange-tree orange and geranium red, and a flowing old-world calligraphic display face.",
+		"rarity": "legendary", "collection": "world_spain", "swatch": [Color("d8601a"), Color("fdfaf2"), Color("1a4a8a")],
+		"colors": {
+			"ink": Color("1c2230"), "paper": Color("fdfaf2"), "surface": Color("ffffff"), "muted": Color("55607a"),
+			"line": Color("1c2230"), "outline": Color("1c2230"), "yellow": Color("f2b627"), "red": Color("b8202a"),
+			"silver": Color("dcdcd4"), "focus": Color("1f6a8a"), "glow": Color("fdfaf2"), "title": Color("ffd25a"),
+			"title_outline": Color("1a3a7a"), "page": Color("f2ecdc"),
+		},
+		"buttons": {
+			"Primary": [Color("d8601a"), Color("ffffff")], "Secondary": [Color("1a4a8a"), Color("ffffff")],
+			"Accent": [Color("f2b627"), Color("1c2230")], "Success": [Color("1f7a5a"), Color("ffffff")],
+			"Danger": [Color("b0182a"), Color("ffffff")], "Ghost": [Color("fdfaf2"), Color("1c2230")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "almendra/Almendra-Bold.ttf", "scale": 0.98},
+			"heading": {"path": FONTS + "bitter/Bitter-Variable.ttf", "wght": 800},
+			"body": {"path": FONTS + "bitter/Bitter-Variable.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "flat", "button_radius": 12, "button_border": 2, "button_line": Color("1a3a7a"), "lip": 0,
+			"text_outline": 0, "button_shadow": [0.35, Vector2(0, 3), 4], "card_radius": 16, "card_border": 3,
+			"card_shadow": [0.3, Vector2(0, 7), 3], "shadow_color": Color("1a4a8a"), "row_radius": 12, "row_border": 2,
+			"row_line": Color("d4dcec"), "bar_radius": 14, "bar_border": 2, "field_radius": 10, "field_border": 2,
+			"pill_radius": 999, "pill_border": 2, "tip_radius": 10, "title_outline": 12, "title_shadow": [0.6, 5],
+			"title_shadow_color": Color("d8601a"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "circle", "plate_fill": Color("1f7a5a"), "plate_line": Color("f2b627")},
+		"dashboard": {
+			"label": "Orange Blossom", "deco": "petals",
+			"tint_top": Color("1a4a8a"), "tint_top_a": 0.25, "tint_bottom": Color("fdfaf2"),
+			"tint_bottom_a": 0.72, "accent": Color("d8601a"), "accent2": Color("1f7a5a"),
+			"card": Color("fdfaf2"),
 		},
 	},
 }

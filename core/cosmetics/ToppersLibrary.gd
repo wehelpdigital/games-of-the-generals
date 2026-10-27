@@ -228,6 +228,12 @@ const STYLES := {
 		"swatch": [Color("2a4a3a"), Color("ffe8a8"), Color("e8344a")]},
 	"topper_carousel": {"name": "Carousel", "rarity": "epic", "kind": "object", "collection": "world_france", "desc": "An old-fashioned merry-go-round: four painted horses on gold poles turn under a striped canopy.",
 		"swatch": [Color("c8302a"), Color("fbf4e4"), Color("e8c060")]},
+	"topper_orange_tree": {"name": "Orange Tree", "rarity": "rare", "kind": "object", "collection": "world_spain", "desc": "A little orange tree heavy with fruit and blossom, in a whitewashed planter set with blue and yellow tiles.",
+		"swatch": [Color("2f7a3a"), Color("f08a1a"), Color("1f4ab0")]},
+	"topper_patio_fountain": {"name": "Patio Fountain", "rarity": "rare", "kind": "object", "collection": "world_spain", "desc": "A star-shaped tiled fountain with two blue bowls, its little jet bubbling and splashing.",
+		"swatch": [Color("1f4ab0"), Color("fbf8f0"), Color("5ab8d0")]},
+	"topper_spanish_guitar": {"name": "Spanish Guitar", "rarity": "epic", "kind": "object", "collection": "world_spain", "desc": "A honey-coloured guitar with an inlaid rosette on a wooden stand, a red carnation tucked in its strings.",
+		"swatch": [Color("d8a058"), Color("4a2410"), Color("e8102e")]},
 }
 
 const MAX_SLOTS := 9

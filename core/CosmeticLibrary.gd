@@ -621,6 +621,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("5a1424")],
 		"sky_top": Color("7ab4e8"), "sky_horizon": Color("fbe8d8"), "ambient": Color("f2ecf4"),
 	},
+	"board_star_azulejo": {
+		"name": "Star Azulejos", "rarity": "epic", "collection": "world_spain", "desc": "Andalusian tiles: an eight-pointed star in a cobalt octagon, a green star at its heart and quarter stars in the corners that meet as whole stars.",
+		"swatch": [Color("1f4ab0"), Color("fbf6ea"), Color("e8a820"), Color("2a8a5a")],
+		"frame": Color("1f6a4a"), "bed": Color("124a32"), "tile_a": Color("fbf6ea"), "tile_b": Color("f4eedf"),
+		"divider": Color("e8a820"), "glow": 0.0, "tile_pattern": "star_azulejo", "tile_shine": 0.45,
+		"pattern_colors": [Color("1f4ab0"), Color("e8a820"), Color("2a8a5a"), Color("c8302a"), Color("4a2a1a")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("124a32")],
+		"sky_top": Color("5aa8ec"), "sky_horizon": Color("fff2d8"), "ambient": Color("f6f0e4"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1055,6 +1064,12 @@ const TERRITORIES := {
 		"swatch": [Color("ece4d4"), Color("8a6ad0"), Color("6a8a4a")],
 		"tile_a": Color("ece4d4"), "tile_b": Color("e6dccc"), "pattern": "lavender",
 		"pattern_colors": [Color("8a6ad0"), Color("6a8a4a"), Color("b89ae8"), Color("c8a050"), Color("c8baa4")],
+	},
+	"territory_orange_grove": {
+		"name": "Orange Grove", "rarity": "rare", "collection": "world_spain", "desc": "Oranges among glossy leaves with white orange blossom, on warm cream.",
+		"swatch": [Color("f6ead4"), Color("f08a1a"), Color("2f7a3a")],
+		"tile_a": Color("f6ead4"), "tile_b": Color("f0e2c8"), "pattern": "oranges",
+		"pattern_colors": [Color("f08a1a"), Color("2f7a3a"), Color("fffaf0"), Color("f2c83a"), Color("c8a070")],
 	},
 }
 
@@ -1653,6 +1668,14 @@ const PIECE_SKINS := {
 			"pattern": "provence_print", "pattern_colors": [Color("c8302a"), Color("fbf6e8"), Color("4a7a2a"), Color("2a4a9a"), Color("8a5a1a")]},
 		"black": {"body": Color("2a4a9a"), "base": Color("f0b830"), "ink": Color("f0b830"), "label": Color("ffffff"), "label_outline": Color("0a1438"), "shine": 0.35,
 			"pattern": "provence_print", "pattern_colors": [Color("fbf6e8"), Color("f0b830"), Color("8ac0e8"), Color("c8302a"), Color("8ab0e0")]},
+	},
+	"pieces_silk_shawl": {
+		"name": "Silk Shawl", "rarity": "epic", "collection": "world_spain", "desc": "Embroidered silk like a dancer's shawl: big roses and buds on cream, or bright blooms on black.",
+		"swatch": [Color("fbf2e0"), Color("1d1a22"), Color("c8102e"), Color("ff7a9a")],
+		"white": {"body": Color("fbf2e0"), "base": Color("c8102e"), "ink": Color("1d1a22"), "label": Color("2a1018"), "label_outline": Color("ffffff"), "shine": 0.7,
+			"pattern": "manton", "pattern_colors": [Color("c8102e"), Color("8a0820"), Color("ff7a9a"), Color("3a8a4a"), Color("e8a820")]},
+		"black": {"body": Color("1d1a22"), "base": Color("e8a820"), "ink": Color("ff7a9a"), "label": Color("ffffff"), "label_outline": Color("000000"), "shine": 0.7,
+			"pattern": "manton", "pattern_colors": [Color("e8304a"), Color("a81030"), Color("ffd0dc"), Color("4aa05a"), Color("f2c83a")]},
 	},
 }
 

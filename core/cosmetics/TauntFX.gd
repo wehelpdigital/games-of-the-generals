@@ -209,6 +209,8 @@ const STYLES := {
 		"swatch": [Color("a8d878"), Color("ff8aa8"), Color("e0a860")]},
 	"baguette_bonk": {"name": "Baguette Bonk", "rarity": "rare", "collection": "world_france", "desc": "A long crusty baguette spins in and bonks down on their side, bouncing twice in a puff of crumbs and flour. BONK!",
 		"swatch": [Color("d8964a"), Color("f2d8a0"), Color("fff6e0")]},
+	"fan_snap": {"name": "Fan Snap", "rarity": "rare", "collection": "world_spain", "desc": "A folded fan sails in spinning, lands on their side and snaps open in red and black with a flourish of petals. SNAP!",
+		"swatch": [Color("c8102e"), Color("1d1a22"), Color("e8c060")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -281,6 +283,7 @@ const WORDS := {
 	"dragon_dance": ["ROAR!", Color("f0c030")],
 	"gelato_drop": ["SPLAT!", Color("ff8aa8")],
 	"baguette_bonk": ["BONK!", Color("f2c070")],
+	"fan_snap": ["SNAP!", Color("ff4a5a")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -476,6 +479,7 @@ func _land() -> void:
 		"elephant_splash": _splat_elephant()
 		"hat_frisbee": _splat_hat()
 		"dragon_dance": _splat_dragon_dance()
+		"fan_snap": _splat_fan()
 		"baguette_bonk": _splat_baguette()
 		"gelato_drop": _splat_gelato()
 	var t := create_tween()
@@ -2177,6 +2181,10 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_gelato_cone(root)
 		"baguette_bonk":
 			_baguette(root)
+		"fan_snap":
+			_part(root, _box(Vector3(0.07, 0.42, 0.05)), Color("c8102e"), Vector3(0.0, 0.08, 0.0), Vector3.ZERO, Vector3.ONE, 1.07, 0.5)
+			_part(root, _box(Vector3(0.075, 0.09, 0.056)), Color("1d1a22"), Vector3(0.0, -0.16, 0.0), Vector3.ZERO, Vector3.ONE, 1.08, 0.4)
+			_part(root, _sphere(0.032), Color("e8c060"), Vector3(0.0, -0.22, 0.0), Vector3.ZERO, Vector3.ONE, 1.12, 0.6)
 		"dragon_dance":
 			_dragon_head(root)
 		"hat_frisbee":
@@ -3577,3 +3585,34 @@ func _splat_baguette() -> void:
 			if is_inside_tree():
 				_particles(target_local + Vector3(0.0, 0.12, 0.0), 14, _circle_mesh(0.03), [Color("f2d8a0"), Color("d8964a"), Color("fff6e0")], Vector2(0.8, 1.8),
 					{"spread": 80.0, "lifetime": 0.8}))
+
+
+## The fan opens where it lands: red and black slats spring apart from the pivot, then it flutters.
+func _splat_fan() -> void:
+	_drop_projectile()
+	var fan := Node3D.new()
+	fan.position = target_local + Vector3(0.0, 0.06, 0.0)
+	fan.rotation.y = _victim_facing()
+	add_child(fan)
+	_keep.append(fan)
+	var slats := 13
+	for k in slats:
+		var slat := Node3D.new()
+		slat.position = Vector3(0.0, 0.0, -0.02 + k * 0.003)
+		fan.add_child(slat)
+		var colour := Color("c8102e") if k % 2 == 0 else Color("1d1a22")
+		_part(slat, _box(Vector3(0.1, 0.62, 0.012)), colour, Vector3(0.0, 0.36, 0.0), Vector3.ZERO, Vector3.ONE, 1.04, 0.4)
+		if k % 3 == 1:
+			_part(slat, _sphere(0.04), Color("fbf6ea"), Vector3(0.0, 0.52, 0.012), Vector3.ZERO, Vector3(1.0, 1.0, 0.4), 0.0, 0.3)
+		var t := create_tween()
+		t.tween_interval(0.04)
+		t.tween_property(slat, "rotation:z", lerpf(-1.25, 1.25, k / float(slats - 1)), 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_part(fan, _sphere(0.05), Color("e8c060"), Vector3(0.0, 0.0, 0.03), Vector3.ZERO, Vector3.ONE, 1.12, 0.6)
+	_pop_up(fan, 0.0, Vector3.ONE * 1.15)
+	var flutter := create_tween()
+	flutter.tween_interval(0.35)
+	for k in 4:
+		flutter.tween_property(fan, "rotation:z", 0.14 * (1.0 if k % 2 == 0 else -1.0), 0.16).set_trans(Tween.TRANS_SINE)
+	flutter.tween_property(fan, "rotation:z", 0.0, 0.16)
+	_particles(target_local + Vector3(0.0, 0.6, 0.0), 20, _petal_mesh(), [Color("e8102e"), Color("ff6a8a"), Color("fbf6ea")], Vector2(1.0, 2.2),
+		{"gravity": Vector3(0.0, -1.4, 0.0), "lifetime": 1.5, "spin": 260.0, "spread": 80.0})

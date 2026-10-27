@@ -371,6 +371,10 @@ const STYLES := {
 		"desc": "Two flaky croissants on a plate, a bowl of café au lait and a little pot of strawberry jam.", "swatch": [Color("d8984a"), Color("fbf8f2"), Color("3a5ab0")]},
 	"decor_accordion": {"name": "Accordion", "rarity": "rare", "collection": "world_france", "r": 0.24,
 		"desc": "A red accordion with pearl buttons, its bellows breathing in and out, a page of music and a rose.", "swatch": [Color("c8302a"), Color("1d1a22"), Color("fbf6ee")]},
+	"decor_paella_pan": {"name": "Paella Pan", "rarity": "common", "collection": "world_spain", "r": 0.27,
+		"desc": "A wide pan of saffron rice with prawns, mussels, peas, red pepper and lemon wedges, still steaming.", "swatch": [Color("f2c040"), Color("f0805a"), Color("3a3a42")]},
+	"decor_tapas_plates": {"name": "Tapas Plates", "rarity": "rare", "collection": "world_spain", "r": 0.27,
+		"desc": "Little clay dishes of olives, garlic prawns and sausage, a wedge of potato omelette, bread with tomato and a wedge of cheese.", "swatch": [Color("c8704a"), Color("f2c860"), Color("7a9a2a")]},
 }
 
 static func exists(slug: String) -> bool:

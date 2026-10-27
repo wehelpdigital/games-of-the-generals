@@ -621,6 +621,16 @@ const ARENAS := {
 		"ground": {"pattern": 8, "a": Color("c8c4bc"), "b": Color("bcb8b0"), "c": Color("8a8680"), "scale": 0.6},
 		"particles": "",
 	},
+	"azulejo_patio": {
+		"name": "Azulejo Patio", "rarity": "legendary", "collection": "world_spain",
+		"desc": "An Andalusian courtyard: whitewashed walls with a tiled dado, green doors, barred windows and rows of blue pots of red geraniums, an arcade of ochre-framed arches, orange trees in tiled planters round a star-shaped fountain, clay jars and bougainvillea, and over the roofs a white hill village among olive groves.",
+		"swatch": [Color("fbf8f0"), Color("1f4ab0"), Color("f08a1a")],
+		"sky": [Color("5aa8ec"), Color("fff2d8"), Color("e8d0a8")], "ambient": Color("f6f0e4"), "ambient_energy": 0.64,
+		"light": Color("fff2e0"), "light_energy": 0.26,
+		"fog": Color("f4e8d4"), "fog_range": Vector2(60.0, 180.0),
+		"ground": {"pattern": 8, "a": Color("d8946a"), "b": Color("cc885e"), "c": Color("f0e2cc"), "scale": 0.5},
+		"particles": "",
+	},
 }
 
 

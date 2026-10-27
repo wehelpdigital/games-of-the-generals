@@ -24,7 +24,7 @@ func _ready() -> void:
 	_stick(JOY_AXIS_LEFT_X, 1.0)
 	await frames(2)
 	var start := _cursor.get("_pos") as Vector2
-	await frames(20)
+	await get_tree().create_timer(0.4).timeout  # By time, not frames: headless frames can be very short.
 	_stick(JOY_AXIS_LEFT_X, 0.0)
 	check(_cursor.active and (_cursor.get("_arrow") as Control).visible, "the left stick shows the pointer")
 	check((_cursor.get("_pos") as Vector2).x > start.x + 20.0, "and moves it (%s -> %s)" % [start, _cursor.get("_pos")])

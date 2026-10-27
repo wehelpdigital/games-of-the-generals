@@ -10,6 +10,14 @@ extends SmokeTestBase
 
 const SLACK := 0.12  ## Frames and the board's own queue on top of the tween itself.
 
+## Game time: every frame's delta added up. Tweens and timers run on it, so a busy machine's slow
+## frames don't read as slow effects (the wall clock did, and failed a different item each run).
+var _clock := 0.0
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+
 
 func _ready() -> void:
 	var only := ""  # --only=move|finale|entrance: just that category's checks.
@@ -84,10 +92,10 @@ func _check_moves(board: Board3D) -> void:
 			var from: Vector2i = step[0]
 			var to: Vector2i = step[1]
 			var distance := Vector2(to - from).length()
-			var began := Time.get_ticks_msec() / 1000.0
+			var began := _clock
 			board.apply_move_result({"piece_id": "m", "from": {"x": from.x, "y": from.y}, "to": {"x": to.x, "y": to.y}, "clash": null})
 			await _idle(board)
-			var took := Time.get_ticks_msec() / 1000.0 - began
+			var took := _clock - began
 			var allowed := MoveStyles.budget(distance, false)
 			worst = maxf(worst, took - allowed)
 			if took > allowed + SLACK:
@@ -185,10 +193,10 @@ func _check_finales(board: Board3D) -> void:
 	var slow: Array[String] = []
 	var moved: Array[String] = []
 	for slug: String in CosmeticCatalog.slugs("finale"):
-		var began := Time.get_ticks_msec() / 1000.0
+		var began := _clock
 		var fx := FinaleFX.play(board, Ranks.WHITE, slug)
 		await fx.finished
-		var took := Time.get_ticks_msec() / 1000.0 - began
+		var took := _clock - began
 		if took > FinaleFX.DURATION + 0.2:
 			slow.append("%s %.2fs" % [slug, took])
 		await frames(2)
@@ -225,7 +233,7 @@ func _check_finales(board: Board3D) -> void:
 	# A tap skips it.
 	var fx := FinaleFX.play(board, Ranks.WHITE, "finale_trophy")
 	await get_tree().create_timer(0.6).timeout
-	var tapped := Time.get_ticks_msec() / 1000.0
+	var tapped := _clock
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_LEFT
 	press.pressed = true
@@ -233,7 +241,7 @@ func _check_finales(board: Board3D) -> void:
 	get_viewport().push_input(press)
 	if fx.is_running():
 		await fx.finished
-	check(Time.get_ticks_msec() / 1000.0 - tapped < 0.2 and not fx.is_running(), "a tap skips the finale")
+	check(_clock - tapped < 0.2 and not fx.is_running(), "a tap skips the finale")
 	var release := press.duplicate() as InputEventMouseButton
 	release.pressed = false
 	get_viewport().push_input(release)
@@ -254,9 +262,9 @@ func _check_game_over(game: Game3D) -> void:
 	var playing: FinaleFX = game.get("_finale") if is_instance_valid(game.get("_finale")) else null
 	check(playing != null and playing.slug == "finale_fireworks" and playing.side == winner,
 		"it is the winner's own finale (%s)" % (playing.slug if playing != null else "none playing"))
-	var began := Time.get_ticks_msec() / 1000.0
+	var began := _clock
 	await game.finale_finished
-	check(Time.get_ticks_msec() / 1000.0 - began <= FinaleFX.DURATION + 0.2, "the game-over card waits at most the finale's time")
+	check(_clock - began <= FinaleFX.DURATION + 0.2, "the game-over card waits at most the finale's time")
 	game.call("_on_game_over", {"winner": null, "pieces": [], "you_won": false})
 	await get_tree().create_timer(0.6).timeout
 	check(not game.finale_running(), "a draw has no finale")
@@ -313,13 +321,13 @@ func _check_entrances(game: Game3D) -> void:
 		board.reset_entrances()
 		board.set_entrance(Ranks.WHITE, slug)
 		board.set_entrance(Ranks.BLACK, slug)
-		var began := Time.get_ticks_msec() / 1000.0
+		var began := _clock
 		board.sync_pieces(armies)
 		await frames(3)
 		if board.call("_can_interact"):
 			open_input.append(slug)
 		await _idle(board)
-		var took := Time.get_ticks_msec() / 1000.0 - began
+		var took := _clock - began
 		if took > EntranceStyles.duration(slug) + SLACK:
 			slow.append("%s %.2fs" % [slug, took])
 		await get_tree().create_timer(0.05).timeout
@@ -377,10 +385,10 @@ func _check_entrances(game: Game3D) -> void:
 		return p.visible and p.rig().position.length() < 0.001 and Vector2(p.position.x - Board3D.cell_to_local(p.cell).x, p.position.z - Board3D.cell_to_local(p.cell).z).length() < 0.001)
 	check(settled and _entrance_props(board) == 0, "the replayed preview lands every piece and clears up")
 	# A refresh of the same match doesn't replay it.
-	var began := Time.get_ticks_msec() / 1000.0
+	var began := _clock
 	board.sync_pieces(armies)
 	await _idle(board)
-	check(Time.get_ticks_msec() / 1000.0 - began < 0.3, "a refresh doesn't replay the entrance")
+	check(_clock - began < 0.3, "a refresh doesn't replay the entrance")
 	# The opponent's entrance comes from their loadout.
 	game.set_showcase({"entrance": "entrance_beam"}, {"entrance": "entrance_march"})
 	check(board.entrances[board.my_side] == "entrance_beam" and board.entrances[Ranks.opponent(board.my_side)] == "entrance_march",

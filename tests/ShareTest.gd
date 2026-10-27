@@ -58,6 +58,11 @@ func _page_tags() -> void:
 	check(page.contains('og:image:width" content="1200"') and page.contains('og:image:height" content="630"'), "with its size, so feeds show it at once")
 	check(page.contains('<meta name="twitter:card" content="summary_large_image">') and page.contains('<meta name="twitter:image" content="%s">' % card), "X shows it as a large card")
 	check(page.contains('property="og:title"') and page.contains('property="og:description"') and page.contains('name="description"'), "a title and a line under it")
+	# The export adds its head_include to the page: it must not bring a second, older set of tags.
+	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
+	var include := presets.get_slice("html/head_include=", 1).get_slice("
+html/", 0)
+	check(not include.contains("og:") and not include.contains("twitter:"), "the web export adds no second og:image or X card tags")
 
 
 func _header_button(ui: UIRoot) -> void:

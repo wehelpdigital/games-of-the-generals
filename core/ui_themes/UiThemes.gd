@@ -1458,8 +1458,8 @@ const THEMES := {
 			"Danger": [Color("a01a22"), Color("ffffff")], "Ghost": [Color("fbf7ee"), Color("1a2420")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "gugi/Gugi-Regular.ttf", "scale": 0.9},
-			"heading": {"path": FONTS + "manrope/Manrope-Variable.ttf", "wght": 800, "spacing": [-3, -2]},
+			"display": {"path": FONTS + "gugi/Gugi-Regular.ttf", "scale": 0.86},
+			"heading": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
 			"body": {"path": FONTS + "manrope/Manrope-Variable.ttf", "wght": 600, "spacing": [-2, -2]},
 		},
 		"shape": {
@@ -1566,8 +1566,8 @@ const THEMES := {
 			"Danger": [Color("8a1020"), Color("ffffff")], "Ghost": [Color("fbf6ea"), Color("1c1a1a")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "mashanzheng/MaShanZheng-Regular.ttf", "scale": 1.08, "spacing": [-2, -1]},
-			"heading": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 700, "spacing": [-1, -1]},
+			"display": {"path": FONTS + "mashanzheng/MaShanZheng-Regular.ttf", "scale": 1.03, "spacing": [-2, 5]},
+			"heading": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 660, "spacing": [-1, -1]},
 			"body": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 600, "spacing": [-1, -1]},
 		},
 		"shape": {

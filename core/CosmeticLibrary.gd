@@ -648,6 +648,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("1a4a4a")],
 		"sky_top": Color("6aa8e0"), "sky_horizon": Color("f2f0e0"), "ambient": Color("eef0e6"),
 	},
+	"board_delft_tiles": {
+		"name": "Delft Tiles", "rarity": "epic", "collection": "world_netherlands", "desc": "Glazed white tiles painted in blue with a little picture in a double ring: a windmill, a sailing ship, a tulip or a house by a bridge.",
+		"swatch": [Color("26449a"), Color("fbfaf6"), Color("b8c8ec")],
+		"frame": Color("26449a"), "bed": Color("16285e"), "tile_a": Color("fbfaf6"), "tile_b": Color("f2f4fa"),
+		"divider": Color("f2b82a"), "glow": 0.0, "tile_pattern": "delft", "tile_shine": 0.55,
+		"pattern_colors": [Color("26449a"), Color("c8d4f0")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("16285e")],
+		"sky_top": Color("6aa0e0"), "sky_horizon": Color("eef4fa"), "ambient": Color("eef0f4"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1100,6 +1109,12 @@ const TERRITORIES := {
 		"swatch": [Color("4a6a3a"), Color("1f4a32"), Color("8a5a34")],
 		"tile_a": Color("5a7a44"), "tile_b": Color("527240"), "pattern": "firs",
 		"pattern_colors": [Color("1f4a32"), Color("2f6a3a"), Color("f6f0d8"), Color("6a4028"), Color("b88a5a")],
+	},
+	"territory_tulip_fields": {
+		"name": "Tulip Fields", "rarity": "rare", "collection": "world_netherlands", "desc": "Row after row of tulips in bands of red, yellow, pink and purple, with green leaves between.",
+		"swatch": [Color("e8243a"), Color("ffd23f"), Color("4a9a3a")],
+		"tile_a": Color("dcecc4"), "tile_b": Color("d4e6ba"), "pattern": "tulips",
+		"pattern_colors": [Color("e8243a"), Color("ffd23f"), Color("ff7ab0"), Color("4a9a3a"), Color("8a4ad6")],
 	},
 }
 
@@ -1722,6 +1737,14 @@ const PIECE_SKINS := {
 			"pattern": "chip_carving", "pattern_colors": [Color("fff0d0")]},
 		"black": {"body": Color("5a321c"), "base": Color("e8b43a"), "ink": Color("f0c060"), "label": Color("ffffff"), "label_outline": Color("1a0c04"), "shine": 0.3,
 			"pattern": "chip_carving", "pattern_colors": [Color("8a5a34")]},
+	},
+	"pieces_stroopwafel": {
+		"name": "Stroopwafels", "rarity": "epic", "collection": "world_netherlands", "desc": "Golden pressed waffles with a grid of little diamonds, or the same dipped in dark chocolate.",
+		"swatch": [Color("e0a050"), Color("8a5228"), Color("4a2418"), Color("f2b82a")],
+		"white": {"body": Color("e8b060"), "base": Color("26449a"), "ink": Color("6a3418"), "label": Color("2a1608"), "label_outline": Color("fff6e0"), "shine": 0.45,
+			"pattern": "waffle", "pattern_colors": [Color("a8682a")]},
+		"black": {"body": Color("5a2e1c"), "base": Color("f2b82a"), "ink": Color("f2b82a"), "label": Color("ffffff"), "label_outline": Color("1a0a04"), "shine": 0.6,
+			"pattern": "waffle", "pattern_colors": [Color("32180c")]},
 	},
 }
 

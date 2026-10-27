@@ -223,6 +223,9 @@ const STYLES := {
 	"finale_cuckoo": {"name": "Cuckoo Chorus", "rarity": "epic", "collection": "world_germany", "act": "cuckoo",
 		"desc": "A big cuckoo clock rises behind your army and calls CUCKOO! three times, and your whole army hops on every call under falling fir needles.",
 		"swatch": [Color("6a3a20"), Color("3a6a2a"), Color("e8b43a")]},
+	"finale_tulip_bloom": {"name": "Tulip Bloom", "rarity": "epic", "collection": "world_netherlands", "act": "tulip_bloom",
+		"desc": "Rows of tulips spring up across your half in a wave, red, yellow, pink and white, sway in the breeze and burst into petals as your army cheers.",
+		"swatch": [Color("e8243a"), Color("ffd23f"), Color("ff7ab0"), Color("4a9a3a")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -2595,6 +2598,7 @@ func _act_cuckoo() -> void:
 	_face(clock)
 	clock.position = _center + Vector3(0.0, 0.0, -1.4 * b)
 	_grow(clock, 0.0, 0.35, Vector3.ONE * 4.4)
+	_play_topper(clock)
 	for k in 3:
 		var when := 0.6 + k * 0.6
 		_after(when, func() -> void:
@@ -2610,3 +2614,45 @@ func _act_cuckoo() -> void:
 		for piece: Piece3D in _pieces:
 			_hop(piece, when + 0.05 + absf(piece.position.x) * 0.02, 0.36, 0.38)
 	_rain("leaf", 34, [Color("2a5a3a"), Color("3a7a4a"), Color("6a9a4a")], 2.2, 0.16, false, -0.9)
+
+
+## Plays a topper's own moving parts (a cuckoo, a pendulum) for the length of the finale.
+func _play_topper(toy: Node3D) -> void:
+	var anims: Array = []
+	for node: Node in toy.find_children("*", "Node3D", true, false):
+		if node.has_meta("anim"):
+			anims.append([node, node.get_meta("anim"), (node as Node3D).transform])
+	var t := _tween()
+	t.tween_method(func(time: float) -> void:
+		for entry: Array in anims:
+			if is_instance_valid(entry[0]):
+				(entry[0] as Node3D).transform = (entry[2] as Transform3D) * Toppers3D.pose(entry[1], time), 0.0, DURATION, DURATION)
+
+
+func _act_tulip_bloom() -> void:
+	# Tulips spring up across the winner's half in a wave from one side to the other, striped by row
+	# like a bulb field, sway in the breeze and burst into petals.
+	var colours := ["e8243a", "ffd23f", "ff7ab0", "fbfaf6"]
+	var tulips: Array[Node3D] = []
+	for row in 4:
+		var colour: String = colours[row]
+		var parts := [PropKit.pt("4a9a3a", ShapeKit.cylinder(0.025, 0.03, 0.6, 6), Vector3(0.0, 0.3, 0.0)),
+			PropKit.pt("4a9a3a", ShapeKit.sphere(0.06, 0.45, 8), Vector3(-0.06, 0.2, 0.0), Vector3(0.0, 0.0, 0.35), 0.012),
+			PropKit.pt("4a9a3a", ShapeKit.sphere(0.06, 0.4, 8), Vector3(0.06, 0.18, 0.0), Vector3(0.0, 0.0, -0.35), 0.012),
+			PropKit.pt(colour, ShapeKit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.11, 0.04), Vector2(0.13, 0.15), Vector2(0.1, 0.25), Vector2(0.0, 0.17)]), 12), Vector3(0.0, 0.58, 0.0))]
+		for k in 10:
+			var x := -4.5 + k + (0.5 if row % 2 == 1 else 0.0)
+			var tulip := _prop("finale_tulip_" + colour, parts)
+			tulip.position = _center + Vector3(x, 0.0, (row - 1.5) * 1.0)
+			tulips.append(tulip)
+			var when := 0.1 + (x + 4.5) * 0.08 + row * 0.05
+			_grow(tulip, when, 0.28, Vector3.ONE * 1.25)
+			var sway := _tween()
+			sway.tween_interval(when + 0.3)
+			for beat in 3:
+				sway.tween_property(tulip, "rotation:z", 0.15 * (1.0 if (beat + k) % 2 == 0 else -1.0), 0.35).set_trans(Tween.TRANS_SINE)
+	for i in _pieces.size():
+		_hop(_pieces[i], 0.3 + clampf((_pieces[i].position.x + 4.5) / 9.0, 0.0, 1.0) * 0.8, 0.4)
+	_after(1.6, func() -> void:
+		_burst("petal", _center + Vector3(0.0, 0.8, 0.0), 60, [Color("e8243a"), Color("ffd23f"), Color("ff7ab0"), Color("fbfaf6")], 3.0, -1.2, 1.2, 0.22))
+	_rain("petal", 30, [Color("e8243a"), Color("ffd23f"), Color("ff7ab0")], 2.2, 0.18, false, -0.8)

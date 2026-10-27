@@ -2124,3 +2124,158 @@ static func _garden_gnome() -> Dictionary:
 		_p(_c("2a5ab0", 0.35), ShapeKit.sphere(0.016, 0.03, 8), Vector3(0.05, 0.1, 0.02), _tilt(Vector3.BACK, -0.6), 0.004),
 	]
 	return {"parts": parts}
+
+
+# --- Netherlands: toppers -------------------------------------------------------------------------
+
+static func _polder_mill() -> Dictionary:
+	var parts := [
+		_p(_c("6aa848", 0.2), ShapeKit.lathe(PackedVector2Array([Vector2(0.2, 0.0), Vector2(0.19, 0.03), Vector2(0.0, 0.045)]), 26), Vector3.ZERO),
+		_p(_c("8a4a32", 0.3), ShapeKit.frustum(8, 0.12, 0.115, 0.07, PI / 8.0), Vector3(0, 0.075, 0)),
+		_p(_c("6a6a62", 0.25), ShapeKit.frustum(8, 0.11, 0.07, 0.3, PI / 8.0), Vector3(0, 0.26, 0)),
+		_p(_c("4a3a30", 0.3), ShapeKit.cylinder(0.15, 0.15, 0.012, 20), Vector3(0, 0.14, 0)),
+		_p(_c("2a6a4a", 0.3), ShapeKit.box(Vector3(0.04, 0.06, 0.006), 0.004, 0.001), Vector3(0, 0.07, 0.116), Basis.IDENTITY, 0.004),
+		_p(_c("fbfaf6", 0.3), ShapeKit.box(Vector3(0.03, 0.04, 0.006), 0.004, 0.001), Vector3(0, 0.27, 0.088), _tilt(Vector3.RIGHT, -0.13), 0.004),
+		_p(_c("3a3a40", 0.35), ShapeKit.lathe(PackedVector2Array([Vector2(0.085, 0.0), Vector2(0.08, 0.025), Vector2(0.055, 0.05), Vector2(0.0, 0.062)]), 18), Vector3(0, 0.41, 0)),
+		_p(_c("4a3a30", 0.3), ShapeKit.cylinder(0.016, 0.016, 0.08, 10), Vector3(0, 0.44, 0.08), _tilt(Vector3.RIGHT, PI / 2.0)),
+	]
+	for k in 8:
+		var ang := TAU * k / 8.0
+		parts.append(_post(_c("4a3a30", 0.3), 0.003, 0.035, Vector3(cos(ang) * 0.145, 0.146, sin(ang) * 0.145), 4, Basis.IDENTITY, 0.0))
+	for k in 10:
+		var ang := TAU * k / 10.0 + 0.3
+		parts.append(_p(_c(["e8243a", "ffd23f", "ff7ab0"][k % 3], 0.3), ShapeKit.sphere(0.012, 0.016, 8), Vector3(cos(ang) * 0.17, 0.04, sin(ang) * 0.17), Basis.IDENTITY, 0.004))
+	var sails: Array = []
+	for k in 4:
+		var ang := k * PI / 2.0 + PI / 4.0
+		var arm := Basis(Vector3.BACK, ang)
+		sails.append(_p(_c("4a3a30", 0.3), ShapeKit.box(Vector3(0.016, 0.3, 0.012), 0.003, 0.001), arm * Vector3(0, 0.15, 0), arm, 0.005))
+		sails.append(_p(_c("e8e2d4", 0.2), ShapeKit.box(Vector3(0.07, 0.22, 0.006), 0.004, 0.001), arm * Vector3(0.042, 0.18, -0.006), arm, 0.005))
+		for n in 5:
+			sails.append(_p(_c("c8302a" if n == 0 else "4a3a30", 0.3), ShapeKit.box(Vector3(0.08, 0.008, 0.01), 0.002, 0.0), arm * Vector3(0.042, 0.08 + n * 0.055, -0.01), arm, 0.0))
+	sails.append(_p(_c("c8302a", 0.4), ShapeKit.sphere(0.02, -1.0, 10), Vector3.ZERO, Basis.IDENTITY, 0.006))
+	return {"parts": parts, "anims": [{"at": Vector3(0, 0.44, 0.125), "parts": sails, "anim": {"kind": "spin_z", "speed": 1.2}}]}
+
+
+static func _canal_house() -> Dictionary:
+	var brick := _c("a84a32", 0.3)
+	var white := _c("fbfaf6", 0.3)
+	var glass := _c("2a3444", 0.4)
+	var parts := [_block(_c("b8b4a8", 0.2), Vector3(0.24, 0.025, 0.2), Vector3.ZERO), _block(brick, Vector3(0.16, 0.42, 0.14), Vector3(0, 0.025, -0.02))]
+	var bell := WorldArenas.dutch_gable(1.0, "bell")
+	var small := PackedVector2Array()
+	for p: Vector2 in bell:
+		small.append(p * Vector2(0.16, 0.06))
+	var trim := PackedVector2Array()
+	for p: Vector2 in bell:
+		trim.append(p * Vector2(0.17, 0.064))
+	parts.append(_p(white, ShapeKit.prism(trim, 0.012, 0.002), Vector3(0, 0.443, 0.03)))
+	parts.append(_p(brick, ShapeKit.prism(small, 0.13, 0.004), Vector3(0, 0.445, -0.02)))
+	parts.append(_block(white, Vector3(0.17, 0.014, 0.15), Vector3(0, 0.436, -0.02)))
+	for row in 3:
+		for x: float in [-0.04, 0.04]:
+			if row == 0 and x < 0.0:
+				parts.append(_p(_c("1f4a3a", 0.3), ShapeKit.box(Vector3(0.036, 0.08, 0.006), 0.004, 0.001), Vector3(x, 0.07, 0.052), Basis.IDENTITY, 0.004))
+				parts.append(_block(_c("b8b4a8", 0.2), Vector3(0.05, 0.012, 0.03), Vector3(x, 0.025, 0.065)))
+				continue
+			parts.append(_p(white, ShapeKit.box(Vector3(0.042, 0.075, 0.006), 0.003, 0.001), Vector3(x, 0.09 + row * 0.12, 0.051), Basis.IDENTITY, 0.004))
+			parts.append(_p(glass, ShapeKit.box(Vector3(0.032, 0.062, 0.007), 0.002, 0.0), Vector3(x, 0.09 + row * 0.12, 0.052), Basis.IDENTITY, 0.0))
+	parts.append(_p(white, ShapeKit.box(Vector3(0.03, 0.04, 0.006), 0.003, 0.001), Vector3(0, 0.49, 0.049), Basis.IDENTITY, 0.004))
+	parts.append(_p(_c("2a2630", 0.3), ShapeKit.box(Vector3(0.012, 0.012, 0.07), 0.002, 0.0), Vector3(0, 0.535, 0.075), Basis.IDENTITY, 0.004))
+	parts.append(_post(_c("2a2630", 0.3), 0.0025, 0.03, Vector3(0, 0.5, 0.105), 4, Basis.IDENTITY, 0.0))
+	# A bicycle leaning by the door.
+	var bike := [_p(_c("1d1a22", 0.3), ShapeKit.torus(0.026, 0.032, 14, 4), Vector3(-0.045, 0.032, 0), _tilt(Vector3.RIGHT, PI / 2.0), 0.003),
+		_p(_c("1d1a22", 0.3), ShapeKit.torus(0.026, 0.032, 14, 4), Vector3(0.045, 0.032, 0), _tilt(Vector3.RIGHT, PI / 2.0), 0.003),
+		_limb(_c("c8303a", 0.4), Vector3(-0.045, 0.032, 0), Vector3(-0.01, 0.07, 0), 0.003, 0.003, 4, 0.003),
+		_limb(_c("c8303a", 0.4), Vector3(-0.01, 0.07, 0), Vector3(0.03, 0.07, 0), 0.003, 0.003, 4, 0.003),
+		_limb(_c("c8303a", 0.4), Vector3(0.03, 0.07, 0), Vector3(0.045, 0.032, 0), 0.003, 0.003, 4, 0.003),
+		_limb(_c("c8303a", 0.4), Vector3(-0.01, 0.07, 0), Vector3(0.0, 0.032, 0), 0.003, 0.003, 4, 0.003),
+		_limb(_c("c8303a", 0.4), Vector3(0.0, 0.032, 0), Vector3(-0.045, 0.032, 0), 0.003, 0.003, 4, 0.003),
+		_limb(_c("c8303a", 0.4), Vector3(0.03, 0.07, 0), Vector3(0.036, 0.09, 0), 0.003, 0.003, 4, 0.003),
+		_p(_c("1d1a22", 0.3), ShapeKit.box(Vector3(0.006, 0.006, 0.04), 0.002, 0.0), Vector3(0.036, 0.09, 0), Basis.IDENTITY, 0.003),
+		_p(_c("1d1a22", 0.3), ShapeKit.box(Vector3(0.02, 0.006, 0.012), 0.002, 0.0), Vector3(-0.012, 0.076, 0), Basis.IDENTITY, 0.003)]
+	parts.append_array(_moved(bike, Transform3D(_tilt(Vector3.UP, 0.3) * _tilt(Vector3.BACK, 0.15), Vector3(0.06, 0.025, 0.1))))
+	return {"parts": _moved(parts, Transform3D(Basis.from_scale(Vector3.ONE * 1.3), Vector3.ZERO))}
+
+
+## A yellow wooden clog with a turned-up toe, painted with a little flower; the opening faces +y.
+static func _clog(color: String) -> Array:
+	var body := _c(color, 0.5)
+	return [
+		_p(body, ShapeKit.sphere(0.05, 0.07, 16), Vector3(0, 0.035, 0), Basis.from_scale(Vector3(2.4, 1.0, 1.0))),
+		_p(body, ShapeKit.sphere(0.03, -1.0, 12), Vector3(0.11, 0.05, 0), Basis.from_scale(Vector3(1.4, 1.0, 1.0))),
+		_p(_c("5a3a24", 0.2), ShapeKit.sphere(0.036, 0.03, 12), Vector3(-0.04, 0.07, 0), Basis.from_scale(Vector3(1.6, 1.0, 1.0)), 0.0),
+		_p(_c("c8302a", 0.3), ShapeKit.sphere(0.01, 0.006, 8), Vector3(0.06, 0.055, 0.042), Basis.IDENTITY, 0.0),
+		_p(_c("2a5ab0", 0.3), ShapeKit.sphere(0.006, 0.004, 6), Vector3(0.075, 0.05, 0.044), Basis.IDENTITY, 0.0),
+		_p(_c("2a5ab0", 0.3), ShapeKit.sphere(0.006, 0.004, 6), Vector3(0.045, 0.05, 0.044), Basis.IDENTITY, 0.0),
+	]
+
+
+## A tulip on a stem `h` long: a cup of three petals, two long leaves.
+static func _tulip(color: String, h: float, lean := 0.0) -> Array:
+	var stem := _c("4a9a3a", 0.3)
+	var top := Vector3(lean * h, h, 0)
+	return [
+		_limb(stem, Vector3.ZERO, top, 0.005, 0.004, 5, 0.004),
+		_p(stem, ShapeKit.sphere(0.012, 0.09, 8), Vector3(-0.012, h * 0.3, 0.0), _tilt(Vector3.BACK, 0.35) * Basis.from_scale(Vector3(1.0, 1.0, 0.35)), 0.004),
+		_p(stem, ShapeKit.sphere(0.012, 0.08, 8), Vector3(0.012, h * 0.25, 0.0), _tilt(Vector3.BACK, -0.35) * Basis.from_scale(Vector3(1.0, 1.0, 0.35)), 0.004),
+		_p(_c(color, 0.4), ShapeKit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.02, 0.008), Vector2(0.024, 0.03), Vector2(0.02, 0.046), Vector2(0.0, 0.034)]), 12), top, Basis.IDENTITY, 0.005),
+	]
+
+
+static func _wooden_clogs() -> Dictionary:
+	var parts := [_p(_c("6aa848", 0.2), ShapeKit.cylinder(0.17, 0.18, 0.025, 24), Vector3(0, 0.0125, 0)),
+		_block(_c("8a5a34", 0.3), Vector3(0.3, 0.08, 0.16), Vector3(0, 0.025, 0))]
+	parts.append_array(_moved(_clog("f2c03a"), Transform3D(_tilt(Vector3.UP, 0.25) * Basis.from_scale(Vector3.ONE * 1.35), Vector3(-0.03, 0.105, -0.04))))
+	parts.append_array(_moved(_clog("f2c03a"), Transform3D(_tilt(Vector3.UP, 0.05) * Basis.from_scale(Vector3.ONE * 1.35), Vector3(-0.04, 0.105, 0.05))))
+	var colours := ["e8243a", "ffd23f", "ff7ab0", "e8243a", "fbfaf6", "8a4ad6"]
+	for k in 6:
+		var at := Vector3(-0.1 + (k % 3) * 0.035, 0.18, (-0.04 if k < 3 else 0.05) + (k % 2) * 0.008)
+		parts.append_array(_moved(_tulip(colours[k], 0.24 + (k % 3) * 0.05, (k % 3 - 1) * 0.12), Transform3D(Basis.from_scale(Vector3.ONE * 1.2), at)))
+	return {"parts": parts}
+
+
+# --- Netherlands: decors --------------------------------------------------------------------------
+
+static func _cheese_wheels() -> Dictionary:
+	var wax := _c("f2b830", 0.5)
+	var cheese := _c("fbe08a", 0.3)
+	var parts := [DecorLibrary._box(_c("b8844a", 0.3), Vector3(0.42, 0.02, 0.3), Vector3.ZERO, Basis.IDENTITY, 0.01, 0.01),
+		_p(wax, ShapeKit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.1, 0.004), Vector2(0.115, 0.03), Vector2(0.1, 0.056), Vector2(0.0, 0.06)]), 26), Vector3(-0.08, 0.02, 0.0), Basis.IDENTITY, 0.012),
+		_p(_c("e8a020", 0.5), ShapeKit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.09, 0.004), Vector2(0.1, 0.025), Vector2(0.09, 0.048), Vector2(0.0, 0.052)]), 26), Vector3(-0.08, 0.08, 0.0), Basis.IDENTITY, 0.012),
+		_p(_c("d8302a", 0.7), ShapeKit.sphere(0.05, -1.0, 18), Vector3(0.13, 0.07, -0.08), Basis.IDENTITY, 0.012),
+	]
+	# A cut wedge showing the pale cheese with a few holes, and a cheese slicer.
+	var wedge := PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.11, -0.04), Vector2(0.11, 0.04)])
+	var lie := _tilt(Vector3.UP, 2.3) * _tilt(Vector3.RIGHT, -PI / 2.0)
+	parts.append(_p(cheese, ShapeKit.prism(wedge, 0.05, 0.004), Vector3(0.12, 0.045, 0.06), lie, 0.008))
+	parts.append(_p(wax, ShapeKit.box(Vector3(0.01, 0.05, 0.085), 0.003, 0.0), Vector3(0.12, 0.045, 0.06) + _tilt(Vector3.UP, 2.3) * Vector3(0.112, 0, 0), _tilt(Vector3.UP, 2.3), 0.006))
+	for k in 3:
+		parts.append(_p(_c("e8c860", 0.2), ShapeKit.sphere(0.006, -1.0, 6), Vector3(0.12, 0.07, 0.06) + _tilt(Vector3.UP, 2.3) * Vector3(0.03 + k * 0.025, 0.002, (k - 1) * 0.012), Basis.IDENTITY, 0.0))
+	parts.append(_p(_c("c8ccd6", 0.9), ShapeKit.box(Vector3(0.05, 0.004, 0.04), 0.004, 0.001), Vector3(0.0, 0.024, 0.1), _tilt(Vector3.UP, 0.4), 0.004))
+	parts.append(_p(_c("8a5a34", 0.3), ShapeKit.box(Vector3(0.016, 0.012, 0.07), 0.004, 0.001), Vector3(-0.025, 0.026, 0.14), _tilt(Vector3.UP, 0.4), 0.004))
+	return {"parts": parts}
+
+
+static func _delft_vase() -> Dictionary:
+	var white := _c("fbfaf6", 0.7)
+	var blue := _c("26449a", 0.6)
+	var parts := [_p(white, ShapeKit.frustum(8, 0.1, 0.09, 0.03, PI / 8.0), Vector3(0, 0.015, 0), Basis.IDENTITY, 0.01)]
+	var y := 0.03
+	for k in 3:
+		var r := 0.085 - k * 0.022
+		var h := 0.075 - k * 0.012
+		parts.append(_p(white, ShapeKit.frustum(8, r, r * 0.86, h, PI / 8.0), Vector3(0, y + h * 0.5, 0), Basis.IDENTITY, 0.01))
+		parts.append(_p(blue, ShapeKit.frustum(8, r * 0.87 + 0.002, r * 0.87 + 0.002, 0.008, PI / 8.0), Vector3(0, y + h - 0.006, 0), Basis.IDENTITY, 0.0))
+		parts.append(_p(blue, ShapeKit.frustum(8, r + 0.002, r * 0.98, 0.008, PI / 8.0), Vector3(0, y + 0.008, 0), Basis.IDENTITY, 0.0))
+		for n in 4:
+			var ang := n * PI / 2.0 + k * PI / 4.0
+			var out := Vector3(cos(ang), 0, sin(ang))
+			parts.append(_p(blue, ShapeKit.sphere(0.01, 0.006, 8), out * r * 0.93 + Vector3(0, y + h * 0.45, 0), Basis.looking_at(out, Vector3.UP), 0.0))
+			var spout := out * (r * 0.75) + Vector3(0, y + h, 0)
+			parts.append(_p(white, ShapeKit.cylinder(0.009, 0.012, 0.03, 8), spout + Vector3(0, 0.012, 0), Basis.IDENTITY, 0.006))
+			parts.append_array(_moved(_tulip(["e8243a", "ffd23f", "ff7ab0", "8a4ad6"][(n + k) % 4], 0.07 + k * 0.01, 0.0), Transform3D(_tilt(out.cross(Vector3.UP).normalized(), -0.35), spout + Vector3(0, 0.02, 0))))
+		y += h
+	parts.append(_p(white, ShapeKit.sphere(0.025, 0.03, 10), Vector3(0, y + 0.012, 0), Basis.IDENTITY, 0.008))
+	parts.append_array(_moved(_tulip("e8243a", 0.08, 0.0), Transform3D(Basis.IDENTITY, Vector3(0, y + 0.02, 0))))
+	return {"parts": parts}

@@ -230,6 +230,9 @@ const STYLES := {
 	"ambience_toy_railway": {"name": "Toy Railway", "rarity": "epic", "collection": "world_germany",
 		"desc": "A little wind-up steam train chugs round the rim of your half, puffing smoke, with a wagon of logs and a wagon of toy blocks in tow.",
 		"swatch": [Color("c8302a"), Color("2a6a3a"), Color("f0c030")]},
+	"ambience_windmill_breeze": {"name": "Windmill Breeze", "rarity": "epic", "collection": "world_netherlands",
+		"desc": "Little windmills at the corners of your half turn their sails in the breeze while tulip petals in every colour blow across.",
+		"swatch": [Color("6a6a62"), Color("e8e2d4"), Color("e8243a"), Color("ffd23f")]},
 }
 
 
@@ -492,6 +495,8 @@ func _ready() -> void:
 			_cottage_garden()
 		"ambience_toy_railway":
 			_toy_railway()
+		"ambience_windmill_breeze":
+			_windmill_breeze()
 		"ambience_plum_snow":
 			var plum := _fall("petal", false, 40, 0.24, [Color("ffd6e2"), Color("ff7a9a"), Color("e83a5a")], 0.5, Vector3(0.5, 0.0, 0.0), 220.0)
 			plum.tangential_accel_min = -0.5
@@ -3462,3 +3467,29 @@ func _tick_train(actor: Dictionary, t: float, _delta: float) -> void:
 	node.position.y += 0.008 * sin(t * 18.0)
 	if actor.has("smoke"):
 		(actor["smoke"] as CPUParticles3D).emitting = node.visible
+
+
+## Windmill Breeze: little windmills at the corners of your half turning their sails, with tulip
+## petals in every colour blowing across.
+func _windmill_breeze() -> void:
+	var spots := [Vector2(-RIM_X - 0.5, 0.4), Vector2(RIM_X + 0.5, 0.4), Vector2(-RIM_X - 0.5, RIM_Z + 0.25), Vector2(RIM_X + 0.5, RIM_Z + 0.25)]
+	for n in spots.size():
+		var at: Vector2 = spots[n]
+		var mill := ToppersLibrary.create("topper_polder_mill")
+		mill.position = Vector3(at.x, Board3D.GROUND_Y, at.y)
+		mill.rotation.y = -signf(at.x) * 0.5
+		mill.scale = Vector3.ONE * 2.6
+		var anims: Array = []
+		for node: Node in mill.find_children("*", "Node3D", true, false):
+			if node.has_meta("anim"):
+				anims.append([node, node.get_meta("anim"), (node as Node3D).transform])
+		_actor(mill, _tick_topper_anims, {"anims": anims, "phase": n * 0.7})
+	var petals := _fall("petal", false, 40, 0.18, [Color("e8243a"), Color("ffd23f"), Color("ff7ab0"), Color("fbfaf6"), Color("8a4ad6")], 0.5, Vector3(1.2, 0.0, 0.0), 260.0)
+	petals.position.y = 4.0
+	petals.position.x -= 1.5
+
+
+## Plays a topper's own moving parts (sails, pendulums) the way Toppers3D does on the table.
+func _tick_topper_anims(actor: Dictionary, t: float, _delta: float) -> void:
+	for entry: Array in actor["anims"]:
+		(entry[0] as Node3D).transform = (entry[2] as Transform3D) * Toppers3D.pose(entry[1], t + float(actor["phase"]))

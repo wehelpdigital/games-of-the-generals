@@ -46,7 +46,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -54,7 +54,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -1764,6 +1764,42 @@ const THEMES := {
 			"tint_top": Color("2a5a3a"), "tint_top_a": 0.3, "tint_bottom": Color("fbf6ec"),
 			"tint_bottom_a": 0.72, "accent": Color("8a3a1e"), "accent2": Color("2a5a3a"),
 			"card": Color("fbf6ec"),
+		},
+	},
+	"delft_blue": {
+		"name": "Delft Blue",
+		"blurb": "Delft blue, tulip red and polder green.",
+		"desc": "Hand-painted Delft blue on glazed white with tulip red, cheese gold and polder green, rounded friendly buttons and a soft, chunky storybook serif.",
+		"rarity": "legendary", "collection": "world_netherlands", "swatch": [Color("26449a"), Color("fbfaf6"), Color("d8283e")],
+		"colors": {
+			"ink": Color("141e3a"), "paper": Color("fbfaf6"), "surface": Color("ffffff"), "muted": Color("4a5470"),
+			"line": Color("141e3a"), "outline": Color("141e3a"), "yellow": Color("f2b82a"), "red": Color("c8203a"),
+			"silver": Color("d8dce6"), "focus": Color("26449a"), "glow": Color("fbfaf6"), "title": Color("fbfaf6"),
+			"title_outline": Color("26449a"), "page": Color("eef0f6"),
+		},
+		"buttons": {
+			"Primary": [Color("d8283e"), Color("ffffff")], "Secondary": [Color("26449a"), Color("ffffff")],
+			"Accent": [Color("f2b82a"), Color("141e3a")], "Success": [Color("2f7a3a"), Color("ffffff")],
+			"Danger": [Color("8a1020"), Color("ffffff")], "Ghost": [Color("fbfaf6"), Color("141e3a")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "fraunces/Fraunces-SoftBlack.ttf", "scale": 0.9},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 16, "button_border": 3, "button_line": Color("141e3a"), "lip": 6,
+			"text_outline": 0, "card_radius": 20, "card_border": 3, "card_shadow": [0.35, Vector2(0, 7), 2],
+			"shadow_color": Color("26449a"), "row_radius": 14, "row_border": 2, "row_line": Color("d4dcf0"),
+			"bar_radius": 16, "bar_border": 3, "field_radius": 12, "field_border": 2, "pill_radius": 999,
+			"pill_border": 2, "tip_radius": 10, "title_outline": 12, "title_shadow": [0.6, 5], "title_shadow_color": Color("d8283e"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "circle", "plate_fill": Color("26449a"), "plate_line": Color("f2b82a")},
+		"dashboard": {
+			"label": "Delft Blue", "deco": "petals",
+			"tint_top": Color("26449a"), "tint_top_a": 0.25, "tint_bottom": Color("fbfaf6"),
+			"tint_bottom_a": 0.72, "accent": Color("d8283e"), "accent2": Color("26449a"),
+			"card": Color("fbfaf6"),
 		},
 	},
 }

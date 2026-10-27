@@ -10,10 +10,10 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers"]
+	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
-	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving"]
+	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle"]
 const HALF: Array = []
 
 
@@ -1052,3 +1052,79 @@ static func _px_chip_carving(u: float, v: float, _x: int, _y: int) -> int:
 		return L._px(1, 1.08)
 	var depth := 1.0 - d / 0.4
 	return L._px(0, 0.84 + 0.38 * lit * (0.35 + depth))
+
+
+# --- Netherlands ----------------------------------------------------------------------------------
+
+# Delft tiles: white tiles painted in blue with a little picture in a double ring (a windmill, a
+# sailing ship, a tulip or a gabled house by a bridge) and a curl in each corner.
+static func _tile_delft(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	var blue := c[1]
+	var wash := c[2]
+	var o := Vector2(64, 64)
+	s += F.circle(o, 40, "none", 0.0, "stroke=\"%s\" stroke-width=\"2.6\"" % blue) + F.circle(o, 36, "none", 0.0, "stroke=\"%s\" stroke-width=\"1\"" % blue)
+	for corner: Vector2 in [Vector2(0, 0), Vector2(128, 0), Vector2(0, 128), Vector2(128, 128)]:
+		var inward := (o - corner).normalized()
+		var ang := rad_to_deg(inward.angle())
+		s += F.line(L._arc(corner + inward * 18.0, 7.0, ang + 60.0, ang + 300.0), blue, 2.4)
+		s += F.circle(corner + inward * 18.0, 2.2, blue)
+		s += F.line(L._seg(corner + inward * 6.0, corner + inward * 11.0), blue, 2.0)
+	var pic := ""
+	match (cx + cy * 2) % 4:
+		0:
+			pic += F.path("M56 86 L59 56 L69 56 L72 86 Z", wash) + F.line("M56 86 L59 56 L69 56 L72 86 Z", blue, 2.0)
+			pic += F.path("M57 56 Q 64 48, 71 56 Z", blue)
+			for k in 4:
+				var ang := 45.0 + k * 90.0
+				var tip := L._polar(Vector2(64, 54), 22.0, ang)
+				pic += F.line(L._seg(Vector2(64, 54), tip), blue, 2.2)
+				pic += F.path(F.poly([L._polar(Vector2(64, 54), 8.0, ang - 8.0), L._polar(Vector2(64, 54), 21.0, ang - 6.0), L._polar(Vector2(64, 54), 21.0, ang + 10.0), L._polar(Vector2(64, 54), 8.0, ang + 14.0)]), wash) + F.line(F.poly([L._polar(Vector2(64, 54), 8.0, ang - 8.0), L._polar(Vector2(64, 54), 21.0, ang - 6.0), L._polar(Vector2(64, 54), 21.0, ang + 10.0), L._polar(Vector2(64, 54), 8.0, ang + 14.0)]), blue, 1.2)
+			pic += F.line("M36 88 C 50 84, 78 84, 92 88", blue, 2.0) + F.rect(62, 76, 5, 10, 1, blue)
+		1:
+			pic += F.line("M32 82 C 44 78, 54 86, 64 82 C 74 78, 84 86, 96 82", blue, 2.0)
+			pic += F.path("M42 72 L86 72 L80 80 L48 80 Z", wash) + F.line("M42 72 L86 72 L80 80 L48 80 Z", blue, 2.0)
+			pic += F.line("M64 72 L64 36 M54 72 L54 46", blue, 2.0)
+			pic += F.path("M66 38 Q 80 50, 66 68 Z", wash) + F.line("M66 38 Q 80 50, 66 68 Z", blue, 1.6)
+			pic += F.path("M56 48 Q 44 58, 56 68 Z", wash) + F.line("M56 48 Q 44 58, 56 68 Z", blue, 1.6)
+			pic += F.path("M64 36 L72 39 L64 42 Z", blue)
+		2:
+			pic += F.line("M64 92 C 63 80, 65 70, 64 60", blue, 2.4)
+			pic += F.path("M64 88 C 50 82, 46 70, 50 62 C 56 70, 60 80, 64 88 Z", wash) + F.line("M64 88 C 50 82, 46 70, 50 62 C 56 70, 60 80, 64 88 Z", blue, 1.6)
+			pic += F.path("M64 84 C 78 78, 82 68, 80 60 C 72 68, 68 76, 64 84 Z", wash) + F.line("M64 84 C 78 78, 82 68, 80 60 C 72 68, 68 76, 64 84 Z", blue, 1.6)
+			pic += F.path("M52 46 L58 54 L64 42 L70 54 L76 46 C 78 62, 70 66, 64 66 C 58 66, 50 62, 52 46 Z", wash) + F.line("M52 46 L58 54 L64 42 L70 54 L76 46 C 78 62, 70 66, 64 66 C 58 66, 50 62, 52 46 Z", blue, 2.0)
+		_:
+			pic += F.path("M44 84 L44 58 L52 50 L60 58 L60 84 Z", wash) + F.line("M44 84 L44 58 L52 50 L60 58 L60 84 Z", blue, 2.0)
+			pic += F.rect(49, 74, 6, 10, 1, blue) + F.rect(48, 62, 3.5, 5, 0.5, blue) + F.rect(53, 62, 3.5, 5, 0.5, blue)
+			pic += F.line("M60 84 C 68 74, 80 74, 88 84 M60 84 L92 84", blue, 2.2)
+			pic += F.line("M30 90 C 46 88, 82 88, 98 90", blue, 1.6)
+	s += pic
+	return s
+
+
+# Tulip fields: rows of tulips in bands of red, yellow, pink and purple, with green leaves between.
+static func _svg_tulips(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	var colours := [c[1], c[2], c[3], c[5]]
+	for row in 8:
+		var y := 16.0 + row * 32.0
+		var col: String = colours[(row / 2) % colours.size()]
+		for k in 9:
+			var x := k * 32.0 + (16.0 if row % 2 == 1 else 0.0) + (L._h(row, k) - 0.5) * 6.0
+			var t := F.line("M0 10 L0 -2", c[4], 2.2) + F.ellipse(Vector2(-5, 6), Vector2(6, 2.4), c[4], 0.0, -60.0) + F.ellipse(Vector2(5, 7), Vector2(6, 2.4), c[4], 0.0, 60.0)
+			t += F.path("M-6 -12 L-3 -7 L0 -13 L3 -7 L6 -12 C 7 -3, 3 0, 0 0 C -3 0, -7 -3, -6 -12 Z", col, 1.4)
+			s += L._place(t, x, y, 16)
+	return s
+
+
+# Stroopwafel: a pressed waffle of little raised diamonds between grooves, a lighter sheen on each.
+static func _px_waffle(u: float, v: float, _x: int, _y: int) -> int:
+	var a := (u + v) * 9.0
+	var b := (u - v) * 9.0
+	var fa := fposmod(a, 1.0)
+	var fb := fposmod(b, 1.0)
+	var groove := minf(minf(fa, 1.0 - fa), minf(fb, 1.0 - fb))
+	if groove < 0.1:
+		return L._px(1, 0.85 + groove * 2.0)
+	var lit := (0.5 - fa) * 0.35 + (0.5 - fb) * 0.1
+	return L._px(0, 0.98 + lit)

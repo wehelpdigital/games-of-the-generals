@@ -197,6 +197,9 @@ const BOARDS := {
 	"fb_world_germany": {"name": "Timber Town", "theme": "world_germany",
 		"arena": "timber_square", "board": "board_folk_flowers", "territory": "territory_fir_forest", "chip": "pieces_chip_carving", "shape": "shape_mushroom", "icons": "classic", "aura": "aura_clockwork", "glow": "glow_firefly_edge", "trail": "trail_cogs", "kill": "kill_jack_in_box", "ambience": "ambience_toy_railway",
 		"toppers": ["topper_cuckoo_clock", "topper_timber_house", "topper_pretzel_sign"]},
+	"fb_world_netherlands": {"name": "Canal Spring", "theme": "world_netherlands",
+		"arena": "windmill_canal", "board": "board_delft_tiles", "territory": "territory_tulip_fields", "chip": "pieces_stroopwafel", "shape": "shape_cloud", "icons": "classic", "aura": "aura_wish_sparkles", "glow": "glow_rainbow", "trail": "trail_petals", "kill": "kill_tornado", "ambience": "ambience_windmill_breeze",
+		"toppers": ["topper_polder_mill", "topper_canal_house", "topper_wooden_clogs"]},
 }
 
 

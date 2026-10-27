@@ -651,6 +651,16 @@ const ARENAS := {
 		"ground": {"pattern": 8, "a": Color("b8b0a0"), "b": Color("aca492"), "c": Color("6a645a"), "scale": 0.55},
 		"particles": "",
 	},
+	"windmill_canal": {
+		"name": "Windmill Canal", "rarity": "legendary", "collection": "world_netherlands",
+		"desc": "A brick square by a canal: tall narrow canal houses with stepped, bell and neck gables, white windows and hoisting beams, bicycles along the quay, houseboats under a white drawbridge, and beyond it the flat polder in stripes of tulips with windmills turning against a big sky.",
+		"swatch": [Color("a84a32"), Color("e8243a"), Color("ffd23f")],
+		"sky": [Color("5a98dc"), Color("eef4fa"), Color("c8e0b0")], "ambient": Color("eef0f4"), "ambient_energy": 0.64,
+		"light": Color("fff8ee"), "light_energy": 0.24,
+		"fog": Color("e8eef4"), "fog_range": Vector2(60.0, 190.0),
+		"ground": {"pattern": 14, "a": Color("b0604a"), "b": Color("9a5440"), "c": Color("5a3a2e"), "glow": Color("e8e0d0")},
+		"particles": "",
+	},
 }
 
 

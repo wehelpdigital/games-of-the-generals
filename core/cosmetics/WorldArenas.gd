@@ -27,6 +27,7 @@ const RECIPES := {
 	"azulejo_patio": "_azulejo_patio",
 	"village_green": "_village_green",
 	"timber_square": "_timber_square",
+	"windmill_canal": "_windmill_canal",
 }
 
 
@@ -2831,3 +2832,194 @@ static func _timber_square(a: Arena3D) -> void:
 	var meadow := a._toon("ts_meadow", Color("7aa850"), 0.0)
 	a._put(meadow, a._box(Vector3(200.0, 0.05, 80.0)), Vector3(0, GROUND_Y + 0.02, -68.0))
 	far_hills(a, [a._toon("ts_hill_a", Color("2a5a3a"), 0.0), a._toon("ts_hill_b", Color("3a6a48"), 0.0)], 12, 80.0, 100.0, 9.0, 15.0)
+
+
+## The outline of a Dutch gable `w` wide: "step", "bell" or "neck", from the eaves (y 0) to the top.
+static func dutch_gable(w: float, kind: String) -> PackedVector2Array:
+	var h := w * 0.5
+	var out := PackedVector2Array()
+	match kind:
+		"step":
+			var steps := 3
+			var right: Array = []
+			for k in steps:
+				var x := h - k * h / (steps + 0.6)
+				var y := k * 0.9
+				right.append(Vector2(x, y))
+				right.append(Vector2(x, y + 0.9))
+			right.append(Vector2(h * 0.18, steps * 0.9))
+			right.append(Vector2(h * 0.18, steps * 0.9 + 0.7))
+			for p: Vector2 in right:
+				out.append(p)
+			for k in range(right.size() - 1, -1, -1):
+				out.append(Vector2(-(right[k] as Vector2).x, (right[k] as Vector2).y))
+		"bell":
+			var right := [Vector2(h, 0.0), Vector2(h, 0.4), Vector2(h * 0.75, 0.8), Vector2(h * 0.55, 1.5), Vector2(h * 0.5, 2.2), Vector2(h * 0.38, 2.75), Vector2(h * 0.2, 3.05), Vector2(0.0, 3.15)]
+			for p: Vector2 in right:
+				out.append(p)
+			for k in range(right.size() - 2, -1, -1):
+				out.append(Vector2(-(right[k] as Vector2).x, (right[k] as Vector2).y))
+		_:
+			var right := [Vector2(h, 0.0), Vector2(h, 0.3), Vector2(h * 0.75, 0.55), Vector2(h * 0.5, 0.75), Vector2(h * 0.42, 1.0), Vector2(h * 0.42, 2.6), Vector2(h * 0.3, 2.95), Vector2(0.0, 3.05)]
+			for p: Vector2 in right:
+				out.append(p)
+			for k in range(right.size() - 2, -1, -1):
+				out.append(Vector2(-(right[k] as Vector2).x, (right[k] as Vector2).y))
+	return out
+
+
+## A tall narrow canal house facing along `yaw`: brick with white window frames over three storeys,
+## a stepped, bell or neck gable trimmed in white, a hoisting beam at the top and steps to the door.
+static func canal_house(a: Arena3D, at: Vector3, yaw: float, w: float, h: float, brick: String, kind: String, keys: Dictionary) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var d := 7.0
+	var front := d * 0.5
+	a._put(brick, a._box(Vector3(w, h, d)), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw)
+	a._put(keys["roof"], a._slab(PackedVector2Array([Vector2(-w * 0.5, 0.0), Vector2(w * 0.5, 0.0), Vector2(0.0, 2.6)]), d - 0.4), at + Vector3(0, GROUND_Y + h, 0), yaw)
+	var gable := dutch_gable(w, kind)
+	a._put(keys["white"], a._slab(gable, 0.3), a._at(at, hf, hs, Vector3(0, h - 0.05, front - 0.05)), yaw, Vector3(1.04, 1.03, 1.0))
+	a._put(brick, a._slab(gable, 0.34), a._at(at, hf, hs, Vector3(0, h, front - 0.02)), yaw)
+	a._put(keys["white"], a._box(Vector3(w + 0.16, 0.22, 0.36)), a._at(at, hf, hs, Vector3(0, h, front)), yaw)
+	var cols := 2 if w < 4.4 else 3
+	for row in 3:
+		var y := 1.0 + row * 2.2
+		for k in cols:
+			var x := -w * 0.5 + (k + 0.5) * w / cols
+			if row == 0 and k == 0:
+				a._put(keys["door"], a._box(Vector3(1.0, 2.0, 0.14)), a._at(at, hf, hs, Vector3(x, 1.4, front + 0.02)), yaw)
+				for step in 2:
+					a._put(keys["stone"], a._box(Vector3(1.4, 0.2, 0.5 - step * 0.2)), a._at(at, hf, hs, Vector3(x, 0.1 + step * 0.2, front + 0.25 - step * 0.1)), yaw)
+				continue
+			a._put(keys["white"], a._box(Vector3(1.0, 1.55, 0.12)), a._at(at, hf, hs, Vector3(x, y + 0.75, front + 0.02)), yaw)
+			a._put(keys["glass"], a._box(Vector3(0.74, 1.3, 0.14)), a._at(at, hf, hs, Vector3(x, y + 0.75, front + 0.03)), yaw)
+			a._put(keys["white"], a._box(Vector3(0.74, 0.08, 0.16)), a._at(at, hf, hs, Vector3(x, y + 0.85, front + 0.04)), yaw)
+	a._put(keys["white"], a._box(Vector3(0.9, 1.0, 0.12)), a._at(at, hf, hs, Vector3(0, h + 1.15, front + 0.18)), yaw)
+	a._put(keys["glass"], a._box(Vector3(0.62, 0.78, 0.14)), a._at(at, hf, hs, Vector3(0, h + 1.15, front + 0.2)), yaw)
+	a._put(keys["dark"], a._box(Vector3(0.2, 0.2, 1.2)), a._at(at, hf, hs, Vector3(0, h + 2.1, front + 0.6)), yaw)
+	a._put(keys["dark"], a._cyl(0.03, 0.03, 0.5, 4), a._at(at, hf, hs, Vector3(0, h + 1.75, front + 1.1)))
+
+
+## A Dutch windmill: a tapering eight-sided tower of grey thatch on a brick base, a gallery, a round
+## cap and four lattice sails, set at `yaw` and `s` scale (1 is about 13 tall to the sail tips).
+static func dutch_windmill(a: Arena3D, at: Vector3, yaw: float, s: float, keys: Dictionary) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var turn := Basis(Vector3.UP, yaw)
+	a._put(keys["brick"], a._cyl(2.7 * s, 2.8 * s, 1.6 * s, 8), base + Vector3(0, 0.8 * s, 0), yaw + PI / 8.0)
+	a._put(keys["thatch"], a._cyl(1.6 * s, 2.5 * s, 5.4 * s, 8), base + Vector3(0, 4.3 * s, 0), yaw + PI / 8.0)
+	a._put(keys["wood"], a._cyl(3.3 * s, 3.3 * s, 0.22 * s, 12), base + Vector3(0, 2.5 * s, 0))
+	a._put(keys["white"], a._box(Vector3(0.7, 1.0, 0.2) * s), base + turn * Vector3(0, 4.6 * s, 2.06 * s), yaw)
+	a._put(keys["door"], a._box(Vector3(1.0, 1.5, 0.2) * s), base + turn * Vector3(0, 0.75 * s, 2.66 * s), yaw)
+	a._put(keys["cap"], a._lathe(PackedVector2Array([Vector2(1.9, 0.0), Vector2(1.8, 0.5), Vector2(1.3, 1.1), Vector2(0.6, 1.45), Vector2(0.0, 1.5)]), 10), base + Vector3(0, 7.0 * s, 0), 0.0, Vector3.ONE * s)
+	var hub := base + Vector3(0, 7.7 * s, 0) + turn * Vector3(0, 0, 2.1 * s)
+	a._put(keys["wood"], a._cyl(0.35 * s, 0.35 * s, 1.0 * s, 8), base + Vector3(0, 7.7 * s, 0) + turn * Vector3(0, 0, 1.6 * s), yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	for k in 4:
+		var ang := PI / 4.0 + k * PI / 2.0 + 0.2
+		var arm := turn * Vector3(cos(ang), sin(ang), 0.0)
+		var side := turn * Vector3(-sin(ang), cos(ang), 0.0)
+		var spin := Basis(turn * Vector3.BACK, ang - PI / 2.0) * turn
+		a._append(keys["wood"], a._box(Vector3(0.3 * s, 5.6 * s, 0.25 * s)), Transform3D(spin, hub + arm * 2.8 * s))
+		a._append(keys["sail"], a._box(Vector3(1.5 * s, 4.0 * s, 0.1 * s)), Transform3D(spin, hub + arm * 3.5 * s + side * 0.85 * s - turn * Vector3(0, 0, 0.1 * s)))
+		for n in 5:
+			a._append(keys["wood"], a._box(Vector3(1.6 * s, 0.12 * s, 0.14 * s)), Transform3D(spin, hub + arm * (1.7 + n * 0.95) * s + side * 0.85 * s - turn * Vector3(0, 0, 0.16 * s)))
+
+
+## A bicycle standing on its stand, facing along `yaw`.
+static func bicycle(a: Arena3D, at: Vector3, yaw: float, frame: String, tyre: String) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var base := at + Vector3(0, GROUND_Y, 0)
+	for z: float in [-0.55, 0.55]:
+		a._put(tyre, a._torus(0.36, 0.42, 14), base + turn * Vector3(0, 0.42, z), yaw, Vector3.ONE, Vector3(0, 0, PI / 2.0))
+	var p := func(v: Vector3) -> Vector3: return base + turn * v
+	a._put(frame, a._tube([p.call(Vector3(0, 0.42, -0.55)), p.call(Vector3(0, 0.95, -0.15)), p.call(Vector3(0, 0.95, 0.4)), p.call(Vector3(0, 0.42, 0.55))], 0.04, 4), Vector3.ZERO)
+	a._put(frame, a._tube([p.call(Vector3(0, 0.95, -0.15)), p.call(Vector3(0, 0.42, 0.0)), p.call(Vector3(0, 0.42, -0.55))], 0.04, 4), Vector3.ZERO)
+	a._put(frame, a._tube([p.call(Vector3(0, 0.42, 0.55)), p.call(Vector3(0, 1.15, 0.45))], 0.035, 4), Vector3.ZERO)
+	a._put(tyre, a._box(Vector3(0.6, 0.05, 0.05)), p.call(Vector3(0, 1.17, 0.45)), yaw)
+	a._put(tyre, a._box(Vector3(0.12, 0.06, 0.28)), p.call(Vector3(0, 1.0, -0.2)), yaw)
+
+
+# --- Windmill Canal (Netherlands) -----------------------------------------------------------------
+
+static func _windmill_canal(a: Arena3D) -> void:
+	# A brick square by a canal: tall narrow canal houses with stepped, bell and neck gables, white
+	# windows and hoisting beams line both sides, bicycles stand along the quay, houseboats lie on the
+	# canal under a white drawbridge; beyond it the flat polder stretches away in stripes of tulips,
+	# with windmills turning their sails against a big sky.
+	var keys := {"white": a._toon("wc_white", Color("fbfaf6"), 0.04), "glass": a._toon("wc_glass", Color("2a3444"), 0.0),
+		"door": a._toon("wc_door", Color("1f4a3a"), 0.03), "stone": a._toon("wc_stone", Color("b8b4a8"), 0.04),
+		"dark": a._toon("wc_dark", Color("2a2630"), 0.03), "roof": a._toon("wc_roof", Color("4a4a52"), 0.06)}
+	var bricks := [a._toon("wc_brick_red", Color("a84a32"), 0.06), a._toon("wc_brick_brown", Color("7a4a32"), 0.06), a._toon("wc_brick_dark", Color("5a3a30"), 0.06),
+		a._toon("wc_brick_orange", Color("c8683a"), 0.06), a._toon("wc_cream", Color("e8dcc4"), 0.06)]
+	var gables := ["step", "bell", "neck"]
+	var n := 0
+	for side: float in [-1.0, 1.0]:
+		var z := -15.0
+		while z < 6.5:
+			var w := a._rng.randf_range(3.8, 4.8)
+			canal_house(a, Vector3(side * 21.5, 0, z + w * 0.5), PI / 2.0 * side, w, a._rng.randf_range(6.4, 7.4), bricks[n % bricks.size()], gables[n % gables.size()], keys)
+			z += w + 0.04
+			n += 1
+		var z2 := -34.0
+		while z2 < -25.5:
+			var w := a._rng.randf_range(3.8, 4.6)
+			canal_house(a, Vector3(side * 21.5, 0, z2 + w * 0.5), PI / 2.0 * side, w, a._rng.randf_range(6.4, 7.4), bricks[n % bricks.size()], gables[n % gables.size()], keys)
+			z2 += w + 0.04
+			n += 1
+	# The canal behind the table, its quays, bicycles, houseboats and a white drawbridge.
+	var water := a._toon("wc_water", Color("4a8aa0"), 0.0)
+	a._put(water, a._box(Vector3(220.0, 0.1, 6.0)), Vector3(0, GROUND_Y + 0.03, -20.5))
+	for z: float in [-17.4, -23.6]:
+		a._put(keys["stone"], a._box(Vector3(220.0, 0.4, 0.6)), Vector3(0, GROUND_Y + 0.2, z))
+	var frames := [a._toon("wc_bike_black", Color("1d1a22"), 0.02), a._toon("wc_bike_red", Color("c8303a"), 0.02), a._toon("wc_bike_blue", Color("2a5ab0"), 0.02),
+		a._toon("wc_bike_green", Color("2a8a5a"), 0.02)]
+	var tyre := a._toon("wc_tyre", Color("2a2630"), 0.02)
+	for k in 7:
+		var x := -16.0 + k * 1.3 + (0.0 if k < 4 else 20.0)
+		bicycle(a, Vector3(x, 0, -16.2), PI / 2.0 + a._rng.randf_range(-0.15, 0.15), frames[k % frames.size()], tyre)
+	var hull := [a._toon("wc_hull_green", Color("2a5a3a"), 0.05), a._toon("wc_hull_blue", Color("2a4a7a"), 0.05)]
+	for k in 2:
+		var at := Vector3(-12.0 if k == 0 else 13.0, 0, -21.6)
+		a._put(hull[k], a._box(Vector3(9.0, 1.0, 3.0)), at + Vector3(0, GROUND_Y + 0.4, 0))
+		a._put(keys["white"], a._box(Vector3(5.6, 1.4, 2.4)), at + Vector3(-0.6, GROUND_Y + 1.6, 0))
+		a._put(hull[k], a._box(Vector3(5.9, 0.2, 2.7)), at + Vector3(-0.6, GROUND_Y + 2.4, 0))
+		for w in 3:
+			a._put(keys["glass"], a._box(Vector3(0.9, 0.6, 2.42)), at + Vector3(-2.4 + w * 1.8, GROUND_Y + 1.7, 0))
+		for f in 4:
+			a._put(a._toon("wc_pot", Color("c8704a"), 0.03), a._cyl(0.18, 0.14, 0.3, 6), at + Vector3(3.0 + (f % 2) * 0.6, GROUND_Y + 1.05, -0.8 + (f / 2) * 1.6))
+	var bridge := Vector3(0, GROUND_Y, -20.5)
+	a._put(keys["white"], a._box(Vector3(4.0, 0.35, 8.0)), bridge + Vector3(0, 0.9, 0))
+	for x: float in [-1.9, 1.9]:
+		a._put(keys["white"], a._box(Vector3(0.12, 0.7, 8.0)), bridge + Vector3(x, 1.4, 0))
+		a._put(keys["white"], a._box(Vector3(0.35, 5.0, 0.35)), bridge + Vector3(x, 2.5, -4.6))
+		a._put(keys["white"], a._box(Vector3(0.3, 0.3, 7.0)), bridge + Vector3(x, 5.0, -3.8), 0.0, Vector3.ONE, Vector3(-0.35, 0, 0))
+		a._put(keys["dark"], a._tube([bridge + Vector3(x, 6.1, -0.7), bridge + Vector3(x, 1.1, 2.5)], 0.04, 3), Vector3.ZERO)
+	a._put(keys["white"], a._box(Vector3(4.2, 0.35, 0.35)), bridge + Vector3(0, 5.0, -4.6))
+	a._put(keys["white"], a._box(Vector3(4.2, 0.3, 0.3)), bridge + Vector3(0, 6.2, -0.7))
+	# The polder: green fields in tulip stripes, ditches, poplars and windmills.
+	a._put(a._toon("wc_polder", Color("7ab84a"), 0.0), a._box(Vector3(240.0, 0.05, 90.0)), Vector3(0, GROUND_Y + 0.02, -70.0))
+	var tulips := [a._toon("wc_tulip_red", Color("e8243a"), 0.0), a._toon("wc_tulip_yellow", Color("ffd23f"), 0.0), a._toon("wc_tulip_pink", Color("ff7ab0"), 0.0),
+		a._toon("wc_tulip_white", Color("fbfaf6"), 0.0), a._toon("wc_tulip_purple", Color("8a4ad6"), 0.0), a._toon("wc_tulip_orange", Color("ff8a1f"), 0.0)]
+	var leaf := a._toon("wc_tulip_leaf", Color("4a9a3a"), 0.0)
+	for k in 30:
+		var x := -44.0 + k * 3.0
+		a._put(leaf, a._box(Vector3(2.4, 0.3, 48.0)), Vector3(x, GROUND_Y + 0.15, -62.0))
+		a._put(tulips[(k / 3) % tulips.size()], a._box(Vector3(2.0, 0.5, 47.0)), Vector3(x, GROUND_Y + 0.45, -62.0))
+	var ditch := a._toon("wc_ditch", Color("5a9ab0"), 0.0)
+	for x: float in [-47.0, 47.5]:
+		a._put(ditch, a._box(Vector3(1.4, 0.07, 60.0)), Vector3(x, GROUND_Y + 0.05, -56.0))
+	var mill := {"brick": a._toon("wc_mill_brick", Color("8a4a32"), 0.06), "thatch": a._toon("wc_mill_thatch", Color("6a6a62"), 0.06),
+		"wood": a._toon("wc_mill_wood", Color("4a3a30"), 0.04), "white": keys["white"], "door": a._toon("wc_mill_door", Color("2a6a4a"), 0.03),
+		"cap": a._toon("wc_mill_cap", Color("3a3a40"), 0.06), "sail": a._toon("wc_sail", Color("e8e2d4"), 0.03)}
+	for spot: Array in [[Vector3(-12.0, 0, -42.0), 0.75], [Vector3(11.0, 0, -50.0), 0.7], [Vector3(-30.0, 0, -58.0), 0.62], [Vector3(30.0, 0, -66.0), 0.6], [Vector3(2.0, 0, -86.0), 0.55]]:
+		var at: Vector3 = spot[0]
+		dutch_windmill(a, at, atan2(-at.x, 30.0 - at.z) * 0.6, spot[1], mill)
+	var poplar := a._toon("wc_poplar", Color("3a7a3a"), 0.04)
+	var trunk := a._toon("wc_trunk", Color("6a5040"), 0.03)
+	for k in 16:
+		var x := -70.0 + k * 9.0 + a._rng.randf_range(-2.0, 2.0)
+		if absf(x) < 50.0:
+			continue
+		cypress(a, Vector3(x, 0, -40.0 - a._rng.randf_range(0.0, 30.0)), a._rng.randf_range(8.0, 11.0), poplar, trunk)
+	for k in 10:
+		cypress(a, Vector3(-60.0 + k * 13.0, 0, -100.0), a._rng.randf_range(7.0, 9.0), poplar, trunk)
+	far_hills(a, [a._toon("wc_far_a", Color("8ab868"), 0.0), a._toon("wc_far_b", Color("9ac078"), 0.0)], 12, 110.0, 125.0, 3.0, 5.0)

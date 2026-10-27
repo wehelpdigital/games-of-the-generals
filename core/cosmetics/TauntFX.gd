@@ -215,6 +215,8 @@ const STYLES := {
 		"swatch": [Color("b81c2a"), Color("f0d8a0"), Color("7ab84a")]},
 	"pretzel_bounce": {"name": "Pretzel Bounce", "rarity": "rare", "collection": "world_germany", "desc": "A giant salted pretzel flips in, lands flat on their side and bounces three times, scattering salt everywhere. BOING!",
 		"swatch": [Color("c8843a"), Color("fbfbf6"), Color("8a4a1e")]},
+	"clog_clomp": {"name": "Clog Clomp", "rarity": "rare", "collection": "world_netherlands", "desc": "A big yellow wooden clog lands on their side and stomps three times, shaking tulip petals loose. KLOMP!",
+		"swatch": [Color("f2c03a"), Color("5a3a24"), Color("e8243a")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -290,6 +292,7 @@ const WORDS := {
 	"fan_snap": ["SNAP!", Color("ff4a5a")],
 	"bowled_out": ["HOWZAT!", Color("ffffff")],
 	"pretzel_bounce": ["BOING!", Color("f0c060")],
+	"clog_clomp": ["KLOMP!", Color("f2c03a")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -485,6 +488,7 @@ func _land() -> void:
 		"elephant_splash": _splat_elephant()
 		"hat_frisbee": _splat_hat()
 		"dragon_dance": _splat_dragon_dance()
+		"clog_clomp": _splat_clog()
 		"pretzel_bounce": _splat_pretzel()
 		"bowled_out": _splat_bowled()
 		"fan_snap": _splat_fan()
@@ -2198,6 +2202,18 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_part(root, _torus(0.115, 0.13), Color("fbf8f0"), Vector3.ZERO, Vector3(PI * 0.5, 0.0, 0.3), Vector3.ONE, 0.0, 0.4)
 		"pretzel_bounce":
 			_pretzel(root)
+		"clog_clomp":
+			# A wooden clog: a deep yellow shoe with a raised, pointed toe and a dark opening at the heel.
+			_part(root, _box(Vector3(0.4, 0.17, 0.22)), Color("f2c03a"), Vector3(-0.04, 0.0, 0.0), Vector3.ZERO, Vector3.ONE, 1.05, 0.5)
+			_part(root, _sphere(0.11), Color("f2c03a"), Vector3(0.17, 0.0, 0.0), Vector3.ZERO, Vector3(1.0, 0.78, 1.0), 1.06, 0.5)
+			_part(root, _cyl(0.0, 0.07, 0.14), Color("f2c03a"), Vector3(0.3, 0.03, 0.0), Vector3(0.0, 0.0, -1.35), Vector3.ONE, 1.08, 0.5)
+			_part(root, _sphere(0.11), Color("f2c03a"), Vector3(-0.24, 0.0, 0.0), Vector3.ZERO, Vector3(0.6, 0.78, 1.0), 1.06, 0.5)
+			_part(root, _sphere(0.08), Color("4a2a18"), Vector3(-0.13, 0.085, 0.0), Vector3.ZERO, Vector3(1.5, 0.22, 1.0), 0.0, 0.2)
+			_part(root, _box(Vector3(0.42, 0.035, 0.23)), Color("c8942a"), Vector3(-0.03, -0.075, 0.0), Vector3.ZERO, Vector3.ONE, 0.0, 0.3)
+			for k in 5:
+				var ang := TAU * k / 5.0
+				_part(root, _sphere(0.022), Color("e8243a"), Vector3(0.12 + cos(ang) * 0.03, 0.07 + sin(ang) * 0.03, 0.105), Vector3.ZERO, Vector3(1.0, 1.0, 0.4), 0.0, 0.3)
+			_part(root, _sphere(0.016), Color("2a5ab0"), Vector3(0.12, 0.07, 0.11), Vector3.ZERO, Vector3(1.0, 1.0, 0.4), 0.0, 0.3)
 		"dragon_dance":
 			_dragon_head(root)
 		"hat_frisbee":
@@ -3697,3 +3713,28 @@ func _splat_pretzel() -> void:
 				_particles(target_local + Vector3(0.0, 0.08, 0.0), 14, _box(Vector3(0.03, 0.03, 0.03)), [Color("fbfbf6"), Color("e8e8e0")], Vector2(0.8, 1.7),
 					{"spread": 80.0, "lifetime": 0.7, "spin": 300.0}))
 	_decal(Color(0.55, 0.3, 0.12, 0.25), 0.3, 8, 0, 0.12, Vector3.ZERO, false, false)
+
+
+func _splat_clog() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU), 0.14, 1.4)
+	var stomp := create_tween()
+	for k in 3:
+		stomp.tween_property(_proj, "position:y", 0.5, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		stomp.tween_property(_proj, "position:y", 0.14, 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		stomp.tween_property(_proj, "scale", Vector3(1.6, 1.1, 1.6), 0.05)
+		stomp.tween_property(_proj, "scale", Vector3.ONE * 1.4, 0.1)
+	var petals := [Color("e8243a"), Color("ffd23f"), Color("ff7ab0"), Color("fbfaf6")]
+	for k in 3:
+		var when := 0.24 + k * 0.38
+		get_tree().create_timer(when).timeout.connect(func() -> void:
+			if is_inside_tree():
+				_particles(target_local + Vector3(0.0, 0.15, 0.0), 14, _petal_mesh(), petals, Vector2(1.0, 2.0), {"gravity": Vector3(0.0, -2.0, 0.0), "lifetime": 1.0, "spin": 260.0, "spread": 80.0})
+				var ring := _mesh_node(_torus(0.22, 0.26), _flat(Color(1.0, 0.85, 0.3, 0.8), 3))
+				ring.position = target_local + Vector3(0.0, 0.05, 0.0)
+				ring.scale = Vector3.ONE * 0.5
+				add_child(ring)
+				var mat: StandardMaterial3D = ring.material_override
+				var wave := create_tween()
+				wave.tween_property(ring, "scale", Vector3(2.6, 1.0, 2.6), 0.35).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+				wave.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.35)
+				wave.tween_callback(ring.queue_free))

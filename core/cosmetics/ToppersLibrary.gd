@@ -246,6 +246,12 @@ const STYLES := {
 		"swatch": [Color("f6f0e2"), Color("4a2a18"), Color("b84a32")]},
 	"topper_pretzel_sign": {"name": "Pretzel Sign", "rarity": "rare", "kind": "object", "collection": "world_germany", "desc": "A wrought-iron bakery bracket with a big golden pretzel swinging from it.",
 		"swatch": [Color("2a2630"), Color("c8843a"), Color("e8b43a")]},
+	"topper_polder_mill": {"name": "Polder Mill", "rarity": "epic", "kind": "object", "collection": "world_netherlands", "desc": "A thatched windmill on a brick base with a gallery round it, its four lattice sails turning, tulips at its foot.",
+		"swatch": [Color("6a6a62"), Color("e8e2d4"), Color("c8302a")]},
+	"topper_canal_house": {"name": "Canal House", "rarity": "rare", "kind": "object", "collection": "world_netherlands", "desc": "A tall, narrow brick canal house with a white bell gable, a hoisting beam at the top and a bicycle by the door.",
+		"swatch": [Color("a84a32"), Color("fbfaf6"), Color("1f4a3a")]},
+	"topper_wooden_clogs": {"name": "Wooden Clogs", "rarity": "rare", "kind": "object", "collection": "world_netherlands", "desc": "A pair of yellow painted clogs on a little bench, planted with red, yellow, pink and white tulips.",
+		"swatch": [Color("f2c03a"), Color("e8243a"), Color("4a9a3a")]},
 }
 
 const MAX_SLOTS := 9

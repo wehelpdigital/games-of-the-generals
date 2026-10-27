@@ -1,0 +1,1560 @@
+category,slug,server_slug,name,rarity,collection,season,price_usd,product_id
+ambience,ambience_airship,ambience.ambience_airship,Brass Airship,epic,steampunk,,3.00,item_tier_3
+ambience,ambience_ant_trail,ambience.ambience_ant_trail,Ant Trail,common,nature_garden,,1.00,item_tier_1
+ambience,ambience_army_march,ambience.ambience_army_march,Toy Army March,legendary,military_classic,,5.00,item_tier_5
+ambience,ambience_aurora,ambience.ambience_aurora,Aurora Lights,legendary,ice_snow,,5.00,item_tier_5
+ambience,ambience_autumn_leaves,ambience.ambience_autumn_leaves,Autumn Leaves,common,nature_garden,,1.00,item_tier_1
+ambience,ambience_balloons,ambience.ambience_balloons,Hot-Air Balloons,rare,sky_weather,,2.00,item_tier_2
+ambience,ambience_banderitas,ambience.ambience_banderitas,Banderitas,rare,fiesta,fiesta,2.00,item_tier_2
+ambience,ambience_bats,ambience.ambience_bats,Bat Swarm,rare,spooky,,2.00,item_tier_2
+ambience,ambience_birds,ambience.ambience_birds,Bird Flock,rare,nature_garden,,2.00,item_tier_2
+ambience,ambience_blizzard,ambience.ambience_blizzard,Blizzard,epic,ice_snow,,3.00,item_tier_3
+ambience,ambience_broadside,ambience.ambience_broadside,Broadside,legendary,treasure_seas,,5.00,item_tier_5
+ambience,ambience_bubbles,ambience.ambience_bubbles,Bubble Breeze,common,ocean_water,,1.00,item_tier_1
+ambience,ambience_butterflies,ambience.ambience_butterflies,Butterflies,common,nature_garden,,1.00,item_tier_1
+ambience,ambience_candy_rain,ambience.ambience_candy_rain,Candy Rain,common,cute_candy,,1.00,item_tier_1
+ambience,ambience_cherry_blossoms,ambience.ambience_cherry_blossoms,Cherry Blossoms,rare,sakura_blossom,,2.00,item_tier_2
+ambience,ambience_choppers,ambience.ambience_choppers,Chopper Patrol,epic,kaiju_attack,,3.00,item_tier_3
+ambience,ambience_clouds,ambience.ambience_clouds,Drifting Clouds,common,sky_weather,,1.00,item_tier_1
+ambience,ambience_confetti,ambience.ambience_confetti,Confetti Rain,rare,toys_fun,,2.00,item_tier_2
+ambience,ambience_constellations,ambience.ambience_constellations,Constellations,epic,greek_gods,,3.00,item_tier_3
+ambience,ambience_dandelions,ambience.ambience_dandelions,Dandelion Seeds,common,nature_garden,,1.00,item_tier_1
+ambience,ambience_dragon_dance,ambience.ambience_dragon_dance,Dragon Dance,legendary,lunar_new_year,lunar_new_year,5.00,item_tier_5
+ambience,ambience_dragon_flyover,ambience.ambience_dragon_flyover,Dragon Flyover,legendary,fantasy_kingdom,,5.00,item_tier_5
+ambience,ambience_fireflies,ambience.ambience_fireflies,Fireflies,rare,philippine_myths,,2.00,item_tier_2
+ambience,ambience_fireworks,ambience.ambience_fireworks,Fireworks Night,epic,toys_fun,,3.00,item_tier_3
+ambience,ambience_fog,ambience.ambience_fog,Rolling Fog,rare,sky_weather,,2.00,item_tier_2
+ambience,ambience_ghosts,ambience.ambience_ghosts,Friendly Ghosts,epic,spooky,,3.00,item_tier_3
+ambience,ambience_harvest_breeze,ambience.ambience_harvest_breeze,Harvest Breeze,common,thanksgiving,thanksgiving,1.00,item_tier_1
+ambience,ambience_haunted_night,ambience.ambience_haunted_night,Haunted Night,epic,halloween,halloween,3.00,item_tier_3
+ambience,ambience_heart_balloons,ambience.ambience_heart_balloons,Heart Balloons,rare,valentines,valentines,2.00,item_tier_2
+ambience,ambience_heavenly_rays,ambience.ambience_heavenly_rays,Heavenly Rays,legendary,greek_gods,,5.00,item_tier_5
+ambience,ambience_higantes,ambience.ambience_higantes,Higantes Parade,legendary,fiesta,fiesta,5.00,item_tier_5
+ambience,ambience_holo_billboards,ambience.ambience_holo_billboards,Holo Billboards,epic,cyber_neon,,3.00,item_tier_3
+ambience,ambience_jeepney_traffic,ambience.ambience_jeepney_traffic,Jeepney Traffic,legendary,pinoy_life,,5.00,item_tier_5
+ambience,ambience_jellyfish,ambience.ambience_jellyfish,Jellyfish Drift,epic,ocean_water,,3.00,item_tier_3
+ambience,ambience_kalayaan_fireworks,ambience.ambience_kalayaan_fireworks,Kalayaan Sky,epic,kalayaan,kalayaan,3.00,item_tier_3
+ambience,ambience_laser_horizon,ambience.ambience_laser_horizon,Laser Horizon,epic,synthwave,,3.00,item_tier_3
+ambience,ambience_love_doves,ambience.ambience_love_doves,Love Doves,rare,valentines,valentines,2.00,item_tier_2
+ambience,ambience_maple_wind,ambience.ambience_maple_wind,Maple Wind,rare,samurai_ronin,,2.00,item_tier_2
+ambience,ambience_meteors,ambience.ambience_meteors,Meteor Shower,epic,space_opera,,3.00,item_tier_3
+ambience,ambience_midnight_fireworks,ambience.ambience_midnight_fireworks,Midnight Countdown,epic,new_year,new_year,3.00,item_tier_3
+ambience,ambience_neon_drones,ambience.ambience_neon_drones,Drone Patrol,epic,cyber_neon,,3.00,item_tier_3
+ambience,ambience_paper_planes,ambience.ambience_paper_planes,Paper Planes,common,sky_weather,,1.00,item_tier_1
+ambience,ambience_parade,ambience.ambience_parade,Tiny Parade,legendary,toys_fun,,5.00,item_tier_5
+ambience,ambience_parol_lights,ambience.ambience_parol_lights,Parol Lights,epic,christmas,christmas,3.00,item_tier_3
+ambience,ambience_penguin_parade,ambience.ambience_penguin_parade,Penguin Parade,epic,ice_snow,,3.00,item_tier_3
+ambience,ambience_pixel_weather,ambience.ambience_pixel_weather,Pixel Weather,rare,arcade_8bit,,2.00,item_tier_2
+ambience,ambience_planets,ambience.ambience_planets,Toy Solar System,rare,space_opera,,2.00,item_tier_2
+ambience,ambience_rain,ambience.ambience_rain,Rain Shower,common,sky_weather,,1.00,item_tier_1
+ambience,ambience_rainbow_bridge,ambience.ambience_rainbow_bridge,Rainbow Bridge,rare,magical_sparkle,,2.00,item_tier_2
+ambience,ambience_raven_watch,ambience.ambience_raven_watch,Raven Watch,rare,norse_vikings,,2.00,item_tier_2
+ambience,ambience_red_lanterns,ambience.ambience_red_lanterns,Lantern Festival,epic,lunar_new_year,lunar_new_year,3.00,item_tier_3
+ambience,ambience_sandstorm,ambience.ambience_sandstorm,Sandstorm,rare,ancient_egypt,,2.00,item_tier_2
+ambience,ambience_santa_sleigh,ambience.ambience_santa_sleigh,Santa's Sleigh,legendary,christmas,christmas,5.00,item_tier_5
+ambience,ambience_santelmo,ambience.ambience_santelmo,Santelmo,epic,philippine_myths,,3.00,item_tier_3
+ambience,ambience_saranggola,ambience.ambience_saranggola,Saranggola Kites,rare,summer,summer,2.00,item_tier_2
+ambience,ambience_searchlights,ambience.ambience_searchlights,Hangar Searchlights,rare,giant_robots,,2.00,item_tier_2
+ambience,ambience_seaside_gulls,ambience.ambience_seaside_gulls,Seaside Gulls,rare,summer,summer,2.00,item_tier_2
+ambience,ambience_sky_koi,ambience.ambience_sky_koi,Sky Koi,rare,great_wave,,2.00,item_tier_2
+ambience,ambience_sky_lanterns,ambience.ambience_sky_lanterns,Sky Lanterns,rare,sakura_blossom,,2.00,item_tier_2
+ambience,ambience_smoke_bombs,ambience.ambience_smoke_bombs,Smoke Bombs,epic,ninja_clan,,3.00,item_tier_3
+ambience,ambience_snowfall,ambience.ambience_snowfall,Gentle Snowfall,common,ice_snow,,1.00,item_tier_1
+ambience,ambience_sound_effects,ambience.ambience_sound_effects,Sound Effects,epic,comic_hero,,3.00,item_tier_3
+ambience,ambience_stage_lights,ambience.ambience_stage_lights,Stage Lights,legendary,concert_stage,,5.00,item_tier_5
+ambience,ambience_starfighters,ambience.ambience_starfighters,Starfighter Chase,legendary,space_opera,,5.00,item_tier_5
+ambience,ambience_steam_works,ambience.ambience_steam_works,Steam Works,rare,steampunk,,2.00,item_tier_2
+ambience,ambience_street_beats,ambience.ambience_street_beats,Street Beats,rare,street_graffiti,,2.00,item_tier_2
+ambience,ambience_thunderstorm,ambience.ambience_thunderstorm,Thunderstorm,epic,sky_weather,,3.00,item_tier_3
+ambience,ambience_toxic_mist,ambience.ambience_toxic_mist,Toxic Mist,rare,zombie_outbreak,,2.00,item_tier_2
+ambience,ambience_tumbleweeds,ambience.ambience_tumbleweeds,Tumbleweed Breeze,common,wild_west,,1.00,item_tier_1
+ambience,ambience_turkey_stroll,ambience.ambience_turkey_stroll,Turkey Stroll,common,thanksgiving,thanksgiving,1.00,item_tier_1
+ambience,ambience_twinkle_dust,ambience.ambience_twinkle_dust,Twinkle Dust,rare,magical_sparkle,,2.00,item_tier_2
+ambience,ambience_ufo,ambience.ambience_ufo,UFO Fly-by,legendary,space_opera,,5.00,item_tier_5
+ambience,ambience_villagers,ambience.ambience_villagers,Village Stroll,epic,toys_fun,,3.00,item_tier_3
+ambience,ambience_wave_spray,ambience.ambience_wave_spray,Wave Spray,epic,great_wave,,3.00,item_tier_3
+ambience,ambience_witch_flyby,ambience.ambience_witch_flyby,Witch Fly-by,epic,halloween,halloween,3.00,item_tier_3
+ambience,none,ambience.none,No ambience,common,classics,,0.00,free
+arena,airship_dock,arena.airship_dock,Airship Dock,legendary,steampunk,,5.00,item_tier_5
+arena,bamboo_grove,arena.bamboo_grove,Bamboo Grove,epic,samurai_ronin,,3.00,item_tier_3
+arena,candy_land,arena.candy_land,Candy Land,rare,cute_candy,,2.00,item_tier_2
+arena,castle_kingdom,arena.castle_kingdom,Castle Kingdom,legendary,fantasy_kingdom,,5.00,item_tier_5
+arena,chocolate_hills,arena.chocolate_hills,Chocolate Hills,epic,pinoy_life,,3.00,item_tier_3
+arena,classic,arena.classic,Sunny Plaza,common,classics,,0.00,free
+arena,cloud_kingdom,arena.cloud_kingdom,Cloud Kingdom,epic,sky_weather,,3.00,item_tier_3
+arena,command_camp,arena.command_camp,Command Camp,epic,military_classic,,3.00,item_tier_3
+arena,concert_arena,arena.concert_arena,Concert Arena,legendary,concert_stage,,5.00,item_tier_5
+arena,deep_space,arena.deep_space,Deep Space,legendary,space_opera,,5.00,item_tier_5
+arena,desert_canyon,arena.desert_canyon,Desert Canyon,common,wild_west,,1.00,item_tier_1
+arena,diwata_forest,arena.diwata_forest,Diwata Forest,legendary,philippine_myths,,5.00,item_tier_5
+arena,fiesta_plaza,arena.fiesta_plaza,Fiesta Plaza,legendary,fiesta,fiesta,5.00,item_tier_5
+arena,fjord_longhouse,arena.fjord_longhouse,Fjord Longhouse,epic,norse_vikings,,3.00,item_tier_3
+arena,frontier_town,arena.frontier_town,Frontier Town,epic,wild_west,,3.00,item_tier_3
+arena,frozen_tundra,arena.frozen_tundra,Frozen Tundra,rare,ice_snow,,2.00,item_tier_2
+arena,great_wave_coast,arena.great_wave_coast,Great Wave of Kanagawa,legendary,great_wave,,5.00,item_tier_5
+arena,halftone_city,arena.halftone_city,Halftone City,epic,comic_hero,,3.00,item_tier_3
+arena,harvest_farm,arena.harvest_farm,Harvest Farm,epic,thanksgiving,thanksgiving,3.00,item_tier_3
+arena,haunted_grove,arena.haunted_grove,Haunted Grove,epic,spooky,,3.00,item_tier_3
+arena,hidden_lagoon,arena.hidden_lagoon,Hidden Lagoon,legendary,ocean_water,,5.00,item_tier_5
+arena,jungle_temple,arena.jungle_temple,Jungle Temple,epic,nature_garden,,3.00,item_tier_3
+arena,kaiju_city,arena.kaiju_city,Kaiju City,legendary,kaiju_attack,,5.00,item_tier_5
+arena,lantern_street,arena.lantern_street,Lantern Street,legendary,lunar_new_year,lunar_new_year,5.00,item_tier_5
+arena,lava_pit,arena.lava_pit,Lava Pit,legendary,lava_fire,,5.00,item_tier_5
+arena,midnight_rooftop,arena.midnight_rooftop,Midnight Rooftop,legendary,new_year,new_year,5.00,item_tier_5
+arena,moon_base,arena.moon_base,Moon Base,epic,space_opera,,3.00,item_tier_3
+arena,moonlit_rooftops,arena.moonlit_rooftops,Moonlit Rooftops,epic,ninja_clan,,3.00,item_tier_3
+arena,mount_olympus,arena.mount_olympus,Mount Olympus,legendary,greek_gods,,5.00,item_tier_5
+arena,neon_city,arena.neon_city,Neon City,epic,cyber_neon,,3.00,item_tier_3
+arena,ocean_reef,arena.ocean_reef,Ocean Reef,rare,ocean_water,,2.00,item_tier_2
+arena,parol_festival,arena.parol_festival,Parol Festival,legendary,christmas,christmas,5.00,item_tier_5
+arena,perya_night,arena.perya_night,Perya Night,legendary,pinoy_life,,5.00,item_tier_5
+arena,pirate_ship_deck,arena.pirate_ship_deck,Pirate Ship Deck,legendary,treasure_seas,,5.00,item_tier_5
+arena,pixel_hills,arena.pixel_hills,Pixel Hills,epic,arcade_8bit,,3.00,item_tier_3
+arena,pyramid_desert,arena.pyramid_desert,Pyramid Desert,legendary,ancient_egypt,,5.00,item_tier_5
+arena,rice_terraces,arena.rice_terraces,Rice Terraces,legendary,pinoy_life,,5.00,item_tier_5
+arena,robot_hangar,arena.robot_hangar,Robot Hangar,legendary,giant_robots,,5.00,item_tier_5
+arena,rose_garden,arena.rose_garden,Rose Garden,epic,valentines,valentines,3.00,item_tier_3
+arena,ruined_town,arena.ruined_town,Ruined Town,epic,zombie_outbreak,,3.00,item_tier_3
+arena,sakura_garden,arena.sakura_garden,Sakura Garden,rare,sakura_blossom,,2.00,item_tier_2
+arena,sari_sari_street,arena.sari_sari_street,Sari-Sari Street,epic,pinoy_life,,3.00,item_tier_3
+arena,skate_park,arena.skate_park,Skate Park,epic,street_graffiti,,3.00,item_tier_3
+arena,snowy_village,arena.snowy_village,Snowy Village,epic,christmas,christmas,3.00,item_tier_3
+arena,spooky_graveyard,arena.spooky_graveyard,Spooky Graveyard,epic,halloween,halloween,3.00,item_tier_3
+arena,starlight_garden,arena.starlight_garden,Starlight Garden,legendary,magical_sparkle,,5.00,item_tier_5
+arena,sunny_beach,arena.sunny_beach,Sunny Beach,epic,summer,summer,3.00,item_tier_3
+arena,synthwave_sunset,arena.synthwave_sunset,Synthwave Sunset,legendary,synthwave,,5.00,item_tier_5
+arena,toy_room,arena.toy_room,Toy Room,legendary,toys_fun,,5.00,item_tier_5
+arena,treasure_vault,arena.treasure_vault,Treasure Vault,legendary,royal_gold,,5.00,item_tier_5
+aura,aura_angel_halo,aura.aura_angel_halo,Angel Halo,rare,magical_sparkle,,2.00,item_tier_2
+aura,aura_arcane_circle,aura.aura_arcane_circle,Arcane Circle,epic,fantasy_kingdom,,3.00,item_tier_3
+aura,aura_atomic,aura.aura_atomic,Atomic Orbit,epic,cyber_neon,,3.00,item_tier_3
+aura,aura_bakunawa,aura.aura_bakunawa,Bakunawa,legendary,philippine_myths,,4.00,item_tier_4
+aura,aura_bat_swarm,aura.aura_bat_swarm,Bat Swarm,rare,halloween,halloween,2.00,item_tier_2
+aura,aura_busy_bees,aura.aura_busy_bees,Busy Bees,common,nature_garden,,1.00,item_tier_1
+aura,aura_clockwork,aura.aura_clockwork,Clockwork,epic,steampunk,,3.00,item_tier_3
+aura,aura_compass_rose,aura.aura_compass_rose,Compass Rose,rare,treasure_seas,,2.00,item_tier_2
+aura,aura_divine_light,aura.aura_divine_light,Divine Light,epic,greek_gods,,3.00,item_tier_3
+aura,aura_diwata_glow,aura.aura_diwata_glow,Diwata's Glow,epic,philippine_myths,,3.00,item_tier_3
+aura,aura_dust_devil,aura.aura_dust_devil,Dust Devil,common,wild_west,,1.00,item_tier_1
+aura,aura_enchanted,aura.aura_enchanted,Enchanted,rare,fantasy_kingdom,,2.00,item_tier_2
+aura,aura_flame,aura.aura_flame,Fire,rare,lava_fire,,2.00,item_tier_2
+aura,aura_frost,aura.aura_frost,Frost,rare,ice_snow,,2.00,item_tier_2
+aura,aura_frost_rune,aura.aura_frost_rune,Rune Frost,rare,norse_vikings,,2.00,item_tier_2
+aura,aura_galaxy,aura.aura_galaxy,Galaxy,legendary,space_opera,,4.00,item_tier_4
+aura,aura_ghostly,aura.aura_ghostly,Ghostly,epic,spooky,,3.00,item_tier_3
+aura,aura_hearts,aura.aura_hearts,Hearts,common,cute_candy,,1.00,item_tier_1
+aura,aura_hero_burst,aura.aura_hero_burst,Hero Burst,rare,comic_hero,,2.00,item_tier_2
+aura,aura_hero_glow,aura.aura_hero_glow,Hero Shine,rare,comic_hero,,2.00,item_tier_2
+aura,aura_hologram,aura.aura_hologram,Hologram,epic,cyber_neon,,3.00,item_tier_3
+aura,aura_holy_light,aura.aura_holy_light,Holy Light,epic,greek_gods,,3.00,item_tier_3
+aura,aura_ink_brush,aura.aura_ink_brush,Ink Brush,epic,samurai_ronin,,3.00,item_tier_3
+aura,aura_koi_pond,aura.aura_koi_pond,Koi Pond,epic,great_wave,,3.00,item_tier_3
+aura,aura_lantern_parade,aura.aura_lantern_parade,Lantern Parade,epic,lunar_new_year,lunar_new_year,3.00,item_tier_3
+aura,aura_level_up,aura.aura_level_up,Level Up!,rare,arcade_8bit,,2.00,item_tier_2
+aura,aura_light_sticks,aura.aura_light_sticks,Encore,epic,concert_stage,,3.00,item_tier_3
+aura,aura_lightning,aura.aura_lightning,Lightning,epic,sky_weather,,3.00,item_tier_3
+aura,aura_love_hearts,aura.aura_love_hearts,Lovestruck,rare,valentines,valentines,2.00,item_tier_2
+aura,aura_lucky_coins,aura.aura_lucky_coins,Lucky Coins,rare,lunar_new_year,lunar_new_year,2.00,item_tier_2
+aura,aura_lucky_dice,aura.aura_lucky_dice,Lucky Dice,rare,toys_fun,,2.00,item_tier_2
+aura,aura_music,aura.aura_music,Rhythm,rare,concert_stage,,2.00,item_tier_2
+aura,aura_mystery,aura.aura_mystery,Who Am I?,common,classics,,1.00,item_tier_1
+aura,aura_neon,aura.aura_neon,Neon,epic,cyber_neon,,3.00,item_tier_3
+aura,aura_paper_cranes,aura.aura_paper_cranes,Paper Cranes,rare,sakura_blossom,,2.00,item_tier_2
+aura,aura_parol,aura.aura_parol,Parol Glow,epic,christmas,christmas,3.00,item_tier_3
+aura,aura_pixel_hearts,aura.aura_pixel_hearts,Extra Lives,common,arcade_8bit,,1.00,item_tier_1
+aura,aura_power_core,aura.aura_power_core,Power Core,epic,giant_robots,,3.00,item_tier_3
+aura,aura_radar_sweep,aura.aura_radar_sweep,Radar Sweep,rare,military_classic,,2.00,item_tier_2
+aura,aura_rain_cloud,aura.aura_rain_cloud,Rain Cloud,common,sky_weather,,1.00,item_tier_1
+aura,aura_rainbow,aura.aura_rainbow,Rainbow,legendary,cute_candy,,4.00,item_tier_4
+aura,aura_royal_crown,aura.aura_royal_crown,Royal Crown,legendary,royal_gold,,4.00,item_tier_4
+aura,aura_rubble_dust,aura.aura_rubble_dust,Rubble Dust,rare,kaiju_attack,,2.00,item_tier_2
+aura,aura_sakura,aura.aura_sakura,Sakura Petals,rare,sakura_blossom,,2.00,item_tier_2
+aura,aura_sampaguita,aura.aura_sampaguita,Sampaguita Garland,rare,pinoy_life,,2.00,item_tier_2
+aura,aura_scarab_gold,aura.aura_scarab_gold,Sun Disc,epic,ancient_egypt,,3.00,item_tier_3
+aura,aura_sea_spray,aura.aura_sea_spray,Sea Spray,rare,great_wave,,2.00,item_tier_2
+aura,aura_shadow_smoke,aura.aura_shadow_smoke,Shadow Smoke,epic,ninja_clan,,3.00,item_tier_3
+aura,aura_shadow_wisps,aura.aura_shadow_wisps,Shadow Wisps,rare,ninja_clan,,2.00,item_tier_2
+aura,aura_shield_bubble,aura.aura_shield_bubble,Deflector Shield,epic,space_opera,,3.00,item_tier_3
+aura,aura_shuriken_storm,aura.aura_shuriken_storm,Shuriken Storm,epic,ninja_clan,,3.00,item_tier_3
+aura,aura_sleepy,aura.aura_sleepy,Sleepy Zzz,common,toys_fun,,1.00,item_tier_1
+aura,aura_snow_globe,aura.aura_snow_globe,Snow Globe,epic,ice_snow,,3.00,item_tier_3
+aura,aura_soap_bubble,aura.aura_soap_bubble,Soap Bubble,rare,cute_candy,,2.00,item_tier_2
+aura,aura_spotlight,aura.aura_spotlight,Spotlight,rare,concert_stage,,2.00,item_tier_2
+aura,aura_spray_mist,aura.aura_spray_mist,Spray Mist,rare,street_graffiti,,2.00,item_tier_2
+aura,aura_stench_cloud,aura.aura_stench_cloud,Stench Cloud,rare,zombie_outbreak,,2.00,item_tier_2
+aura,aura_sunburst,aura.aura_sunburst,Sunburst,epic,kalayaan,kalayaan,3.00,item_tier_3
+aura,aura_sunset_haze,aura.aura_sunset_haze,Sunset Haze,rare,synthwave,,2.00,item_tier_2
+aura,aura_toxic,aura.aura_toxic,Toxic,rare,zombie_outbreak,,2.00,item_tier_2
+aura,aura_treasure_glint,aura.aura_treasure_glint,Treasure Glint,rare,treasure_seas,,2.00,item_tier_2
+aura,aura_twin_moons,aura.aura_twin_moons,Twin Moons,rare,space_opera,,2.00,item_tier_2
+aura,aura_twister,aura.aura_twister,Twister,epic,sky_weather,,3.00,item_tier_3
+aura,aura_wish_sparkles,aura.aura_wish_sparkles,Wish Sparkles,rare,magical_sparkle,,2.00,item_tier_2
+aura,aura_witch_wisps,aura.aura_witch_wisps,Witch's Wisps,epic,halloween,halloween,3.00,item_tier_3
+aura,none,aura.none,No aura,common,classics,,0.00,free
+board,board_arcade_carpet,board_arcade_carpet,Arcade Carpet,epic,arcade_8bit,,3.00,item_tier_3
+board,board_aurora,board_aurora,Northern Lights,epic,ice_snow,,3.00,item_tier_3
+board,board_baldosa,board_baldosa,Baldosa Tiles,rare,pinoy_life,,2.00,item_tier_2
+board,board_balete_wood,board_balete_wood,Enchanted Grove,rare,philippine_myths,,2.00,item_tier_2
+board,board_banderitas,board_banderitas,Banderitas,rare,fiesta,fiesta,2.00,item_tier_2
+board,board_blossom_path,board_blossom_path,Blossom Path,rare,sakura_blossom,,2.00,item_tier_2
+board,board_brass_gears,board_brass_gears,Brass Workshop,epic,steampunk,,3.00,item_tier_3
+board,board_brick_wall,board_brick_wall,Brick Wall,rare,street_graffiti,,2.00,item_tier_2
+board,board_candy,board_candy,Candy Land,common,cute_candy,,1.00,item_tier_1
+board,board_candy_cane,board_candy_cane,Candy Cane Lane,rare,christmas,christmas,2.00,item_tier_2
+board,board_capiz,board_capiz,Capiz Windows,epic,pinoy_life,,3.00,item_tier_3
+board,board_castle_stone,board_castle_stone,Castle Stone,epic,fantasy_kingdom,,3.00,item_tier_3
+board,board_chocolate_box,board_chocolate_box,Chocolate Box,rare,valentines,valentines,2.00,item_tier_2
+board,board_chrome_sunset,board_chrome_sunset,Chrome Sunset,epic,synthwave,,3.00,item_tier_3
+board,board_circuit,board_circuit,Circuit Board,epic,cyber_neon,,3.00,item_tier_3
+board,board_city_block,board_city_block,Smashed City,epic,kaiju_attack,,3.00,item_tier_3
+board,board_clockwork,board_clockwork,Clockwork,legendary,steampunk,,5.00,item_tier_5
+board,board_cloud_nine,board_cloud_nine,Cloud Nine,common,sky_weather,,1.00,item_tier_1
+board,board_coral_reef,board_coral_reef,Coral Reef,rare,ocean_water,,2.00,item_tier_2
+board,board_cyber_neon,board_cyber_neon,Cyberpunk Neon Grid,epic,cyber_neon,,3.00,item_tier_3
+board,board_fiesta,board_fiesta,Fiesta,rare,fiesta,fiesta,2.00,item_tier_2
+board,board_fireworks,board_fireworks,Fireworks Night,epic,new_year,new_year,3.00,item_tier_3
+board,board_graffiti,board_graffiti,Graffiti Wall,epic,street_graffiti,,3.00,item_tier_3
+board,board_grand_piano,board_grand_piano,Grand Piano,epic,concert_stage,,3.00,item_tier_3
+board,board_halftone_pop,board_halftone_pop,Halftone Pop,rare,comic_hero,,2.00,item_tier_2
+board,board_halo_halo,board_halo_halo,Halo-Halo,common,pinoy_life,,1.00,item_tier_1
+board,board_harvest,board_harvest,Harvest Table,rare,thanksgiving,thanksgiving,2.00,item_tier_2
+board,board_hazard_hangar,board_hazard_hangar,Hangar Plate,rare,giant_robots,,2.00,item_tier_2
+board,board_honeycomb,board_honeycomb,Honeycomb,rare,nature_garden,,2.00,item_tier_2
+board,board_ice,board_ice,Glacier Ice,rare,ice_snow,,2.00,item_tier_2
+board,board_jade_dragon,board_jade_dragon,Lucky Dragon,epic,lunar_new_year,lunar_new_year,3.00,item_tier_3
+board,board_jade_temple,board_jade_temple,Jade Temple,epic,royal_gold,,3.00,item_tier_3
+board,board_jeepney,board_jeepney,Jeepney Art,legendary,pinoy_life,,5.00,item_tier_5
+board,board_kalayaan,board_kalayaan,Araw ng Kalayaan,epic,kalayaan,kalayaan,3.00,item_tier_3
+board,board_kapow,board_kapow,Kapow Burst,rare,comic_hero,,2.00,item_tier_2
+board,board_lava_forge,board_lava_forge,Lava Forge,legendary,lava_fire,,5.00,item_tier_5
+board,board_lucky_coins,board_lucky_coins,Lucky Coins,rare,lunar_new_year,lunar_new_year,2.00,item_tier_2
+board,board_mahogany,board_mahogany,Mahogany Wood,common,classics,,0.00,free
+board,board_marble_slate,board_marble_slate,Marble Slate,rare,classics,,2.00,item_tier_2
+board,board_midnight_gold,board_midnight_gold,Midnight Gold,epic,new_year,new_year,3.00,item_tier_3
+board,board_military_steel,board_military_steel,Tactical Military Steel,rare,giant_robots,,2.00,item_tier_2
+board,board_moonlit_roof,board_moonlit_roof,Moonlit Roof,rare,ninja_clan,,2.00,item_tier_2
+board,board_obsidian,board_obsidian,Obsidian Altar,epic,lava_fire,,3.00,item_tier_3
+board,board_olympus_marble,board_olympus_marble,Olympus Marble,epic,greek_gods,,3.00,item_tier_3
+board,board_ooze_lab,board_ooze_lab,Ooze Lab,epic,zombie_outbreak,,3.00,item_tier_3
+board,board_parol,board_parol,Parol Lights,epic,christmas,christmas,3.00,item_tier_3
+board,board_parquet,board_parquet,Chevron Parquet,common,classics,,1.00,item_tier_1
+board,board_pastel_ribbon,board_pastel_ribbon,Pastel Sparkle,rare,magical_sparkle,,2.00,item_tier_2
+board,board_pixel_arcade,board_pixel_arcade,Pixel Field,rare,arcade_8bit,,2.00,item_tier_2
+board,board_pumpkin_patch,board_pumpkin_patch,Pumpkin Patch,rare,halloween,halloween,2.00,item_tier_2
+board,board_quarantine,board_quarantine,Quarantine Zone,rare,zombie_outbreak,,2.00,item_tier_2
+board,board_rattan,board_rattan,Rattan Cane,rare,classics,,2.00,item_tier_2
+board,board_rose_window,board_rose_window,Rose Window,legendary,fantasy_kingdom,,5.00,item_tier_5
+board,board_royal_gold,board_royal_gold,Royal Gold,epic,fantasy_kingdom,,3.00,item_tier_3
+board,board_runestone,board_runestone,Runestone,rare,norse_vikings,,2.00,item_tier_2
+board,board_saloon_floor,board_saloon_floor,Saloon Floor,rare,wild_west,,2.00,item_tier_2
+board,board_sandstone_glyphs,board_sandstone_glyphs,Temple Sandstone,epic,ancient_egypt,,3.00,item_tier_3
+board,board_scifi_panel,board_scifi_panel,Starship Deck,rare,space_opera,,2.00,item_tier_2
+board,board_seaside,board_seaside,Seaside,rare,summer,summer,2.00,item_tier_2
+board,board_snowflake,board_snowflake,Snowflake Lace,rare,ice_snow,,2.00,item_tier_2
+board,board_spider_web,board_spider_web,Spider Web,rare,spooky,,2.00,item_tier_2
+board,board_stage_lights,board_stage_lights,Stage Lights,epic,concert_stage,,3.00,item_tier_3
+board,board_starship_bridge,board_starship_bridge,Starship Bridge,epic,space_opera,,3.00,item_tier_3
+board,board_sweetheart,board_sweetheart,Sweetheart,rare,valentines,valentines,2.00,item_tier_2
+board,board_tatami_dojo,board_tatami_dojo,Tatami Dojo,rare,samurai_ronin,,2.00,item_tier_2
+board,board_toy_bricks,board_toy_bricks,Toy Bricks,common,toys_fun,,1.00,item_tier_1
+board,board_treasure_map,board_treasure_map,Treasure Map,rare,treasure_seas,,2.00,item_tier_2
+board,board_war_table,board_war_table,War Table,rare,military_classic,,2.00,item_tier_2
+board,board_woodblock_sea,board_woodblock_sea,Woodblock Sea,epic,great_wave,,3.00,item_tier_3
+board,board_wooden_dojo,board_wooden_dojo,Wooden Dojo,common,samurai_ronin,,1.00,item_tier_1
+bundle,fb_ancient_egypt,fb_ancient_egypt,Desert Dynasty,legendary,ancient_egypt,,5.00,item_tier_5
+bundle,fb_anime_power,fb_anime_power,Final Showdown,legendary,anime_power,,5.00,item_tier_5
+bundle,fb_arcade_8bit,fb_arcade_8bit,Insert Coin,legendary,arcade_8bit,,5.00,item_tier_5
+bundle,fb_christmas,fb_christmas,Noche Buena,legendary,christmas,christmas,5.00,item_tier_5
+bundle,fb_classics,fb_classics,The Original,legendary,classics,,4.00,item_tier_4
+bundle,fb_comic_hero,fb_comic_hero,Front Page Hero,legendary,comic_hero,,5.00,item_tier_5
+bundle,fb_concert_stage,fb_concert_stage,Encore Night,legendary,concert_stage,,5.00,item_tier_5
+bundle,fb_cute_candy,fb_cute_candy,Sugar Rush,legendary,cute_candy,,5.00,item_tier_5
+bundle,fb_cyber_neon,fb_cyber_neon,Neon Downtown,legendary,cyber_neon,,5.00,item_tier_5
+bundle,fb_fantasy_kingdom,fb_fantasy_kingdom,Dragon's Keep,legendary,fantasy_kingdom,,5.00,item_tier_5
+bundle,fb_fiesta,fb_fiesta,Town Fiesta,legendary,fiesta,fiesta,5.00,item_tier_5
+bundle,fb_giant_robots,fb_giant_robots,Hangar Launch,legendary,giant_robots,,5.00,item_tier_5
+bundle,fb_great_wave,fb_great_wave,Woodblock Tide,legendary,great_wave,,5.00,item_tier_5
+bundle,fb_greek_gods,fb_greek_gods,Mount of the Gods,legendary,greek_gods,,5.00,item_tier_5
+bundle,fb_halloween,fb_halloween,Trick or Treat,legendary,halloween,halloween,5.00,item_tier_5
+bundle,fb_ice_snow,fb_ice_snow,Polar Outpost,legendary,ice_snow,,5.00,item_tier_5
+bundle,fb_kaiju_attack,fb_kaiju_attack,Monster Mayhem,legendary,kaiju_attack,,5.00,item_tier_5
+bundle,fb_kalayaan,fb_kalayaan,Sun and Stars,legendary,kalayaan,kalayaan,5.00,item_tier_5
+bundle,fb_lava_fire,fb_lava_fire,Volcano Core,legendary,lava_fire,,5.00,item_tier_5
+bundle,fb_lunar_new_year,fb_lunar_new_year,Lucky Lanterns,legendary,lunar_new_year,lunar_new_year,5.00,item_tier_5
+bundle,fb_magical_sparkle,fb_magical_sparkle,Starlight Wish,legendary,magical_sparkle,,5.00,item_tier_5
+bundle,fb_military_classic,fb_military_classic,Field HQ,legendary,military_classic,,5.00,item_tier_5
+bundle,fb_nature_garden,fb_nature_garden,Green Getaway,legendary,nature_garden,,5.00,item_tier_5
+bundle,fb_new_year,fb_new_year,Midnight Countdown,legendary,new_year,new_year,5.00,item_tier_5
+bundle,fb_ninja_clan,fb_ninja_clan,Shadow Rooftops,legendary,ninja_clan,,5.00,item_tier_5
+bundle,fb_norse_vikings,fb_norse_vikings,Fjord Raiders,legendary,norse_vikings,,5.00,item_tier_5
+bundle,fb_ocean_water,fb_ocean_water,Coral Lagoon,legendary,ocean_water,,5.00,item_tier_5
+bundle,fb_philippine_myths,fb_philippine_myths,Diwata's Grove,legendary,philippine_myths,,5.00,item_tier_5
+bundle,fb_royal_gold,fb_royal_gold,Golden Throne,legendary,royal_gold,,5.00,item_tier_5
+bundle,fb_sakura_blossom,fb_sakura_blossom,Blossom Season,legendary,sakura_blossom,,5.00,item_tier_5
+bundle,fb_samurai_ronin,fb_samurai_ronin,Ronin's Road,legendary,samurai_ronin,,5.00,item_tier_5
+bundle,fb_sky_weather,fb_sky_weather,Eye of the Storm,legendary,sky_weather,,5.00,item_tier_5
+bundle,fb_space_opera,fb_space_opera,Galactic Frontier,legendary,space_opera,,5.00,item_tier_5
+bundle,fb_spooky,fb_spooky,Midnight Grove,legendary,spooky,,5.00,item_tier_5
+bundle,fb_steampunk,fb_steampunk,Brass Skyport,legendary,steampunk,,5.00,item_tier_5
+bundle,fb_street_graffiti,fb_street_graffiti,Block Party,legendary,street_graffiti,,5.00,item_tier_5
+bundle,fb_summer,fb_summer,Beach Day,legendary,summer,summer,5.00,item_tier_5
+bundle,fb_synthwave,fb_synthwave,Sunset Drive,legendary,synthwave,,5.00,item_tier_5
+bundle,fb_thanksgiving,fb_thanksgiving,Harvest Table,legendary,thanksgiving,thanksgiving,5.00,item_tier_5
+bundle,fb_toys_fun,fb_toys_fun,Toy Box,legendary,toys_fun,,5.00,item_tier_5
+bundle,fb_treasure_seas,fb_treasure_seas,Captain's Deck,legendary,treasure_seas,,5.00,item_tier_5
+bundle,fb_valentines,fb_valentines,Sweetheart,legendary,valentines,valentines,5.00,item_tier_5
+bundle,fb_wild_west,fb_wild_west,High Noon,legendary,wild_west,,5.00,item_tier_5
+bundle,fb_zombie_outbreak,fb_zombie_outbreak,Last Town Standing,legendary,zombie_outbreak,,5.00,item_tier_5
+chip,pieces_arcade,pieces_arcade,Arcade Pixels,common,arcade_8bit,,1.00,item_tier_1
+chip,pieces_argyle,pieces_argyle,Argyle,common,classics,,1.00,item_tier_1
+chip,pieces_armor_plate,pieces_armor_plate,Armour Plating,rare,giant_robots,,2.00,item_tier_2
+chip,pieces_barong,pieces_barong,Barong Piña,epic,pinoy_life,,3.00,item_tier_3
+chip,pieces_ben_day,pieces_ben_day,Ben-Day Dots,rare,comic_hero,,2.00,item_tier_2
+chip,pieces_brass_gold,pieces_brass_gold,Polished Brass/Gold,rare,royal_gold,,2.00,item_tier_2
+chip,pieces_brass_walnut,pieces_brass_walnut,Brass & Walnut,epic,steampunk,,3.00,item_tier_3
+chip,pieces_camo,pieces_camo,Camouflage,common,military_classic,,1.00,item_tier_1
+chip,pieces_candy,pieces_candy,Candy Pop,common,cute_candy,,1.00,item_tier_1
+chip,pieces_candy_corn,pieces_candy_corn,Candy Corn,common,halloween,halloween,1.00,item_tier_1
+chip,pieces_capiz,pieces_capiz,Capiz Shell,epic,philippine_myths,,3.00,item_tier_3
+chip,pieces_carbon_fiber,pieces_carbon_fiber,Carbon Fiber,rare,giant_robots,,2.00,item_tier_2
+chip,pieces_champagne,pieces_champagne,Champagne Toast,epic,new_year,new_year,3.00,item_tier_3
+chip,pieces_chrome,pieces_chrome,Chrome '84,epic,synthwave,,3.00,item_tier_3
+chip,pieces_circuit,pieces_circuit,Circuit Chip,rare,cyber_neon,,2.00,item_tier_2
+chip,pieces_classic_wood,pieces_classic_wood,Classic Wooden Tokens,common,classics,,0.00,free
+chip,pieces_confetti,pieces_confetti,Confetti Pop,rare,new_year,new_year,2.00,item_tier_2
+chip,pieces_cow_print,pieces_cow_print,Cow Print,common,wild_west,,1.00,item_tier_1
+chip,pieces_cut_gems,pieces_cut_gems,Cut Gems,legendary,royal_gold,,5.00,item_tier_5
+chip,pieces_doubloon,pieces_doubloon,Doubloons,epic,treasure_seas,,3.00,item_tier_3
+chip,pieces_faience,pieces_faience,Faience,rare,ancient_egypt,,2.00,item_tier_2
+chip,pieces_fair_stormy,pieces_fair_stormy,Fair & Stormy,epic,sky_weather,,3.00,item_tier_3
+chip,pieces_fiesta,pieces_fiesta,Fiesta Pastillas,rare,fiesta,fiesta,2.00,item_tier_2
+chip,pieces_galaxy,pieces_galaxy,Galaxy,legendary,space_opera,,5.00,item_tier_5
+chip,pieces_gingerbread,pieces_gingerbread,Gingerbread,rare,christmas,christmas,2.00,item_tier_2
+chip,pieces_gingham,pieces_gingham,Gingham,common,summer,summer,1.00,item_tier_1
+chip,pieces_harvest,pieces_harvest,Harvest Basket,rare,thanksgiving,thanksgiving,2.00,item_tier_2
+chip,pieces_hazard,pieces_hazard,Hazard Stripes,common,giant_robots,,1.00,item_tier_1
+chip,pieces_hero_primary,pieces_hero_primary,Hero Primaries,common,comic_hero,,1.00,item_tier_1
+chip,pieces_holiday_knit,pieces_holiday_knit,Holiday Knit,rare,christmas,christmas,2.00,item_tier_2
+chip,pieces_holo_glass,pieces_holo_glass,Holographic Glass,epic,cyber_neon,,3.00,item_tier_3
+chip,pieces_ice_crystal,pieces_ice_crystal,Ice Crystal,epic,ice_snow,,3.00,item_tier_3
+chip,pieces_idol,pieces_idol,Idol Spotlight,epic,concert_stage,,3.00,item_tier_3
+chip,pieces_ink_wash,pieces_ink_wash,Ink Wash,rare,samurai_ronin,,2.00,item_tier_2
+chip,pieces_iron_fur,pieces_iron_fur,Iron & Fur,rare,norse_vikings,,2.00,item_tier_2
+chip,pieces_jack_o_lantern,pieces_jack_o_lantern,Jack-o'-Lantern,rare,halloween,halloween,2.00,item_tier_2
+chip,pieces_jade,pieces_jade,Imperial Jade,rare,royal_gold,,2.00,item_tier_2
+chip,pieces_jeepney_chrome,pieces_jeepney_chrome,Jeepney Chrome,epic,pinoy_life,,3.00,item_tier_3
+chip,pieces_kalayaan,pieces_kalayaan,Sun & Stars,epic,kalayaan,kalayaan,3.00,item_tier_3
+chip,pieces_knights_steel,pieces_knights_steel,Knight's Steel,rare,fantasy_kingdom,,2.00,item_tier_2
+chip,pieces_knotwork,pieces_knotwork,Carved Knotwork,epic,norse_vikings,,3.00,item_tier_3
+chip,pieces_lacquer,pieces_lacquer,Red Lacquer,epic,samurai_ronin,,3.00,item_tier_3
+chip,pieces_lava_lamp,pieces_lava_lamp,Lava Lamp,epic,synthwave,,3.00,item_tier_3
+chip,pieces_lava_rock,pieces_lava_rock,Lava Rock,legendary,lava_fire,,5.00,item_tier_5
+chip,pieces_marble_laurel,pieces_marble_laurel,Marble & Laurel,rare,greek_gods,,2.00,item_tier_2
+chip,pieces_modelling_clay,pieces_modelling_clay,Modelling Clay,common,toys_fun,,1.00,item_tier_1
+chip,pieces_monster_scale,pieces_monster_scale,Monster Scales,rare,kaiju_attack,,2.00,item_tier_2
+chip,pieces_moon_rock,pieces_moon_rock,Moon Rock,rare,space_opera,,2.00,item_tier_2
+chip,pieces_mossy_stone,pieces_mossy_stone,Mossy Stone,common,nature_garden,,1.00,item_tier_1
+chip,pieces_neon_wireframe,pieces_neon_wireframe,Neon Wireframe,legendary,synthwave,,5.00,item_tier_5
+chip,pieces_oak_walnut,pieces_oak_walnut,Oak & Walnut,common,classics,,1.00,item_tier_1
+chip,pieces_obsidian,pieces_obsidian,Obsidian & Quartz,epic,royal_gold,,3.00,item_tier_3
+chip,pieces_pastel_easter,pieces_pastel_easter,Painted Eggs,rare,summer,summer,2.00,item_tier_2
+chip,pieces_pastel_gem,pieces_pastel_gem,Pastel Charms,rare,magical_sparkle,,2.00,item_tier_2
+chip,pieces_pearl,pieces_pearl,Pearl,rare,ocean_water,,2.00,item_tier_2
+chip,pieces_pharaoh,pieces_pharaoh,Pharaoh Gold,epic,ancient_egypt,,3.00,item_tier_3
+chip,pieces_rainbow,pieces_rainbow,Rainbow Swirl,epic,magical_sparkle,,3.00,item_tier_3
+chip,pieces_red_gold,pieces_red_gold,Red & Gold,rare,lunar_new_year,lunar_new_year,2.00,item_tier_2
+chip,pieces_royal_gold,pieces_royal_gold,Royal Court,epic,fantasy_kingdom,,3.00,item_tier_3
+chip,pieces_sakura,pieces_sakura,Sakura Blossom,rare,sakura_blossom,,2.00,item_tier_2
+chip,pieces_sequins,pieces_sequins,Sequins,epic,concert_stage,,3.00,item_tier_3
+chip,pieces_shadow_cloth,pieces_shadow_cloth,Shadow Cloth,rare,ninja_clan,,2.00,item_tier_2
+chip,pieces_sheriff_tin,pieces_sheriff_tin,Sheriff Tin,rare,wild_west,,2.00,item_tier_2
+chip,pieces_sprinkles,pieces_sprinkles,Sprinkle Donut,common,cute_candy,,1.00,item_tier_1
+chip,pieces_stained_glass,pieces_stained_glass,Stained Glass,legendary,fantasy_kingdom,,5.00,item_tier_5
+chip,pieces_star_captain,pieces_star_captain,Star Captain,rare,space_opera,,2.00,item_tier_2
+chip,pieces_street_art,pieces_street_art,Street Art,rare,street_graffiti,,2.00,item_tier_2
+chip,pieces_sweetheart,pieces_sweetheart,Sweethearts,rare,valentines,valentines,2.00,item_tier_2
+chip,pieces_tiger,pieces_tiger,Tiger Stripes,rare,lunar_new_year,lunar_new_year,2.00,item_tier_2
+chip,pieces_truffle,pieces_truffle,Chocolate Truffle,rare,valentines,valentines,2.00,item_tier_2
+chip,pieces_undead,pieces_undead,Undead,rare,zombie_outbreak,,2.00,item_tier_2
+chip,pieces_woodblock,pieces_woodblock,Woodblock Print,rare,great_wave,,2.00,item_tier_2
+clip,clip_airstrike,clip.clip_airstrike,Airstrike,epic,military_classic,,3.00,item_tier_3
+clip,clip_bakunawa,clip.clip_bakunawa,Bakunawa Rise,legendary,philippine_myths,,4.00,item_tier_4
+clip,clip_banana_slip,clip.clip_banana_slip,Banana Slip,common,toys_fun,,1.00,item_tier_1
+clip,clip_bazooka,clip.clip_bazooka,Bazooka Blast,rare,military_classic,,2.00,item_tier_2
+clip,clip_beach_ball_bonk,clip.clip_beach_ball_bonk,Beach Ball Bonk,epic,summer,summer,3.00,item_tier_3
+clip,clip_black_hole,clip.clip_black_hole,Black Hole,legendary,space_opera,,4.00,item_tier_4
+clip,clip_blaze_uppercut,clip.clip_blaze_uppercut,Blaze Uppercut,rare,anime_power,,2.00,item_tier_2
+clip,clip_bowling,clip.clip_bowling,Bowling Strike,rare,classics,,2.00,item_tier_2
+clip,clip_boxing_ko,clip.clip_boxing_ko,Boxing K.O.,common,comic_hero,,1.00,item_tier_1
+clip,clip_cannon_barrage,clip.clip_cannon_barrage,Cannon Barrage,rare,treasure_seas,,2.00,item_tier_2
+clip,clip_classic,clip.clip_classic,Classic Clash,common,classics,,0.00,free
+clip,clip_coffin_snap,clip.clip_coffin_snap,Coffin Snap,epic,spooky,,3.00,item_tier_3
+clip,clip_cotton_candy,clip.clip_cotton_candy,Cotton Candy Cloud,common,cute_candy,,1.00,item_tier_1
+clip,clip_cupid_arrow,clip.clip_cupid_arrow,Cupid's Arrow,epic,valentines,valentines,3.00,item_tier_3
+clip,clip_cyclone_kick,clip.clip_cyclone_kick,Cyclone Kick,rare,anime_power,,2.00,item_tier_2
+clip,clip_dino_stomp,clip.clip_dino_stomp,Dino Stomp,epic,kaiju_attack,,3.00,item_tier_3
+clip,clip_dragon_breath,clip.clip_dragon_breath,Dragon Breath,legendary,fantasy_kingdom,,4.00,item_tier_4
+clip,clip_dynamite,clip.clip_dynamite,Dynamite Fuse,epic,wild_west,,3.00,item_tier_3
+clip,clip_earth_shaman,clip.clip_earth_shaman,Earth Shaman,epic,nature_garden,,3.00,item_tier_3
+clip,clip_energy_disc,clip.clip_energy_disc,Energy Disc,epic,anime_power,,3.00,item_tier_3
+clip,clip_fan_gust,clip.clip_fan_gust,Paper Fan Gust,common,sakura_blossom,,1.00,item_tier_1
+clip,clip_firework_finale,clip.clip_firework_finale,Firework Finale,epic,new_year,new_year,3.00,item_tier_3
+clip,clip_game_over,clip.clip_game_over,Game Over,rare,arcade_8bit,,2.00,item_tier_2
+clip,clip_giant_anvil,clip.clip_giant_anvil,Giant Anvil,rare,toys_fun,,2.00,item_tier_2
+clip,clip_gift_surprise,clip.clip_gift_surprise,Gift Box Surprise,epic,christmas,christmas,3.00,item_tier_3
+clip,clip_glitch_out,clip.clip_glitch_out,Glitch Out,epic,cyber_neon,,3.00,item_tier_3
+clip,clip_gold_rush,clip.clip_gold_rush,Gold Rush,legendary,royal_gold,,4.00,item_tier_4
+clip,clip_grenade_toss,clip.clip_grenade_toss,Grenade Toss,common,military_classic,,1.00,item_tier_1
+clip,clip_hammer_bonk,clip.clip_hammer_bonk,Hammer Bonk,common,toys_fun,,1.00,item_tier_1
+clip,clip_hay_bale_roll,clip.clip_hay_bale_roll,Hay Bale Roll,epic,thanksgiving,thanksgiving,3.00,item_tier_3
+clip,clip_heartbreaker,clip.clip_heartbreaker,Heartbreaker,epic,valentines,valentines,3.00,item_tier_3
+clip,clip_hypnosis,clip.clip_hypnosis,Hypnosis,epic,magical_sparkle,,3.00,item_tier_3
+clip,clip_ice_spell,clip.clip_ice_spell,Ice Spell,rare,ice_snow,,2.00,item_tier_2
+clip,clip_inferno_spiral,clip.clip_inferno_spiral,Inferno Spiral,legendary,anime_power,,4.00,item_tier_4
+clip,clip_jack_in_box,clip.clip_jack_in_box,Jack-in-the-Box,common,toys_fun,,1.00,item_tier_1
+clip,clip_jeepney_rush,clip.clip_jeepney_rush,Jeepney Rush,legendary,pinoy_life,,4.00,item_tier_4
+clip,clip_kraken_drag,clip.clip_kraken_drag,Kraken Drag,legendary,treasure_seas,,4.00,item_tier_4
+clip,clip_kung_fu_kick,clip.clip_kung_fu_kick,Kung Fu Kick,rare,classics,,2.00,item_tier_2
+clip,clip_laser_drone,clip.clip_laser_drone,Laser Grid,epic,cyber_neon,,3.00,item_tier_3
+clip,clip_lasso_yank,clip.clip_lasso_yank,Lasso Yank,rare,wild_west,,2.00,item_tier_2
+clip,clip_lightning_spell,clip.clip_lightning_spell,Lightning Spell,rare,greek_gods,,2.00,item_tier_2
+clip,clip_lion_dance,clip.clip_lion_dance,Lion Dance,epic,lunar_new_year,lunar_new_year,3.00,item_tier_3
+clip,clip_lump_of_coal,clip.clip_lump_of_coal,Lump of Coal,rare,christmas,christmas,2.00,item_tier_2
+clip,clip_magnifier,clip.clip_magnifier,Sunny Magnifier,rare,sky_weather,,2.00,item_tier_2
+clip,clip_mech_punch,clip.clip_mech_punch,Mech Punch,epic,giant_robots,,3.00,item_tier_3
+clip,clip_missile_lock,clip.clip_missile_lock,Missile Lock,epic,military_classic,,3.00,item_tier_3
+clip,clip_ninja_slash,clip.clip_ninja_slash,Ninja Slash,rare,ninja_clan,,2.00,item_tier_2
+clip,clip_orbital_laser,clip.clip_orbital_laser,Orbital Laser,legendary,space_opera,,4.00,item_tier_4
+clip,clip_overdrive_beam,clip.clip_overdrive_beam,Overdrive Beam,legendary,anime_power,,4.00,item_tier_4
+clip,clip_palayok_smash,clip.clip_palayok_smash,Palayok Smash,epic,fiesta,fiesta,3.00,item_tier_3
+clip,clip_party_horn,clip.clip_party_horn,Party Horn,common,new_year,new_year,1.00,item_tier_1
+clip,clip_pie_splat,clip.clip_pie_splat,Pie Splat,common,cute_candy,,1.00,item_tier_1
+clip,clip_power_up_aura,clip.clip_power_up_aura,Power-Up Aura,rare,anime_power,,2.00,item_tier_2
+clip,clip_pumpkin_smash,clip.clip_pumpkin_smash,Pumpkin Smash,epic,halloween,halloween,3.00,item_tier_3
+clip,clip_rainbow_beam,clip.clip_rainbow_beam,Rainbow Beam,rare,magical_sparkle,,2.00,item_tier_2
+clip,clip_rapid_barrage,clip.clip_rapid_barrage,Rapid Barrage,epic,anime_power,,3.00,item_tier_3
+clip,clip_rubber_chicken,clip.clip_rubber_chicken,Rubber Chicken,rare,toys_fun,,2.00,item_tier_2
+clip,clip_samurai_duel,clip.clip_samurai_duel,Samurai Duel,epic,samurai_ronin,,3.00,item_tier_3
+clip,clip_shadow_swarm,clip.clip_shadow_swarm,Shadow Swarm,epic,anime_power,,3.00,item_tier_3
+clip,clip_shark_bite,clip.clip_shark_bite,Shark Bite,epic,ocean_water,,3.00,item_tier_3
+clip,clip_shrink_ray,clip.clip_shrink_ray,Shrink Ray,epic,comic_hero,,3.00,item_tier_3
+clip,clip_snap_trap,clip.clip_snap_trap,Snap Trap,epic,nature_garden,,3.00,item_tier_3
+clip,clip_solar_orb,clip.clip_solar_orb,Solar Orb,legendary,anime_power,,4.00,item_tier_4
+clip,clip_speaker_blast,clip.clip_speaker_blast,Speaker Blast,rare,concert_stage,,2.00,item_tier_2
+clip,clip_stone_gaze,clip.clip_stone_gaze,Stone Gaze,epic,greek_gods,,3.00,item_tier_3
+clip,clip_storm_strike,clip.clip_storm_strike,Storm Strike,epic,anime_power,,3.00,item_tier_3
+clip,clip_sumo_shove,clip.clip_sumo_shove,Sumo Shove,common,classics,,1.00,item_tier_1
+clip,clip_tempest_orb,clip.clip_tempest_orb,Tempest Orb,epic,anime_power,,3.00,item_tier_3
+clip,clip_tesla_coil,clip.clip_tesla_coil,Tesla Coil,rare,steampunk,,2.00,item_tier_2
+clip,clip_thunder_hammer,clip.clip_thunder_hammer,Thunder Hammer,epic,norse_vikings,,3.00,item_tier_3
+clip,clip_tinikling,clip.clip_tinikling,Tinikling Clap,rare,fiesta,fiesta,2.00,item_tier_2
+clip,clip_tsinelas,clip.clip_tsinelas,Tsinelas Throw,common,pinoy_life,,1.00,item_tier_1
+clip,clip_turkey_peck,clip.clip_turkey_peck,Turkey Peck,rare,thanksgiving,thanksgiving,2.00,item_tier_2
+clip,clip_ufo_abduction,clip.clip_ufo_abduction,UFO Abduction,epic,space_opera,,3.00,item_tier_3
+clip,clip_volcano,clip.clip_volcano,Volcano Pop,legendary,lava_fire,,4.00,item_tier_4
+clip,clip_water_blaster,clip.clip_water_blaster,Water Blaster,common,summer,summer,1.00,item_tier_1
+clip,clip_wave_wipeout,clip.clip_wave_wipeout,Wave Wipeout,epic,great_wave,,3.00,item_tier_3
+clip,clip_whirlpool,clip.clip_whirlpool,Whirlpool,epic,ocean_water,,3.00,item_tier_3
+clip,clip_witch_hex,clip.clip_witch_hex,Witch's Hex,epic,halloween,halloween,3.00,item_tier_3
+clip,clip_wizard_fireball,clip.clip_wizard_fireball,Wizard Fireball,rare,fantasy_kingdom,,2.00,item_tier_2
+decor,decor_alarm_clock,decor.decor_alarm_clock,Alarm Clock,common,classics,,1.00,item_tier_1
+decor,decor_antique_globe,decor.decor_antique_globe,Antique Globe,epic,royal_gold,,3.00,item_tier_3
+decor,decor_arcade_stick,decor.decor_arcade_stick,Arcade Stick,rare,arcade_8bit,,2.00,item_tier_2
+decor,decor_astronaut,decor.decor_astronaut,Astronaut Figure,rare,space_opera,,2.00,item_tier_2
+decor,decor_bahay_kubo,decor.decor_bahay_kubo,Bahay Kubo,epic,pinoy_life,,3.00,item_tier_3
+decor,decor_banderitas_post,decor.decor_banderitas_post,Banderitas Post,rare,fiesta,fiesta,2.00,item_tier_2
+decor,decor_banig_mat,decor.decor_banig_mat,Banig Mat,common,pinoy_life,,1.00,item_tier_1
+decor,decor_bankers_lamp,decor.decor_bankers_lamp,Banker's Lamp,rare,royal_gold,,2.00,item_tier_2
+decor,decor_bilao_kakanin,decor.decor_bilao_kakanin,Bilao of Kakanin,rare,pinoy_life,,2.00,item_tier_2
+decor,decor_binoculars,decor.decor_binoculars,Binoculars,common,military_classic,,1.00,item_tier_1
+decor,decor_birthday_cake,decor.decor_birthday_cake,Birthday Cake,epic,toys_fun,,3.00,item_tier_3
+decor,decor_book_stack,decor.decor_book_stack,Stack of Books,common,classics,,1.00,item_tier_1
+decor,decor_bookends,decor.decor_bookends,Bookends,common,classics,,1.00,item_tier_1
+decor,decor_broken_column,decor.decor_broken_column,Broken Column,rare,greek_gods,,2.00,item_tier_2
+decor,decor_bubble_tea,decor.decor_bubble_tea,Bubble Tea,common,cute_candy,,1.00,item_tier_1
+decor,decor_building_blocks,decor.decor_building_blocks,Building Blocks,common,toys_fun,,1.00,item_tier_1
+decor,decor_buko_juice,decor.decor_buko_juice,Buko Juice,common,pinoy_life,,1.00,item_tier_1
+decor,decor_cactus_trio,decor.decor_cactus_trio,Cactus Trio,common,wild_west,,1.00,item_tier_1
+decor,decor_candelabra,decor.decor_candelabra,Candelabra,rare,royal_gold,,2.00,item_tier_2
+decor,decor_candle_trio,decor.decor_candle_trio,Candle Trio,common,classics,,1.00,item_tier_1
+decor,decor_candy_bucket,decor.decor_candy_bucket,Trick-or-Treat Bucket,common,halloween,halloween,1.00,item_tier_1
+decor,decor_capiz_lamp,decor.decor_capiz_lamp,Capiz Lamp,epic,pinoy_life,,3.00,item_tier_3
+decor,decor_castle_model,decor.decor_castle_model,Castle Model,epic,fantasy_kingdom,,3.00,item_tier_3
+decor,decor_chess_clock,decor.decor_chess_clock,Chess Clock,rare,classics,,2.00,item_tier_2
+decor,decor_cocoa_mug,decor.decor_cocoa_mug,Cocoa with Marshmallows,common,ice_snow,,1.00,item_tier_1
+decor,decor_coffee_mug,decor.decor_coffee_mug,Morning Coffee,common,classics,,1.00,item_tier_1
+decor,decor_comic_stack,decor.decor_comic_stack,Comic Stack,common,comic_hero,,1.00,item_tier_1
+decor,decor_compass,decor.decor_compass,Brass Compass,common,military_classic,,1.00,item_tier_1
+decor,decor_cookie_plate,decor.decor_cookie_plate,Cookie Plate,common,cute_candy,,1.00,item_tier_1
+decor,decor_corn_basket,decor.decor_corn_basket,Corn Basket,common,thanksgiving,thanksgiving,1.00,item_tier_1
+decor,decor_countdown_clock,decor.decor_countdown_clock,Countdown Clock,rare,new_year,new_year,2.00,item_tier_2
+decor,decor_cowboy_boots,decor.decor_cowboy_boots,Cowboy Boots,common,wild_west,,1.00,item_tier_1
+decor,decor_crystal_cluster,decor.decor_crystal_cluster,Crystal Cluster,epic,magical_sparkle,,3.00,item_tier_3
+decor,decor_cupcake_stand,decor.decor_cupcake_stand,Cupcake Stand,rare,cute_candy,,2.00,item_tier_2
+decor,decor_desk_fan,decor.decor_desk_fan,Electric Fan,common,classics,,1.00,item_tier_1
+decor,decor_desk_lamp,decor.decor_desk_lamp,Desk Lamp,common,classics,,1.00,item_tier_1
+decor,decor_dice_tower,decor.decor_dice_tower,Dice Tower,rare,toys_fun,,2.00,item_tier_2
+decor,decor_donut_box,decor.decor_donut_box,Box of Donuts,rare,cute_candy,,2.00,item_tier_2
+decor,decor_drinking_horn,decor.decor_drinking_horn,Drinking Horn,rare,norse_vikings,,2.00,item_tier_2
+decor,decor_field_phone,decor.decor_field_phone,Field Telephone,common,military_classic,,1.00,item_tier_1
+decor,decor_field_radio,decor.decor_field_radio,Field Radio,common,military_classic,,1.00,item_tier_1
+decor,decor_firefly_jar,decor.decor_firefly_jar,Firefly Jar,rare,magical_sparkle,,2.00,item_tier_2
+decor,decor_flag_cup,decor.decor_flag_cup,Kalayaan Flag Cup,common,kalayaan,kalayaan,1.00,item_tier_1
+decor,decor_fruit_bowl,decor.decor_fruit_bowl,Fruit Bowl,common,nature_garden,,1.00,item_tier_1
+decor,decor_game_console,decor.decor_game_console,Retro Console,rare,arcade_8bit,,2.00,item_tier_2
+decor,decor_gear_clock,decor.decor_gear_clock,Gear Clock,epic,steampunk,,3.00,item_tier_3
+decor,decor_gift_stack,decor.decor_gift_stack,Gift Stack,common,christmas,christmas,1.00,item_tier_1
+decor,decor_gingerbread_house,decor.decor_gingerbread_house,Gingerbread House,epic,christmas,christmas,3.00,item_tier_3
+decor,decor_globe,decor.decor_globe,Desk Globe,rare,classics,,2.00,item_tier_2
+decor,decor_goldfish_bowl,decor.decor_goldfish_bowl,Goldfish Bowl,rare,ocean_water,,2.00,item_tier_2
+decor,decor_halo_halo,decor.decor_halo_halo,Halo-Halo,rare,pinoy_life,,2.00,item_tier_2
+decor,decor_hamster_wheel,decor.decor_hamster_wheel,Hamster Wheel,rare,toys_fun,,2.00,item_tier_2
+decor,decor_harvest_pie,decor.decor_harvest_pie,Harvest Pie,common,thanksgiving,thanksgiving,1.00,item_tier_1
+decor,decor_headphones,decor.decor_headphones,Headphones,common,concert_stage,,1.00,item_tier_1
+decor,decor_heart_box,decor.decor_heart_box,Heart Box of Chocolates,rare,valentines,valentines,2.00,item_tier_2
+decor,decor_helmet_crate,decor.decor_helmet_crate,Helmet on a Crate,common,military_classic,,1.00,item_tier_1
+decor,decor_hourglass,decor.decor_hourglass,Hourglass,rare,classics,,2.00,item_tier_2
+decor,decor_inkwell,decor.decor_inkwell,Inkwell & Quill,common,classics,,1.00,item_tier_1
+decor,decor_jeepney_diecast,decor.decor_jeepney_diecast,Jeepney Diecast,epic,pinoy_life,,3.00,item_tier_3
+decor,decor_jerrycan,decor.decor_jerrycan,Jerrycan,common,military_classic,,1.00,item_tier_1
+decor,decor_kabuto_stand,decor.decor_kabuto_stand,Helmet Stand,epic,samurai_ronin,,3.00,item_tier_3
+decor,decor_kalesa_toy,decor.decor_kalesa_toy,Kalesa,epic,pinoy_life,,3.00,item_tier_3
+decor,decor_lantern_pair,decor.decor_lantern_pair,Red Lantern Pair,rare,lunar_new_year,lunar_new_year,2.00,item_tier_2
+decor,decor_laptop,decor.decor_laptop,Laptop,rare,cyber_neon,,2.00,item_tier_2
+decor,decor_love_letters,decor.decor_love_letters,Love Letters,common,valentines,valentines,1.00,item_tier_1
+decor,decor_lucky_bamboo,decor.decor_lucky_bamboo,Lucky Bamboo,common,nature_garden,,1.00,item_tier_1
+decor,decor_magnifier,decor.decor_magnifier,Magnifying Glass,common,classics,,1.00,item_tier_1
+decor,decor_marching_drum,decor.decor_marching_drum,Marching Drum,rare,military_classic,,2.00,item_tier_2
+decor,decor_mecha_bust,decor.decor_mecha_bust,Mecha Bust,epic,giant_robots,,3.00,item_tier_3
+decor,decor_medal_case,decor.decor_medal_case,Medal Case,epic,military_classic,,3.00,item_tier_3
+decor,decor_microphone,decor.decor_microphone,Stage Microphone,rare,concert_stage,,2.00,item_tier_2
+decor,decor_milkshake,decor.decor_milkshake,Milkshake,common,cute_candy,,1.00,item_tier_1
+decor,decor_mini_sphinx,decor.decor_mini_sphinx,Mini Sphinx,epic,ancient_egypt,,3.00,item_tier_3
+decor,decor_mushroom_log,decor.decor_mushroom_log,Mushroom Log,rare,nature_garden,,2.00,item_tier_2
+decor,decor_napping_cat,decor.decor_napping_cat,Napping Cat,rare,cute_candy,,2.00,item_tier_2
+decor,decor_napping_dog,decor.decor_napping_dog,Napping Dog,rare,toys_fun,,2.00,item_tier_2
+decor,decor_neon_sign,decor.decor_neon_sign,Neon Sign,rare,cyber_neon,,2.00,item_tier_2
+decor,decor_oil_lantern,decor.decor_oil_lantern,Oil Lantern,common,classics,,1.00,item_tier_1
+decor,decor_old_camera,decor.decor_old_camera,Vintage Camera,rare,classics,,2.00,item_tier_2
+decor,decor_open_book,decor.decor_open_book,Open Book,common,classics,,1.00,item_tier_1
+decor,decor_orchid,decor.decor_orchid,Orchid,rare,nature_garden,,2.00,item_tier_2
+decor,decor_orrery,decor.decor_orrery,Solar System Model,epic,space_opera,,3.00,item_tier_3
+decor,decor_pandesal_basket,decor.decor_pandesal_basket,Pandesal Basket,common,pinoy_life,,1.00,item_tier_1
+decor,decor_paper_boat,decor.decor_paper_boat,Paper Boat,common,ocean_water,,1.00,item_tier_1
+decor,decor_party_hats,decor.decor_party_hats,Party Hats,common,new_year,new_year,1.00,item_tier_1
+decor,decor_pencil_cup,decor.decor_pencil_cup,Pencil Cup,common,classics,,1.00,item_tier_1
+decor,decor_periscope,decor.decor_periscope,Periscope,rare,military_classic,,2.00,item_tier_2
+decor,decor_pin_map,decor.decor_pin_map,Map with Pins,rare,military_classic,,2.00,item_tier_2
+decor,decor_pine_bonsai,decor.decor_pine_bonsai,Pine Bonsai,rare,nature_garden,,2.00,item_tier_2
+decor,decor_pinwheel,decor.decor_pinwheel,Pinwheel,common,toys_fun,,1.00,item_tier_1
+decor,decor_pizza_box,decor.decor_pizza_box,Pizza Night,rare,toys_fun,,2.00,item_tier_2
+decor,decor_popcorn,decor.decor_popcorn,Popcorn Bucket,common,toys_fun,,1.00,item_tier_1
+decor,decor_potted_fern,decor.decor_potted_fern,Potted Fern,common,nature_garden,,1.00,item_tier_1
+decor,decor_pumpkin_candles,decor.decor_pumpkin_candles,Pumpkin & Candles,rare,halloween,halloween,2.00,item_tier_2
+decor,decor_puzzle_cube,decor.decor_puzzle_cube,Puzzle Cube,common,toys_fun,,1.00,item_tier_1
+decor,decor_ramen_bowl,decor.decor_ramen_bowl,Ramen Bowl,rare,samurai_ronin,,2.00,item_tier_2
+decor,decor_rc_car,decor.decor_rc_car,RC Car,rare,toys_fun,,2.00,item_tier_2
+decor,decor_record_player,decor.decor_record_player,Record Player,rare,concert_stage,,2.00,item_tier_2
+decor,decor_retro_radio,decor.decor_retro_radio,Retro Radio,common,classics,,1.00,item_tier_1
+decor,decor_retro_tv,decor.decor_retro_tv,Old TV,rare,synthwave,,2.00,item_tier_2
+decor,decor_robot_kit,decor.decor_robot_kit,Robot Kit,epic,giant_robots,,3.00,item_tier_3
+decor,decor_salakot,decor.decor_salakot,Salakot on a Stand,rare,pinoy_life,,2.00,item_tier_2
+decor,decor_sand_bucket,decor.decor_sand_bucket,Sand Bucket,common,summer,summer,1.00,item_tier_1
+decor,decor_sandbags,decor.decor_sandbags,Sandbag Wall,common,military_classic,,1.00,item_tier_1
+decor,decor_sari_sari,decor.decor_sari_sari,Sari-Sari Store,legendary,pinoy_life,,4.00,item_tier_4
+decor,decor_seashell_jar,decor.decor_seashell_jar,Seashell Jar,common,summer,summer,1.00,item_tier_1
+decor,decor_ship_bottle,decor.decor_ship_bottle,Ship in a Bottle,epic,treasure_seas,,3.00,item_tier_3
+decor,decor_shuriken_board,decor.decor_shuriken_board,Shuriken Board,rare,ninja_clan,,2.00,item_tier_2
+decor,decor_shuttle_model,decor.decor_shuttle_model,Space Shuttle Model,rare,space_opera,,2.00,item_tier_2
+decor,decor_signal_lamp,decor.decor_signal_lamp,Signal Lantern,rare,military_classic,,2.00,item_tier_2
+decor,decor_skull_candle,decor.decor_skull_candle,Skull Candle,rare,halloween,halloween,2.00,item_tier_2
+decor,decor_soda_can,decor.decor_soda_can,Fizzy Soda,common,toys_fun,,1.00,item_tier_1
+decor,decor_sorbetes_cart,decor.decor_sorbetes_cart,Sorbetes Cart,rare,pinoy_life,,2.00,item_tier_2
+decor,decor_specimen_jar,decor.decor_specimen_jar,Specimen Jar,rare,zombie_outbreak,,2.00,item_tier_2
+decor,decor_spellbook,decor.decor_spellbook,Spellbook,rare,magical_sparkle,,2.00,item_tier_2
+decor,decor_spinning_top,decor.decor_spinning_top,Spinning Top,common,toys_fun,,1.00,item_tier_1
+decor,decor_succulent_tray,decor.decor_succulent_tray,Succulent Tray,common,nature_garden,,1.00,item_tier_1
+decor,decor_sunflower_vase,decor.decor_sunflower_vase,Sunflower Vase,common,nature_garden,,1.00,item_tier_1
+decor,decor_sungka,decor.decor_sungka,Sungka Board,rare,pinoy_life,,2.00,item_tier_2
+decor,decor_supply_crate,decor.decor_supply_crate,Supply Crate,common,military_classic,,1.00,item_tier_1
+decor,decor_sushi_board,decor.decor_sushi_board,Sushi Board,rare,great_wave,,2.00,item_tier_2
+decor,decor_synth,decor.decor_synth,Little Synth,epic,synthwave,,3.00,item_tier_3
+decor,decor_tabletop_tree,decor.decor_tabletop_tree,Tabletop Christmas Tree,rare,christmas,christmas,2.00,item_tier_2
+decor,decor_taho_cup,decor.decor_taho_cup,Taho Cup,common,pinoy_life,,1.00,item_tier_1
+decor,decor_tangerines,decor.decor_tangerines,Lucky Tangerines,common,lunar_new_year,lunar_new_year,1.00,item_tier_1
+decor,decor_tea_set,decor.decor_tea_set,Tea Cup & Saucer,common,classics,,1.00,item_tier_1
+decor,decor_terrarium,decor.decor_terrarium,Terrarium,rare,nature_garden,,2.00,item_tier_2
+decor,decor_toy_soldiers,decor.decor_toy_soldiers,Toy Soldier Squad,rare,military_classic,,2.00,item_tier_2
+decor,decor_toy_train,decor.decor_toy_train,Toy Train,epic,toys_fun,,3.00,item_tier_3
+decor,decor_treasure_scroll,decor.decor_treasure_scroll,Treasure Map Scroll,rare,treasure_seas,,2.00,item_tier_2
+decor,decor_tricycle_toy,decor.decor_tricycle_toy,Tricycle Toy,rare,pinoy_life,,2.00,item_tier_2
+decor,decor_trophy_shelf,decor.decor_trophy_shelf,Trophy Shelf,epic,royal_gold,,3.00,item_tier_3
+decor,decor_tulips,decor.decor_tulips,Tulips,common,nature_garden,,1.00,item_tier_1
+decor,decor_turon_plate,decor.decor_turon_plate,Turon Plate,common,pinoy_life,,1.00,item_tier_1
+decor,decor_turtle_tank,decor.decor_turtle_tank,Turtle Tank,rare,ocean_water,,2.00,item_tier_2
+decor,decor_typewriter,decor.decor_typewriter,Typewriter,rare,classics,,2.00,item_tier_2
+decor,decor_ufo_lamp,decor.decor_ufo_lamp,UFO Lamp,rare,space_opera,,2.00,item_tier_2
+entrance,entrance_bats,entrance.entrance_bats,Bat Swarm,rare,halloween,halloween,2.00,item_tier_2
+entrance,entrance_beam,entrance.entrance_beam,Beam Down,epic,space_opera,,3.00,item_tier_3
+entrance,entrance_blade,entrance.entrance_blade,Blade Flash,epic,samurai_ronin,,3.00,item_tier_3
+entrance,entrance_bloom,entrance.entrance_bloom,Blossom Bloom,common,sakura_blossom,,1.00,item_tier_1
+entrance,entrance_bounce,entrance.entrance_bounce,Bouncy Drop,common,toys_fun,,1.00,item_tier_1
+entrance,entrance_bubble,entrance.entrance_bubble,Bubble Float,common,cute_candy,,1.00,item_tier_1
+entrance,entrance_cannon,entrance.entrance_cannon,Cannon Volley,epic,treasure_seas,,3.00,item_tier_3
+entrance,entrance_clockwork,entrance.entrance_clockwork,Clockwork Wind-Up,rare,steampunk,,2.00,item_tier_2
+entrance,entrance_coffin,entrance.entrance_coffin,Coffin Rise,rare,spooky,,2.00,item_tier_2
+entrance,entrance_coin_toss,entrance.entrance_coin_toss,Coin Toss,rare,royal_gold,,2.00,item_tier_2
+entrance,entrance_comet,entrance.entrance_comet,Meteor Landing,legendary,space_opera,,5.00,item_tier_5
+entrance,entrance_dig,entrance.entrance_dig,Dig Out,rare,kaiju_attack,,2.00,item_tier_2
+entrance,entrance_dragon,entrance.entrance_dragon,Dragon Flyover,legendary,fantasy_kingdom,,5.00,item_tier_5
+entrance,entrance_drop,entrance.entrance_drop,Drop In,common,classics,,0.00,free
+entrance,entrance_drop_pods,entrance.entrance_drop_pods,Drop Pods,epic,giant_robots,,3.00,item_tier_3
+entrance,entrance_fireflies,entrance.entrance_fireflies,Firefly Gathering,rare,philippine_myths,,2.00,item_tier_2
+entrance,entrance_grave,entrance.entrance_grave,Grave Rise,rare,zombie_outbreak,,2.00,item_tier_2
+entrance,entrance_hearts,entrance.entrance_hearts,Love Drop,rare,valentines,valentines,2.00,item_tier_2
+entrance,entrance_hologram,entrance.entrance_hologram,Hologram Boot-Up,epic,cyber_neon,,3.00,item_tier_3
+entrance,entrance_ice_slide,entrance.entrance_ice_slide,Ice Slide,rare,ice_snow,,2.00,item_tier_2
+entrance,entrance_jeepney,entrance.entrance_jeepney,Jeepney Drop-Off,legendary,pinoy_life,,5.00,item_tier_5
+entrance,entrance_koi,entrance.entrance_koi,Koi Leap,rare,great_wave,,2.00,item_tier_2
+entrance,entrance_lanterns,entrance.entrance_lanterns,Lantern Rise,rare,lunar_new_year,lunar_new_year,2.00,item_tier_2
+entrance,entrance_lasso,entrance.entrance_lasso,Lasso Round-Up,rare,wild_west,,2.00,item_tier_2
+entrance,entrance_magic_circle,entrance.entrance_magic_circle,Magic Circle,epic,magical_sparkle,,3.00,item_tier_3
+entrance,entrance_march,entrance.entrance_march,March In,rare,military_classic,,2.00,item_tier_2
+entrance,entrance_olympus,entrance.entrance_olympus,Cloud Descent,rare,greek_gods,,2.00,item_tier_2
+entrance,entrance_parachute,entrance.entrance_parachute,Parachute Drop,rare,sky_weather,,2.00,item_tier_2
+entrance,entrance_parol,entrance.entrance_parol,Parol Descent,rare,christmas,christmas,2.00,item_tier_2
+entrance,entrance_party,entrance.entrance_party,Pop-Out Party,common,toys_fun,,1.00,item_tier_1
+entrance,entrance_pixel,entrance.entrance_pixel,Pixel Spawn,common,arcade_8bit,,1.00,item_tier_1
+entrance,entrance_power_surge,entrance.entrance_power_surge,Power Surge,epic,anime_power,,3.00,item_tier_3
+entrance,entrance_rappel,entrance.entrance_rappel,Chopper Rappel,epic,military_classic,,3.00,item_tier_3
+entrance,entrance_rise,entrance.entrance_rise,Rise Up,common,nature_garden,,1.00,item_tier_1
+entrance,entrance_sand,entrance.entrance_sand,Sand Swirl,rare,ancient_egypt,,2.00,item_tier_2
+entrance,entrance_saucer,entrance.entrance_saucer,Flying Saucer,legendary,space_opera,,5.00,item_tier_5
+entrance,entrance_skate,entrance.entrance_skate,Skate In,rare,street_graffiti,,2.00,item_tier_2
+entrance,entrance_smoke,entrance.entrance_smoke,Smoke Bomb,rare,ninja_clan,,2.00,item_tier_2
+entrance,entrance_snow,entrance.entrance_snow,Snow Drift,rare,christmas,christmas,2.00,item_tier_2
+entrance,entrance_spin,entrance.entrance_spin,Spin In,rare,anime_power,,2.00,item_tier_2
+entrance,entrance_splash,entrance.entrance_splash,Splash Down,common,ocean_water,,1.00,item_tier_1
+entrance,entrance_stage_lift,entrance.entrance_stage_lift,Stage Lift,rare,concert_stage,,2.00,item_tier_2
+entrance,entrance_stamp,entrance.entrance_stamp,Comic Stamp,rare,comic_hero,,2.00,item_tier_2
+entrance,entrance_sunburst,entrance.entrance_sunburst,Sunburst Salute,rare,kalayaan,kalayaan,2.00,item_tier_2
+entrance,entrance_thunder,entrance.entrance_thunder,Thunder Call,epic,norse_vikings,,3.00,item_tier_3
+entrance,entrance_volcano,entrance.entrance_volcano,Volcano Launch,epic,lava_fire,,3.00,item_tier_3
+entrance,entrance_warp,entrance.entrance_warp,Warp In,epic,cyber_neon,,3.00,item_tier_3
+finale,finale_airship,finale.finale_airship,Airship Flyby,epic,steampunk,,3.00,item_tier_3
+finale,finale_aurora,finale.finale_aurora,Northern Lights,epic,ice_snow,,3.00,item_tier_3
+finale,finale_autumn_wind,finale.finale_autumn_wind,Autumn Wind,rare,thanksgiving,thanksgiving,2.00,item_tier_2
+finale,finale_balloons,finale.finale_balloons,Balloon Release,common,cute_candy,,1.00,item_tier_1
+finale,finale_banderitas,finale.finale_banderitas,Banderitas,rare,fiesta,fiesta,2.00,item_tier_2
+finale,finale_banners,finale.finale_banners,Royal Banners,rare,fantasy_kingdom,,2.00,item_tier_2
+finale,finale_beach_balls,finale.finale_beach_balls,Beach Balls,rare,summer,summer,2.00,item_tier_2
+finale,finale_blossom_storm,finale.finale_blossom_storm,Blossom Storm,rare,sakura_blossom,,2.00,item_tier_2
+finale,finale_breakdance,finale.finale_breakdance,Breakdance Battle,epic,street_graffiti,,3.00,item_tier_3
+finale,finale_bubble_party,finale.finale_bubble_party,Bubble Party,common,cute_candy,,1.00,item_tier_1
+finale,finale_comic_pow,finale.finale_comic_pow,POW! WOW!,rare,comic_hero,,2.00,item_tier_2
+finale,finale_confetti,finale.finale_confetti,Confetti Cannons,common,toys_fun,,1.00,item_tier_1
+finale,finale_conga,finale.finale_conga,Conga Line,rare,concert_stage,,2.00,item_tier_2
+finale,finale_coronation,finale.finale_coronation,Coronation,legendary,royal_gold,,5.00,item_tier_5
+finale,finale_disco,finale.finale_disco,Disco Ball,epic,synthwave,,3.00,item_tier_3
+finale,finale_dragon_dance,finale.finale_dragon_dance,Dragon Dance,epic,lunar_new_year,lunar_new_year,3.00,item_tier_3
+finale,finale_fireflies,finale.finale_fireflies,Firefly Lights,rare,philippine_myths,,2.00,item_tier_2
+finale,finale_fireworks,finale.finale_fireworks,Fireworks,rare,sky_weather,,2.00,item_tier_2
+finale,finale_fizz,finale.finale_fizz,Sparkle Fizz,rare,royal_gold,,2.00,item_tier_2
+finale,finale_full_moon,finale.finale_full_moon,Full Moon,rare,spooky,,2.00,item_tier_2
+finale,finale_garden,finale.finale_garden,Garden Bloom,rare,nature_garden,,2.00,item_tier_2
+finale,finale_ghost_parade,finale.finale_ghost_parade,Ghost Parade,rare,halloween,halloween,2.00,item_tier_2
+finale,finale_gift_pop,finale.finale_gift_pop,Gift Pop,rare,christmas,christmas,2.00,item_tier_2
+finale,finale_hat_toss,finale.finale_hat_toss,Hat Toss,common,wild_west,,1.00,item_tier_1
+finale,finale_high_score,finale.finale_high_score,High Score,rare,arcade_8bit,,2.00,item_tier_2
+finale,finale_jump,finale.finale_jump,Victory Hop,common,classics,,0.00,free
+finale,finale_kaiju_stomp,finale.finale_kaiju_stomp,Giant Footsteps,epic,kaiju_attack,,3.00,item_tier_3
+finale,finale_laurel,finale.finale_laurel,Laurel Crown,rare,greek_gods,,2.00,item_tier_2
+finale,finale_love_rain,finale.finale_love_rain,Love Rain,rare,valentines,valentines,2.00,item_tier_2
+finale,finale_medal,finale.finale_medal,Medal Ceremony,rare,military_classic,,2.00,item_tier_2
+finale,finale_midnight,finale.finale_midnight,Midnight Countdown,rare,new_year,new_year,2.00,item_tier_2
+finale,finale_neon_sign,finale.finale_neon_sign,Neon Victory,epic,cyber_neon,,3.00,item_tier_3
+finale,finale_paper_planes,finale.finale_paper_planes,Paper Planes,common,sky_weather,,1.00,item_tier_1
+finale,finale_parade,finale.finale_parade,Victory Parade,rare,military_classic,,2.00,item_tier_2
+finale,finale_pinata,finale.finale_pinata,Piñata Smash,epic,toys_fun,,3.00,item_tier_3
+finale,finale_power_aura,finale.finale_power_aura,Power Aura,epic,anime_power,,3.00,item_tier_3
+finale,finale_pumpkin_patch,finale.finale_pumpkin_patch,Pumpkin Patch,rare,halloween,halloween,2.00,item_tier_2
+finale,finale_pyramid,finale.finale_pyramid,Golden Pyramid,epic,ancient_egypt,,3.00,item_tier_3
+finale,finale_rainbow,finale.finale_rainbow,Rainbow Arc,epic,magical_sparkle,,3.00,item_tier_3
+finale,finale_red_envelopes,finale.finale_red_envelopes,Red Envelopes,rare,lunar_new_year,lunar_new_year,2.00,item_tier_2
+finale,finale_snowman,finale.finale_snowman,Snowman Build,epic,christmas,christmas,3.00,item_tier_3
+finale,finale_sun_and_stars,finale.finale_sun_and_stars,Sun and Stars,rare,kalayaan,kalayaan,2.00,item_tier_2
+finale,finale_supernova,finale.finale_supernova,Supernova,legendary,space_opera,,5.00,item_tier_5
+finale,finale_take_a_bow,finale.finale_take_a_bow,Take a Bow,common,classics,,1.00,item_tier_1
+finale,finale_thunder,finale.finale_thunder,Thunder Strike,epic,norse_vikings,,3.00,item_tier_3
+finale,finale_tinikling,finale.finale_tinikling,Tinikling,epic,pinoy_life,,3.00,item_tier_3
+finale,finale_treasure,finale.finale_treasure,Treasure Chest,epic,treasure_seas,,3.00,item_tier_3
+finale,finale_trophy,finale.finale_trophy,Trophy Rise,epic,royal_gold,,3.00,item_tier_3
+finale,finale_vanish,finale.finale_vanish,Smoke and Shadows,rare,ninja_clan,,2.00,item_tier_2
+finale,finale_volcano,finale.finale_volcano,Volcano Eruption,epic,lava_fire,,3.00,item_tier_3
+finale,finale_wave,finale.finale_wave,Stadium Wave,rare,concert_stage,,2.00,item_tier_2
+finale,finale_whale,finale.finale_whale,Whale Breach,legendary,ocean_water,,5.00,item_tier_5
+finale,finale_zombie_shuffle,finale.finale_zombie_shuffle,Zombie Shuffle,rare,zombie_outbreak,,2.00,item_tier_2
+glow,glow_aurora,glow.glow_aurora,Aurora Curtain,legendary,ice_snow,,4.00,item_tier_4
+glow,glow_balete_vines,glow.glow_balete_vines,Balete Vines,rare,philippine_myths,,2.00,item_tier_2
+glow,glow_bamboo,glow.glow_bamboo,Bamboo Fence,rare,samurai_ronin,,2.00,item_tier_2
+glow,glow_banderitas,glow.glow_banderitas,Fiesta Banderitas,rare,fiesta,fiesta,2.00,item_tier_2
+glow,glow_banig,glow.glow_banig,Banig Weave,rare,pinoy_life,,2.00,item_tier_2
+glow,glow_battlements,glow.glow_battlements,Castle Battlements,epic,fantasy_kingdom,,3.00,item_tier_3
+glow,glow_candy_rail,glow.glow_candy_rail,Candy Cane Rail,rare,cute_candy,,2.00,item_tier_2
+glow,glow_caution,glow.glow_caution,Caution Tape,common,kaiju_attack,,1.00,item_tier_1
+glow,glow_christmas_lights,glow.glow_christmas_lights,Christmas Lights,epic,christmas,christmas,3.00,item_tier_3
+glow,glow_circuit,glow.glow_circuit,Circuit Trace,rare,cyber_neon,,2.00,item_tier_2
+glow,glow_divine,glow.glow_divine,Halo Rim,epic,greek_gods,,3.00,item_tier_3
+glow,glow_electric,glow.glow_electric,Electric Fence,epic,sky_weather,,3.00,item_tier_3
+glow,glow_equalizer,glow.glow_equalizer,Equalizer,epic,synthwave,,3.00,item_tier_3
+glow,glow_fiesta_confetti,glow.glow_fiesta_confetti,Fiesta Lights,rare,fiesta,fiesta,2.00,item_tier_2
+glow,glow_fire,glow.glow_fire,Inferno Edge,rare,lava_fire,,2.00,item_tier_2
+glow,glow_firefly_edge,glow.glow_firefly_edge,Firefly Edge,rare,philippine_myths,,2.00,item_tier_2
+glow,glow_frost,glow.glow_frost,Frostbound,rare,ice_snow,,2.00,item_tier_2
+glow,glow_ghostly,glow.glow_ghostly,Ghostly Mist,epic,spooky,,3.00,item_tier_3
+glow,glow_golden_halo,glow.glow_golden_halo,Golden Halo,legendary,greek_gods,,4.00,item_tier_4
+glow,glow_golden_sands,glow.glow_golden_sands,Golden Sands,rare,ancient_egypt,,2.00,item_tier_2
+glow,glow_graveyard,glow.glow_graveyard,Graveyard Gate,rare,spooky,,2.00,item_tier_2
+glow,glow_greek_key,glow.glow_greek_key,Greek Key,rare,greek_gods,,2.00,item_tier_2
+glow,glow_halftone,glow.glow_halftone,Halftone Pop,rare,comic_hero,,2.00,item_tier_2
+glow,glow_hex_shield,glow.glow_hex_shield,Hex Shield,epic,giant_robots,,3.00,item_tier_3
+glow,glow_icicles,glow.glow_icicles,Icicles,rare,ice_snow,,2.00,item_tier_2
+glow,glow_jeepney_chrome,glow.glow_jeepney_chrome,Jeepney Chrome,epic,pinoy_life,,3.00,item_tier_3
+glow,glow_kalayaan,glow.glow_kalayaan,Bayanihan Rim,epic,kalayaan,kalayaan,3.00,item_tier_3
+glow,glow_lava,glow.glow_lava,Lava Flow,legendary,lava_fire,,4.00,item_tier_4
+glow,glow_lit_fuse,glow.glow_lit_fuse,Lit Fuse,epic,new_year,new_year,3.00,item_tier_3
+glow,glow_lucky_lanterns,glow.glow_lucky_lanterns,Lucky Lanterns,epic,lunar_new_year,lunar_new_year,3.00,item_tier_3
+glow,glow_lucky_red,glow.glow_lucky_red,Lucky Fire,epic,lunar_new_year,lunar_new_year,3.00,item_tier_3
+glow,glow_marquee,glow.glow_marquee,Marquee Lights,rare,concert_stage,,2.00,item_tier_2
+glow,glow_meadow,glow.glow_meadow,Meadow Grass,common,nature_garden,,1.00,item_tier_1
+glow,glow_neon,glow.glow_neon,Neon Tube,epic,cyber_neon,,3.00,item_tier_3
+glow,glow_new_year_gold,glow.glow_new_year_gold,Golden Countdown,epic,new_year,new_year,3.00,item_tier_3
+glow,glow_paint_drips,glow.glow_paint_drips,Paint Drips,rare,street_graffiti,,2.00,item_tier_2
+glow,glow_parol_lights,glow.glow_parol_lights,Parol Lights,epic,christmas,christmas,3.00,item_tier_3
+glow,glow_pastel_ribbon,glow.glow_pastel_ribbon,Pastel Ribbon,epic,magical_sparkle,,3.00,item_tier_3
+glow,glow_piano,glow.glow_piano,Piano Keys,epic,concert_stage,,3.00,item_tier_3
+glow,glow_picket,glow.glow_picket,Picket Fence,common,classics,,1.00,item_tier_1
+glow,glow_pixel_blaze,glow.glow_pixel_blaze,8-Bit Blaze,rare,arcade_8bit,,2.00,item_tier_2
+glow,glow_rainbow,glow.glow_rainbow,Rainbow Rim,legendary,cute_candy,,4.00,item_tier_4
+glow,glow_rolling_surf,glow.glow_rolling_surf,Rolling Surf,epic,great_wave,,3.00,item_tier_3
+glow,glow_sakura,glow.glow_sakura,Sakura Breeze,rare,sakura_blossom,,2.00,item_tier_2
+glow,glow_searchlights,glow.glow_searchlights,Searchlights,epic,military_classic,,3.00,item_tier_3
+glow,glow_shadow,glow.glow_shadow,Shadow Veil,epic,ninja_clan,,3.00,item_tier_3
+glow,glow_ships_rope,glow.glow_ships_rope,Ship's Rope,common,treasure_seas,,1.00,item_tier_1
+glow,glow_snowbank,glow.glow_snowbank,Snowbank,common,christmas,christmas,1.00,item_tier_1
+glow,glow_stage_neon,glow.glow_stage_neon,Stage Neon,epic,concert_stage,,3.00,item_tier_3
+glow,glow_starlight,glow.glow_starlight,Starlight,epic,space_opera,,3.00,item_tier_3
+glow,glow_steam_vent,glow.glow_steam_vent,Steam Vents,rare,steampunk,,2.00,item_tier_2
+glow,glow_sunset_laser,glow.glow_sunset_laser,Sunset Laser,epic,synthwave,,3.00,item_tier_3
+glow,glow_thruster,glow.glow_thruster,Thruster Row,epic,giant_robots,,3.00,item_tier_3
+glow,glow_toxic,glow.glow_toxic,Toxic Ooze,rare,zombie_outbreak,,2.00,item_tier_2
+glow,glow_toxic_ooze,glow.glow_toxic_ooze,Bubbling Goo,rare,zombie_outbreak,,2.00,item_tier_2
+glow,glow_treasure_gold,glow.glow_treasure_gold,Gilded Rail,rare,treasure_seas,,2.00,item_tier_2
+glow,glow_valentine_hearts,glow.glow_valentine_hearts,Heartbeat,rare,valentines,valentines,2.00,item_tier_2
+glow,glow_warp_field,glow.glow_warp_field,Warp Field,epic,space_opera,,3.00,item_tier_3
+glow,none,glow.none,No glow,common,classics,,0.00,free
+icons,bugs,icons.bugs,Garden Bugs,rare,nature_garden,,2.00,item_tier_2
+icons,candy,icons.candy,Candy Land,rare,cute_candy,,2.00,item_tier_2
+icons,cards,icons.cards,Card Sharp,rare,royal_gold,,2.00,item_tier_2
+icons,chess,icons.chess,Grandmaster,rare,classics,,2.00,item_tier_2
+icons,classic,icons.classic,Classic Enamel,common,classics,,0.00,free
+icons,crown,icons.crown,Crown Jewels,legendary,royal_gold,,4.00,item_tier_4
+icons,dinos,icons.dinos,Dino Park,rare,toys_fun,,2.00,item_tier_2
+icons,egypt,icons.egypt,Ancient Egypt,epic,ancient_egypt,,3.00,item_tier_3
+icons,fantasy,icons.fantasy,Dragons & Wizards,epic,fantasy_kingdom,,3.00,item_tier_3
+icons,frost,icons.frost,Ice Age,rare,ice_snow,,2.00,item_tier_2
+icons,fruit,icons.fruit,Fruit Basket,common,summer,summer,1.00,item_tier_1
+icons,halloween,icons.halloween,Halloween Monsters,rare,spooky,,2.00,item_tier_2
+icons,harvest,icons.harvest,Harvest Time,common,thanksgiving,thanksgiving,1.00,item_tier_1
+icons,hearts,icons.hearts,Sweethearts,rare,valentines,valentines,2.00,item_tier_2
+icons,heroes,icons.heroes,Super Squad,epic,comic_hero,,3.00,item_tier_3
+icons,knights,icons.knights,Medieval Knights,rare,fantasy_kingdom,,2.00,item_tier_2
+icons,lunar,icons.lunar,Lucky Lanterns,epic,lunar_new_year,lunar_new_year,3.00,item_tier_3
+icons,mecha,icons.mecha,Robots & Mecha,epic,giant_robots,,3.00,item_tier_3
+icons,music,icons.music,Rock Stars,rare,concert_stage,,2.00,item_tier_2
+icons,neon,icons.neon,Neon Glyphs,rare,cyber_neon,,2.00,item_tier_2
+icons,ocean,icons.ocean,Deep Sea,rare,ocean_water,,2.00,item_tier_2
+icons,olympus,icons.olympus,Olympus,epic,greek_gods,,3.00,item_tier_3
+icons,outbreak,icons.outbreak,Outbreak,rare,zombie_outbreak,,2.00,item_tier_2
+icons,pasko,icons.pasko,Pasko Parol,epic,christmas,christmas,3.00,item_tier_3
+icons,pets,icons.pets,Pet Pals,common,cute_candy,,1.00,item_tier_1
+icons,pinoy,icons.pinoy,Buhay Pinoy,epic,pinoy_life,,3.00,item_tier_3
+icons,pirates,icons.pirates,Pirate Crew,epic,treasure_seas,,3.00,item_tier_3
+icons,pixel,icons.pixel,8-Bit Quest,rare,arcade_8bit,,2.00,item_tier_2
+icons,retro,icons.retro,Retro Sunset,epic,synthwave,,3.00,item_tier_3
+icons,safari,icons.safari,Wild Safari,rare,nature_garden,,2.00,item_tier_2
+icons,samurai,icons.samurai,Samurai & Ninja,epic,samurai_ronin,,3.00,item_tier_3
+icons,space,icons.space,Space Fleet,epic,space_opera,,3.00,item_tier_3
+icons,sports,icons.sports,Sports Day,common,toys_fun,,1.00,item_tier_1
+icons,steam,icons.steam,Clockwork,legendary,steampunk,,4.00,item_tier_4
+icons,street,icons.street,Street Art,rare,street_graffiti,,2.00,item_tier_2
+icons,toys,icons.toys,Toy Chest,common,toys_fun,,1.00,item_tier_1
+icons,vikings,icons.vikings,Vikings,rare,norse_vikings,,2.00,item_tier_2
+icons,volcano,icons.volcano,Volcano Island,rare,lava_fire,,2.00,item_tier_2
+icons,weather,icons.weather,Wild Weather,rare,sky_weather,,2.00,item_tier_2
+icons,wildwest,icons.wildwest,Wild West,rare,wild_west,,2.00,item_tier_2
+icons,zodiac,icons.zodiac,Mystic Zodiac,epic,magical_sparkle,,3.00,item_tier_3
+kill,classic,kill.classic,Comic Burst,common,classics,,0.00,free
+kill,kill_airstrike,kill.kill_airstrike,Airstrike,legendary,military_classic,,4.00,item_tier_4
+kill,kill_anvil_drop,kill.kill_anvil_drop,Anvil Drop,rare,comic_hero,,2.00,item_tier_2
+kill,kill_bakunawa,kill.kill_bakunawa,Bakunawa Rise,legendary,philippine_myths,,4.00,item_tier_4
+kill,kill_balete_roots,kill.kill_balete_roots,Balete Roots,legendary,philippine_myths,,4.00,item_tier_4
+kill,kill_bazooka,kill.kill_bazooka,Bazooka Blast,epic,giant_robots,,3.00,item_tier_3
+kill,kill_black_hole,kill.kill_black_hole,Black Hole,legendary,space_opera,,4.00,item_tier_4
+kill,kill_bowling,kill.kill_bowling,Bowling Strike,rare,classics,,2.00,item_tier_2
+kill,kill_boxing_glove,kill.kill_boxing_glove,Spring Punch,rare,comic_hero,,2.00,item_tier_2
+kill,kill_bubble_trap,kill.kill_bubble_trap,Bubble Trap,rare,magical_sparkle,,2.00,item_tier_2
+kill,kill_catapult,kill.kill_catapult,Catapult,rare,fantasy_kingdom,,2.00,item_tier_2
+kill,kill_coffin_snap,kill.kill_coffin_snap,Coffin Snap,epic,spooky,,3.00,item_tier_3
+kill,kill_confetti,kill.kill_confetti,Party Confetti,common,toys_fun,,1.00,item_tier_1
+kill,kill_cork_gun,kill.kill_cork_gun,Cork Pop Gun,common,toys_fun,,1.00,item_tier_1
+kill,kill_cotton_candy,kill.kill_cotton_candy,Cotton Candy Cloud,common,cute_candy,,1.00,item_tier_1
+kill,kill_cupid_arrow,kill.kill_cupid_arrow,Cupid's Arrow,rare,valentines,valentines,2.00,item_tier_2
+kill,kill_dragon_breath,kill.kill_dragon_breath,Dragon Breath,legendary,fantasy_kingdom,,4.00,item_tier_4
+kill,kill_dynamite,kill.kill_dynamite,Dynamite Fuse,epic,wild_west,,3.00,item_tier_3
+kill,kill_earth_shaman,kill.kill_earth_shaman,Earth Shaman,legendary,nature_garden,,4.00,item_tier_4
+kill,kill_energy_disc,kill.kill_energy_disc,Energy Disc,epic,anime_power,,3.00,item_tier_3
+kill,kill_fan_gust,kill.kill_fan_gust,Paper Fan Gust,common,sakura_blossom,,1.00,item_tier_1
+kill,kill_fire_explosion,kill.kill_fire_explosion,Fire Explosion,rare,lava_fire,,2.00,item_tier_2
+kill,kill_firecracker,kill.kill_firecracker,Firecracker String,rare,new_year,new_year,2.00,item_tier_2
+kill,kill_freeze_ray,kill.kill_freeze_ray,Freeze Ray,rare,ice_snow,,2.00,item_tier_2
+kill,kill_game_over,kill.kill_game_over,Game Over,epic,arcade_8bit,,3.00,item_tier_3
+kill,kill_ghost,kill.kill_ghost,Spooky Ghost,rare,spooky,,2.00,item_tier_2
+kill,kill_ghost_pop,kill.kill_ghost_pop,BOO!,epic,halloween,halloween,3.00,item_tier_3
+kill,kill_giant_stomp,kill.kill_giant_stomp,Giant Stomp,legendary,kaiju_attack,,4.00,item_tier_4
+kill,kill_gift_box,kill.kill_gift_box,Surprise Present,epic,christmas,christmas,3.00,item_tier_3
+kill,kill_glitch_out,kill.kill_glitch_out,Glitch Out,epic,cyber_neon,,3.00,item_tier_3
+kill,kill_gold_rush,kill.kill_gold_rush,Gold Rush,legendary,royal_gold,,4.00,item_tier_4
+kill,kill_grave_grab,kill.kill_grave_grab,Grave Grab,epic,zombie_outbreak,,3.00,item_tier_3
+kill,kill_heartbreaker,kill.kill_heartbreaker,Heartbreaker,epic,valentines,valentines,3.00,item_tier_3
+kill,kill_ice_shatter,kill.kill_ice_shatter,Ice Shatter,rare,ice_snow,,2.00,item_tier_2
+kill,kill_jack_in_box,kill.kill_jack_in_box,Jack-in-the-Box,common,toys_fun,,1.00,item_tier_1
+kill,kill_jeepney_rush,kill.kill_jeepney_rush,Jeepney Rush,legendary,pinoy_life,,4.00,item_tier_4
+kill,kill_ka_boom,kill.kill_ka_boom,KA-BOOM!,rare,comic_hero,,2.00,item_tier_2
+kill,kill_katana_draw,kill.kill_katana_draw,Katana Draw,epic,samurai_ronin,,3.00,item_tier_3
+kill,kill_kraken,kill.kill_kraken,Kraken Grab,legendary,treasure_seas,,4.00,item_tier_4
+kill,kill_laser_disc,kill.kill_laser_disc,Laser Disc,rare,synthwave,,2.00,item_tier_2
+kill,kill_laser_grid,kill.kill_laser_grid,Laser Grid,epic,cyber_neon,,3.00,item_tier_3
+kill,kill_lightning_strike,kill.kill_lightning_strike,Lightning Strike,epic,greek_gods,,3.00,item_tier_3
+kill,kill_lion_dance,kill.kill_lion_dance,Lion Dance,legendary,lunar_new_year,lunar_new_year,4.00,item_tier_4
+kill,kill_lump_of_coal,kill.kill_lump_of_coal,Lump of Coal,rare,christmas,christmas,2.00,item_tier_2
+kill,kill_magnifier,kill.kill_magnifier,Sunny Magnifier,rare,sky_weather,,2.00,item_tier_2
+kill,kill_meteor_call,kill.kill_meteor_call,Meteor Call,epic,space_opera,,3.00,item_tier_3
+kill,kill_mic_drop,kill.kill_mic_drop,Mic Drop,epic,concert_stage,,3.00,item_tier_3
+kill,kill_mummy_wrap,kill.kill_mummy_wrap,Mummy Wrap,epic,ancient_egypt,,3.00,item_tier_3
+kill,kill_ninja_slash,kill.kill_ninja_slash,Ninja Slash,epic,ninja_clan,,3.00,item_tier_3
+kill,kill_orbital_laser,kill.kill_orbital_laser,Orbital Laser,legendary,space_opera,,4.00,item_tier_4
+kill,kill_overdrive_beam,kill.kill_overdrive_beam,Overdrive Beam,legendary,anime_power,,4.00,item_tier_4
+kill,kill_party_horn,kill.kill_party_horn,Party Horn,common,new_year,new_year,1.00,item_tier_1
+kill,kill_pirate_cannon,kill.kill_pirate_cannon,Pirate Cannon,rare,treasure_seas,,2.00,item_tier_2
+kill,kill_pixel_burst,kill.kill_pixel_burst,8-Bit Burst,common,arcade_8bit,,1.00,item_tier_1
+kill,kill_plasma_blade,kill.kill_plasma_blade,Plasma Blade,epic,space_opera,,3.00,item_tier_3
+kill,kill_pocket_wormhole,kill.kill_pocket_wormhole,Pocket Wormhole,legendary,space_opera,,4.00,item_tier_4
+kill,kill_quick_draw,kill.kill_quick_draw,Quick Draw,epic,wild_west,,3.00,item_tier_3
+kill,kill_rainbow_beam,kill.kill_rainbow_beam,Rainbow Beam,rare,magical_sparkle,,2.00,item_tier_2
+kill,kill_rapid_barrage,kill.kill_rapid_barrage,Rapid Barrage,epic,anime_power,,3.00,item_tier_3
+kill,kill_rocket_punch,kill.kill_rocket_punch,Rocket Punch,legendary,giant_robots,,4.00,item_tier_4
+kill,kill_sakura_burst,kill.kill_sakura_burst,Sakura Storm,epic,sakura_blossom,,3.00,item_tier_3
+kill,kill_scarab_swarm,kill.kill_scarab_swarm,Scarab Swarm,rare,ancient_egypt,,2.00,item_tier_2
+kill,kill_shuriken,kill.kill_shuriken,Shuriken Volley,rare,ninja_clan,,2.00,item_tier_2
+kill,kill_skate_ollie,kill.kill_skate_ollie,Skate Ollie,rare,street_graffiti,,2.00,item_tier_2
+kill,kill_snap_trap,kill.kill_snap_trap,Snap Trap,epic,nature_garden,,3.00,item_tier_3
+kill,kill_snowball_roll,kill.kill_snowball_roll,Snowball Roll,common,ice_snow,,1.00,item_tier_1
+kill,kill_solar_orb,kill.kill_solar_orb,Solar Orb,legendary,anime_power,,4.00,item_tier_4
+kill,kill_speaker_blast,kill.kill_speaker_blast,Speaker Blast,rare,concert_stage,,2.00,item_tier_2
+kill,kill_star_shower,kill.kill_star_shower,Star Shower,epic,magical_sparkle,,3.00,item_tier_3
+kill,kill_steam_cannon,kill.kill_steam_cannon,Steam Cannon,epic,steampunk,,3.00,item_tier_3
+kill,kill_stone_gaze,kill.kill_stone_gaze,Stone Gaze,epic,greek_gods,,3.00,item_tier_3
+kill,kill_storm_caller,kill.kill_storm_caller,Storm Caller,epic,norse_vikings,,3.00,item_tier_3
+kill,kill_tesla_coil,kill.kill_tesla_coil,Tesla Coil,rare,steampunk,,2.00,item_tier_2
+kill,kill_thunder_hammer,kill.kill_thunder_hammer,Thunder Hammer,legendary,norse_vikings,,4.00,item_tier_4
+kill,kill_tinikling,kill.kill_tinikling,Tinikling Clap,rare,fiesta,fiesta,2.00,item_tier_2
+kill,kill_tornado,kill.kill_tornado,Twister,epic,sky_weather,,3.00,item_tier_3
+kill,kill_toxic_splat,kill.kill_toxic_splat,Toxic Splat,rare,zombie_outbreak,,2.00,item_tier_2
+kill,kill_tsinelas,kill.kill_tsinelas,Tsinelas Throw,common,pinoy_life,,1.00,item_tier_1
+kill,kill_turkey_peck,kill.kill_turkey_peck,Turkey Peck,rare,thanksgiving,thanksgiving,2.00,item_tier_2
+kill,kill_ufo_abduction,kill.kill_ufo_abduction,UFO Abduction,legendary,space_opera,,4.00,item_tier_4
+kill,kill_volcano_pop,kill.kill_volcano_pop,Volcano Pop,epic,lava_fire,,3.00,item_tier_3
+kill,kill_wand_twinkle,kill.kill_wand_twinkle,Wand Twinkle,rare,magical_sparkle,,2.00,item_tier_2
+kill,kill_water_blaster,kill.kill_water_blaster,Water Blaster,common,summer,summer,1.00,item_tier_1
+kill,kill_wave_crash,kill.kill_wave_crash,Wave Crash,legendary,great_wave,,4.00,item_tier_4
+kill,kill_whirlpool,kill.kill_whirlpool,Whirlpool,epic,ocean_water,,3.00,item_tier_3
+kill,kill_witch_hex,kill.kill_witch_hex,Witch's Hex,epic,halloween,halloween,3.00,item_tier_3
+kill,kill_wizard_fireball,kill.kill_wizard_fireball,Wizard's Fireball,epic,fantasy_kingdom,,3.00,item_tier_3
+move,move_balloon,move.move_balloon,Balloon Float,rare,cute_candy,,2.00,item_tier_2
+move,move_black_hole,move.move_black_hole,Black Hole,legendary,space_opera,,4.00,item_tier_4
+move,move_blossom_breeze,move.move_blossom_breeze,Blossom Breeze,rare,sakura_blossom,,2.00,item_tier_2
+move,move_bounce,move.move_bounce,Bounce,common,toys_fun,,1.00,item_tier_1
+move,move_broom,move.move_broom,Broomstick,rare,halloween,halloween,2.00,item_tier_2
+move,move_cannon,move.move_cannon,Cannon Shot,epic,treasure_seas,,3.00,item_tier_3
+move,move_comet,move.move_comet,Comet Leap,legendary,space_opera,,4.00,item_tier_4
+move,move_commando,move.move_commando,Commando Crawl,rare,military_classic,,2.00,item_tier_2
+move,move_cupid_arrow,move.move_cupid_arrow,Cupid's Arrow,rare,valentines,valentines,2.00,item_tier_2
+move,move_firecracker,move.move_firecracker,Firecracker Hop,rare,new_year,new_year,2.00,item_tier_2
+move,move_firefly,move.move_firefly,Firefly Flit,rare,philippine_myths,,2.00,item_tier_2
+move,move_flip,move.move_flip,Front Flip,rare,comic_hero,,2.00,item_tier_2
+move,move_frog_leap,move.move_frog_leap,Frog Leap,common,nature_garden,,1.00,item_tier_1
+move,move_gallop,move.move_gallop,Knight's Gallop,common,fantasy_kingdom,,1.00,item_tier_1
+move,move_ghost_drift,move.move_ghost_drift,Ghost Drift,rare,halloween,halloween,2.00,item_tier_2
+move,move_glide,move.move_glide,Feather Glide,rare,sky_weather,,2.00,item_tier_2
+move,move_glitch,move.move_glitch,Glitch Step,epic,cyber_neon,,3.00,item_tier_3
+move,move_heart,move.move_heart,Heart Float,rare,valentines,valentines,2.00,item_tier_2
+move,move_hero_flight,move.move_hero_flight,Hero Flight,epic,comic_hero,,3.00,item_tier_3
+move,move_hop,move.move_hop,Hop,common,classics,,0.00,free
+move,move_hot_foot,move.move_hot_foot,Hot Foot,common,lava_fire,,1.00,item_tier_1
+move,move_hover,move.move_hover,Hover Disc,epic,cyber_neon,,3.00,item_tier_3
+move,move_jeepney,move.move_jeepney,Jeepney Ride,rare,pinoy_life,,2.00,item_tier_2
+move,move_jelly,move.move_jelly,Jelly Wobble,rare,cute_candy,,2.00,item_tier_2
+move,move_jump_jets,move.move_jump_jets,Jump Jets,epic,giant_robots,,3.00,item_tier_3
+move,move_koi_leap,move.move_koi_leap,Koi Leap,epic,great_wave,,3.00,item_tier_3
+move,move_lantern,move.move_lantern,Lantern Drift,rare,lunar_new_year,lunar_new_year,2.00,item_tier_2
+move,move_lion_dance,move.move_lion_dance,Lion Dance,rare,lunar_new_year,lunar_new_year,2.00,item_tier_2
+move,move_loop,move.move_loop,Loop-the-Loop,epic,sky_weather,,3.00,item_tier_3
+move,move_march,move.move_march,Quick March,common,military_classic,,1.00,item_tier_1
+move,move_mole,move.move_mole,Mole Burrow,rare,nature_garden,,2.00,item_tier_2
+move,move_moonwalk,move.move_moonwalk,Moonwalk Spin,epic,concert_stage,,3.00,item_tier_3
+move,move_neon_drift,move.move_neon_drift,Neon Drift,rare,synthwave,,2.00,item_tier_2
+move,move_ninja,move.move_ninja,Ninja Dash,epic,ninja_clan,,3.00,item_tier_3
+move,move_ollie,move.move_ollie,Skate Ollie,rare,street_graffiti,,2.00,item_tier_2
+move,move_phoenix,move.move_phoenix,Phoenix Dive,legendary,lava_fire,,4.00,item_tier_4
+move,move_pixel_steps,move.move_pixel_steps,8-Bit Steps,common,arcade_8bit,,1.00,item_tier_1
+move,move_pogo,move.move_pogo,Pogo Stick,common,toys_fun,,1.00,item_tier_1
+move,move_pole_vault,move.move_pole_vault,Pole Vault,rare,greek_gods,,2.00,item_tier_2
+move,move_power_up,move.move_power_up,Power-Up Leap,epic,anime_power,,3.00,item_tier_3
+move,move_quickdraw,move.move_quickdraw,Quickdraw Dash,epic,samurai_ronin,,3.00,item_tier_3
+move,move_rocket,move.move_rocket,Rocket Boost,epic,space_opera,,3.00,item_tier_3
+move,move_royal_bow,move.move_royal_bow,Royal Bow,rare,royal_gold,,2.00,item_tier_2
+move,move_sandstorm,move.move_sandstorm,Sandstorm Spin,rare,ancient_egypt,,2.00,item_tier_2
+move,move_shamble,move.move_shamble,Zombie Shamble,rare,zombie_outbreak,,2.00,item_tier_2
+move,move_skate,move.move_skate,Ice Skate,rare,ice_snow,,2.00,item_tier_2
+move,move_sleigh,move.move_sleigh,Sleigh Ride,rare,christmas,christmas,2.00,item_tier_2
+move,move_slide,move.move_slide,Slide,common,classics,,1.00,item_tier_1
+move,move_snowball,move.move_snowball,Snowball Roll,rare,christmas,christmas,2.00,item_tier_2
+move,move_spin,move.move_spin,Spin Jump,rare,anime_power,,2.00,item_tier_2
+move,move_stomp,move.move_stomp,Stomp,rare,kaiju_attack,,2.00,item_tier_2
+move,move_surf,move.move_surf,Surf's Up,rare,summer,summer,2.00,item_tier_2
+move,move_swirl,move.move_swirl,Swirl,rare,magical_sparkle,,2.00,item_tier_2
+move,move_teleport,move.move_teleport,Teleport Poof,epic,magical_sparkle,,3.00,item_tier_3
+move,move_thunder,move.move_thunder,Thunder Strike,legendary,norse_vikings,,4.00,item_tier_4
+move,move_tinikling,move.move_tinikling,Tinikling Steps,rare,pinoy_life,,2.00,item_tier_2
+move,move_tiptoe,move.move_tiptoe,Tiptoe Sneak,common,ninja_clan,,1.00,item_tier_1
+move,move_tumbleweed,move.move_tumbleweed,Tumbleweed Roll,common,wild_west,,1.00,item_tier_1
+move,move_waddle,move.move_waddle,Penguin Waddle,common,ice_snow,,1.00,item_tier_1
+move,move_wind_up,move.move_wind_up,Wind-Up Walk,rare,steampunk,,2.00,item_tier_2
+move,move_zigzag,move.move_zigzag,Zigzag,rare,arcade_8bit,,2.00,item_tier_2
+move,move_zip,move.move_zip,Cartoon Zip,epic,comic_hero,,3.00,item_tier_3
+shape,shape_acorn,shape.shape_acorn,Acorns,rare,thanksgiving,thanksgiving,2.00,item_tier_2
+shape,shape_arcade,shape.shape_arcade,Arcade Cabinets,epic,arcade_8bit,,3.00,item_tier_3
+shape,shape_bahay_kubo,shape.shape_bahay_kubo,Bahay Kubo,epic,pinoy_life,,3.00,item_tier_3
+shape,shape_banig,shape.shape_banig,Banig Tiles,common,pinoy_life,,1.00,item_tier_1
+shape,shape_bottle_cap,shape.shape_bottle_cap,Bottle Caps,common,toys_fun,,1.00,item_tier_1
+shape,shape_cassette,shape.shape_cassette,Mixtapes,rare,synthwave,,2.00,item_tier_2
+shape,shape_castle_turret,shape.shape_castle_turret,Castle Turrets,epic,fantasy_kingdom,,3.00,item_tier_3
+shape,shape_classic,shape.shape_classic,Classic Plaque,common,classics,,0.00,free
+shape,shape_cloud,shape.shape_cloud,Cloud Puffs,rare,sky_weather,,2.00,item_tier_2
+shape,shape_coin,shape.shape_coin,Commander's Coin,rare,military_classic,,2.00,item_tier_2
+shape,shape_column,shape.shape_column,Marble Columns,rare,greek_gods,,2.00,item_tier_2
+shape,shape_crown,shape.shape_crown,Royal Crowns,legendary,royal_gold,,4.00,item_tier_4
+shape,shape_dice,shape.shape_dice,Lucky Dice,common,toys_fun,,1.00,item_tier_1
+shape,shape_dog_tag,shape.shape_dog_tag,Dog Tags,rare,military_classic,,2.00,item_tier_2
+shape,shape_drum,shape.shape_drum,War Drums,epic,military_classic,,3.00,item_tier_3
+shape,shape_easter_egg,shape.shape_easter_egg,Painted Eggs,rare,summer,summer,2.00,item_tier_2
+shape,shape_gear,shape.shape_gear,Cog Gears,rare,steampunk,,2.00,item_tier_2
+shape,shape_gem,shape.shape_gem,Cut Gems,epic,royal_gold,,3.00,item_tier_3
+shape,shape_ghost,shape.shape_ghost,Sheet Ghosts,epic,spooky,,3.00,item_tier_3
+shape,shape_gingerbread,shape.shape_gingerbread,Gingerbread Folks,rare,christmas,christmas,2.00,item_tier_2
+shape,shape_guitar_pick,shape.shape_guitar_pick,Guitar Picks,common,concert_stage,,1.00,item_tier_1
+shape,shape_heart,shape.shape_heart,Hearts,epic,valentines,valentines,3.00,item_tier_3
+shape,shape_hex,shape.shape_hex,Hex Tokens,common,toys_fun,,1.00,item_tier_1
+shape,shape_lantern,shape.shape_lantern,Paper Lanterns,epic,sakura_blossom,,3.00,item_tier_3
+shape,shape_lava_rock,shape.shape_lava_rock,Lava Rocks,rare,lava_fire,,2.00,item_tier_2
+shape,shape_lucky_coin,shape.shape_lucky_coin,Lucky Coins,epic,lunar_new_year,lunar_new_year,3.00,item_tier_3
+shape,shape_macaron,shape.shape_macaron,Macarons,common,cute_candy,,1.00,item_tier_1
+shape,shape_mahjong,shape.shape_mahjong,Tile Rack,rare,toys_fun,,2.00,item_tier_2
+shape,shape_microchip,shape.shape_microchip,Microchips,rare,cyber_neon,,2.00,item_tier_2
+shape,shape_mochi,shape.shape_mochi,Jelly Mochi,epic,cute_candy,,3.00,item_tier_3
+shape,shape_mushroom,shape.shape_mushroom,Toadstools,epic,nature_garden,,3.00,item_tier_3
+shape,shape_ornament,shape.shape_ornament,Ornament Baubles,epic,christmas,christmas,3.00,item_tier_3
+shape,shape_paint_can,shape.shape_paint_can,Paint Cans,rare,street_graffiti,,2.00,item_tier_2
+shape,shape_parol,shape.shape_parol,Parol Stars,legendary,pinoy_life,,4.00,item_tier_4
+shape,shape_planet,shape.shape_planet,Ringed Planets,epic,space_opera,,3.00,item_tier_3
+shape,shape_pocket_watch,shape.shape_pocket_watch,Pocket Watches,epic,steampunk,,3.00,item_tier_3
+shape,shape_poker_chip,shape.shape_poker_chip,High Roller Chips,rare,toys_fun,,2.00,item_tier_2
+shape,shape_pumpkin,shape.shape_pumpkin,Pumpkins,epic,halloween,halloween,3.00,item_tier_3
+shape,shape_pyramid,shape.shape_pyramid,Pyramids,epic,ancient_egypt,,3.00,item_tier_3
+shape,shape_red_envelope,shape.shape_red_envelope,Lucky Envelopes,rare,lunar_new_year,lunar_new_year,2.00,item_tier_2
+shape,shape_robot_head,shape.shape_robot_head,Robot Heads,epic,giant_robots,,3.00,item_tier_3
+shape,shape_rune_stone,shape.shape_rune_stone,Rune Stones,rare,norse_vikings,,2.00,item_tier_2
+shape,shape_salakot,shape.shape_salakot,Salakot Hats,rare,pinoy_life,,2.00,item_tier_2
+shape,shape_seashell,shape.shape_seashell,Scallop Shells,rare,ocean_water,,2.00,item_tier_2
+shape,shape_sheriff_star,shape.shape_sheriff_star,Sheriff Stars,rare,wild_west,,2.00,item_tier_2
+shape,shape_shield,shape.shape_shield,Shield Crest,rare,fantasy_kingdom,,2.00,item_tier_2
+shape,shape_shuriken,shape.shape_shuriken,Shuriken,rare,ninja_clan,,2.00,item_tier_2
+shape,shape_snowflake,shape.shape_snowflake,Snowflakes,rare,ice_snow,,2.00,item_tier_2
+shape,shape_snowman,shape.shape_snowman,Snowmen,epic,christmas,christmas,3.00,item_tier_3
+shape,shape_speech_bubble,shape.shape_speech_bubble,Speech Bubbles,common,comic_hero,,1.00,item_tier_1
+shape,shape_star_charm,shape.shape_star_charm,Star Charms,rare,magical_sparkle,,2.00,item_tier_2
+shape,shape_sun_medallion,shape.shape_sun_medallion,Sun Medallions,rare,kalayaan,kalayaan,2.00,item_tier_2
+shape,shape_tent_card,shape.shape_tent_card,Field Cards,common,military_classic,,1.00,item_tier_1
+shape,shape_tombstone,shape.shape_tombstone,Tombstones,rare,zombie_outbreak,,2.00,item_tier_2
+shape,shape_toy_tank,shape.shape_toy_tank,Toy Tanks,epic,military_classic,,3.00,item_tier_3
+shape,shape_wish_orb,shape.shape_wish_orb,Wish Orbs,legendary,magical_sparkle,,4.00,item_tier_4
+taunt,alarm_clock,taunt.alarm_clock,Alarm Clock,common,classics,,1.00,item_tier_1
+taunt,anvil_drop,taunt.anvil_drop,Anvil Drop,epic,classics,,3.00,item_tier_3
+taunt,banana_peel,taunt.banana_peel,Banana Peel,common,toys_fun,,0.00,free
+taunt,beach_ball,taunt.beach_ball,Beach Ball,common,summer,summer,1.00,item_tier_1
+taunt,bee_swarm,taunt.bee_swarm,Bee Swarm,rare,nature_garden,,2.00,item_tier_2
+taunt,bird_drop,taunt.bird_drop,Bird Drop,common,nature_garden,,1.00,item_tier_1
+taunt,candy_corn,taunt.candy_corn,Candy Corn,common,halloween,halloween,1.00,item_tier_1
+taunt,cannonball,taunt.cannonball,Cannonball,epic,treasure_seas,,3.00,item_tier_3
+taunt,chocolate_box,taunt.chocolate_box,Box of Chocolates,rare,valentines,valentines,2.00,item_tier_2
+taunt,confetti_cannon,taunt.confetti_cannon,Confetti Popper,epic,toys_fun,,3.00,item_tier_3
+taunt,crab_scuttle,taunt.crab_scuttle,Crab Scuttle,common,ocean_water,,1.00,item_tier_1
+taunt,cream_pie,taunt.cream_pie,Cream Pie,common,toys_fun,,0.00,free
+taunt,cuckoo_bomb,taunt.cuckoo_bomb,Cuckoo Bomb,epic,steampunk,,3.00,item_tier_3
+taunt,disco_ball,taunt.disco_ball,Disco Ball,legendary,concert_stage,,4.00,item_tier_4
+taunt,drone_drop,taunt.drone_drop,Drone Drop,epic,cyber_neon,,3.00,item_tier_3
+taunt,duck_shower,taunt.duck_shower,Duck Shower,epic,toys_fun,,3.00,item_tier_3
+taunt,egg,taunt.egg,Egg Toss,common,toys_fun,,0.00,free
+taunt,egg_dozen,taunt.egg_dozen,Dozen Eggs,rare,toys_fun,,2.00,item_tier_2
+taunt,firecracker_string,taunt.firecracker_string,Firecracker String,rare,lunar_new_year,lunar_new_year,2.00,item_tier_2
+taunt,fish_slap,taunt.fish_slap,Fish Slap,rare,ocean_water,,2.00,item_tier_2
+taunt,flash_flood,taunt.flash_flood,Flash Flood,epic,sky_weather,,3.00,item_tier_3
+taunt,foghorn,taunt.foghorn,Foghorn,rare,treasure_seas,,2.00,item_tier_2
+taunt,fruitcake,taunt.fruitcake,Fruitcake,rare,christmas,christmas,2.00,item_tier_2
+taunt,glitter_bomb,taunt.glitter_bomb,Glitter Bomb,legendary,magical_sparkle,,4.00,item_tier_4
+taunt,gum_splat,taunt.gum_splat,Bubble Gum,common,cute_candy,,1.00,item_tier_1
+taunt,hailstorm,taunt.hailstorm,Hailstorm,rare,sky_weather,,2.00,item_tier_2
+taunt,halo_halo,taunt.halo_halo,Halo-Halo Spill,rare,pinoy_life,,2.00,item_tier_2
+taunt,haunted_pumpkin,taunt.haunted_pumpkin,Haunted Pumpkin,rare,halloween,halloween,2.00,item_tier_2
+taunt,honk,taunt.honk,Clown Horn,epic,toys_fun,,3.00,item_tier_3
+taunt,ink_pot,taunt.ink_pot,Ink Pot,rare,samurai_ronin,,2.00,item_tier_2
+taunt,jeepney_joyride,taunt.jeepney_joyride,Jeepney Joyride,legendary,pinoy_life,,4.00,item_tier_4
+taunt,jelly_wobble,taunt.jelly_wobble,Jelly Cube,rare,cute_candy,,2.00,item_tier_2
+taunt,kaiju_stomp,taunt.kaiju_stomp,Kaiju Stomp,epic,kaiju_attack,,3.00,item_tier_3
+taunt,kiss,taunt.kiss,Blown Kiss,rare,cute_candy,,2.00,item_tier_2
+taunt,lightning_zap,taunt.lightning_zap,Lightning Zap,epic,sky_weather,,3.00,item_tier_3
+taunt,love_letter,taunt.love_letter,Love Letter,common,valentines,valentines,1.00,item_tier_1
+taunt,mega_missile,taunt.mega_missile,Mega Missile,legendary,military_classic,,4.00,item_tier_4
+taunt,message_bottle,taunt.message_bottle,Message in a Bottle,common,treasure_seas,,1.00,item_tier_1
+taunt,meteor_shower,taunt.meteor_shower,Meteor Shower,epic,space_opera,,3.00,item_tier_3
+taunt,mud_ball,taunt.mud_ball,Mud Ball,common,nature_garden,,1.00,item_tier_1
+taunt,mushroom_ring,taunt.mushroom_ring,Mushroom Potion,rare,fantasy_kingdom,,2.00,item_tier_2
+taunt,paint_bomb,taunt.paint_bomb,Paint Bomb,rare,street_graffiti,,2.00,item_tier_2
+taunt,palayok,taunt.palayok,Palayok,rare,fiesta,fiesta,2.00,item_tier_2
+taunt,paper_airplane,taunt.paper_airplane,Paper Airplane,common,classics,,1.00,item_tier_1
+taunt,paratrooper,taunt.paratrooper,Paratrooper,legendary,military_classic,,4.00,item_tier_4
+taunt,piano_drop,taunt.piano_drop,Piano Drop,legendary,concert_stage,,4.00,item_tier_4
+taunt,pixel_bomb,taunt.pixel_bomb,8-Bit Bomb,rare,arcade_8bit,,2.00,item_tier_2
+taunt,pocket_volcano,taunt.pocket_volcano,Pocket Volcano,epic,lava_fire,,3.00,item_tier_3
+taunt,poop,taunt.poop,Cartoon Poo,rare,toys_fun,,2.00,item_tier_2
+taunt,popcorn_pop,taunt.popcorn_pop,Popcorn Party,common,toys_fun,,1.00,item_tier_1
+taunt,pot_of_gold,taunt.pot_of_gold,Pot of Gold,epic,magical_sparkle,,3.00,item_tier_3
+taunt,pumpkin_pie,taunt.pumpkin_pie,Pumpkin Pie,common,thanksgiving,thanksgiving,1.00,item_tier_1
+taunt,red_envelope,taunt.red_envelope,Red Envelope,rare,lunar_new_year,lunar_new_year,2.00,item_tier_2
+taunt,rotten_tomato,taunt.rotten_tomato,Rotten Tomato,common,toys_fun,,1.00,item_tier_1
+taunt,rubber_chicken,taunt.rubber_chicken,Rubber Chicken,rare,toys_fun,,2.00,item_tier_2
+taunt,rubber_stamp,taunt.rubber_stamp,Rubber Stamp,rare,military_classic,,2.00,item_tier_2
+taunt,sandcastle,taunt.sandcastle,Sandcastle,common,summer,summer,1.00,item_tier_1
+taunt,slime,taunt.slime,Slime Blob,rare,zombie_outbreak,,2.00,item_tier_2
+taunt,slime_bucket,taunt.slime_bucket,Slime Bucket,epic,zombie_outbreak,,3.00,item_tier_3
+taunt,smoke_bomb,taunt.smoke_bomb,Smoke Bomb,rare,ninja_clan,,2.00,item_tier_2
+taunt,snowball,taunt.snowball,Snowball,common,ice_snow,,1.00,item_tier_1
+taunt,snowman,taunt.snowman,Snowman,rare,christmas,christmas,2.00,item_tier_2
+taunt,spaghetti,taunt.spaghetti,Spaghetti Splat,common,toys_fun,,1.00,item_tier_1
+taunt,spitball,taunt.spitball,Spitball,common,classics,,1.00,item_tier_1
+taunt,spray_tag,taunt.spray_tag,Spray Tag,rare,street_graffiti,,2.00,item_tier_2
+taunt,stink_cloud,taunt.stink_cloud,Stink Cloud,rare,zombie_outbreak,,2.00,item_tier_2
+taunt,tabo_splash,taunt.tabo_splash,Tabo Splash,common,pinoy_life,,1.00,item_tier_1
+taunt,tiny_tornado,taunt.tiny_tornado,Tiny Tornado,rare,sky_weather,,2.00,item_tier_2
+taunt,tomato_volley,taunt.tomato_volley,Tomato Volley,rare,toys_fun,,2.00,item_tier_2
+taunt,torotot,taunt.torotot,Torotot,common,new_year,new_year,1.00,item_tier_1
+taunt,tp_prank,taunt.tp_prank,TP Prank,rare,toys_fun,,2.00,item_tier_2
+taunt,tsinelas,taunt.tsinelas,Flying Tsinelas,common,pinoy_life,,1.00,item_tier_1
+taunt,tumbleweed,taunt.tumbleweed,Tumbleweed,common,wild_west,,1.00,item_tier_1
+taunt,ufo_beam,taunt.ufo_beam,UFO Beam,epic,space_opera,,3.00,item_tier_3
+taunt,water_balloon,taunt.water_balloon,Water Balloon,common,ocean_water,,1.00,item_tier_1
+taunt,wave_splash,taunt.wave_splash,Wave Splash,rare,great_wave,,2.00,item_tier_2
+taunt,whack_a_mole,taunt.whack_a_mole,Whack-a-Mole,epic,toys_fun,,3.00,item_tier_3
+taunt,whoopee_cushion,taunt.whoopee_cushion,Whoopee Cushion,rare,toys_fun,,2.00,item_tier_2
+taunt,windup_robot,taunt.windup_robot,Wind-Up Robot,rare,giant_robots,,2.00,item_tier_2
+taunt,zombie_wave,taunt.zombie_wave,Zombie Wave,rare,zombie_outbreak,,2.00,item_tier_2
+territory,default,territory.default,Board default,common,classics,,0.00,free
+territory,territory_banig,territory.territory_banig,Banig Mat,common,fiesta,fiesta,1.00,item_tier_1
+territory,territory_banig_diamonds,territory.territory_banig_diamonds,Banig Diamonds,rare,pinoy_life,,2.00,item_tier_2
+territory,territory_beach_sand,territory.territory_beach_sand,Beach Sand,common,summer,summer,1.00,item_tier_1
+territory,territory_candy,territory.territory_candy,Cotton Candy,common,cute_candy,,1.00,item_tier_1
+territory,territory_chainmail,territory.territory_chainmail,Chain Mail,rare,fantasy_kingdom,,2.00,item_tier_2
+territory,territory_cloud_marble,territory.territory_cloud_marble,Cloud Marble,rare,greek_gods,,2.00,item_tier_2
+territory,territory_cobblestone,territory.territory_cobblestone,Cobblestone,common,classics,,1.00,item_tier_1
+territory,territory_comic_panels,territory.territory_comic_panels,Comic Panels,common,comic_hero,,1.00,item_tier_1
+territory,territory_copper_plates,territory.territory_copper_plates,Copper Plates,rare,steampunk,,2.00,item_tier_2
+territory,territory_desert,territory.territory_desert,Desert Dunes,common,ancient_egypt,,1.00,item_tier_1
+territory,territory_dry_riverbed,territory.territory_dry_riverbed,Dry Riverbed,common,wild_west,,1.00,item_tier_1
+territory,territory_dusty_planks,territory.territory_dusty_planks,Dusty Boardwalk,common,wild_west,,1.00,item_tier_1
+territory,territory_eight_rays,territory.territory_eight_rays,Eight Rays,rare,kalayaan,kalayaan,2.00,item_tier_2
+territory,territory_ember,territory.territory_ember,Ember Ground,epic,lava_fire,,3.00,item_tier_3
+territory,territory_fallen_leaves,territory.territory_fallen_leaves,Fallen Leaves,common,nature_garden,,1.00,item_tier_1
+territory,territory_fresh_snow,territory.territory_fresh_snow,Fresh Snow,common,christmas,christmas,1.00,item_tier_1
+territory,territory_frost,territory.territory_frost,Frostbite,rare,ice_snow,,2.00,item_tier_2
+territory,territory_frost_runes,territory.territory_frost_runes,Frost Runes,rare,norse_vikings,,2.00,item_tier_2
+territory,territory_gift_wrap,territory.territory_gift_wrap,Gift Wrap,common,christmas,christmas,1.00,item_tier_1
+territory,territory_graveyard,territory.territory_graveyard,Graveyard Soil,rare,halloween,halloween,2.00,item_tier_2
+territory,territory_greek_key,territory.territory_greek_key,Greek Key,rare,greek_gods,,2.00,item_tier_2
+territory,territory_hangar_deck,territory.territory_hangar_deck,Hangar Deck,common,giant_robots,,1.00,item_tier_1
+territory,territory_hex_grid,territory.territory_hex_grid,Hex Grid,epic,cyber_neon,,3.00,item_tier_3
+territory,territory_hull_plating,territory.territory_hull_plating,Hull Plating,rare,space_opera,,2.00,item_tier_2
+territory,territory_indigo_waves,territory.territory_indigo_waves,Indigo Waves,rare,great_wave,,2.00,item_tier_2
+territory,territory_lapis_gold,territory.territory_lapis_gold,Lapis & Gold,epic,ancient_egypt,,3.00,item_tier_3
+territory,territory_led_floor,territory.territory_led_floor,LED Floor,epic,concert_stage,,3.00,item_tier_3
+territory,territory_lily_pond,territory.territory_lily_pond,Lily Pond,rare,nature_garden,,2.00,item_tier_2
+territory,territory_malong,territory.territory_malong,Malong Plaid,rare,pinoy_life,,2.00,item_tier_2
+territory,territory_meadow,territory.territory_meadow,Spring Meadow,common,nature_garden,,1.00,item_tier_1
+territory,territory_midnight,territory.territory_midnight,Countdown Night,rare,new_year,new_year,2.00,item_tier_2
+territory,territory_moss_fireflies,territory.territory_moss_fireflies,Firefly Moss,epic,philippine_myths,,3.00,item_tier_3
+territory,territory_neon_grid,territory.territory_neon_grid,Neon Grid,epic,cyber_neon,,3.00,item_tier_3
+territory,territory_night_tiles,territory.territory_night_tiles,Night Tiles,rare,ninja_clan,,2.00,item_tier_2
+territory,territory_ocean,territory.territory_ocean,Ocean Tide,rare,ocean_water,,2.00,item_tier_2
+territory,territory_patchwork,territory.territory_patchwork,Patchwork Quilt,rare,thanksgiving,thanksgiving,2.00,item_tier_2
+territory,territory_pink_grid,territory.territory_pink_grid,Sunset Grid,epic,synthwave,,3.00,item_tier_3
+territory,territory_pixel_grass,territory.territory_pixel_grass,Pixel Grass,common,arcade_8bit,,1.00,item_tier_1
+territory,territory_raked_gravel,territory.territory_raked_gravel,Raked Gravel,common,samurai_ronin,,1.00,item_tier_1
+territory,territory_red_scales,territory.territory_red_scales,Dragon Scales,rare,lunar_new_year,lunar_new_year,2.00,item_tier_2
+territory,territory_rice_paddies,territory.territory_rice_paddies,Rice Paddies,epic,pinoy_life,,3.00,item_tier_3
+territory,territory_rose_petals,territory.territory_rose_petals,Love Letters,common,valentines,valentines,1.00,item_tier_1
+territory,territory_royal_gold,territory.territory_royal_gold,Gilded Court,epic,fantasy_kingdom,,3.00,item_tier_3
+territory,territory_sakura,territory.territory_sakura,Sakura Garden,rare,sakura_blossom,,2.00,item_tier_2
+territory,territory_sampaguita,territory.territory_sampaguita,Sampaguita,rare,pinoy_life,,2.00,item_tier_2
+territory,territory_sandbags,territory.territory_sandbags,Sandbag Wall,common,military_classic,,1.00,item_tier_1
+territory,territory_sawali,territory.territory_sawali,Sawali Weave,common,pinoy_life,,1.00,item_tier_1
+territory,territory_scorched_city,territory.territory_scorched_city,Scorched Street,epic,kaiju_attack,,3.00,item_tier_3
+territory,territory_sea_glass,territory.territory_sea_glass,Sea Glass,rare,ocean_water,,2.00,item_tier_2
+territory,territory_ship_planks,territory.territory_ship_planks,Ship Planks,common,treasure_seas,,1.00,item_tier_1
+territory,territory_skate_concrete,territory.territory_skate_concrete,Skate Concrete,common,street_graffiti,,1.00,item_tier_1
+territory,territory_snow_tracks,territory.territory_snow_tracks,Snow Tracks,common,ice_snow,,1.00,item_tier_1
+territory,territory_stardust_lilac,territory.territory_stardust_lilac,Stardust Lilac,rare,magical_sparkle,,2.00,item_tier_2
+territory,territory_starfield,territory.territory_starfield,Starfield,legendary,space_opera,,4.00,item_tier_4
+territory,territory_storm_front,territory.territory_storm_front,Storm Front,epic,sky_weather,,3.00,item_tier_3
+territory,territory_sunrise,territory.territory_sunrise,Golden Sunrise,rare,kalayaan,kalayaan,2.00,item_tier_2
+territory,territory_terrazzo,territory.territory_terrazzo,Terrazzo,common,classics,,1.00,item_tier_1
+territory,territory_toxic,territory.territory_toxic,Toxic Spill,epic,zombie_outbreak,,3.00,item_tier_3
+territory,territory_tread_plate,territory.territory_tread_plate,Tread Plate,common,giant_robots,,1.00,item_tier_1
+territory,territory_treasure_hoard,territory.territory_treasure_hoard,Treasure Hoard,legendary,royal_gold,,4.00,item_tier_4
+territory,territory_valentine_lace,territory.territory_valentine_lace,Valentine Lace,rare,valentines,valentines,2.00,item_tier_2
+territory,territory_watermelon,territory.territory_watermelon,Watermelon,common,summer,summer,1.00,item_tier_1
+territory,territory_wheat_field,territory.territory_wheat_field,Wheat Field,common,thanksgiving,thanksgiving,1.00,item_tier_1
+territory,territory_witch_brew,territory.territory_witch_brew,Witch's Brew,rare,halloween,halloween,2.00,item_tier_2
+topper,topper_amphora,topper.topper_amphora,Amphora,rare,greek_gods,,2.00,item_tier_2
+topper,topper_arcade_cabinet,topper.topper_arcade_cabinet,Arcade Cabinet,epic,arcade_8bit,,3.00,item_tier_3
+topper,topper_banner_hall,topper.topper_banner_hall,Hall Banner,rare,royal_gold,,2.00,item_tier_2
+topper,topper_bonsai,topper.topper_bonsai,Bonsai,rare,nature_garden,,2.00,item_tier_2
+topper,topper_boombox,topper.topper_boombox,Boombox,rare,synthwave,,2.00,item_tier_2
+topper,topper_bunny,topper.topper_bunny,Egg Bunny,rare,summer,summer,2.00,item_tier_2
+topper,topper_cactus,topper.topper_cactus,Potted Cactus,common,wild_west,,1.00,item_tier_1
+topper,topper_castle_tower,topper.topper_castle_tower,Castle Tower,epic,fantasy_kingdom,,3.00,item_tier_3
+topper,topper_cat_statue,topper.topper_cat_statue,Cat Statue,epic,ancient_egypt,,3.00,item_tier_3
+topper,topper_cauldron,topper.topper_cauldron,Witch's Cauldron,epic,halloween,halloween,3.00,item_tier_3
+topper,topper_christmas_tree,topper.topper_christmas_tree,Christmas Tree,rare,christmas,christmas,2.00,item_tier_2
+topper,topper_coffee_mug,topper.topper_coffee_mug,Coffee Mug,common,classics,,1.00,item_tier_1
+topper,topper_comic_burst,topper.topper_comic_burst,Comic Burst,rare,comic_hero,,2.00,item_tier_2
+topper,topper_cornucopia,topper.topper_cornucopia,Cornucopia,epic,thanksgiving,thanksgiving,3.00,item_tier_3
+topper,topper_country_ad,topper.topper_country_ad,Andorra Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ae,topper.topper_country_ae,United Arab Emirates Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_af,topper.topper_country_af,Afghanistan Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ag,topper.topper_country_ag,Antigua and Barbuda Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ai,topper.topper_country_ai,Anguilla Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_al,topper.topper_country_al,Albania Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_am,topper.topper_country_am,Armenia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ao,topper.topper_country_ao,Angola Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_aq,topper.topper_country_aq,Antarctica Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ar,topper.topper_country_ar,Argentina Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_as,topper.topper_country_as,American Samoa Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_at,topper.topper_country_at,Austria Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_au,topper.topper_country_au,Australia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_aw,topper.topper_country_aw,Aruba Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ax,topper.topper_country_ax,Aland Islands Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_az,topper.topper_country_az,Azerbaijan Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ba,topper.topper_country_ba,Bosnia and Herzegovina Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_bb,topper.topper_country_bb,Barbados Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_bd,topper.topper_country_bd,Bangladesh Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_be,topper.topper_country_be,Belgium Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_bf,topper.topper_country_bf,Burkina Faso Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_bg,topper.topper_country_bg,Bulgaria Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_bh,topper.topper_country_bh,Bahrain Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_bi,topper.topper_country_bi,Burundi Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_bj,topper.topper_country_bj,Benin Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_bl,topper.topper_country_bl,Saint Barthélemy Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_bm,topper.topper_country_bm,Bermuda Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_bn,topper.topper_country_bn,Brunei Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_bo,topper.topper_country_bo,Bolivia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_bq,topper.topper_country_bq,Caribbean Netherlands Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_br,topper.topper_country_br,Brazil Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_bs,topper.topper_country_bs,Bahamas Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_bt,topper.topper_country_bt,Bhutan Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_bv,topper.topper_country_bv,Bouvet Island Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_bw,topper.topper_country_bw,Botswana Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_by,topper.topper_country_by,Belarus Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_bz,topper.topper_country_bz,Belize Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ca,topper.topper_country_ca,Canada Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_cc,topper.topper_country_cc,Cocos Islands Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_cd,topper.topper_country_cd,Democratic Republic of the Congo Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_cf,topper.topper_country_cf,Central African Republic Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_cg,topper.topper_country_cg,Republic of the Congo Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ch,topper.topper_country_ch,Switzerland Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ci,topper.topper_country_ci,Côte d'Ivoire Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ck,topper.topper_country_ck,Cook Islands Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_cl,topper.topper_country_cl,Chile Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_cm,topper.topper_country_cm,Cameroon Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_cn,topper.topper_country_cn,China Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_co,topper.topper_country_co,Colombia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_cr,topper.topper_country_cr,Costa Rica Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_cu,topper.topper_country_cu,Cuba Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_cv,topper.topper_country_cv,Cabo Verde Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_cw,topper.topper_country_cw,Curaçao Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_cx,topper.topper_country_cx,Christmas Island Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_cy,topper.topper_country_cy,Cyprus Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_cz,topper.topper_country_cz,Czechia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_de,topper.topper_country_de,Germany Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_dj,topper.topper_country_dj,Djibouti Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_dk,topper.topper_country_dk,Denmark Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_dm,topper.topper_country_dm,Dominica Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_do,topper.topper_country_do,Dominican Republic Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_dz,topper.topper_country_dz,Algeria Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ec,topper.topper_country_ec,Ecuador Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ee,topper.topper_country_ee,Estonia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_eg,topper.topper_country_eg,Egypt Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_eh,topper.topper_country_eh,Western Sahara Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_er,topper.topper_country_er,Eritrea Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_es,topper.topper_country_es,Spain Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_et,topper.topper_country_et,Ethiopia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_fi,topper.topper_country_fi,Finland Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_fj,topper.topper_country_fj,Fiji Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_fk,topper.topper_country_fk,Falkland Islands Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_fm,topper.topper_country_fm,Micronesia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_fo,topper.topper_country_fo,Faroe Islands Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_fr,topper.topper_country_fr,France Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ga,topper.topper_country_ga,Gabon Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_gb,topper.topper_country_gb,United Kingdom Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_gb_eng,topper.topper_country_gb_eng,England Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_gb_nir,topper.topper_country_gb_nir,Northern Ireland Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_gb_sct,topper.topper_country_gb_sct,Scotland Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_gb_wls,topper.topper_country_gb_wls,Wales Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_gd,topper.topper_country_gd,Grenada Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ge,topper.topper_country_ge,Georgia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_gf,topper.topper_country_gf,French Guiana Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_gg,topper.topper_country_gg,Guernsey Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_gh,topper.topper_country_gh,Ghana Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_gi,topper.topper_country_gi,Gibraltar Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_gl,topper.topper_country_gl,Greenland Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_gm,topper.topper_country_gm,Gambia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_gn,topper.topper_country_gn,Guinea Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_gp,topper.topper_country_gp,Guadeloupe Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_gq,topper.topper_country_gq,Equatorial Guinea Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_gr,topper.topper_country_gr,Greece Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_gs,topper.topper_country_gs,South Georgia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_gt,topper.topper_country_gt,Guatemala Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_gu,topper.topper_country_gu,Guam Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_gw,topper.topper_country_gw,Guinea-Bissau Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_gy,topper.topper_country_gy,Guyana Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_hk,topper.topper_country_hk,Hong Kong Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_hm,topper.topper_country_hm,Heard Island and McDonald Islands Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_hn,topper.topper_country_hn,Honduras Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_hr,topper.topper_country_hr,Croatia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ht,topper.topper_country_ht,Haiti Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_hu,topper.topper_country_hu,Hungary Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_id,topper.topper_country_id,Indonesia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ie,topper.topper_country_ie,Ireland Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_il,topper.topper_country_il,Israel Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_im,topper.topper_country_im,Isle of Man Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_in,topper.topper_country_in,India Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_io,topper.topper_country_io,British Indian Ocean Territory Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_iq,topper.topper_country_iq,Iraq Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ir,topper.topper_country_ir,Iran Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_is,topper.topper_country_is,Iceland Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_it,topper.topper_country_it,Italy Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_je,topper.topper_country_je,Jersey Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_jm,topper.topper_country_jm,Jamaica Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_jo,topper.topper_country_jo,Jordan Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_jp,topper.topper_country_jp,Japan Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ke,topper.topper_country_ke,Kenya Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_kg,topper.topper_country_kg,Kyrgyzstan Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_kh,topper.topper_country_kh,Cambodia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ki,topper.topper_country_ki,Kiribati Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_km,topper.topper_country_km,Comoros Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_kn,topper.topper_country_kn,Saint Kitts and Nevis Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_kp,topper.topper_country_kp,North Korea Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_kr,topper.topper_country_kr,South Korea Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_kw,topper.topper_country_kw,Kuwait Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ky,topper.topper_country_ky,Cayman Islands Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_kz,topper.topper_country_kz,Kazakhstan Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_la,topper.topper_country_la,Laos Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_lb,topper.topper_country_lb,Lebanon Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_lc,topper.topper_country_lc,Saint Lucia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_li,topper.topper_country_li,Liechtenstein Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_lk,topper.topper_country_lk,Sri Lanka Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_lr,topper.topper_country_lr,Liberia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ls,topper.topper_country_ls,Lesotho Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_lt,topper.topper_country_lt,Lithuania Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_lu,topper.topper_country_lu,Luxembourg Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_lv,topper.topper_country_lv,Latvia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ly,topper.topper_country_ly,Libya Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ma,topper.topper_country_ma,Morocco Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_mc,topper.topper_country_mc,Monaco Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_md,topper.topper_country_md,Moldova Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_me,topper.topper_country_me,Montenegro Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_mf,topper.topper_country_mf,Saint Martin Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_mg,topper.topper_country_mg,Madagascar Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_mh,topper.topper_country_mh,Marshall Islands Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_mk,topper.topper_country_mk,North Macedonia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ml,topper.topper_country_ml,Mali Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_mm,topper.topper_country_mm,Myanmar Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_mn,topper.topper_country_mn,Mongolia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_mo,topper.topper_country_mo,Macau Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_mp,topper.topper_country_mp,Northern Mariana Islands Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_mq,topper.topper_country_mq,Martinique Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_mr,topper.topper_country_mr,Mauritania Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ms,topper.topper_country_ms,Montserrat Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_mt,topper.topper_country_mt,Malta Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_mu,topper.topper_country_mu,Mauritius Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_mv,topper.topper_country_mv,Maldives Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_mw,topper.topper_country_mw,Malawi Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_mx,topper.topper_country_mx,Mexico Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_my,topper.topper_country_my,Malaysia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_mz,topper.topper_country_mz,Mozambique Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_na,topper.topper_country_na,Namibia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_nc,topper.topper_country_nc,New Caledonia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ne,topper.topper_country_ne,Niger Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_nf,topper.topper_country_nf,Norfolk Island Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ng,topper.topper_country_ng,Nigeria Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ni,topper.topper_country_ni,Nicaragua Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_nl,topper.topper_country_nl,Netherlands Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_no,topper.topper_country_no,Norway Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_np,topper.topper_country_np,Nepal Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_nr,topper.topper_country_nr,Nauru Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_nu,topper.topper_country_nu,Niue Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_nz,topper.topper_country_nz,New Zealand Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_om,topper.topper_country_om,Oman Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_pa,topper.topper_country_pa,Panama Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_pe,topper.topper_country_pe,Peru Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_pf,topper.topper_country_pf,French Polynesia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_pg,topper.topper_country_pg,Papua New Guinea Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_pk,topper.topper_country_pk,Pakistan Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_pl,topper.topper_country_pl,Poland Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_pm,topper.topper_country_pm,Saint Pierre and Miquelon Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_pn,topper.topper_country_pn,Pitcairn Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_pr,topper.topper_country_pr,Puerto Rico Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ps,topper.topper_country_ps,Palestine Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_pt,topper.topper_country_pt,Portugal Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_pw,topper.topper_country_pw,Palau Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_py,topper.topper_country_py,Paraguay Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_qa,topper.topper_country_qa,Qatar Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_re,topper.topper_country_re,Réunion Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ro,topper.topper_country_ro,Romania Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_rs,topper.topper_country_rs,Serbia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ru,topper.topper_country_ru,Russia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_rw,topper.topper_country_rw,Rwanda Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_sa,topper.topper_country_sa,Saudi Arabia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_sb,topper.topper_country_sb,Solomon Islands Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_sc,topper.topper_country_sc,Seychelles Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_sd,topper.topper_country_sd,Sudan Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_se,topper.topper_country_se,Sweden Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_sg,topper.topper_country_sg,Singapore Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_sh,topper.topper_country_sh,Saint Helena Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_si,topper.topper_country_si,Slovenia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_sj,topper.topper_country_sj,Svalbard and Jan Mayen Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_sk,topper.topper_country_sk,Slovakia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_sl,topper.topper_country_sl,Sierra Leone Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_sm,topper.topper_country_sm,San Marino Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_sn,topper.topper_country_sn,Senegal Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_so,topper.topper_country_so,Somalia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_sr,topper.topper_country_sr,Suriname Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ss,topper.topper_country_ss,South Sudan Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_st,topper.topper_country_st,Sao Tome and Principe Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_sv,topper.topper_country_sv,El Salvador Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_sx,topper.topper_country_sx,Sint Maarten Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_sy,topper.topper_country_sy,Syria Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_sz,topper.topper_country_sz,Eswatini Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_tc,topper.topper_country_tc,Turks and Caicos Islands Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_td,topper.topper_country_td,Chad Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_tf,topper.topper_country_tf,French Southern Territories Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_tg,topper.topper_country_tg,Togo Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_th,topper.topper_country_th,Thailand Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_tj,topper.topper_country_tj,Tajikistan Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_tk,topper.topper_country_tk,Tokelau Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_tl,topper.topper_country_tl,Timor-Leste Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_tm,topper.topper_country_tm,Turkmenistan Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_tn,topper.topper_country_tn,Tunisia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_to,topper.topper_country_to,Tonga Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_tr,topper.topper_country_tr,Türkiye Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_tt,topper.topper_country_tt,Trinidad and Tobago Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_tv,topper.topper_country_tv,Tuvalu Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_tw,topper.topper_country_tw,Taiwan Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_tz,topper.topper_country_tz,Tanzania Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ua,topper.topper_country_ua,Ukraine Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ug,topper.topper_country_ug,Uganda Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_um,topper.topper_country_um,U.S. Minor Outlying Islands Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_us,topper.topper_country_us,United States Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_uy,topper.topper_country_uy,Uruguay Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_uz,topper.topper_country_uz,Uzbekistan Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_va,topper.topper_country_va,Vatican City Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_vc,topper.topper_country_vc,Saint Vincent and the Grenadines Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ve,topper.topper_country_ve,Venezuela Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_vg,topper.topper_country_vg,British Virgin Islands Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_vi,topper.topper_country_vi,U.S. Virgin Islands Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_vn,topper.topper_country_vn,Vietnam Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_vu,topper.topper_country_vu,Vanuatu Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_wf,topper.topper_country_wf,Wallis and Futuna Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ws,topper.topper_country_ws,Samoa Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_xk,topper.topper_country_xk,Kosovo Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_ye,topper.topper_country_ye,Yemen Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_yt,topper.topper_country_yt,Mayotte Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_za,topper.topper_country_za,South Africa Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_zm,topper.topper_country_zm,Zambia Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_country_zw,topper.topper_country_zw,Zimbabwe Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_cowboy_hat,topper.topper_cowboy_hat,Cowboy Hat,common,wild_west,,1.00,item_tier_1
+topper,topper_crystal_ball,topper.topper_crystal_ball,Crystal Ball,legendary,magical_sparkle,,4.00,item_tier_4
+topper,topper_dino,topper.topper_dino,Dino Buddy,epic,toys_fun,,3.00,item_tier_3
+topper,topper_feather_flag,topper.topper_feather_flag,Feather Flag,rare,classics,,2.00,item_tier_2
+topper,topper_flag_gold,topper.topper_flag_gold,Golden Banner,epic,royal_gold,,3.00,item_tier_3
+topper,topper_flag_philippines,topper.topper_flag_philippines,Philippine Flag,common,country_flags,,1.00,item_tier_1
+topper,topper_flag_steel,topper.topper_flag_steel,Steel Standard,rare,military_classic,,2.00,item_tier_2
+topper,topper_flag_wood,topper.topper_flag_wood,Field Flag,common,military_classic,,1.00,item_tier_1
+topper,topper_flag_world,topper.topper_flag_world,World Flags,rare,country_flags,,2.00,item_tier_2
+topper,topper_holo_cat,topper.topper_holo_cat,Holo Cat,epic,cyber_neon,,3.00,item_tier_3
+topper,topper_jack_o_lantern,topper.topper_jack_o_lantern,Jack-o'-Lantern,epic,halloween,halloween,3.00,item_tier_3
+topper,topper_jeepney,topper.topper_jeepney,Jeepney,legendary,fiesta,fiesta,4.00,item_tier_4
+topper,topper_kaiju_plush,topper.topper_kaiju_plush,Kaiju Plush,rare,kaiju_attack,,2.00,item_tier_2
+topper,topper_kapre_tree,topper.topper_kapre_tree,Kapre Tree,epic,philippine_myths,,3.00,item_tier_3
+topper,topper_koi_bowl,topper.topper_koi_bowl,Koi Bowl,rare,great_wave,,2.00,item_tier_2
+topper,topper_lava_lamp,topper.topper_lava_lamp,Lava Lamp,epic,synthwave,,3.00,item_tier_3
+topper,topper_lechon,topper.topper_lechon,Lechon,epic,fiesta,fiesta,3.00,item_tier_3
+topper,topper_light_stick,topper.topper_light_stick,Light Stick,rare,concert_stage,,2.00,item_tier_2
+topper,topper_lucky_cat,topper.topper_lucky_cat,Lucky Cat,rare,toys_fun,,2.00,item_tier_2
+topper,topper_magic_wand,topper.topper_magic_wand,Magic Wand,rare,magical_sparkle,,2.00,item_tier_2
+topper,topper_mini_airship,topper.topper_mini_airship,Mini Airship,epic,steampunk,,3.00,item_tier_3
+topper,topper_mini_fan,topper.topper_mini_fan,Mini Fan,rare,classics,,2.00,item_tier_2
+topper,topper_mini_mecha,topper.topper_mini_mecha,Mini Mecha,epic,giant_robots,,3.00,item_tier_3
+topper,topper_paper_lantern,topper.topper_paper_lantern,Paper Lantern,rare,great_wave,,2.00,item_tier_2
+topper,topper_parol,topper.topper_parol,Parol,epic,christmas,christmas,3.00,item_tier_3
+topper,topper_parrot,topper.topper_parrot,Ship's Parrot,epic,treasure_seas,,3.00,item_tier_3
+topper,topper_piggy_bank,topper.topper_piggy_bank,Piggy Bank,common,toys_fun,,1.00,item_tier_1
+topper,topper_red_lantern,topper.topper_red_lantern,Red Lantern,rare,lunar_new_year,lunar_new_year,2.00,item_tier_2
+topper,topper_ringed_planet,topper.topper_ringed_planet,Ringed Planet,rare,space_opera,,2.00,item_tier_2
+topper,topper_rocket,topper.topper_rocket,Toy Rocket,epic,space_opera,,3.00,item_tier_3
+topper,topper_rose_bouquet,topper.topper_rose_bouquet,Rose Bouquet,rare,valentines,valentines,2.00,item_tier_2
+topper,topper_rubber_duck,topper.topper_rubber_duck,Rubber Duck,common,toys_fun,,1.00,item_tier_1
+topper,topper_rune_stone,topper.topper_rune_stone,Rune Stone,rare,norse_vikings,,2.00,item_tier_2
+topper,topper_sandcastle,topper.topper_sandcastle,Sandcastle,common,summer,summer,1.00,item_tier_1
+topper,topper_skateboard,topper.topper_skateboard,Skateboard,rare,street_graffiti,,2.00,item_tier_2
+topper,topper_snow_globe,topper.topper_snow_globe,Snow Globe,epic,ice_snow,,3.00,item_tier_3
+topper,topper_spray_can,topper.topper_spray_can,Spray Can,common,street_graffiti,,1.00,item_tier_1
+topper,topper_stone_lantern,topper.topper_stone_lantern,Stone Lantern,rare,samurai_ronin,,2.00,item_tier_2
+topper,topper_succulent,topper.topper_succulent,Succulent,common,nature_garden,,1.00,item_tier_1
+topper,topper_sun_standard,topper.topper_sun_standard,Sun & Stars Standard,epic,kalayaan,kalayaan,3.00,item_tier_3
+topper,topper_sunflower,topper.topper_sunflower,Sunflower,common,nature_garden,,1.00,item_tier_1
+topper,topper_teddy,topper.topper_teddy,Teddy Bear,rare,cute_candy,,2.00,item_tier_2
+topper,topper_tikbalang,topper.topper_tikbalang,Tikbalang,legendary,philippine_myths,,4.00,item_tier_4
+topper,topper_tombstone,topper.topper_tombstone,Tombstone,rare,halloween,halloween,2.00,item_tier_2
+topper,topper_toy_robot,topper.topper_toy_robot,Toy Robot,rare,toys_fun,,2.00,item_tier_2
+topper,topper_toy_tank,topper.topper_toy_tank,Toy Tank,rare,military_classic,,2.00,item_tier_2
+topper,topper_training_dummy,topper.topper_training_dummy,Training Dummy,common,ninja_clan,,1.00,item_tier_1
+topper,topper_treasure_chest,topper.topper_treasure_chest,Treasure Chest,epic,treasure_seas,,3.00,item_tier_3
+topper,topper_trophy,topper.topper_trophy,Champion Trophy,epic,royal_gold,,3.00,item_tier_3
+topper,topper_turkey,topper.topper_turkey,Proud Turkey,rare,thanksgiving,thanksgiving,2.00,item_tier_2
+topper,topper_twelve_fruits,topper.topper_twelve_fruits,Twelve Round Fruits,rare,new_year,new_year,2.00,item_tier_2
+topper,topper_zombie_hand,topper.topper_zombie_hand,Grave Hand,rare,zombie_outbreak,,2.00,item_tier_2
+trail,none,trail.none,No trail,common,classics,,0.00,free
+trail,trail_afterimage,trail.trail_afterimage,Afterimage,epic,cyber_neon,,3.00,item_tier_3
+trail,trail_autumn_leaves,trail.trail_autumn_leaves,Falling Leaves,common,thanksgiving,thanksgiving,1.00,item_tier_1
+trail,trail_banderitas,trail.trail_banderitas,Banderitas,rare,fiesta,fiesta,2.00,item_tier_2
+trail,trail_bat_swarm,trail.trail_bat_swarm,Bat Swarm,rare,halloween,halloween,2.00,item_tier_2
+trail,trail_battle_plan,trail.trail_battle_plan,Battle Plan,rare,military_classic,,2.00,item_tier_2
+trail,trail_boot_prints,trail.trail_boot_prints,Boot Prints,common,military_classic,,1.00,item_tier_1
+trail,trail_bubbles,trail.trail_bubbles,Bubbles,common,ocean_water,,1.00,item_tier_1
+trail,trail_candy_cane,trail.trail_candy_cane,Candy Canes,rare,christmas,christmas,2.00,item_tier_2
+trail,trail_card_shuffle,trail.trail_card_shuffle,Card Shuffle,rare,royal_gold,,2.00,item_tier_2
+trail,trail_cogs,trail.trail_cogs,Spinning Cogs,rare,steampunk,,2.00,item_tier_2
+trail,trail_comet,trail.trail_comet,Comet Tail,epic,space_opera,,3.00,item_tier_3
+trail,trail_data_stream,trail.trail_data_stream,Data Stream,rare,cyber_neon,,2.00,item_tier_2
+trail,trail_dust_kick,trail.trail_dust_kick,Dust Kick,common,wild_west,,1.00,item_tier_1
+trail,trail_feathers,trail.trail_feathers,Feather Fall,rare,magical_sparkle,,2.00,item_tier_2
+trail,trail_fiesta_confetti,trail.trail_fiesta_confetti,Fiesta Confetti,common,fiesta,fiesta,1.00,item_tier_1
+trail,trail_fire,trail.trail_fire,Fire Streak,rare,lava_fire,,2.00,item_tier_2
+trail,trail_firefly,trail.trail_firefly,Firefly Path,rare,philippine_myths,,2.00,item_tier_2
+trail,trail_flower_path,trail.trail_flower_path,Flower Path,rare,nature_garden,,2.00,item_tier_2
+trail,trail_fresh_snow,trail.trail_fresh_snow,Fresh Snow,common,ice_snow,,1.00,item_tier_1
+trail,trail_frost_runes,trail.trail_frost_runes,Frost Runes,rare,norse_vikings,,2.00,item_tier_2
+trail,trail_gold_coins,trail.trail_gold_coins,Gold Coins,rare,lunar_new_year,lunar_new_year,2.00,item_tier_2
+trail,trail_gold_stars,trail.trail_gold_stars,Golden Stars,rare,kalayaan,kalayaan,2.00,item_tier_2
+trail,trail_golden_sand,trail.trail_golden_sand,Golden Sand,common,ancient_egypt,,1.00,item_tier_1
+trail,trail_haunted,trail.trail_haunted,Haunted Path,common,spooky,,1.00,item_tier_1
+trail,trail_hearts,trail.trail_hearts,Love Trail,rare,cute_candy,,2.00,item_tier_2
+trail,trail_hibiscus,trail.trail_hibiscus,Hibiscus,common,summer,summer,1.00,item_tier_1
+trail,trail_horseshoes,trail.trail_horseshoes,Horseshoe Prints,common,wild_west,,1.00,item_tier_1
+trail,trail_ink_stroke,trail.trail_ink_stroke,Ink Stroke,epic,samurai_ronin,,3.00,item_tier_3
+trail,trail_jeepney_tracks,trail.trail_jeepney_tracks,Jeepney Tracks,rare,pinoy_life,,2.00,item_tier_2
+trail,trail_kaiju_tracks,trail.trail_kaiju_tracks,Kaiju Tracks,rare,kaiju_attack,,2.00,item_tier_2
+trail,trail_koi,trail.trail_koi,Koi Swim,epic,great_wave,,3.00,item_tier_3
+trail,trail_laurel,trail.trail_laurel,Laurel Leaves,rare,greek_gods,,2.00,item_tier_2
+trail,trail_light_paint,trail.trail_light_paint,Light Painting,epic,synthwave,,3.00,item_tier_3
+trail,trail_light_sticks,trail.trail_light_sticks,Light Stick Wave,rare,concert_stage,,2.00,item_tier_2
+trail,trail_lightning,trail.trail_lightning,Lightning Dash,epic,sky_weather,,3.00,item_tier_3
+trail,trail_maple,trail.trail_maple,Red Maple,rare,samurai_ronin,,2.00,item_tier_2
+trail,trail_neon_streak,trail.trail_neon_streak,Neon Streak,rare,synthwave,,2.00,item_tier_2
+trail,trail_ooze,trail.trail_ooze,Ooze Drip,rare,zombie_outbreak,,2.00,item_tier_2
+trail,trail_paw_prints,trail.trail_paw_prints,Paw Prints,common,cute_candy,,1.00,item_tier_1
+trail,trail_petals,trail.trail_petals,Petal Drift,rare,sakura_blossom,,2.00,item_tier_2
+trail,trail_pixels,trail.trail_pixels,8-Bit Dash,rare,arcade_8bit,,2.00,item_tier_2
+trail,trail_puddle_splash,trail.trail_puddle_splash,Puddle Splash,common,ocean_water,,1.00,item_tier_1
+trail,trail_rainbow,trail.trail_rainbow,Rainbow Road,legendary,cute_candy,,4.00,item_tier_4
+trail,trail_ribbon,trail.trail_ribbon,Gymnast Ribbon,legendary,magical_sparkle,,4.00,item_tier_4
+trail,trail_ribbon_stars,trail.trail_ribbon_stars,Twinkle Path,rare,magical_sparkle,,2.00,item_tier_2
+trail,trail_rose_petals,trail.trail_rose_petals,Rose Petals,rare,valentines,valentines,2.00,item_tier_2
+trail,trail_royal_sparkle,trail.trail_royal_sparkle,Royal Sparkle,rare,fantasy_kingdom,,2.00,item_tier_2
+trail,trail_rubble,trail.trail_rubble,Rubble Trail,common,kaiju_attack,,1.00,item_tier_1
+trail,trail_sampaguita,trail.trail_sampaguita,Sampaguita Path,rare,pinoy_life,,2.00,item_tier_2
+trail,trail_scorched,trail.trail_scorched,Scorched Earth,rare,lava_fire,,2.00,item_tier_2
+trail,trail_sea_foam,trail.trail_sea_foam,Sea Foam Wake,common,treasure_seas,,1.00,item_tier_1
+trail,trail_sky_lanterns,trail.trail_sky_lanterns,Sky Lanterns,rare,lunar_new_year,lunar_new_year,2.00,item_tier_2
+trail,trail_slime,trail.trail_slime,Slime Trail,rare,zombie_outbreak,,2.00,item_tier_2
+trail,trail_smoke,trail.trail_smoke,Smoke,common,ninja_clan,,1.00,item_tier_1
+trail,trail_smoke_bomb,trail.trail_smoke_bomb,Smoke Bomb,rare,ninja_clan,,2.00,item_tier_2
+trail,trail_sparkle,trail.trail_sparkle,Sparkle,common,magical_sparkle,,1.00,item_tier_1
+trail,trail_sparklers,trail.trail_sparklers,Sparklers,rare,new_year,new_year,2.00,item_tier_2
+trail,trail_speed_lines,trail.trail_speed_lines,Speed Lines,common,comic_hero,,1.00,item_tier_1
+trail,trail_spray_paint,trail.trail_spray_paint,Spray Paint,rare,street_graffiti,,2.00,item_tier_2
+trail,trail_star_steps,trail.trail_star_steps,Star Steps,rare,concert_stage,,2.00,item_tier_2
+trail,trail_stardust,trail.trail_stardust,Stardust,epic,space_opera,,3.00,item_tier_3
+trail,trail_thruster,trail.trail_thruster,Thruster Burn,epic,giant_robots,,3.00,item_tier_3
+trail,trail_warp,trail.trail_warp,Warp Streaks,epic,space_opera,,3.00,item_tier_3
+ui_theme,bahay_kubo,ui_theme.bahay_kubo,Bahay Kubo,rare,philippine_myths,,2.00,item_tier_2
+ui_theme,blueprint,ui_theme.blueprint,Blueprint,rare,classics,,2.00,item_tier_2
+ui_theme,bubblegum,ui_theme.bubblegum,Bubblegum Pink,rare,cute_candy,,2.00,item_tier_2
+ui_theme,candy,ui_theme.candy,Cartoon Candy,common,cute_candy,,0.00,free
+ui_theme,capiz_narra,ui_theme.capiz_narra,Capiz & Narra,legendary,philippine_myths,,5.00,item_tier_5
+ui_theme,chalkboard,ui_theme.chalkboard,Chalkboard,rare,classics,,2.00,item_tier_2
+ui_theme,comic,ui_theme.comic,Comic Book,epic,comic_hero,,3.00,item_tier_3
+ui_theme,deep_space,ui_theme.deep_space,Deep Space,legendary,space_opera,,5.00,item_tier_5
+ui_theme,fiesta,ui_theme.fiesta,Fiesta,rare,philippine_myths,,2.00,item_tier_2
+ui_theme,frost,ui_theme.frost,Frost,rare,ice_snow,,2.00,item_tier_2
+ui_theme,harvest_table,ui_theme.harvest_table,Harvest Table,rare,thanksgiving,thanksgiving,2.00,item_tier_2
+ui_theme,holly_jolly,ui_theme.holly_jolly,Holly Jolly,epic,christmas,christmas,3.00,item_tier_3
+ui_theme,ink,ui_theme.ink,Ink & Paper,rare,great_wave,,2.00,item_tier_2
+ui_theme,jeepney,ui_theme.jeepney,Jeepney,epic,philippine_myths,,3.00,item_tier_3
+ui_theme,kawaii,ui_theme.kawaii,Kawaii Pastel,rare,magical_sparkle,,2.00,item_tier_2
+ui_theme,minimal,ui_theme.minimal,Sleek Minimal,rare,classics,,2.00,item_tier_2
+ui_theme,neon,ui_theme.neon,Neon Cyber,legendary,cyber_neon,,5.00,item_tier_5
+ui_theme,ocean_breeze,ui_theme.ocean_breeze,Ocean Breeze,rare,ocean_water,,2.00,item_tier_2
+ui_theme,pinoy_pop,ui_theme.pinoy_pop,Pinoy Pop,rare,philippine_myths,,2.00,item_tier_2
+ui_theme,pixel,ui_theme.pixel,Retro Pixel,rare,toys_fun,,2.00,item_tier_2
+ui_theme,red_lantern,ui_theme.red_lantern,Red Lantern,epic,lunar_new_year,lunar_new_year,3.00,item_tier_3
+ui_theme,royal,ui_theme.royal,Midnight Royal,legendary,royal_gold,,5.00,item_tier_5
+ui_theme,sampaguita,ui_theme.sampaguita,Sampaguita,rare,philippine_myths,,2.00,item_tier_2
+ui_theme,spooky_night,ui_theme.spooky_night,Spooky Night,epic,halloween,halloween,3.00,item_tier_3
+ui_theme,spring_bloom,ui_theme.spring_bloom,Spring Bloom,rare,summer,summer,2.00,item_tier_2
+ui_theme,starfighter,ui_theme.starfighter,Starfighter Ace,epic,space_opera,,3.00,item_tier_3
+ui_theme,starship,ui_theme.starship,Starship Console,epic,space_opera,,3.00,item_tier_3
+ui_theme,strawberry,ui_theme.strawberry,Strawberry Milk,rare,cute_candy,,2.00,item_tier_2
+ui_theme,sweetheart,ui_theme.sweetheart,Sweetheart,rare,valentines,valentines,2.00,item_tier_2
+ui_theme,tactical,ui_theme.tactical,Tactical Ops,epic,military_classic,,3.00,item_tier_3
+ui_theme,wood,ui_theme.wood,Wood & Brass,epic,steampunk,,3.00,item_tier_3

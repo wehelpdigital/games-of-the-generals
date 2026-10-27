@@ -1,0 +1,80 @@
+{
+  "_about": "Captions for the store screenshots (tools/store/compose.py). Order = upload order, best first. 'shot' is the render (tests/StoreShots.gd). *Stars* mark the words drawn in gold. Rules: no prices, 'free', 'best', '#1' or calls to action in Google Play and App Store images; no other platforms' names in App Store images. 'alt' is Google Play's alt text (140 characters at most).",
+  "store": [
+    {
+      "shot": "battle",
+      "headline": "Hidden ranks. *Real* strategy.",
+      "subline": "The Filipino classic Salpakan, on a 3D board",
+      "alt": "A Salpakan match on a 3D board: your pieces show their ranks, the enemy's stay hidden."
+    },
+    {
+      "shot": "clash_19",
+      "headline": "Every clash is a *surprise*",
+      "subline": "The arbiter decides who wins. The ranks stay hidden.",
+      "alt": "A clash: your Spy wins against a hidden enemy piece, shown as a VS card over the board."
+    },
+    {
+      "shot": "powerups",
+      "headline": "Play *powerup* cards",
+      "subline": "Freeze, spy, fortify: unlocked with credits you win",
+      "alt": "The powerup hand beside the board while a Freeze card picks an enemy piece to target."
+    },
+    {
+      "shot": "dashboard",
+      "headline": "Ranked, Quick Match & *Rooms*",
+      "subline": "Play online against players at your level",
+      "alt": "The home screen with Ranked Match, Quick Match, Rooms, Play vs AI, global chat and daily missions."
+    },
+    {
+      "shot": "invite",
+      "headline": "Play a friend with *one link*",
+      "subline": "Send it anywhere: they open it and sit down at your table",
+      "alt": "Your table waiting for a friend, with buttons to share the invite link."
+    },
+    {
+      "shot": "bootcamp",
+      "headline": "Learn it in *5 minutes*",
+      "subline": "Boot Camp drills, then practice offline against the AI",
+      "alt": "A Boot Camp drill: a coach card explains that the Captain outranks the Lieutenant in front of it."
+    },
+    {
+      "shot": "my_board",
+      "headline": "Make the board *yours*",
+      "subline": "Arenas, boards, chips, effects and more",
+      "alt": "My Board: a lava arena and board, with the locker of chip sets to wear."
+    },
+    {
+      "shot": "leaderboard",
+      "headline": "From Private to *General*",
+      "subline": "Climb the ranks in your town, your country and the world",
+      "alt": "The rankings for your hometown, with your place among the players near you."
+    }
+  ],
+  "web": [
+    {
+      "shot": "battle",
+      "headline": "Hidden ranks. *Real* strategy.",
+      "subline": "Salpakan, the Filipino classic, free to play in 3D"
+    },
+    {
+      "shot": "clash_11",
+      "headline": "Every clash is a *surprise*",
+      "subline": "The arbiter decides who wins. The ranks stay hidden."
+    },
+    {
+      "shot": "powerups_card",
+      "headline": "Play *powerup* cards",
+      "subline": "Earned with credits you win, never sold for money"
+    },
+    {
+      "shot": "battle_tilt",
+      "headline": "Dozens of *arenas* and boards",
+      "subline": "Cosmetics change the look, never the odds"
+    },
+    {
+      "shot": "dashboard",
+      "headline": "Play online or *vs the AI*",
+      "subline": "Ranked, Quick Match, Rooms, and a friend by link"
+    }
+  ]
+}

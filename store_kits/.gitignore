@@ -1,0 +1,2 @@
+# App Store app previews are ~19 MB each: remake them with python tools/store/make_trailer.py --only=iphone,ipad
+app_store/previews/*.mp4

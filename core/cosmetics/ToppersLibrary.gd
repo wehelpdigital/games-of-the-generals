@@ -192,6 +192,12 @@ const STYLES := {
 		"swatch": [Color("fff8ec"), Color("2a5ad8"), Color("ff8a1f")]},
 	"topper_papel_banner": {"name": "Paper Banner", "rarity": "rare", "kind": "object", "collection": "world_mexico", "desc": "A little string of cut-paper flags between two posts, fluttering in the breeze.",
 		"swatch": [Color("ff3d8a"), Color("ffd23f"), Color("2f8ae8")]},
+	"topper_jeongja": {"name": "Pond Pavilion", "rarity": "epic", "kind": "object", "collection": "world_korea", "desc": "A little pavilion on stone stilts with red pillars, painted eaves and a curved tiled roof.",
+		"swatch": [Color("c8302a"), Color("2a8a6a"), Color("4a4e5a")]},
+	"topper_silk_lantern": {"name": "Silk Lantern", "rarity": "rare", "kind": "object", "collection": "world_korea", "desc": "A glowing lantern with a blue top and red skirt, swaying from its post.",
+		"swatch": [Color("4a7aff"), Color("ff4a3a"), Color("f0c030")]},
+	"topper_janggu": {"name": "Janggu Drum", "rarity": "rare", "kind": "object", "collection": "world_korea", "desc": "An hourglass drum on its stand, laced in gold and thrumming to the beat.",
+		"swatch": [Color("c8302a"), Color("fbf7ee"), Color("2a5ab8")]},
 }
 
 const MAX_SLOTS := 9

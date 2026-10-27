@@ -74,6 +74,8 @@ const LIST := {
 		"blurb": "India: a palace courtyard aglow with clay lamps, rangoli in every colour, marigold garlands and block-printed cotton."},
 	"world_mexico": {"name": "Fiesta & Talavera", "color": Color("c8327a"),
 		"blurb": "Mexico: papel picado over a hacienda courtyard, talavera tiles, marigolds, cacti on the mesa and a piñata to break."},
+	"world_korea": {"name": "Hanok & Dancheong", "color": Color("1f7a6a"),
+		"blurb": "Korea: curved hanok roofs, painted dancheong in five colours, silk lanterns and a palace gate at dusk."},
 	# General looks.
 	"sakura_blossom": {"name": "Cherry Blossom", "color": Color("ff7ab0"),
 		"blurb": "Blossom gardens, paper lanterns and pink petals on the breeze."},

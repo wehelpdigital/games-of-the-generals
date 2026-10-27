@@ -182,6 +182,9 @@ const STYLES := {
 	"ambience_turkey_stroll": {"name": "Turkey Stroll", "rarity": "common", "season": "thanksgiving", "desc": "Turkeys strut round your rim, pecking as they go, under falling leaves.",
 		"swatch": [Color("8a5a2a"), Color("c8341c"), Color("ffcf3f")]},
 	# World Cultures (WorldCultures).
+	"ambience_silk_lanterns": {"name": "Silk Lights", "rarity": "epic", "collection": "world_korea",
+		"desc": "Blue-and-red silk lanterns float softly over your half, bobbing on the evening air while maple leaves drift down.",
+		"swatch": [Color("4a7aff"), Color("ff4a3a"), Color("f0c030")]},
 	"ambience_papel_picado": {"name": "Papel Picado", "rarity": "epic", "collection": "world_mexico",
 		"desc": "Strings of cut-paper banners in every colour flutter over your half while marigold petals drift down.",
 		"swatch": [Color("ff3d8a"), Color("ff8a1f"), Color("2f8ae8"), Color("27c98f")]},
@@ -455,6 +458,19 @@ func _ready() -> void:
 			_higantes()
 		"ambience_turkey_stroll":
 			_turkey_stroll()
+		"ambience_silk_lanterns":
+			for i in (4 if reduced else 6):
+				var lantern := PropKit.model("silk_lantern", [
+					PropKit.pt("f0c030", ShapeKit.cylinder(0.08, 0.08, 0.03, 12), Vector3(0, 0.12, 0)),
+					PropKit.pt("4a7aff|g0.9", ShapeKit.cylinder(0.12, 0.15, 0.12, 14), Vector3(0, 0.05, 0)),
+					PropKit.pt("ff4a3a|g0.9", ShapeKit.cylinder(0.15, 0.12, 0.22, 14), Vector3(0, -0.12, 0)),
+					PropKit.pt("f0c030", ShapeKit.cylinder(0.1, 0.1, 0.03, 12), Vector3(0, -0.24, 0)),
+					PropKit.pt("ff4a3a", ShapeKit.cone(0.04, 0.12, 8), Vector3(0, -0.33, 0), Vector3(PI, 0, 0)),
+				])
+				var home := Vector3(-3.6 + i * 1.45, 2.6 + (i % 2) * 0.5, 0.9 + (i % 3) * 1.2)
+				_actor(lantern, _tick_hover, {"center": home, "radius": Vector2(0.35, 0.25), "speed": 0.45, "phase": i * 1.1})
+			var maple := _fall("leaf", false, 26, 0.26, [Color("ff6a3a"), Color("e8341c"), Color("f0b030")], 0.55, Vector3(1.2, 0.0, 0.0), 260.0)
+			maple.color_initial_ramp = FxTextures.gradient([Color("ff7a3a"), Color("e8341c"), Color("f0b030"), Color("b81c1c")], false)
 		"ambience_papel_picado":
 			_papel_picado()
 		"ambience_diya_lights":

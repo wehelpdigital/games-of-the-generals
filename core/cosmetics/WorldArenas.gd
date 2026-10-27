@@ -18,6 +18,7 @@ const RECIPES := {
 	"island_gates": "_island_gates",
 	"palace_courtyard": "_palace_courtyard",
 	"hacienda_fiesta": "_hacienda_fiesta",
+	"hanok_palace": "_hanok_palace",
 }
 
 
@@ -1412,3 +1413,122 @@ static func _hacienda_fiesta(a: Arena3D) -> void:
 			var hh := a._rng.randf_range(3.0, 5.0)
 			a._put(mesas[i], a._cyl(r * (1.0 - i * 0.16), r * (1.0 - i * 0.12), hh, 7), at + Vector3(0, y + hh * 0.5, 0), a._rng.randf() * TAU)
 			y += hh
+
+
+## A hanok house facing the table: a stone base, white walls between dark timber posts, paper
+## lattice windows and a curved tiled roof with upswept eaves.
+static func hanok(a: Arena3D, at: Vector3, keys: Dictionary) -> void:
+	var yaw := atan2(at.x, at.z)
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var w := a._rng.randf_range(7.0, 9.0)
+	a._put(keys["stone"], a._box(Vector3(w + 1.2, 0.8, 5.6)), at + Vector3(0, GROUND_Y + 0.4, 0), yaw)
+	a._put(keys["wall"], a._box(Vector3(w, 3.0, 4.4)), at + Vector3(0, GROUND_Y + 2.3, 0), yaw)
+	for k in 5:
+		a._put(keys["timber"], a._box(Vector3(0.25, 3.0, 0.25)), a._at(at, hf, hs, Vector3(-w * 0.5 + k * w * 0.25, 2.3, 2.25)), yaw)
+	a._put(keys["timber"], a._box(Vector3(w + 0.2, 0.3, 0.3)), a._at(at, hf, hs, Vector3(0, 3.7, 2.25)), yaw)
+	for k in 4:
+		a._put(keys["paper"], a._box(Vector3(w * 0.18, 1.6, 0.12)), a._at(at, hf, hs, Vector3(-w * 0.375 + k * w * 0.25, 2.4, 2.26)), yaw)
+	a._put(keys["tile"], WorldArenas.roof(w * 0.5 + 1.4, 3.6, [[0.5, 0.5], [1.6, 1.5], [3.6, 2.5]], 0.9), at + Vector3(0, GROUND_Y + 3.85, 0), yaw)
+	a._put(keys["ridge"], a._box(Vector3(w * 0.5, 0.35, 0.5)), at + Vector3(0, GROUND_Y + 6.4, 0), yaw)
+
+
+## A gate pavilion in palace style: red pillars, painted beams under the eaves and a two-tier
+## curved tiled roof, on a stone base with three arched openings. Faces +z.
+static func palace_gate(a: Arena3D, at: Vector3, keys: Dictionary) -> void:
+	# Kept low and wide (toy proportions) so both roofs stay in view behind the table.
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(keys["stone"], a._box(Vector3(17.0, 2.6, 6.4)), base + Vector3(0, 1.3, 0))
+	a._put(keys["stone_lt"], a._box(Vector3(17.4, 0.4, 6.8)), base + Vector3(0, 2.75, 0))
+	for x: float in [-5.0, 0.0, 5.0]:
+		var w := 2.4 if x == 0.0 else 2.0
+		var arch := PackedVector2Array([Vector2(-w * 0.5, 0.0), Vector2(w * 0.5, 0.0), Vector2(w * 0.5, 1.0)])
+		for k in 9:
+			var ang := PI * k / 8.0
+			arch.append(Vector2(cos(ang) * w * 0.5, 1.0 + sin(ang) * w * 0.5))
+		arch.append(Vector2(-w * 0.5, 1.0))
+		a._put(keys["shade"], a._slab(arch, 0.2), base + Vector3(x, 0.0, 3.22))
+	for x in [-6.0, -2.0, 2.0, 6.0]:
+		for z: float in [-1.8, 1.8]:
+			a._put(keys["red"], a._cyl(0.28, 0.32, 2.2, 8), base + Vector3(x, 4.05, z))
+	a._put(keys["paint"], a._box(Vector3(13.6, 0.6, 4.6)), base + Vector3(0, 5.2, 0))
+	for k in 14:
+		a._put([keys["blue"], keys["yellow"], keys["red"], keys["white"]][k % 4], a._box(Vector3(0.7, 0.32, 0.1)), base + Vector3(-6.5 + k * 1.0, 5.2, 2.32))
+	a._put(keys["tile"], WorldArenas.roof(9.0, 4.0, [[0.6, 0.35], [1.6, 0.9], [3.0, 1.3]], 1.0), base + Vector3(0, 5.5, 0))
+	a._put(keys["paint"], a._box(Vector3(8.4, 1.2, 3.0)), base + Vector3(0, 7.3, 0))
+	for k in 9:
+		a._put([keys["blue"], keys["yellow"], keys["red"], keys["white"]][k % 4], a._box(Vector3(0.6, 0.3, 0.1)), base + Vector3(-4.0 + k * 1.0, 7.5, 1.52))
+	a._put(keys["tile"], WorldArenas.roof(6.8, 3.4, [[0.6, 0.4], [1.8, 1.1], [3.4, 1.6]], 1.0), base + Vector3(0, 7.9, 0))
+	a._put(keys["ridge"], a._box(Vector3(7.0, 0.4, 0.5)), base + Vector3(0, 9.55, 0))
+	for x: float in [-3.6, 3.6]:
+		a._put(keys["ridge"], a._cyl(0.0, 0.3, 0.8, 5), base + Vector3(x, 9.95, 0), 0.0, Vector3.ONE, Vector3(0, 0, -x * 0.08))
+
+
+# --- Hanok Palace (South Korea) -------------------------------------------------------------------
+
+static func _hanok_palace(a: Arena3D) -> void:
+	# A palace court in autumn: a stone gateway carrying a two-tier pavilion with painted eaves and
+	# curved tiled roofs, hanok houses and stone walls round the court, a square pond with a little
+	# pavilion on stilts, red pines and maples in autumn colour, silk lanterns and blue mountains.
+	var keys := {"stone": a._toon("hp_stone", Color("a8a49a"), 0.07), "stone_lt": a._toon("hp_stone_lt", Color("c8c4b8"), 0.05),
+		"shade": a._toon("hp_shade", Color("3a3438"), 0.0), "red": a._toon("hp_red", Color("b8302a"), 0.05), "paint": a._toon("hp_paint", Color("2a8a6a"), 0.05),
+		"blue": a._toon("hp_blue", Color("2a5ab8"), 0.03), "yellow": a._toon("hp_yellow", Color("f0c030"), 0.03), "white": a._toon("hp_white", Color("fbf7ee"), 0.03),
+		"tile": a._toon("hp_tile", Color("4a4e5a"), 0.07), "ridge": a._toon("hp_ridge", Color("3a3e48"), 0.05)}
+	var house := {"stone": keys["stone"], "wall": a._toon("hp_wall", Color("f6f0e2"), 0.06), "timber": a._toon("hp_timber", Color("5a3a24"), 0.04),
+		"paper": a._toon("hp_paper", Color("f4e4b8"), 0.0), "tile": keys["tile"], "ridge": keys["ridge"]}
+	# A court of pale granite round the table.
+	a._put(keys["stone_lt"], a._cyl(11.0, 11.0, 0.04, 40), Vector3(0, GROUND_Y + 0.02, 0))
+	# The palace gate behind.
+	palace_gate(a, Vector3(0, 0, -26.0), keys)
+	# Stone walls with tiled tops running off from the gate.
+	for side: float in [-1.0, 1.0]:
+		a._put(house["wall"], a._box(Vector3(22.0, 3.2, 1.2)), Vector3(side * 20.0, GROUND_Y + 1.6, -26.0))
+		a._put(keys["tile"], WorldArenas.roof(11.2, 1.1, [[0.4, 0.4], [1.1, 0.8]], 0.2), Vector3(side * 20.0, GROUND_Y + 3.2, -26.0))
+		for k in 5:
+			a._put(keys["stone"], ball(), Vector3(side * (12.0 + k * 3.6), GROUND_Y + 1.4, -25.35), 0.0, Vector3(0.9, 0.6, 0.2))
+	# Hanok houses round the court.
+	for at in a._ring(10, 22.0, 25.0):
+		if a._in_front(at) or at.z < -15.0:
+			continue
+		hanok(a, at, house)
+	# The square pond and its pavilion on stilts.
+	var pond := Vector3(17.0, 0, -9.0)
+	a._put(keys["stone"], a._box(Vector3(10.0, 0.3, 8.0)), pond + Vector3(0, GROUND_Y + 0.1, 0))
+	a._put(a._toon("hp_water", Color("4a9ab0"), 0.0), a._box(Vector3(9.0, 0.32, 7.0)), pond + Vector3(0, GROUND_Y + 0.12, 0))
+	var pad := a._toon("hp_pad", Color("4f8a3a"), 0.0)
+	for k in 6:
+		a._put(pad, a._cyl(0.45, 0.45, 0.04, 10), pond + Vector3(a._rng.randf_range(-4.0, 4.0), GROUND_Y + 0.3, a._rng.randf_range(-3.0, 3.0)))
+	var pav := pond + Vector3(1.0, 0, -0.5)
+	for x: float in [-1.4, 1.4]:
+		for z: float in [-1.4, 1.4]:
+			a._put(keys["stone"], a._box(Vector3(0.5, 1.4, 0.5)), pav + Vector3(x, GROUND_Y + 0.7, z))
+			a._put(keys["red"], a._cyl(0.15, 0.17, 2.6, 6), pav + Vector3(x, GROUND_Y + 2.9, z))
+	a._put(house["timber"], a._box(Vector3(3.8, 0.3, 3.8)), pav + Vector3(0, GROUND_Y + 1.55, 0))
+	a._put(keys["paint"], a._box(Vector3(3.4, 0.5, 3.4)), pav + Vector3(0, GROUND_Y + 4.25, 0))
+	a._put(keys["tile"], WorldArenas.roof(2.6, 2.6, [[0.4, 0.4], [1.2, 1.2], [2.4, 1.9]], 0.6), pav + Vector3(0, GROUND_Y + 4.5, 0))
+	# Silk lanterns at the gate: blue tops over red skirts.
+	var lamp_red := a._glow("hp_lamp_red", Color("ff5a4a"), 1.4)
+	var lamp_blue := a._glow("hp_lamp_blue", Color("5a8aff"), 1.3)
+	for x: float in [-4.0, 0.0, 4.0]:
+		var at := Vector3(x, GROUND_Y + 4.1, -22.4)
+		a._put(lamp_blue, a._cyl(0.35, 0.45, 0.4, 8), at + Vector3(0, 0.35, 0))
+		a._put(lamp_red, a._cyl(0.45, 0.35, 0.7, 8), at - Vector3(0, 0.2, 0))
+		a._put(keys["yellow"], a._cyl(0.08, 0.08, 0.5, 4), at - Vector3(0, 0.8, 0))
+	# Red pines and autumn maples.
+	var pine_bark := a._toon("hp_pine_bark", Color("a8583a"), 0.05)
+	var pine := a._toon("hp_pine", Color("2f6a46"), 0.06)
+	var pine_hi := a._toon("hp_pine_hi", Color("4a8a5a"), 0.05)
+	for at: Vector3 in [Vector3(-14.0, 0, -15.0), Vector3(-19.0, 0, -4.0), Vector3(12.0, 0, -18.0), Vector3(-10.0, 0, -32.0), Vector3(14.0, 0, -34.0)]:
+		garden_pine(a, at, a._rng.randf_range(1.2, 1.5), pine_bark, [pine, pine_hi])
+	var maple_trunk := a._toon("hp_maple_trunk", Color("5a3a2a"), 0.04)
+	var maples := [a._toon("hp_maple_red", Color("e0402a"), 0.06), a._toon("hp_maple_orange", Color("ff8a2a"), 0.06), a._toon("hp_maple_gold", Color("f0b030"), 0.06)]
+	for at in a._ring(14, 30.0, 38.0):
+		if not a._in_front(at):
+			a._round_tree(at, a._rng.randf_range(2.0, 2.8), maple_trunk, maples)
+	# Blue mountains behind, layer on layer.
+	var ridges := [a._toon("hp_ridge_a", Color("6a8aa8"), 0.0), a._toon("hp_ridge_b", Color("8aa4bc"), 0.0), a._toon("hp_ridge_c", Color("a8bcd0"), 0.0)]
+	for layer in 3:
+		for k in 5:
+			var ang := PI * 1.15 + k * PI * 0.18 + layer * 0.07
+			var at := Vector3(cos(ang), 0, sin(ang)) * (70.0 + layer * 22.0)
+			a._put(ridges[layer], a._cyl(0.0, 22.0 + layer * 6.0, 22.0 + layer * 6.0, 6), at + Vector3(0, GROUND_Y + 10.0 + layer * 2.0, 0), a._rng.randf() * TAU)

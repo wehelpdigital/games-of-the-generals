@@ -170,6 +170,9 @@ const BOARDS := {
 	"fb_world_mexico": {"name": "Fiesta de Colores", "theme": "world_mexico",
 		"arena": "hacienda_fiesta", "board": "board_talavera", "territory": "territory_calavera", "chip": "pieces_marigold", "shape": "shape_star_charm", "icons": "music", "aura": "aura_music", "glow": "glow_marquee", "trail": "trail_flower_path", "move": "move_bounce", "kill": "kill_confetti", "ambience": "ambience_papel_picado",
 		"toppers": ["topper_pinata", "topper_talavera_vase", "topper_papel_banner"]},
+	"fb_world_korea": {"name": "Palace Autumn", "theme": "world_korea",
+		"arena": "hanok_palace", "board": "board_dancheong", "territory": "territory_hanji_window", "chip": "pieces_celadon", "shape": "shape_hex", "icons": "classic", "aura": "aura_enchanted", "glow": "glow_meadow", "trail": "trail_maple", "kill": "kill_rainbow_beam", "ambience": "ambience_silk_lanterns",
+		"toppers": ["topper_jeongja", "topper_silk_lantern", "topper_janggu"]},
 }
 
 

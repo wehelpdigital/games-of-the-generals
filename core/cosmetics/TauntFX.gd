@@ -183,6 +183,8 @@ const STYLES := {
 	"firecracker_string": {"name": "Firecracker String", "rarity": "rare", "season": "lunar_new_year", "desc": "A string of firecrackers lands and they hop and pop one by one.",
 		"swatch": [Color("e8282e"), Color("ffcf3f"), Color("fff36b")]},
 	# World Cultures (WorldCultures).
+	"ddakji_flip": {"name": "Ddakji Flip", "rarity": "rare", "collection": "world_korea", "desc": "A folded paper tile slams down on their side so hard it flips right over. TTAK!",
+		"swatch": [Color("2a5ab8"), Color("e8342c"), Color("fbf7ee")]},
 	"hot_chili": {"name": "Hot Chili", "rarity": "rare", "collection": "world_mexico", "desc": "A fiery red chili lands on their side, steams, puffs flames and hops about. ¡PICA!",
 		"swatch": [Color("e8242e"), Color("3f8a3a"), Color("ff8a1f")]},
 	"holi_colours": {"name": "Colour Splash", "rarity": "epic", "collection": "world_india", "desc": "A bag of festival colour powder lands and bursts into clouds of pink, yellow, green and blue all over their side.",
@@ -263,6 +265,7 @@ const WORDS := {
 	"gamelan_gong": ["GONNNG!", Color("ffcf3f")],
 	"holi_colours": ["HOLI HAI!", Color("ffd23f")],
 	"hot_chili": ["¡PICA!", Color("ff6a1a")],
+	"ddakji_flip": ["TTAK!", Color("ffffff")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -454,6 +457,7 @@ func _land() -> void:
 		"gamelan_gong": _splat_gong()
 		"holi_colours": _splat_holi()
 		"hot_chili": _splat_chili()
+		"ddakji_flip": _splat_ddakji()
 	var t := create_tween()
 	t.tween_interval(LINGER)
 	t.tween_callback(_fade_out)
@@ -2149,6 +2153,11 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_takraw(root)
 		"gamelan_gong":
 			_gong_frame(root)
+		"ddakji_flip":
+			_part(root, _box(Vector3(0.34, 0.05, 0.34)), Color("2a5ab8"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.07, 0.3)
+			_part(root, _box(Vector3(0.24, 0.055, 0.04)), Color("1d3a8a"), Vector3(0.0, 0.002, 0.0), Vector3(0.0, PI / 4.0, 0.0), Vector3.ONE, 0.0, 0.3)
+			_part(root, _box(Vector3(0.24, 0.055, 0.04)), Color("1d3a8a"), Vector3(0.0, 0.002, 0.0), Vector3(0.0, -PI / 4.0, 0.0), Vector3.ONE, 0.0, 0.3)
+			_part(root, _box(Vector3(0.34, 0.05, 0.34)), Color("e8342c"), Vector3(0.0, -0.05, 0.0), Vector3.ZERO, Vector3.ONE, 1.07, 0.3)
 		"hot_chili":
 			_part(root, _capsule(0.07, 0.36), Color("e8242e"), Vector3.ZERO, Vector3(0.0, 0.0, PI * 0.5 - 0.3), Vector3.ONE, 1.08, 0.8)
 			_part(root, _cyl(0.05, 0.075, 0.05), Color("3f8a3a"), Vector3(-0.17, 0.06, 0.0), Vector3(0.0, 0.0, PI * 0.5 - 0.3), Vector3.ONE, 1.12, 0.4)
@@ -3397,3 +3406,23 @@ func _splat_chili() -> void:
 				_particles(target_local + Vector3(0.0, 0.3, 0.0), 6, _circle_mesh(0.07), [Color(1, 1, 1, 0.7), Color(0.9, 0.9, 0.9, 0.5)], Vector2(0.4, 0.8),
 					{"gravity": Vector3(0.0, 0.8, 0.0), "lifetime": 1.0, "spread": 40.0}))
 	_decal(Color(1.0, 0.45, 0.1, 0.3), 0.3, 7, 0, 0.12, Vector3.ZERO, false, false)
+
+
+func _splat_ddakji() -> void:
+	_rest_projectile(Basis.IDENTITY, 0.06, 1.5)
+	var flip := create_tween()
+	flip.tween_property(_proj, "scale", Vector3(1.7, 0.6, 1.7), 0.06)
+	flip.tween_property(_proj, "scale", Vector3.ONE * 1.5, 0.12)
+	flip.tween_property(_proj, "position:y", 0.55, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	flip.parallel().tween_property(_proj, "rotation:x", PI, 0.36)
+	flip.tween_property(_proj, "position:y", 0.06, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	var ring := _mesh_node(_torus(0.22, 0.26), _flat(Color(1.0, 1.0, 1.0, 0.8), 3))
+	ring.position = target_local + Vector3(0.0, 0.05, 0.0)
+	ring.scale = Vector3.ONE * 0.5
+	add_child(ring)
+	var mat: StandardMaterial3D = ring.material_override
+	var wave := create_tween()
+	wave.tween_property(ring, "scale", Vector3(2.6, 1.0, 2.6), 0.35).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	wave.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.35)
+	wave.tween_callback(ring.queue_free)
+	_particles(target_local + Vector3(0.0, 0.08, 0.0), 12, _circle_mesh(0.03), [Color("fbf7ee"), Color("d8d0c0")], Vector2(1.0, 2.0), {"spread": 80.0})

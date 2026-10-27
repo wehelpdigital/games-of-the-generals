@@ -570,6 +570,14 @@ const BOARD_THEMES := {
 		"pattern_colors": [Color("1f4ac0"), Color("ffc83a"), Color("ff8a1f")],
 		"sky_top": Color("2a4aa8"), "sky_horizon": Color("ff9a5a"), "ambient": Color("f4e4d8"),
 	},
+	"board_dancheong": {
+		"name": "Painted Eaves", "rarity": "epic", "collection": "world_korea", "desc": "Palace-eave green tiles painted with lotus medallions in blue, red, yellow and white.",
+		"swatch": [Color("1f6a52"), Color("c8302a"), Color("2a5ab8"), Color("f0c030")],
+		"frame": Color("c8302a"), "bed": Color("1a2420"), "tile_a": Color("1f6a52"), "tile_b": Color("1c6049"),
+		"divider": Color("f0c030"), "glow": 0.0, "tile_pattern": "dancheong",
+		"pattern_colors": [Color("2a8a6a"), Color("c8302a"), Color("f0c030"), Color("2a5ab8")],
+		"sky_top": Color("5a98d8"), "sky_horizon": Color("f6ecd8"), "ambient": Color("ecece0"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -968,6 +976,12 @@ const TERRITORIES := {
 		"swatch": [Color("6a3ab8"), Color("fff8f0"), Color("ff3d8a"), Color("ffc83a")],
 		"tile_a": Color("6a3ab8"), "tile_b": Color("5f34a8"), "pattern": "calavera",
 		"pattern_colors": [Color("ff3d8a"), Color("e8242e"), Color("ffc83a"), Color("27c98f")],
+	},
+	"territory_hanji_window": {
+		"name": "Hanji Window", "rarity": "rare", "collection": "world_korea", "desc": "Warm paper glowing behind a wooden window lattice of squares and diamonds.",
+		"swatch": [Color("f4e4b8"), Color("5a3a24"), Color("c8302a")],
+		"tile_a": Color("f4e4b8"), "tile_b": Color("eedcae"), "pattern": "lattice",
+		"pattern_colors": [Color("6a4428"), Color("c8302a")],
 	},
 }
 
@@ -1518,6 +1532,14 @@ const PIECE_SKINS := {
 			"pattern": "marigold", "pattern_colors": [Color("ff8a1f"), Color("ffb020"), Color("3f9a3a"), Color("7a3a10")], "pattern_scale": 1.1},
 		"black": {"body": Color("4a1e7a"), "base": Color("ffc83a"), "ink": Color("ffc83a"), "label": Color("ffffff"), "label_outline": Color("1a0a2a"), "shine": 0.4,
 			"pattern": "marigold", "pattern_colors": [Color("ff8a1f"), Color("ffc83a"), Color("27a86a"), Color("7a3a10")], "pattern_scale": 1.1},
+	},
+	"pieces_celadon": {
+		"name": "Celadon Cranes", "rarity": "epic", "collection": "world_korea", "desc": "Jade-green crackled glaze inlaid with white cranes and clouds, or the same on deep ink blue.",
+		"swatch": [Color("9ec8a8"), Color("fbf7ee"), Color("1f3a4a"), Color("f0c030")],
+		"white": {"body": Color("9ec8a8"), "base": Color("c8302a"), "ink": Color("1f5a46"), "label": Color("1a2420"), "label_outline": Color("ffffff"), "shine": 0.8,
+			"pattern": "celadon", "pattern_colors": [Color("6a9a7a"), Color("c8302a")], "pattern_scale": 1.1},
+		"black": {"body": Color("1f3a4a"), "base": Color("f0c030"), "ink": Color("9ec8a8"), "label": Color("ffffff"), "label_outline": Color("0a141a"), "shine": 0.8,
+			"pattern": "celadon", "pattern_colors": [Color("3a5a6a"), Color("f0c030")], "pattern_scale": 1.1},
 	},
 }
 

@@ -45,7 +45,7 @@ const GROUPS := [
 	{"key": "cute", "label": "Cute", "themes": ["bubblegum", "kawaii", "strawberry"]},
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
-	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera"]},
+	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -53,7 +53,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -1438,6 +1438,42 @@ const THEMES := {
 			"tint_top": Color("1f4ac0"), "tint_top_a": 0.25, "tint_bottom": Color("fffaf0"),
 			"tint_bottom_a": 0.72, "accent": Color("ff8a1f"), "accent2": Color("1f4ac0"),
 			"card": Color("fffaf0"),
+		},
+	},
+	"dancheong": {
+		"name": "Dancheong",
+		"blurb": "Palace green, vermilion and five bright colours.",
+		"desc": "Painted-eave green and vermilion with bands of blue, yellow and white, crisp geometric lettering and hanji-paper cards.",
+		"rarity": "legendary", "collection": "world_korea", "swatch": [Color("1f7a5e"), Color("fbf7ee"), Color("c8302a")],
+		"colors": {
+			"ink": Color("1a2420"), "paper": Color("fbf7ee"), "surface": Color("ffffff"), "muted": Color("4a5a54"),
+			"line": Color("1f7a5e"), "outline": Color("1a2420"), "yellow": Color("f0c030"), "red": Color("b8282a"),
+			"silver": Color("d4dcd6"), "focus": Color("2a5ab8"), "glow": Color("fbf7ee"), "title": Color("fbf7ee"),
+			"title_outline": Color("1f5a46"), "page": Color("ece6d6"),
+		},
+		"buttons": {
+			"Primary": [Color("1f7a5e"), Color("ffffff")], "Secondary": [Color("c8302a"), Color("ffffff")],
+			"Accent": [Color("f0c030"), Color("1a2420")], "Success": [Color("2a6a3a"), Color("ffffff")],
+			"Danger": [Color("a01a22"), Color("ffffff")], "Ghost": [Color("fbf7ee"), Color("1a2420")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "gugi/Gugi-Regular.ttf", "scale": 0.9},
+			"heading": {"path": FONTS + "manrope/Manrope-Variable.ttf", "wght": 800, "spacing": [-3, -2]},
+			"body": {"path": FONTS + "manrope/Manrope-Variable.ttf", "wght": 600, "spacing": [-2, -2]},
+		},
+		"shape": {
+			"button": "chamfer", "button_radius": 8, "button_border": 2, "button_line": Color("f0c030"), "lip": 6,
+			"text_outline": 0, "card_radius": 12, "card_border": 3, "card_shadow": [0.35, Vector2(0, 6), 2],
+			"shadow_color": Color("1f5a46"), "chamfer": true, "row_radius": 8, "row_border": 2, "row_line": Color("cfe0d6"),
+			"bar_radius": 10, "bar_border": 2, "field_radius": 8, "field_border": 2, "pill_radius": 999, "pill_border": 2,
+			"tip_radius": 8, "title_outline": 12, "title_shadow": [0.5, 5], "title_shadow_color": Color("c8302a"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "hex", "plate_fill": Color("1f7a5e"), "plate_line": Color("f0c030"), "corners": "chamfer"},
+		"dashboard": {
+			"label": "Dancheong", "deco": "leaves",
+			"tint_top": Color("1f7a5e"), "tint_top_a": 0.3, "tint_bottom": Color("fbf7ee"),
+			"tint_bottom_a": 0.72, "accent": Color("c8302a"), "accent2": Color("1f7a5e"),
+			"card": Color("fbf7ee"),
 		},
 	},
 }

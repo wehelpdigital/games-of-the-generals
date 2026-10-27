@@ -932,3 +932,85 @@ static func _molcajete() -> Dictionary:
 		parts.append(_p(_c("ffc83a", 0.3), ShapeKit.prism(PackedVector2Array([Vector2(0, 0), Vector2(0.05, 0.0), Vector2(0.025, 0.045)]), 0.006, 0.001),
 			Vector3(0.16 + cos(ang) * 0.04, 0.012, sin(ang) * 0.06), _tilt(Vector3.UP, ang) * _tilt(Vector3.RIGHT, -1.2), 0.006))
 	return {"parts": parts}
+
+
+# --- South Korea: toppers -------------------------------------------------------------------------
+
+static func _jeongja() -> Dictionary:
+	var red := _c("b8302a", 0.4)
+	var parts := [_block("a8a49a", Vector3(0.36, 0.05, 0.36), Vector3.ZERO), _block(_c("5a3a24", 0.3), Vector3(0.3, 0.025, 0.3), Vector3(0, 0.11, 0))]
+	for x: float in [-0.12, 0.12]:
+		for z: float in [-0.12, 0.12]:
+			parts.append(_post(_c("a8a49a", 0.2), 0.016, 0.06, Vector3(x, 0.05, z), 6))
+			parts.append(_post(red, 0.012, 0.22, Vector3(x, 0.135, z), 8))
+	parts.append(_block(_c("2a8a6a", 0.3), Vector3(0.28, 0.035, 0.28), Vector3(0, 0.34, 0)))
+	for k in 8:
+		var cols := ["2a5ab8", "f0c030", "b8302a", "fbf7ee"]
+		parts.append(_p(_c(cols[k % 4], 0.3), ShapeKit.box(Vector3(0.02, 0.018, 0.004), 0.002, 0.001), Vector3(-0.1 + k * 0.028, 0.357, 0.141), Basis.IDENTITY, 0.0))
+	parts.append(_p(_c("4a4e5a", 0.3), WorldArenas.roof_maker(0.2, 0.2, [[0.03, 0.025], [0.09, 0.07], [0.19, 0.11]], 0.04), Vector3(0, 0.375, 0), Basis.IDENTITY, 0.01))
+	parts.append(_p(_c("3a3e48", 0.3), ShapeKit.sphere(0.02, -1.0, 8), Vector3(0, 0.49, 0)))
+	return {"parts": parts}
+
+
+static func _silk_lantern() -> Dictionary:
+	var parts := [_plinth("5a3a24", 0.1, 0.05), _post(_c("5a3a24", 0.3), 0.012, 0.66, Vector3(-0.1, 0.05, 0), 8),
+		_p(_c("5a3a24", 0.3), ShapeKit.cylinder(0.01, 0.01, 0.16, 6), Vector3(-0.03, 0.7, 0), _tilt(Vector3.BACK, PI / 2.0), 0.008)]
+	var lantern := [
+		_p(_c("1d1736", 0.2), ShapeKit.cylinder(0.003, 0.003, 0.06, 4), Vector3(0, -0.03, 0), Basis.IDENTITY, 0.0),
+		_p(_c("f0c030", 0.7), ShapeKit.cylinder(0.04, 0.04, 0.015, 12), Vector3(0, -0.065, 0)),
+		_p(_c("4a7aff", 0.3, 0.9), ShapeKit.cylinder(0.06, 0.075, 0.06, 14), Vector3(0, -0.1, 0)),
+		_p(_c("ff4a3a", 0.3, 0.9), ShapeKit.cylinder(0.075, 0.06, 0.11, 14), Vector3(0, -0.185, 0)),
+		_p(_c("f0c030", 0.7), ShapeKit.cylinder(0.05, 0.05, 0.015, 12), Vector3(0, -0.245, 0)),
+		_p(_c("f0c030", 0.5), ShapeKit.cylinder(0.006, 0.006, 0.08, 4), Vector3(0, -0.29, 0), Basis.IDENTITY, 0.0),
+		_p(_c("ff4a3a", 0.3), ShapeKit.cone(0.02, 0.05, 8), Vector3(0, -0.34, 0), _tilt(Vector3.RIGHT, PI)),
+	]
+	return {"parts": parts, "anims": [{"at": Vector3(0.04, 0.7, 0), "parts": lantern, "anim": {"kind": "sway", "amount": 0.1, "speed": 1.3}}]}
+
+
+static func _janggu() -> Dictionary:
+	var parts := [_block("5a3a24", Vector3(0.36, 0.03, 0.18), Vector3.ZERO)]
+	for x: float in [-0.12, 0.12]:
+		parts.append(_post(_c("5a3a24", 0.3), 0.012, 0.16, Vector3(x, 0.03, 0), 6))
+	var drum := [
+		_p(_c("c8302a", 0.5), ShapeKit.lathe(PackedVector2Array([Vector2(0.09, 0.0), Vector2(0.06, 0.08), Vector2(0.025, 0.15), Vector2(0.025, 0.17),
+			Vector2(0.06, 0.24), Vector2(0.09, 0.32)]), 20), Vector3(-0.16, 0, 0), _tilt(Vector3.BACK, -PI / 2.0)),
+		_p(_c("fbf7ee", 0.3), ShapeKit.cylinder(0.105, 0.105, 0.012, 20), Vector3(-0.16, 0, 0), _tilt(Vector3.BACK, PI / 2.0)),
+		_p(_c("fbf7ee", 0.3), ShapeKit.cylinder(0.105, 0.105, 0.012, 20), Vector3(0.16, 0, 0), _tilt(Vector3.BACK, PI / 2.0)),
+		_p(_c("2a5ab8", 0.4), ShapeKit.torus(0.095, 0.11, 20, 4), Vector3(-0.155, 0, 0), _tilt(Vector3.BACK, PI / 2.0), 0.0),
+		_p(_c("2a5ab8", 0.4), ShapeKit.torus(0.095, 0.11, 20, 4), Vector3(0.155, 0, 0), _tilt(Vector3.BACK, PI / 2.0), 0.0),
+	]
+	for k in 8:
+		var ang := TAU * k / 8.0
+		drum.append(_p(_c("f0c030", 0.3), ShapeKit.cylinder(0.003, 0.003, 0.3, 4), Vector3(0, sin(ang) * 0.06, cos(ang) * 0.06), _tilt(Vector3.BACK, PI / 2.0) * _tilt(Vector3.RIGHT, 0.0), 0.0))
+	return {"parts": parts, "anims": [{"at": Vector3(0, 0.27, 0), "parts": drum, "anim": {"kind": "pulse", "amount": 0.04, "speed": 7.0}}]}
+
+
+# --- South Korea: decors --------------------------------------------------------------------------
+
+static func _dolsot_bowl() -> Dictionary:
+	var parts := [
+		DecorLibrary._box(_c("5a3a24", 0.3), Vector3(0.3, 0.02, 0.3), Vector3.ZERO, Basis.IDENTITY, 0.01),
+		_p(_c("3a3438", 0.3), ShapeKit.lathe(PackedVector2Array([Vector2(0.07, 0.0), Vector2(0.11, 0.02), Vector2(0.12, 0.09), Vector2(0.12, 0.09), Vector2(0.11, 0.09)]), 20), Vector3(0, 0.02, 0)),
+		DecorLibrary._cyl(_c("fbf7ee", 0.3), 0.108, 0.006, Vector3(0, 0.104, 0), 20, Basis.IDENTITY, 0.0),
+	]
+	var veg := ["e8402a", "3fa04a", "ff8a2a", "8a5a2a", "f0d060", "6a3a8a"]
+	for k in 6:
+		var ang := TAU * k / 6.0
+		parts.append(_p(_c(veg[k], 0.3), ShapeKit.sphere(0.035, 0.012, 10), Vector3(cos(ang) * 0.065, 0.113, sin(ang) * 0.065), Basis.IDENTITY, 0.0))
+	parts.append(_p(_c("fffaf0", 0.3), ShapeKit.sphere(0.035, 0.014, 12), Vector3(0, 0.116, 0), Basis.IDENTITY, 0.006))
+	parts.append(_p(_c("ffb020", 0.4), ShapeKit.sphere(0.016, 0.012, 8), Vector3(0, 0.124, 0), Basis.IDENTITY, 0.0))
+	parts.append(_p(_c("c8c0b0", 0.8), ShapeKit.box(Vector3(0.012, 0.006, 0.18), 0.003, 0.001), Vector3(0.13, 0.03, 0.0), _tilt(Vector3.UP, 0.2), 0.006))
+	return {"parts": parts, "anims": DecorLibrary._steam(Vector3(0, 0.16, 0))}
+
+
+static func _hand_fan() -> Dictionary:
+	var parts := [DecorLibrary._box(_c("5a3a24", 0.3), Vector3(0.14, 0.03, 0.1), Vector3.ZERO, Basis.IDENTITY, 0.01),
+		DecorLibrary._cyl(_c("5a3a24", 0.3), 0.01, 0.12, Vector3(0, 0.03, 0), 6)]
+	var fan: Array = []
+	var cols := ["ff6a9a", "2ab08a", "f0c030", "2a5ab8", "ff6a9a", "2ab08a", "f0c030"]
+	for k in 7:
+		var ang := lerpf(-1.2, 1.2, k / 6.0)
+		fan.append(_p(_c(cols[k], 0.3), ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.0), Vector2(-0.05, 0.22), Vector2(0.05, 0.22)]), 0.006, 0.001),
+			Vector3(0, 0, 0.003 * k), _tilt(Vector3.BACK, -ang), 0.008))
+	fan.append(_p(_c("f0c030", 0.8), ShapeKit.sphere(0.014, -1.0, 8), Vector3(0, 0, 0.03), Basis.IDENTITY, 0.0))
+	return {"parts": parts, "anims": [{"at": Vector3(0, 0.16, 0), "parts": fan, "anim": {"kind": "sway", "amount": 0.08, "speed": 1.6}}]}

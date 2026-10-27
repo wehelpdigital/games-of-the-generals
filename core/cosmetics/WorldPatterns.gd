@@ -9,8 +9,8 @@ const F := preload("res://core/cosmetics/FxSprites.gd")
 const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
-const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera"]
-const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold"]
+const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice"]
+const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon"]
 const PIXEL := ["kintsugi", "calcada"]
 const HALF: Array = []
 
@@ -428,4 +428,59 @@ static func _svg_marigold(c: PackedStringArray, _cols: Array) -> String:
 			flower += bumps + F.circle(Vector2.ZERO, rr * 0.82, col)
 		flower = F.circle(Vector2.ZERO, r * 1.1, F.INK) + flower + F.circle(Vector2.ZERO, r * 0.18, c[4])
 		s += L._place(flower, p[0], p[1], r + 6)
+	return s
+
+
+# --- South Korea ----------------------------------------------------------------------------------
+
+# Dancheong: the painted medallion of palace eaves in the five traditional colours, petals edged
+# in white, on deep green.
+static func _tile_dancheong(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	var o := Vector2(64, 64)
+	var turn := 0.0 if (cx + cy) % 2 == 0 else 22.5
+	s += F.circle(o, 50, c[1], 2.0)
+	for k in 16:
+		var ang := k * 22.5 + turn
+		s += F.ellipse(L._polar(o, 40, ang), Vector2(7, 11), c[7], 1.2, ang + 90.0)
+		s += F.ellipse(L._polar(o, 40, ang), Vector2(4, 7), c[2] if k % 2 == 0 else c[3], 0.0, ang + 90.0)
+	for k in 8:
+		var ang := k * 45.0 + 22.5 + turn
+		s += F.ellipse(L._polar(o, 24, ang), Vector2(8, 13), c[4], 1.4, ang + 90.0)
+		s += F.ellipse(L._polar(o, 24, ang), Vector2(4, 8), c[7], 0.0, ang + 90.0)
+	s += F.circle(o, 13, c[2], 1.6) + F.circle(o, 7, c[3], 1.2) + F.circle(o, 3, c[7])
+	for corner: Vector2 in [Vector2(0, 0), Vector2(128, 0), Vector2(0, 128), Vector2(128, 128)]:
+		s += F.circle(corner, 14, c[3], 1.4) + F.circle(corner, 8, c[7]) + F.circle(corner, 4, c[2])
+	return s
+
+
+# Window lattice: pale paper behind a wooden lattice of squares crossed by a diamond.
+static func _tile_lattice(c: PackedStringArray, cols: Array, _cx: int, _cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	var wood := c[1]
+	var d := ""
+	for k in 5:
+		var t := 8.0 + k * 28.0
+		d += "M%s 8 V120 M8 %s H120 " % [F.f(t), F.f(t)]
+	s += F.line(d, L._mix(cols, 1, 6, 0.4), 6.0) + F.line(d, wood, 3.6)
+	var diamond := "M64 14 L114 64 L64 114 L14 64 Z M64 36 L92 64 L64 92 L36 64 Z"
+	s += F.line(diamond, L._mix(cols, 1, 6, 0.4), 5.0) + F.line(diamond, wood, 2.8)
+	s += F.circle(Vector2(64, 64), 5, c[2], 1.4)
+	return s
+
+
+# Celadon: jade-green crackled glaze inlaid with white cranes and clouds, outlined in black.
+static func _svg_celadon(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(6, 61, 0.9):
+		s += L._place(F.line("M-14 -6 L -2 2 L 8 -4 L 16 6", c[1], 0.9, "stroke-opacity=\"0.45\""), p[0], p[1], 18, float(p[2]) * 360.0)
+	for p: Array in L._scatter(3, 23, 0.7):
+		var crane := F.path("M0 0 C 8 -2, 14 -8, 22 -10 C 14 -4, 10 2, 2 4 Z", c[7], 1.2)
+		crane += F.path("M0 0 C -8 -10, -18 -14, -30 -12 C -20 -6, -10 0, 0 0 Z", c[7], 1.2)
+		crane += F.path("M2 2 C -4 8, -14 12, -24 18 C -14 10, -6 4, 0 0 Z", c[7], 1.2)
+		crane += F.line("M22 -10 L 30 -6", c[6], 1.6) + F.circle(Vector2(22, -10), 1.6, c[2])
+		s += L._place(crane, p[0], p[1], 34, float(p[2]) * 60.0 - 30.0)
+	for p: Array in L._scatter(3, 71, 0.6):
+		var cloud := F.line("M-16 4 C -16 -6, -4 -6, -4 0 C -4 -10, 10 -10, 10 0 C 10 -6, 20 -4, 18 4 Z", c[7], 2.0)
+		s += L._place(cloud, p[0] + 40.0, p[1] + 42.0, 22)
 	return s

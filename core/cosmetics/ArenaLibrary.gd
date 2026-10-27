@@ -561,6 +561,16 @@ const ARENAS := {
 		"ground": {"pattern": 5, "a": Color("ecc890"), "b": Color("dcb47a"), "scale": 0.5},
 		"particles": "confetti",
 	},
+	"hanok_palace": {
+		"name": "Hanok Palace", "rarity": "legendary", "collection": "world_korea",
+		"desc": "A palace court in autumn: a stone gateway carries a two-tier pavilion with painted eaves and curved tiled roofs, hanok houses and stone walls ring the court, a little pavilion stands on stilts in a square pond, red pines and maples blaze and silk lanterns glow under blue mountains.",
+		"swatch": [Color("1f7a5e"), Color("c8302a"), Color("4a4e5a")],
+		"sky": [Color("5a98d8"), Color("f6ecd8"), Color("c8c0a0")], "ambient": Color("eeeae0"), "ambient_energy": 0.64,
+		"light": Color("fff2e0"), "light_energy": 0.25,
+		"fog": Color("ecece4"), "fog_range": Vector2(50.0, 170.0),
+		"ground": {"pattern": 2, "a": Color("a8b86a"), "b": Color("98a85a"), "c": Color("f0a030"), "scale": 0.6},
+		"particles": "",
+	},
 }
 
 

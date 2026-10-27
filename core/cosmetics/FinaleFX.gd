@@ -175,6 +175,9 @@ const STYLES := {
 		"desc": "Beach balls bounce across your half under the summer sun.",
 		"swatch": [Color("ffffff"), Color("ff5a5f"), Color("3d8bff"), Color("ffd23f")]},
 	# World Cultures (WorldCultures).
+	"finale_fan_dance": {"name": "Fan Dance", "rarity": "epic", "collection": "world_korea", "act": "fan_dance",
+		"desc": "Big folding fans in bright silk colours open one after another round your half like a dance, as petals swirl through them.",
+		"swatch": [Color("ff6a9a"), Color("2ab08a"), Color("f0c030"), Color("2a5ab8")]},
 	"finale_marigold_fiesta": {"name": "Piñata Burst", "rarity": "epic", "collection": "world_mexico", "act": "marigold",
 		"desc": "A star piñata drops over your army and bursts into confetti and sweets while marigold petals pour down.",
 		"swatch": [Color("ff8a1f"), Color("ff3d8a"), Color("2f8ae8"), Color("ffd23f")]},
@@ -2290,3 +2293,31 @@ func _act_marigold() -> void:
 	for i in _pieces.size():
 		_hop(_pieces[i], 0.95 + (i % 5) * 0.05, 0.4)
 		_sway(_pieces[i], 1.5, 3, 0.3, 0.18, 0.1)
+
+
+func _act_fan_dance() -> void:
+	var looks := [["ff6a9a", "fbf7ee"], ["2ab08a", "f0c030"], ["f0c030", "ff6a9a"], ["2a5ab8", "fbf7ee"], ["ff6a9a", "2ab08a"], ["2ab08a", "ff6a9a"]]
+	for i in 6:
+		var look: Array = looks[i]
+		var parts: Array = []
+		for k in 9:
+			var ang := lerpf(-1.3, 1.3, k / 8.0)
+			parts.append(PropKit.pt(look[k % 2], ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.0), Vector2(-0.16, 0.9), Vector2(0.16, 0.9)]), 0.02, 0.004),
+				Vector3(0.0, 0.0, 0.004 * k), Vector3(0.0, 0.0, -ang), 0.014))
+		parts.append(PropKit.pt("f0c030", ShapeKit.sphere(0.06, -1.0, 8), Vector3(0.0, 0.0, 0.05), Vector3.ZERO, 0.0))
+		var fan := _prop("finale_fan_%d" % i, parts)
+		_face(fan)
+		var x := -4.6 + i * 1.84
+		# A row of fans behind the army (toward the middle line), so the cheering pieces stay in view.
+		fan.position = _center + Vector3(x, 1.2 + absf(x) * 0.1, (-2.3 + absf(x) * 0.2) * _back)
+		fan.scale = Vector3.ONE * 0.01
+		var t := _tween()
+		t.tween_interval(0.1 + i * 0.18)
+		t.tween_property(fan, "scale", Vector3.ONE * 1.3, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		for beat in 3:
+			t.tween_property(fan, "rotation:z", 0.3 * (1.0 if (beat + i) % 2 == 0 else -1.0), 0.32).set_trans(Tween.TRANS_SINE)
+	var petals := _rain("petal", 50, [Color("ffe3ee"), Color("ff9ec7"), Color("f0c030")], 2.2, 0.2, false, -0.6)
+	petals.tangential_accel_min = 2.0
+	petals.tangential_accel_max = 3.0
+	for i in _pieces.size():
+		_sway(_pieces[i], 0.4 + (i % 6) * 0.05, 4, 0.4, 0.2, 0.1)

@@ -6,6 +6,8 @@ extends SmokeTestBase
 
 
 func _ready() -> void:
+	if not local_server_only():
+		return  # Never against the live game.
 	print("API: ", ApiManager.base_url)
 	await boot()
 	var stamp := str(Time.get_ticks_usec()).right(6)

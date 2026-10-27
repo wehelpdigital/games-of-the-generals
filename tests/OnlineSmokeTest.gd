@@ -13,6 +13,8 @@ var _token_b := ""
 
 
 func _ready() -> void:
+	if not local_server_only():
+		return  # Never against the live game.
 	await boot()
 	print("API: ", ApiManager.base_url)
 	var stamp := str(Time.get_ticks_usec()).right(7)

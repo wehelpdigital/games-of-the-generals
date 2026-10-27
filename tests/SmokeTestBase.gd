@@ -23,6 +23,20 @@ func close_dialogs() -> void:
 	await frames(2)
 
 
+## For tests that make players, chat and play on a server: true when ApiManager points somewhere
+## other than the live game (`-- --api-url=http://127.0.0.1:8077`, or GOTG_API_URL). Against the
+## live game they would make real accounts, post in the global chat and move the leaderboards, so
+## they refuse and fail instead.
+func local_server_only() -> bool:
+	if ApiManager.base_url.rstrip("/") != ApiManager.DEFAULT_BASE_URL.rstrip("/"):
+		return true
+	print("REFUSED: this test writes to its server, and that's the live game. Run it against a local one:")
+	print("  godot --headless --path . res://tests/<Test>.tscn -- --api-url=http://127.0.0.1:8077")
+	failures += 1
+	finish()
+	return false
+
+
 func finish() -> void:
 	print("\n%s (%d failure%s)" % ["PASS" if failures == 0 else "FAIL", failures, "" if failures == 1 else "s"])
 	get_tree().quit(0 if failures == 0 else 1)

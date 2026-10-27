@@ -1,0 +1,6 @@
+Sign-in for review: [OWNER: reviewer username] / [OWNER: reviewer password]
+Play vs AI and Boot Camp work without signing in (Home > Play vs AI, or the Boot Camp card).
+
+In-app purchases: cosmetics only (they change how the board looks, never the outcome of a match). The shop sells each cosmetic through one of five consumable price tiers (item_tier_1 to item_tier_5, $1 to $5): the tier purchase pays for the item the player picked, our server checks the receipt and adds the item to the player's account, where it stays (it is restored by signing in on any device). Credits and powerup cards are earned by playing and are never sold.
+
+Chat: player text is filtered for profanity; every player card has Report and Block. Account deletion: Settings > Account > Delete account [OWNER: build this before submitting].

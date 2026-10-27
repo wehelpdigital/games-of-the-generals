@@ -1,0 +1,6 @@
+product_id,reference_name,type,price_usd,display_name,description
+item_tier_1,Cosmetic tier 1 ($1),Consumable,1.00,"Cosmetic, tier 1",Unlocks the cosmetic you chose
+item_tier_2,Cosmetic tier 2 ($2),Consumable,2.00,"Cosmetic, tier 2",Unlocks the cosmetic you chose
+item_tier_3,Cosmetic tier 3 ($3),Consumable,3.00,"Cosmetic, tier 3",Unlocks the cosmetic you chose
+item_tier_4,Cosmetic tier 4 ($4),Consumable,4.00,"Cosmetic, tier 4",Unlocks the cosmetic you chose
+item_tier_5,Cosmetic tier 5 ($5),Consumable,5.00,"Cosmetic, tier 5",Unlocks the cosmetic or set you chose

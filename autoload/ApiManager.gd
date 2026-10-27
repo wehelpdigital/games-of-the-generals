@@ -135,6 +135,19 @@ func logout() -> void:
 	_clear_session()
 
 
+## Deletes the signed-in account and everything in it, for good (DELETE /api/user). `confirm` is the
+## username typed out; `password` is the account's own, which accounts made with Google or Steam
+## don't have (user.delete_needs_password says which). Signs out here once it's gone.
+func delete_account(confirm: String, password := "") -> Dictionary:
+	var body := {"confirm": confirm}
+	if password != "":
+		body["password"] = password
+	var res := await request(HTTPClient.METHOD_DELETE, "/api/user", body)
+	if res.ok:
+		_clear_session()
+	return res
+
+
 ## Web: signs back in with the server's login cookie after the browser cleared the game's storage
 ## (Safari drops a site's storage after a week away). Resolves to whether it did; without a cookie it
 ## quietly does nothing.

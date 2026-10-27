@@ -2,7 +2,7 @@ extends Screen
 ## Settings: interface theme, graphics quality (and Full screen in desktop builds), text size, battle
 ## clips, opponent taunts, ambience, sound and volume (plus a Sound test page with every sound), the
 ## music theme, purchases (No Ads and Restore purchases, in the Android app; Restore purchases on
-## Steam) and the Credits. Every choice is saved
+## Steam), the Credits and, while signed in, Delete account. Every choice is saved
 ## in user://settings.cfg and applies right away. Opened from the gear button on the title screen
 ## and the dashboard; Back returns to wherever it was opened from.
 
@@ -18,6 +18,7 @@ var _group_buttons := {}
 var _choices: Array[Button] = []  # Graphics and text size buttons, slimmed on phones.
 var _music_rows := {}  # Music theme id -> {"panel", "check", "play", "glyph"}
 var _purchases: VBoxContainer  # No Ads and Restore purchases (the Android app only).
+var _account: VBoxContainer  # Delete account, while signed in.
 var _fullscreen: CheckButton  # Desktop builds only.
 
 
@@ -80,6 +81,16 @@ func _ready() -> void:
 
 	body.add_child(ProfileUi.eyebrow("About"))
 	body.add_child(AppTheme.button("Credits", "Ghost", func() -> void: ui.show_screen("credits", {"back": "settings"}), 48))
+
+	_account = AppTheme.vbox(10)
+	_account.add_child(ProfileUi.eyebrow("Account"))
+	var delete := AppTheme.button("Delete account", "Danger", func() -> void: DeleteAccountDialog.open(ui), 48)
+	delete.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_account.add_child(delete)
+	_account.add_child(ProfileUi.wrap("Deletes your account and everything in it, for good.", 15, AppTheme.MUTED))
+	body.add_child(_account)
+	_account.visible = ApiManager.is_logged_in()
+	ApiManager.auth_changed.connect(func(logged_in: bool) -> void: _account.visible = logged_in)
 
 	get_viewport().size_changed.connect(_layout)
 	Loadout.shop_updated.connect(func() -> void:

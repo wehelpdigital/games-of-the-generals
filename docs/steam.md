@@ -54,11 +54,13 @@ upload it as a second depot.
 3. **Add GodotSteam.** From the Godot Asset Library ("GodotSteam GDExtension") or its GitHub releases,
    into `addons/godotsteam/` (ignored by git, like the Android plugins: it includes Valve's
    `steam_api64.dll`). Nothing else changes in the code.
-4. **Windows export.** Install Godot 4.7.2's Windows export templates (Editor → Manage Export
-   Templates), add a **Windows Desktop** preset (x86_64, the same exclude filter as the Android
-   presets, export to `build/steam/windows/`), and export. GodotSteam's DLLs are copied beside the
-   game. While testing outside Steam, put a `steam_appid.txt` with the app id next to the exe (never
-   in the uploaded build).
+4. **Windows export.** The **Windows Desktop** preset (x86_64, the Android presets' exclude filter,
+   the pack embedded in `build/steam/windows/SalpakanTactics.exe`, the icon from
+   `assets/brand/windows/icon.ico`) and a **Linux** preset (x86_64, for a native Deck depot) are in
+   `export_presets.cfg`. Install Godot 4.7.2's Windows (and Linux) export templates (Editor →
+   Manage Export Templates; the templates file is on the Godot 4.7.2 release page), then export.
+   GodotSteam's DLLs are copied beside the game. While testing outside Steam, put a
+   `steam_appid.txt` with the app id next to the exe (never in the uploaded build).
 5. **Upload the build** with SteamPipe (the Steamworks SDK's ContentBuilder, or `steamcmd` with an
    app build script) to a depot, set it live on a beta branch, and play it from your Steam library.
 6. **Test purchases** with `STEAM_MICROTXN_SANDBOX=true` on the server: approving takes no money,
@@ -73,9 +75,9 @@ upload it as a second depot.
 
 ## Still to do before launch
 
-- **Privacy policy page** on the website (the store page links to it; also needed for Google Play).
-- **Account deletion** in the game and on the website (needed for Google Play; good practice on
-  Steam too).
+- **Privacy policy and account deletion** are built: `/privacy`, `/terms` and `/delete-account` on
+  the website, Settings → Delete account in the game (web repo `App\Accounts\DeleteAccount`). Set
+  `LEGAL_CONTACT_EMAIL` on the server before the store page goes up.
 - **Steam Deck review.** Valve tests every game on the Deck and labels it Verified, Playable or
   Unsupported. Controller play, the on-screen keyboard, the 1280x800 layout and no launcher are in
   place (above). Valve also looks for controller button pictures wherever the game names a button:

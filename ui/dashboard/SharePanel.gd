@@ -1,8 +1,9 @@
 extends PanelContainer
-## Dashboard card (DashboardRegistry "main", after the missions): invite friends. The picture a shared
-## link shows (the share card), then one button per app (Facebook, Messenger, X, WhatsApp, Copy link,
-## and the device's own share sheet where the browser has one); a tap shares straight away and
-## earns the daily sharing XP (Share.share_to).
+## Dashboard card (DashboardRegistry "main", after the missions): invite friends. "Play a friend"
+## opens your table with a link to it (QuickInviteSheet). Under it, sharing the game: the picture a
+## shared link shows (the share card), then one button per app (Facebook, Messenger, X, WhatsApp,
+## Copy link, and the device's own share sheet where the browser has one); a tap shares straight
+## away and earns the daily sharing XP (Share.share_to).
 
 var _ui: UIRoot
 var _busy := false
@@ -21,7 +22,10 @@ func _init() -> void:
 	head.add_child(AppTheme.spacer())
 	head.add_child(AppTheme.label("+XP once a day", "MutedLabel", 14))
 	box.add_child(head)
-	box.add_child(ProfileUi.wrap("Challenge your friends to a battle of hidden ranks. Your link shows this:", 15, AppTheme.MUTED))
+	var play := ProfileUi.play_button("Play a friend", "Send a link to your table", AppTheme.PINK,
+		func() -> void: QuickInviteSheet.start(_ui), 58, "users")
+	box.add_child(play)
+	box.add_child(ProfileUi.wrap("Or challenge everyone to a battle of hidden ranks. Your link shows this:", 15, AppTheme.MUTED))
 	_picture = TextureRect.new()
 	_picture.texture = Share.CARD
 	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

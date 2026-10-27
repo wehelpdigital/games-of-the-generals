@@ -37,6 +37,15 @@ const INVITE_POLL_SECONDS := 15.0  # Without realtime, pending invites are polle
 const WIDEN_AFTER_SECONDS := 30.0  # A bracketed quick match offers to widen after this long.
 const DM_POLL_SECONDS := 20.0  # Without realtime, unread direct messages are polled this often.
 const NOTICE_POLL_SECONDS := 25.0  # Without realtime, the bell is polled this often.
+const LINK_KEY := "salpakan_room_link"  # Web: where the browser keeps a shared link until it's used.
+const LINK_KEEP_SECONDS := 7200.0  # A kept link older than this is dropped.
+## What a shared link that no longer works says (Social.link_preview's status).
+const LINK_GONE := {
+	"used": "Someone already took that seat. Ask your friend for a new link!",
+	"expired": "That invite link has expired. Ask your friend for a new one!",
+	"closed": "That game isn't open any more. Ask your friend for a new link!",
+	"invalid": "That invite link doesn't work. Ask your friend for a new one!",
+}
 const REPORT_REASONS := [
 	["cheating", "Cheating"], ["harassment", "Harassment or bullying"],
 	["inappropriate_name", "Inappropriate name"], ["inappropriate_photo", "Inappropriate photo"],
@@ -125,10 +134,7 @@ func _start() -> void:
 		load_notifications()
 		_use_link()
 	elif not _pending_link.is_empty():
-		var ui := _ui()
-		if ui:
-			ui.toast("Log in to join your friend's game!", AppTheme.BLUE)
-			ui.show_screen("auth", {"next": "home"})
+		_invite_to_sign_up()
 
 
 func _process(delta: float) -> void:
@@ -892,6 +898,26 @@ func _accept_from_toast(invite: Dictionary) -> void:
 
 # --- Room links ---------------------------------------------------------------------------------
 
+## Quick invite: opens your table (the room you're hosting, or a new private one with `mode`) with a
+## link to it, in one go. Like hosting, success switches to the HUD; res has `url` and
+## data.expires_at, like room_link.
+func quick_invite(mode := PowerupLibrary.MODE_SELECT) -> Dictionary:
+	var request := func() -> Dictionary: return await ApiManager.request(HTTPClient.METHOD_POST, "/api/rooms/quick-invite", {"powerup_mode": mode})
+	var res := friendly(await GameSession._online_request(request))
+	if res.ok:
+		res["url"] = link_url(int(res.data.get("room_id", 0)), str(res.data.get("code", "")), str(res.data.get("url", "")))
+	return res
+
+
+## Before logging in: who sent a link and whether it still works ({status: open | used | expired |
+## closed | invalid, host: PlayerCard, ...}), or {} when the server can't be reached.
+func link_preview(room_id: int, code: String) -> Dictionary:
+	var res: Dictionary = await ApiManager.request(HTTPClient.METHOD_GET, "/api/rooms/%d/invite?code=%s" % [room_id, code.uri_encode()], null, false)
+	if res.ok and res.data is Dictionary:
+		return res.data
+	return {"status": "invalid"} if int(res.status) == 404 else {}
+
+
 ## A shareable link to your waiting room: {ok, url, data: {code, expires_at}}. Whoever opens it is
 ## seated straight in (one use, 30 minutes); the room's password never goes in it.
 func room_link(room_id: int) -> Dictionary:
@@ -940,26 +966,69 @@ static func parse_link(query: String) -> Dictionary:
 	return {"room": room, "code": code} if room > 0 and code != "" else {}
 
 
-## Reads a shared link from the page address (web), then clears it from the address bar.
+## Reads a shared link from the page address (web), then clears it from the address bar. The
+## browser keeps it (LINK_KEY) until it's used, so signing up, Continue with Google's round trip or
+## coming back later still ends at the friend's table.
 func _read_link() -> void:
 	if not OS.has_feature("web"):
 		return
 	var query: Variant = JavaScriptBridge.eval("window.location.search", true)
-	_pending_link = parse_link(str(query) if query is String else "")
-	if not _pending_link.is_empty():
+	var link := parse_link(str(query) if query is String else "")
+	if not link.is_empty():
 		JavaScriptBridge.eval("history.replaceState(null, '', window.location.pathname + window.location.hash)", true)
+		_keep_link(link)
+	else:
+		link = _kept_link()
+	if not link.is_empty():
+		_pending_link = link
+
+
+## A link opened before logging in: who's inviting, over Sign up (Log in is a tab away); the link
+## is used as soon as they're in. A link that no longer works says so instead.
+func _invite_to_sign_up() -> void:
+	var link := _pending_link
+	var preview := await link_preview(int(link["room"]), str(link["code"]))
+	var ui := _ui()
+	if ui == null or ApiManager.is_logged_in() or _pending_link != link:
+		return
+	var status := str(preview.get("status", "open"))  # Offline: try it once they're in.
+	if status != "open":
+		_forget_link()
+		ui.toast(LINK_GONE.get(status, LINK_GONE["invalid"]), AppTheme.RED)
+		return
+	ui.show_screen("auth", {"mode": "register", "next": "home", "invite": preview})
 
 
 func _use_link() -> void:
 	if _pending_link.is_empty() or not ApiManager.is_logged_in():
 		return
 	var link := _pending_link
-	_pending_link = {}
+	_forget_link()
 	var res: Dictionary = await join_with_code(int(link["room"]), str(link["code"]))
 	var ui := _ui()
 	if ui and not res.ok:
 		var why := field_error(res, "code")
 		ui.toast(why if why != "" else str(res.error), AppTheme.RED)
+
+
+func _keep_link(link: Dictionary) -> void:
+	var saved := JSON.stringify({"room": link["room"], "code": link["code"], "at": Time.get_unix_time_from_system()})
+	JavaScriptBridge.eval("try { localStorage.setItem(%s, %s); } catch (e) {}" % [JSON.stringify(LINK_KEY), JSON.stringify(saved)], true)
+
+
+## The link the browser kept, while it's recent ({} otherwise).
+func _kept_link() -> Dictionary:
+	var saved: Variant = JavaScriptBridge.eval("(function () { try { return localStorage.getItem(%s) || ''; } catch (e) { return ''; } })()" % JSON.stringify(LINK_KEY), true)
+	var data: Variant = JSON.parse_string(str(saved)) if saved is String and saved != "" else null
+	if not data is Dictionary or Time.get_unix_time_from_system() - float(data.get("at", 0.0)) > LINK_KEEP_SECONDS:
+		return {}
+	return parse_link("room=%d&code=%s" % [int(data.get("room", 0)), str(data.get("code", "")).uri_encode()])
+
+
+func _forget_link() -> void:
+	_pending_link = {}
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("try { localStorage.removeItem(%s); } catch (e) {}" % JSON.stringify(LINK_KEY), true)
 
 
 # --- Rematch ------------------------------------------------------------------------------------

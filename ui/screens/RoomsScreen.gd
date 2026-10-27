@@ -2,8 +2,8 @@ extends Screen
 ## Custom rooms: host a named room (optionally password-locked) or join one from the list. The
 ## list refreshes live from the `lobby` channel (LobbyUpdated), with a slow poll as a fallback.
 ## Joining a locked room asks for its password; your own room offers "Open" instead of "Join", and
-## "Copy link": a one-time invite link that seats a friend without the password. Tap a host's
-## photo for their player card.
+## "Share link": a one-time invite link that seats a friend without the password, sent from
+## QuickInviteSheet. Tap a host's photo for their player card.
 
 const LOBBY_CHANNEL := "lobby"
 const POLL_SECONDS := 6.0
@@ -243,7 +243,7 @@ func _room_row(room: Dictionary) -> PanelContainer:
 		action.add_theme_font_size_override("font_size", 19)
 	action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if room.get("is_yours", false):
-		var link := AppTheme.button("Copy link", "Ghost", _copy_link.bind(int(room.get("id", 0))), 40 if _compact() else 46)
+		var link := AppTheme.button("Share link", "Ghost", _share_link.bind(int(room.get("id", 0))), 40 if _compact() else 46)
 		link.add_theme_font_size_override("font_size", 16 if _compact() else 18)
 		link.tooltip_text = "A one-time link that lets a friend straight in (no password needed)"
 		link.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -299,14 +299,13 @@ func join_room(room: Dictionary) -> void:
 		field.grab_focus.call_deferred()
 
 
-## Copies a one-time invite link to your room (never its password).
-func _copy_link(id: int) -> void:
+## A one-time invite link to your room (never its password), to send from QuickInviteSheet.
+func _share_link(id: int) -> void:
 	var res: Dictionary = await Social.room_link(id)
 	if not res.ok:
 		ui.toast(str(res.error), AppTheme.RED)
 		return
-	DisplayServer.clipboard_set(str(res["url"]))
-	ui.toast("Invite link copied! It works once, for 30 minutes.", AppTheme.MINT)
+	QuickInviteSheet.open(ui, res)
 
 
 ## Your own room is a waiting match: open it to wait at the table.

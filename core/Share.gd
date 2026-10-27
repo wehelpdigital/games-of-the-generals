@@ -6,6 +6,7 @@ extends RefCounted
 ## the share card (CARD here; the website's og:image, see web/shell.src.html) wherever it's posted.
 ##
 ##     await Share.share_to(ui, "whatsapp")   # The share dialog and the dashboard's Invite card.
+##     await Share.share_to(ui, "x", Callable(), url, Share.invite_message())   # A link to your table.
 
 const URL := "https://games-of-the-generals-web-production-6zraos.laravel.cloud/"
 ## The picture a shared link shows (tools/brand/make_social_card.py), at half size.
@@ -46,6 +47,11 @@ static func url_for(platform: String, text: String, link := URL) -> String:
 	return link
 
 
+## The line that goes with a link to your table (QuickInviteSheet).
+static func invite_message() -> String:
+	return "Come play Salpakan Tactics! with me. Tap the link to sit down at my table:"
+
+
 ## Opens the share page (or copies the link). Returns false if nothing could be opened.
 static func send(platform: String, text: String, link := URL) -> bool:
 	if platform == "copy_link":
@@ -79,16 +85,18 @@ static func web_share(text: String, on_done: Callable, link := URL) -> void:
 ## Coroutine: shares the brag line and the link to `platform` (a PLATFORMS key, or "other" for the
 ## device's own share sheet), says so for Copy link, and once it went out counts it for the level
 ## tasks and the daily XP (a toast says how much). `sent` runs as soon as it went out (the share
-## dialog closes then). Resolves to whether it went out.
-static func share_to(ui: UIRoot, platform: String, sent := Callable()) -> bool:
-	var text := message(Profile.data)
+## dialog closes then). Resolves to whether it went out. `link` and `text` share something else (an
+## invite to your table) instead of the game and the brag line.
+static func share_to(ui: UIRoot, platform: String, sent := Callable(), link := URL, text := "") -> bool:
+	if text == "":
+		text = message(Profile.data)
 	var shared := true
 	if platform == "other":
-		shared = await _await_web_share(text)
+		shared = await _await_web_share(text, link)
 	else:
-		shared = send(platform, text)
+		shared = send(platform, text, link)
 		if platform == "copy_link" and ui:
-			ui.toast("Link copied! Paste it anywhere.", AppTheme.MINT)
+			ui.toast("Link copied! Paste it anywhere." if link == URL else "Invite link copied! Paste it to a friend.", AppTheme.MINT)
 	if not shared:
 		return false
 	if sent.is_valid():
@@ -103,11 +111,11 @@ static func share_to(ui: UIRoot, platform: String, sent := Callable()) -> bool:
 	return true
 
 
-static func _await_web_share(text: String) -> bool:
+static func _await_web_share(text: String, link := URL) -> bool:
 	var result := [false, false]  # [finished, shared]
 	web_share(text, func(ok: bool) -> void:
 		result[0] = true
-		result[1] = ok)
+		result[1] = ok, link)
 	var tree := Engine.get_main_loop() as SceneTree
 	var deadline := Time.get_ticks_msec() + int(WEB_SHARE_SECONDS * 1000.0)
 	while not result[0] and Time.get_ticks_msec() < deadline:

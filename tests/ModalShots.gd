@@ -1,10 +1,12 @@
 extends "res://tests/EconomyShots.gd"
 ## Every dialog, sheet and popup one after another, with fake data, for checking that each fits the
-## screen (landscape phones above all): Settings (top and Music), the daily reward, share, hometown, guild charter, a shop item, DMs with the
+## screen (landscape phones above all): Settings (top and Music), the daily reward, share, Invite a
+## friend's link, hometown, guild charter, a shop item, DMs with the
 ## GIF and emoji pickers, notifications, a player card and its report form, the level-up moment,
 ## log out, Quick Match, a powerup card, a locked room, the match's leave / resign / Simple view /
 ## taunts / rules / game over / recap / cancelled cards, match chat, Invite a friend, Boot Camp's
-## graduation, and the Boot Camp, How to Play, rank chart, Credits, awards, title, login, Play vs AI
+## graduation, and the Boot Camp, How to Play, rank chart, Credits, awards, title, login, sign up from a
+## friend's link, Play vs AI
 ## and Host Match pages and dialogs. No server needed. Needs a real renderer:
 ##   godot --path . --rendering-driver opengl3 --resolution 844x340 res://tests/ModalShots.tscn -- --out=<dir> --device=phone_landscape --audit
 ## Files are prefixed with the window size. --only=<prefix> renders a subset. --audit prints
@@ -88,6 +90,11 @@ func _menus(ui: UIRoot) -> void:
 	if _wanted("04_share"):
 		ShareSheet.open(ui)
 		await _shot("04_share", 0.8)
+		ui.close_dialog()
+	if _wanted("04c_quick_invite"):
+		var until := Time.get_datetime_string_from_unix_time(int(Time.get_unix_time_from_system()) + 1800) + "Z"
+		QuickInviteSheet.open(ui, {"url": Share.URL + "?room=4821&code=pV3xQ9kLm2ZtR8wY1aBcD4eF", "data": {"expires_at": until}})
+		await _shot("04c_quick_invite", 0.8)
 		ui.close_dialog()
 	if _wanted("05_hometown"):
 		LocationPicker.open(ui)
@@ -218,6 +225,9 @@ func _pages(ui: UIRoot) -> void:
 		await _shot("21_title", 1.2)
 		ui.show_screen("auth", {"next": "lobby"})
 		await _shot("21b_login", 0.9)
+		ui.show_screen("auth", {"mode": "register", "next": "home", "invite": {"status": "open", "host": FRIEND}})
+		await _shot("21c_signup_invite", 0.9)
+		ui.show_screen("auth", {"mode": "login", "next": "home"})  # Without an invite again.
 		ApiManager.token = token
 	if _wanted("22_ai_setup"):
 		ui.show_screen("ai_setup")

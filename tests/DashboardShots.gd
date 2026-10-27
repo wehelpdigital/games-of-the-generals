@@ -119,8 +119,14 @@ func _ready() -> void:
 	finish()
 
 
+## --only=<prefix>, or several: --only=04c,21
 func _wanted(file: String) -> bool:
-	return _only == "" or file.begins_with(_only)
+	if _only == "":
+		return true
+	for prefix: String in _only.split(",", false):
+		if file.begins_with(prefix):
+			return true
+	return false
 
 
 func _show(ui: UIRoot, screen: String, args: Dictionary, file: String, wait: float) -> void:

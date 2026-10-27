@@ -2,7 +2,8 @@ extends Screen
 ## Log in or create an account. Afterwards it continues to `args.next` (default: title).
 ## In the browser, once the server has it set up, "Continue with Google" sits above the form with an
 ## "or" line (GoogleSignIn); in the Steam build "Continue with Steam" does (SteamApp). `args.error`
-## opens it with a message (a Google sign-in that failed).
+## opens it with a message (a Google sign-in that failed). `args.invite` (Social.link_preview) says
+## who invited this player: a friend's link brought them here, and logging in takes them to the table.
 ## Short landscape screens (phones) get slimmer rows, so logging in fits without scrolling.
 
 var _card: PanelContainer
@@ -21,12 +22,16 @@ var _error: Label
 var _submit: Button
 var _back: Button
 var _compact := false
+var _invite: PanelContainer  # "<friend> invited you to a game!" over the form.
+var _invite_line: Label
+var _invite_hint: Label
 
 
 func _ready() -> void:
 	_card = AppTheme.card()
 	_box = AppTheme.vbox(12)
 	_card.add_child(_box)
+	_build_invite()
 
 	var tabs := AppTheme.hbox(8)
 	for mode: String in ["login", "register"]:
@@ -70,6 +75,7 @@ func open(args: Dictionary) -> void:
 	_fit()
 	_refresh_google()
 	_show_error(str(args.get("error", "")))
+	_show_invite(args.get("invite", {}))
 	_password.text = ""
 	_confirm.text = ""
 	AppTheme.pop_in(_card)
@@ -90,6 +96,7 @@ func _fit() -> void:
 		f.custom_minimum_size.y = 44 if compact else 52
 	_submit.custom_minimum_size.y = 50 if compact else 60
 	_back.custom_minimum_size.y = 42 if compact else 48
+	_invite_hint.visible = not compact  # Phones in landscape: just who invited them.
 	if _google_button != null:
 		_google_button.queue_free()
 		_steam_button.queue_free()
@@ -100,6 +107,33 @@ func _fit() -> void:
 	_google.add_child(_steam_button)
 	_google.move_child(_steam_button, 1)
 	_refresh_google()
+
+
+func _build_invite() -> void:
+	_invite = AppTheme.card("Row")
+	_invite.visible = false
+	var row := AppTheme.hbox(10)
+	var glyph := TileIcon.new("users", Vector2(34, 34))
+	glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(glyph)
+	var words := AppTheme.vbox(2)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_invite_line = AppTheme.label("", "", 19, AppTheme.INK)
+	_invite_line.add_theme_font_override("font", AppTheme.heading_font())
+	_invite_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.add_child(_invite_line)
+	_invite_hint = ProfileUi.wrap("Sign up free, or log in, and you'll sit down at their table.", 15, AppTheme.MUTED)
+	words.add_child(_invite_hint)
+	row.add_child(words)
+	_invite.add_child(row)
+	_box.add_child(_invite)
+
+
+func _show_invite(invite: Variant) -> void:
+	var host: Variant = (invite as Dictionary).get("host") if invite is Dictionary else null
+	_invite.visible = host is Dictionary
+	if host is Dictionary:
+		_invite_line.text = "%s invited you to a game!" % str((host as Dictionary).get("username", "A friend"))
 
 
 func _refresh_google() -> void:

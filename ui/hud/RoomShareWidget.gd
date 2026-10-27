@@ -1,7 +1,7 @@
 extends PanelContainer
-## Under the turn banner while you host a room nobody has joined yet: "Copy invite link" (a
-## one-time link that seats a friend without the room's password) and "Invite a friend" (pick from
-## your friends list). While an invite is out it shows who you're waiting for, with a countdown
+## Under the turn banner while you host a room nobody has joined yet: "Share link" (a one-time
+## link that seats a friend without the room's password, sent from QuickInviteSheet) and "Invite a
+## friend" (pick from your friends list). While an invite is out it shows who you're waiting for, with a countdown
 ## and Cancel.
 
 var hud: Screen
@@ -36,7 +36,7 @@ func _init() -> void:
 	line.add_child(_cancel)
 	box.add_child(line)
 	var row := AppTheme.hbox(8)
-	_copy = ProfileUi.small_button("Copy invite link", "Secondary", _copy_link, 42)
+	_copy = ProfileUi.small_button("Share link", "Secondary", _share_link, 42)
 	_invite = ProfileUi.small_button("Invite a friend", "Success", _pick_friend, 42)
 	for b: Button in [_copy, _invite]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -102,20 +102,17 @@ func _tick() -> void:
 	_status.text = "Waiting for %s… %d:%02d" % [who, int(left) / 60, int(left) % 60]
 
 
-func _copy_link() -> void:
-	if _busy:
+func _share_link() -> void:
+	var ui := hud.ui if hud else null
+	if _busy or ui == null:
 		return
 	_busy = true
 	var res: Dictionary = await Social.room_link(GameSession.match_id())
 	_busy = false
-	var ui := hud.ui if hud else null
 	if not res.ok:
-		if ui:
-			ui.toast(str(res.error), AppTheme.RED)
+		ui.toast(str(res.error), AppTheme.RED)
 		return
-	DisplayServer.clipboard_set(str(res["url"]))
-	if ui:
-		ui.toast("Invite link copied! It works once, for 30 minutes.", AppTheme.MINT)
+	QuickInviteSheet.open(ui, res)
 
 
 func _cancel_invite() -> void:

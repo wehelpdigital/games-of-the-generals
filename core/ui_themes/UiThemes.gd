@@ -1602,7 +1602,7 @@ const THEMES := {
 			"Danger": [Color("9e2a1a"), Color("ffffff")], "Ghost": [Color("fdf6e8"), Color("2a1a12")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "bodonimoda/BodoniModa-ExtraBold.ttf", "scale": 0.94},
+			"display": {"path": FONTS + "bodonimoda/BodoniModa-ExtraBold.ttf", "scale": 0.86},
 			"heading": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 700, "spacing": [-1, -1]},
 			"body": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 600, "spacing": [-1, -1]},
 		},
@@ -1639,7 +1639,7 @@ const THEMES := {
 		},
 		"fonts": {
 			"display": {"path": FONTS + "limelight/Limelight-Regular.ttf", "scale": 0.86},
-			"heading": {"path": FONTS + "manrope/Manrope-Variable.ttf", "wght": 800, "spacing": [-3, -2]},
+			"heading": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
 			"body": {"path": FONTS + "manrope/Manrope-Variable.ttf", "wght": 600, "spacing": [-2, -2]},
 		},
 		"shape": {
@@ -1820,7 +1820,7 @@ const THEMES := {
 		},
 		"fonts": {
 			"display": {"path": FONTS + "uncialantiqua/UncialAntiqua-Regular.ttf", "scale": 0.86},
-			"heading": {"path": FONTS + "manrope/Manrope-Variable.ttf", "wght": 800, "spacing": [-3, -2]},
+			"heading": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
 			"body": {"path": FONTS + "manrope/Manrope-Variable.ttf", "wght": 600, "spacing": [-2, -2]},
 		},
 		"shape": {
@@ -1856,7 +1856,7 @@ const THEMES := {
 			"Danger": [Color("a81e24"), Color("ffffff")], "Ghost": [Color("fdfaf2"), Color("16203a")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "marhey/Marhey-Bold.ttf", "scale": 0.9},
+			"display": {"path": FONTS + "marhey/Marhey-Bold.ttf", "scale": 0.86},
 			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
 			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
 		},

@@ -2,8 +2,9 @@ extends SmokeTestBase
 ## My Board's camera (CameraRig in showcase), with touches fed through Input like a phone's: the
 ## board fits whole in the room beside (or above) the locker; one finger turns and tilts it and a
 ## flick spins it on and stops; pinching zooms; a pinch from a far shot doesn't jump in; two fingers
-## move it only once zoomed in, and nothing drifts off after a twist; leaving My Board hands the
-## camera back to the match gestures.
+## move it only once zoomed in, and nothing drifts off after a twist; close-ups and items being tried
+## on fit too; the top bar's Shop puts the locker away to show the whole board; leaving My Board
+## hands the camera back to the match gestures.
 ##   godot --headless --path . --audio-driver Dummy res://tests/MyBoardGestureTest.tscn
 
 var rig: CameraRig
@@ -106,6 +107,17 @@ func _ready() -> void:
 	check(absf(rig.get("_yaw")) < 1.0, "the centre button turns a tried-on board back to face you")
 	_fits("and it fits beside the locker again")
 	screen.call("_end_try")
+
+	# The top bar's Shop puts the locker away, and the whole board shows across the screen.
+	var panel: Control = screen.get("_panel")
+	screen.call("_toggle_locker")
+	await _settle()
+	check(not panel.visible and rig.fit_room.size.x > 0.95, "Shop puts the locker away and gives the board the whole width")
+	_fits("the whole board fits with the locker away")
+	screen.call("_toggle_locker")
+	await _settle()
+	check(panel.visible and rig.fit_room.size.x < 0.7, "and Shop brings the locker back")
+	_fits("the chip shot fits beside it again")
 
 	ui.home()
 	await frames(3)

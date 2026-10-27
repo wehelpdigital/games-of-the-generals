@@ -6,13 +6,15 @@ extends Node
 ## realtime events:
 ##
 ##     global              ChatMessage {message}, Shoutout {id, user, message, theme, duration}
-##     private-user.{id}   RankedMatched {match_id}, FriendUpdate {type, user, request_id?},
+##     private-user.{id}   RankedMatched {match_id}, MatchFollow {match_id, status},
+##                         FriendUpdate {type, user, request_id?},
 ##                         InviteUpdate {type, invite, user?}, RematchUpdate {type, rematch, user?},
 ##                         DirectMessage {message, user, echo?}, DirectMessageRead {user_id}
 ##     private-game.{id}   ChatMessage {message}, VoiceSignal {match_id, from_side, type, data}
 ##
 ## The shoutout marquee and the invite/rematch toasts live on their own canvas layers here, so
 ## they show over every screen. Chat lines from players you blocked are dropped here.
+## One player on several devices sees the same game on all of them (follow_current).
 
 signal global_message(message: Dictionary)
 signal match_message(match_id: int, message: Dictionary)
@@ -37,6 +39,8 @@ const INVITE_POLL_SECONDS := 15.0  # Without realtime, pending invites are polle
 const WIDEN_AFTER_SECONDS := 30.0  # A bracketed quick match offers to widen after this long.
 const DM_POLL_SECONDS := 20.0  # Without realtime, unread direct messages are polled this often.
 const NOTICE_POLL_SECONDS := 25.0  # Without realtime, the bell is polled this often.
+const FOLLOW_POLL_SECONDS := 20.0  # Without realtime, the game on your other devices is checked this often.
+const FOLLOW_FOCUS_SECONDS := 5.0  # Coming back to the app checks it, at most this often.
 const LINK_KEY := "salpakan_room_link"  # Web: where the browser keeps a shared link until it's used.
 const LINK_KEEP_SECONDS := 7200.0  # A kept link older than this is dropped.
 ## What a shared link that no longer works says (Social.link_preview's status).
@@ -70,6 +74,10 @@ var _user_channel := ""
 var _connecting := false
 var _seen_invites: Dictionary = {}  # invite id -> true, so realtime and polling show each once
 var _pending_link: Dictionary = {}  # {room, code} from a shared link, used once logged in
+var _following := false  # follow_current() is asking the server.
+var _follow_poll := FOLLOW_POLL_SECONDS
+var _follow_checked := -1000.0  # When the app last came to the front and checked (seconds).
+var _offered_follow := 0  # The game a practice match was asked about leaving for (asked once).
 var _invite_poll := INVITE_POLL_SECONDS
 ## The quick match you're waiting in: {id, bracket, since (msec), offered}.
 var _quick: Dictionary = {}
@@ -132,6 +140,7 @@ func _start() -> void:
 		load_blocks()
 		load_dm_threads()
 		load_notifications()
+		follow_current()  # Unless a shared link is about to seat this player somewhere.
 		_use_link()
 	elif not _pending_link.is_empty():
 		_invite_to_sign_up()
@@ -148,7 +157,12 @@ func _process(delta: float) -> void:
 		_notice_poll = NOTICE_POLL_SECONDS * (6.0 if live else 1.0)
 		load_notifications()
 	if _user_channel != "" and ReverbManager.is_subscribed(_user_channel):
-		return  # Invites arrive in realtime.
+		return  # Invites (and games started on your other devices) arrive in realtime.
+	_follow_poll -= delta
+	if _follow_poll <= 0.0:
+		_follow_poll = FOLLOW_POLL_SECONDS
+		if not (GameSession.kind == GameSession.Kind.ONLINE and GameSession.status() in ["waiting", "setup", "active"]):
+			follow_current()
 	_invite_poll -= delta
 	if _invite_poll <= 0.0:
 		_invite_poll = INVITE_POLL_SECONDS
@@ -157,6 +171,14 @@ func _process(delta: float) -> void:
 	if _dm_poll <= 0.0:
 		_dm_poll = DM_POLL_SECONDS
 		load_dm_threads()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN and auto_connect and ApiManager.is_logged_in():
+		var now := Time.get_ticks_msec() / 1000.0
+		if now - _follow_checked >= FOLLOW_FOCUS_SECONDS:
+			_follow_checked = now
+			follow_current()
 
 
 func _on_subscribed(channel: String) -> void:
@@ -197,6 +219,7 @@ func _on_auth_changed(_logged_in: bool) -> void:
 		load_blocks()
 		load_dm_threads()
 		load_notifications()
+		follow_current.call_deferred()  # Before _use_link runs, so a shared link wins.
 		_use_link.call_deferred()
 		if auto_connect:
 			connect_realtime()
@@ -234,6 +257,8 @@ func _on_event(channel: String, event: String, data: Dictionary) -> void:
 		match short:
 			"RankedMatched":
 				ranked_matched.emit(int(data.get("match_id", 0)))
+			"MatchFollow":
+				follow_current(int(data.get("match_id", 0)))
 			"FriendUpdate":
 				_on_friend_update(data)
 			"InviteUpdate":
@@ -894,6 +919,50 @@ func _accept_from_toast(invite: Dictionary) -> void:
 			ui.close_dialog()
 		else:
 			ui.toast(str(res.error) if str(res.error) != "" else "That invite is no longer open.", AppTheme.RED)
+
+
+# --- The same game on every device --------------------------------------------------------------
+
+## Every device a player is signed in on shows the same game. When they host or sit down in a match
+## on another device (MatchFollow on the user channel), or this device signs in or comes back to the
+## front, the game the server has for them (GET /api/games/current) opens here too, moves and chat
+## arriving live like on the first device. The game already showing stays; a practice game in
+## progress asks first (once per game).
+func follow_current(hint_id := 0) -> void:
+	if _following or GameSession._busy or not ApiManager.is_logged_in() or not _pending_link.is_empty():
+		return
+	if hint_id > 0 and GameSession.kind == GameSession.Kind.ONLINE and GameSession.match_id() == hint_id:
+		return
+	_following = true
+	var view := await _current_match()
+	if view.is_empty() and hint_id > 0:
+		await get_tree().create_timer(1.5).timeout  # The other device's game may still be saving.
+		view = await _current_match()
+	_following = false
+	var id := int(view.get("id", 0))
+	if id <= 0 or GameSession._busy or (GameSession.kind == GameSession.Kind.ONLINE and GameSession.match_id() == id):
+		return
+	var ui := _ui()
+	if GameSession.kind == GameSession.Kind.PRACTICE and GameSession.status() in ["setup", "active"]:
+		if ui and id != _offered_follow:
+			_offered_follow = id
+			ui.confirm("Your online game on your other device is on. Open it here?", "Open it", _show_followed.bind(view), false)
+		return
+	_show_followed(view)
+
+
+func _show_followed(view: Dictionary) -> void:
+	var res: Dictionary = await adopt_match({"ok": true, "status": 200, "data": {"match": view}, "error": ""})
+	var ui := _ui()
+	if res.ok and ui:
+		ui.toast("Your game from your other device.", AppTheme.BLUE)
+
+
+## The player's unfinished online game ({} when there's none, or the server can't be reached).
+func _current_match() -> Dictionary:
+	var res: Dictionary = await ApiManager.request(HTTPClient.METHOD_GET, "/api/games/current")
+	var view: Variant = res.data.get("match") if res.ok else null
+	return view if view is Dictionary else {}
 
 
 # --- Room links ---------------------------------------------------------------------------------

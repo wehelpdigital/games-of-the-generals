@@ -181,6 +181,22 @@ const STYLES := {
 		"swatch": [Color("e8344e"), Color("3d8bff"), Color("27c98f"), Color("e8c890")]},
 	"ambience_turkey_stroll": {"name": "Turkey Stroll", "rarity": "common", "season": "thanksgiving", "desc": "Turkeys strut round your rim, pecking as they go, under falling leaves.",
 		"swatch": [Color("8a5a2a"), Color("c8341c"), Color("ffcf3f")]},
+	# World Cultures (WorldCultures).
+	"ambience_frangipani": {"name": "Frangipani", "rarity": "epic", "collection": "world_indonesia",
+		"desc": "White-and-gold frangipani blossoms twirl down over your half while butterflies flit between your pieces.",
+		"swatch": [Color("fffaf0"), Color("ffcf3f"), Color("3f8a3a")]},
+	"ambience_wau_kites": {"name": "Wau Kites", "rarity": "epic", "collection": "world_malaysia",
+		"desc": "Three moon kites in bold layered colours ride the wind over your half, their tails swishing, as hibiscus petals blow past.",
+		"swatch": [Color("1d3a8a"), Color("ffcf3f"), Color("e8243e"), Color("3ac8b8")]},
+	"ambience_troika_bells": {"name": "Troika Bells", "rarity": "epic", "collection": "world_russia",
+		"desc": "A little troika sleigh dashes round your rim behind three horses, bells jingling, while snow falls softly.",
+		"swatch": [Color("d8342c"), Color("f0b830"), Color("f6fbff"), Color("8a5a3a")]},
+	"ambience_carnaval_plumes": {"name": "Feather Rain", "rarity": "epic", "collection": "world_brazil",
+		"desc": "Bright carnival feathers float down over your half, glitter twinkles and confetti cannons pop from the sidelines.",
+		"swatch": [Color("ff3d8a"), Color("ffcf1f"), Color("12a05a"), Color("1f6fd8")]},
+	"ambience_paper_cranes": {"name": "Crane Flight", "rarity": "epic", "collection": "world_japan",
+		"desc": "Folded paper cranes in pink, red, white and gold circle over your half, flapping their wings through falling cherry petals.",
+		"swatch": [Color("ff8fb8"), Color("e0442e"), Color("fff4e6"), Color("e8b43a")]},
 }
 
 
@@ -433,6 +449,24 @@ func _ready() -> void:
 			_higantes()
 		"ambience_turkey_stroll":
 			_turkey_stroll()
+		"ambience_frangipani":
+			var blooms := _fall("dot", false, 30, 0.32, [Color.WHITE, Color.WHITE, Color.WHITE], 0.4, Vector3(0.6, 0.0, 0.0), 160.0)
+			blooms.material_override = FxSprites.particle_material("frangipani")
+			for i in (2 if reduced else 3):
+				_butterfly(i)
+		"ambience_wau_kites":
+			_wau_kites()
+		"ambience_troika_bells":
+			_fall("snowflake", false, 60, 0.18, [Color("ffffff"), Color("e2f2ff"), Color("b8dcff")], 0.5, Vector3(0.3, 0.0, 0.0), 120.0)
+			_troika()
+		"ambience_carnaval_plumes":
+			_carnaval_plumes()
+		"ambience_paper_cranes":
+			for i in (3 if reduced else 5):
+				_paper_crane(i)
+			var petals := _fall("petal", false, 36, 0.24, [Color("fff4f8"), Color("ffc2db"), Color("ff9ec7")], 0.45, Vector3(0.7, 0.0, 0.0), 220.0)
+			petals.tangential_accel_min = -0.5
+			petals.tangential_accel_max = 0.5
 
 
 func _process(delta: float) -> void:
@@ -2870,3 +2904,136 @@ func _tick_turkey(actor: Dictionary, t: float, delta: float) -> void:
 	_tick_column(actor, t, delta)
 	var k := fposmod(t * 0.9 + float(actor["index"]) * 1.3, 2.0)
 	(actor["neck"] as Node3D).rotation.x = (sin((k - 1.4) / 0.6 * PI) * 0.9) if k > 1.4 else 0.0
+
+
+# --- World Cultures ambiences (WorldCultures) --------------------------------------------------------
+
+## A folded paper crane circling over the half: a faceted body, a pointed neck and tail and two
+## wings that flap slowly, in one of four papers.
+func _paper_crane(i: int) -> void:
+	var papers := [["ff8fb8", "ffc2d8"], ["e0442e", "ff8a6a"], ["fff4e6", "e8dccb"], ["e8b43a", "ffe08a"]]
+	var paper: Array = papers[i % papers.size()]
+	var body := [
+		PropKit.pt(paper[0], ShapeKit.prism(PackedVector2Array([Vector2(-0.16, 0.0), Vector2(0.0, 0.05), Vector2(0.16, 0.0), Vector2(0.0, -0.035)]), 0.07, 0.004), Vector3.ZERO),
+		PropKit.pt(paper[1], ShapeKit.prism(PackedVector2Array([Vector2(0.1, 0.0), Vector2(0.27, 0.16), Vector2(0.25, 0.17), Vector2(0.12, 0.03)]), 0.02, 0.003), Vector3.ZERO),
+		PropKit.pt(paper[0], ShapeKit.prism(PackedVector2Array([Vector2(0.25, 0.17), Vector2(0.32, 0.13), Vector2(0.27, 0.15)]), 0.02, 0.003), Vector3.ZERO),
+		PropKit.pt(paper[1], ShapeKit.prism(PackedVector2Array([Vector2(-0.1, 0.0), Vector2(-0.28, 0.12), Vector2(-0.12, 0.03)]), 0.02, 0.003), Vector3.ZERO),
+	]
+	# Built along x (head at +x), then turned so it flies nose first.
+	var wing_poly := PackedVector2Array([Vector2(0.0, -0.08), Vector2(0.0, 0.08), Vector2(-0.26, 0.02)])
+	var wing := [PropKit.pt(paper[1], ShapeKit.prism(wing_poly, 0.008, 0.002), Vector3.ZERO, Vector3(-PI / 2.0, 0.0, PI / 2.0), 0.01)]
+	var holder := Node3D.new()
+	var parts := _winged("paper_crane_%d" % (i % papers.size()), body, wing, 0.03)
+	var root: Node3D = parts["root"]
+	root.rotation.y = PI / 2.0
+	holder.add_child(root)
+	holder.scale = Vector3.ONE * 1.5
+	var center := Vector3(randf_range(-1.2, 1.2), randf_range(2.2, 2.9), randf_range(1.4, 2.6))
+	_actor(holder, _tick_crane, {"left": parts["left"], "right": parts["right"], "center": center, "phase": i * TAU / 5.0 + randf() * 0.5,
+		"radius": randf_range(2.0, 3.2), "speed": randf_range(0.35, 0.5) * (1.0 if i % 2 == 0 else -1.0)})
+
+
+func _tick_crane(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var c: Vector3 = actor["center"]
+	var r: float = actor["radius"]
+	var speed: float = actor["speed"]
+	var a: float = t * speed + float(actor["phase"])
+	var pos := c + Vector3(cos(a) * r, sin(t * 1.3 + float(actor["phase"])) * 0.25, sin(a) * r * 0.55)
+	var b := a + 0.05 * signf(speed)
+	var ahead := c + Vector3(cos(b) * r, pos.y - c.y, sin(b) * r * 0.55)
+	node.position = pos
+	_face_along(node, ahead - pos, 0.4)
+	_flap(actor, t, 5.0, 0.7)
+
+
+## Carnaval Plumes: feathers in carnival colours drifting down and spinning, a twinkle of glitter
+## and a confetti cannon now and then.
+func _carnaval_plumes() -> void:
+	var plumes := _fall("dot", false, 26, 0.42, [Color.WHITE, Color.WHITE, Color.WHITE], 0.35, Vector3(0.5, 0.0, 0.0), 140.0)
+	plumes.material_override = FxSprites.particle_material("feather")
+	plumes.color_initial_ramp = FxTextures.gradient([Color("ff3d8a"), Color("ffcf1f"), Color("12a05a"), Color("1f6fd8"), Color("ff8a1f"), Color("b04aff")], false)
+	_twinkle(26, 0.18, [Color("ffffff"), Color("ffe58a"), Color("ff9ed6")], Vector3(0.0, 2.2, 2.0), Vector3(HALF_X, 1.2, 2.2))
+	_every(Vector2(2.6, 4.6), _confetti_cannon)
+
+
+## Troika Bells: a sleigh drawn by three horses running laps of the rim, its bell arch jingling.
+func _troika() -> void:
+	var parts: Array = []
+	var hides := ["f4ece0", "8a5a3a", "f4ece0"]
+	for k in 3:
+		var x := (k - 1) * 0.1
+		var hide: String = hides[k]
+		parts.append(PropKit.pt(hide, ShapeKit.capsule(0.035, 0.16, 10), Vector3(x, 0.12, -0.26), Vector3(PI / 2.0, 0.0, 0.0)))
+		for z: float in [-0.31, -0.21]:
+			for sx: float in [-0.018, 0.018]:
+				parts.append(PropKit.pt(hide, ShapeKit.cylinder(0.008, 0.009, 0.1, 5), Vector3(x + sx, 0.05, z), Vector3.ZERO, 0.008))
+		parts.append(PropKit.pt(hide, ShapeKit.capsule(0.018, 0.09, 8), Vector3(x, 0.17, -0.33), Vector3(0.7, 0.0, 0.0)))
+		parts.append(PropKit.pt(hide, ShapeKit.box(Vector3(0.03, 0.03, 0.06), 0.008, 0.003), Vector3(x, 0.2, -0.37), Vector3(0.4, 0.0, 0.0)))
+		parts.append(PropKit.pt("3a2a22", ShapeKit.box(Vector3(0.008, 0.03, 0.07), 0.003, 0.001), Vector3(x, 0.19, -0.32), Vector3(0.7, 0.0, 0.0), 0.0))
+		parts.append(PropKit.pt("d8342c" if k == 1 else "2f6bd8", ShapeKit.box(Vector3(0.06, 0.02, 0.07), 0.005, 0.002), Vector3(x, 0.155, -0.26), Vector3.ZERO, 0.006))
+	parts.append(PropKit.pt("d8342c", ShapeKit.torus(0.05, 0.065, 16, 4), Vector3(0.0, 0.2, -0.24), Vector3(0.0, 0.0, 0.0), 0.006))
+	parts.append(PropKit.pt("f0b830|g0.5", ShapeKit.sphere(0.016, -1.0, 8), Vector3(0.0, 0.265, -0.24)))
+	# The sleigh: a red body with a curled front and gold runners.
+	parts.append(PropKit.pt("d8342c", ShapeKit.box(Vector3(0.16, 0.07, 0.15), 0.02, 0.008), Vector3(0.0, 0.09, -0.03)))
+	parts.append(PropKit.pt("f0b830", ShapeKit.box(Vector3(0.17, 0.015, 0.16), 0.006, 0.002), Vector3(0.0, 0.13, -0.03), Vector3.ZERO, 0.006))
+	parts.append(PropKit.pt("d8342c", ShapeKit.box(Vector3(0.16, 0.08, 0.04), 0.015, 0.006), Vector3(0.0, 0.14, 0.04)))
+	for sx: float in [-0.07, 0.07]:
+		parts.append(PropKit.pt("f0b830", ShapeKit.box(Vector3(0.012, 0.012, 0.22), 0.004, 0.001), Vector3(sx, 0.025, -0.03), Vector3.ZERO, 0.006))
+		parts.append(PropKit.pt("f0b830", ShapeKit.torus(0.02, 0.03, 10, 3), Vector3(sx, 0.05, -0.14), Vector3(0.0, 0.0, PI / 2.0), 0.0))
+	for i in (1 if reduced else 2):
+		var holder := Node3D.new()
+		var sleigh := PropKit.model("troika", parts)
+		sleigh.scale = Vector3.ONE * (1.0 / PEOPLE_SCALE) * 1.25
+		holder.add_child(sleigh)
+		_actor(holder, _tick_troika, {"offset": i * 10.5, "speed": 1.0, "lap": -1})
+
+
+func _tick_troika(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var length := _rim_length()
+	var span := length + 2.0
+	var run := t * float(actor["speed"]) + float(actor["offset"])
+	var along := fposmod(run, span) - 1.0
+	_place_on_rim(node, along, true, t * 14.0)
+	var lap := floori(run / span)
+	if node.visible and along > length * 0.4 and int(actor["lap"]) != lap:
+		actor["lap"] = lap
+		_pop_word("DING DING!", Color("f0b830"), node.position + Vector3(0.0, 0.8, 0.0))
+
+
+## Wau Kites: moon kites on long strings from the rim, swaying in the wind (the kite tick of the
+## Saranggola Kites), with hibiscus petals blowing across.
+func _wau_kites() -> void:
+	var looks := [["1d3a8a", "ffcf3f", "e8243e", "fff6e4"], ["8a1a2e", "3ac8b8", "ffcf3f", "fff6e4"], ["1f6a3a", "ff8a1f", "ffcf3f", "e8243e"]]
+	for i in (2 if reduced else 3):
+		var look: Array = looks[i]
+		var parts: Array = []
+		for k in 4:
+			parts.append(PropKit.pt(look[k], ShapeKit.prism(WorldProps.wau_outline(0.3 * (1.0 - k * 0.2)), 0.012, 0.003), Vector3(0.0, 0.0, 0.006 * k), Vector3.ZERO, 0.01 if k == 0 else 0.0))
+		parts.append(PropKit.pt("c8a070", ShapeKit.cylinder(0.006, 0.006, 0.5, 4), Vector3(0.0, 0.04, -0.006), Vector3.ZERO, 0.0))
+		var kite := PropKit.model("wau_%d" % i, parts)
+		var anchor := Vector3([-3.8, 0.6, 3.8][i], RIM_Y, RIM_Z)
+		var home := Vector3([-3.2, 0.3, 3.3][i], [2.6, 3.0, 2.7][i], [2.4, 3.0, 2.2][i])
+		var tail: Array = []
+		for k in 5:
+			var bow := PropKit.model("wau_tail_" + look[2], [PropKit.pt(look[2], ShapeKit.prism(PackedVector2Array([Vector2(0.0, 0.04), Vector2(0.03, -0.04), Vector2(-0.03, -0.04)]), 0.01, 0.0),
+				Vector3.ZERO, Vector3.ZERO, 0.008)])
+			bow.scale = Vector3.ONE * 1.3
+			add_child(bow)
+			tail.append(bow)
+		var line := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.008
+		cyl.bottom_radius = 0.008
+		cyl.height = 1.0
+		cyl.radial_segments = 4
+		cyl.rings = 1
+		line.mesh = cyl
+		line.material_override = PropKit.material("f6efe0")
+		line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(line)
+		kite.scale = Vector3.ONE * 1.3
+		_actor(kite, _tick_kite, {"home": home, "anchor": anchor, "tail": tail, "line": line, "phase": i * 2.2})
+	var petals := _fall("petal", false, 24, 0.24, [Color("ff6a7a"), Color("e8243e"), Color("c81a30")], 0.6, Vector3(2.0, 0.0, 0.0), 260.0)
+	petals.position.x -= 2.0

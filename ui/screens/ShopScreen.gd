@@ -582,7 +582,7 @@ func _build_search_results() -> void:
 func _build_themes() -> void:
 	_content.add_child(_section_title("Themes", "Every item in the shop, grouped by look. Each theme has a Featured Board: the whole look, ready to try on."))
 	var listed := Collections.listed().filter(_theme_shown)  # Holidays only while they are on.
-	for group: Array in [["Pop-culture sets", Collections.ORDER], ["Styles", Collections.STYLES], ["Holidays", Seasons.ORDER]]:
+	for group: Array in [["Pop-culture sets", Collections.ORDER], ["World Cultures", Collections.WORLD], ["Styles", Collections.STYLES], ["Holidays", Seasons.ORDER]]:
 		var slugs: Array = (group[1] as Array).filter(func(t: String) -> bool: return t in listed)
 		if not slugs.is_empty():
 			_content.add_child(_section_title(group[0]))

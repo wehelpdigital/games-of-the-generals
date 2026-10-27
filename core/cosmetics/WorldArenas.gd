@@ -1,0 +1,1111 @@
+class_name WorldArenas
+extends RefCounted
+## The World Cultures arenas (WorldCultures): the world round the board for each country, built
+## into the Arena3D that asks (Arena3D.set_arena calls build() for the slugs here). They use the
+## arena's own merging helpers (_toon, _glow, _put...), so a whole world is still a few draw calls,
+## and the same rules: props stay outside the board (radius 6.7) and low near it, tall ones out of
+## the camera's way in front of white's side (_in_front), table-decor zones clear (_off_tables).
+## Catalogue entries are in ArenaLibrary; one recipe per arena below, named after its slug.
+
+const GROUND_Y := Arena3D.GROUND_Y
+
+## slug -> recipe (a static function here).
+const RECIPES := {
+	"temple_hill": "_temple_hill",
+	"carnaval_coast": "_carnaval_coast",
+	"onion_dome_square": "_onion_dome_square",
+	"kampung_river": "_kampung_river",
+	"island_gates": "_island_gates",
+}
+
+
+static func has(slug: String) -> bool:
+	return RECIPES.has(slug)
+
+
+static func build(a: Arena3D, slug: String) -> void:
+	Callable(WorldArenas, str(RECIPES[slug])).call(a)
+
+
+# --- Shared builders ------------------------------------------------------------------------------
+
+## A lighter sphere than Arena3D._sphere for the many round things (blossom, leaves, rocks, hills):
+## at toon shading the difference doesn't show, and the arena stays cheap on phones.
+static func ball(radius := 1.0) -> SphereMesh:
+	var m := SphereMesh.new()
+	m.radius = radius
+	m.height = radius * 2.0
+	m.radial_segments = 10
+	m.rings = 6
+	return m
+
+
+## A roof with sweeping eaves, flat-shaded: rectangular rings from the eave (y 0) up to the top.
+## `rings` are [inset, height] steps above the eave; the half sizes shrink by the inset (the short
+## side runs out first, so a long roof ends in a ridge). The eave's corners curl up by `curl` and
+## reach out a little, like a temple roof's.
+static func roof(hx: float, hz: float, rings: Array, curl := 0.0, lift := 0.0) -> ArrayMesh:
+	var levels: Array = []
+	var steps: Array = [[0.0, 0.0]] + rings
+	for k in steps.size():
+		var inset: float = steps[k][0]
+		var y: float = steps[k][1] + lift
+		var x := maxf(hx - inset, 0.0)
+		var z := maxf(hz - inset, 0.0)
+		var c := curl if k == 0 else (curl * 0.25 if k == 1 else 0.0)
+		var reach := c * 0.5
+		levels.append([Vector3(x + reach, y + c, z + reach), Vector3(0, y, z), Vector3(-x - reach, y + c, z + reach), Vector3(-x, y, 0),
+			Vector3(-x - reach, y + c, -z - reach), Vector3(0, y, -z), Vector3(x + reach, y + c, -z - reach), Vector3(x, y, 0)])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in levels.size() - 1:
+		var lo: Array = levels[k]
+		var hi: Array = levels[k + 1]
+		for i in 8:
+			var j := (i + 1) % 8
+			_tri(st, lo[i], lo[j], hi[j])
+			_tri(st, lo[i], hi[j], hi[i])
+	var top: Array = levels[levels.size() - 1]
+	var top_y: float = steps[steps.size() - 1][1] + lift
+	if (top[7] as Vector3).x > 0.01 and (top[1] as Vector3).z > 0.01:
+		for i in 8:
+			ShapeKit._face(st, [Vector3(0, top_y, 0), top[i], top[(i + 1) % 8]], Vector3.UP)
+	var eave: Array = levels[0]
+	for i in 8:
+		ShapeKit._face(st, [Vector3(0, lift, 0), eave[(i + 1) % 8], eave[i]], Vector3.DOWN)
+	return st.commit()
+
+
+## roof() as a ShapeKit mesh maker for toys (toppers, decors, finales): the outline copy grows out
+## and down by `grow`.
+static func roof_maker(hx: float, hz: float, rings: Array, curl := 0.0) -> Callable:
+	return func(grow: float) -> Mesh:
+		var grown: Array = rings.map(func(r: Array) -> Array: return [r[0], r[1] + grow * 2.0])
+		return roof(hx + grow * 1.3, hz + grow * 1.3, grown, curl, -grow)
+
+
+## A flat triangle facing away from the roof's axis (skipped when it has no area).
+static func _tri(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3) -> void:
+	var n := (p1 - p0).cross(p2 - p0)
+	if n.length_squared() < 1e-8:
+		return
+	n = n.normalized()
+	var mid := (p0 + p1 + p2) / 3.0
+	var away := Vector3(mid.x, 0.0, mid.z)
+	if n.dot(away + Vector3.UP * 0.2) < 0.0:
+		n = -n
+	ShapeKit._face(st, [p0, p1, p2], n)
+
+
+## A shrine gate: two tapered pillars on black feet, a tie beam, a strut with a plaque and a top
+## beam whose ends sweep up, black on top. `h` is the pillar height; it faces along `yaw`.
+static func torii(a: Arena3D, at: Vector3, yaw: float, h: float, red: String, black: String, plaque := "") -> void:
+	var s := Vector3(cos(yaw), 0, -sin(yaw))
+	var w := h * 0.46  # Half the span between the pillars.
+	var r := h * 0.055
+	for side: float in [-1.0, 1.0]:
+		var foot := at + s * side * w
+		a._put(red, a._cyl(r * 0.92, r, h, 10), foot + Vector3(0, GROUND_Y + h * 0.5, 0))
+		a._put(black, a._cyl(r * 1.25, r * 1.3, h * 0.08, 10), foot + Vector3(0, GROUND_Y + h * 0.04, 0))
+	var y := GROUND_Y + h
+	a._put(red, a._box(Vector3(w * 2.5, h * 0.06, r * 1.4)), at + Vector3(0, y - h * 0.22, 0), yaw)  # Tie beam.
+	a._put(red, a._box(Vector3(w * 2.6, h * 0.07, r * 1.9)), at + Vector3(0, y + h * 0.02, 0), yaw)
+	var top := y + h * 0.1
+	var mid_len := w * 2.0
+	a._put(red, a._box(Vector3(mid_len, h * 0.06, r * 2.2)), at + Vector3(0, top, 0), yaw)
+	a._put(black, a._box(Vector3(mid_len, h * 0.05, r * 2.4)), at + Vector3(0, top + h * 0.055, 0), yaw)
+	for side: float in [-1.0, 1.0]:
+		var tilt := Vector3(0, 0, side * 0.16)
+		var end := at + s * side * (w + h * 0.16) + Vector3(0, top + h * 0.03, 0)
+		a._put(red, a._box(Vector3(h * 0.36, h * 0.06, r * 2.2)), end, yaw, Vector3.ONE, tilt)
+		a._put(black, a._box(Vector3(h * 0.38, h * 0.05, r * 2.4)), end + Vector3(0, h * 0.055, 0) + s * side * h * 0.008, yaw, Vector3.ONE, tilt)
+	a._put(red, a._box(Vector3(h * 0.07, h * 0.2, r * 1.2)), at + Vector3(0, y - h * 0.1, 0), yaw)
+	if plaque != "":
+		a._put(plaque, a._box(Vector3(h * 0.13, h * 0.16, r * 1.5)), at + Vector3(0, y - h * 0.09, 0), yaw)
+
+
+## A stone lantern: a wide foot, a post, a ledge, a glowing fire box, a six-sided roof with turned-up
+## corners and a little jewel on top. `s` scales it (1 is about 2.6 tall).
+static func stone_lantern(a: Arena3D, at: Vector3, s: float, stone: String, lamp: String) -> void:
+	var b := at + Vector3(0, GROUND_Y, 0)
+	a._put(stone, a._cyl(0.55 * s, 0.7 * s, 0.3 * s, 6), b + Vector3(0, 0.15 * s, 0))
+	a._put(stone, a._cyl(0.17 * s, 0.2 * s, 0.9 * s, 8), b + Vector3(0, 0.75 * s, 0))
+	a._put(stone, a._cyl(0.55 * s, 0.4 * s, 0.22 * s, 6), b + Vector3(0, 1.3 * s, 0))
+	a._put(lamp, a._cyl(0.36 * s, 0.36 * s, 0.5 * s, 6), b + Vector3(0, 1.66 * s, 0))
+	a._put(stone, a._cyl(0.0, 0.78 * s, 0.42 * s, 6), b + Vector3(0, 2.12 * s, 0))
+	for k in 6:
+		var ang := TAU * k / 6.0
+		var out := Vector3(cos(ang), 0, sin(ang))
+		a._put_along(stone, a._cyl(0.0, 0.08 * s, 0.24 * s, 4), b + out * 0.74 * s + Vector3(0, 1.98 * s, 0), out, 1.0)
+	a._put(stone, a._sphere(0.13 * s), b + Vector3(0, 2.42 * s, 0))
+	a._put(stone, a._cyl(0.0, 0.08 * s, 0.22 * s, 6), b + Vector3(0, 2.6 * s, 0))
+
+
+## A cherry tree in bloom: a crooked trunk, two branches and round clouds of blossom.
+static func cherry_tree(a: Arena3D, at: Vector3, s: float, trunk: String, blooms: Array) -> void:
+	var rng := a._rng
+	var lean := Vector3(rng.randf_range(-0.5, 0.5), 0, rng.randf_range(-0.5, 0.5)) * s
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var fork := base + Vector3(0, 2.2 * s, 0) + lean
+	a._put(trunk, a._tube([base, base + Vector3(0, 1.1 * s, 0) + lean * 0.3, fork], 0.32 * s, 6, 0.7), Vector3.ZERO)
+	var tips: Array = [fork + Vector3(0, 1.4 * s, 0)]
+	for k in 3:
+		var ang := rng.randf() * TAU
+		var dir := Vector3(cos(ang), 0, sin(ang))
+		var tip := fork + dir * rng.randf_range(1.4, 2.0) * s + Vector3(0, rng.randf_range(0.6, 1.2) * s, 0)
+		a._put(trunk, a._tube([fork, fork.lerp(tip, 0.5) + Vector3(0, 0.3 * s, 0), tip], 0.17 * s, 5, 0.5), Vector3.ZERO)
+		tips.append(tip)
+	for k in tips.size():
+		var tip: Vector3 = tips[k]
+		for n in 2:
+			var off := Vector3(rng.randf_range(-0.7, 0.7), rng.randf_range(-0.2, 0.5), rng.randf_range(-0.7, 0.7)) * s
+			a._put(blooms[(k + n) % blooms.size()], ball(), tip + off, 0.0, Vector3(1.25, 0.95, 1.25) * s * rng.randf_range(0.85, 1.15))
+
+
+## A garden pine pruned into cloud pads on a twisting trunk.
+static func garden_pine(a: Arena3D, at: Vector3, s: float, trunk: String, pads: Array) -> void:
+	var rng := a._rng
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var pts: Array = [base]
+	var p := base
+	for k in 4:
+		p += Vector3(rng.randf_range(-0.6, 0.6), 1.0, rng.randf_range(-0.6, 0.6)) * s
+		pts.append(p)
+	a._put(trunk, a._tube(pts, 0.28 * s, 6, 0.55), Vector3.ZERO)
+	for k in range(1, pts.size()):
+		var c: Vector3 = pts[k]
+		var ang := rng.randf() * TAU
+		var arm := Vector3(cos(ang), 0, sin(ang)) * (1.3 - k * 0.2) * s
+		var pad := c + arm + Vector3(0, 0.3 * s, 0)
+		a._put(trunk, a._tube([c, pad - Vector3(0, 0.1, 0)], 0.1 * s, 4, 0.6), Vector3.ZERO)
+		a._put(pads[k % pads.size()], ball(), pad, rng.randf() * TAU, Vector3(1.5 - k * 0.15, 0.5, 1.2 - k * 0.1) * s)
+	a._put(pads[0], ball(), p + Vector3(0, 0.4 * s, 0), 0.0, Vector3(1.0, 0.55, 1.0) * s)
+
+
+## Misty hills far off, all round (or only behind, `behind`).
+static func far_hills(a: Arena3D, keys: Array, count: int, r_min: float, r_max: float, h_min: float, h_max: float, behind := false) -> void:
+	var rng := a._rng
+	for k in count:
+		var ang := (PI + PI * (k + 0.5) / count) if behind else TAU * (k + rng.randf_range(-0.3, 0.3)) / count
+		var r := rng.randf_range(r_min, r_max)
+		var at := Vector3(cos(ang) * r, 0, sin(ang) * r)
+		var h := rng.randf_range(h_min, h_max)
+		a._put(keys[k % keys.size()], ball(), at + Vector3(0, GROUND_Y, 0), rng.randf() * TAU, Vector3(h * 1.6, h, h * 1.3))
+
+
+# --- Temple Hill (Japan) --------------------------------------------------------------------------
+
+static func _temple_hill(a: Arena3D) -> void:
+	# A temple and shrine on a spring hillside: a raked-gravel court round the table, a path of
+	# stepping stones and stone lanterns through a great vermilion gate to the main hall, a
+	# five-storey pagoda, a tunnel of small gates, a koi pond under an arched bridge, cherry trees
+	# in bloom, garden pines and misty mountains.
+	var red := a._toon("th_red", Color("e0442e"), 0.06)
+	var black := a._toon("th_black", Color("2b2326"), 0.05)
+	var wood := a._toon("th_wood", Color("6a3a24"), 0.05)
+	var white := a._toon("th_white", Color("f6efe2"), 0.05)
+	var tile := a._toon("th_tile", Color("4a4e5e"), 0.07)
+	var tile_hi := a._toon("th_tile_hi", Color("6a7088"), 0.05)
+	var gold := a._toon("th_gold", Color("e8b43a"), 0.04)
+	var stone := a._toon("th_stone", Color("bdb8ae"), 0.05)
+	var stone_dk := a._toon("th_stone_dk", Color("8e8a82"), 0.05)
+	var lamp := a._glow("th_lamp", Color("ffd890"), 1.5)
+	var paper := a._glow("th_chochin", Color("ff6a4a"), 1.5)
+	# The court of raked gravel round the table, combed in rings.
+	var gravel := a._toon("th_gravel", Color("c9bc9f"), 0.0)
+	var raked := a._toon("th_raked", Color("b0a283"), 0.0)
+	a._put(gravel, a._cyl(10.8, 10.8, 0.03, 40), Vector3(0, GROUND_Y + 0.015, 0))
+	for k in 5:
+		var r := 7.3 + k * 0.8
+		var ring := TorusMesh.new()
+		ring.inner_radius = r - 0.07
+		ring.outer_radius = r + 0.07
+		ring.rings = 48
+		ring.ring_segments = 4
+		a._put(raked, ring, Vector3(0, GROUND_Y + 0.036, 0), 0.0, Vector3(1.0, 0.1, 1.0))
+	# Stepping stones out to the great gate and up to the hall.
+	for k in 15:
+		var z := -12.8 - k * 1.9
+		a._put(stone, a._cyl(0.75, 0.8, 0.12, 8), Vector3(a._rng.randf_range(-0.3, 0.3), GROUND_Y + 0.06, z), a._rng.randf())
+	# The great gate, framing the hall.
+	torii(a, Vector3(0, 0, -17.0), 0.0, 8.0, red, black, a._toon("th_plaque", Color("1d1a22"), 0.03))
+	# Lanterns along the approach.
+	for z: float in [-15.5, -21.0, -26.5, -32.0]:
+		for x: float in [-3.4, 3.4]:
+			stone_lantern(a, Vector3(x, 0, z), 1.0, stone, lamp)
+	# The main hall on its stone platform: white walls between vermilion pillars, wooden doors, a
+	# great tiled roof with a gold ridge and red paper lanterns under the eaves.
+	var hall := Vector3(0, 0, -44.0)
+	a._put(stone_dk, a._box(Vector3(21.0, 2.4, 13.0)), hall + Vector3(0, GROUND_Y + 1.2, 0))
+	for k in 7:
+		a._put(stone, a._box(Vector3(6.0, 0.35, 0.8)), hall + Vector3(0, GROUND_Y + 0.17 + k * 0.35, 6.9 + (6 - k) * 0.8))
+	a._put(white, a._box(Vector3(15.0, 5.6, 8.0)), hall + Vector3(0, GROUND_Y + 5.2, 0))
+	for k in 8:
+		var x := -7.2 + k * (14.4 / 7.0)
+		a._put(red, a._cyl(0.32, 0.34, 5.8, 8), hall + Vector3(x, GROUND_Y + 5.3, 4.1))
+		if k < 7:
+			a._put(wood if k % 2 == 0 else red, a._box(Vector3(1.4, 3.6, 0.12)), hall + Vector3(x + 1.03, GROUND_Y + 4.2, 4.02))
+	a._put(red, a._box(Vector3(15.6, 0.5, 0.5)), hall + Vector3(0, GROUND_Y + 7.9, 4.1))
+	a._put(red, a._box(Vector3(15.6, 0.35, 0.4)), hall + Vector3(0, GROUND_Y + 6.4, 4.15))
+	a._put(tile, roof(11.0, 7.6, [[0.9, 0.55], [2.4, 1.7], [4.2, 3.4], [6.2, 5.0], [7.6, 5.7]], 0.9), hall + Vector3(0, GROUND_Y + 8.2, 0))
+	a._put(tile_hi, a._box(Vector3(7.6, 0.5, 0.7)), hall + Vector3(0, GROUND_Y + 14.0, 0))
+	for x: float in [-3.9, 3.9]:
+		a._put(gold, a._cyl(0.0, 0.45, 1.2, 6), hall + Vector3(x, GROUND_Y + 14.6, 0), 0.0, Vector3.ONE, Vector3(0, 0, x * -0.05))
+	for x: float in [-3.4, 3.4]:
+		var at := hall + Vector3(x, GROUND_Y + 7.0, 5.4)
+		a._put(paper, a._capsule(0.7, 1.9), at)
+		a._put(black, a._cyl(0.45, 0.45, 0.16, 10), at + Vector3(0, 0.95, 0))
+		a._put(black, a._cyl(0.45, 0.45, 0.16, 10), at + Vector3(0, -0.95, 0))
+	# The five-storey pagoda, up the hill on the left.
+	var pagoda := Vector3(-19.0, 0, -31.0)
+	a._put(stone_dk, a._box(Vector3(7.0, 1.0, 7.0)), pagoda + Vector3(0, GROUND_Y + 0.5, 0))
+	var y := GROUND_Y + 1.0
+	for k in 5:
+		var w := 4.4 - k * 0.42
+		var h := 2.5 - k * 0.12
+		a._put(red, a._box(Vector3(w, h, w)), pagoda + Vector3(0, y + h * 0.5, 0))
+		a._put(white, a._box(Vector3(w * 0.5, h * 0.55, w + 0.04)), pagoda + Vector3(0, y + h * 0.45, 0))
+		a._put(white, a._box(Vector3(w + 0.04, h * 0.55, w * 0.5)), pagoda + Vector3(0, y + h * 0.45, 0))
+		y += h
+		var reach := w * 0.5 + 1.7 - k * 0.12
+		a._put(tile, roof(reach, reach, [[0.45, 0.32], [1.1, 0.72], [reach - w * 0.32, 1.1]], 0.55), pagoda + Vector3(0, y, 0))
+		y += 1.1
+	a._put(gold, a._cyl(0.12, 0.16, 5.2, 6), pagoda + Vector3(0, y + 2.6, 0))
+	for k in 9:
+		a._put(gold, a._torus(0.16, 0.42, 12), pagoda + Vector3(0, y + 1.0 + k * 0.4, 0))
+	a._put(gold, a._sphere(0.35), pagoda + Vector3(0, y + 5.4, 0))
+	# A tunnel of small gates climbing the hill on the right.
+	for k in 9:
+		var t := k / 8.0
+		var at := Vector3(lerpf(12.0, 22.0, t), 0, lerpf(-14.0, -38.0, t))
+		torii(a, at, atan2(10.0, -24.0), 4.2, red, black)
+	# The koi pond with its arched bridge, on the right of the court.
+	var pond := Vector3(20.0, 0, -3.0)
+	var water := a._toon("th_water", Color("4fb6c4"), 0.0)
+	var water_hi := a._toon("th_water_hi", Color("8ad8de"), 0.0)
+	a._put(stone_dk, a._cyl(6.4, 6.6, 0.1, 28), pond + Vector3(0, GROUND_Y + 0.03, 0), 0.0, Vector3(1.0, 1.0, 0.75))
+	a._put(water, a._cyl(6.0, 6.0, 0.1, 28), pond + Vector3(0, GROUND_Y + 0.06, 0), 0.0, Vector3(1.0, 1.0, 0.75))
+	for k in 4:
+		a._put(water_hi, a._torus(1.2 + k * 1.1, 1.3 + k * 1.1, 24), pond + Vector3(-1.0, GROUND_Y + 0.12, 0.5), 0.0, Vector3(1.0, 0.15, 0.75))
+	for k in 16:
+		var ang := TAU * k / 16.0
+		a._put(stone if k % 3 else stone_dk, ball(), pond + Vector3(cos(ang) * 6.3, GROUND_Y + 0.1, sin(ang) * 4.75),
+			a._rng.randf() * TAU, a._vary(0.7, 0.4, 0.6))
+	var koi_looks := [["ff7a2a", "fff4ec"], ["fff4ec", "e8402a"], ["ffcf3f", "ff8a2a"], ["ff6a2a", "2b2326"]]
+	for k in 9:
+		var look: Array = koi_looks[k % koi_looks.size()]
+		var at := pond + Vector3(a._rng.randf_range(-4.5, 4.5), GROUND_Y + 0.13, a._rng.randf_range(-3.0, 3.0))
+		var yaw := a._rng.randf() * TAU
+		a._put(a._toon("th_koi_%d" % (k % 4), Color(look[0]), 0.0), a._capsule(0.2, 1.1), at, yaw, Vector3(1.0, 0.45, 1.0), Vector3(PI / 2.0, 0, 0))
+		a._put(a._toon("th_koi_spot_%d" % (k % 4), Color(look[1]), 0.0), a._sphere(0.14), at + Vector3(sin(yaw), 0.05, cos(yaw)) * 0.15, yaw, Vector3(1.0, 0.5, 1.4))
+	var pad := a._toon("th_lily", Color("5aa84a"), 0.0)
+	for k in 7:
+		a._put(pad, a._cyl(0.5, 0.5, 0.04, 10), pond + Vector3(a._rng.randf_range(-5.0, 5.0), GROUND_Y + 0.12, a._rng.randf_range(-3.5, 3.5)))
+	# The drum bridge: a high arch of vermilion rails over plank decking.
+	var span := 7.0
+	var arch: Array = []
+	for k in 13:
+		var t := k / 12.0
+		arch.append(pond + Vector3(-span + t * span * 2.0, GROUND_Y + 0.3 + 2.4 * sin(PI * t), 0.0))
+	for k in 12:
+		var p0: Vector3 = arch[k]
+		var p1: Vector3 = arch[k + 1]
+		var mid := (p0 + p1) * 0.5
+		var tilt := atan2(p1.y - p0.y, p1.x - p0.x)
+		a._put(wood, a._box(Vector3(p0.distance_to(p1) + 0.05, 0.16, 2.0)), mid, 0.0, Vector3.ONE, Vector3(0, 0, tilt))
+	for side: float in [-1.0, 1.0]:
+		var rail: Array = arch.map(func(p: Vector3) -> Vector3: return p + Vector3(0, 0.95, side * 0.95))
+		a._put(red, a._tube(rail, 0.09, 5), Vector3.ZERO)
+		for k in range(0, 13, 2):
+			var p: Vector3 = arch[k]
+			a._put(red, a._cyl(0.09, 0.09, 1.0, 5), p + Vector3(0, 0.5, side * 0.95))
+		a._put(gold, a._sphere(0.18), (arch[0] as Vector3) + Vector3(0, 1.1, side * 0.95))
+		a._put(gold, a._sphere(0.18), (arch[12] as Vector3) + Vector3(0, 1.1, side * 0.95))
+	stone_lantern(a, pond + Vector3(-7.4, 0, 3.4), 0.9, stone, lamp)
+	stone_lantern(a, pond + Vector3(5.8, 0, -5.4), 1.1, stone, lamp)
+	# A little side shrine on the left with its own gate and lanterns.
+	var shrine := Vector3(-21.0, 0, -9.0)
+	var face := atan2(-shrine.x, -shrine.z)
+	a._put(stone_dk, a._box(Vector3(6.0, 0.8, 5.0)), shrine + Vector3(0, GROUND_Y + 0.4, 0), face)
+	a._put(white, a._box(Vector3(4.4, 3.0, 3.6)), shrine + Vector3(0, GROUND_Y + 2.3, 0), face)
+	var front := Vector3(sin(face), 0, cos(face))
+	for k in 4:
+		var side := Vector3(cos(face), 0, -sin(face))
+		a._put(red, a._cyl(0.2, 0.22, 3.2, 8), shrine + front * 1.9 + side * (-1.95 + k * 1.3) + Vector3(0, GROUND_Y + 2.4, 0))
+	a._put(tile, roof(3.4, 2.9, [[0.6, 0.45], [1.6, 1.3], [2.9, 2.2]], 0.6), shrine + Vector3(0, GROUND_Y + 3.9, 0), face)
+	torii(a, shrine + front * 5.2, face, 3.6, red, black)
+	# Cherry trees round the hillside, garden pines by the pond and the hall.
+	var trunk := a._toon("th_trunk", Color("5a3a30"), 0.05)
+	var blooms := [a._toon("th_bloom_a", Color("ffc2da"), 0.07), a._toon("th_bloom_b", Color("ff9cc2"), 0.07), a._toon("th_bloom_c", Color("fff0f5"), 0.07)]
+	var trees := [Vector3(-12.0, 0, -22.0), Vector3(-26.0, 0, -19.0), Vector3(-15.5, 0, -12.5), Vector3(-30.0, 0, -36.0), Vector3(11.5, 0, -27.0),
+		Vector3(27.0, 0, -18.0), Vector3(-9.0, 0, -36.0), Vector3(9.5, 0, -38.0), Vector3(30.0, 0, 6.0), Vector3(-28.0, 0, 4.0),
+		Vector3(-17.0, 0, 13.0), Vector3(18.0, 0, 14.0), Vector3(-34.0, 0, -6.0), Vector3(34.0, 0, -32.0)]
+	for at: Vector3 in trees:
+		cherry_tree(a, at, a._rng.randf_range(1.0, 1.35), trunk, blooms)
+	var pine := a._toon("th_pine", Color("2f6a46"), 0.06)
+	var pine_hi := a._toon("th_pine_hi", Color("4a8a5a"), 0.05)
+	for at: Vector3 in [Vector3(13.5, 0, -11.5), Vector3(27.5, 0, 2.5), Vector3(-14.0, 0, -39.0), Vector3(14.5, 0, -44.0), Vector3(-24.0, 0, -27.0)]:
+		garden_pine(a, at, a._rng.randf_range(0.9, 1.2), trunk, [pine, pine_hi])
+	# Low clipped azaleas along the court's edge.
+	var azalea := [a._toon("th_azalea", Color("e85a8a"), 0.05), a._toon("th_hedge", Color("4f9a4a"), 0.05)]
+	for at in a._arc_ring(16, 12.0, 13.4, 0.0, TAU):
+		if not a._in_front(at) and not (absf(at.x) < 3.0 and at.z < 0.0):
+			a._put(azalea[a._rng.randi() % 2], ball(), at + Vector3(0, GROUND_Y + 0.2, 0), 0.0, a._vary(1.0, 0.6, 0.9))
+	# Green hills close behind, misty mountains far away.
+	var hill := [a._toon("th_hill_a", Color("7ab866"), 0.0), a._toon("th_hill_b", Color("6aa85e"), 0.0)]
+	far_hills(a, hill, 7, 52.0, 62.0, 7.0, 11.0, true)
+	var far := [a._toon("th_mount_a", Color("9ab8c8"), 0.0), a._toon("th_mount_b", Color("aac4d4"), 0.0)]
+	for k in 6:
+		var ang := PI * 1.08 + k * PI * 0.17
+		var at := Vector3(cos(ang), 0, sin(ang)) * a._rng.randf_range(95.0, 120.0)
+		a._put(far[k % 2], a._cyl(0.0, 34.0, 30.0, 7), at + Vector3(0, GROUND_Y + 15.0, 0), a._rng.randf() * TAU)
+
+
+## A carnival float facing the table: a sequinned skirt on wheels, a deck, a great fan of plumes
+## at the back, a golden sun and a feathered mask at the front. `colors` is [skirt, trim, plumes...].
+static func carnival_float(a: Arena3D, at: Vector3, s: float, colors: Array, gold: String, dark: String) -> void:
+	var yaw := atan2(-at.x, -at.z)
+	var f := Vector3(sin(yaw), 0, cos(yaw))
+	var side := Vector3(cos(yaw), 0, -sin(yaw))
+	var base := at + Vector3(0, GROUND_Y, 0)
+	for x: float in [-2.6, 2.6]:
+		for z: float in [-1.6, 1.6]:
+			a._put(dark, a._cyl(0.55 * s, 0.55 * s, 0.4 * s, 10), base + side * x * s + f * z * s + Vector3(0, 0.55 * s, 0), yaw, Vector3.ONE, Vector3(0, 0, PI / 2.0))
+	a._put(colors[0], a._box(Vector3(6.6, 1.4, 4.4) * s), base + Vector3(0, 1.3 * s, 0), yaw)
+	for k in 9:
+		var x := -3.0 + k * 0.75
+		a._put(colors[1] if k % 2 == 0 else gold, a._bead(0.22 * s), base + side * x * s + f * 2.25 * s + Vector3(0, 1.6 * s, 0))
+	a._put(colors[1], a._box(Vector3(6.9, 0.3, 4.7) * s), base + Vector3(0, 2.1 * s, 0), yaw)
+	# The fan of plumes behind.
+	var plumes: Array = colors.slice(2)
+	var hub := base - f * 1.4 * s + Vector3(0, 2.6 * s, 0)
+	for k in 13:
+		var ang := lerpf(-1.25, 1.25, k / 12.0)
+		var dir := (side * sin(ang) + Vector3.UP * cos(ang)).normalized()
+		var plume: String = plumes[k % plumes.size()]
+		a._append(plume, ball(), Transform3D(Basis.looking_at(-f, dir) * Basis.from_scale(Vector3(0.55, 3.0, 0.18) * s), hub + dir * 3.1 * s))
+		a._put(gold, ball(0.28 * s), hub + dir * 5.9 * s)
+	# A golden sun in the middle of the fan.
+	var sun := hub + f * 0.3 * s + Vector3(0, 0.4 * s, 0)
+	a._put(gold, a._cyl(1.3 * s, 1.3 * s, 0.3 * s, 16), sun, yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	for k in 12:
+		var ang := TAU * k / 12.0
+		var dir := side * cos(ang) + Vector3.UP * sin(ang)
+		a._append(gold, a._cyl(0.0, 0.3 * s, 0.9 * s, 4), Transform3D(Basis.looking_at(-f, dir), sun + dir * 1.75 * s))
+	# A feathered mask at the front.
+	var mask := base + f * 1.2 * s + Vector3(0, 3.4 * s, 0)
+	a._put(colors[1], a._box(Vector3(2.6, 0.9, 0.3) * s), mask, yaw)
+	for x: float in [-0.65, 0.65]:
+		a._put(dark, a._sphere(0.28 * s), mask + side * x * s + f * 0.12 * s, 0.0, Vector3(1.3, 0.8, 0.5))
+	for k in 5:
+		var ang := lerpf(-0.7, 0.7, k / 4.0)
+		var dir := (side * sin(ang) + Vector3.UP * cos(ang)).normalized()
+		a._append(plumes[(k + 1) % plumes.size()], ball(), Transform3D(Basis.looking_at(-f, dir) * Basis.from_scale(Vector3(0.3, 1.3, 0.12) * s), mask + side * 1.0 * s + dir * 1.2 * s))
+
+
+# --- Carnaval Coast (Brazil) ----------------------------------------------------------------------
+
+static func _carnaval_coast(a: Arena3D) -> void:
+	# A beach promenade on carnival day: the table stands on a wave-mosaic pavement by a turquoise
+	# bay, rounded granite peaks rise out of the sea, palms and striped umbrellas line the sand,
+	# two plumed carnival floats wait to parade, pastel old-town houses watch from the sides and
+	# strings of little flags cross the sky.
+	var white := a._toon("cc_stone_w", Color("f4f0e6"), 0.0)
+	var black := a._toon("cc_stone_b", Color("2a2a30"), 0.0)
+	var gold := a._toon("cc_gold", Color("ffcf1f"), 0.05)
+	var dark := a._toon("cc_dark", Color("2a2240"), 0.05)
+	# The promenade: white stone with black waves combed across it.
+	a._put(white, a._cyl(11.0, 11.0, 0.03, 40), Vector3(0, GROUND_Y + 0.015, 0))
+	for k in 8:
+		var z := -9.45 + k * 2.7
+		var half := sqrt(maxf(0.0, 10.6 * 10.6 - z * z)) - 0.4
+		var pts: Array = []
+		for i in 25:
+			var x := lerpf(-half, half, i / 24.0)
+			pts.append(Vector3(x, 0.0, z + 0.9 * sin(x * 0.55)))
+		a._put(black, a._tube(pts, 0.45, 4), Vector3(0, GROUND_Y + 0.034, 0), 0.0, Vector3(1.0, 0.012, 1.0))
+	# The bay: turquoise water from the shore out to the horizon, a fringe of foam, little waves.
+	var sea := a._toon("cc_sea", Color("2fb8c8"), 0.0)
+	var sea_far := a._toon("cc_sea_far", Color("2a98c0"), 0.0)
+	var foam := a._toon("cc_foam", Color("f6fdff"), 0.0)
+	a._put(sea, a._box(Vector3(240.0, 0.1, 60.0)), Vector3(0, GROUND_Y + 0.06, -56.0))
+	a._put(sea_far, a._box(Vector3(240.0, 0.1, 90.0)), Vector3(0, GROUND_Y + 0.05, -131.0))
+	var shore: Array = []
+	for i in 31:
+		var x := lerpf(-70.0, 70.0, i / 30.0)
+		shore.append(Vector3(x, 0.0, -26.0 + 0.8 * sin(x * 0.2)))
+	a._put(foam, a._tube(shore, 0.5, 4), Vector3(0, GROUND_Y + 0.12, 0), 0.0, Vector3(1.0, 0.25, 1.0))
+	for k in 14:
+		var at := Vector3(a._rng.randf_range(-60.0, 60.0), GROUND_Y + 0.13, a._rng.randf_range(-34.0, -70.0))
+		a._put(foam, a._box(Vector3(a._rng.randf_range(2.0, 5.0), 0.04, 0.3)), at)
+	# Granite peaks rising from the sea, green at their feet, and forested hills round the bay.
+	var granite := a._toon("cc_granite", Color("9a8e7e"), 0.08)
+	var granite_hi := a._toon("cc_granite_hi", Color("b4a894"), 0.06)
+	var forest := [a._toon("cc_forest_a", Color("3f9a4a"), 0.06), a._toon("cc_forest_b", Color("2f8040"), 0.06)]
+	var dome := PackedVector2Array([Vector2(1.0, 0.0), Vector2(0.99, 0.25), Vector2(0.93, 0.55), Vector2(0.78, 0.8), Vector2(0.52, 0.96), Vector2(0.0, 1.03)])
+	for peak: Array in [[Vector3(-34.0, 0, -84.0), 13.0, 36.0], [Vector3(-17.0, 0, -78.0), 8.0, 17.0], [Vector3(30.0, 0, -96.0), 11.0, 22.0], [Vector3(46.0, 0, -88.0), 7.0, 12.0]]:
+		var at: Vector3 = peak[0]
+		var r: float = peak[1]
+		var h: float = peak[2]
+		a._put(granite, a._lathe(dome, 12), at + Vector3(0, GROUND_Y, 0), 0.0, Vector3(r, h, r * 0.9))
+		a._put(granite_hi, a._lathe(dome, 12), at + Vector3(r * 0.25, GROUND_Y + h * 0.2, r * 0.35), 0.0, Vector3(r * 0.55, h * 0.7, r * 0.5))
+		for k in 6:
+			var ang := TAU * k / 6.0
+			a._put(forest[k % 2], ball(), at + Vector3(cos(ang) * r * 0.95, GROUND_Y, sin(ang) * r * 0.85), 0.0, Vector3(r * 0.45, r * 0.35, r * 0.4))
+	far_hills(a, forest, 8, 70.0, 84.0, 10.0, 18.0)
+	# Palms along the beach, umbrellas and loungers on the sand.
+	var trunk := a._toon("cc_palm", Color("a8783a"), 0.04)
+	var frond := a._toon("cc_frond", Color("3faa4a"), 0.04)
+	var nut := a._toon("cc_nut", Color("6a4a22"), 0.03)
+	for x: float in [-30.0, -21.0, -12.5, 12.5, 21.0, 30.0, -38.0, 38.0]:
+		a._palm(Vector3(x + a._rng.randf_range(-1.5, 1.5), 0, -20.5 + a._rng.randf_range(-1.5, 1.5)), a._rng.randf_range(6.0, 8.0), trunk, frond, nut)
+	for at in a._arc_ring(10, 26.0, 34.0, 0.0, PI):
+		if not a._in_front(at):
+			a._palm(at, a._rng.randf_range(6.0, 8.5), trunk, frond, nut)
+	var stripes := [a._toon("cc_umb_r", Color("ff3d8a"), 0.04), a._toon("cc_umb_y", Color("ffcf1f"), 0.04), a._toon("cc_umb_b", Color("1f6fd8"), 0.04),
+		a._toon("cc_umb_g", Color("12a05a"), 0.04)]
+	var pole := a._toon("cc_pole", Color("f6f0e6"), 0.03)
+	for k in 7:
+		var at := Vector3(-18.0 + k * 6.0 + a._rng.randf_range(-1.0, 1.0), 0, -16.0 + a._rng.randf_range(-2.0, 2.0))
+		if absf(at.x) < 4.0:
+			continue
+		a._put(pole, a._cyl(0.06, 0.06, 2.6, 5), at + Vector3(0, GROUND_Y + 1.3, 0))
+		for n in 8:
+			var panel: String = stripes[k % stripes.size()] if n % 2 == 0 else pole
+			a._put(panel, a._cyl(0.0, 1.5, 0.6, 3), at + Vector3(0, GROUND_Y + 2.8, 0), TAU * n / 8.0 + PI / 8.0, Vector3(0.5, 1.0, 1.0))
+		a._put(stripes[(k + 1) % stripes.size()], a._box(Vector3(0.8, 0.12, 1.9)), at + Vector3(0.9, GROUND_Y + 0.35, 0.6), 0.3)
+	# Two carnival floats, ready to parade.
+	var pink := a._toon("cc_pink", Color("ff3d8a"), 0.05)
+	var purple := a._toon("cc_purple", Color("7a2ad6"), 0.05)
+	var green := a._toon("cc_green", Color("12a05a"), 0.05)
+	var yellow := a._toon("cc_yellow", Color("ffdf3f"), 0.05)
+	var blue := a._toon("cc_blue", Color("1f6fd8"), 0.05)
+	var orange := a._toon("cc_orange", Color("ff8a1f"), 0.05)
+	carnival_float(a, Vector3(-19.0, 0, -10.0), 1.0, [purple, pink, pink, yellow, orange, green], gold, dark)
+	carnival_float(a, Vector3(19.5, 0, -11.0), 1.0, [green, yellow, blue, green, yellow, pink], gold, dark)
+	# Samba drums on stands between the floats and the table.
+	var chrome := a._toon("cc_chrome", Color("d8dce4"), 0.04)
+	var rims := [pink, yellow, blue]
+	for k in 6:
+		var side := -1.0 if k < 3 else 1.0
+		var at := Vector3(side * (12.5 + (k % 3) * 1.6), 0, -6.5 - (k % 3) * 1.4)
+		a._put(dark, a._cyl(0.05, 0.05, 1.0, 4), at + Vector3(0, GROUND_Y + 0.5, 0))
+		a._put(chrome, a._cyl(0.62, 0.62, 0.9, 12), at + Vector3(0, GROUND_Y + 1.45, 0))
+		a._put(rims[k % 3], a._torus(0.56, 0.7, 16), at + Vector3(0, GROUND_Y + 1.9, 0))
+		a._put(rims[k % 3], a._torus(0.56, 0.7, 16), at + Vector3(0, GROUND_Y + 1.0, 0))
+	# Pastel old-town houses on the sides, tiled roofs and white window frames.
+	var walls := [a._toon("cc_wall_a", Color("ffb3c8"), 0.06), a._toon("cc_wall_b", Color("8ad8c8"), 0.06), a._toon("cc_wall_c", Color("ffe08a"), 0.06),
+		a._toon("cc_wall_d", Color("b8a8ff"), 0.06), a._toon("cc_wall_e", Color("ffa86a"), 0.06), a._toon("cc_wall_f", Color("a8d870"), 0.06)]
+	var trim := a._toon("cc_trim", Color("fffaf0"), 0.03)
+	var window := a._toon("cc_window", Color("2a4a6a"), 0.0)
+	var roof_tile := a._toon("cc_roof", Color("c8643a"), 0.06)
+	var n := 0
+	for at in a._ring(18, 34.0, 38.0):
+		if a._in_front(at) or at.z < -20.0:
+			continue
+		var yaw := atan2(at.x, at.z)
+		var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+		var hs := Vector3(-hf.z, 0, hf.x)
+		var w := a._rng.randf_range(5.0, 6.5)
+		var h := a._rng.randf_range(5.5, 7.5)
+		a._put(walls[n % walls.size()], a._box(Vector3(w, h, 5.0)), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw)
+		for row in 2:
+			for i in 3:
+				var local := Vector3(-w * 0.3 + i * w * 0.3, 1.5 + row * 2.6, 2.52)
+				a._put(trim, a._box(Vector3(1.1, 1.7, 0.1)), a._at(at, hf, hs, local), yaw)
+				a._put(window, a._box(Vector3(0.8, 1.4, 0.12)), a._at(at, hf, hs, local), yaw)
+		a._put(roof_tile, roof(w * 0.55, 2.8, [[0.5, 0.6], [1.6, 1.5], [2.8, 2.2]], 0.15), at + Vector3(0, GROUND_Y + h, 0), yaw)
+		n += 1
+	# Strings of little flags over the promenade.
+	var rope := a._toon("cc_rope", Color("6a4a2a"), 0.0)
+	var flags := [pink, yellow, blue, green, orange, purple]
+	var poles: Array = []
+	for k in 10:
+		var ang := TAU * k / 10.0 + 0.3
+		var at := Vector3(cos(ang), 0, sin(ang)) * 12.5
+		if a._off_tables(at, 0.6) and not a._in_front(at):
+			a._put(pole, a._cyl(0.09, 0.11, 6.0, 6), at + Vector3(0, GROUND_Y + 3.0, 0))
+			a._put(gold, a._sphere(0.22), at + Vector3(0, GROUND_Y + 6.1, 0))
+			poles.append(at)
+	for k in poles.size():
+		var p0: Vector3 = poles[k]
+		var p1: Vector3 = poles[(k + 1) % poles.size()]
+		if p0.distance_to(p1) < 14.0:
+			a._bunting(p0 + Vector3(0, GROUND_Y + 5.7, 0), p1 + Vector3(0, GROUND_Y + 5.7, 0), 0.9, rope, flags, 12)
+	# Sailboats out on the bay.
+	var sail := a._toon("cc_sail", Color("fffaf0"), 0.04)
+	var hull := a._toon("cc_hull", Color("1f4fa8"), 0.05)
+	for at: Vector3 in [Vector3(-8.0, 0, -48.0), Vector3(14.0, 0, -60.0), Vector3(-26.0, 0, -58.0)]:
+		a._put(hull, a._box(Vector3(3.2, 0.6, 1.0)), at + Vector3(0, GROUND_Y + 0.35, 0))
+		a._put(sail, a._slab(PackedVector2Array([Vector2(0.0, 0.0), Vector2(1.6, 0.0), Vector2(0.0, 3.6)]), 0.08), at + Vector3(-0.4, GROUND_Y + 0.7, 0))
+
+
+## An onion dome on a drum: a ring of arched windows, the bulb swelling and narrowing to a point,
+## and a golden spire. `at` is the drum's foot; returns the spire's tip.
+static func onion_dome(a: Arena3D, at: Vector3, r: float, bulb: String, drum: String, gold: String) -> Vector3:
+	a._put(drum, a._cyl(r * 0.62, r * 0.62, r * 1.1, 12), at + Vector3(0, r * 0.55, 0))
+	a._put(gold, a._torus(r * 0.55, r * 0.72, 16), at + Vector3(0, r * 1.1, 0), 0.0, Vector3(1.0, 0.4, 1.0))
+	var onion := PackedVector2Array([Vector2(0.62, 0.0), Vector2(0.86, 0.18), Vector2(1.0, 0.5), Vector2(0.96, 0.8), Vector2(0.72, 1.12),
+		Vector2(0.4, 1.42), Vector2(0.14, 1.72), Vector2(0.0, 1.95)])
+	a._put(bulb, a._lathe(onion, 14), at + Vector3(0, r * 1.1, 0), 0.0, Vector3.ONE * r)
+	var top := at + Vector3(0, r * 3.0, 0)
+	a._put(gold, a._sphere(r * 0.14), top - Vector3(0, r * 0.05, 0))
+	a._put(gold, a._cyl(0.0, r * 0.07, r * 0.9, 6), top + Vector3(0, r * 0.45, 0))
+	return top + Vector3(0, r * 0.9, 0)
+
+
+## A snowy pine: stacked dark cones, each capped with snow.
+static func snowy_pine(a: Arena3D, at: Vector3, s: float, green: String, snow: String, trunk: String) -> void:
+	a._put(trunk, a._cyl(0.2 * s, 0.25 * s, 1.0 * s, 6), at + Vector3(0, GROUND_Y + 0.5 * s, 0))
+	for k in 3:
+		var y := GROUND_Y + (1.0 + k * 1.3) * s
+		var r := (2.0 - k * 0.5) * s
+		a._put(green, a._cyl(0.0, r, 2.0 * s, 8), at + Vector3(0, y + 1.0 * s, 0), a._rng.randf())
+		a._put(snow, a._cyl(0.0, r * 0.62, 1.0 * s, 8), at + Vector3(0, y + 1.55 * s, 0), a._rng.randf())
+
+
+## A birch: a white trunk marked with black dashes, thin branches and a frosted crown.
+static func birch(a: Arena3D, at: Vector3, s: float, bark: String, mark: String, crowns: Array) -> void:
+	var rng := a._rng
+	var h := rng.randf_range(5.5, 7.5) * s
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var lean := Vector3(rng.randf_range(-0.3, 0.3), 0, rng.randf_range(-0.3, 0.3)) * s
+	a._put(bark, a._tube([base, base + Vector3(0, h * 0.5, 0) + lean * 0.4, base + Vector3(0, h, 0) + lean], 0.22 * s, 6, 0.5), Vector3.ZERO)
+	for k in 5:
+		var y := rng.randf_range(0.6, h * 0.75)
+		a._put(mark, a._box(Vector3(0.36, 0.1, 0.36) * s), base + Vector3(0, y, 0) + lean * (y / h), rng.randf() * TAU, Vector3(1.0, 1.0, 0.7))
+	for k in 4:
+		var ang := rng.randf() * TAU
+		var tip := base + Vector3(cos(ang) * 1.2 * s, h * rng.randf_range(0.7, 0.95), sin(ang) * 1.2 * s) + lean
+		a._put(crowns[k % crowns.size()], ball(), tip, 0.0, Vector3(1.2, 1.4, 1.2) * s * rng.randf_range(0.7, 1.0))
+
+
+## A log cabin with a steep snowy roof and carved white window frames, facing the table.
+static func izba(a: Arena3D, at: Vector3, keys: Dictionary) -> void:
+	var yaw := atan2(at.x, at.z)
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var w := 5.0
+	a._put(keys["log"], a._box(Vector3(w, 3.2, 4.2)), at + Vector3(0, GROUND_Y + 1.6, 0), yaw)
+	for k in 6:
+		a._put(keys["log_dark"], a._box(Vector3(w + 0.3, 0.12, 4.5)), at + Vector3(0, GROUND_Y + 0.3 + k * 0.52, 0), yaw)
+	for x: float in [-1.3, 1.3]:
+		var local := Vector3(x, 1.8, 2.12)
+		a._put(keys["frame"], a._box(Vector3(1.3, 1.5, 0.12)), a._at(at, hf, hs, local), yaw)
+		a._put(keys["window"], a._box(Vector3(0.9, 1.0, 0.16)), a._at(at, hf, hs, local), yaw)
+		a._put(keys["frame"], a._slab(PackedVector2Array([Vector2(-0.8, 0.0), Vector2(0.8, 0.0), Vector2(0.0, 0.55)]), 0.14), a._at(at, hf, hs, local + Vector3(0, 0.75, 0.0)), yaw)
+		a._put(keys["shutter"], a._box(Vector3(0.3, 1.2, 0.1)), a._at(at, hf, hs, local + Vector3(-0.8, 0, 0.02)), yaw)
+		a._put(keys["shutter"], a._box(Vector3(0.3, 1.2, 0.1)), a._at(at, hf, hs, local + Vector3(0.8, 0, 0.02)), yaw)
+	var gable := PackedVector2Array([Vector2(-w * 0.62, 0.0), Vector2(w * 0.62, 0.0), Vector2(0.0, 2.8)])
+	a._put(keys["log_dark"], a._slab(gable, 4.6), at + Vector3(0, GROUND_Y + 3.2, 0) - hf * 2.3, yaw)
+	a._put(keys["snow"], a._slab(PackedVector2Array([Vector2(-w * 0.7, -0.1), Vector2(w * 0.7, -0.1), Vector2(0.0, 3.1)]), 4.4), at + Vector3(0, GROUND_Y + 3.35, 0) - hf * 2.2, yaw)
+	a._put(keys["frame"], a._slab(PackedVector2Array([Vector2(-w * 0.62, 0.0), Vector2(w * 0.62, 0.0), Vector2(0.0, 2.8), Vector2(0.0, 2.4), Vector2(-w * 0.5, 0.05)]), 0.12),
+		a._at(at, hf, hs, Vector3(0, 3.2, 2.32)), yaw)
+	a._put(keys["chimney"], a._box(Vector3(0.6, 1.6, 0.6)), a._at(at, hf, hs, Vector3(1.2, 5.0, -0.6)), yaw)
+
+
+## A wooden nesting doll as tall as a person, standing in the snow (`h` tall).
+static func big_doll(a: Arena3D, at: Vector3, h: float, keys: Dictionary, body: String, scarf: String) -> void:
+	var doll := PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.42, 0.0), Vector2(0.5, 0.12), Vector2(0.52, 0.35), Vector2(0.44, 0.55), Vector2(0.34, 0.66),
+		Vector2(0.36, 0.78), Vector2(0.32, 0.92), Vector2(0.18, 1.0), Vector2(0.0, 1.02)])
+	var yaw := atan2(-at.x, -at.z)
+	var f := Vector3(sin(yaw), 0, cos(yaw))
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(body, a._lathe(doll, 16), base, yaw, Vector3.ONE * h)
+	a._put(scarf, a._lathe(PackedVector2Array([Vector2(0.37, 0.64), Vector2(0.38, 0.78), Vector2(0.33, 0.93), Vector2(0.19, 1.01), Vector2(0.0, 1.03)]), 16), base, yaw, Vector3.ONE * h * 1.02)
+	a._put(keys["face"], a._sphere(0.2 * h), base + f * 0.33 * h + Vector3(0, 0.79 * h, 0), yaw, Vector3(1.0, 1.0, 0.45))
+	for side: float in [-1.0, 1.0]:
+		var sv := Vector3(cos(yaw), 0, -sin(yaw)) * side
+		a._put(keys["ink"], a._sphere(0.028 * h), base + f * 0.42 * h + sv * 0.07 * h + Vector3(0, 0.81 * h, 0))
+		a._put(keys["cheek"], a._sphere(0.035 * h), base + f * 0.41 * h + sv * 0.11 * h + Vector3(0, 0.75 * h, 0), 0.0, Vector3(1.0, 0.7, 0.5))
+	a._put(keys["apron"], a._sphere(0.3 * h), base + f * 0.42 * h + Vector3(0, 0.33 * h, 0), yaw, Vector3(0.9, 1.1, 0.5))
+	for k in 5:
+		var ang := TAU * k / 5.0
+		a._put(keys["flower"], a._sphere(0.06 * h), base + f * 0.56 * h + Vector3(cos(ang) * 0.09 * h, 0.36 * h + sin(ang) * 0.09 * h, 0))
+	a._put(keys["gold"], a._sphere(0.06 * h), base + f * 0.58 * h + Vector3(0, 0.36 * h, 0))
+
+
+## A horse in harness (a toy one): body, legs, a bowed neck, a mane and a little red blanket.
+static func toy_horse(a: Arena3D, at: Vector3, yaw: float, hide: String, mane: String, cloth: String) -> void:
+	var f := Vector3(sin(yaw), 0, cos(yaw))
+	var side := Vector3(cos(yaw), 0, -sin(yaw))
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(hide, a._capsule(0.5, 2.0), base + Vector3(0, 1.45, 0), yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	for fx: float in [-0.65, 0.65]:
+		for sx: float in [-0.25, 0.25]:
+			a._put(hide, a._cyl(0.1, 0.12, 1.1, 6), base + f * fx + side * sx + Vector3(0, 0.55, 0))
+	a._put(hide, a._capsule(0.26, 1.3), base + f * 1.0 + Vector3(0, 2.0, 0), yaw, Vector3.ONE, Vector3(0.6, 0, 0))
+	a._put(hide, a._box(Vector3(0.38, 0.4, 0.8)), base + f * 1.45 + Vector3(0, 2.45, 0), yaw, Vector3.ONE, Vector3(0.5, 0, 0))
+	a._put(mane, a._box(Vector3(0.12, 0.5, 1.0)), base + f * 0.9 + Vector3(0, 2.3, 0), yaw, Vector3.ONE, Vector3(0.6, 0, 0))
+	a._put(mane, a._cyl(0.05, 0.12, 0.9, 5), base - f * 1.05 + Vector3(0, 1.3, 0), yaw, Vector3.ONE, Vector3(-0.5, 0, 0))
+	a._put(cloth, a._box(Vector3(1.05, 0.5, 0.9)), base + Vector3(0, 1.75, 0), yaw)
+
+
+# --- Onion Dome Square (Russia) -------------------------------------------------------------------
+
+static func _onion_dome_square(a: Arena3D) -> void:
+	# A snowy town square from a winter fairy tale: a carved wooden palace with towers under
+	# colourful onion domes, two slender dome towers either side, log cabins with carved window
+	# frames, birch groves and snowy pines, lamps glowing round the square, a frozen pond, a troika
+	# waiting with its horses, and three giant nesting dolls standing in the snow.
+	var snow := a._toon("od_snow", Color("f8fbff"), 0.05)
+	var gold := a._toon("od_gold", Color("f0b830"), 0.05)
+	var white := a._toon("od_white", Color("f6f0e6"), 0.06)
+	var red := a._toon("od_red", Color("c8342d"), 0.05)
+	var wood := a._toon("od_wood", Color("a8683a"), 0.06)
+	var wood_dark := a._toon("od_wood_dark", Color("6a3e22"), 0.06)
+	var domes := [a._toon("od_dome_blue", Color("2f6bd8"), 0.06), a._toon("od_dome_green", Color("2fa86a"), 0.06), gold,
+		a._toon("od_dome_red", Color("d83a3a"), 0.06), a._toon("od_dome_teal", Color("2ab0b8"), 0.06)]
+	var drum := a._toon("od_drum", Color("f2e6c8"), 0.05)
+	var lit := a._glow("od_lit", Color("ffd27a"), 1.5)
+	# A cleared square of grey stone round the table.
+	a._put(a._toon("od_square", Color("b4bccc"), 0.0), a._cyl(11.0, 11.0, 0.03, 40), Vector3(0, GROUND_Y + 0.015, 0))
+	a._put(a._toon("od_square_rim", Color("8a92a6"), 0.0), a._torus(10.6, 11.2, 48), Vector3(0, GROUND_Y + 0.035, 0), 0.0, Vector3(1.0, 0.03, 1.0))
+	# The palace: a long, low carved wooden hall on a white stone base, kept low so its domes stay in
+	# view: a golden onion over the middle, a blue and a red one on the round towers at its ends, and
+	# two little dome pavilions either side of its stair.
+	var p := Vector3(0, 0, -34.0)
+	a._put(white, a._box(Vector3(26.0, 1.2, 10.0)), p + Vector3(0, GROUND_Y + 0.6, 0))
+	a._put(wood, a._box(Vector3(24.0, 3.0, 9.0)), p + Vector3(0, GROUND_Y + 2.7, 0))
+	for k in 9:
+		var x := -10.4 + k * 2.6
+		if absf(x) < 2.0:
+			continue
+		a._put(white, a._box(Vector3(1.4, 1.8, 0.2)), p + Vector3(x, GROUND_Y + 2.6, 4.55))
+		a._put(lit, a._box(Vector3(0.9, 1.3, 0.24)), p + Vector3(x, GROUND_Y + 2.55, 4.56))
+		a._put(red, a._slab(PackedVector2Array([Vector2(-0.8, 0.0), Vector2(0.8, 0.0), Vector2(0.0, 0.6)]), 0.26), p + Vector3(x, GROUND_Y + 3.55, 4.5))
+	a._put(red, a._box(Vector3(24.6, 0.3, 9.6)), p + Vector3(0, GROUND_Y + 4.35, 0))
+	a._put(wood_dark, roof(12.6, 5.0, [[0.8, 0.5], [2.6, 1.3], [5.0, 1.8]], 0.2), p + Vector3(0, GROUND_Y + 4.5, 0))
+	for k in 4:
+		var x := -9.0 + k * 6.0
+		a._put(gold, a._slab(PackedVector2Array([Vector2(-1.3, 0.0), Vector2(1.3, 0.0), Vector2(1.1, 0.7), Vector2(0.6, 1.2), Vector2(0.0, 1.45),
+			Vector2(-0.6, 1.2), Vector2(-1.1, 0.7)]), 0.3), p + Vector3(x, GROUND_Y + 4.5, 4.8))
+	# The porch and its stair.
+	for k in 3:
+		a._put(white, a._box(Vector3(5.0, 0.4, 0.9)), p + Vector3(0, GROUND_Y + 0.2 + k * 0.4, 7.3 - k * 0.9))
+	for x: float in [-2.0, 2.0]:
+		a._put(red, a._cyl(0.22, 0.26, 3.0, 8), p + Vector3(x, GROUND_Y + 2.7, 6.0))
+	a._put(wood_dark, a._cyl(0.0, 3.2, 1.4, 4), p + Vector3(0, GROUND_Y + 4.9, 6.0), PI / 4.0)
+	# The middle tower: a short white drum with a big golden onion.
+	a._put(white, a._box(Vector3(4.6, 1.8, 4.6)), p + Vector3(0, GROUND_Y + 5.3, 0))
+	for k in 4:
+		var ang := k * PI / 2.0
+		var out := Vector3(sin(ang), 0, cos(ang))
+		a._put(lit, a._box(Vector3(0.9, 1.0, 0.2)), p + out * 2.32 + Vector3(0, GROUND_Y + 5.3, 0), ang)
+		a._put(red, a._slab(PackedVector2Array([Vector2(-1.3, 0.0), Vector2(1.3, 0.0), Vector2(1.1, 0.6), Vector2(0.0, 1.1), Vector2(-1.1, 0.6)]), 0.3),
+			p + out * 2.3 + Vector3(0, GROUND_Y + 6.2, 0), ang)
+	onion_dome(a, p + Vector3(0, GROUND_Y + 6.2, 0), 1.15, gold, drum, gold)
+	for side: float in [-1.0, 1.0]:
+		var t := p + Vector3(side * 13.2, 0, 1.0)
+		a._put(white, a._cyl(2.0, 2.2, 5.6, 10), t + Vector3(0, GROUND_Y + 2.8, 0))
+		a._put(red, a._torus(1.9, 2.4, 20), t + Vector3(0, GROUND_Y + 5.6, 0), 0.0, Vector3(1.0, 0.5, 1.0))
+		for k in 6:
+			var ang := TAU * k / 6.0
+			a._put(lit, a._box(Vector3(0.5, 1.1, 0.2)), t + Vector3(sin(ang) * 2.05, GROUND_Y + 3.6, cos(ang) * 2.05), ang)
+		onion_dome(a, t + Vector3(0, GROUND_Y + 5.7, 0), 1.3, domes[0] if side < 0.0 else domes[3], drum, gold)
+	# Two little dome pavilions either side of the stair.
+	for side: float in [-1.0, 1.0]:
+		var t := p + Vector3(side * 6.5, 0, 8.5)
+		a._put(white, a._cyl(1.0, 1.1, 1.8, 8), t + Vector3(0, GROUND_Y + 0.9, 0))
+		a._put(red, a._torus(0.9, 1.25, 16), t + Vector3(0, GROUND_Y + 1.8, 0), 0.0, Vector3(1.0, 0.5, 1.0))
+		a._put(lit, a._box(Vector3(0.5, 0.9, 0.2)), t + Vector3(0, GROUND_Y + 0.95, 1.02))
+		onion_dome(a, t + Vector3(0, GROUND_Y + 1.85, 0), 0.85, domes[4] if side < 0.0 else domes[1], drum, gold)
+	# Two slender dome towers either side of the square.
+	for side: float in [-1.0, 1.0]:
+		var t := Vector3(side * 19.0, 0, -24.0)
+		a._put(white, a._box(Vector3(3.6, 5.0, 3.6)), t + Vector3(0, GROUND_Y + 2.5, 0))
+		a._put(red, a._box(Vector3(4.0, 0.5, 4.0)), t + Vector3(0, GROUND_Y + 5.0, 0))
+		a._put(white, a._cyl(1.4, 1.6, 2.0, 8), t + Vector3(0, GROUND_Y + 6.2, 0))
+		for k in 4:
+			var ang := k * PI / 2.0 + PI / 4.0
+			a._put(red, a._slab(PackedVector2Array([Vector2(-0.9, 0.0), Vector2(0.9, 0.0), Vector2(0.0, 0.9)]), 0.2), t + Vector3(sin(ang) * 1.5, GROUND_Y + 7.2, cos(ang) * 1.5), ang)
+		onion_dome(a, t + Vector3(0, GROUND_Y + 7.2, 0), 1.4, domes[4] if side < 0.0 else domes[1], drum, gold)
+	# Log cabins round the square.
+	var keys := {"log": a._toon("od_log", Color("b8783e"), 0.06), "log_dark": wood_dark, "frame": a._toon("od_frame", Color("fffaf0"), 0.03),
+		"window": lit, "shutter": a._toon("od_shutter", Color("2f6bd8"), 0.03), "snow": snow, "chimney": a._toon("od_brick", Color("b8584a"), 0.04)}
+	for at in a._ring(14, 27.0, 31.0):
+		if a._in_front(at) or at.z < -18.0:
+			continue
+		izba(a, at, keys)
+	# Birch groves and snowy pines.
+	var bark := a._toon("od_birch", Color("f4f2ea"), 0.05)
+	var mark := a._toon("od_birch_mark", Color("2a2a2e"), 0.0)
+	var frost := [a._toon("od_frost_a", Color("e8f0dc"), 0.05), a._toon("od_frost_b", Color("d8e4c8"), 0.05), a._toon("od_frost_c", Color("f0e6b8"), 0.05)]
+	for at in a._arc_ring(16, 16.0, 24.0, PI * 0.95, PI * 2.05):
+		if not a._in_front(at) and absf(at.x) > 9.0:
+			birch(a, at, a._rng.randf_range(0.9, 1.15), bark, mark, frost)
+	var pine := a._toon("od_pine", Color("2f5a46"), 0.06)
+	var trunk := a._toon("od_trunk", Color("5a3a2a"), 0.04)
+	for at in a._ring(22, 40.0, 52.0):
+		if not a._in_front(at):
+			snowy_pine(a, at, a._rng.randf_range(1.6, 2.4), pine, snow, trunk)
+	# Lamps round the square.
+	var iron := a._toon("od_iron", Color("2a2a36"), 0.04)
+	for k in 8:
+		var ang := TAU * k / 8.0 + 0.2
+		var at := Vector3(cos(ang), 0, sin(ang)) * 12.0
+		if a._in_front(at) or not a._off_tables(at, 0.4):
+			continue
+		a._put(iron, a._cyl(0.08, 0.12, 3.6, 6), at + Vector3(0, GROUND_Y + 1.8, 0))
+		a._put(lit, a._box(Vector3(0.5, 0.7, 0.5)), at + Vector3(0, GROUND_Y + 3.95, 0))
+		a._put(iron, a._cyl(0.0, 0.45, 0.4, 4), at + Vector3(0, GROUND_Y + 4.5, 0), PI / 4.0)
+	# The frozen pond.
+	var pond := Vector3(17.0, 0, -6.0)
+	a._put(a._toon("od_ice", Color("bfe4f4"), 0.0), a._cyl(5.0, 5.0, 0.08, 28), pond + Vector3(0, GROUND_Y + 0.04, 0), 0.0, Vector3(1.0, 1.0, 0.7))
+	var streak := a._toon("od_ice_hi", Color("eaf8ff"), 0.0)
+	for k in 5:
+		a._put(streak, a._box(Vector3(a._rng.randf_range(1.5, 3.0), 0.02, 0.16)), pond + Vector3(a._rng.randf_range(-3.0, 3.0), GROUND_Y + 0.1, a._rng.randf_range(-2.0, 2.0)), a._rng.randf_range(-0.5, 0.5))
+	for k in 12:
+		var ang := TAU * k / 12.0
+		a._put(snow, ball(), pond + Vector3(cos(ang) * 5.1, GROUND_Y + 0.1, sin(ang) * 3.6), 0.0, a._vary(0.9, 0.4, 0.7))
+	# A troika waiting by the square: three horses in harness and a red sleigh.
+	var troika := Vector3(-16.0, 0, -12.0)
+	var yaw := 0.5
+	var fw := Vector3(sin(yaw), 0, cos(yaw))
+	var sd := Vector3(cos(yaw), 0, -sin(yaw))
+	var hides := [a._toon("od_horse_a", Color("f4ece0"), 0.05), a._toon("od_horse_b", Color("8a5a3a"), 0.05), a._toon("od_horse_c", Color("f4ece0"), 0.05)]
+	var mane := a._toon("od_mane", Color("3a2a22"), 0.04)
+	for k in 3:
+		toy_horse(a, troika + sd * (k - 1) * 1.5 + fw * 2.2, yaw, hides[k], mane, red if k == 1 else domes[0])
+	a._put(red, a._tube([troika + sd * -0.2 + fw * 2.0 + Vector3(0, GROUND_Y + 2.6, 0), troika + fw * 2.0 + Vector3(0, GROUND_Y + 3.6, 0),
+		troika + sd * 0.2 + fw * 2.0 + Vector3(0, GROUND_Y + 2.6, 0)], 0.12, 5), Vector3.ZERO)
+	a._put(gold, a._sphere(0.2), troika + fw * 2.0 + Vector3(0, GROUND_Y + 3.4, 0))
+	a._put(red, a._box(Vector3(2.4, 1.2, 2.8)), troika - fw * 1.0 + Vector3(0, GROUND_Y + 1.0, 0), yaw)
+	a._put(gold, a._box(Vector3(2.5, 0.2, 2.9)), troika - fw * 1.0 + Vector3(0, GROUND_Y + 1.65, 0), yaw)
+	a._put(red, a._tube([troika - fw * 2.4 + Vector3(0, GROUND_Y + 1.6, 0), troika - fw * 2.3 + Vector3(0, GROUND_Y + 2.8, 0), troika - fw * 1.9 + Vector3(0, GROUND_Y + 3.0, 0)], 0.5, 6), Vector3.ZERO)
+	for sx: float in [-1.1, 1.1]:
+		a._put(gold, a._tube([troika - fw * 2.6 + sd * sx + Vector3(0, GROUND_Y + 0.3, 0), troika + sd * sx + Vector3(0, GROUND_Y + 0.15, 0),
+			troika + fw * 0.6 + sd * sx + Vector3(0, GROUND_Y + 0.8, 0)], 0.1, 5), Vector3.ZERO)
+	# Three giant nesting dolls in the snow.
+	var doll_keys := {"face": a._toon("od_face", Color("ffe8d8"), 0.04), "ink": a._toon("od_ink", Color("1d1736"), 0.0),
+		"cheek": a._toon("od_cheek", Color("ff8a8a"), 0.0), "apron": a._toon("od_apron", Color("fff4dc"), 0.04),
+		"flower": a._toon("od_flower", Color("e8342c"), 0.03), "gold": gold}
+	var scarves := [a._toon("od_scarf_y", Color("f0b830"), 0.05), a._toon("od_scarf_b", Color("2f6bd8"), 0.05), a._toon("od_scarf_g", Color("2fa86a"), 0.05)]
+	var doll_bodies := [red, a._toon("od_doll_blue", Color("3a5ad8"), 0.06), a._toon("od_doll_green", Color("2f9a5a"), 0.06)]
+	for k in 3:
+		big_doll(a, Vector3(-14.6 + k * 0.6, 0, -3.0 + k * 2.8), 4.2 - k * 0.8, doll_keys, doll_bodies[k], scarves[k])
+	# Snowy hills far away.
+	far_hills(a, [snow, a._toon("od_hill_b", Color("e2ecf6"), 0.0)], 9, 66.0, 80.0, 9.0, 15.0)
+
+
+## A kampung house on stilts facing the table: a raised floor, painted wooden walls with louvred
+## windows, a veranda with railings and steps, and a steep gable roof with crossed ridge ends.
+static func stilt_house(a: Arena3D, at: Vector3, keys: Dictionary, wall: String) -> void:
+	var yaw := atan2(at.x, at.z)
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var w := a._rng.randf_range(5.5, 6.5)
+	for x: float in [-0.42, 0.0, 0.42]:
+		for z: float in [-1.8, 0.0, 1.8, 3.3]:
+			a._put(keys["post"], a._cyl(0.14, 0.16, 2.0, 6), a._at(at, hf, hs, Vector3(x * w, 1.0, z)))
+	a._put(keys["floor"], a._box(Vector3(w + 0.4, 0.3, 4.8)), a._at(at, hf, hs, Vector3(0, 2.1, 0)), yaw)
+	a._put(wall, a._box(Vector3(w, 2.6, 4.2)), a._at(at, hf, hs, Vector3(0, 3.55, -0.2)), yaw)
+	for x: float in [-0.28, 0.28]:
+		a._put(keys["trim"], a._box(Vector3(1.3, 1.5, 0.12)), a._at(at, hf, hs, Vector3(x * w, 3.6, 1.92)), yaw)
+		a._put(keys["louvre"], a._box(Vector3(1.0, 1.2, 0.16)), a._at(at, hf, hs, Vector3(x * w, 3.6, 1.93)), yaw)
+	a._put(keys["door"], a._box(Vector3(1.1, 2.0, 0.14)), a._at(at, hf, hs, Vector3(0, 3.3, 1.92)), yaw)
+	# The veranda, its railing and steps.
+	a._put(keys["floor"], a._box(Vector3(w * 0.7, 0.25, 1.6)), a._at(at, hf, hs, Vector3(0, 1.9, 2.9)), yaw)
+	a._put(keys["trim"], a._box(Vector3(w * 0.7, 0.12, 0.12)), a._at(at, hf, hs, Vector3(0, 2.8, 3.65)), yaw)
+	for k in 7:
+		a._put(keys["trim"], a._box(Vector3(0.08, 0.8, 0.08)), a._at(at, hf, hs, Vector3(-w * 0.33 + k * w * 0.11, 2.4, 3.65)), yaw)
+	for k in 4:
+		a._put(keys["floor"], a._box(Vector3(1.2, 0.18, 0.5)), a._at(at, hf, hs, Vector3(w * 0.45, 0.2 + k * 0.45, 4.1 + (3 - k) * 0.45)), yaw)
+	# A steep gable roof, a carved board on the gable and crossed ridge ends.
+	var gable := PackedVector2Array([Vector2(-w * 0.62, 0.0), Vector2(w * 0.62, 0.0), Vector2(0.0, 3.2)])
+	a._put(keys["roof"], a._slab(gable, 5.2), a._at(at, hf, hs, Vector3(0, 4.85, -2.8)), yaw)
+	a._put(keys["board"], a._slab(PackedVector2Array([Vector2(-w * 0.5, 0.15), Vector2(w * 0.5, 0.15), Vector2(0.0, 2.7)]), 0.12), a._at(at, hf, hs, Vector3(0, 4.85, 2.42)), yaw)
+	for k in 5:
+		a._put(keys["trim"], a._box(Vector3(0.08, 1.6 - k * 0.25, 0.14)), a._at(at, hf, hs, Vector3(-1.0 + k * 0.5, 5.6, 2.5)), yaw)
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["roof"], a._box(Vector3(0.14, 1.4, 0.14)), a._at(at, hf, hs, Vector3(side * 0.3, 8.3, 2.45)), yaw, Vector3.ONE, Vector3(0, 0, side * 0.5))
+
+
+## A banana plant: a soft trunk and big drooping leaves.
+static func banana_plant(a: Arena3D, at: Vector3, s: float, trunk: String, leaf: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(trunk, a._cyl(0.18 * s, 0.26 * s, 2.4 * s, 6), base + Vector3(0, 1.2 * s, 0))
+	for k in 6:
+		var ang := TAU * k / 6.0 + a._rng.randf() * 0.4
+		var dir := Vector3(cos(ang), 0, sin(ang))
+		var mid := base + Vector3(0, 2.5 * s, 0) + dir * 1.1 * s
+		a._append(leaf, ball(), Transform3D(Basis.looking_at(dir, Vector3.UP) * Basis(Vector3.RIGHT, 0.5) * Basis.from_scale(Vector3(0.45, 0.06, 1.3) * s), mid))
+
+
+## A rainforest giant: a tall straight trunk with buttress roots and layered crowns.
+static func jungle_tree(a: Arena3D, at: Vector3, s: float, trunk: String, crowns: Array) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var h := a._rng.randf_range(9.0, 13.0) * s
+	a._put(trunk, a._cyl(0.35 * s, 0.6 * s, h, 7), base + Vector3(0, h * 0.5, 0))
+	for k in 3:
+		var ang := TAU * k / 3.0 + a._rng.randf()
+		a._put_along(trunk, a._cyl(0.0, 0.4 * s, 1.6 * s, 4), base + Vector3(cos(ang), 0.5, sin(ang)) * 0.6 * s, Vector3(cos(ang), 0, sin(ang)), 0.6)
+	for k in 4:
+		var off := Vector3(a._rng.randf_range(-1.5, 1.5), a._rng.randf_range(-0.5, 1.0), a._rng.randf_range(-1.5, 1.5)) * s
+		a._put(crowns[k % crowns.size()], ball(), base + Vector3(0, h, 0) + off, 0.0, Vector3(2.6, 1.3, 2.6) * s * a._rng.randf_range(0.8, 1.1))
+
+
+## A big moon kite (wau) high in the sky on its long string: layered colours on a crescent tail.
+static func sky_kite(a: Arena3D, at: Vector3, s: float, layers: Array, string: String, anchor: Vector3) -> void:
+	var yaw := atan2(-at.x, -at.z)
+	var tilt := Vector3(-0.35, 0, 0)
+	for k in layers.size():
+		var outline := WorldProps.wau_outline(s * (1.0 - k * 0.22))
+		a._put(layers[k], a._slab(outline, 0.12, 0.02), at + Vector3(sin(yaw), 0, cos(yaw)) * (0.07 * k), yaw, Vector3.ONE, tilt)
+	a._put(string, a._tube([at, at.lerp(anchor, 0.5) + Vector3(0, -2.0, 0), anchor], 0.04, 3), Vector3.ZERO)
+
+
+# --- Kampung by the River (Malaysia) --------------------------------------------------------------
+
+static func _kampung_river(a: Arena3D) -> void:
+	# A village by the river: painted stilt houses with steep gables and verandas, coconut palms and
+	# banana plants, hibiscus in bloom, a winding river with a jetty and a little boat, rainforest
+	# giants on the hills behind, and moon kites flying high over it all.
+	var post := a._toon("kr_post", Color("6a4024"), 0.04)
+	var keys := {"post": post, "floor": a._toon("kr_floor", Color("8a5430"), 0.05), "trim": a._toon("kr_trim", Color("fff6e4"), 0.03),
+		"louvre": a._toon("kr_louvre", Color("f0c860"), 0.03), "door": a._toon("kr_door", Color("6a2a1a"), 0.03),
+		"roof": a._toon("kr_roof", Color("5a3220"), 0.07), "board": a._toon("kr_board", Color("f6ead0"), 0.04)}
+	var walls := [a._toon("kr_wall_teal", Color("3aa89a"), 0.06), a._toon("kr_wall_sky", Color("6ab8e8"), 0.06), a._toon("kr_wall_mint", Color("8ad8a8"), 0.06),
+		a._toon("kr_wall_wood", Color("b8784a"), 0.06), a._toon("kr_wall_rose", Color("f0a0a8"), 0.06)]
+	# A packed-earth yard round the table.
+	a._put(a._toon("kr_yard", Color("bca070"), 0.0), a._cyl(10.8, 10.8, 0.04, 40), Vector3(0, GROUND_Y + 0.02, 0))
+	# The river winding across behind, with sandy banks.
+	var river: Array = []
+	var bank: Array = []
+	for i in 33:
+		var x := lerpf(-90.0, 90.0, i / 32.0)
+		var z := -22.0 + 4.0 * sin(x * 0.06)
+		river.append(Vector3(x, 0.0, z))
+		bank.append(Vector3(x, 0.0, z))
+	a._put(a._toon("kr_bank", Color("c8b07a"), 0.0), a._tube(bank, 5.8, 6), Vector3(0, GROUND_Y + 0.02, 0), 0.0, Vector3(1.0, 0.012, 1.0))
+	a._put(a._toon("kr_river", Color("4aa8b8"), 0.0), a._tube(river, 4.6, 6), Vector3(0, GROUND_Y + 0.05, 0), 0.0, Vector3(1.0, 0.012, 1.0))
+	var glint := a._toon("kr_glint", Color("bfeef2"), 0.0)
+	for k in 12:
+		var x := a._rng.randf_range(-40.0, 40.0)
+		a._put(glint, a._box(Vector3(a._rng.randf_range(1.0, 2.6), 0.03, 0.18)), Vector3(x, GROUND_Y + 0.12, -22.0 + 4.0 * sin(x * 0.06) + a._rng.randf_range(-2.5, 2.5)))
+	# A jetty and a little boat.
+	var jetty := Vector3(8.0, 0, -17.0)
+	for k in 4:
+		for side: float in [-0.9, 0.9]:
+			a._put(post, a._cyl(0.12, 0.12, 1.4, 5), jetty + Vector3(side, GROUND_Y + 0.5, -k * 1.4))
+	a._put(keys["floor"], a._box(Vector3(2.2, 0.16, 5.6)), jetty + Vector3(0, GROUND_Y + 1.1, -2.1))
+	var boat := Vector3(3.5, 0, -22.5)
+	a._put(a._toon("kr_boat", Color("2f6bd8"), 0.05), a._lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.55, 0.05), Vector2(0.7, 0.5), Vector2(0.0, 0.5)]), 8),
+		boat + Vector3(0, GROUND_Y + 0.05, 0), 0.0, Vector3(1.0, 1.0, 4.0))
+	a._put(a._toon("kr_boat_rim", Color("e8342c"), 0.03), a._box(Vector3(1.4, 0.12, 5.4)), boat + Vector3(0, GROUND_Y + 0.55, 0))
+	# Stilt houses on the near bank and across the river.
+	var n := 0
+	for at in a._ring(10, 20.0, 24.0):
+		if a._in_front(at) or at.z < -12.0:
+			continue
+		stilt_house(a, at, keys, walls[n % walls.size()])
+		n += 1
+	for x: float in [-30.0, -16.0, 14.0, 28.0, 42.0, -44.0]:
+		var at := Vector3(x + a._rng.randf_range(-2.0, 2.0), 0, -34.0 + a._rng.randf_range(-3.0, 3.0))
+		stilt_house(a, at, keys, walls[n % walls.size()])
+		n += 1
+	# Palms, banana plants and hibiscus.
+	var trunk := a._toon("kr_palm", Color("a8783a"), 0.04)
+	var frond := a._toon("kr_frond", Color("3faa4a"), 0.04)
+	var nut := a._toon("kr_nut", Color("6a4a22"), 0.03)
+	for at in a._ring(16, 14.0, 30.0):
+		if not a._in_front(at) and absf(at.z + 22.0) > 7.0:
+			a._palm(at, a._rng.randf_range(6.0, 8.5), trunk, frond, nut)
+	var banana := a._toon("kr_banana", Color("8ab84a"), 0.04)
+	var banana_leaf := a._toon("kr_banana_leaf", Color("4fb04a"), 0.05)
+	for at in a._arc_ring(10, 12.5, 16.0, 0.0, TAU):
+		if not a._in_front(at):
+			banana_plant(a, at, a._rng.randf_range(0.9, 1.2), banana, banana_leaf)
+	var bush := a._toon("kr_bush", Color("2f8a3a"), 0.05)
+	var hibiscus := a._toon("kr_hibiscus", Color("e8243e"), 0.03)
+	for at in a._arc_ring(14, 11.5, 13.0, 0.0, TAU):
+		if a._in_front(at):
+			continue
+		a._put(bush, ball(), at + Vector3(0, GROUND_Y + 0.4, 0), 0.0, Vector3(1.1, 0.8, 1.1))
+		for k in 4:
+			var ang := TAU * k / 4.0 + a._rng.randf()
+			a._put(hibiscus, a._sphere(0.22), at + Vector3(cos(ang) * 0.8, GROUND_Y + 0.75, sin(ang) * 0.8), 0.0, Vector3(1.0, 0.5, 1.0))
+	# Rainforest giants and green hills behind the village.
+	var bark := a._toon("kr_bark", Color("8a7a6a"), 0.05)
+	var crowns := [a._toon("kr_crown_a", Color("2f7a3a"), 0.06), a._toon("kr_crown_b", Color("3f9a4a"), 0.06), a._toon("kr_crown_c", Color("1f6a3a"), 0.06)]
+	for at in a._ring(14, 46.0, 56.0):
+		if not a._in_front(at):
+			jungle_tree(a, at, a._rng.randf_range(1.0, 1.4), bark, crowns)
+	far_hills(a, crowns, 9, 70.0, 84.0, 12.0, 20.0)
+	# Moon kites flying high over the village.
+	var string := a._toon("kr_string", Color("f6efe0"), 0.0)
+	var kites := [[a._toon("kr_kite_a1", Color("1d3a8a"), 0.06), a._toon("kr_kite_a2", Color("ffcf3f"), 0.04), a._toon("kr_kite_a3", Color("e8243e"), 0.03)],
+		[a._toon("kr_kite_b1", Color("8a1a2e"), 0.06), a._toon("kr_kite_b2", Color("3ac8b8"), 0.04), a._toon("kr_kite_b3", Color("fff6e4"), 0.03)],
+		[a._toon("kr_kite_c1", Color("1f6a3a"), 0.06), a._toon("kr_kite_c2", Color("ff8a1f"), 0.04), a._toon("kr_kite_c3", Color("ffcf3f"), 0.03)]]
+	var spots := [Vector3(-14.0, 20.0, -40.0), Vector3(10.0, 25.0, -48.0), Vector3(26.0, 18.0, -30.0)]
+	for k in 3:
+		var at: Vector3 = spots[k]
+		sky_kite(a, at, 2.6, kites[k], string, Vector3(at.x * 0.6, GROUND_Y, -24.0))
+
+
+## One half of a split gate (candi bentar): a tall stepped tower of brick and grey stone, cut
+## clean on its inner face; `side` -1 for the left half, 1 for the right. `at` is the middle of the
+## gap; the gate faces +z.
+static func split_gate_half(a: Arena3D, at: Vector3, side: float, h: float, brick: String, stone: String, gold: String) -> void:
+	var gap := 1.7
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var y := 0.0
+	var tiers := [[4.2, 2.6], [3.6, 2.0], [3.0, 1.7], [2.5, 1.4], [2.0, 1.2], [1.5, 1.0], [1.0, 0.8]]
+	var scale := h / 10.7
+	for k in tiers.size():
+		var w: float = tiers[k][0] * scale
+		var th: float = tiers[k][1] * scale
+		var cx: float = side * (gap + w * 0.5)
+		a._put(brick if k % 2 == 0 else stone, a._box(Vector3(w, th, 3.2 * scale * (1.0 - k * 0.06))), base + Vector3(cx, y + th * 0.5, 0))
+		a._put(stone, a._box(Vector3(w + 0.3 * scale, 0.25 * scale, 3.4 * scale * (1.0 - k * 0.06))), base + Vector3(cx, y + th, 0))
+		# Little stepped spurs on the outer side of each tier.
+		a._put(stone, a._cyl(0.0, 0.32 * scale, 0.8 * scale, 4), base + Vector3(side * (gap + w), y + th + 0.4 * scale, 1.3 * scale), PI / 4.0)
+		a._put(stone, a._cyl(0.0, 0.32 * scale, 0.8 * scale, 4), base + Vector3(side * (gap + w), y + th + 0.4 * scale, -1.3 * scale), PI / 4.0)
+		y += th + 0.25 * scale
+	a._put(gold, a._cyl(0.0, 0.4 * scale, 1.4 * scale, 6), base + Vector3(side * (gap + 0.5 * scale), y + 0.7 * scale, 0))
+
+
+## A tiered shrine tower (meru): a brick base and `tiers` thatched square roofs shrinking upward.
+static func meru(a: Arena3D, at: Vector3, tiers: int, s: float, brick: String, thatch: String, wood: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(brick, a._box(Vector3(5.0, 2.4, 5.0) * s), base + Vector3(0, 1.2 * s, 0))
+	a._put(wood, a._box(Vector3(3.6, 2.2, 3.6) * s), base + Vector3(0, 3.5 * s, 0))
+	var y := 4.6 * s
+	for k in tiers:
+		var w := lerpf(6.4, 2.4, float(k) / maxf(tiers - 1, 1)) * s
+		a._put(thatch, a._cyl(w * 0.42, w * 0.71, 0.9 * s, 4), base + Vector3(0, y + 0.45 * s, 0), PI / 4.0)
+		a._put(wood, a._box(Vector3(w * 0.5, 0.5 * s, w * 0.5)), base + Vector3(0, y + 1.15 * s, 0))
+		y += 1.4 * s
+	a._put(thatch, a._cyl(0.0, 0.9 * s, 1.2 * s, 4), base + Vector3(0, y + 0.6 * s, 0), PI / 4.0)
+
+
+## A penjor: a tall bamboo pole that arcs over at the top, hung with a woven ornament and streamers.
+static func penjor(a: Arena3D, at: Vector3, lean: Vector3, h: float, bamboo: String, palm: String, accent: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var pts: Array = []
+	for k in 7:
+		var t := k / 6.0
+		pts.append(base + Vector3(0, h * t, 0) + lean * pow(t, 3.0) * h * 0.45 - Vector3(0, pow(t, 4.0) * h * 0.18, 0))
+	a._put(bamboo, a._tube(pts, 0.12, 5, 0.4), Vector3.ZERO)
+	var tip: Vector3 = pts[6]
+	a._put(palm, a._lathe(PackedVector2Array([Vector2(0.0, -0.9), Vector2(0.4, -0.5), Vector2(0.45, -0.1), Vector2(0.0, 0.2)]), 8), tip - Vector3(0, 0.3, 0))
+	a._put(accent, a._sphere(0.18), tip - Vector3(0, 1.3, 0))
+	for k in 4:
+		var y := h * (0.35 + k * 0.12)
+		var p := base + Vector3(0, y, 0) + lean * pow(y / h, 3.0) * h * 0.45
+		a._put(palm, a._box(Vector3(0.06, 1.1, 0.5)), p + lean.normalized() * 0.3 - Vector3(0, 0.5, 0), atan2(lean.x, lean.z))
+
+
+## A frangipani tree: a crooked grey trunk forking into stubby branches, each tipped with leaves
+## and a cluster of white-and-yellow blossoms.
+static func frangipani_tree(a: Arena3D, at: Vector3, s: float, bark: String, leaf: String, petal: String, heart: String) -> void:
+	var rng := a._rng
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var fork := base + Vector3(rng.randf_range(-0.4, 0.4), 1.8 * s, rng.randf_range(-0.4, 0.4))
+	a._put(bark, a._tube([base, base + Vector3(0, 0.9 * s, 0), fork], 0.28 * s, 6, 0.7), Vector3.ZERO)
+	for k in 5:
+		var ang := TAU * k / 5.0 + rng.randf() * 0.5
+		var tip := fork + Vector3(cos(ang) * 1.6 * s, rng.randf_range(0.8, 1.6) * s, sin(ang) * 1.6 * s)
+		a._put(bark, a._tube([fork, fork.lerp(tip, 0.5) + Vector3(0, 0.2, 0), tip], 0.14 * s, 5, 0.7), Vector3.ZERO)
+		a._put(leaf, ball(), tip + Vector3(0, 0.25 * s, 0), ang, Vector3(1.0, 0.45, 1.0) * s)
+		for n in 3:
+			var p := tip + Vector3(rng.randf_range(-0.4, 0.4), 0.55 * s, rng.randf_range(-0.4, 0.4))
+			a._put(petal, ball(0.2 * s), p, 0.0, Vector3(1.0, 0.55, 1.0))
+			a._put(heart, a._bead(0.08 * s), p + Vector3(0, 0.1 * s, 0))
+
+
+## A bell-shaped stupa on a square base, in a plain generic style.
+static func stupa(a: Arena3D, at: Vector3, s: float, stone: String, dark: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(stone, a._box(Vector3(3.0, 0.7, 3.0) * s), base + Vector3(0, 0.35 * s, 0))
+	a._put(stone, a._lathe(PackedVector2Array([Vector2(1.2, 0.0), Vector2(1.25, 0.4), Vector2(1.05, 1.3), Vector2(0.55, 1.95), Vector2(0.0, 2.1)]), 12),
+		base + Vector3(0, 0.7 * s, 0), 0.0, Vector3.ONE * s)
+	for k in 8:
+		var ang := TAU * k / 8.0
+		a._put(dark, a._box(Vector3(0.16, 0.24, 0.1) * s), base + Vector3(cos(ang) * 1.1 * s, 1.5 * s, sin(ang) * 1.1 * s), -ang + PI / 2.0)
+	a._put(stone, a._box(Vector3(0.6, 0.5, 0.6) * s), base + Vector3(0, 2.95 * s, 0))
+	a._put(stone, a._cyl(0.0, 0.22 * s, 1.0 * s, 6), base + Vector3(0, 3.7 * s, 0))
+
+
+# --- Island Gates (Indonesia) ---------------------------------------------------------------------
+
+static func _island_gates(a: Arena3D) -> void:
+	# An island temple court at golden hour: a tall split gate of brick and grey stone frames the
+	# way in, tiered thatched shrine towers rise in the court behind, penjor poles arc over the
+	# path, frangipani trees bloom, three bell-shaped stupas stand on a terrace, rice terraces climb
+	# the hills and a volcano smokes far away.
+	var brick := a._toon("ig_brick", Color("b8583a"), 0.06)
+	var stone := a._toon("ig_stone", Color("8e8a7a"), 0.06)
+	var stone_lt := a._toon("ig_stone_lt", Color("b4ae9a"), 0.05)
+	var gold := a._toon("ig_gold", Color("e8b43a"), 0.04)
+	var thatch := a._toon("ig_thatch", Color("3e3228"), 0.07)
+	var wood := a._toon("ig_wood", Color("8a4a2a"), 0.05)
+	# A court of grey stone round the table, edged with brick.
+	a._put(stone_lt, a._cyl(10.8, 10.8, 0.03, 40), Vector3(0, GROUND_Y + 0.015, 0))
+	a._put(brick, a._torus(10.6, 11.3, 48), Vector3(0, GROUND_Y + 0.035, 0), 0.0, Vector3(1.0, 0.03, 1.0))
+	# The path of stone slabs out to the split gate.
+	for k in 6:
+		a._put(stone, a._box(Vector3(2.6, 0.1, 1.3)), Vector3(0, GROUND_Y + 0.05, -11.8 - k * 1.6))
+	for k in 5:
+		a._put(stone_lt, a._box(Vector3(4.2, 0.35, 0.9)), Vector3(0, GROUND_Y + 0.17 + k * 0.35, -21.0 - k * 0.9))
+	# The split gate.
+	for side: float in [-1.0, 1.0]:
+		split_gate_half(a, Vector3(0, 0, -22.0), side, 11.5, brick, stone, gold)
+	# Low brick walls running off from the gate.
+	for side: float in [-1.0, 1.0]:
+		a._put(brick, a._box(Vector3(18.0, 2.4, 1.2)), Vector3(side * 15.0, GROUND_Y + 1.2, -22.5))
+		a._put(stone, a._box(Vector3(18.4, 0.4, 1.5)), Vector3(side * 15.0, GROUND_Y + 2.5, -22.5))
+		for k in 5:
+			a._put(stone, a._cyl(0.0, 0.35, 0.9, 4), Vector3(side * (7.5 + k * 3.6), GROUND_Y + 3.1, -22.5), PI / 4.0)
+	# Shrine towers and a pavilion in the court behind.
+	meru(a, Vector3(-9.0, 0, -36.0), 7, 1.0, brick, thatch, wood)
+	meru(a, Vector3(7.0, 0, -40.0), 5, 0.9, brick, thatch, wood)
+	meru(a, Vector3(17.0, 0, -33.0), 3, 0.8, brick, thatch, wood)
+	var red := a._toon("ig_red", Color("c8342d"), 0.04)
+	var bale := Vector3(-1.0, 0, -31.0)
+	a._put(stone, a._box(Vector3(6.0, 1.0, 4.4)), bale + Vector3(0, GROUND_Y + 0.5, 0))
+	for x: float in [-2.4, 2.4]:
+		for z: float in [-1.6, 1.6]:
+			a._put(red, a._cyl(0.16, 0.16, 2.6, 6), bale + Vector3(x, GROUND_Y + 2.3, z))
+	a._put(thatch, roof(3.6, 2.8, [[0.8, 0.8], [1.8, 1.8], [2.8, 2.4]], 0.2), bale + Vector3(0, GROUND_Y + 3.6, 0))
+	# Penjor poles arcing over the path and round the court.
+	var bamboo := a._toon("ig_bamboo", Color("c8b060"), 0.04)
+	var palm_leaf := a._toon("ig_janur", Color("f0e09a"), 0.04)
+	var accents := [red, a._toon("ig_white", Color("fffaf0"), 0.03), gold]
+	for k in 4:
+		for side: float in [-1.0, 1.0]:
+			penjor(a, Vector3(side * 3.6, 0, -11.5 - k * 2.6), Vector3(-side, 0, 0.2), 7.0, bamboo, palm_leaf, accents[k % 3])
+	for at in a._arc_ring(8, 12.0, 13.0, PI * 0.05, PI * 0.95):
+		if not a._in_front(at):
+			penjor(a, at, -at.normalized(), 7.5, bamboo, palm_leaf, accents[a._rng.randi() % 3])
+	# Frangipani trees.
+	var bark := a._toon("ig_bark", Color("8a8478"), 0.05)
+	var leaf := a._toon("ig_leaf", Color("3f8a3a"), 0.05)
+	var petal := a._toon("ig_petal", Color("fffaf0"), 0.04)
+	var heart := a._toon("ig_heart", Color("ffcf3f"), 0.02)
+	for at: Vector3 in [Vector3(-13.0, 0, -13.0), Vector3(13.5, 0, -14.0), Vector3(-17.0, 0, 6.0), Vector3(17.5, 0, 5.0), Vector3(-22.0, 0, -6.0), Vector3(22.0, 0, -8.0)]:
+		frangipani_tree(a, at, a._rng.randf_range(1.0, 1.3), bark, leaf, petal, heart)
+	# Three stupas on a terrace to the left.
+	var terrace := Vector3(-27.0, 0, -18.0)
+	a._put(stone, a._box(Vector3(14.0, 1.6, 6.0)), terrace + Vector3(0, GROUND_Y + 0.8, 0), 0.4)
+	for k in 3:
+		stupa(a, terrace + Vector3(-4.0 + k * 4.0, 1.6, 0).rotated(Vector3.UP, 0.4), 1.0, stone_lt, stone)
+	# Palms, rice terraces on the hills to the right, and a volcano far off.
+	var trunk := a._toon("ig_palm", Color("a8783a"), 0.04)
+	var frond := a._toon("ig_frond", Color("3faa4a"), 0.04)
+	var nut := a._toon("ig_nut", Color("6a4a22"), 0.03)
+	for at in a._ring(16, 28.0, 38.0):
+		if not a._in_front(at):
+			a._palm(at, a._rng.randf_range(6.5, 9.0), trunk, frond, nut)
+	var paddy := [a._toon("ig_paddy_a", Color("7ac84a"), 0.04), a._toon("ig_paddy_b", Color("a8d860"), 0.04), a._toon("ig_paddy_c", Color("5ab040"), 0.04)]
+	var hill := Vector3(44.0, 0, -36.0)
+	for k in 7:
+		var r := 22.0 - k * 2.8
+		a._put(paddy[k % 3], a._cyl(r, r + 0.4, 1.4, 20), hill + Vector3(0, GROUND_Y + 0.7 + k * 1.4, 0), 0.0, Vector3(1.0, 1.0, 0.7))
+	far_hills(a, [a._toon("ig_hill_a", Color("5aa84a"), 0.0), a._toon("ig_hill_b", Color("4a9a44"), 0.0)], 8, 70.0, 84.0, 9.0, 15.0)
+	var volcano := Vector3(-40.0, 0, -110.0)
+	a._put(a._toon("ig_volcano", Color("7a8a7a"), 0.0), a._cyl(5.0, 36.0, 34.0, 10), volcano + Vector3(0, GROUND_Y + 17.0, 0))
+	a._put(a._toon("ig_volcano_top", Color("6a6a62"), 0.0), a._cyl(4.4, 6.0, 2.0, 10), volcano + Vector3(0, GROUND_Y + 34.6, 0))
+	var smoke := a._toon("ig_smoke", Color("f2f0ec"), 0.0)
+	for k in 4:
+		a._put(smoke, ball(), volcano + Vector3(k * 2.5, GROUND_Y + 38.0 + k * 3.0, 0), 0.0, Vector3(4.0 + k, 2.5 + k * 0.6, 4.0))

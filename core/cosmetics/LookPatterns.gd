@@ -56,11 +56,16 @@ static var _voff := Vector2.ZERO
 
 
 static func has(pattern: String) -> bool:
-	return pattern in TILE or pattern in SCATTER or pattern in PIXEL
+	return pattern in TILE or pattern in SCATTER or pattern in PIXEL or WorldPatterns.has(pattern)
 
 
 static func all() -> Array:
-	return TILE + SCATTER + PIXEL
+	return TILE + SCATTER + PIXEL + WorldPatterns.all()
+
+
+## The script that draws `pattern`: this one, or WorldPatterns for the World Cultures motifs.
+static func _owner(pattern: String) -> Variant:
+	return WorldPatterns if WorldPatterns.has(pattern) else LookPatterns
 
 
 ## The pattern's colour texture on a surface of colour `base`, painted with `palette`.
@@ -96,7 +101,7 @@ static func _texture(pattern: String, cols: Array[Color], glow_slots: Array) -> 
 			if not i in glow_slots:
 				lit[i] = Color.BLACK
 	var image: Image
-	if pattern in PIXEL:
+	if pattern in PIXEL or pattern in WorldPatterns.PIXEL:
 		image = _paint(_map(pattern), lit, _size_of(pattern))
 	else:
 		image = _draw_svg(pattern, lit)
@@ -129,13 +134,13 @@ static func _px(code: int, shade := 1.0) -> int:
 
 
 static func _size_of(pattern: String) -> int:
-	return SIZE / 2 if pattern in HALF else SIZE
+	return SIZE / 2 if pattern in HALF or pattern in WorldPatterns.HALF else SIZE
 
 
 static func _map(pattern: String) -> PackedByteArray:
 	if _maps.has(pattern):
 		return _maps[pattern]
-	var fn := Callable(LookPatterns, "_px_" + pattern)
+	var fn := Callable(_owner(pattern), "_px_" + pattern)
 	var res := _size_of(pattern)
 	var data := PackedByteArray()
 	data.resize(res * res * 2)
@@ -884,8 +889,8 @@ static func _draw_svg(pattern: String, cols: Array) -> Image:
 	for col: Color in cols:
 		c.append(_hex_of(col))
 	var body := ""
-	if pattern in TILE:
-		var fn := Callable(LookPatterns, "_tile_" + pattern)
+	if pattern in TILE or pattern in WorldPatterns.TILE:
+		var fn := Callable(_owner(pattern), "_tile_" + pattern)
 		var cells := {}
 		body = "<defs><clipPath id=\"cell\"><rect x=\"0\" y=\"0\" width=\"128\" height=\"128\"/></clipPath></defs>"
 		for at: Array in [[-64, 0, 0, 0], [64, 0, 1, 0], [192, 0, 0, 0], [-64, 128, 0, 1], [64, 128, 1, 1], [192, 128, 0, 1]]:
@@ -894,7 +899,7 @@ static func _draw_svg(pattern: String, cols: Array) -> Image:
 				cells[variant] = fn.call(c, cols, at[2], at[3])
 			body += "<g transform=\"translate(%d %d)\"><g clip-path=\"url(#cell)\">%s</g></g>" % [at[0], at[1], cells[variant]]
 	else:
-		body = Callable(LookPatterns, "_svg_" + pattern).call(c, cols)
+		body = Callable(_owner(pattern), "_svg_" + pattern).call(c, cols)
 	var svg := "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\">%s</svg>" % body
 	var image := Image.new()
 	if image.load_svg_from_string(svg, 1.0) != OK:

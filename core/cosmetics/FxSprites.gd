@@ -17,7 +17,8 @@ const PATTERN_PX := 256
 const SPRITES := ["moon", "shuriken", "bee", "crane", "parol", "sampaguita", "cloud", "drop", "feather",
 	"zee", "question", "lantern", "die", "crown", "serpent_head", "card", "paw", "boot", "horseshoe",
 	"kaiju_print", "tread", "slime", "satin", "glowband", "chalk_dash", "chalk_arrow", "ink_stroke",
-	"scorch", "pennant", "blossom", "star_stamp", "petal_white", "bolt_ring", "splash", "orb", "koi_fish", "glowline", "butterfly"]
+	"scorch", "pennant", "blossom", "star_stamp", "petal_white", "bolt_ring", "splash", "orb", "koi_fish", "glowline", "butterfly",
+	"frangipani"]
 ## Ground patterns (256-unit view box) for decals under a piece.
 const PATTERNS := ["magic_circle", "compass", "radar", "burst", "rays", "halo", "lotus", "hexes"]
 
@@ -365,6 +366,16 @@ static func _sprite(name: String) -> String:
 			for i in 5:
 				s += path(poly([c, pts[i * 2], pts[(i * 2 + 1) % 10]]), "#ef9f0f")
 			return s + path(poly(pts), "none", 3.5) + path(poly(star_points(c, 9, 0.45, 5)), "#ffe680")
+		"frangipani":
+			var s := ""
+			for k in 5:
+				var a := k * 72.0 - 90.0
+				var tip := c + Vector2(cos(deg_to_rad(a)), sin(deg_to_rad(a))) * 24.0
+				s += ellipse(c.lerp(tip, 0.55), Vector2(9.5, 14.0), "#fffaf0", 2.2, a + 90.0 + 25.0)
+			for k in 5:
+				var a := k * 72.0 - 90.0
+				s += ellipse(c + Vector2(cos(deg_to_rad(a)), sin(deg_to_rad(a))) * 7.0, Vector2(3.5, 7.0), "#ffd04a", 0.0, a + 90.0)
+			return s + circle(c, 4.0, "#ffb020")
 		"petal_white":
 			return path("M32 6 C46 18 46 40 32 58 C18 40 18 18 32 6 Z", "#ffffff", 2.0) + line("M32 14 L32 46", "#e8e4f2", 2.0)
 		"bolt_ring":

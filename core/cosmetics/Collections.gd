@@ -2,8 +2,9 @@ class_name Collections
 extends RefCounted
 ## Shop themes: every cosmetic belongs to one, so the shop's Themes tab can shelve the whole
 ## catalogue. A theme is a pop-culture style set (woodblock waves, pirate seas, samurai, neon
-## city...), a general look (Lava & Fire, Ocean & Water, Toys & Fun...), one of the holiday
-## collections (Seasons; those items keep their own sale windows), or Classics for the rest. Unlike
+## city...), a World Cultures country (WorldCultures: temples and shrines, Carnaval...), a general
+## look (Lava & Fire, Ocean & Water, Toys & Fun...), one of the holiday collections (Seasons; those
+## items keep their own sale windows), or Classics for the rest. Unlike
 ## Seasons a theme never goes off sale: it is only a label that groups items and lets players try
 ## a whole look at once (FeaturedBoards).
 ##
@@ -58,6 +59,17 @@ const LIST := {
 		"blurb": "Castle walls, heraldry, knights and a dragon circling the towers."},
 	"anime_power": {"name": "Anime Power", "color": Color("e8402c"),
 		"blurb": "Power up and cut loose: charged beams, blazing uppercuts, spinning kicks and a hundred hits a second."},
+	# World Cultures (WorldCultures).
+	"world_japan": {"name": "Temple & Shrine", "color": Color("d8402e"),
+		"blurb": "Japan: vermilion torii gates, a five-storey pagoda, stone lanterns and a koi pond under falling cherry blossoms."},
+	"world_brazil": {"name": "Carnaval", "color": Color("12a05a"),
+		"blurb": "Brazil: feathers and sequins, samba drums, a football on the beach and green peaks over a sparkling bay."},
+	"world_russia": {"name": "Matryoshka Winter", "color": Color("1f4fa8"),
+		"blurb": "Russia: onion domes over a snowy square, birch woods, nesting dolls, Gzhel blue and Khokhloma gold."},
+	"world_malaysia": {"name": "Kampung & Wau", "color": Color("b0243a"),
+		"blurb": "Malaysia: stilt houses by the river, moon kites in the sky, hibiscus in bloom and songket woven with gold."},
+	"world_indonesia": {"name": "Batik & Wayang", "color": Color("8a5a2a"),
+		"blurb": "Indonesia: split gates and tiered shrine towers, batik patterns, gamelan gongs and a shadow-puppet show."},
 	# General looks.
 	"sakura_blossom": {"name": "Cherry Blossom", "color": Color("ff7ab0"),
 		"blurb": "Blossom gardens, paper lanterns and pink petals on the breeze."},
@@ -88,11 +100,13 @@ const LIST := {
 	"classics": {"name": "Classics", "color": Color("8a5a3a"),
 		"blurb": "The originals: toy-box wood, marble, the classic plaque and the comic POW!"},
 }
-## Shelf order in the shop: pop-culture sets, then general looks, then the holidays (Seasons).
+## Shelf order in the shop: pop-culture sets, World Cultures, then general looks, then the holidays
+## (Seasons).
 const ORDER := ["great_wave", "treasure_seas", "samurai_ronin", "ninja_clan", "cyber_neon", "giant_robots",
 	"kaiju_attack", "space_opera", "synthwave", "arcade_8bit", "wild_west", "steampunk", "norse_vikings",
 	"ancient_egypt", "greek_gods", "philippine_myths", "comic_hero", "zombie_outbreak", "magical_sparkle",
 	"concert_stage", "street_graffiti", "fantasy_kingdom", "anime_power"]
+const WORLD := WorldCultures.ORDER
 const STYLES := ["sakura_blossom", "lava_fire", "ocean_water", "ice_snow", "nature_garden", "sky_weather", "spooky",
 	"cute_candy", "military_classic", "royal_gold", "toys_fun", "pinoy_life", "country_flags", "classics"]
 ## Categories a whole look wears (taunts aren't worn; toppers fill the three spots).
@@ -154,15 +168,21 @@ static func refresh() -> void:
 	_items.clear()
 
 
+## Every theme in shelf order: pop-culture sets, World Cultures, general looks, holidays.
+static func shelf_order() -> Array:
+	return ORDER + WORLD + STYLES + Seasons.ORDER
+
+
 ## Themes that have items, in shelf order.
 static func listed() -> Array:
-	var all: Array = ORDER + STYLES + Seasons.ORDER
+	var all: Array = shelf_order()
 	return all.filter(func(slug: String) -> bool: return not items(slug).is_empty())
 
 
-## Today's spotlight for the Featured page: a different collection every day.
+## Today's spotlight for the Featured page: a different collection every day (a pop-culture set
+## or a World Cultures country).
 static func spotlight(today := {}) -> String:
-	var all := listed().filter(func(slug: String) -> bool: return slug in ORDER)
+	var all := listed().filter(func(slug: String) -> bool: return slug in ORDER or slug in WORLD)
 	if all.is_empty():
 		return ""
 	var date: Dictionary = today if not today.is_empty() else Time.get_date_dict_from_system()

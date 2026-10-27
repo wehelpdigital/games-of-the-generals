@@ -174,6 +174,22 @@ const STYLES := {
 	"finale_beach_balls": {"name": "Beach Balls", "rarity": "rare", "season": "summer", "act": "beach",
 		"desc": "Beach balls bounce across your half under the summer sun.",
 		"swatch": [Color("ffffff"), Color("ff5a5f"), Color("3d8bff"), Color("ffd23f")]},
+	# World Cultures (WorldCultures).
+	"finale_shadow_play": {"name": "Shadow Play", "rarity": "epic", "collection": "world_indonesia", "act": "shadow_play",
+		"desc": "A great golden puppet of the shadow theatre rises over the middle of the board, glowing with lamplight and twirling as your army sways.",
+		"swatch": [Color("e8b43a"), Color("b8282e"), Color("1f3a6a")]},
+	"finale_kite_festival": {"name": "Kite Festival", "rarity": "epic", "collection": "world_malaysia", "act": "kite_festival",
+		"desc": "Four moon kites rise on the wind round your half, swaying high in bold colours while hibiscus petals swirl and your army jumps for joy.",
+		"swatch": [Color("1d3a8a"), Color("ffcf3f"), Color("e8243e"), Color("3ac8b8")]},
+	"finale_firebird": {"name": "Firebird", "rarity": "epic", "collection": "world_russia", "act": "firebird",
+		"desc": "The fairy-tale firebird sweeps over your army in a trail of golden sparks, circles up and bursts into light.",
+		"swatch": [Color("ff6a1a"), Color("ffcf3f"), Color("d8342c")]},
+	"finale_samba_parade": {"name": "Samba Parade", "rarity": "epic", "collection": "world_brazil", "act": "samba",
+		"desc": "Plumed fans rise on both sides of your half and your army sambas to the drums under a storm of feathers and confetti.",
+		"swatch": [Color("ff3d8a"), Color("ffcf1f"), Color("12a05a"), Color("1f6fd8")]},
+	"finale_shrine_gate": {"name": "Petal Gate", "rarity": "epic", "collection": "world_japan", "act": "shrine_gate",
+		"desc": "A great vermilion gate rises across the board, cherry petals pour through it and your army bows.",
+		"swatch": [Color("e0442e"), Color("2b2326"), Color("ffc2da")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -2003,3 +2019,210 @@ func _act_beach() -> void:
 	_rain("bubble", 20, [Color("ffffff"), Color("c8f2ff")], 2.0, 0.12, false, -0.6)
 	for i in _pieces.size():
 		_sway(_pieces[i], i * 0.04, 5, 0.42, 0.16, 0.14)
+
+
+# --- World Cultures finales (WorldCultures) ----------------------------------------------------------
+
+## A shrine gate as wide as the board: tapered pillars just outside its edges, a tie beam and a top
+## beam with sweeping ends, black on top, and a plaque in the middle.
+func _gate_parts(span: float, h: float, red: String, black: String) -> Array:
+	var parts: Array = []
+	for x: float in [-span, span]:
+		parts.append(PropKit.pt(red, ShapeKit.cylinder(0.16, 0.19, h, 14), Vector3(x, h * 0.5, 0.0)))
+		parts.append(PropKit.pt(black, ShapeKit.cylinder(0.24, 0.25, 0.3, 14), Vector3(x, 0.15, 0.0)))
+	parts.append(PropKit.pt(red, ShapeKit.box(Vector3(span * 2.0 + 0.9, 0.24, 0.2), 0.04, 0.02), Vector3(0.0, h * 0.8, 0.0)))
+	parts.append(PropKit.pt(red, ShapeKit.box(Vector3(span * 2.0 + 1.2, 0.3, 0.3), 0.04, 0.02), Vector3(0.0, h + 0.05, 0.0)))
+	parts.append(PropKit.pt(red, ShapeKit.box(Vector3(span * 2.0, 0.28, 0.38), 0.04, 0.02), Vector3(0.0, h + 0.4, 0.0)))
+	parts.append(PropKit.pt(black, ShapeKit.box(Vector3(span * 2.0, 0.2, 0.42), 0.04, 0.02), Vector3(0.0, h + 0.62, 0.0)))
+	for side: float in [-1.0, 1.0]:
+		var bend := Vector3(0.0, 0.0, side * 0.22)
+		parts.append(PropKit.pt(red, ShapeKit.box(Vector3(1.4, 0.28, 0.38), 0.04, 0.02), Vector3(side * (span + 0.6), h + 0.5, 0.0), bend))
+		parts.append(PropKit.pt(black, ShapeKit.box(Vector3(1.45, 0.2, 0.42), 0.04, 0.02), Vector3(side * (span + 0.63), h + 0.72, 0.0), bend))
+	parts.append(PropKit.pt(red, ShapeKit.box(Vector3(0.24, 0.6, 0.18), 0.03, 0.01), Vector3(0.0, h + 0.4 - 0.4, 0.0)))
+	parts.append(PropKit.pt(black, ShapeKit.box(Vector3(0.62, 0.78, 0.22), 0.04, 0.02), Vector3(0.0, h * 0.8 + 0.5, 0.02)))
+	parts.append(PropKit.pt("e8b43a", ShapeKit.box(Vector3(0.44, 0.6, 0.24), 0.03, 0.01), Vector3(0.0, h * 0.8 + 0.5, 0.03), Vector3.ZERO, 0.0))
+	return parts
+
+
+func _act_shrine_gate() -> void:
+	# The gate rises out of the board along the middle line, facing the winner; cherry petals pour
+	# through it and the army bows, then hops for joy.
+	var gate := _prop("finale_shrine_gate", _gate_parts(4.95, 2.4, "e0442e", "2b2326"))
+	_face(gate)
+	var rest := _toward_middle(2.15)
+	gate.position = rest - Vector3(0.0, 4.2, 0.0)
+	var t := _tween()
+	t.tween_property(gate, "position", rest, 0.75).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var petals := [Color("ffffff"), Color("ffd6e6"), Color("ffb3cf"), Color("ff8fb8", 0.0)]
+	_after(0.55, func() -> void:
+		var gust := _particles("petal", 90, 1.8, 0.24, petals, rest + Vector3(0.0, 2.2, 0.0))
+		gust.one_shot = true
+		gust.explosiveness = 0.55
+		gust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		gust.emission_box_extents = Vector3(4.2, 1.2, 0.2)
+		gust.direction = Vector3(0.0, -0.2, _back)
+		gust.spread = 30.0
+		gust.initial_velocity_min = 1.8
+		gust.initial_velocity_max = 3.2
+		gust.gravity = Vector3(0.0, -0.9, 0.0)
+		gust.angular_velocity_min = -300.0
+		gust.angular_velocity_max = 300.0
+		gust.emitting = true
+		_burst("sparkle", rest + Vector3(0.0, 2.8, 0.0), 24, [Color("ffffff"), Color("fff0c8"), Color("e8b43a")], 2.4, -0.6, 1.2, 0.16))
+	_rain("petal", 36, [Color("ffe3ee"), Color("ffb3d1"), Color("ff8fb8")], 2.2, 0.18, false, -0.7)
+	for piece: Piece3D in _pieces:
+		var lag := (piece.position.x + 4.0) * 0.04
+		_bow(piece, 0.8 + lag, 0.5, 0.25)
+		_hop(piece, 1.75 + lag, 0.32, 0.38)
+
+
+## A carnival fan of plumes on a gold pole, built facing +z.
+func _plume_fan(colors: Array) -> Array:
+	var parts: Array = [PropKit.pt("ffcf1f", ShapeKit.cylinder(0.06, 0.08, 1.6, 10), Vector3(0.0, 0.8, 0.0))]
+	for k in 9:
+		var ang := lerpf(-1.1, 1.1, k / 8.0)
+		var dir := Vector3(sin(ang), cos(ang), 0.0)
+		parts.append(PropKit.pt(colors[k % colors.size()], ShapeKit.sphere(0.16, 1.4, 12), Vector3(0.0, 1.6, 0.0) + dir * 0.75, Vector3(0.0, 0.0, -ang), 0.02))
+		parts.append(PropKit.pt("ffcf1f|g0.6", ShapeKit.sphere(0.07, -1.0, 8), Vector3(0.0, 1.6, 0.05) + dir * 1.45, Vector3.ZERO, 0.0))
+	parts.append(PropKit.pt("ffcf1f|g0.4", ShapeKit.sphere(0.22, -1.0, 14), Vector3(0.0, 1.6, 0.06)))
+	return parts
+
+
+func _act_samba() -> void:
+	var colors := ["ff3d8a", "ffdf3f", "12a05a", "1f6fd8", "ff8a1f", "b04aff"]
+	for side: float in [-1.0, 1.0]:
+		var fan := _prop("finale_plume_fan_%d" % int(side), _plume_fan(colors if side < 0.0 else colors.slice(3) + colors.slice(0, 3)))
+		_face(fan)
+		fan.position = _center + Vector3(side * 5.5, 0.0, 0.0)
+		_grow(fan, 0.1 + (0.15 if side > 0.0 else 0.0), 0.35, Vector3.ONE * 1.5)
+		var swing := _tween()
+		swing.tween_interval(0.5)
+		for beat in 5:
+			swing.tween_property(fan, "rotation:z", side * 0.18 * (1.0 if beat % 2 == 0 else -1.0), 0.36).set_trans(Tween.TRANS_SINE)
+	for k in 4:
+		_after(0.3 + k * 0.5, func() -> void:
+			var at := _center + Vector3((-4.0 if k % 2 == 0 else 4.0), 1.2, 0.0)
+			_burst("square", at, 26, [Color.WHITE, Color.WHITE], 3.2, -2.6, 1.3, 0.13, 70.0, true))
+	var plumes := _rain("dot", 30, [Color.WHITE, Color.WHITE, Color(1, 1, 1, 0.0)], 2.2, 0.3, false, -0.6)
+	plumes.material_override = FxSprites.particle_material("feather")
+	plumes.color_initial_ramp = FxTextures.gradient([Color("ff3d8a"), Color("ffdf3f"), Color("12a05a"), Color("1f6fd8"), Color("ff8a1f")], false)
+	for i in _pieces.size():
+		var piece: Piece3D = _pieces[i]
+		_sway(piece, 0.25 + (i % 2) * 0.08, 6, 0.36, 0.24, 0.14)
+		if i % 3 == 0:
+			_hop(piece, 1.4 + (i % 4) * 0.05, 0.35, 0.36)
+
+
+## The firebird of the fairy tales: a glowing body, a golden crest, flapping wings and a long
+## trail of plumes, built facing +z.
+func _firebird() -> Node3D:
+	var bird := _prop("finale_firebird_body", [
+		PropKit.pt("ff7a1a|g0.8", ShapeKit.sphere(0.22, 0.5, 14), Vector3.ZERO, Vector3(PI / 2.0, 0.0, 0.0)),
+		PropKit.pt("ffb02a|g0.8", ShapeKit.sphere(0.14, -1.0, 12), Vector3(0.0, 0.12, 0.26)),
+		PropKit.pt("ffe06a|g1.0", ShapeKit.cone(0.05, 0.12, 6), Vector3(0.0, 0.12, 0.42), Vector3(PI / 2.0, 0.0, 0.0)),
+		PropKit.pt("1d1736", ShapeKit.sphere(0.025, -1.0, 6), Vector3(0.09, 0.16, 0.32), Vector3.ZERO, 0.0),
+		PropKit.pt("1d1736", ShapeKit.sphere(0.025, -1.0, 6), Vector3(-0.09, 0.16, 0.32), Vector3.ZERO, 0.0),
+		PropKit.pt("ffe06a|g1.2", ShapeKit.sphere(0.035, 0.2, 6), Vector3(0.0, 0.3, 0.24), Vector3(-0.4, 0.0, 0.0), 0.0),
+		PropKit.pt("ffe06a|g1.2", ShapeKit.sphere(0.035, 0.18, 6), Vector3(0.06, 0.28, 0.22), Vector3(-0.4, 0.0, -0.4), 0.0),
+		PropKit.pt("ffe06a|g1.2", ShapeKit.sphere(0.035, 0.18, 6), Vector3(-0.06, 0.28, 0.22), Vector3(-0.4, 0.0, 0.4), 0.0),
+	])
+	var plumes := ["ff4a1a|g0.9", "ffcf3f|g0.9", "d8342c|g0.9", "ff8a1a|g0.9", "ffe06a|g1.0"]
+	var tail: Array = []
+	for k in 5:
+		var spread := (k - 2) * 0.22
+		tail.append(PropKit.pt(plumes[k], ShapeKit.sphere(0.07, 0.9, 10), Vector3(sin(spread) * 0.45, -0.05 + absf(k - 2) * 0.04, -0.6 - cos(spread) * 0.12),
+			Vector3(PI / 2.0 - 0.15, spread, 0.0), 0.015))
+		tail.append(PropKit.pt("ffe06a|g1.2", ShapeKit.sphere(0.06, -1.0, 8), Vector3(sin(spread) * 0.9, -0.1 + absf(k - 2) * 0.06, -1.04 - cos(spread) * 0.1), Vector3.ZERO, 0.0))
+	var tail_node := PropKit.model("finale_firebird_tail", tail)
+	bird.add_child(tail_node)
+	for side: float in [-1.0, 1.0]:
+		var wing := PropKit.model("finale_firebird_wing", [PropKit.pt("ff9a2a|g0.7", ShapeKit.prism(PackedVector2Array([Vector2(0.0, -0.12), Vector2(0.0, 0.14),
+			Vector2(0.62, 0.02), Vector2(0.48, -0.1)]), 0.03, 0.01), Vector3.ZERO, Vector3(-PI / 2.0, 0.0, 0.0), 0.015)])
+		var hinge := Node3D.new()
+		hinge.position = Vector3(side * 0.16, 0.06, 0.0)
+		hinge.scale = Vector3(side, 1.0, 1.0)
+		hinge.add_child(wing)
+		bird.add_child(hinge)
+		var flap := _tween().set_loops(8)
+		flap.tween_property(hinge, "rotation:z", 0.7, 0.16).set_trans(Tween.TRANS_SINE)
+		flap.tween_property(hinge, "rotation:z", -0.5, 0.16).set_trans(Tween.TRANS_SINE)
+	var sparks := FxTextures.particles("sparkle", true, _amount(60), 0.9, 0.2 * PARTICLE_SCALE)
+	sparks.local_coords = false
+	sparks.position = Vector3(0.0, 0.0, -0.6)
+	sparks.direction = Vector3(0.0, -0.3, -1.0)
+	sparks.spread = 40.0
+	sparks.initial_velocity_min = 0.3
+	sparks.initial_velocity_max = 0.9
+	sparks.gravity = Vector3(0.0, -0.8, 0.0)
+	sparks.color_ramp = FxTextures.gradient([Color("fff6c8"), Color("ffcf3f"), Color("ff6a1a", 0.0)])
+	sparks.emitting = true
+	bird.add_child(sparks)
+	return bird
+
+
+func _act_firebird() -> void:
+	var bird := _firebird()
+	bird.scale = Vector3.ONE * 1.6
+	var c := _center
+	var b := _back
+	var path := func(u: float) -> Vector3:
+		if u < 0.7:
+			var v := u / 0.7
+			return c + Vector3(lerpf(-7.5, 6.0, v), 2.6 + sin(v * PI) * 0.8, b * (0.6 - sin(v * PI) * 1.2))
+		var w := (u - 0.7) / 0.3
+		return c + Vector3(6.0 - sin(w * PI) * 2.5, 3.4 + w * 2.6, b * (0.6 + sin(w * PI) * 1.4))
+	bird.position = path.call(0.0)
+	_fly(bird, path, 0.0, 2.3, true)
+	_after(2.2, func() -> void:
+		if is_instance_valid(bird):
+			_burst("sparkle", bird.global_position, 50, [Color("ffffff"), Color("ffe06a"), Color("ff8a1a")], 3.4, -1.0, 1.2, 0.22)
+			bird.visible = false)
+	_rain("sparkle", 30, [Color("fff6c8"), Color("ffcf3f"), Color("ff8a1a")], 2.2, 0.14, false, -0.8)
+	for piece: Piece3D in _pieces:
+		var when := clampf((piece.position.x + 7.5) / 13.5, 0.0, 1.0) * 1.6 * 0.7
+		_hop(piece, 0.15 + when, 0.4)
+
+
+func _act_kite_festival() -> void:
+	var looks := [["1d3a8a", "ffcf3f", "e8243e", "fff6e4"], ["8a1a2e", "3ac8b8", "ffcf3f", "fff6e4"], ["1f6a3a", "ff8a1f", "ffcf3f", "e8243e"], ["e8243e", "fff6e4", "1d3a8a", "ffcf3f"]]
+	for i in 4:
+		var look: Array = looks[i]
+		var parts: Array = []
+		for k in 4:
+			parts.append(PropKit.pt(look[k], ShapeKit.prism(WorldProps.wau_outline(0.55 * (1.0 - k * 0.2)), 0.02, 0.005), Vector3(0.0, 0.0, 0.01 * k), Vector3.ZERO, 0.016 if k == 0 else 0.0))
+		parts.append(PropKit.pt("c8a070", ShapeKit.cylinder(0.01, 0.01, 0.9, 4), Vector3(0.0, 0.06, -0.01), Vector3.ZERO, 0.0))
+		var kite := _prop("finale_wau_%d" % i, parts)
+		_face(kite)
+		var x := -4.5 + i * 3.0
+		var rest := _center + Vector3(x, 2.6 + (i % 2) * 0.7, 1.0 * _back)
+		kite.position = rest - Vector3(0.0, 3.0, 0.0)
+		kite.rotation.x = -0.3 * _back
+		var t := _tween()
+		t.tween_interval(0.1 + i * 0.15)
+		t.tween_property(kite, "position", rest, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		for beat in 3:
+			t.tween_property(kite, "rotation:z", 0.25 * (1.0 if (beat + i) % 2 == 0 else -1.0), 0.45).set_trans(Tween.TRANS_SINE)
+	var petals := _rain("petal", 50, [Color("ff6a7a"), Color("e8243e"), Color("c81a30")], 2.2, 0.2, false, -0.6)
+	petals.tangential_accel_min = 2.0
+	petals.tangential_accel_max = 3.0
+	for i in _pieces.size():
+		_hop(_pieces[i], 0.7 + (i % 5) * 0.08, 0.4)
+		_hop(_pieces[i], 1.5 + (i % 5) * 0.08, 0.3)
+
+
+func _act_shadow_play() -> void:
+	var puppet := ToppersLibrary.build("finale/gunungan", {"parts": WorldProps._gunungan_parts(2.4)})  # Topper parts (coloured roles).
+	add_child(puppet)
+	_face(puppet)
+	var rest := _toward_middle(2.1)
+	puppet.position = rest - Vector3(0.0, 2.6, 0.0)
+	var t := _tween()
+	t.tween_property(puppet, "position", rest + Vector3(0.0, 0.3, 0.0), 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	for k in 4:
+		t.tween_property(puppet, "rotation:y", (0.0 if _back > 0.0 else PI) + 0.5 * (1.0 if k % 2 == 0 else -1.0), 0.4).set_trans(Tween.TRANS_SINE)
+	var glow := _burst("glow_ring", rest + Vector3(0.0, 1.4, -0.2 * _back), 2, [Color(1.0, 0.8, 0.4, 0.6), Color(1.0, 0.6, 0.2, 0.0)], 0.0, 0.0, 2.4, 2.6)
+	glow.one_shot = false
+	_after(2.0, func() -> void: glow.emitting = false)
+	_rain("sparkle", 30, [Color("fff6c8"), Color("ffcf3f"), Color("ff8a1a")], 2.2, 0.14, false, -0.6)
+	for i in _pieces.size():
+		_sway(_pieces[i], 0.5 + (i % 3) * 0.06, 4, 0.45, 0.16, 0.06)

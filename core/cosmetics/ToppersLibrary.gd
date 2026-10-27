@@ -149,6 +149,37 @@ const STYLES := {
 		"swatch": [Color("ff6a1a"), Color("3ad6ff"), Color("f4f4f4")]},
 	"topper_castle_tower": {"name": "Castle Tower", "rarity": "epic", "kind": "object", "collection": "fantasy_kingdom", "desc": "A round stone tower with a blue spire and a red pennant.",
 		"swatch": [Color("c4c9d6"), Color("2f4fae"), Color("c8342d")]},
+	# World Cultures (WorldCultures; WorldProps builds these).
+	"topper_pagoda": {"name": "Pagoda", "rarity": "epic", "kind": "object", "collection": "world_japan", "desc": "Five red storeys under sweeping tiled roofs, topped with a golden spire of rings.",
+		"swatch": [Color("e0442e"), Color("4a4e5e"), Color("e8b43a")]},
+	"topper_torii": {"name": "Torii Gate", "rarity": "rare", "kind": "object", "collection": "world_japan", "desc": "A little vermilion gate with a straw rope and paper streamers fluttering underneath.",
+		"swatch": [Color("e0442e"), Color("2b2326"), Color("ffffff")]},
+	"topper_koinobori": {"name": "Carp Streamers", "rarity": "rare", "kind": "object", "collection": "world_japan", "desc": "Three carp kites swim in the wind from a tall pole, its wheel spinning on top.",
+		"swatch": [Color("2b2326"), Color("e8402a"), Color("2f6bd8")]},
+	"topper_toucan": {"name": "Toucan", "rarity": "rare", "kind": "object", "collection": "world_brazil", "desc": "A toucan on its perch with a huge orange beak, nodding along to every move.",
+		"swatch": [Color("1d1a22"), Color("ff9a1f"), Color("ffe24a")]},
+	"topper_samba_drum": {"name": "Samba Drum", "rarity": "rare", "kind": "object", "collection": "world_brazil", "desc": "A big chrome drum on its stand, thumping out the samba beat.",
+		"swatch": [Color("dfe4ee"), Color("ff3d8a"), Color("12a05a")]},
+	"topper_carnival_mask": {"name": "Carnival Mask", "rarity": "epic", "kind": "object", "collection": "world_brazil", "desc": "A sequinned purple mask crowned with bright plumes, swaying on a golden stick.",
+		"swatch": [Color("7a2ad6"), Color("ffcf1f"), Color("ff3d8a")]},
+	"topper_matryoshka": {"name": "Matryoshka", "rarity": "epic", "kind": "object", "collection": "world_russia", "desc": "A painted nesting doll. Every so often her top half lifts to show the little one inside.",
+		"swatch": [Color("d8342c"), Color("2fa86a"), Color("2f6bd8")]},
+	"topper_samovar": {"name": "Samovar", "rarity": "rare", "kind": "object", "collection": "world_russia", "desc": "A gleaming brass tea urn, steaming away with a painted teapot on top.",
+		"swatch": [Color("d8a03a"), Color("d8342c"), Color("ffffff")]},
+	"topper_onion_tower": {"name": "Dome Tower", "rarity": "rare", "kind": "object", "collection": "world_russia", "desc": "A little white tower under a starry blue onion dome and a golden spire.",
+		"swatch": [Color("f6f0e6"), Color("2f6bd8"), Color("f0b830")]},
+	"topper_wau_kite": {"name": "Wau Kite", "rarity": "epic", "kind": "object", "collection": "world_malaysia", "desc": "A moon kite in layered navy, gold and red, swaying on its pole as if it wants to fly.",
+		"swatch": [Color("1d3a8a"), Color("ffcf3f"), Color("e8243e")]},
+	"topper_takraw_ball": {"name": "Takraw Ball", "rarity": "common", "kind": "object", "collection": "world_malaysia", "desc": "A woven rattan ball spinning on its little stand, ready for a high kick.",
+		"swatch": [Color("c89a48"), Color("e8c878"), Color("e8243e")]},
+	"topper_hibiscus": {"name": "Hibiscus Pot", "rarity": "rare", "kind": "object", "collection": "world_malaysia", "desc": "A potted hibiscus with one big red bloom nodding in the breeze.",
+		"swatch": [Color("e8243e"), Color("2f8a3a"), Color("d8784a")]},
+	"topper_gunungan": {"name": "Gunungan", "rarity": "epic", "kind": "object", "collection": "world_indonesia", "desc": "The leaf-shaped puppet that opens a shadow play, gold and red with a tree of life inside, twirling on its handle.",
+		"swatch": [Color("e8b43a"), Color("b8282e"), Color("1f3a6a")]},
+	"topper_komodo": {"name": "Komodo Dragon", "rarity": "epic", "kind": "object", "collection": "world_indonesia", "desc": "A big friendly monitor lizard on a sandy rock, turning its head and flicking its tongue.",
+		"swatch": [Color("8a7a5a"), Color("5a4e3a"), Color("ff6a6a")]},
+	"topper_gamelan_gong": {"name": "Gamelan Gong", "rarity": "rare", "kind": "object", "collection": "world_indonesia", "desc": "A bronze gong hanging in a carved red-and-gold frame, still humming from its last strike.",
+		"swatch": [Color("c8902a"), Color("b8282e"), Color("e8b43a")]},
 }
 
 const MAX_SLOTS := 9
@@ -662,6 +693,8 @@ static func _spec(slug: String) -> Dictionary:
 			return _skateboard_stand()
 		"topper_castle_tower":
 			return _castle_tower()
+	if WorldProps.has_topper(slug):  # The World Cultures toys.
+		return WorldProps.topper(slug)
 	return _cactus()
 
 

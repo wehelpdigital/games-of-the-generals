@@ -182,6 +182,17 @@ const STYLES := {
 		"swatch": [Color("ff7a12"), Color("ffd23f"), Color("2a1f3a")]},
 	"firecracker_string": {"name": "Firecracker String", "rarity": "rare", "season": "lunar_new_year", "desc": "A string of firecrackers lands and they hop and pop one by one.",
 		"swatch": [Color("e8282e"), Color("ffcf3f"), Color("fff36b")]},
+	# World Cultures (WorldCultures).
+	"gamelan_gong": {"name": "Gong Strike", "rarity": "epic", "collection": "world_indonesia", "desc": "A bronze gong in its carved frame lands on their side and gets a mighty strike. GONNNG!",
+		"swatch": [Color("c8902a"), Color("b8282e"), Color("e8b43a")]},
+	"takraw_kick": {"name": "Sepak Takraw", "rarity": "rare", "collection": "world_malaysia", "desc": "A woven rattan ball comes in off a flying overhead kick and bounces about their side. SEPAK!",
+		"swatch": [Color("d8b060"), Color("c89a48"), Color("e8243e")]},
+	"matryoshka_pop": {"name": "Matryoshka Pop", "rarity": "epic", "collection": "world_russia", "desc": "A nesting doll lands and opens: out hops a smaller one, and a smaller one, and a tiny one. POP! POP! POP!",
+		"swatch": [Color("d8342c"), Color("f0b830"), Color("2f6bd8"), Color("2fa86a")]},
+	"football_volley": {"name": "Football Volley", "rarity": "epic", "collection": "world_brazil", "desc": "A football bounces onto their side, keepy-uppy, keepy-uppy... and into a goal that pops up behind it. GOOOL!",
+		"swatch": [Color("ffffff"), Color("1d1a22"), Color("12a05a"), Color("ffcf1f")]},
+	"taiko_drum": {"name": "Taiko Drum", "rarity": "rare", "collection": "world_japan", "desc": "A festival drum thumps down on their side. DON! DON! DON! Cherry petals fly with every beat.",
+		"swatch": [Color("b8402a"), Color("f4e8cc"), Color("ffc2da")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -241,6 +252,11 @@ const WORDS := {
 	"snowman": ["BRRR!", Color("dff3ff")],
 	"haunted_pumpkin": ["MWAHAHA!", Color("ff8a1f")],
 	"firecracker_string": ["BANG BANG!", Color("ff4f5a")],
+	"taiko_drum": ["DON!", Color("ff6a4a")],
+	"football_volley": ["BOING!", Color("ffffff")],
+	"matryoshka_pop": ["POP!", Color("f0b830")],
+	"takraw_kick": ["SEPAK!", Color("ffcf3f")],
+	"gamelan_gong": ["GONNNG!", Color("ffcf3f")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -425,6 +441,11 @@ func _land() -> void:
 		"snowman": _splat_snowman()
 		"haunted_pumpkin": _splat_pumpkin()
 		"firecracker_string": _splat_firecrackers()
+		"taiko_drum": _splat_taiko()
+		"football_volley": _splat_football()
+		"matryoshka_pop": _splat_matryoshka()
+		"takraw_kick": _splat_takraw()
+		"gamelan_gong": _splat_gong()
 	var t := create_tween()
 	t.tween_interval(LINGER)
 	t.tween_callback(_fade_out)
@@ -2110,6 +2131,16 @@ func _build_more(root: Node3D, slug: String) -> void:
 				_part(root, _cyl(0.026, 0.026, 0.12), Color("e8282e"), p, Vector3(0.0, 0.0, 0.25 * sin(i * 2.0)), Vector3.ONE, 1.12, 0.6)
 				_part(root, _cyl(0.028, 0.028, 0.02), Color("ffcf3f"), p + Vector3(0.0, 0.04, 0.0), Vector3.ZERO, Vector3.ONE, 0.0, 0.6)
 			_part(root, _capsule(0.006, 0.44), Color("ffcf3f"), Vector3(0.0, 0.07, 0.0), Vector3(0.0, 0.0, PI * 0.5), Vector3.ONE, 0.0, 0.3)
+		"taiko_drum":
+			_taiko(root)
+		"football_volley":
+			_football(root)
+		"matryoshka_pop":
+			_doll(root, 1.0, Color("d8342c"), Color("2fa86a"))
+		"takraw_kick":
+			_takraw(root)
+		"gamelan_gong":
+			_gong_frame(root)
 
 
 # --- Models shared by projectiles and splats ------------------------------------------------------
@@ -3098,3 +3129,221 @@ func _splat_firecrackers() -> void:
 			if i == 5:
 				_word("BANG!", Color("ffcf3f"), 0.15))  # The last one, once BANG BANG! has gone.
 		t.tween_callback(cracker.queue_free)
+
+
+# --- World Cultures taunts (WorldCultures) ----------------------------------------------------------
+
+## A taiko drum: a barrel body in red lacquer, pale skins and rows of gold studs.
+func _taiko(root: Node3D) -> void:
+	_part(root, _sphere(0.2), Color("b8402a"), Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 0.82, 1.0), 1.06, 0.5)
+	for y: float in [-0.12, 0.12]:
+		_part(root, _cyl(0.15, 0.15, 0.03), Color("f4e8cc"), Vector3(0.0, y, 0.0), Vector3.ZERO, Vector3.ONE, 1.08, 0.3)
+		for i in 10:
+			var a := TAU * i / 10.0
+			_part(root, _sphere(0.016), Color("ffcf3f"), Vector3(cos(a) * 0.16, y * 0.82, sin(a) * 0.16), Vector3.ZERO, Vector3.ONE, 0.0, 0.8)
+	_part(root, _torus(0.18, 0.205), Color("2b2326"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 0.0, 0.3)
+
+
+static func _petal_mesh() -> ArrayMesh:
+	return _flat_mesh("petal", PackedVector2Array([Vector2(0.0, -0.05), Vector2(0.028, -0.02), Vector2(0.024, 0.03), Vector2(0.006, 0.05),
+		Vector2(0.0, 0.04), Vector2(-0.006, 0.05), Vector2(-0.024, 0.03), Vector2(-0.028, -0.02)]))
+
+
+func _splat_taiko() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU), 0.2, 1.6)
+	var petals := [Color("ffd6e6"), Color("ffb3cf"), Color("ff8fb8"), Color("fff4f8")]
+	# Two drumsticks beat out DON, DON, DON!
+	var sticks: Array[Node3D] = []
+	for side: float in [-1.0, 1.0]:
+		var stick := Node3D.new()
+		stick.position = target_local + Vector3(side * 0.16, 0.95, 0.0)
+		_part(stick, _cyl(0.022, 0.026, 0.42), Color("e8c890"), Vector3(0.0, 0.21, 0.0), Vector3.ZERO, Vector3.ONE, 1.12, 0.4)
+		stick.rotation.z = -side * 0.5
+		add_child(stick)
+		_keep.append(stick)
+		sticks.append(stick)
+	for beat in 3:
+		var at := 0.12 + beat * 0.42
+		var stick: Node3D = sticks[beat % 2]
+		var swing := create_tween()
+		swing.tween_interval(at)
+		swing.tween_property(stick, "rotation:x", -1.1, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		swing.tween_property(stick, "rotation:x", 0.0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		var thump := create_tween()
+		thump.tween_interval(at + 0.08)
+		thump.tween_property(_proj, "scale", Vector3(1.22, 0.8, 1.22) * 1.6, 0.06)
+		thump.tween_property(_proj, "scale", Vector3.ONE * 1.6, 0.24).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		var ring := _mesh_node(_torus(0.22, 0.26), _flat(Color(1.0, 0.55, 0.45, 0.85), 3))
+		ring.position = target_local + Vector3(0.0, 0.06, 0.0)
+		ring.scale = Vector3.ONE * 0.4
+		add_child(ring)
+		var mat: StandardMaterial3D = ring.material_override
+		var wave := create_tween()
+		wave.tween_interval(at + 0.08)
+		wave.tween_property(ring, "scale", Vector3(2.8, 1.0, 2.8), 0.5).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		wave.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.5)
+		wave.tween_callback(ring.queue_free)
+		get_tree().create_timer(at + 0.08).timeout.connect(func() -> void:
+			if is_inside_tree():
+				_particles(target_local + Vector3(0.0, 0.35, 0.0), 14, _petal_mesh(), petals, Vector2(1.2, 2.4),
+					{"gravity": Vector3(0.0, -1.2, 0.0), "lifetime": 1.6, "spin": 240.0, "spread": 80.0}))
+		if beat > 0:
+			_word("DON!", WORDS["taiko_drum"][1], at + 0.08, target_local + Vector3(-0.72 if beat == 1 else 0.72, 0.5, 0.0))
+	_decal(Color(1.0, 0.75, 0.82, 0.35), 0.36, 9, 0, 0.12, Vector3.ZERO, false, false)
+
+
+## A football: white with black patches round it.
+func _football(root: Node3D) -> void:
+	_part(root, _sphere(0.2), Color("ffffff"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.07, 0.6)
+	var dirs := [Vector3.UP, Vector3.DOWN, Vector3(0.89, 0.45, 0.0), Vector3(-0.89, 0.45, 0.0), Vector3(0.0, 0.45, 0.89), Vector3(0.0, 0.45, -0.89),
+		Vector3(0.63, -0.45, 0.63), Vector3(-0.63, -0.45, -0.63), Vector3(0.63, -0.45, -0.63), Vector3(-0.63, -0.45, 0.63)]
+	for d: Vector3 in dirs:
+		var n := d.normalized()
+		var patch := _part(root, _cyl(0.06, 0.06, 0.02), Color("1d1a22"), n * 0.195, Vector3.ZERO, Vector3.ONE, 0.0, 0.4)
+		patch.basis = Basis(Quaternion(Vector3.UP, n))
+
+
+func _splat_football() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU), 0.2, 1.4)
+	var bounce := create_tween()
+	for h in [0.7, 0.55, 0.45]:
+		bounce.tween_property(_proj, "position:y", 0.2 + h, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		bounce.tween_property(_proj, "position:y", 0.2, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	# The goal pops up behind the ball (away from the thrower), and in it goes.
+	var away := 1.0 if target_local.z < 0.0 else -1.0
+	var goal := Node3D.new()
+	goal.position = target_local + Vector3(0.0, 0.0, 0.75 * away)
+	goal.rotation.y = 0.0 if away < 0.0 else PI
+	var white := Color("ffffff")
+	for x: float in [-0.42, 0.42]:
+		_part(goal, _cyl(0.025, 0.025, 0.4), white, Vector3(x, 0.2, 0.0), Vector3.ZERO, Vector3.ONE, 1.15, 0.5)
+		_part(goal, _cyl(0.015, 0.015, 0.36), white, Vector3(x, 0.17, -0.16), Vector3(0.5, 0.0, 0.0), Vector3.ONE, 0.0, 0.5)
+	_part(goal, _cyl(0.025, 0.025, 0.86), white, Vector3(0.0, 0.4, 0.0), Vector3(0.0, 0.0, PI * 0.5), Vector3.ONE, 1.12, 0.5)
+	_part(goal, _box(Vector3(0.84, 0.38, 0.3)), Color(1.0, 1.0, 1.0, 0.35), Vector3(0.0, 0.2, -0.15), Vector3.ZERO, Vector3.ONE, 0.0, 0.2)
+	goal.scale = Vector3.ONE * 0.01
+	add_child(goal)
+	_keep.append(goal)
+	var pop := create_tween()
+	pop.tween_interval(0.9)
+	pop.tween_property(goal, "scale", Vector3.ONE * 1.3, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var shot := create_tween()
+	shot.tween_interval(1.25)
+	shot.tween_property(_proj, "position", goal.position + Vector3(0.0, 0.2, 0.18 * away), 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	shot.tween_callback(func() -> void:
+		_word("GOOOL!", Color("ffcf1f"), 0.0, goal.position + Vector3(0.0, 0.3, 0.0))
+		_particles(goal.position + Vector3(0.0, 0.5, 0.0), 28, _confetti_mesh(), [Color("12a05a"), Color("ffcf1f"), Color("1f6fd8"), Color("ffffff")], Vector2(1.4, 2.8),
+			{"gravity": Vector3(0.0, -2.0, 0.0), "lifetime": 1.6, "spin": 540.0}))
+	_decal(Color(0.3, 0.7, 0.35, 0.35), 0.3, 6, 0, 0.1, Vector3.ZERO, false, false)
+
+
+## A nesting doll (`size` 1 is about 0.36 tall), built on `root` with its base at -0.17 * size.
+func _doll(root: Node3D, size: float, body: Color, scarf: Color) -> void:
+	_part(root, _sphere(0.15 * size), body, Vector3(0.0, -0.06 * size, 0.0), Vector3.ZERO, Vector3(1.0, 0.85, 1.0), 1.06, 0.6)
+	_part(root, _sphere(0.11 * size), scarf, Vector3(0.0, 0.1 * size, 0.0), Vector3.ZERO, Vector3.ONE, 1.07, 0.5)
+	_part(root, _sphere(0.075 * size), Color("ffe8d8"), Vector3(0.0, 0.1 * size, 0.085 * size), Vector3.ZERO, Vector3(1.0, 1.0, 0.6), 0.0, 0.3)
+	for side: float in [-1.0, 1.0]:
+		_part(root, _sphere(0.012 * size), INK, Vector3(side * 0.025 * size, 0.11 * size, 0.125 * size), Vector3.ZERO, Vector3.ONE, 0.0, 0.0)
+		_part(root, _sphere(0.016 * size), Color("ff7a7a"), Vector3(side * 0.04 * size, 0.085 * size, 0.12 * size), Vector3.ZERO, Vector3(1.0, 0.7, 0.5), 0.0, 0.0)
+	_part(root, _sphere(0.09 * size), Color("fff4dc"), Vector3(0.0, -0.06 * size, 0.125 * size), Vector3.ZERO, Vector3(1.0, 1.1, 0.5), 0.0, 0.3)
+	_part(root, _sphere(0.035 * size), Color("e8342c"), Vector3(0.0, -0.05 * size, 0.17 * size), Vector3.ZERO, Vector3.ONE, 0.0, 0.5)
+
+
+func _splat_matryoshka() -> void:
+	_drop_projectile()
+	var looks := [[Color("d8342c"), Color("2fa86a")], [Color("2f6bd8"), Color("f0b830")], [Color("2fa86a"), Color("d8342c")], [Color("f0b830"), Color("2f6bd8")]]
+	var dir := Vector3(1.0 if target_local.x < 0.0 else -1.0, 0.0, 0.0)
+	for i in 4:
+		var size := 1.6 - i * 0.32
+		var doll := Node3D.new()
+		_doll(doll, size, looks[i][0], looks[i][1])
+		var rest := target_local + dir * (i * 0.3) + Vector3(0.0, 0.17 * size, 0.0)
+		doll.position = rest
+		doll.scale = Vector3.ONE * 0.01
+		add_child(doll)
+		_keep.append(doll)
+		var t := create_tween()
+		t.tween_interval(i * 0.38)
+		t.tween_property(doll, "scale", Vector3.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.parallel().tween_property(doll, "position:y", rest.y + 0.3, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		t.tween_property(doll, "position:y", rest.y, 0.16).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		var wobble := create_tween().set_loops(4)
+		wobble.tween_interval(0.0 if i == 0 else 0.0)
+		wobble.tween_property(doll, "rotation:z", 0.18, 0.18).set_trans(Tween.TRANS_SINE)
+		wobble.tween_property(doll, "rotation:z", -0.18, 0.18).set_trans(Tween.TRANS_SINE)
+		if i > 0:
+			_word("POP!", Color("f0b830"), i * 0.38, rest + Vector3(0.0, 0.2 + i * 0.1, 0.0))
+	_particles(target_local + Vector3(0.0, 0.3, 0.0), 16, _confetti_mesh(), [Color("d8342c"), Color("f0b830"), Color("2f6bd8"), Color("2fa86a")], Vector2(1.0, 2.2),
+		{"gravity": Vector3(0.0, -2.2, 0.0), "lifetime": 1.4, "spin": 540.0})
+	_decal(Color(0.85, 0.2, 0.18, 0.3), 0.32, 7, 0, 0.12, Vector3.ZERO, false, false)
+
+
+## A sepak takraw ball: woven rattan, its weave picked out in rings.
+func _takraw(root: Node3D) -> void:
+	_part(root, _sphere(0.17), Color("c89a48"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.07, 0.3)
+	for rot: Vector3 in [Vector3(PI * 0.5, 0.0, 0.0), Vector3(0.0, 0.0, PI * 0.5), Vector3(PI * 0.5, PI * 0.25, 0.0), Vector3(PI * 0.5, -PI * 0.25, 0.0), Vector3.ZERO]:
+		_part(root, _torus(0.16, 0.185), Color("e8c878"), Vector3.ZERO, rot, Vector3.ONE, 0.0, 0.3)
+
+
+func _splat_takraw() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU), 0.18, 1.5)
+	var hop := create_tween()
+	var spot := target_local
+	for k in 4:
+		var next := spot + Vector3(_rng.randf_range(-0.3, 0.3), 0.0, _rng.randf_range(-0.3, 0.3))
+		hop.tween_property(_proj, "position", next + Vector3(0.0, 0.18 + 0.5 / (k + 1), 0.0), 0.17).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		hop.parallel().tween_property(_proj, "rotation:x", _proj.rotation.x + PI, 0.34)
+		hop.tween_property(_proj, "position", next + Vector3(0.0, 0.18, 0.0), 0.17).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		spot = next
+	_particles(target_local, 12, _circle_mesh(0.03), [Color("e8c878"), Color("c89a48")], Vector2(1.0, 2.0))
+	_decal(Color(0.85, 0.7, 0.4, 0.35), 0.3, 6, 0, 0.1, Vector3.ZERO, false, false)
+
+
+## A gong hanging in a carved red-and-gold frame.
+func _gong_frame(root: Node3D) -> void:
+	for x: float in [-0.2, 0.2]:
+		_part(root, _cyl(0.025, 0.025, 0.42), Color("b8282e"), Vector3(x, 0.0, 0.0), Vector3.ZERO, Vector3.ONE, 1.12, 0.4)
+	_part(root, _box(Vector3(0.5, 0.05, 0.06)), Color("b8282e"), Vector3(0.0, 0.2, 0.0), Vector3.ZERO, Vector3.ONE, 1.1, 0.4)
+	_part(root, _box(Vector3(0.52, 0.03, 0.08)), Color("e8b43a"), Vector3(0.0, 0.235, 0.0), Vector3.ZERO, Vector3.ONE, 0.0, 0.7)
+	_part(root, _box(Vector3(0.46, 0.05, 0.1)), Color("6a3a20"), Vector3(0.0, -0.21, 0.0), Vector3.ZERO, Vector3.ONE, 1.1, 0.3)
+	var gong := Node3D.new()
+	gong.name = "Gong"
+	gong.position = Vector3(0.0, 0.02, 0.0)
+	root.add_child(gong)
+	_part(gong, _cyl(0.15, 0.15, 0.04), Color("c8902a"), Vector3.ZERO, Vector3(PI * 0.5, 0.0, 0.0), Vector3.ONE, 1.08, 0.9)
+	_part(gong, _sphere(0.045), Color("e8b43a"), Vector3(0.0, 0.0, 0.025), Vector3.ZERO, Vector3.ONE, 1.1, 0.9)
+
+
+func _splat_gong() -> void:
+	_rest_projectile(Basis(Vector3.UP, 0.0 if target_local.z > 0.0 else PI), 0.24, 1.6)
+	var gong: Node3D = _proj.get_node_or_null("Gong")
+	var mallet := Node3D.new()
+	mallet.position = target_local + Vector3(0.45, 0.5, 0.0)
+	_part(mallet, _cyl(0.015, 0.015, 0.4), Color("6a3a20"), Vector3(0.0, 0.2, 0.0), Vector3.ZERO, Vector3.ONE, 1.15, 0.3)
+	_part(mallet, _sphere(0.06), Color("d8342c"), Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 1.3, 1.0), 1.1, 0.4)
+	mallet.rotation.z = 0.6
+	add_child(mallet)
+	_keep.append(mallet)
+	var strike := create_tween()
+	strike.tween_interval(0.25)
+	strike.tween_property(mallet, "rotation:z", -0.2, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	strike.tween_property(mallet, "rotation:z", 0.7, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if gong != null:
+		var shake := create_tween()
+		shake.tween_interval(0.37)
+		for k in 6:
+			shake.tween_property(gong, "rotation:z", 0.1 * (1.0 if k % 2 == 0 else -1.0) * (1.0 - k * 0.15), 0.08)
+		shake.tween_property(gong, "rotation:z", 0.0, 0.1)
+	for k in 3:
+		var ring := _mesh_node(_torus(0.22, 0.26), _flat(Color(1.0, 0.82, 0.35, 0.85), 3))
+		ring.position = target_local + Vector3(0.0, 0.35, 0.0)
+		ring.rotation.x = PI * 0.5
+		ring.scale = Vector3.ONE * 0.4
+		add_child(ring)
+		var mat: StandardMaterial3D = ring.material_override
+		var wave := create_tween()
+		wave.tween_interval(0.37 + k * 0.22)
+		wave.tween_property(ring, "scale", Vector3(3.2, 3.2, 1.0), 0.6).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		wave.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.6)
+		wave.tween_callback(ring.queue_free)
+	_particles(target_local + Vector3(0.0, 0.4, 0.0), 14, _star_mesh(0.05), [Color("fff36b"), Color("ffcf3f"), Color.WHITE], Vector2(1.0, 2.0), {"spin": 360.0, "lifetime": 0.7})
+	_decal(Color(0.9, 0.7, 0.3, 0.3), 0.34, 8, 0, 0.12, Vector3.ZERO, false, false)

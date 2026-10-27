@@ -318,6 +318,27 @@ const STYLES := {
 		"desc": "Two posts strung with colourful fiesta flags.", "swatch": [Color("e8344e"), Color("ffd23f"), Color("3d8bff")]},
 	"decor_flag_cup": {"name": "Kalayaan Flag Cup", "rarity": "common", "season": "kalayaan", "r": 0.2,
 		"desc": "Little flags in blue, red, white and gold in a cup.", "swatch": [Color("0038a8"), Color("ce1126"), Color("fcd116")]},
+	# World Cultures (WorldCultures; WorldProps builds these).
+	"decor_matcha_set": {"name": "Matcha Set", "rarity": "common", "collection": "world_japan", "r": 0.3,
+		"desc": "A steaming bowl of frothy green tea, a bamboo whisk, a lacquer caddy and a blossom sweet.", "swatch": [Color("7ab83a"), Color("3a2a24"), Color("ffb3cc")]},
+	"decor_wind_chime": {"name": "Wind Chime", "rarity": "rare", "collection": "world_japan", "r": 0.24,
+		"desc": "A painted glass bell on a little stand. Its paper strip catches every breeze.", "swatch": [Color("dff6ff"), Color("e8402a"), Color("8a5a2a")]},
+	"decor_acai_bowl": {"name": "Açaí Bowl", "rarity": "common", "collection": "world_brazil", "r": 0.28,
+		"desc": "A cold purple açaí bowl topped with banana, granola, a strawberry and a mint leaf.", "swatch": [Color("5a2a6a"), Color("fff2b0"), Color("e8243e")]},
+	"decor_pandeiro": {"name": "Pandeiro", "rarity": "rare", "collection": "world_brazil", "r": 0.22,
+		"desc": "A samba tambourine on a little stand, its gold jingles shaking to the beat.", "swatch": [Color("c8843a"), Color("f6ead0"), Color("ffcf1f")]},
+	"decor_tea_glass": {"name": "Glass of Tea", "rarity": "common", "collection": "world_russia", "r": 0.24,
+		"desc": "Hot tea in a glass with a silver holder, and a stack of little bread rings to dunk.", "swatch": [Color("c8642a"), Color("c8ccd6"), Color("d8a050")]},
+	"decor_balalaika": {"name": "Balalaika", "rarity": "rare", "collection": "world_russia", "r": 0.24,
+		"desc": "A three-stringed triangle of a guitar, leaning on its stand and ready to strum.", "swatch": [Color("c8843a"), Color("d8342c"), Color("e8b878")]},
+	"decor_teh_tarik": {"name": "Teh Tarik", "rarity": "common", "collection": "world_malaysia", "r": 0.3,
+		"desc": "Frothy pulled tea poured from mug to mug in a long stream, with roti and a little bowl of curry.", "swatch": [Color("d8a46a"), Color("c8ccd6"), Color("f0c060")]},
+	"decor_stilt_house": {"name": "Stilt House", "rarity": "epic", "collection": "world_malaysia", "r": 0.3,
+		"desc": "A little teal kampung house up on stilts, with a carved gable, a veranda and its own steps.", "swatch": [Color("3aa89a"), Color("5a3220"), Color("fff6e4")]},
+	"decor_tumpeng": {"name": "Tumpeng", "rarity": "common", "collection": "world_indonesia", "r": 0.26,
+		"desc": "A festive cone of golden rice on a woven tray, ringed with little side dishes. Share it after a big win.", "swatch": [Color("ffd04a"), Color("3f8a3a"), Color("c8a060")]},
+	"decor_bonang": {"name": "Bonang", "rarity": "rare", "collection": "world_indonesia", "r": 0.3,
+		"desc": "Two rows of little bronze kettle gongs in a red-and-gold frame, with a padded mallet.", "swatch": [Color("c8902a"), Color("b8282e"), Color("e8b43a")]},
 }
 
 static func exists(slug: String) -> bool:
@@ -529,7 +550,9 @@ static func _glow(hex: String, energy := 1.6) -> Dictionary:
 static func _spec(slug: String) -> Dictionary:
 	if not _built.has(slug):
 		var script: Script = load("res://core/cosmetics/DecorLibrary.gd")
-		var spec: Variant = script.call("_" + slug.trim_prefix("decor_")) if exists(slug) else null
+		var spec: Variant = null
+		if exists(slug):
+			spec = WorldProps.decor(slug) if WorldProps.has_decor(slug) else script.call("_" + slug.trim_prefix("decor_"))  # World Cultures toys live there.
 		_built[slug] = spec if spec is Dictionary else {"parts": [_box("c8944a", Vector3(0.4, 0.3, 0.4), Vector3.ZERO)]}
 	return _built[slug]
 

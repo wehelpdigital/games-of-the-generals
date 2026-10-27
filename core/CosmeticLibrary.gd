@@ -512,6 +512,48 @@ const BOARD_THEMES := {
 		"pattern_colors": [Color("4a3420")],
 		"frame_pattern": "woodgrain", "frame_colors": [Color("5a3a1a")],
 	},
+	# --- World Cultures (WorldCultures) ---
+	"board_shrine_gate": {
+		"name": "Shrine Gate", "rarity": "epic", "collection": "world_japan", "desc": "Vermilion lacquer round ivory tiles, each printed with a hemp-leaf star in red and gold.",
+		"swatch": [Color("d8402e"), Color("f8f0e0"), Color("e8b43a"), Color("2b2326")],
+		"frame": Color("d8402e"), "bed": Color("2b2326"), "tile_a": Color("f8f0e0"), "tile_b": Color("f2e7d4"),
+		"divider": Color("e8b43a"), "glow": 0.0, "tile_pattern": "asanoha", "tile_shine": 0.2,
+		"pattern_colors": [Color("d8402e"), Color("f0b0a0"), Color("e8b43a")],
+		"sky_top": Color("7cc0f0"), "sky_horizon": Color("ffe8f0"), "ambient": Color("f6eaf0"),
+	},
+	"board_football_pitch": {
+		"name": "Football Pitch", "rarity": "epic", "collection": "world_brazil", "desc": "Fresh-mown stripes, chalk-white lines between the squares and a halfway line down the middle. Kick-off!",
+		"swatch": [Color("1f8a4a"), Color("4fb84a"), Color("ffffff"), Color("ffcf1f")],
+		"frame": Color("1f8a4a"), "bed": Color("f6f6ee"), "tile_a": Color("4fb84a"), "tile_b": Color("46ac44"),
+		"divider": Color("ffffff"), "glow": 0.0, "tile_pattern": "pitch",
+		"pattern_colors": [Color("2f8a3a")],
+		"sky_top": Color("3aa8ff"), "sky_horizon": Color("fff6d8"), "ambient": Color("eef4e8"),
+	},
+	"board_gzhel": {
+		"name": "Gzhel Porcelain", "rarity": "epic", "collection": "world_russia", "desc": "Snow-white porcelain tiles brushed with cobalt-blue roses, on a deep blue frame with a gold line.",
+		"swatch": [Color("1f4fa8"), Color("f8fafe"), Color("2f5fc0"), Color("e8b43a")],
+		"frame": Color("1f4fa8"), "bed": Color("14214a"), "tile_a": Color("f8fafe"), "tile_b": Color("eef3fc"),
+		"divider": Color("e8b43a"), "glow": 0.0, "tile_pattern": "gzhel", "tile_shine": 0.4,
+		"pattern_colors": [Color("2a5ac0")],
+		"sky_top": Color("8ab8e8"), "sky_horizon": Color("f4e8f0"), "ambient": Color("e6ecf8"),
+	},
+	"board_songket": {
+		"name": "Songket", "rarity": "epic", "collection": "world_malaysia", "desc": "Deep maroon squares woven with gold thread: bamboo-shoot borders and an eight-petal flower on each.",
+		"swatch": [Color("8a1a2e"), Color("d8a83a"), Color("4a0e1a"), Color("ffe08a")],
+		"frame": Color("d8a83a"), "bed": Color("4a0e1a"), "tile_a": Color("8a1a2e"), "tile_b": Color("7a1628"),
+		"divider": Color("ffe08a"), "glow": 0.0, "tile_pattern": "songket",
+		"pattern_colors": [Color("e8b84a"), Color("fff0b0")], "glow_slots": [1], "glow_energy": 0.15,
+		"sky_top": Color("4aa8ff"), "sky_horizon": Color("fff4dc"), "ambient": Color("f2ece0"),
+	},
+	"board_kawung": {
+		"name": "Kawung Batik", "rarity": "epic", "collection": "world_indonesia", "desc": "Wax-cream squares printed in sogan brown with the four-petal kawung that joins up across the board.",
+		"swatch": [Color("4a2a14"), Color("f6ead2"), Color("9a5a2a"), Color("d8a43a")],
+		"frame": Color("4a2a14"), "bed": Color("2a1a0c"), "tile_a": Color("f6ead2"), "tile_b": Color("efe0c4"),
+		"divider": Color("d8a43a"), "glow": 0.0, "tile_pattern": "kawung",
+		"pattern_colors": [Color("9a5a2a"), Color("3a2210"), Color("d8a43a")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("2a1a0c")],
+		"sky_top": Color("4aa0f0"), "sky_horizon": Color("ffe8c8"), "ambient": Color("f2e8dc"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -867,6 +909,37 @@ const TERRITORIES := {
 		"swatch": [Color("3a3f5a"), Color("6a7090"), Color("fff36b")],
 		"tile_a": Color("3a3f5a"), "tile_b": Color("363b55"), "pattern": "bolts",
 		"pattern_colors": [Color("5a6080"), Color("fff36b"), Color("ffd23f")], "glow_slots": [2, 3], "glow_energy": 1.3,
+	},
+	# --- World Cultures (WorldCultures) ---
+	"territory_koi_pond": {
+		"name": "Koi Waters", "rarity": "rare", "collection": "world_japan", "desc": "Cool green water where koi glide between the lily pads.",
+		"swatch": [Color("4fb0bc"), Color("ff7a2a"), Color("5aa84a")],
+		"tile_a": Color("4fb0bc"), "tile_b": Color("48a8b6"), "pattern": "koi_pond",
+		"pattern_colors": [Color("5aa84a"), Color("2f6a3a"), Color("ff7a2a"), Color("ffcf3f")],
+	},
+	"territory_calcadao": {
+		"name": "Wave Promenade", "rarity": "rare", "collection": "world_brazil", "desc": "Black and white stones laid in rolling waves, like a seaside promenade.",
+		"swatch": [Color("f4f0e6"), Color("2a2a30")],
+		"tile_a": Color("f4f0e6"), "tile_b": Color("eee8dc"), "pattern": "calcada",
+		"pattern_colors": [Color("2a2a30")],
+	},
+	"territory_khokhloma": {
+		"name": "Khokhloma", "rarity": "rare", "collection": "world_russia", "desc": "Golden vines and clusters of red berries painted on black lacquer.",
+		"swatch": [Color("1d1a1e"), Color("e8b43a"), Color("d8342c")],
+		"tile_a": Color("1d1a1e"), "tile_b": Color("231e22"), "pattern": "khokhloma",
+		"pattern_colors": [Color("e8b43a"), Color("f0d070"), Color("d8342c")],
+	},
+	"territory_bunga_raya": {
+		"name": "Hibiscus Batik", "rarity": "rare", "collection": "world_malaysia", "desc": "Big red hibiscus flowers and leaves drawn in wax lines on a cool teal cloth.",
+		"swatch": [Color("1f8a82"), Color("e8243e"), Color("2f8a3a")],
+		"tile_a": Color("1f8a82"), "tile_b": Color("1a7e78"), "pattern": "hibiscus",
+		"pattern_colors": [Color("e8243e"), Color("8a0a1e"), Color("3fa04a"), Color("ffcf3f")],
+	},
+	"territory_parang": {
+		"name": "Parang Batik", "rarity": "rare", "collection": "world_indonesia", "desc": "Diagonal bands of flowing parang curls in brown, indigo and cream.",
+		"swatch": [Color("f2e4c8"), Color("7a4422"), Color("26406e")],
+		"tile_a": Color("f2e4c8"), "tile_b": Color("ecdcbc"), "pattern": "parang",
+		"pattern_colors": [Color("7a4422"), Color("2a1a0e"), Color("26406e"), Color("e6d2a8")],
 	},
 }
 
@@ -1360,6 +1433,47 @@ const PIECE_SKINS := {
 			"pattern": "tiger", "pattern_colors": [Color("2a2224")]},
 		"black": {"body": Color("ff8a2a"), "base": Color("ffcf3f"), "ink": Color("d62828"), "label": Color("ffffff"), "label_outline": Color("3a1a00"), "shine": 0.2,
 			"pattern": "tiger", "pattern_colors": [Color("1d1736")]},
+	},
+	# --- World Cultures (WorldCultures) ---
+	"pieces_kintsugi": {
+		"name": "Kintsugi", "rarity": "epic", "collection": "world_japan", "desc": "Glazed pottery mended with seams of gold: cream porcelain, or black raku.",
+		"swatch": [Color("f2ebdc"), Color("e8b43a"), Color("2e2a34"), Color("d8402e")],
+		"white": {"body": Color("f2ebdc"), "base": Color("d8402e"), "ink": Color("c8902a"), "label": Color("2a2630"), "label_outline": Color("ffffff"), "shine": 0.6,
+			"pattern": "kintsugi", "pattern_colors": [Color("e8b43a")], "glow_slots": [1], "glow_energy": 0.8},
+		"black": {"body": Color("2e2a34"), "base": Color("e8b43a"), "ink": Color("ffd56a"), "label": Color("ffffff"), "label_outline": Color("120e16"), "shine": 0.6,
+			"pattern": "kintsugi", "pattern_colors": [Color("ffc83a")], "glow_slots": [1], "glow_energy": 1.0},
+	},
+	"pieces_carnaval_plumes": {
+		"name": "Plumes", "rarity": "epic", "collection": "world_brazil", "desc": "Feathers in every carnival colour and twinkling gold sequins, on ivory or on midnight purple.",
+		"swatch": [Color("fff6e6"), Color("ff3d8a"), Color("3a1a5a"), Color("ffcf1f")],
+		"white": {"body": Color("fff6e6"), "base": Color("12a05a"), "ink": Color("e8246e"), "label": Color("2a1a3a"), "label_outline": Color("ffffff"), "shine": 0.5,
+			"pattern": "plumes", "pattern_colors": [Color("ff3d8a"), Color("ffcf1f"), Color("12a05a"), Color("1f6fd8"), Color("ffcf1f")], "glow_slots": [5], "glow_energy": 0.8},
+		"black": {"body": Color("3a1a5a"), "base": Color("ffcf1f"), "ink": Color("ffcf1f"), "label": Color("ffffff"), "label_outline": Color("1a0a2a"), "shine": 0.5,
+			"pattern": "plumes", "pattern_colors": [Color("ff3d8a"), Color("ffdf3f"), Color("2fd07a"), Color("4a8aff"), Color("ffcf1f")], "glow_slots": [5], "glow_energy": 1.0},
+	},
+	"pieces_khokhloma": {
+		"name": "Khokhloma Gold", "rarity": "epic", "collection": "world_russia", "desc": "Painted lacquer: red berries and black vines on gold, or gold vines on black.",
+		"swatch": [Color("f0c860"), Color("d8342c"), Color("1d1a1e"), Color("e8b43a")],
+		"white": {"body": Color("f0c860"), "base": Color("d8342c"), "ink": Color("d8342c"), "label": Color("2a1a10"), "label_outline": Color("fff6dc"), "shine": 0.8,
+			"pattern": "khokhloma", "pattern_colors": [Color("2a1a14"), Color("6a4a2a"), Color("d8342c")]},
+		"black": {"body": Color("1d1a1e"), "base": Color("e8b43a"), "ink": Color("e8b43a"), "label": Color("ffffff"), "label_outline": Color("000000"), "shine": 0.8,
+			"pattern": "khokhloma", "pattern_colors": [Color("e8b43a"), Color("f0d070"), Color("d8342c")]},
+	},
+	"pieces_bunga_raya": {
+		"name": "Bunga Raya", "rarity": "epic", "collection": "world_malaysia", "desc": "Batik-painted hibiscus in bloom: red flowers on cream, or on deep river teal.",
+		"swatch": [Color("fdf6e8"), Color("e8243e"), Color("14605c"), Color("ffcf3f")],
+		"white": {"body": Color("fdf6e8"), "base": Color("8a1a2e"), "ink": Color("e8243e"), "label": Color("2a1018"), "label_outline": Color("ffffff"), "shine": 0.4,
+			"pattern": "hibiscus", "pattern_colors": [Color("e8243e"), Color("8a0a1e"), Color("6ab86a"), Color("e8b43a")], "pattern_scale": 1.2},
+		"black": {"body": Color("14605c"), "base": Color("e8b43a"), "ink": Color("ffcf3f"), "label": Color("ffffff"), "label_outline": Color("0a2a28"), "shine": 0.4,
+			"pattern": "hibiscus", "pattern_colors": [Color("ff4a5a"), Color("8a0a1e"), Color("3fa04a"), Color("ffcf3f")], "pattern_scale": 1.2},
+	},
+	"pieces_batik_sogan": {
+		"name": "Batik Brown", "rarity": "epic", "collection": "world_indonesia", "desc": "Hand-drawn parang batik: brown curls on cream, or cream curls on deep indigo.",
+		"swatch": [Color("f2e4c8"), Color("7a4422"), Color("1f3460"), Color("d8a43a")],
+		"white": {"body": Color("f2e4c8"), "base": Color("7a4422"), "ink": Color("7a4422"), "label": Color("2a1a0e"), "label_outline": Color("ffffff"), "shine": 0.3,
+			"pattern": "parang", "pattern_colors": [Color("7a4422"), Color("2a1a0e"), Color("26406e"), Color("e6d2a8")], "pattern_scale": 1.1},
+		"black": {"body": Color("1f3460"), "base": Color("d8a43a"), "ink": Color("f2e4c8"), "label": Color("ffffff"), "label_outline": Color("0a1428"), "shine": 0.3,
+			"pattern": "parang", "pattern_colors": [Color("f2e4c8"), Color("0a1428"), Color("d8a43a"), Color("2a4a80")], "pattern_scale": 1.1},
 	},
 }
 

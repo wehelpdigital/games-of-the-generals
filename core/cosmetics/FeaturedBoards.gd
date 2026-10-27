@@ -148,6 +148,22 @@ const BOARDS := {
 	"fb_new_year": {"name": "Midnight Countdown", "theme": "new_year",
 		"arena": "classic", "board": "board_midnight_gold", "territory": "territory_midnight", "chip": "pieces_champagne", "shape": "shape_poker_chip", "icons": "dinos", "aura": "none", "glow": "glow_new_year_gold", "trail": "trail_sparklers", "move": "move_firecracker", "kill": "kill_firecracker", "ambience": "ambience_midnight_fireworks",
 		"toppers": ["topper_twelve_fruits", "topper_dino", "topper_lucky_cat"]},
+	# World Cultures (WorldCultures).
+	"fb_world_japan": {"name": "Shrine Path", "theme": "world_japan",
+		"arena": "temple_hill", "board": "board_shrine_gate", "territory": "territory_koi_pond", "chip": "pieces_kintsugi", "shape": "shape_lantern", "icons": "classic", "aura": "aura_sakura", "glow": "glow_sakura", "trail": "trail_petals", "kill": "kill_sakura_burst", "ambience": "ambience_paper_cranes",
+		"toppers": ["topper_pagoda", "topper_torii", "topper_koinobori"]},
+	"fb_world_brazil": {"name": "Beach Carnaval", "theme": "world_brazil",
+		"arena": "carnaval_coast", "board": "board_football_pitch", "territory": "territory_calcadao", "chip": "pieces_carnaval_plumes", "shape": "shape_seashell", "icons": "sports", "aura": "aura_music", "glow": "glow_marquee", "trail": "trail_feathers", "move": "move_bounce", "kill": "kill_confetti", "ambience": "ambience_carnaval_plumes",
+		"toppers": ["topper_carnival_mask", "topper_toucan", "topper_samba_drum"]},
+	"fb_world_russia": {"name": "Winter Fairytale", "theme": "world_russia",
+		"arena": "onion_dome_square", "board": "board_gzhel", "territory": "territory_khokhloma", "chip": "pieces_khokhloma", "shape": "shape_snowflake", "icons": "fantasy", "aura": "aura_frost", "glow": "glow_frost", "trail": "trail_fresh_snow", "move": "move_skate", "kill": "kill_freeze_ray", "ambience": "ambience_troika_bells",
+		"toppers": ["topper_matryoshka", "topper_samovar", "topper_onion_tower"]},
+	"fb_world_malaysia": {"name": "Kampung Breeze", "theme": "world_malaysia",
+		"arena": "kampung_river", "board": "board_songket", "territory": "territory_bunga_raya", "chip": "pieces_bunga_raya", "shape": "shape_cloud", "icons": "safari", "aura": "aura_busy_bees", "glow": "glow_meadow", "trail": "trail_flower_path", "kill": "kill_whirlpool", "ambience": "ambience_wau_kites",
+		"toppers": ["topper_wau_kite", "topper_hibiscus", "topper_takraw_ball"]},
+	"fb_world_indonesia": {"name": "Island of Gates", "theme": "world_indonesia",
+		"arena": "island_gates", "board": "board_kawung", "territory": "territory_parang", "chip": "pieces_batik_sogan", "shape": "shape_lantern", "icons": "volcano", "aura": "aura_enchanted", "glow": "glow_bamboo", "trail": "trail_flower_path", "kill": "kill_volcano_pop", "ambience": "ambience_frangipani",
+		"toppers": ["topper_gunungan", "topper_komodo", "topper_gamelan_gong"]},
 }
 
 
@@ -175,7 +191,7 @@ static func season_of(slug: String) -> String:
 
 ## Every set in shelf order (by theme).
 static func all() -> Array:
-	var order: Array = Collections.ORDER + Collections.STYLES + Seasons.ORDER
+	var order: Array = Collections.shelf_order()
 	var slugs: Array = BOARDS.keys()
 	slugs.sort_custom(func(a: String, b: String) -> bool: return order.find(theme_of(a)) < order.find(theme_of(b)))
 	return slugs

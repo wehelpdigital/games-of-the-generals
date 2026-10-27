@@ -64,6 +64,8 @@ func set_arena(slug: String, ground := {}) -> void:
 	var builder := "_decor_" + slug
 	if has_method(builder):
 		call(builder)
+	elif WorldArenas.has(slug):
+		WorldArenas.build(self, slug)  # The World Cultures arenas are built with their family.
 	_commit_decor()
 	var preset: String = arena.get("particles", "")
 	if preset != "":

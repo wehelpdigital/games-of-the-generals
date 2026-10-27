@@ -1,0 +1,310 @@
+class_name WorldPatterns
+extends RefCounted
+## The World Cultures motifs (WorldCultures) for boards, territories and chip skins: traditional
+## patterns of each country drawn our own way. LookPatterns draws and caches them like its own
+## (same three kinds, same colour slots: 0 the surface, 1-5 the item's pattern_colors, 6 ink,
+## 7 white), so items name them the same way ("tile_pattern": "asanoha").
+
+const F := preload("res://core/cosmetics/FxSprites.gd")
+const L := preload("res://core/cosmetics/LookPatterns.gd")
+
+## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
+const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung"]
+const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang"]
+const PIXEL := ["kintsugi", "calcada"]
+const HALF: Array = []
+
+
+static func has(pattern: String) -> bool:
+	return pattern in TILE or pattern in SCATTER or pattern in PIXEL
+
+
+static func all() -> Array:
+	return TILE + SCATTER + PIXEL
+
+
+# --- Japan ----------------------------------------------------------------------------------------
+
+# Asanoha: the hemp-leaf star, a six-pointed flower of fine lines, gold studs at its points.
+static func _tile_asanoha(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	var o := Vector2(64, 64)
+	var r := 46.0
+	var pts: Array = []
+	for k in 6:
+		pts.append(L._polar(o, r, -90.0 + k * 60.0))
+	var d := ""
+	for k in 6:
+		var a: Vector2 = pts[k]
+		var b: Vector2 = pts[(k + 1) % 6]
+		var g := (o + a + b) / 3.0
+		d += L._seg(o, a) + L._seg(a, g) + L._seg(b, g) + L._seg(o, g)
+	s += F.line(F.poly(pts), c[2], 3.4) + F.line(d, c[1], 2.4)
+	for p: Vector2 in pts:
+		s += F.circle(p, 3.2, c[3], 1.2)
+	s += F.circle(o, 6.0, c[3], 1.4) + F.circle(o, 2.4, c[1])
+	for corner: Vector2 in [Vector2(10, 10), Vector2(118, 10), Vector2(10, 118), Vector2(118, 118)]:
+		var leaf := ""
+		for k in 4:
+			leaf += L._seg(corner, corner + Vector2(cos(deg_to_rad(45.0 + k * 90.0)), sin(deg_to_rad(45.0 + k * 90.0))) * 9.0)
+		s += F.line(leaf, c[1], 1.6, "stroke-opacity=\"0.6\"")
+	if (cx + cy) % 2 == 1:
+		s += F.line(F.poly([Vector2(5, 5), Vector2(123, 5), Vector2(123, 123), Vector2(5, 123)]), c[2], 1.6, "stroke-opacity=\"0.5\"")
+	return s
+
+
+# Koi pond: teal water with ripples, lily pads and koi in orange, white and gold.
+static func _svg_koi_pond(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(4, 13, 0.9):
+		for k in 3:
+			s += L._place("<circle cx=\"0\" cy=\"0\" r=\"%s\" fill=\"none\" stroke=\"%s\" stroke-width=\"1.8\" stroke-opacity=\"%s\"/>" % [
+				F.f(8.0 + k * 9.0), c[7], F.f(0.32 - k * 0.09)], p[0], p[1], 30)
+	for p: Array in L._scatter(3, 31, 0.8):
+		var r := 13.0 + 7.0 * float(p[2])
+		var pad := "<path d=\"M0 0 L%s %s A%s %s 0 1 1 %s %s Z\" fill=\"%s\" stroke=\"%s\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/>" % [
+			F.f(cos(0.35) * r), F.f(sin(0.35) * r), F.f(r), F.f(r), F.f(cos(-0.35) * r), F.f(sin(-0.35) * r), c[1], F.INK]
+		var veins := ""
+		for k in 5:
+			veins += L._seg(Vector2.ZERO, L._polar(Vector2.ZERO, r * 0.8, 60.0 + k * 55.0))
+		pad += F.line(veins, c[2], 1.1, "stroke-opacity=\"0.7\"")
+		s += L._place(pad, p[0], p[1], r + 3, float(p[2]) * 360.0)
+	var looks := [[c[3], c[7]], [c[7], c[3]], [c[4], c[3]], [c[3], c[6]]]
+	for p: Array in L._scatter(3, 7, 0.95):
+		var look: Array = looks[int(float(p[2]) * 40.0) % looks.size()]
+		var fish := "<path d=\"M-22 0 C -18 -9, 4 -10, 14 -3 L 24 -9 C 22 -3, 22 3, 24 9 L 14 3 C 4 10, -18 9, -22 0 Z\" fill=\"%s\" stroke=\"%s\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/>" % [look[0], F.INK]
+		fish += F.ellipse(Vector2(-4, -1), Vector2(6, 4), look[1], 0.0, 15.0)
+		fish += F.ellipse(Vector2(6, 2), Vector2(3.5, 2.5), look[1], 0.0, -10.0)
+		fish += "<path d=\"M-6 -7 L -2 -13 L 2 -7 Z M-6 7 L -2 13 L 2 7 Z\" fill=\"%s\" stroke=\"%s\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/>" % [look[0], F.INK]
+		fish += F.circle(Vector2(-16, -2.5), 1.6, F.INK)
+		s += L._place(fish, p[0], p[1], 28, float(p[2]) * 360.0)
+	return s
+
+
+# Kintsugi: glazed ceramic mended along its cracks with gold.
+static func _px_kintsugi(u: float, v: float, _x: int, _y: int) -> int:
+	L._voronoi(u, v, 3, 31, 0.9)
+	var edge := L._vd2 - L._vd1
+	var wobble := 0.02 * (L._fbm(u, v, 9, 2, 5) - 0.5)
+	if edge + wobble < 0.07:
+		if edge + wobble < 0.055:
+			return L._px(1, 1.1 + 0.2 * (1.0 - edge / 0.055))
+		return L._px(6, 1.0)  # An ink rim keeps the gold seam crisp.
+	L._voronoi(u, v, 7, 9, 0.85)
+	if L._vd2 - L._vd1 < 0.03 and L._h(L._vid, 5) < 0.4:
+		return L._px(1, 1.0)
+	var glaze := L._fbm(u, v, 4, 3, 17)
+	return L._px(0, 0.9 + 0.12 * glaze)
+
+
+# --- Brazil ---------------------------------------------------------------------------------------
+
+# Football pitch: mown stripes in two greens, blades of grass and chalk marks (a corner arc, a
+# spot or a line) that change from tile to tile. No club or federation marks.
+static func _tile_pitch(c: PackedStringArray, cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	var light := L._mix(cols, 0, 7, 0.14)
+	for k in 4:
+		if k % 2 == 1:
+			s += F.rect(k * 32.0, 0, 32, 128, 0, light)
+	for k in 26:
+		var x := 6.0 + L._h(k, cx * 3 + cy) * 116.0
+		var y := 8.0 + L._h(cy * 5 + 1, k + 9) * 112.0
+		s += F.line("M%s %s l2 -6" % [F.f(x), F.f(y)], c[1], 1.6, "stroke-opacity=\"0.55\"")
+	var chalk := "stroke-opacity=\"0.9\""
+	match cx + cy * 2:
+		0:
+			s += F.line(L._arc(Vector2(10, 10), 22, 0.0, 90.0), c[7], 3.5, chalk)
+		1:
+			s += F.circle(Vector2(64, 64), 5.0, c[7], 0.0, "fill-opacity=\"0.9\"")
+		2:
+			s += F.line("M64 10 V118", c[7], 3.5, chalk)
+		3:
+			s += F.line(L._arc(Vector2(64, 64), 26, 0.0, 359.0), c[7], 3.5, chalk)
+	return s
+
+
+# Plumes: carnival feathers fanning every way, with gold sequins between them.
+static func _svg_plumes(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	var fills := [c[1], c[2], c[3], c[4]]
+	for p: Array in L._scatter(5, 19, 0.9):
+		var col: String = fills[int(float(p[2]) * 97.0) % fills.size()]
+		var feather := "<path d=\"M0 18 C 10 6, 12 -18, 0 -34 C -12 -18, -10 6, 0 18 Z\" fill=\"%s\" stroke=\"%s\" stroke-width=\"2\" stroke-linejoin=\"round\"/>" % [col, F.INK]
+		feather += F.line("M0 24 L0 -26", c[7], 1.8, "stroke-opacity=\"0.85\"")
+		for k in 4:
+			var y := -20.0 + k * 9.0
+			feather += F.line("M0 %s l7 -5 M0 %s l-7 -5" % [F.f(y), F.f(y)], c[7], 1.0, "stroke-opacity=\"0.5\"")
+		s += L._place(feather, p[0], p[1], 36, float(p[2]) * 360.0)
+	for p: Array in L._scatter(9, 41, 0.95):
+		s += L._place(F.circle(Vector2.ZERO, 3.4, c[5], 1.0) + F.circle(Vector2(-1, -1), 1.1, c[7]), p[0], p[1], 5)
+	return s
+
+
+# Calçada: the black-and-white wave mosaic of a seaside promenade, laid in little stones.
+static func _px_calcada(u: float, v: float, _x: int, _y: int) -> int:
+	L._voronoi(u, v, 24, 3, 0.75)
+	var edge := L._vd2 - L._vd1
+	var cu := u - L._voff.x / 24.0
+	var cv := v - L._voff.y / 24.0
+	var dark := fposmod(cv * 4.0 + 0.36 * sin(cu * TAU * 2.0), 1.0) < 0.5
+	if edge < 0.07:
+		return L._px(L._code(0, 6, 2), 0.85)
+	var shade := 0.9 + 0.12 * L._h(L._vid, 7)
+	return L._px(1 if dark else 0, shade)
+
+
+# --- Russia ---------------------------------------------------------------------------------------
+
+# Gzhel: cobalt-blue brushwork on white porcelain, a full-blown rose with leaves and curling tendrils.
+static func _tile_gzhel(c: PackedStringArray, cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	var blue := c[1]
+	var pale := L._mix(cols, 1, 0, 0.55)
+	var o := Vector2(64, 62)
+	var flip := -1.0 if (cx + cy) % 2 == 1 else 1.0
+	# Leaves and tendrils round the flower.
+	for k in 4:
+		var ang := 30.0 + k * 90.0
+		var at := L._polar(o, 34, ang)
+		s += F.ellipse(at, Vector2(14, 6), blue, 0.0, ang + 90.0 * flip)
+		s += F.line(L._seg(L._polar(o, 22, ang), L._polar(o, 44, ang)), pale, 1.6)
+		s += F.line("M%s %s q %s %s %s %s" % [F.f(at.x), F.f(at.y), F.f(8.0 * flip), F.f(-10.0), F.f(16.0 * flip), F.f(-4.0)], blue, 1.8)
+	# The rose: big brushstroke petals, darker towards the heart.
+	for k in 6:
+		var ang := k * 60.0
+		s += F.ellipse(L._polar(o, 15, ang), Vector2(13, 9), pale, 0.0, ang)
+	for k in 5:
+		var ang := 18.0 + k * 72.0
+		s += F.ellipse(L._polar(o, 9, ang), Vector2(9, 6.5), blue, 0.0, ang)
+	s += F.circle(o, 6.5, c[0]) + F.line(L._arc(o, 5.0, 200.0, 520.0), blue, 2.4)
+	# A ring of dots and a fine border, as painted on a plate.
+	for k in 12:
+		s += F.circle(L._polar(o, 52, k * 30.0 + 15.0), 2.2, blue)
+	s += F.line(F.poly([Vector2(6, 6), Vector2(122, 6), Vector2(122, 122), Vector2(6, 122)]), blue, 2.2)
+	return s
+
+
+# Khokhloma: golden vines with curling leaves and clusters of red berries on black lacquer.
+static func _svg_khokhloma(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(3, 23, 0.7):
+		var vine := F.line("M-46 16 C -26 -18, 6 30, 26 -4 S 48 -20, 52 4", c[1], 4.0)
+		for k in 5:
+			var t := -36.0 + k * 20.0
+			var y := 4.0 + 12.0 * sin(t * 0.08)
+			vine += "<path d=\"M%s %s c 6 -12, 16 -12, 18 -4 c -6 4, -12 6, -18 4 Z\" fill=\"%s\" stroke=\"%s\" stroke-width=\"1.2\"/>" % [F.f(t), F.f(y), c[1], F.INK]
+			vine += F.line("M%s %s q -4 -10 4 -16" % [F.f(t + 4.0), F.f(y + 10.0)], c[2], 1.6)
+		s += L._place(vine, p[0], p[1], 56, float(p[2]) * 360.0)
+	for p: Array in L._scatter(4, 7, 0.85):
+		var bunch := ""
+		for k in 6:
+			var at := L._polar(Vector2.ZERO, 6.0 + (k % 2) * 4.0, k * 60.0)
+			bunch += F.circle(at, 5.2, c[3], 1.4) + F.circle(at + Vector2(-1.5, -1.5), 1.4, c[7], 0.0, "fill-opacity=\"0.8\"")
+		s += L._place(bunch, p[0], p[1], 16)
+	return s
+
+
+# --- Malaysia -------------------------------------------------------------------------------------
+
+# Songket: gold thread woven into deep maroon: a border of bamboo-shoot triangles and an eight-point
+# flower in the middle, with gold flecks between.
+static func _tile_songket(c: PackedStringArray, cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	var gold := c[1]
+	var pale := L._mix(cols, 1, 7, 0.35)
+	# Woven ground: fine diagonal gold flecks.
+	for j in 8:
+		for i in 8:
+			if (i + j) % 2 == 0:
+				s += F.rect(8 + i * 14.5, 8 + j * 14.5, 3, 3, 0, gold, 0.0, "fill-opacity=\"0.35\"")
+	# Bamboo-shoot triangles along two edges (alternating per tile).
+	var tri := ""
+	for k in 6:
+		var x := 9.0 + k * 18.5
+		tri += F.path(F.poly([Vector2(x, 122), Vector2(x + 18.5, 122), Vector2(x + 9.25, 100)]), gold, 1.4)
+		tri += F.path(F.poly([Vector2(x + 4.5, 120), Vector2(x + 14, 120), Vector2(x + 9.25, 108)]), c[0])
+	if (cx + cy) % 2 == 1:
+		tri = "<g transform=\"rotate(180 64 64)\">%s</g>" % tri
+	s += tri
+	# The flower: eight gold petals round a star.
+	var o := Vector2(64, 56)
+	for k in 8:
+		s += F.path(F.poly([o, L._polar(o, 30, k * 45.0 - 10.0), L._polar(o, 34, k * 45.0), L._polar(o, 30, k * 45.0 + 10.0)]), gold, 1.4)
+	s += L._star(o, 16, 0.5, 8, pale, 1.4, -90.0) + F.circle(o, 5, c[2], 1.2)
+	s += F.line(F.poly([Vector2(5, 5), Vector2(123, 5), Vector2(123, 123), Vector2(5, 123)]), gold, 2.0)
+	return s
+
+
+# Hibiscus batik: big red flowers with long stamens and leaves on teal, outlined in pale wax lines.
+static func _svg_hibiscus(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(5, 29, 0.9):
+		var leaf := "<path d=\"M0 0 C 8 -10, 24 -10, 30 0 C 24 10, 8 10, 0 0 Z\" fill=\"%s\" stroke=\"%s\" stroke-width=\"1.6\"/>" % [c[3], c[7]]
+		leaf += F.line("M2 0 L28 0", c[7], 1.0, "stroke-opacity=\"0.7\"")
+		s += L._place(leaf, p[0], p[1], 32, float(p[2]) * 360.0)
+	for p: Array in L._scatter(3, 13, 0.75):
+		var flower := ""
+		for k in 5:
+			var ang := k * 72.0 - 90.0
+			var at := L._polar(Vector2.ZERO, 13, ang)
+			flower += "<ellipse cx=\"%s\" cy=\"%s\" rx=\"14\" ry=\"11\" fill=\"%s\" stroke=\"%s\" stroke-width=\"1.8\" transform=\"rotate(%s %s %s)\"/>" % [
+				F.f(at.x), F.f(at.y), c[1], c[7], F.f(ang), F.f(at.x), F.f(at.y)]
+			flower += F.line(L._seg(Vector2.ZERO, L._polar(Vector2.ZERO, 18, ang)), c[2], 1.4, "stroke-opacity=\"0.8\"")
+		flower += F.circle(Vector2.ZERO, 6, c[2])
+		flower += F.line("M0 0 L 16 -20", c[4], 2.4) + F.circle(Vector2(16, -20), 3.2, c[4], 1.0)
+		s += L._place(flower, p[0], p[1], 32, float(p[2]) * 360.0)
+	for p: Array in L._scatter(7, 51, 0.9):
+		s += L._place(F.circle(Vector2.ZERO, 2.2, c[7], 0.0, "fill-opacity=\"0.7\""), p[0], p[1], 4)
+	return s
+
+
+# --- Indonesia ------------------------------------------------------------------------------------
+
+# Kawung: four oval petals meeting in a cross, each with a seed, on a ground of fine dots; the
+# corners join the neighbouring tiles' petals into the classic all-over batik.
+static func _tile_kawung(c: PackedStringArray, cols: Array, _cx: int, _cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	for j in 9:
+		for i in 9:
+			s += F.circle(Vector2(8 + i * 14, 8 + j * 14), 1.1, c[2], 0.0, "fill-opacity=\"0.45\"")
+	var o := Vector2(64, 64)
+	var petal := L._mix(cols, 1, 0, 0.0)
+	for k in 4:
+		var ang := 45.0 + k * 90.0
+		var at := L._polar(o, 26, ang)
+		s += "<ellipse cx=\"%s\" cy=\"%s\" rx=\"25\" ry=\"14\" fill=\"%s\" stroke=\"%s\" stroke-width=\"3\" transform=\"rotate(%s %s %s)\"/>" % [
+			F.f(at.x), F.f(at.y), petal, c[2], F.f(ang), F.f(at.x), F.f(at.y)]
+		s += "<ellipse cx=\"%s\" cy=\"%s\" rx=\"9\" ry=\"5\" fill=\"%s\" stroke=\"%s\" stroke-width=\"1.6\" transform=\"rotate(%s %s %s)\"/>" % [
+			F.f(L._polar(o, 30, ang).x), F.f(L._polar(o, 30, ang).y), c[0], c[2], F.f(ang), F.f(L._polar(o, 30, ang).x), F.f(L._polar(o, 30, ang).y)]
+		s += F.circle(L._polar(o, 30, ang), 2.2, c[3])
+	# Quarter petals at the corners, so tiles join up.
+	for corner: Vector2 in [Vector2(0, 0), Vector2(128, 0), Vector2(0, 128), Vector2(128, 128)]:
+		var ang := rad_to_deg((o - corner).angle())
+		var at := corner + (o - corner).normalized() * 18.0
+		s += "<ellipse cx=\"%s\" cy=\"%s\" rx=\"20\" ry=\"11\" fill=\"%s\" stroke=\"%s\" stroke-width=\"3\" transform=\"rotate(%s %s %s)\"/>" % [
+			F.f(at.x), F.f(at.y), petal, c[2], F.f(ang), F.f(at.x), F.f(at.y)]
+	s += L._star(o, 7, 0.45, 4, c[3], 1.6, 45.0) + F.circle(o, 2.2, c[2])
+	return s
+
+
+# Parang: diagonal bands of flowing blade-like curls, each band edged with a dotted line.
+static func _svg_parang(c: PackedStringArray, _cols: Array) -> String:
+	var spacing := 256.0 / sqrt(2.0) / 4.0
+	var period := 256.0 / sqrt(2.0) / 5.0
+	var body := ""
+	for band in range(-7, 8):
+		var v := band * spacing
+		var fill := c[0] if posmod(band, 2) == 0 else c[4]
+		body += F.rect(-400, v - spacing * 0.5, 800, spacing, 0, fill)
+		body += F.line("M-400 %s H400" % F.f(v + spacing * 0.5), c[2], 2.6)
+		for k in range(-13, 14):
+			var u := k * period
+			body += "<g transform=\"translate(%s %s)\">" % [F.f(u), F.f(v)]
+			body += F.path("M-14 8 C -16 -6, -2 -16, 10 -12 C 2 -8, -4 -2, -2 8 Z", c[1], 1.6)
+			body += F.path("M14 -8 C 16 6, 2 16, -10 12 C -2 8, 4 2, 2 -8 Z", c[3], 1.6)
+			body += F.circle(Vector2(0, 0), 2.4, c[2])
+			body += "</g>"
+		for k in range(-26, 27):
+			body += F.circle(Vector2(k * period * 0.5, v + spacing * 0.5), 1.4, c[7], 0.0, "fill-opacity=\"0.8\"")
+	return "<g transform=\"rotate(45 128 128) translate(128 128)\">%s</g>" % body

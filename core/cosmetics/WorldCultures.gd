@@ -1,0 +1,45 @@
+class_name WorldCultures
+extends RefCounted
+## World Cultures: a family of shop themes, one per country, each a whole look drawn from the
+## country's architecture, nature, patterns, food, toys and festivals. Every design is generic and
+## our own: no flags, landmarks or named buildings, brands, team marks, people or religious figures.
+##
+## A country is a Collections entry ("world_<country>", shown on the shop's World Cultures shelf)
+## whose items carry "collection": "world_<country>" in their own libraries, as every shop item does:
+##   - an interface theme (UiThemes; Settings shows it in the "World" group) with its own OFL font,
+##   - an arena (ArenaLibrary entry; WorldArenas builds its world),
+##   - a board and a territory (CosmeticLibrary, painted with LookPatterns motifs) and chip skins,
+##   - toppers (ToppersLibrary) and table decors (DecorLibrary),
+##   - an ambience (AmbienceFX), a taunt (TauntFX) and a victory finale (FinaleFX),
+##   - a Featured Board (FeaturedBoards) that wears the whole look.
+## tests/WorldCulturesTest checks that every country here has all of that.
+##
+## Adding a country: add its entry here and in Collections.LIST, give it an interface theme, add its
+## items to each library tagged with the collection (an arena recipe in WorldArenas), add its
+## Featured Board, then run WorldCulturesTest, bake the shop pictures and render WorldCultureShots.
+
+## collection slug -> {country, ui_theme, arena, featured}
+const COUNTRIES := {
+	"world_japan": {"country": "Japan", "ui_theme": "shrine_vermilion", "arena": "temple_hill", "featured": "fb_world_japan"},
+	"world_brazil": {"country": "Brazil", "ui_theme": "carnaval", "arena": "carnaval_coast", "featured": "fb_world_brazil"},
+	"world_russia": {"country": "Russia", "ui_theme": "gzhel_winter", "arena": "onion_dome_square", "featured": "fb_world_russia"},
+	"world_malaysia": {"country": "Malaysia", "ui_theme": "kampung", "arena": "kampung_river", "featured": "fb_world_malaysia"},
+	"world_indonesia": {"country": "Indonesia", "ui_theme": "batik", "arena": "island_gates", "featured": "fb_world_indonesia"},
+}
+## Shelf order in the shop and in Settings.
+const ORDER := ["world_japan", "world_brazil", "world_russia", "world_malaysia", "world_indonesia"]
+## Categories every country fills with at least one item of its own.
+const REQUIRED := ["ui_theme", "arena", "board", "territory", "chip", "topper", "decor", "ambience", "taunt", "finale"]
+
+
+static func has(collection: String) -> bool:
+	return COUNTRIES.has(collection)
+
+
+static func country_of(collection: String) -> String:
+	return str(COUNTRIES.get(collection, {}).get("country", ""))
+
+
+## The interface themes of the family, in shelf order (Settings' "World" group).
+static func ui_themes() -> Array:
+	return ORDER.map(func(c: String) -> String: return str(COUNTRIES[c]["ui_theme"]))

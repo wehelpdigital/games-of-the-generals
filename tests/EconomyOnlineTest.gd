@@ -26,7 +26,8 @@ func _ready() -> void:
 	# Daily login reward.
 	await Economy.refresh_daily()
 	check(int(Economy.daily.get("day", 0)) == 1 and not Economy.daily.get("claimed_today", true), "day 1 of the calendar is waiting")
-	check(Economy.should_offer_daily(), "the dashboard would pop the calendar up")
+	check(Economy.should_offer_daily() or str(Economy.get("_popup_shown_on")) == Time.get_date_string_from_system(),
+		"the dashboard pops the calendar up (or just did, when the dashboard got there first)")
 	var claimed := await Economy.claim_daily()
 	check(claimed.ok and int(claimed.data["reward"]["credits"]) == 50, "claiming day 1 pays 50 credits")
 	check(int(ApiManager.user.get("credits", 0)) == start_credits + 50, "the balance updates locally")

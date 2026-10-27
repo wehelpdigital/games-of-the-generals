@@ -84,6 +84,7 @@ var _invite_poll := INVITE_POLL_SECONDS
 var _quick: Dictionary = {}
 ## Unread direct messages by sender id, and the DM thread that's open (its messages are read).
 var dm_unread: Dictionary = {}
+var _dm_seen := {}  # Ids of the direct messages already shown (_emit_dm).
 var open_dm_user := 0
 var _dm_poll := DM_POLL_SECONDS
 var _gifs_enabled: Variant = null  # Asked once: does the server have a GIPHY key?
@@ -461,8 +462,22 @@ func send_dm_gif(user_id: int, gif: Dictionary) -> Dictionary:
 
 func _sent_dm(res: Dictionary) -> Dictionary:
 	if res.ok:
-		direct_message.emit(_payload(res.data, "message"), ApiManager.user)
+		_emit_dm(_payload(res.data, "message"), ApiManager.user)
 	return friendly(res)
+
+
+## Each direct message reaches the sheet once: the reply to sending it and its echo to your devices
+## (which reaches this one too), or a realtime event and the poll, carry the same message id.
+func _emit_dm(message: Dictionary, user: Dictionary) -> bool:
+	var id := int(message.get("id", 0))
+	if id != 0:
+		if _dm_seen.has(id):
+			return false
+		_dm_seen[id] = true
+		if _dm_seen.size() > 300:
+			_dm_seen.erase(_dm_seen.keys()[0])
+	direct_message.emit(message, user)
+	return true
 
 
 ## Marks a friend's messages read (when their thread opens).
@@ -485,12 +500,11 @@ func _on_direct_message(data: Dictionary) -> void:
 	var user: Dictionary = data.get("user") if data.get("user") is Dictionary else {}
 	if message.is_empty() or data.get("echo", false):
 		if not message.is_empty():
-			direct_message.emit(message, user)  # Sent from another of your devices.
+			_emit_dm(message, user)  # Sent from another of your devices (or this one: then it's already shown).
 		return
 	var from := int(message.get("from", 0))
-	if is_blocked(from):
-		return
-	direct_message.emit(message, user)
+	if is_blocked(from) or not _emit_dm(message, user):
+		return  # Blocked, or already here.
 	if from == open_dm_user:
 		mark_dm_read(from)
 		return

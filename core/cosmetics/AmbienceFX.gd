@@ -182,6 +182,9 @@ const STYLES := {
 	"ambience_turkey_stroll": {"name": "Turkey Stroll", "rarity": "common", "season": "thanksgiving", "desc": "Turkeys strut round your rim, pecking as they go, under falling leaves.",
 		"swatch": [Color("8a5a2a"), Color("c8341c"), Color("ffcf3f")]},
 	# World Cultures (WorldCultures).
+	"ambience_lantern_town": {"name": "Pole Lanterns", "rarity": "epic", "collection": "world_vietnam",
+		"desc": "Silk lanterns in red, yellow, green and violet sway from bamboo poles at your corners and along a string across your half while fireflies wander between them.",
+		"swatch": [Color("ff4a3a"), Color("ffc83a"), Color("4ad87a"), Color("b85aff")]},
 	"ambience_krathong_glow": {"name": "Krathong Glow", "rarity": "epic", "collection": "world_thailand",
 		"desc": "Flower lanterns with flickering candles float slowly round your rim while fireflies and little sky lanterns rise into the night.",
 		"swatch": [Color("ffd27a"), Color("ff8ab8"), Color("3f8a3a")]},
@@ -461,6 +464,8 @@ func _ready() -> void:
 			_higantes()
 		"ambience_turkey_stroll":
 			_turkey_stroll()
+		"ambience_lantern_town":
+			_lantern_town()
 		"ambience_krathong_glow":
 			for i in (3 if reduced else 5):
 				var holder := Node3D.new()
@@ -3171,3 +3176,43 @@ func _tick_sky_lantern(actor: Dictionary, t: float, _delta: float) -> void:
 	var u := fposmod(t * 0.07 + float(actor["phase"]) * 0.17, 1.0)
 	node.position = Vector3(float(actor["x"]) + sin(t * 0.6 + float(actor["phase"])) * 0.3, 1.2 + u * 3.6, float(actor["z"]))
 	node.scale = Vector3.ONE * (1.3 * clampf(minf(u, 1.0 - u) * 6.0, 0.0, 1.0))
+
+
+## Lantern Town: a bamboo pole at each corner of the half, hung with silk lanterns that sway, and
+## fireflies.
+func _lantern_town() -> void:
+	var colours := ["ff4a3a", "ffc83a", "4ad87a", "4a8aff", "b85aff", "ff6ab8"]
+	var spots := [Vector2(-RIM_X - 0.35, 0.6), Vector2(RIM_X + 0.35, 0.6), Vector2(-RIM_X - 0.35, RIM_Z + 0.1), Vector2(RIM_X + 0.35, RIM_Z + 0.1)]
+	for n in spots.size():
+		var at: Vector2 = spots[n]
+		add_child(PropKit.model("lantern_pole", [PropKit.pt("7ab84a", ShapeKit.cylinder(0.04, 0.05, 3.2, 6), Vector3(at.x, Board3D.GROUND_Y + 1.6, at.y)),
+			PropKit.pt("7ab84a", ShapeKit.cylinder(0.03, 0.03, 0.8, 6), Vector3(at.x * 0.93, 2.85 + Board3D.GROUND_Y, at.y), Vector3(0, 0, PI / 2.0))]))
+		for k in 2:
+			var colour: String = colours[(n * 2 + k) % colours.size()]
+			var lantern := PropKit.model("silk_lantern_" + colour, [
+				PropKit.pt("1d1736", ShapeKit.cylinder(0.004, 0.004, 0.1, 4), Vector3(0, -0.05, 0), Vector3.ZERO, 0.0),
+				PropKit.pt("e8b43a", ShapeKit.cylinder(0.05, 0.05, 0.03, 10), Vector3(0, -0.11, 0)),
+				PropKit.pt(colour + "|g0.9", ShapeKit.lathe(PackedVector2Array([Vector2(0.05, 0.0), Vector2(0.12, 0.06), Vector2(0.14, 0.14), Vector2(0.12, 0.22), Vector2(0.05, 0.28)]), 8),
+					Vector3(0, -0.41, 0)),
+				PropKit.pt("e8b43a", ShapeKit.cylinder(0.05, 0.05, 0.03, 10), Vector3(0, -0.42, 0)),
+				PropKit.pt(colour, ShapeKit.cylinder(0.006, 0.03, 0.14, 6), Vector3(0, -0.52, 0), Vector3.ZERO, 0.0),
+			])
+			lantern.position = Vector3(at.x * (0.88 + k * 0.06), 2.85 + Board3D.GROUND_Y, at.y)
+			lantern.scale = Vector3.ONE * 1.3
+			_actor(lantern, _tick_hanging, {"phase": n * 1.3 + k, "amount": 0.08})
+	# A string of little lanterns across the half between the far poles.
+	var cord: Array = []
+	var prev := Vector3.ZERO
+	for i in 19:
+		var x := lerpf(-RIM_X - 0.35, RIM_X + 0.35, i / 18.0)
+		var at := Vector3(x, _sag(x) - 0.2, 0.6)
+		if i > 0:
+			cord.append(PropKit.pt("3a2a22", ShapeKit.cylinder(0.008, 0.008, (at - prev).length(), 4), (at + prev) * 0.5,
+				Vector3(0, 0, atan2(at.y - prev.y, at.x - prev.x) - PI / 2.0), 0.0))
+		if i % 2 == 1:
+			cord.append(PropKit.pt(colours[(i / 2) % colours.size()] + "|g1.0", ShapeKit.lathe(PackedVector2Array([Vector2(0.04, 0.0), Vector2(0.1, 0.05),
+				Vector2(0.11, 0.11), Vector2(0.1, 0.17), Vector2(0.04, 0.22)]), 8), at - Vector3(0, 0.3, 0), Vector3.ZERO, 0.01))
+			cord.append(PropKit.pt("e8b43a", ShapeKit.cylinder(0.04, 0.04, 0.02, 8), at - Vector3(0, 0.07, 0), Vector3.ZERO, 0.0))
+		prev = at
+	add_child(PropKit.model("lantern_string", cord))
+	_fireflies()

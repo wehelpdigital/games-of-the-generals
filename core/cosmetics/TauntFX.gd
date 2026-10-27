@@ -183,6 +183,8 @@ const STYLES := {
 	"firecracker_string": {"name": "Firecracker String", "rarity": "rare", "season": "lunar_new_year", "desc": "A string of firecrackers lands and they hop and pop one by one.",
 		"swatch": [Color("e8282e"), Color("ffcf3f"), Color("fff36b")]},
 	# World Cultures (WorldCultures).
+	"hat_frisbee": {"name": "Hat Frisbee", "rarity": "rare", "collection": "world_vietnam", "desc": "A conical leaf hat sails in spinning like a frisbee, skids across their side and wobbles to a stop. WHOOSH!",
+		"swatch": [Color("f0dca0"), Color("c8a868"), Color("e83a6a")]},
 	"elephant_splash": {"name": "Trunk Spray", "rarity": "epic", "collection": "world_thailand", "desc": "A little elephant lands on their side and sprays a fountain of water from its trunk, for the water festival. SPLOOSH!",
 		"swatch": [Color("8a90a8"), Color("4ac8f0"), Color("ff8ab8")]},
 	"ddakji_flip": {"name": "Ddakji Flip", "rarity": "rare", "collection": "world_korea", "desc": "A folded paper tile slams down on their side so hard it flips right over. TTAK!",
@@ -269,6 +271,7 @@ const WORDS := {
 	"hot_chili": ["¡PICA!", Color("ff6a1a")],
 	"ddakji_flip": ["TTAK!", Color("ffffff")],
 	"elephant_splash": ["SPLOOSH!", Color("6fd0ff")],
+	"hat_frisbee": ["WHOOSH!", Color("f0dca0")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -462,6 +465,7 @@ func _land() -> void:
 		"hot_chili": _splat_chili()
 		"ddakji_flip": _splat_ddakji()
 		"elephant_splash": _splat_elephant()
+		"hat_frisbee": _splat_hat()
 	var t := create_tween()
 	t.tween_interval(LINGER)
 	t.tween_callback(_fade_out)
@@ -2157,6 +2161,11 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_takraw(root)
 		"gamelan_gong":
 			_gong_frame(root)
+		"hat_frisbee":
+			_part(root, _cyl(0.0, 0.3, 0.17), Color("e0b45a"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.09, 0.3)
+			_part(root, _torus(0.28, 0.31), Color("8a5a2a"), Vector3(0.0, -0.085, 0.0), Vector3.ZERO, Vector3.ONE, 0.0, 0.3)
+			_part(root, _torus(0.16, 0.18), Color("e83a6a"), Vector3(0.0, -0.035, 0.0), Vector3.ZERO, Vector3.ONE, 0.0, 0.3)
+			_part(root, _torus(0.08, 0.095), Color("a8783a"), Vector3(0.0, 0.03, 0.0), Vector3.ZERO, Vector3.ONE, 0.0, 0.3)
 		"elephant_splash":
 			var toy := ToppersLibrary.create("topper_elephant")
 			toy.position = Vector3(0.0, -0.18, 0.0)
@@ -3447,3 +3456,16 @@ func _splat_elephant() -> void:
 				_particles(spout, 34, _circle_mesh(0.06), [Color("bfeeff"), Color("6fd0ff"), Color("ffffff")], Vector2(1.8, 2.8),
 					{"gravity": Vector3(0.0, -6.0, 0.0), "lifetime": 0.9, "spread": 22.0}))
 	_decal(Color(0.45, 0.8, 1.0, 0.5), 0.36, 8, 5, 0.2, Vector3(0.0, 0.0, 0.5 if target_local.z < 0.0 else -0.5), false, true)
+
+
+func _splat_hat() -> void:
+	_rest_projectile(Basis.IDENTITY, 0.24, 1.6)
+	var dir := Vector3(_rng.randf_range(-1.0, 1.0), 0.0, _rng.randf_range(-1.0, 1.0)).normalized()
+	var skid := create_tween()
+	skid.tween_property(_proj, "position", target_local + dir * 0.5 + Vector3(0.0, 0.24, 0.0), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	skid.parallel().tween_property(_proj, "rotation:y", TAU * 2.0, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	for k in 4:
+		skid.tween_property(_proj, "rotation:z", 0.25 * (1.0 if k % 2 == 0 else -1.0) * (1.0 - k * 0.22), 0.1)
+	skid.tween_property(_proj, "rotation:z", 0.0, 0.1)
+	_particles(target_local + Vector3(0.0, 0.05, 0.0), 10, _circle_mesh(0.04), [Color("e8dcc0"), Color("c8b898")], Vector2(0.6, 1.2), {"spread": 70.0})
+	_decal(Color(0.85, 0.78, 0.6, 0.3), 0.3, 6, 0, 0.1, dir * 0.25, false, false, Vector3(1.6, 1.0, 0.7), atan2(dir.x, dir.z))

@@ -586,6 +586,14 @@ const BOARD_THEMES := {
 		"pattern_colors": [Color("e8b838"), Color("b0202a")], "glow_slots": [1], "glow_energy": 0.25,
 		"sky_top": Color("1a1a40"), "sky_horizon": Color("ff9a5a"), "ambient": Color("e8dcd0"),
 	},
+	"board_lacquer_pearl": {
+		"name": "Pearl Lacquer", "rarity": "epic", "collection": "world_vietnam", "desc": "Deep red-brown lacquer inlaid with pearly blossoms and bamboo sprigs, framed in gold.",
+		"swatch": [Color("5a1a14"), Color("f4f0f8"), Color("e8b43a"), Color("2a0a08")],
+		"frame": Color("2a0a08"), "bed": Color("1a0604"), "tile_a": Color("5a1a14"), "tile_b": Color("501610"),
+		"divider": Color("e8b43a"), "glow": 0.0, "tile_pattern": "lacquer_pearl",
+		"pattern_colors": [Color("f4f0f8"), Color("c8d8f0"), Color("e8b43a")], "glow_slots": [1], "glow_energy": 0.15,
+		"sky_top": Color("3a3070"), "sky_horizon": Color("ffa868"), "ambient": Color("eadcd4"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -996,6 +1004,12 @@ const TERRITORIES := {
 		"swatch": [Color("3aa8a8"), Color("ff8ab8"), Color("4f9a3a")],
 		"tile_a": Color("3aa8a8"), "tile_b": Color("34a0a0"), "pattern": "lotus",
 		"pattern_colors": [Color("ff8ab8"), Color("ffc0d8"), Color("4f9a3a"), Color("ffd23f")],
+	},
+	"territory_karst_bay": {
+		"name": "Karst Bay", "rarity": "rare", "collection": "world_vietnam", "desc": "Jade water, rounded limestone islands crowned in green and little red-sailed junks.",
+		"swatch": [Color("4aa0a0"), Color("8a9a88"), Color("c8402a")],
+		"tile_a": Color("4aa0a0"), "tile_b": Color("449898"), "pattern": "karst_bay",
+		"pattern_colors": [Color("8a9a88"), Color("3a8a4a"), Color("c8402a"), Color("5a3420")],
 	},
 }
 
@@ -1562,6 +1576,14 @@ const PIECE_SKINS := {
 			"pattern": "benjarong", "pattern_colors": [Color("ff8ab8"), Color("ffd23f"), Color("2fa86a"), Color("e0b030")], "pattern_scale": 1.1},
 		"black": {"body": Color("4a1a3a"), "base": Color("e0b030"), "ink": Color("e0b030"), "label": Color("ffffff"), "label_outline": Color("1a0a14"), "shine": 0.8,
 			"pattern": "benjarong", "pattern_colors": [Color("2aa0a0"), Color("ffd23f"), Color("ff8ab8"), Color("e0b030")], "pattern_scale": 1.1},
+	},
+	"pieces_silk_lantern": {
+		"name": "Silk Glow", "rarity": "epic", "collection": "world_vietnam", "desc": "Rows of glowing silk lanterns in every colour, on ochre or on night indigo.",
+		"swatch": [Color("f0c050"), Color("ff4a3a"), Color("1a2a5a"), Color("4ad87a")],
+		"white": {"body": Color("f6d27a"), "base": Color("c8302a"), "ink": Color("c8302a"), "label": Color("221a14"), "label_outline": Color("ffffff"), "shine": 0.5,
+			"pattern": "silk_lanterns", "pattern_colors": [Color("ff4a3a"), Color("4ad87a"), Color("4a8aff"), Color("b85aff"), Color("ff6ab8")], "glow_slots": [1, 2, 3, 4, 5], "glow_energy": 0.25},
+		"black": {"body": Color("1a2a5a"), "base": Color("f0c050"), "ink": Color("f0c050"), "label": Color("ffffff"), "label_outline": Color("0a1028"), "shine": 0.5,
+			"pattern": "silk_lanterns", "pattern_colors": [Color("ff4a3a"), Color("ffc83a"), Color("4ad87a"), Color("b85aff"), Color("ff6ab8")], "glow_slots": [1, 2, 3, 4, 5], "glow_energy": 0.6},
 	},
 }
 

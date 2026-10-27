@@ -204,6 +204,12 @@ const STYLES := {
 		"swatch": [Color("8a5030"), Color("ff3d8a"), Color("2a6ad8")]},
 	"topper_lotus_bowl": {"name": "Lotus Bowl", "rarity": "common", "kind": "object", "collection": "world_thailand", "desc": "A pink lotus standing tall from a white-and-gold water bowl.",
 		"swatch": [Color("ff8ab8"), Color("f6f2ea"), Color("f0b830")]},
+	"topper_hoi_an_lantern": {"name": "Lantern Post", "rarity": "rare", "kind": "object", "collection": "world_vietnam", "desc": "A ribbed red silk lantern with gold caps and a tassel, swaying from its post.",
+		"swatch": [Color("ff4a3a"), Color("e8b43a"), Color("6a4428")]},
+	"topper_conical_hat": {"name": "Conical Hat", "rarity": "common", "kind": "object", "collection": "world_vietnam", "desc": "A woven leaf hat with a pink ribbon, turning on its stand.",
+		"swatch": [Color("f0dca0"), Color("c8a868"), Color("e83a6a")]},
+	"topper_junk": {"name": "Junk Boat", "rarity": "epic", "kind": "object", "collection": "world_vietnam", "desc": "A little wooden junk under three ribbed red sails, rocking at anchor.",
+		"swatch": [Color("5a3420"), Color("c8402a"), Color("3a6a8a")]},
 }
 
 const MAX_SLOTS := 9

@@ -175,6 +175,9 @@ const STYLES := {
 		"desc": "Beach balls bounce across your half under the summer sun.",
 		"swatch": [Color("ffffff"), Color("ff5a5f"), Color("3d8bff"), Color("ffd23f")]},
 	# World Cultures (WorldCultures).
+	"finale_lantern_glow": {"name": "Lantern Glow", "rarity": "epic", "collection": "world_vietnam", "act": "lantern_glow",
+		"desc": "A ring of silk lanterns in every colour lights up round your half one by one and rises gently, glowing over your cheering army.",
+		"swatch": [Color("ff4a3a"), Color("ffc83a"), Color("4ad87a"), Color("b85aff")]},
 	"finale_lantern_release": {"name": "Lantern Flight", "rarity": "epic", "collection": "world_thailand", "act": "lantern_release",
 		"desc": "Glowing paper lanterns lift off from among your army one after another and float up into the night sky.",
 		"swatch": [Color("ffd27a"), Color("ff9a4a"), Color("1a1a40")]},
@@ -2351,3 +2354,28 @@ func _act_lantern_release() -> void:
 		t.tween_property(piece.rig(), "position:y", 0.3, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		t.tween_property(piece.rig(), "position:y", 0.0, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	_rain("sparkle", 24, [Color("fff6c8"), Color("ffd27a"), Color("ff9a4a")], 2.2, 0.12, false, -0.4)
+
+
+func _act_lantern_glow() -> void:
+	var colours := ["ff4a3a", "ffc83a", "4ad87a", "4a8aff", "b85aff", "ff6ab8"]
+	for k in 10:
+		var colour: String = colours[k % colours.size()]
+		var lantern := _prop("finale_silk_lantern_" + colour, [
+			PropKit.pt("e8b43a", ShapeKit.cylinder(0.1, 0.1, 0.05, 10), Vector3(0, 0.3, 0)),
+			PropKit.pt(colour + "|g1.1", ShapeKit.lathe(PackedVector2Array([Vector2(0.1, 0.0), Vector2(0.24, 0.12), Vector2(0.28, 0.28), Vector2(0.24, 0.44), Vector2(0.1, 0.56)]), 8),
+				Vector3(0, -0.28, 0)),
+			PropKit.pt("e8b43a", ShapeKit.cylinder(0.1, 0.1, 0.05, 10), Vector3(0, -0.3, 0)),
+			PropKit.pt(colour, ShapeKit.cylinder(0.01, 0.05, 0.26, 6), Vector3(0, -0.46, 0), Vector3.ZERO, 0.0),
+		])
+		# An arc round the far side of the half (toward the middle line), clear of the camera.
+		var ang := PI + PI * (k + 0.5) / 10.0
+		var rest := _center + Vector3(cos(ang) * 4.4, 2.0 + (k % 2) * 0.4, sin(ang) * 2.4 * _back)
+		lantern.position = rest - Vector3(0.0, 1.0, 0.0)
+		_grow(lantern, 0.1 + k * 0.12, 0.3, Vector3.ONE * 1.3)
+		var t := _tween()
+		t.tween_interval(0.1 + k * 0.12)
+		t.tween_property(lantern, "position", rest + Vector3(0.0, 0.8, 0.0), 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_burst("sparkle", _center + Vector3(0.0, 0.6, 0.0), 40, [Color("fff6c8"), Color("ffd27a"), Color("ff9a4a")], 1.4, 1.0, 1.8, 0.16)
+	for i in _pieces.size():
+		_hop(_pieces[i], 0.5 + (i % 5) * 0.1, 0.35)
+		_hop(_pieces[i], 1.4 + (i % 5) * 0.1, 0.3)

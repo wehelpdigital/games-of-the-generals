@@ -45,7 +45,7 @@ const GROUPS := [
 	{"key": "cute", "label": "Cute", "themes": ["bubblegum", "kawaii", "strawberry"]},
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
-	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf"]},
+	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -53,7 +53,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -1510,6 +1510,42 @@ const THEMES := {
 			"tint_top": Color("1a1410"), "tint_top_a": 0.55, "tint_bottom": Color("3a2a10"),
 			"tint_bottom_a": 0.4, "accent": Color("e0b030"), "accent2": Color("b0202a"),
 			"card": Color("fbf6e6"),
+		},
+	},
+	"hoi_an": {
+		"name": "Lantern Town",
+		"blurb": "Ochre walls, silk-lantern red and river jade.",
+		"desc": "Sunny ochre walls, silk-lantern red, river jade and deep indigo with bold condensed signboard lettering from an old riverside town.",
+		"rarity": "legendary", "collection": "world_vietnam", "swatch": [Color("e8a830"), Color("fff8e6"), Color("c8302a")],
+		"colors": {
+			"ink": Color("221a14"), "paper": Color("fff8e6"), "surface": Color("fffcf2"), "muted": Color("5e5040"),
+			"line": Color("221a14"), "outline": Color("221a14"), "yellow": Color("f0c050"), "red": Color("b8202a"),
+			"silver": Color("e0d6c4"), "focus": Color("1f7a6a"), "glow": Color("fff8e6"), "title": Color("ffd25a"),
+			"title_outline": Color("8a1a18"), "page": Color("f6e4b8"),
+		},
+		"buttons": {
+			"Primary": [Color("c8302a"), Color("fff6dc")], "Secondary": [Color("1f6a5e"), Color("ffffff")],
+			"Accent": [Color("f0c050"), Color("221a14")], "Success": [Color("2a6a3a"), Color("ffffff")],
+			"Danger": [Color("8a1a18"), Color("ffffff")], "Ghost": [Color("fff8e6"), Color("221a14")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "phudu/Phudu-ExtraBold.ttf", "scale": 0.96},
+			"heading": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
+			"body": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 12, "button_border": 3, "button_line": Color("221a14"), "lip": 6,
+			"text_outline": 0, "card_radius": 14, "card_border": 3, "card_shadow": [0.4, Vector2(0, 7), 2],
+			"shadow_color": Color("8a1a18"), "row_radius": 10, "row_border": 2, "row_line": Color("f0d8a0"),
+			"bar_radius": 12, "bar_border": 3, "field_radius": 10, "field_border": 2, "pill_radius": 999,
+			"pill_border": 2, "tip_radius": 10, "title_outline": 12, "title_shadow": [0.6, 5],
+		},
+		"icons": {"family": "lunar", "fill": Color("fff6dc"), "plate": "circle", "plate_fill": Color("c8302a"), "plate_line": Color("221a14")},
+		"dashboard": {
+			"label": "Lantern Town", "deco": "lanterns",
+			"tint_top": Color("c8302a"), "tint_top_a": 0.3, "tint_bottom": Color("fff8e6"),
+			"tint_bottom_a": 0.72, "accent": Color("c8302a"), "accent2": Color("1f6a5e"),
+			"card": Color("fff8e6"),
 		},
 	},
 }

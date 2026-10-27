@@ -20,6 +20,7 @@ const RECIPES := {
 	"hacienda_fiesta": "_hacienda_fiesta",
 	"hanok_palace": "_hanok_palace",
 	"golden_spires": "_golden_spires",
+	"lantern_river": "_lantern_river",
 }
 
 
@@ -1655,3 +1656,137 @@ static func _golden_spires(a: Arena3D) -> void:
 		a._put(bush, ball(), at + Vector3(0, GROUND_Y + 0.5, 0), 0.0, Vector3(1.2, 0.9, 1.2))
 		a._put(bougain, ball(), at + Vector3(0.3, GROUND_Y + 1.1, 0.2), 0.0, Vector3(0.8, 0.5, 0.8))
 	far_hills(a, [a._toon("gs_hill_a", Color("4a7a6a"), 0.0), a._toon("gs_hill_b", Color("5a8a74"), 0.0)], 8, 72.0, 86.0, 8.0, 14.0)
+
+
+## A silk lantern hanging at `at`: a glowing ribbed body in `glow`, gold caps and a tassel.
+static func silk_lantern(a: Arena3D, at: Vector3, s: float, glow: String, gold: String) -> void:
+	a._put(glow, a._lathe(PackedVector2Array([Vector2(0.15, -0.45), Vector2(0.38, -0.25), Vector2(0.45, 0.0), Vector2(0.38, 0.25), Vector2(0.15, 0.45)]), 8), at, 0.0, Vector3.ONE * s)
+	a._put(gold, a._cyl(0.17 * s, 0.17 * s, 0.08 * s, 8), at + Vector3(0, 0.48 * s, 0))
+	a._put(gold, a._cyl(0.17 * s, 0.17 * s, 0.08 * s, 8), at - Vector3(0, 0.48 * s, 0))
+	a._put(glow, a._cyl(0.02 * s, 0.08 * s, 0.4 * s, 5), at - Vector3(0, 0.75 * s, 0))
+
+
+## An old-town shophouse facing the table: ochre walls, dark wood shutters, a balcony with flowers,
+## a tiled roof, and silk lanterns at its door. Returns the eave point where lantern strings tie on.
+static func ochre_house(a: Arena3D, at: Vector3, keys: Dictionary, lamp: String) -> Vector3:
+	var yaw := atan2(at.x, at.z)
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var w := a._rng.randf_range(5.0, 6.5)
+	a._put(keys["wall"], a._box(Vector3(w, 4.6, 5.0)), at + Vector3(0, GROUND_Y + 2.3, 0), yaw)
+	for x: float in [-0.25, 0.25]:
+		a._put(keys["shutter"], a._box(Vector3(w * 0.3, 1.7, 0.12)), a._at(at, hf, hs, Vector3(x * w, 1.0, 2.52)), yaw)
+		a._put(keys["shutter"], a._box(Vector3(w * 0.22, 1.1, 0.12)), a._at(at, hf, hs, Vector3(x * w, 3.3, 2.52)), yaw)
+	a._put(keys["wood"], a._box(Vector3(w, 0.2, 1.4)), a._at(at, hf, hs, Vector3(0, 2.3, 3.1)), yaw)
+	a._put(keys["wood"], a._box(Vector3(w, 0.5, 0.1)), a._at(at, hf, hs, Vector3(0, 2.65, 3.75)), yaw)
+	for k in 5:
+		a._put(keys["flower"], ball(), a._at(at, hf, hs, Vector3(-w * 0.4 + k * w * 0.2, 3.0, 3.6)), 0.0, Vector3(0.45, 0.3, 0.3))
+	a._put(keys["tile"], WorldArenas.roof(w * 0.5 + 0.6, 3.2, [[0.5, 0.4], [1.6, 1.0], [3.2, 1.4]], 0.3), at + Vector3(0, GROUND_Y + 4.6, 0), yaw)
+	for x: float in [-0.35, 0.35]:
+		silk_lantern(a, a._at(at, hf, hs, Vector3(x * w, 1.6, 3.3)), 0.8, lamp, keys["gold"])
+	return a._at(at, hf, hs, Vector3(0, 4.4, 3.0))
+
+
+## A junk under ribbed red sails.
+static func junk_boat(a: Arena3D, at: Vector3, s: float, hull: String, sail: String, rib: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(hull, a._box(Vector3(7.0, 1.4, 2.4) * s), base + Vector3(0, 0.7 * s, 0))
+	a._put(hull, a._box(Vector3(2.0, 1.0, 2.2) * s), base + Vector3(-3.0 * s, 1.6 * s, 0))
+	for k in 3:
+		var x := (-2.0 + k * 2.2) * s
+		var h := (6.0 - absf(k - 1) * 1.5) * s
+		a._put(rib, a._cyl(0.08 * s, 0.1 * s, h, 5), base + Vector3(x, 1.4 * s + h * 0.5, 0))
+		a._put(sail, a._slab(PackedVector2Array([Vector2(-1.4, 0.0), Vector2(1.0, 0.0), Vector2(1.2, h * 0.75 / s), Vector2(-1.0, h * 0.9 / s)]) , 0.1), base + Vector3(x, 1.9 * s, 0.1 * s), 0.0, Vector3.ONE * s)
+		for n in 4:
+			a._put(rib, a._box(Vector3(2.5, 0.08, 0.14) * s), base + Vector3(x, 1.9 * s + (n + 1) * h * 0.18, 0.12 * s))
+
+
+# --- Lantern River (Vietnam) ----------------------------------------------------------------------
+
+static func _lantern_river(a: Arena3D) -> void:
+	# An old riverside town at dusk: ochre shophouses with dark wooden shutters, flower balconies and
+	# tiled roofs, silk lanterns of every colour strung over the water, little boats and floating
+	# paper lanterns, rice paddies to one side, bamboo, and limestone islands rising from the bay
+	# far off with red-sailed junks among them.
+	var keys := {"wall": a._toon("lr_ochre", Color("f0c050"), 0.06), "shutter": a._toon("lr_shutter", Color("4a3424"), 0.03),
+		"wood": a._toon("lr_wood", Color("6a4428"), 0.04), "flower": a._toon("lr_bougain", Color("e83a8a"), 0.03),
+		"tile": a._toon("lr_tile", Color("a8583a"), 0.06), "gold": a._toon("lr_gold", Color("e8b43a"), 0.03)}
+	var lamps := [a._glow("lr_lamp_red", Color("ff4a3a"), 1.5), a._glow("lr_lamp_yellow", Color("ffc83a"), 1.5), a._glow("lr_lamp_green", Color("4ad87a"), 1.4),
+		a._glow("lr_lamp_blue", Color("4a8aff"), 1.4), a._glow("lr_lamp_violet", Color("b85aff"), 1.4), a._glow("lr_lamp_pink", Color("ff6ab8"), 1.4)]
+	# A paved quay round the table.
+	a._put(a._toon("lr_quay", Color("c8bca8"), 0.0), a._cyl(11.0, 11.0, 0.04, 40), Vector3(0, GROUND_Y + 0.02, 0))
+	# The river behind, and the houses on its far bank.
+	var river: Array = []
+	for i in 33:
+		var x := lerpf(-90.0, 90.0, i / 32.0)
+		river.append(Vector3(x, 0.0, -20.0 + 2.5 * sin(x * 0.05)))
+	a._put(a._toon("lr_river", Color("3a6a8a"), 0.0), a._tube(river, 6.0, 6), Vector3(0, GROUND_Y + 0.05, 0), 0.0, Vector3(1.0, 0.012, 1.0))
+	var anchors: Array = []
+	for k in 8:
+		var at := Vector3(-24.5 + k * 7.0, 0, -31.0 + a._rng.randf_range(-1.0, 1.0))
+		anchors.append(ochre_house(a, at, keys, lamps[k % lamps.size()]))
+	for at in a._ring(10, 22.0, 26.0):
+		if a._in_front(at) or at.z < -14.0:
+			continue
+		ochre_house(a, at, keys, lamps[a._rng.randi() % lamps.size()])
+	# Lantern strings over the river from the houses to the quay.
+	var rope := a._toon("lr_rope", Color("3a2a22"), 0.0)
+	for k in anchors.size():
+		var top: Vector3 = anchors[k]
+		var near := Vector3(top.x * 0.55, GROUND_Y + 4.6, -12.0)
+		var pts := a._catenary(top, near, 1.6, 10)
+		a._put(rope, a._tube(pts, 0.03, 3), Vector3.ZERO)
+		for i in range(1, 10, 2):
+			silk_lantern(a, pts[i] + Vector3(0, -0.6, 0), 0.7, lamps[(k + i) % lamps.size()], keys["gold"])
+	for x: float in [-18.0, -6.0, 6.0, 18.0]:
+		a._put(keys["wood"], a._cyl(0.12, 0.15, 4.6, 6), Vector3(x * 0.55 + (2.0 if x > 0.0 else -2.0), GROUND_Y + 2.3, -12.0))
+	# Boats and floating lanterns on the river.
+	var boat := a._toon("lr_boat", Color("6a4428"), 0.05)
+	var boat_trim := a._toon("lr_boat_trim", Color("2a8a6a"), 0.03)
+	for k in 3:
+		var at := Vector3(-14.0 + k * 13.0, 0, -20.0 + a._rng.randf_range(-1.5, 1.5))
+		a._put(boat, a._lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.6, 0.05), Vector2(0.75, 0.5), Vector2(0.0, 0.5)]), 8), at + Vector3(0, GROUND_Y + 0.05, 0),
+			PI / 2.0, Vector3(1.0, 1.0, 4.0))
+		a._put(boat_trim, a._box(Vector3(5.6, 0.14, 1.5)), at + Vector3(0, GROUND_Y + 0.55, 0))
+		a._put(a._toon("lr_canopy", Color("c8a060"), 0.04), a._box(Vector3(1.8, 0.9, 1.3)), at + Vector3(0.6, GROUND_Y + 1.1, 0))
+	for k in 12:
+		var x := a._rng.randf_range(-30.0, 30.0)
+		var at := Vector3(x, GROUND_Y + 0.15, -20.0 + 2.5 * sin(x * 0.05) + a._rng.randf_range(-3.5, 3.5))
+		a._put(keys["shutter"], a._box(Vector3(0.5, 0.15, 0.5)), at)
+		a._put(lamps[k % lamps.size()], a._bead(0.16), at + Vector3(0, 0.22, 0))
+	# Rice paddies and bamboo on the left, palms on the right.
+	var paddy := [a._toon("lr_paddy_a", Color("8ad05a"), 0.0), a._toon("lr_paddy_b", Color("6ab04a"), 0.0), a._toon("lr_paddy_water", Color("6aa8b8"), 0.0)]
+	for i in 3:
+		for j in 3:
+			a._put(paddy[(i + j) % 3], a._box(Vector3(6.0, 0.08, 5.0)), Vector3(-30.0 - i * 6.6, GROUND_Y + 0.05, -2.0 + j * 5.6))
+	var bamboo := a._toon("lr_bamboo", Color("7ab84a"), 0.04)
+	var bamboo_leaf := a._toon("lr_bamboo_leaf", Color("4f9a3a"), 0.04)
+	for k in 14:
+		var at := Vector3(-20.0 + a._rng.randf_range(-3.0, 3.0), 0, 6.0 + a._rng.randf_range(-6.0, 6.0))
+		if a._in_front(at):
+			continue
+		var h := a._rng.randf_range(7.0, 10.0)
+		a._put(bamboo, a._cyl(0.12, 0.15, h, 5), at + Vector3(0, GROUND_Y + h * 0.5, 0), 0.0, Vector3.ONE, Vector3(a._rng.randf_range(-0.1, 0.1), 0, a._rng.randf_range(-0.1, 0.1)))
+		a._put(bamboo_leaf, ball(), at + Vector3(0, GROUND_Y + h, 0), 0.0, Vector3(1.0, 0.6, 1.0))
+	var trunk := a._toon("lr_palm", Color("a8783a"), 0.04)
+	var frond := a._toon("lr_frond", Color("3faa4a"), 0.04)
+	var nut := a._toon("lr_nut", Color("6a4a22"), 0.03)
+	for at in a._arc_ring(6, 24.0, 30.0, -0.3, PI * 0.5):
+		if not a._in_front(at):
+			a._palm(at, a._rng.randf_range(6.5, 8.5), trunk, frond, nut)
+	# Limestone islands far out in the bay, with junks.
+	var karst := [a._toon("lr_karst_a", Color("7a8a7a"), 0.0), a._toon("lr_karst_b", Color("8a9a88"), 0.0)]
+	var jungle := a._toon("lr_jungle", Color("3a7a4a"), 0.0)
+	var bay := a._toon("lr_bay", Color("4a8a9a"), 0.0)
+	a._put(bay, a._box(Vector3(260.0, 0.1, 120.0)), Vector3(0, GROUND_Y + 0.03, -120.0))
+	for k in 9:
+		var at := Vector3(lerpf(-80.0, 80.0, k / 8.0) + a._rng.randf_range(-8.0, 8.0), 0, -60.0 - a._rng.randf_range(0.0, 30.0))
+		var h := a._rng.randf_range(16.0, 30.0)
+		var r := a._rng.randf_range(5.0, 9.0)
+		a._put(karst[k % 2], a._lathe(PackedVector2Array([Vector2(1.0, 0.0), Vector2(0.95, 0.5), Vector2(0.8, 0.85), Vector2(0.45, 1.0), Vector2(0.0, 1.04)]), 9),
+			at + Vector3(0, GROUND_Y, 0), a._rng.randf(), Vector3(r, h, r * 0.8))
+		a._put(jungle, ball(), at + Vector3(0, GROUND_Y + h * 0.95, 0), 0.0, Vector3(r * 0.6, h * 0.12, r * 0.5))
+	var junk_hull := a._toon("lr_junk", Color("5a3420"), 0.05)
+	var junk_sail := a._toon("lr_junk_sail", Color("c8402a"), 0.05)
+	junk_boat(a, Vector3(-22.0, 0, -62.0), 1.2, junk_hull, junk_sail, keys["shutter"])
+	junk_boat(a, Vector3(28.0, 0, -72.0), 1.0, junk_hull, junk_sail, keys["shutter"])

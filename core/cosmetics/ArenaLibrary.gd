@@ -581,6 +581,16 @@ const ARENAS := {
 		"ground": {"pattern": 2, "a": Color("5a9a4a"), "b": Color("4e8a42"), "c": Color("ff8ab8"), "scale": 0.6},
 		"particles": "sky_lanterns",
 	},
+	"lantern_river": {
+		"name": "Lantern River", "rarity": "legendary", "collection": "world_vietnam",
+		"desc": "An old riverside town at dusk: ochre shophouses with dark shutters and flower balconies, silk lanterns of every colour strung over the water, boats and floating lanterns on the river, rice paddies and bamboo, and limestone islands rising from the bay far off with red-sailed junks among them.",
+		"swatch": [Color("f0c050"), Color("ff4a3a"), Color("4a8a9a")],
+		"sky": [Color("3a3070"), Color("ffa868"), Color("8a7a7a")], "ambient": Color("eedcd0"), "ambient_energy": 0.6,
+		"light": Color("ffd8b0"), "light_energy": 0.24,
+		"fog": Color("8a6a7a"), "fog_range": Vector2(55.0, 170.0),
+		"ground": {"pattern": 2, "a": Color("6aa84a"), "b": Color("5e9a42"), "c": Color("ffc83a"), "scale": 0.6},
+		"particles": "fireflies",
+	},
 }
 
 

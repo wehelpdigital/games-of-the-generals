@@ -78,6 +78,8 @@ const LIST := {
 		"blurb": "Korea: curved hanok roofs, painted dancheong in five colours, silk lanterns and a palace gate at dusk."},
 	"world_thailand": {"name": "Lotus & Lanterns", "color": Color("c8941a"),
 		"blurb": "Thailand: temple roofs with golden finials, floating lanterns over a lotus pond, longtail boats and a gentle elephant."},
+	"world_vietnam": {"name": "Silk Lantern River", "color": Color("e05a2a"),
+		"blurb": "Vietnam: silk lanterns over an old river town, junks among limestone karsts, rice paddies and conical hats."},
 	# General looks.
 	"sakura_blossom": {"name": "Cherry Blossom", "color": Color("ff7ab0"),
 		"blurb": "Blossom gardens, paper lanterns and pink petals on the breeze."},

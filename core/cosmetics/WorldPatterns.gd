@@ -9,8 +9,8 @@ const F := preload("res://core/cosmetics/FxSprites.gd")
 const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
-const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai"]
-const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong"]
+const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl"]
+const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns"]
 const PIXEL := ["kintsugi", "calcada"]
 const HALF: Array = []
 
@@ -550,4 +550,61 @@ static func _svg_benjarong(c: PackedStringArray, _cols: Array) -> String:
 			m += F.circle(Vector2.ZERO, 22, "none", 0.0, "stroke=\"%s\" stroke-width=\"1.6\"" % c[4])
 			s += L._place(m, at.x, at.y, 24)
 			s += L._place(L._star(Vector2.ZERO, 5, 0.4, 4, c[4], 0.0, 45.0), at.x + 32.0, at.y, 6)
+	return s
+
+
+# --- Vietnam --------------------------------------------------------------------------------------
+
+# Lacquer and pearl: deep red-brown lacquer inlaid with pearly flowers and a bamboo sprig, framed
+# in a fine gold line.
+static func _tile_lacquer_pearl(c: PackedStringArray, cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	var pearl := c[1]
+	var sheen := L._mix(cols, 1, 2, 0.5)
+	var o := Vector2(64, 64)
+	if (cx + cy) % 2 == 0:
+		for k in 5:
+			var ang := k * 72.0 - 90.0
+			s += F.ellipse(L._polar(o, 15, ang), Vector2(9, 15), pearl if k % 2 == 0 else sheen, 1.2, ang + 90.0)
+		s += F.circle(o, 6, c[3], 1.2)
+		s += F.line("M64 86 Q 60 100 70 114", c[3], 2.2)
+	else:
+		s += F.line("M30 110 Q 44 70 40 22", c[3], 3.2) + F.line("M40 60 L 70 52 M42 40 L 66 30 M36 84 L 60 80", c[3], 2.0)
+		for leaf: Array in [[Vector2(78, 50), -20.0], [Vector2(74, 28), -35.0], [Vector2(66, 78), -10.0], [Vector2(56, 98), 15.0]]:
+			s += F.ellipse(leaf[0], Vector2(13, 4.5), pearl if int(leaf[1]) % 2 == 0 else sheen, 1.0, leaf[1])
+	s += F.line(F.poly([Vector2(6, 6), Vector2(122, 6), Vector2(122, 122), Vector2(6, 122)]), c[3], 1.6)
+	return s
+
+
+# Karst bay: jade water, rounded limestone islands crowned with green, wave lines and red-sailed junks.
+static func _svg_karst_bay(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(6, 5, 0.9):
+		s += L._place(F.line("M-14 0 q 7 -6 14 0 q 7 6 14 0", c[7], 1.6, "stroke-opacity=\"0.55\""), p[0], p[1], 16)
+	for p: Array in L._scatter(3, 37, 0.7):
+		var h := 26.0 + 14.0 * float(p[2])
+		var rock := F.path("M-18 10 C -20 -10, -12 -%s, -2 -%s C 8 -%s, 16 -10, 18 10 Z" % [F.f(h), F.f(h), F.f(h * 0.9)], c[1], 2.0)
+		rock += F.path("M-14 -%s C -8 -%s, 6 -%s, 10 -%s C 4 -%s, -6 -%s, -14 -%s Z" % [F.f(h * 0.62), F.f(h + 4.0), F.f(h + 3.0), F.f(h * 0.7), F.f(h * 0.8), F.f(h * 0.85), F.f(h * 0.62)], c[2], 1.6)
+		rock += F.line("M-20 12 q 10 -4 20 0 q 10 4 20 0", c[7], 1.8)
+		s += L._place(rock, p[0], p[1], h + 8)
+	for p: Array in L._scatter(2, 91, 0.6):
+		var junk := F.path("M-14 6 L 14 6 L 10 12 L -10 12 Z", c[4], 1.4)
+		junk += F.path("M-2 6 L -2 -18 L 10 -14 L 12 4 Z", c[3], 1.4) + F.line("M-2 -12 L 11 -9 M-2 -6 L 11.5 -3", c[6], 1.0)
+		s += L._place(junk, p[0] + 64.0, p[1] + 64.0, 22)
+	return s
+
+
+# Silk lanterns: rows of glowing lanterns in many colours, each ribbed with gold and tasselled.
+static func _svg_silk_lanterns(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	var fills := [c[1], c[2], c[3], c[4], c[5]]
+	for j in 4:
+		for i in 4:
+			var at := Vector2(32 + i * 64 + (32 if j % 2 == 1 else 0), 32 + j * 64)
+			var col: String = fills[(i + j * 2) % fills.size()]
+			var lantern := F.line("M0 -26 V -18", c[6], 1.6) + F.rect(-6, -19, 12, 4, 1, c[7], 1.0)
+			lantern += F.path("M0 -15 C 18 -12, 18 12, 0 15 C -18 12, -18 -12, 0 -15 Z", col, 1.8)
+			lantern += F.line("M0 -15 C 8 -8, 8 8, 0 15 M0 -15 C -8 -8, -8 8, 0 15", c[7], 1.2, "stroke-opacity=\"0.8\"")
+			lantern += F.rect(-5, 14, 10, 3, 1, c[7], 1.0) + F.line("M0 17 V 26", col, 2.2)
+			s += L._place(lantern, at.x, at.y, 30)
 	return s

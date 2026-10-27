@@ -176,6 +176,9 @@ const BOARDS := {
 	"fb_world_thailand": {"name": "Lantern Night", "theme": "world_thailand",
 		"arena": "golden_spires", "board": "board_lai_thai", "territory": "territory_lotus_pond", "chip": "pieces_benjarong", "shape": "shape_lantern", "icons": "safari", "aura": "aura_wish_sparkles", "glow": "glow_firefly_edge", "trail": "trail_flower_path", "kill": "kill_star_shower", "ambience": "ambience_krathong_glow",
 		"toppers": ["topper_longtail_boat", "topper_krathong", "topper_lotus_bowl"]},
+	"fb_world_vietnam": {"name": "River Lights", "theme": "world_vietnam",
+		"arena": "lantern_river", "board": "board_lacquer_pearl", "territory": "territory_karst_bay", "chip": "pieces_silk_lantern", "shape": "shape_lantern", "icons": "ocean", "aura": "aura_enchanted", "glow": "glow_firefly_edge", "trail": "trail_firefly", "kill": "kill_star_shower", "ambience": "ambience_lantern_town",
+		"toppers": ["topper_junk", "topper_hoi_an_lantern", "topper_conical_hat"]},
 }
 
 

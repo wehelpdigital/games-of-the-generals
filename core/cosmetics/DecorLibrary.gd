@@ -579,13 +579,15 @@ static func _disc(color: Variant, r: float, h: float, at: Vector3) -> Dictionary
 	return _cyl(color, r, h, at, 24)
 
 
-## Steam rising off something hot: two puffs above `at`.
+## Steam rising off something hot: a wisp of three small puffs above `at`, one after another, so it
+## never reads as a ball floating over the dish.
 static func _steam(at: Vector3) -> Array:
-	var puff := _c("ffffff", 0.0, 0.0, 0.7)
-	return [
-		{"at": at, "parts": [_ball(puff, 0.05, Vector3.ZERO, -1.0, 0.0)], "anim": {"kind": "steam", "speed": 0.6, "amount": 0.35}},
-		{"at": at + Vector3(0.04, 0, 0.02), "parts": [_ball(puff, 0.04, Vector3.ZERO, -1.0, 0.0)], "anim": {"kind": "steam", "speed": 0.6, "amount": 0.35, "phase": 0.5}},
-	]
+	var puff := _c("ffffff", 0.0, 0.0, 0.6)
+	var wisp := []
+	for k in 3:
+		wisp.append({"at": at + Vector3(0.012 * (k - 1), 0, 0.008 * (k % 2)), "parts": [_ball(puff, 0.03 - k * 0.004, Vector3.ZERO, -1.0, 0.0)],
+			"anim": {"kind": "steam", "speed": 0.5, "amount": 0.3, "phase": k / 3.0}})
+	return wisp
 
 
 ## A flickering flame with its base at `at`.

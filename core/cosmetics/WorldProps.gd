@@ -1437,16 +1437,16 @@ static func _fresh_pasta() -> Dictionary:
 		_p(_c("ffc83a", 0.6), ShapeKit.sphere(0.024, 0.016, 12), Vector3(-0.11, 0.04, -0.05), Basis.IDENTITY, 0.006),
 		_p(_c("fbf6ee", 0.4), ShapeKit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.02, 0.006), Vector2(0.028, 0.022), Vector2(0.026, 0.022), Vector2(0.0, 0.008)]), 14),
 			Vector3(-0.17, 0.02, 0.06), _tilt(Vector3.BACK, 0.4), 0.008),
-		_p(_c("d8a868", 0.3), ShapeKit.cylinder(0.017, 0.017, 0.26, 12), Vector3(-0.02, 0.038, 0.1), _tilt(Vector3.BACK, PI / 2.0)),
-		_p(_c("b8884a", 0.3), ShapeKit.cylinder(0.009, 0.009, 0.05, 8), Vector3(0.135, 0.038, 0.1), _tilt(Vector3.BACK, PI / 2.0)),
-		_p(_c("b8884a", 0.3), ShapeKit.cylinder(0.009, 0.009, 0.05, 8), Vector3(-0.175, 0.038, 0.1), _tilt(Vector3.BACK, PI / 2.0)),
+		_p(_c("d8a868", 0.3), ShapeKit.cylinder(0.017, 0.017, 0.26, 12), Vector3(-0.02, 0.038, 0.1), _tilt(Vector3.BACK, PI / 2.0), 0.008),
+		_p(_c("b8884a", 0.3), ShapeKit.cylinder(0.009, 0.009, 0.05, 8), Vector3(0.135, 0.038, 0.1), _tilt(Vector3.BACK, PI / 2.0), 0.006),
+		_p(_c("b8884a", 0.3), ShapeKit.cylinder(0.009, 0.009, 0.05, 8), Vector3(-0.175, 0.038, 0.1), _tilt(Vector3.BACK, PI / 2.0), 0.006),
 	]
 	for at: Vector3 in [Vector3(0.03, 0.02, 0.0), Vector3(0.12, 0.02, -0.02), Vector3(0.07, 0.02, -0.1)]:
-		parts.append(_p(pasta, ShapeKit.torus(0.014, 0.045, 18, 6), at + Vector3(0, 0.012, 0), Basis.from_scale(Vector3(1.0, 1.4, 1.0))))
+		parts.append(_p(pasta, ShapeKit.torus(0.014, 0.045, 18, 6), at + Vector3(0, 0.012, 0), Basis.from_scale(Vector3(1.0, 1.4, 1.0)), 0.005))
 		parts.append(_p(pasta, ShapeKit.sphere(0.03, 0.022, 12), at + Vector3(0, 0.016, 0), Basis.IDENTITY, 0.0))
 		parts.append(_p(_c("e8c060", 0.3), ShapeKit.torus(0.022, 0.028, 14, 3), at + Vector3(0.004, 0.026, 0.002), _tilt(Vector3.RIGHT, 0.3), 0.0))
 	for at: Vector3 in [Vector3(0.16, 0.0, 0.1), Vector3(0.18, 0.0, 0.05)]:
-		parts.append(_p(_c("e8342c", 0.5), ShapeKit.sphere(0.03, 0.05, 14), at + Vector3(0, 0.045, 0)))
+		parts.append(_p(_c("e8342c", 0.5), ShapeKit.sphere(0.03, 0.05, 14), at + Vector3(0, 0.045, 0), Basis.IDENTITY, 0.008))
 		parts.append(_p(_c("3a8a3a", 0.3), ShapeKit.cylinder(0.0, 0.014, 0.012, 5), at + Vector3(0, 0.074, 0), Basis.IDENTITY, 0.004))
 	parts.append(_limb(_c("3a8a3a", 0.3), Vector3(0.16, 0.078, 0.1), Vector3(0.18, 0.078, 0.05), 0.003, 0.003, 5, 0.004))
 	for k in 3:

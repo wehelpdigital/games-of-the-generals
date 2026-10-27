@@ -2714,7 +2714,7 @@ func _act_dawn_balloons() -> void:
 	# Striped hot-air balloons swell up from among the army and rise into a golden morning sky, their
 	# burners flaring; the pieces jump to wave them off.
 	var looks := [["e8342c", "ffd23f"], ["2a6ad8", "fbf6ea"], ["1a9aa0", "ff8a2a"], ["8a4ad6", "ff7ab0"], ["ffd23f", "e8342c"], ["fbf6ea", "1a9aa0"]]
-	var prof := [Vector2(0.11, 0.0), Vector2(0.26, 0.12), Vector2(0.44, 0.34), Vector2(0.5, 0.58), Vector2(0.46, 0.78), Vector2(0.3, 0.94), Vector2(0.0, 1.0)]
+	var prof := [Vector2(0.1, 0.0), Vector2(0.2, 0.12), Vector2(0.36, 0.34), Vector2(0.45, 0.6), Vector2(0.43, 0.84), Vector2(0.28, 1.02), Vector2(0.0, 1.08)]
 	for k in 6:
 		var look: Array = looks[k]
 		var parts := [PropKit.pt("8a5a30", ShapeKit.box(Vector3(0.16, 0.14, 0.16), 0.02, 0.006), Vector3(0, 0.07, 0)),
@@ -2725,10 +2725,11 @@ func _act_dawn_balloons() -> void:
 			var ang := PI / 4.0 + n * PI / 2.0
 			parts.append(PropKit.pt("3a2a22", ShapeKit.cylinder(0.006, 0.006, 0.18, 3), Vector3(cos(ang) * 0.09, 0.22, sin(ang) * 0.09), Vector3.ZERO, 0.0))
 		var balloon := _prop("finale_balloon_%d" % k, parts)
-		var from := _center + Vector3(-3.8 + k * 1.5, 0.2, randf_range(-1.2, 1.2) * _back)
+		# They lift off just ahead of the army, not among it, so they never fill the view.
+		var from := _center + Vector3(-3.3 + k * 1.3, 0.2, -randf_range(1.6, 2.4) * _back)
 		balloon.position = from
-		_grow(balloon, 0.1 + k * 0.1, 0.4, Vector3.ONE * 1.5)
-		var to := from + Vector3(randf_range(-0.6, 0.6), 3.6 + (k % 3) * 0.6, -1.2 * _back)
+		_grow(balloon, 0.1 + k * 0.1, 0.4, Vector3.ONE * 1.15)
+		var to := from + Vector3(randf_range(-0.6, 0.6), 3.4 + (k % 3) * 0.6, -1.4 * _back)
 		_fly(balloon, func(u: float) -> Vector3: return from.lerp(to, u * u * (3.0 - 2.0 * u)), 0.5 + k * 0.1, 2.0)
 		_after(0.6 + k * 0.1, func() -> void: _burst("sparkle", balloon.position + Vector3(0, 0.4, 0), 10, [Color("fff2b0"), Color("ffb83a")], 1.2, -0.5, 0.7, 0.18))
 	for piece: Piece3D in _pieces:

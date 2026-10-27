@@ -1878,14 +1878,12 @@ static func _moon_gate_garden(a: Arena3D) -> void:
 	var stone := a._toon("mg_stone", Color("a8a8a0"), 0.06)
 	# A court of grey stone round the table.
 	a._put(a._toon("mg_court", Color("cfccc2"), 0.0), a._cyl(11.0, 11.0, 0.04, 40), Vector3(0, GROUND_Y + 0.02, 0))
-	# The white wall with its moon gate.
+	# The white wall with its moon gate, in two long halves so no seam frames the gate.
 	var wz := -19.0
-	var halves: Array = moon_gate_outlines(3.2, 5.0, 2.2)
+	var halves: Array = moon_gate_outlines(25.2, 5.0, 2.2)
 	a._put(wall, a._slab(halves[0], 1.0), Vector3(0, GROUND_Y, wz - 0.5))
 	a._put(wall, a._slab(halves[1], 1.0), Vector3(0, GROUND_Y, wz - 0.5))
 	a._put(stone, a._torus(2.1, 2.45, 32), Vector3(0, GROUND_Y + 2.35, wz + 0.05), 0.0, Vector3(1.0, 1.0, 1.0), Vector3(PI / 2.0, 0, 0))
-	for side: float in [-1.0, 1.0]:
-		a._put(wall, a._box(Vector3(22.0, 5.0, 1.0)), Vector3(side * 14.2, GROUND_Y + 2.5, wz))
 	a._put(coping, a._box(Vector3(51.2, 0.5, 1.6)), Vector3(0, GROUND_Y + 5.25, wz))
 	a._put(tile, a._cyl(0.0, 1.1, 0.7, 4), Vector3(0, GROUND_Y + 5.8, wz), PI / 4.0, Vector3(36.0, 1.0, 1.0))
 	for x: float in [-12.0, 12.0]:

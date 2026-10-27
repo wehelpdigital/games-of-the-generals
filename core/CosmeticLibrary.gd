@@ -675,6 +675,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("0e5a5e")],
 		"sky_top": Color("6aa8e0"), "sky_horizon": Color("ffe8c8"), "ambient": Color("f6eee4"),
 	},
+	"board_llama_weave": {
+		"name": "Llama Weave", "rarity": "epic", "collection": "world_peru", "desc": "Woven squares like a market blanket: bands of little diamonds above and below, and a cream llama with ear tassels on a magenta or turquoise panel.",
+		"swatch": [Color("c8306a"), Color("fdf6ea"), Color("1a8a8a"), Color("f2b42a")],
+		"frame": Color("8a1a42"), "bed": Color("4a1a2a"), "tile_a": Color("fdf6ea"), "tile_b": Color("f8f0e2"),
+		"divider": Color("f2b42a"), "glow": 0.0, "tile_pattern": "llama_weave", "tile_shine": 0.2,
+		"pattern_colors": [Color("c8306a"), Color("f2b42a"), Color("1a8a8a"), Color("e8502a"), Color("4a2a20")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("5a1430")],
+		"sky_top": Color("4a8ae0"), "sky_horizon": Color("e0f0ff"), "ambient": Color("f4f0ea"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1145,6 +1154,12 @@ const TERRITORIES := {
 		"swatch": [Color("a8282a"), Color("f2e6c8"), Color("2a3a7a")],
 		"tile_a": Color("a8282a"), "tile_b": Color("a02428"), "pattern": "kilim",
 		"pattern_colors": [Color("f2e6c8"), Color("2a3a7a"), Color("e0a030"), Color("3a1a14")],
+	},
+	"territory_manta_stripes": {
+		"name": "Manta Stripes", "rarity": "rare", "collection": "world_peru", "desc": "A hand-woven market blanket: bands of red, magenta, orange and turquoise between fine stripes, with rows of little diamonds and a zigzag.",
+		"swatch": [Color("d8302a"), Color("c8306a"), Color("1a8a8a")],
+		"tile_a": Color("d8302a"), "tile_b": Color("d02c28"), "pattern": "manta",
+		"pattern_colors": [Color("c8306a"), Color("f2b42a"), Color("1a8a8a"), Color("f07a2a"), Color("3a1a14")],
 	},
 }
 
@@ -1791,6 +1806,14 @@ const PIECE_SKINS := {
 			"pattern": "hammered", "pattern_colors": [Color("8a8a84")]},
 		"black": {"body": Color("c0603a"), "base": Color("e0b040"), "ink": Color("fff0d0"), "label": Color("ffffff"), "label_outline": Color("3a1408"), "shine": 0.95,
 			"pattern": "hammered", "pattern_colors": [Color("6a2a14")]},
+	},
+	"pieces_alpaca_fleece": {
+		"name": "Alpaca Fleece", "rarity": "epic", "collection": "world_peru", "desc": "Soft curly alpaca wool, every little curl catching the light: creamy white, or warm chocolate brown.",
+		"swatch": [Color("f4ecdc"), Color("6a4a34"), Color("c8306a"), Color("f2b42a")],
+		"white": {"body": Color("f4ecdc"), "base": Color("c8306a"), "ink": Color("2a1420"), "label": Color("2a1420"), "label_outline": Color("ffffff"), "shine": 0.1,
+			"pattern": "fleece", "pattern_colors": [Color("b89e7a")]},
+		"black": {"body": Color("6a4a34"), "base": Color("1a8a8a"), "ink": Color("fff0d8"), "label": Color("ffffff"), "label_outline": Color("2a1408"), "shine": 0.1,
+			"pattern": "fleece", "pattern_colors": [Color("2e1c10")]},
 	},
 }
 

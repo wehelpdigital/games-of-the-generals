@@ -264,6 +264,12 @@ const STYLES := {
 		"swatch": [Color("e6caa4"), Color("8a6a5a"), Color("e8342c")]},
 	"topper_spice_cones": {"name": "Spice Cones", "rarity": "rare", "kind": "object", "collection": "world_turkey", "desc": "Tall cones of paprika, turmeric, saffron, mint and sumac in brass bowls on a little stall under a striped awning.",
 		"swatch": [Color("d8341e"), Color("f0c020"), Color("e0b040")]},
+	"topper_alpaca": {"name": "Alpaca", "rarity": "epic", "kind": "object", "collection": "world_peru", "desc": "A fluffy cream alpaca in a striped woven blanket, with coloured tassels on its ears, nodding hello.",
+		"swatch": [Color("f4ecdc"), Color("c8306a"), Color("f2b42a")]},
+	"topper_reed_boat": {"name": "Reed Boat", "rarity": "rare", "kind": "object", "collection": "world_peru", "desc": "A boat of bound reeds with high curled ends and a reed-mat sail, bobbing on a blue lake by the rushes.",
+		"swatch": [Color("d8b860"), Color("3a8ac8"), Color("c8306a")]},
+	"topper_panpipes": {"name": "Panpipes", "rarity": "rare", "kind": "object", "collection": "world_peru", "desc": "Two rows of cane pipes tied with a woven band, standing in a wooden block with pompom tassels swinging below.",
+		"swatch": [Color("e8cc80"), Color("c8306a"), Color("1a8a8a")]},
 }
 
 const MAX_SLOTS := 9

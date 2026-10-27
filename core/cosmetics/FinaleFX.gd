@@ -232,6 +232,9 @@ const STYLES := {
 	"finale_dawn_balloons": {"name": "Dawn Balloons", "rarity": "epic", "collection": "world_turkey", "act": "dawn_balloons",
 		"desc": "Hot-air balloons in bright stripes rise from among your army into a golden morning sky, their burners flaring, as your pieces jump to wave them off.",
 		"swatch": [Color("e8342c"), Color("ffd23f"), Color("2a6ad8"), Color("ffb860")]},
+	"finale_condor_flight": {"name": "Condor Flight", "rarity": "epic", "collection": "world_peru", "act": "condor_flight",
+		"desc": "A great condor glides in low over the board on wings spread wide, banking this way and that, while your pieces hop and woven-colour confetti falls.",
+		"swatch": [Color("2a2428"), Color("fbfaf6"), Color("c8306a"), Color("4a8ae0")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -2736,3 +2739,56 @@ func _act_dawn_balloons() -> void:
 		_hop(piece, 0.6 + absf(piece.position.x) * 0.04, 0.45)
 		_hop(piece, 1.4 + absf(piece.position.x) * 0.04, 0.35)
 	_rain("sparkle", 30, [Color("fff2b0"), Color("ffd27a"), Color("ff9a5a")], 2.2, 0.16, false, -0.4)
+
+
+func _act_condor_flight() -> void:
+	# A condor glides in low over the far side of the board toward the army on wings spread wide,
+	# banking and beating them slowly; the pieces hop and woven-colour confetti falls.
+	var b := _back
+	var body := _prop("finale_condor", [
+		PropKit.pt("2a2428", ShapeKit.capsule(0.11, 0.5, 12), Vector3.ZERO, Vector3(PI / 2.0, 0.0, 0.0), 0.014),
+		PropKit.pt("fbfaf6", ShapeKit.torus(0.06, 0.11, 14, 6), Vector3(0.0, 0.02, -0.2), Vector3(PI / 2.0, 0.0, 0.0), 0.01),
+		PropKit.pt("d8a090", ShapeKit.sphere(0.07, 0.08, 12), Vector3(0.0, 0.04, -0.3), Vector3.ZERO, 0.01),
+		PropKit.pt("f2e0b0", ShapeKit.cone(0.025, 0.07, 8), Vector3(0.0, 0.03, -0.38), Vector3(-PI / 2.0, 0.0, 0.0), 0.008),
+		PropKit.pt("2a2428", ShapeKit.box(Vector3(0.2, 0.03, 0.18), 0.03, 0.006), Vector3(0.0, 0.0, 0.3), Vector3.ZERO, 0.01),
+	])
+	var wing := PackedVector2Array([Vector2(0.0, -0.18), Vector2(0.5, -0.17), Vector2(0.9, -0.1), Vector2(1.05, 0.0), Vector2(0.98, 0.06), Vector2(1.02, 0.11),
+		Vector2(0.9, 0.13), Vector2(0.93, 0.19), Vector2(0.8, 0.19), Vector2(0.79, 0.25), Vector2(0.62, 0.23), Vector2(0.0, 0.17)])
+	var wings: Array[Node3D] = []
+	for side: float in [-1.0, 1.0]:
+		var pivot := Node3D.new()
+		body.add_child(pivot)
+		var flap := PropKit.model("finale_condor_wing", [PropKit.pt("2a2428", ShapeKit.prism(wing, 0.04, 0.012), Vector3.ZERO, Vector3.ZERO, 0.012),
+			PropKit.pt("fbfaf6", ShapeKit.box(Vector3(0.4, 0.06, 0.045), 0.02, 0.006), Vector3(0.45, -0.07, 0.0), Vector3.ZERO, 0.0)])
+		flap.rotation = Vector3(PI / 2.0, 0.0, 0.0)
+		flap.scale = Vector3(side, 1.0, 1.0)
+		pivot.add_child(flap)
+		pivot.position = Vector3(side * 0.06, 0.04, -0.05)
+		wings.append(pivot)
+	# It glides in over the far side toward the winner, low over the middle of the board, so its
+	# wings show spread wide from above.
+	body.rotation = Vector3(-0.45, PI if b > 0.0 else 0.0, 0.0)
+	var from := _center + Vector3(-1.6, 1.3, -4.0 * b)
+	var to := _center + Vector3(1.4, 2.1, -1.4 * b)
+	body.position = from
+	_grow(body, 0.05, 0.35, Vector3.ONE * 1.3)
+	_fly(body, func(u: float) -> Vector3: return from.lerp(to, u) + Vector3(sin(u * TAU) * 0.5, sin(u * PI) * 0.4, 0.0), 0.2, 2.3)
+	var bank := _tween()
+	bank.tween_interval(0.2)
+	bank.tween_property(body, "rotation:z", 0.3, 0.6).set_trans(Tween.TRANS_SINE)
+	bank.tween_property(body, "rotation:z", -0.3, 1.1).set_trans(Tween.TRANS_SINE)
+	bank.tween_property(body, "rotation:z", 0.0, 0.6).set_trans(Tween.TRANS_SINE)
+	for k in wings.size():
+		var pivot: Node3D = wings[k]
+		var side := -1.0 if k == 0 else 1.0
+		var beat := _tween()
+		beat.tween_interval(0.2)
+		for n in 3:
+			beat.tween_property(pivot, "rotation:z", side * 0.45, 0.32).set_trans(Tween.TRANS_SINE)
+			beat.tween_property(pivot, "rotation:z", -side * 0.25, 0.32).set_trans(Tween.TRANS_SINE)
+		beat.tween_property(pivot, "rotation:z", side * 0.1, 0.3).set_trans(Tween.TRANS_SINE)
+	for piece: Piece3D in _pieces:
+		_hop(piece, 0.4 + (piece.position.x + 4.5) * 0.06, 0.4)
+		_hop(piece, 1.3 + (piece.position.x + 4.5) * 0.06, 0.32)
+	_after(0.6, func() -> void: _burst("leaf", body.position, 8, [Color("2a2428"), Color("4a4448")], 1.0, -0.6, 1.2, 0.2))
+	_rain("square", 36, [Color("c8306a"), Color("f2b42a"), Color("1a8a8a"), Color("f07a2a")], 2.2, 0.15, false, -1.0)

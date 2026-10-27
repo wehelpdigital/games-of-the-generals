@@ -681,6 +681,16 @@ const ARENAS := {
 		"ground": {"pattern": 8, "a": Color("dcc6a6"), "b": Color("d0b896"), "c": Color("9a7e60"), "scale": 0.55},
 		"particles": "",
 	},
+	"andean_terraces": {
+		"name": "Andean Terraces", "rarity": "legendary", "collection": "world_peru",
+		"desc": "An adobe village plaza high in the mountains: earth houses under red clay tiles with painted doors, balconies hung with striped woven blankets, a market laid out on cloths and llamas in ear tassels, and beyond the village green terraces stepping up the slopes, a lake with reed boats and snowy peaks under a deep blue sky.",
+		"swatch": [Color("d8a878"), Color("6aaa48"), Color("c8306a")],
+		"sky": [Color("3a7ad8"), Color("dceeff"), Color("d8c8b0")], "ambient": Color("f4f0ea"), "ambient_energy": 0.64,
+		"light": Color("fff4e4"), "light_energy": 0.26,
+		"fog": Color("e4ecf4"), "fog_range": Vector2(70.0, 200.0),
+		"ground": {"pattern": 8, "a": Color("d4bc9c"), "b": Color("c8b090"), "c": Color("8a7458"), "scale": 0.55},
+		"particles": "",
+	},
 }
 
 

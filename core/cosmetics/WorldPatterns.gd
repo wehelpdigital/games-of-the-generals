@@ -10,10 +10,10 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik"]
+	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
 	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece"]
 const HALF: Array = []
 
 
@@ -1268,3 +1268,90 @@ static func _px_hammered(u: float, v: float, _x: int, _y: int) -> int:
 	if rim < 0.05:
 		return L._px(0, 1.12)
 	return L._px(0, 0.95 + 0.22 * lit)
+
+
+# --- Peru -----------------------------------------------------------------------------------------
+
+# Llama weave: a tile woven like a market blanket: a striped band of little diamonds along the top
+# and the bottom, and between them a coloured panel with a cream llama in a saddle blanket and ear
+# tassels, facing the other way on the next tile.
+static func _tile_llama_weave(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	for top: float in [8.0, 100.0]:
+		s += F.rect(8, top, 112, 4, 0, c[4])
+		s += F.rect(8, top + 16, 112, 4, 0, c[4])
+		for k in 7:
+			var o := Vector2(16.0 + k * 16.0, top + 10.0)
+			s += F.path(F.poly([o + Vector2(0, -5), o + Vector2(6, 0), o + Vector2(0, 5), o + Vector2(-6, 0)]), c[2] if k % 2 == 0 else c[1], 1.2)
+			s += F.circle(o, 1.6, c[5])
+	var flip := -1.0 if (cx + cy) % 2 == 1 else 1.0
+	s += F.rect(8, 30, 112, 68, 0, c[1] if (cx + cy) % 2 == 0 else c[3])
+	for p: Vector2 in [Vector2(20, 42), Vector2(108, 42), Vector2(20, 86), Vector2(108, 86)]:
+		s += F.path(F.poly([p + Vector2(0, -6), p + Vector2(6, 0), p + Vector2(0, 6), p + Vector2(-6, 0)]), c[2], 1.0)
+		s += F.path(F.poly([p + Vector2(0, -2.5), p + Vector2(2.5, 0), p + Vector2(0, 2.5), p + Vector2(-2.5, 0)]), c[5])
+	# The llama: blocky like a woven figure, drawn once in ink a little fatter, then in wool.
+	var shapes := [[-30.0, -6.0, 8.0, 9.0, 4.0], [-26.0, -10.0, 40.0, 20.0, 9.0], [6.0, -32.0, 10.0, 30.0, 4.0], [6.0, -38.0, 20.0, 10.0, 5.0],
+		[8.0, -46.0, 4.0, 10.0, 2.0], [14.0, -45.0, 4.0, 9.0, 2.0], [-22.0, 4.0, 6.0, 24.0, 2.0], [-12.0, 4.0, 6.0, 24.0, 2.0], [2.0, 4.0, 6.0, 24.0, 2.0],
+		[10.0, 4.0, 6.0, 24.0, 2.0]]
+	var g := ""
+	for r: Array in shapes:
+		g += F.rect(r[0], r[1], r[2], r[3], r[4], F.INK, 5.0)
+	for r: Array in shapes:
+		g += F.rect(r[0], r[1], r[2], r[3], r[4], c[7])
+	g += F.rect(-17, -13, 24, 12, 3, c[2], 1.6)
+	g += F.line("M-14 -7 l4 -3 l4 3 l4 -3 l4 3 l4 -3", c[4], 1.8)
+	g += F.circle(Vector2(10, -47), 3.6, c[4], 1.2) + F.circle(Vector2(16, -46), 3.6, c[2], 1.2)
+	g += F.circle(Vector2(20, -34), 1.9, F.INK)
+	s += "<g transform=\"translate(64 70) scale(%s 0.85)\">%s</g>" % [F.f(0.85 * flip), g]
+	return s
+
+
+# Manta stripes: a hand-woven market blanket: broad bands of colour between fine stripes, a row of
+# little diamonds and a zigzag, with the over-and-under grain of the weave.
+static func _px_manta(u: float, v: float, x: int, y: int) -> int:
+	var t := fposmod(v * 4.0, 1.0)
+	var weave := 0.95 + 0.07 * float(((x >> 1) + (y >> 1)) % 2)
+	if t < 0.22:
+		return L._px(0, weave)
+	if t < 0.25:
+		return L._px(1, weave)
+	if t < 0.28:
+		return L._px(2, weave)
+	if t < 0.44:
+		var lx := fposmod(u * 16.0, 1.0) - 0.5
+		var ly := (t - 0.36) / 0.16
+		var d := absf(lx) + absf(ly)
+		if d < 0.14:
+			return L._px(7, weave)
+		if d < 0.34:
+			return L._px(2, weave)
+		return L._px(3, weave)
+	if t < 0.47:
+		return L._px(2, weave)
+	if t < 0.5:
+		return L._px(1, weave)
+	if t < 0.66:
+		var zig := absf(fposmod(u * 24.0, 2.0) - 1.0)
+		var line := absf((t - 0.5) / 0.16 - (0.2 + 0.6 * zig))
+		return L._px(5 if line < 0.18 else 4, weave)
+	if t < 0.69:
+		return L._px(7, weave)
+	if t < 0.86:
+		return L._px(1, weave)
+	if t < 0.89:
+		return L._px(2, weave)
+	var dots := fposmod(u * 32.0, 1.0)
+	return L._px(7 if absf(dots - 0.5) < 0.2 and absf(t - 0.945) < 0.02 else 3, weave)
+
+
+# Alpaca fleece: soft curly wool, each little curl lit on one side, with deeper creases between.
+static func _px_fleece(u: float, v: float, _x: int, _y: int) -> int:
+	L._voronoi(u, v, 11, 53, 0.9)
+	var lit := -L._voff.normalized().dot(L.LIGHT) * clampf(L._vd1 * 3.2, 0.0, 1.0)
+	var rim := L._vd2 - L._vd1
+	if rim < 0.03:
+		return L._px(1, 0.8 + rim * 6.0)
+	var curl := sin(atan2(L._voff.y, L._voff.x) * 2.0 + L._vd1 * 60.0)
+	if curl > 0.75 and L._vd1 > 0.02:
+		return L._px(1, 1.05)
+	return L._px(0, 0.9 + 0.24 * lit)

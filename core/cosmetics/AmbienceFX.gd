@@ -239,6 +239,9 @@ const STYLES := {
 	"ambience_bazaar_lamps": {"name": "Bazaar Lamps", "rarity": "epic", "collection": "world_turkey",
 		"desc": "Mosaic glass lamps in every colour glow and sway over your half, hung from brass posts and strung across it, while sparks of light drift up.",
 		"swatch": [Color("ff4a3a"), Color("4a8aff"), Color("4ad87a"), Color("e0b040")]},
+	"ambience_llama_trek": {"name": "Llama Trek", "rarity": "epic", "collection": "world_peru",
+		"desc": "Llamas in coloured ear tassels and striped packs amble round the edge of your half, stopping now and then to look about, while panpipe notes drift up.",
+		"swatch": [Color("f4ecdc"), Color("8a5a3a"), Color("c8306a"), Color("1a8a8a")]},
 }
 
 
@@ -507,6 +510,8 @@ func _ready() -> void:
 			_sheep_stroll()
 		"ambience_bazaar_lamps":
 			_bazaar_lamps()
+		"ambience_llama_trek":
+			_llama_trek()
 		"ambience_plum_snow":
 			var plum := _fall("petal", false, 40, 0.24, [Color("ffd6e2"), Color("ff7a9a"), Color("e83a5a")], 0.5, Vector3(0.5, 0.0, 0.0), 220.0)
 			plum.tangential_accel_min = -0.5
@@ -3614,3 +3619,32 @@ func _bazaar_lamps() -> void:
 			_actor(lamp, _tick_hanging, {"phase": u * 4.0 + side, "amount": 0.07})
 			n += 1
 	_rising("sparkle", 18, 0.14, [Color("fff2b0"), Color("ffc83a"), Color("ff8a4a")], 0.35, 90.0)
+
+
+## Llama Trek: llamas in ear tassels with striped packs amble round the rim of your half, stopping now
+## and then to look about, while panpipe notes drift up.
+func _llama_trek() -> void:
+	var looks := [["f4ecdc", "c8306a", "f2b42a"], ["8a5a3a", "1a8a8a", "f2b42a"], ["fbfaf6", "e8502a", "1a8a8a"], ["4a3428", "f2b42a", "c8306a"]]
+	for i in 4:
+		var look: Array = looks[i]
+		var wool: String = look[0]
+		var parts := [
+			PropKit.pt(wool, ShapeKit.capsule(0.07, 0.24, 12), Vector3(0, 0.24, 0.0), Vector3(PI / 2.0, 0, 0), 0.012),
+			PropKit.pt(wool, ShapeKit.capsule(0.034, 0.2, 10), Vector3(0, 0.36, -0.1), Vector3(-0.15, 0, 0), 0.01),
+			PropKit.pt(wool, ShapeKit.sphere(0.042, 0.05, 10), Vector3(0, 0.46, -0.125), Vector3.ZERO, 0.01),
+			PropKit.pt(wool, ShapeKit.sphere(0.026, 0.03, 8), Vector3(0, 0.448, -0.165), Vector3.ZERO, 0.008),
+			PropKit.pt("2a2428", ShapeKit.sphere(0.008, -1.0, 6), Vector3(0.026, 0.47, -0.145), Vector3.ZERO, 0.0),
+			PropKit.pt("2a2428", ShapeKit.sphere(0.008, -1.0, 6), Vector3(-0.026, 0.47, -0.145), Vector3.ZERO, 0.0),
+			PropKit.pt(wool, ShapeKit.sphere(0.03, -1.0, 8), Vector3(0, 0.28, 0.14), Vector3.ZERO, 0.008),
+			PropKit.pt(look[1], ShapeKit.box(Vector3(0.17, 0.022, 0.13), 0.006, 0.002), Vector3(0, 0.315, 0.0), Vector3.ZERO, 0.008),
+		]
+		for side: float in [-1.0, 1.0]:
+			parts.append(PropKit.pt(wool, ShapeKit.cone(0.012, 0.05, 6), Vector3(side * 0.02, 0.51, -0.115), Vector3.ZERO, 0.006))
+			parts.append(PropKit.pt(look[2], ShapeKit.sphere(0.016, -1.0, 8), Vector3(side * 0.024, 0.54, -0.115), Vector3.ZERO, 0.005))
+			parts.append(PropKit.pt(look[1], ShapeKit.box(Vector3(0.026, 0.08, 0.1), 0.006, 0.002), Vector3(side * 0.085, 0.25, 0.0), Vector3.ZERO, 0.008))
+			parts.append(PropKit.pt(look[2], ShapeKit.box(Vector3(0.028, 0.016, 0.102), 0.004, 0.001), Vector3(side * 0.085, 0.24, 0.0), Vector3.ZERO, 0.0))
+		for k in 4:
+			parts.append(PropKit.pt(wool, ShapeKit.cylinder(0.014, 0.012, 0.17, 6), Vector3((k % 2 - 0.5) * 0.08, 0.085, (k / 2 - 0.5) * 0.16), Vector3.ZERO, 0.006))
+		var node := PropKit.model("trek_llama_%d" % i, parts)
+		_actor(node, _tick_sheep, {"speed": 0.22, "offset": 3.4 - i * 1.4, "phase": i * 1.9})
+	_rising("note", 10, 0.16, [Color("c8306a"), Color("1a8a8a"), Color("f2b42a")], 0.3)

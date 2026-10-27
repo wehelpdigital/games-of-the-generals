@@ -39,9 +39,10 @@ const COUNTRIES := {
 	"world_netherlands": {"country": "Netherlands", "ui_theme": "delft_blue", "arena": "windmill_canal", "featured": "fb_world_netherlands"},
 	"world_ireland": {"country": "Ireland", "ui_theme": "emerald_isle", "arena": "emerald_hills", "featured": "fb_world_ireland"},
 	"world_turkey": {"country": "Türkiye", "ui_theme": "iznik", "arena": "balloon_valley", "featured": "fb_world_turkey"},
+	"world_peru": {"country": "Peru", "ui_theme": "andean_loom", "arena": "andean_terraces", "featured": "fb_world_peru"},
 }
 ## Shelf order in the shop and in Settings.
-const ORDER := ["world_japan", "world_brazil", "world_russia", "world_malaysia", "world_indonesia", "world_india", "world_mexico", "world_korea", "world_thailand", "world_vietnam", "world_china", "world_italy", "world_france", "world_spain", "world_uk", "world_germany", "world_netherlands", "world_ireland", "world_turkey"]
+const ORDER := ["world_japan", "world_brazil", "world_russia", "world_malaysia", "world_indonesia", "world_india", "world_mexico", "world_korea", "world_thailand", "world_vietnam", "world_china", "world_italy", "world_france", "world_spain", "world_uk", "world_germany", "world_netherlands", "world_ireland", "world_turkey", "world_peru"]
 ## Categories every country fills with at least one item of its own.
 const REQUIRED := ["ui_theme", "arena", "board", "territory", "chip", "topper", "decor", "ambience", "taunt", "finale"]
 

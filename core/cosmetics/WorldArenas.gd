@@ -30,6 +30,7 @@ const RECIPES := {
 	"windmill_canal": "_windmill_canal",
 	"emerald_hills": "_emerald_hills",
 	"balloon_valley": "_balloon_valley",
+	"andean_terraces": "_andean_terraces",
 }
 
 
@@ -3288,3 +3289,204 @@ static func _balloon_valley(a: Arena3D) -> void:
 	for k in 10:
 		var at := Vector3(lerpf(-40.0, 40.0, k / 9.0) + a._rng.randf_range(-3.0, 3.0), a._rng.randf_range(3.0, 9.0), -36.0 - a._rng.randf_range(0.0, 28.0))
 		hot_air_balloon(a, at + Vector3(0, GROUND_Y, 0), a._rng.randf_range(0.9, 1.3), envelope[k % envelope.size()], basket, keys["cord"])
+
+
+## A terraced hillside: green fields held up by grey stone walls, climbing toward the back, each step
+## a little narrower; `steps` terraces of `rise` from a base radius `r`, squashed front to back.
+static func terraces(a: Arena3D, at: Vector3, r: float, steps: int, rise: float, wall: String, fields: Array, squash := 0.8) -> void:
+	for k in steps:
+		var rr := r * (1.0 - float(k) / (steps + 1.5))
+		var c := at + Vector3(0, GROUND_Y + k * rise, -k * r * 0.05)
+		a._put(wall, a._cyl(rr, rr * 1.03, rise, 20), c + Vector3(0, rise * 0.5, 0), 0.0, Vector3(1.0, 1.0, squash))
+		a._put(fields[k % fields.size()], a._cyl(rr - 0.4, rr - 0.4, 0.14, 20), c + Vector3(0, rise + 0.07, 0), 0.0, Vector3(1.0, 1.0, squash))
+
+
+## A snowy peak: a cone of rock with a wider cone of snow over its top.
+static func snowy_peak(a: Arena3D, at: Vector3, h: float, r: float, rock: String, snow: String) -> void:
+	var yaw := a._rng.randf() * TAU
+	a._put(rock, a._cyl(0.0, r, h, 9), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw)
+	a._put(snow, a._cyl(0.0, r * 0.46, h * 0.4, 9), at + Vector3(0, GROUND_Y + h * 0.8 + 0.1, 0), yaw)
+
+
+## An Andean adobe house facing along `yaw`: earth walls on a stone footing under a red clay-tile
+## roof, a painted door and shuttered windows; a two-storey one has a wooden balcony hung with
+## striped woven blankets.
+static func adobe_house(a: Arena3D, at: Vector3, yaw: float, w: float, keys: Dictionary, wall: String, door: String, blankets: Array, tall: bool) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var d := 4.4
+	var front := d * 0.5
+	var h := 5.4 if tall else 3.4
+	a._put(keys["stone"], a._box(Vector3(w + 0.16, 0.8, d + 0.16)), at + Vector3(0, GROUND_Y + 0.4, 0), yaw)
+	a._put(wall, a._box(Vector3(w, h, d)), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw)
+	a._put(keys["tile"], roof(w * 0.5 + 0.55, front + 0.6, [[0.3, 0.45], [front + 0.6, 1.5]]), at + Vector3(0, GROUND_Y + h, 0), yaw)
+	a._put(keys["tile_dark"], a._box(Vector3(w - d + 0.6, 0.2, 0.3)), at + Vector3(0, GROUND_Y + h + 1.55, 0), yaw)
+	a._put(door, a._box(Vector3(1.1, 2.1, 0.14)), a._at(at, hf, hs, Vector3(-w * 0.18, 1.05, front + 0.02)), yaw)
+	a._put(keys["frame"], a._box(Vector3(1.3, 0.18, 0.18)), a._at(at, hf, hs, Vector3(-w * 0.18, 2.15, front + 0.04)), yaw)
+	var wx := w * 0.22
+	a._put(keys["glass"], a._box(Vector3(0.8, 0.9, 0.12)), a._at(at, hf, hs, Vector3(wx, 1.7, front + 0.02)), yaw)
+	for side: float in [-1.0, 1.0]:
+		a._put(door, a._box(Vector3(0.42, 0.95, 0.12)), a._at(at, hf, hs, Vector3(wx + side * 0.63, 1.7, front + 0.05)), yaw)
+	a._put(keys["frame"], a._box(Vector3(1.0, 0.14, 0.24)), a._at(at, hf, hs, Vector3(wx, 1.18, front + 0.08)), yaw)
+	if not tall:
+		# A blanket airing over a cord along the front.
+		a._put(blankets[0][0], a._box(Vector3(1.3, 1.0, 0.06)), a._at(at, hf, hs, Vector3(w * 0.42, 2.2, front + 0.25)), yaw)
+		for k in 3:
+			a._put(blankets[0][1 + k % 2], a._box(Vector3(1.32, 0.12, 0.08)), a._at(at, hf, hs, Vector3(w * 0.42, 1.9 + k * 0.28, front + 0.25)), yaw)
+		return
+	# The balcony upstairs, its rail hung with woven blankets.
+	var bw := w * 0.7
+	a._put(keys["wood"], a._box(Vector3(bw, 0.18, 1.0)), a._at(at, hf, hs, Vector3(0, 3.2, front + 0.5)), yaw)
+	a._put(keys["wood"], a._box(Vector3(bw, 0.14, 0.14)), a._at(at, hf, hs, Vector3(0, 4.2, front + 0.95)), yaw)
+	for k in 7:
+		a._put(keys["wood"], a._box(Vector3(0.1, 0.9, 0.1)), a._at(at, hf, hs, Vector3(-bw * 0.5 + 0.1 + k * (bw - 0.2) / 6.0, 3.75, front + 0.95)), yaw)
+	for k in 3:
+		var bx := (k - 1) * bw * 0.32
+		var look: Array = blankets[k % blankets.size()]
+		a._put(look[0], a._box(Vector3(bw * 0.28, 1.6, 0.06)), a._at(at, hf, hs, Vector3(bx, 3.45, front + 1.04)), yaw)
+		for n in 4:
+			a._put(look[1 + n % 2], a._box(Vector3(bw * 0.28 + 0.02, 0.12, 0.08)), a._at(at, hf, hs, Vector3(bx, 2.85 + n * 0.36, front + 1.04)), yaw)
+	a._put(keys["glass"], a._box(Vector3(0.8, 1.2, 0.12)), a._at(at, hf, hs, Vector3(0, 4.3, front + 0.02)), yaw)
+
+
+## A llama standing at `at` facing `yaw`: long legs, a woolly body, a tall neck and banana ears with
+## coloured tassels, and a striped blanket on its back.
+static func field_llama(a: Arena3D, at: Vector3, yaw: float, s: float, wool: String, keys: Dictionary) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var base := at + Vector3(0, GROUND_Y, 0)
+	for k in 4:
+		a._put(wool, a._cyl(0.07 * s, 0.06 * s, 0.9 * s, 5), base + turn * Vector3((k % 2 - 0.5) * 0.36, 0.45, (k / 2 - 0.5) * 0.72) * s)
+	a._put(wool, a._bead(0.45 * s), base + turn * Vector3(0, 1.05, 0) * s, yaw, Vector3(0.85, 0.72, 1.3))
+	a._put(wool, a._cyl(0.13 * s, 0.17 * s, 1.0 * s, 6), base + turn * Vector3(0, 1.6, 0.42) * s, yaw, Vector3.ONE, Vector3(0.18, 0, 0))
+	a._put(wool, a._bead(0.19 * s), base + turn * Vector3(0, 2.12, 0.58) * s, yaw, Vector3(0.85, 0.85, 1.45))
+	a._put(wool, a._bead(0.22 * s), base + turn * Vector3(0, 1.15, -0.55) * s, yaw, Vector3(0.7, 0.8, 0.7))
+	for side: float in [-1.0, 1.0]:
+		a._put(wool, a._cyl(0.0, 0.06 * s, 0.26 * s, 4), base + turn * Vector3(side * 0.09, 2.36, 0.5) * s)
+		a._put(keys["tassel_a"] if side < 0.0 else keys["tassel_b"], a._bead(0.08 * s), base + turn * Vector3(side * 0.1, 2.5, 0.5) * s)
+	a._put(keys["blanket"], a._box(Vector3(0.82, 0.08, 0.6) * s), base + turn * Vector3(0, 1.36, -0.05) * s, yaw)
+	a._put(keys["tassel_b"], a._box(Vector3(0.84, 0.09, 0.12) * s), base + turn * Vector3(0, 1.37, -0.05) * s, yaw)
+
+
+## A reed boat: two fat bundles of reeds whose ends curl up high, bound with cord.
+static func reed_boat(a: Arena3D, at: Vector3, yaw: float, s: float, reed: String, cord: String) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	for side: float in [-1.0, 1.0]:
+		var pts: Array = []
+		for i in 9:
+			var t := (i / 8.0) * 2.0 - 1.0
+			pts.append(at + turn * Vector3(side * 0.42, 0.25 + 1.6 * pow(absf(t), 3.0), t * 3.0) * s)
+		a._put(reed, a._tube(pts, 0.42 * s, 7, 1.0), Vector3(0, GROUND_Y, 0))
+	for k in 5:
+		var z := (k - 2) * 1.1
+		a._put(cord, a._box(Vector3(1.75, 0.16, 0.12) * s), at + turn * Vector3(0, 0.55, z) * s + Vector3(0, GROUND_Y, 0), yaw)
+
+
+## A market stall of woven cloth facing along `yaw`: four poles under a striped awning, blankets
+## hanging along the back rail and a counter piled with folded cloths in every colour.
+static func textile_stall(a: Arena3D, at: Vector3, yaw: float, keys: Dictionary, blankets: Array) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var w := 5.2
+	var d := 2.4
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			a._put(keys["wood"], a._cyl(0.09, 0.11, 3.2 - (0.3 if sz > 0.0 else 0.0), 6), a._at(at, hf, hs, Vector3(sx * w * 0.5, 1.6 - (0.15 if sz > 0.0 else 0.0), sz * d * 0.5)))
+	var stripes := 10
+	for k in stripes:
+		var x := -w * 0.5 + (k + 0.5) * w / stripes
+		var look: Array = blankets[(k / 2) % blankets.size()]
+		a._put(look[0] if k % 2 == 0 else keys["cream"], a._box(Vector3(w / stripes, 0.08, d + 0.7)), a._at(at, hf, hs, Vector3(x, 3.1, 0.0)), yaw, Vector3.ONE, Vector3(-0.14, 0, 0))
+	a._put(keys["wood"], a._box(Vector3(w, 0.12, 0.12)), a._at(at, hf, hs, Vector3(0, 2.6, -d * 0.5)), yaw)
+	for k in 4:
+		var look: Array = blankets[k % blankets.size()]
+		var bx := -w * 0.5 + 0.7 + k * (w - 1.4) / 3.0
+		a._put(look[0], a._box(Vector3(1.05, 1.8, 0.06)), a._at(at, hf, hs, Vector3(bx, 1.65, -d * 0.5 + 0.05)), yaw)
+		for n in 4:
+			a._put(look[1 + n % 2], a._box(Vector3(1.07, 0.12, 0.08)), a._at(at, hf, hs, Vector3(bx, 1.0 + n * 0.4, -d * 0.5 + 0.05)), yaw)
+	a._put(keys["wood"], a._box(Vector3(w * 0.9, 0.9, 0.8)), a._at(at, hf, hs, Vector3(0, 0.45, d * 0.5 - 0.4)), yaw)
+	for k in 5:
+		for j in 3:
+			var look: Array = blankets[(k + j) % blankets.size()]
+			a._put(look[j % 3], a._box(Vector3(0.72, 0.13, 0.55)), a._at(at, hf, hs, Vector3(-w * 0.36 + k * w * 0.18, 0.97 + j * 0.14, d * 0.5 - 0.4)), yaw + (j - 1) * 0.08)
+
+
+# --- Andean Terraces (Peru) -----------------------------------------------------------------------
+
+static func _andean_terraces(a: Arena3D) -> void:
+	# An adobe village plaza high in the mountains: earth houses under red clay tiles with painted
+	# doors and shutters, balconies hung with striped woven blankets and a market laid out on cloths,
+	# llamas in ear tassels, and beyond the village green terraces stepping up the slopes, a lake with
+	# reed boats and snowy peaks against a deep blue sky.
+	var keys := {"stone": a._toon("at_stone", Color("8a8478"), 0.05), "tile": a._toon("at_tile", Color("c0583a"), 0.06),
+		"tile_dark": a._toon("at_tile_dark", Color("9a4030"), 0.04), "frame": a._toon("at_frame", Color("6a4a30"), 0.03),
+		"wood": a._toon("at_wood", Color("7a5034"), 0.03), "glass": a._toon("at_glass", Color("2a2630"), 0.0)}
+	var walls := [a._toon("at_adobe", Color("d8a878"), 0.06), a._toon("at_plaster", Color("f2ead8"), 0.06), a._toon("at_ochre", Color("e8b860"), 0.06)]
+	var doors := [a._toon("at_door_blue", Color("2a6ab8"), 0.03), a._toon("at_door_green", Color("2a8a6a"), 0.03), a._toon("at_door_teal", Color("1a8a9a"), 0.03)]
+	var magenta := a._toon("at_magenta", Color("c8306a"), 0.0)
+	var red := a._toon("at_red", Color("d8302a"), 0.0)
+	var gold := a._toon("at_gold", Color("f2b42a"), 0.0)
+	var teal := a._toon("at_teal", Color("1a8a8a"), 0.0)
+	var orange := a._toon("at_orange", Color("f07a2a"), 0.0)
+	var blankets := [[red, gold, teal], [magenta, orange, gold], [teal, magenta, gold], [orange, red, teal]]
+	var n := 0
+	for at in a._ring(10, 22.0, 25.0):
+		if a._in_front(at) or at.z < -16.0:
+			continue
+		adobe_house(a, at, atan2(at.x, at.z), a._rng.randf_range(6.0, 7.4), keys, walls[n % walls.size()], doors[n % doors.size()], blankets.slice(n % 2, n % 2 + 3), n % 2 == 0)
+		n += 1
+	# The market: woven cloths laid out with heaps of potatoes, corn and fruit.
+	var heaps := [a._toon("at_potato_purple", Color("6a3a6a"), 0.03), a._toon("at_potato_gold", Color("e8c060"), 0.03), a._toon("at_corn", Color("f0d040"), 0.03),
+		a._toon("at_potato_red", Color("b8483a"), 0.03), a._toon("at_lime", Color("8ac040"), 0.03)]
+	for k in 6:
+		var ang := PI * 1.15 + k * PI * 0.7 / 5.0
+		var at := Vector3(cos(ang), 0, sin(ang)) * 16.0
+		var look: Array = blankets[k % blankets.size()]
+		a._put(look[0], a._box(Vector3(2.6, 0.04, 1.8)), at + Vector3(0, GROUND_Y + 0.02, 0), -ang)
+		a._put(look[1], a._box(Vector3(2.62, 0.045, 0.2)), at + Vector3(0, GROUND_Y + 0.022, 0), -ang)
+		for j in 3:
+			var off := Vector3(cos(-ang), 0, -sin(-ang)) * (j - 1) * 0.8
+			a._put(heaps[(k + j) % heaps.size()], a._cyl(0.1, 0.45, 0.45, 8), at + off + Vector3(0, GROUND_Y + 0.26, 0))
+			a._put(heaps[(k + j) % heaps.size()], ball(), at + off + Vector3(0, GROUND_Y + 0.5, 0), 0.0, Vector3(0.3, 0.2, 0.3))
+	# Stalls of woven cloth behind the market.
+	keys["cream"] = a._toon("at_cream", Color("fbf4e4"), 0.0)
+	for at: Vector3 in [Vector3(-6.5, 0, -20.0), Vector3(6.5, 0, -20.0)]:
+		textile_stall(a, at, atan2(at.x, at.z), keys, blankets)
+	# Llamas about the plaza, and a few up on the terraces.
+	var wools := [a._toon("at_wool_cream", Color("f4ecdc"), 0.04), a._toon("at_wool_brown", Color("8a5a3a"), 0.04), a._toon("at_wool_white", Color("fbfaf6"), 0.04),
+		a._toon("at_wool_dark", Color("4a3428"), 0.04)]
+	var trim := [{"tassel_a": magenta, "tassel_b": gold, "blanket": teal}, {"tassel_a": red, "tassel_b": teal, "blanket": magenta},
+		{"tassel_a": orange, "tassel_b": magenta, "blanket": red}]
+	var spots := [Vector3(-17.5, 0, 3.0), Vector3(18.0, 0, 5.0), Vector3(-15.0, 0, -12.0), Vector3(14.5, 0, -13.5), Vector3(-26.0, 0, -9.0), Vector3(27.0, 0, -6.0),
+		Vector3(0.5, 0, -16.5), Vector3(-11.5, 0, -16.0), Vector3(12.0, 0, -17.0)]
+	for k in spots.size():
+		field_llama(a, spots[k], a._rng.randf() * TAU, a._rng.randf_range(1.1, 1.3), wools[k % wools.size()], trim[k % trim.size()])
+	# Molle trees with feathery crowns round the plaza.
+	var bark := a._toon("at_bark", Color("6a5040"), 0.04)
+	var crowns := [a._toon("at_leaf_a", Color("5a9a48"), 0.05), a._toon("at_leaf_b", Color("6aa852"), 0.05)]
+	for at: Vector3 in [Vector3(-21.0, 0, -6.0), Vector3(21.0, 0, -9.0), Vector3(-15.0, 0, -21.0), Vector3(15.5, 0, -22.0)]:
+		a._round_tree(at, 1.6, bark, crowns)
+	# Green terraces climbing the slopes behind the village, and up the sides.
+	var wall := a._toon("at_terrace_wall", Color("9a9284"), 0.05)
+	var fields := [a._toon("at_field_a", Color("6aaa48"), 0.0), a._toon("at_field_b", Color("7ab852"), 0.0), a._toon("at_field_c", Color("5a9a40"), 0.0),
+		a._toon("at_field_d", Color("a8b85a"), 0.0)]
+	terraces(a, Vector3(-16.0, 0, -44.0), 20.0, 8, 1.15, wall, fields, 0.7)
+	terraces(a, Vector3(18.0, 0, -48.0), 22.0, 8, 1.15, wall, fields, 0.7)
+	terraces(a, Vector3(-46.0, 0, -18.0), 16.0, 6, 1.15, wall, fields, 0.9)
+	terraces(a, Vector3(48.0, 0, -22.0), 17.0, 6, 1.15, wall, fields, 0.9)
+	# A lake off to the side with reed boats drawn up by the shore.
+	var water := a._toon("at_lake", Color("3a8ac8"), 0.0)
+	a._put(water, a._cyl(14.0, 14.0, 0.06, 28), Vector3(-44.0, GROUND_Y + 0.03, 10.0), 0.0, Vector3(1.0, 1.0, 0.7))
+	var reed := a._toon("at_reed", Color("d8b860"), 0.05)
+	var cord := a._toon("at_cord", Color("8a6a3a"), 0.0)
+	reed_boat(a, Vector3(-36.0, 0.0, 6.0), 0.4, 1.3, reed, cord)
+	reed_boat(a, Vector3(-40.0, 0.0, 14.0), 1.2, 1.2, reed, cord)
+	for k in 9:
+		var at := Vector3(-33.0 - a._rng.randf_range(0.0, 3.0), 0, 0.0 + k * 2.2)
+		a._put(reed, a._cyl(0.08, 0.12, 2.2, 4), at + Vector3(0, GROUND_Y + 1.1, 0), 0.0, Vector3.ONE, Vector3(a._rng.randf_range(-0.2, 0.2), 0, a._rng.randf_range(-0.2, 0.2)))
+	# Snowy peaks against the sky.
+	var rock := [a._toon("at_rock_a", Color("8a7a70"), 0.0), a._toon("at_rock_b", Color("9a8a7e"), 0.0)]
+	var snow := a._toon("at_snow", Color("fbfcff"), 0.0)
+	for k in 7:
+		var at := Vector3(-70.0 + k * 23.0 + a._rng.randf_range(-5.0, 5.0), 0, -96.0 - a._rng.randf_range(0.0, 14.0))
+		snowy_peak(a, at, a._rng.randf_range(20.0, 28.0), a._rng.randf_range(14.0, 18.0), rock[k % 2], snow)
+	far_hills(a, [a._toon("at_hill_a", Color("8aa860"), 0.0), a._toon("at_hill_b", Color("a8a070"), 0.0)], 9, 70.0, 82.0, 6.0, 10.0, true)

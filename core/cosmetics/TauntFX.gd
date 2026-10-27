@@ -221,6 +221,8 @@ const STYLES := {
 		"swatch": [Color("f2ece0"), Color("c8a068"), Color("1f7a4a")]},
 	"simit_toss": {"name": "Simit Toss", "rarity": "rare", "collection": "world_turkey", "desc": "A sesame bread ring lands on its edge on their side and settles like a dropped coin, whirling round faster and faster until it lies flat, scattering sesame. SIMIT!",
 		"swatch": [Color("c8843a"), Color("f6e6b8"), Color("8a4a1e")]},
+	"yarn_bomb": {"name": "Yarn Bomb", "rarity": "rare", "collection": "world_peru", "desc": "A big ball of alpaca yarn bounces onto their side and rolls away, unwinding a woven stripe across the squares and shedding pompoms. YARN BOMB!",
+		"swatch": [Color("c8306a"), Color("f2b42a"), Color("1a8a8a")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -299,6 +301,7 @@ const WORDS := {
 	"clog_clomp": ["KLOMP!", Color("f2c03a")],
 	"hurley_whack": ["WHACK!", Color("ffffff")],
 	"simit_toss": ["SIMIT!", Color("f0c060")],
+	"yarn_bomb": ["YARN BOMB!", Color("ff6aa8")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -495,6 +498,7 @@ func _land() -> void:
 		"hat_frisbee": _splat_hat()
 		"dragon_dance": _splat_dragon_dance()
 		"simit_toss": _splat_simit()
+		"yarn_bomb": _splat_yarn()
 		"hurley_whack": _splat_hurley()
 		"clog_clomp": _splat_clog()
 		"pretzel_bounce": _splat_pretzel()
@@ -2235,6 +2239,12 @@ func _build_more(root: Node3D, slug: String) -> void:
 					var d: float = [-0.034, 0.0, 0.034][k % 3]
 					var y := face * (0.091 * sqrt(1.0 - (d / 0.07) * (d / 0.07)) + 0.002)
 					_part(root, _box(Vector3(0.028, 0.008, 0.014)), Color("f6e6b8"), Vector3(cos(ang) * (0.2 + d), y, sin(ang) * (0.2 + d)), Vector3(0.0, -ang + k * 0.9, 0.0), Vector3.ONE, 0.0, 0.2)
+		"yarn_bomb":
+			# A ball of magenta yarn wound round and round, its loose end trailing.
+			_part(root, _sphere(0.2), Color("c8306a"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.07, 0.3)
+			for k in 7:
+				_part(root, _torus(0.19, 0.205), Color("e8508a"), Vector3.ZERO, Vector3(k * 0.45, k * 0.9, 0.3 + k * 0.2), Vector3.ONE, 0.0, 0.3)
+			_part(root, _capsule(0.018, 0.2), Color("c8306a"), Vector3(0.12, -0.16, 0.0), Vector3(0.0, 0.0, 1.1), Vector3.ONE, 1.15, 0.3)
 		"dragon_dance":
 			_dragon_head(root)
 		"hat_frisbee":
@@ -3816,3 +3826,36 @@ func _splat_simit() -> void:
 		if is_inside_tree():
 			_particles(target_local + Vector3(0.0, 0.08, 0.0), 16, _box(Vector3(0.025, 0.01, 0.014)), [Color("f6e6b8"), Color("e8d090")], Vector2(0.6, 1.2), {"spread": 85.0, "spin": 400.0, "lifetime": 0.7}))
 	_dots(Color("f6e6b8"), 14, 0.42, Vector2(0.012, 0.022))
+
+
+## Yarn bomb: the ball bounces, then rolls away across their side unwinding a woven stripe behind it,
+## and pops out pompoms in the market colours.
+func _splat_yarn() -> void:
+	_rest_projectile(Basis.IDENTITY, 0.27, 1.3)
+	var ang := _rng.randf() * TAU
+	var dir := Vector3(cos(ang), 0.0, sin(ang))
+	var side := Vector3(-dir.z, 0.0, dir.x)
+	var end := target_local + dir * 1.3
+	var roll := create_tween()
+	roll.tween_interval(0.3)
+	roll.tween_property(_proj, "position", end + Vector3(0.0, 0.25, 0.0), 1.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	roll.parallel().tween_property(_proj, "scale", Vector3.ONE * 1.05, 1.0)
+	var spin := create_tween()
+	spin.tween_interval(0.3)
+	spin.tween_property(_proj, "rotation", _proj.rotation + side * 6.0, 1.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# The unwound yarn: a woven stripe laid down behind the ball as it goes.
+	var colours := [Color("c8306a"), Color("f2b42a"), Color("1a8a8a"), Color("f2b42a")]
+	for k in 12:
+		var u := (k + 0.5) / 12.0
+		var at := target_local + dir * (1.3 * u) + side * 0.06 * sin(u * 9.0)
+		var seg := Node3D.new()
+		seg.position = at + Vector3(0.0, 0.03, 0.0)
+		seg.rotation.y = atan2(dir.x, dir.z)
+		add_child(seg)
+		_keep.append(seg)
+		_part(seg, _box(Vector3(0.14, 0.02, 0.13)), colours[k % colours.size()], Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.12, 0.3)
+		_pop_up(seg, 0.3 + u * 0.85)
+	get_tree().create_timer(1.3).timeout.connect(func() -> void:
+		if is_inside_tree():
+			_particles(end + Vector3(0.0, 0.25, 0.0), 18, _circle_mesh(0.05), [Color("c8306a"), Color("f2b42a"), Color("1a8a8a"), Color("f07a2a")], Vector2(1.0, 2.2), {"spread": 75.0}))
+	_particles(target_local + Vector3(0.0, 0.2, 0.0), 12, _circle_mesh(0.04), [Color("c8306a"), Color("f2b42a")], Vector2(0.8, 1.6), {"spread": 70.0})

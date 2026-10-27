@@ -206,6 +206,9 @@ const BOARDS := {
 	"fb_world_turkey": {"name": "Bazaar Dawn", "theme": "world_turkey",
 		"arena": "balloon_valley", "board": "board_iznik", "territory": "territory_kilim", "chip": "pieces_hammered_copper", "shape": "shape_hex", "icons": "classic", "aura": "aura_sunset_haze", "glow": "glow_treasure_gold", "trail": "trail_golden_sand", "kill": "kill_star_shower", "ambience": "ambience_bazaar_lamps",
 		"toppers": ["topper_mosaic_lamp", "topper_fairy_chimney", "topper_spice_cones"]},
+	"fb_world_peru": {"name": "Highland Market", "theme": "world_peru",
+		"arena": "andean_terraces", "board": "board_llama_weave", "territory": "territory_manta_stripes", "chip": "pieces_alpaca_fleece", "shape": "shape_hex", "icons": "classic", "aura": "aura_music", "glow": "glow_meadow", "trail": "trail_paw_prints", "kill": "kill_confetti", "ambience": "ambience_llama_trek",
+		"toppers": ["topper_alpaca", "topper_reed_boat", "topper_panpipes"]},
 }
 
 

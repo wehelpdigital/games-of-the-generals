@@ -46,7 +46,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -54,7 +54,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -1873,6 +1873,42 @@ const THEMES := {
 			"tint_top": Color("17868c"), "tint_top_a": 0.28, "tint_bottom": Color("fdfaf2"),
 			"tint_bottom_a": 0.72, "accent": Color("c02a2a"), "accent2": Color("1f3a8a"),
 			"card": Color("fdfaf2"),
+		},
+	},
+	"andean_loom": {
+		"name": "Andean Loom",
+		"blurb": "Woven magenta, saffron and turquoise.",
+		"desc": "Market-blanket magenta and red with saffron gold, turquoise and cream, cut-corner buttons like woven diamonds and a friendly rounded display face.",
+		"rarity": "legendary", "collection": "world_peru", "swatch": [Color("c8306a"), Color("fdf6ea"), Color("1a8a8a")],
+		"colors": {
+			"ink": Color("2a1420"), "paper": Color("fdf6ea"), "surface": Color("ffffff"), "muted": Color("5a4652"),
+			"line": Color("2a1420"), "outline": Color("2a1420"), "yellow": Color("f2b42a"), "red": Color("b8202e"),
+			"silver": Color("e0d8d4"), "focus": Color("c8306a"), "glow": Color("fdf6ea"), "title": Color("fdf6ea"),
+			"title_outline": Color("8a1a42"), "page": Color("f6ece2"),
+		},
+		"buttons": {
+			"Primary": [Color("c8306a"), Color("ffffff")], "Secondary": [Color("17787a"), Color("ffffff")],
+			"Accent": [Color("f2b42a"), Color("2a1420")], "Success": [Color("2a7a3a"), Color("ffffff")],
+			"Danger": [Color("a81e2a"), Color("ffffff")], "Ghost": [Color("fdf6ea"), Color("2a1420")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "galindo/Galindo-Regular.ttf", "scale": 0.86},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "chamfer", "button_radius": 8, "button_border": 2, "button_line": Color("2a1420"), "lip": 6,
+			"text_outline": 0, "card_radius": 12, "card_border": 3, "card_shadow": [0.35, Vector2(0, 6), 2],
+			"shadow_color": Color("8a1a42"), "chamfer": true, "row_radius": 8, "row_border": 2, "row_line": Color("ecd8d4"),
+			"bar_radius": 10, "bar_border": 2, "field_radius": 8, "field_border": 2, "pill_radius": 999, "pill_border": 2,
+			"tip_radius": 8, "title_outline": 12, "title_shadow": [0.5, 5], "title_shadow_color": Color("f2b42a"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "hex", "plate_fill": Color("c8306a"), "plate_line": Color("f2b42a"), "corners": "chamfer"},
+		"dashboard": {
+			"label": "Andean Loom", "deco": "confetti",
+			"tint_top": Color("c8306a"), "tint_top_a": 0.26, "tint_bottom": Color("fdf6ea"),
+			"tint_bottom_a": 0.72, "accent": Color("1a8a8a"), "accent2": Color("f2b42a"),
+			"card": Color("fdf6ea"),
 		},
 	},
 }

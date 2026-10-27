@@ -28,10 +28,10 @@ def _build_index():
         if p.suffix.lower() not in (".ogg", ".wav", ".mp3"):
             continue
         parts = p.relative_to(SOURCES).parts
-        packs = [q for q in parts if q.startswith("k_") or q == "junkala"]
+        packs = [q for q in parts if q.startswith("k_") or q in ("junkala", "voice_u67")]
         if not packs:
             continue
-        pack = packs[0].replace("k_", "")
+        pack = {"voice_u67": "voice"}.get(packs[0], packs[0].replace("k_", ""))
         key = f"j/{p.stem}" if pack == "junkala" else f"{pack}/{p.stem}"
         _index.setdefault(key, p)
 
@@ -50,11 +50,23 @@ def J(name, gain=0.0, start=0.0, length=None):
     return x * (10 ** (gain / 20))
 
 
+def V(name, gain=0.0):
+    """A line from Sadiquecat's U67 Voice Acting pack (CC0), by the name it is saved under in
+    x/voice_u67 (its SOURCES.tsv lists each clip's title and page), trimmed to the words."""
+    _build_index()
+    x = S.load(_index[f"voice/{name}"])
+    loud = np.flatnonzero(np.abs(x) > 0.02 * np.max(np.abs(x)))
+    if loud.size:
+        pad = int(0.03 * S.SR)
+        x = x[max(0, loud[0] - pad):loud[-1] + pad]
+    return S.fade(x, 0.005, 0.04) * (10 ** (gain / 20))
+
+
 def source_files_of(builder):
     """Which source files a builder reads (for CREDITS.md)."""
     _build_index()
     used = []
-    real_k, real_j = K, J
+    real_k, real_j, real_v = K, J, V
 
     def k(key, *a, **kw):
         used.append(str(_index.get(key, key)))
@@ -64,11 +76,15 @@ def source_files_of(builder):
         used.append(str(_index.get(f"j/{name}", name)))
         return real_j(name, *a, **kw)
 
-    globals()["K"], globals()["J"] = k, j
+    def v(name, *a, **kw):
+        used.append(str(_index.get(f"voice/{name}", name)))
+        return real_v(name, *a, **kw)
+
+    globals()["K"], globals()["J"], globals()["V"] = k, j, v
     try:
         builder()
     finally:
-        globals()["K"], globals()["J"] = real_k, real_j
+        globals()["K"], globals()["J"], globals()["V"] = real_k, real_j, real_v
     return used
 
 
@@ -142,6 +158,46 @@ SFX = {
     "shoutout": lambda: mix((party_horn(0.5, 600), 0, -6), (J("sfx_sounds_fanfare1"), 0.1, 0)),
     "victory": lambda: mix(J("sfx_sounds_fanfare2"), (applause(2.0), 0.4, -10)),
     "defeat": lambda: sad_trombone(),
+    # Voice reactions (Audio.voice): your general's "Nice!", "Oh no!" and "Woohoo!" in a match.
+    "voice_nice_1": lambda: V("nice_1"),
+    "voice_nice_2": lambda: V("nice_2"),
+    "voice_sweet_1": lambda: V("sweet_1"),
+    "voice_sweet_2": lambda: V("sweet_2"),
+    "voice_sweet_3": lambda: V("sweet_3"),
+    "voice_yes_1": lambda: V("yes_1"),
+    "voice_yes_2": lambda: V("yes_2"),
+    "voice_yes_3": lambda: V("yes_3"),
+    "voice_yes_4": lambda: V("yes_4"),
+    "voice_yay": lambda: V("yay"),
+    "voice_woohoo": lambda: V("woohoo"),
+    "voice_awesome": lambda: V("awesome"),
+    "voice_easy_1": lambda: V("easy_1"),
+    "voice_easy_2": lambda: V("easy_2"),
+    "voice_told_ya": lambda: V("told_ya"),
+    "voice_thats_right": lambda: V("thats_right"),
+    "voice_oh_yeah": lambda: V("oh_yeah"),
+    "voice_too_slow": lambda: V("too_slow"),
+    "voice_was_easy": lambda: V("was_easy"),
+    "voice_nice_try": lambda: V("nice_try"),
+    "voice_oh_no": lambda: V("oh_no"),
+    "voice_ohh_noo": lambda: V("ohh_noo"),
+    "voice_dang": lambda: V("dang"),
+    "voice_man": lambda: V("man"),
+    "voice_oh_well": lambda: V("oh_well"),
+    "voice_oh_well_2": lambda: V("oh_well_2"),
+    "voice_why_me": lambda: V("why_me"),
+    "voice_oof_1": lambda: V("oof_1"),
+    "voice_oof_2": lambda: V("oof_2"),
+    "voice_ow": lambda: V("ow"),
+    "voice_uh_oh": lambda: V("uh_oh"),
+    "voice_seriously": lambda: V("seriously"),
+    "voice_come_on": lambda: V("come_on"),
+    "voice_kidding_me": lambda: V("kidding_me"),
+    "voice_woow": lambda: V("woow"),
+    "voice_wow_2": lambda: V("wow_2"),
+    "voice_whoa": lambda: V("whoa"),
+    "voice_what_happened": lambda: V("what_happened"),
+    "voice_wait_what": lambda: V("wait_what"),
     # Kill effects: the hit lands at the effect's impact time (see the module docstring).
     "kill_classic": lambda: mix(K("impact/impactPunch_heavy_001"), (pop(600), 0, -6), (whoosh(0.25, 800, 3000), 0, -14)),
     "kill_fire_explosion": lambda: mix(J("sfx_exp_short_soft3"), (crackle(0.8), 0.02, -8), (fire_whoosh(0.6), 0, -6)),
@@ -507,6 +563,7 @@ PACK_SOURCES = {
     "rpg": ("RPG Audio", "Kenney", "https://kenney.nl/assets/rpg-audio"),
     "casino": ("Casino Audio", "Kenney", "https://kenney.nl/assets/casino-audio"),
     "digital": ("Digital Audio", "Kenney", "https://kenney.nl/assets/digital-audio"),
+    "voice": ("U67 Voice Acting - Generic NPC sounds and words", "Sadiquecat", "https://freesound.org/people/Sadiquecat/packs/43317/"),
     "junkala": ("The Essential Retro Video Game Sound Effects Collection [512 sounds]", "Juhani Junkala (SubspaceAudio)", "https://opengameart.org/content/512-sound-effects-8-bit-style"),
 }
 
@@ -825,4 +882,5 @@ GROUPS = [
                   "clash_hit", "clash_tie", "flag_capture", "timer_tick", "timer_urgent", "timeout", "card_draw",
                   "card_flip", "card_slam", "card_reveal", "powerup_good", "powerup_bad", "chat_message", "shoutout",
                   "victory", "defeat"]),
+    ("Voices", [n for n in SFX if n.startswith("voice_")]),
 ]

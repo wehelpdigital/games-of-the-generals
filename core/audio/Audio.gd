@@ -32,6 +32,22 @@ const WINTER_THEMES := ["christmas", "winter", "new_year"]
 const FADE := 1.2
 const PLAYERS := 12
 const SETTINGS_FILE := "user://settings.cfg"
+const VOICE_SETTING := "voice_reactions"  ## Settings > Sound: your general's voice in matches (on by default).
+## Your general's voice lines (CC0, Sadiquecat's U67 Voice Acting pack) for what just happened in a
+## match: your piece won a clash, lost one, both fell, and the game won or lost.
+const VOICE_LINES := {
+	"good": ["voice_nice_1", "voice_nice_2", "voice_sweet_1", "voice_sweet_2", "voice_sweet_3", "voice_yes_1", "voice_yes_2",
+		"voice_yes_3", "voice_yes_4", "voice_easy_1", "voice_easy_2", "voice_told_ya", "voice_thats_right", "voice_oh_yeah",
+		"voice_too_slow", "voice_nice_try"],
+	"bad": ["voice_oh_no", "voice_ohh_noo", "voice_dang", "voice_oof_1", "voice_oof_2", "voice_ow", "voice_uh_oh",
+		"voice_seriously", "voice_come_on", "voice_kidding_me"],
+	"wow": ["voice_woow", "voice_wow_2", "voice_whoa", "voice_what_happened", "voice_wait_what"],
+	"win": ["voice_yay", "voice_woohoo", "voice_awesome", "voice_was_easy"],
+	"lose": ["voice_oh_well", "voice_oh_well_2", "voice_why_me", "voice_man", "voice_dang"],
+}
+## How often a clash gets a line (the game's end always does), and the least gap between two.
+const VOICE_CHANCE := {"good": 0.6, "bad": 0.6, "wow": 0.85}
+const VOICE_GAP := 2.5
 
 var _streams := {}  # path -> AudioStream
 var _players: Array[AudioStreamPlayer] = []
@@ -58,6 +74,9 @@ var _status := ""
 var _clash_side := ""
 var _clash_outcome := ""
 var _clash_at := -10.0
+var _clash_winner := ""  # The clash about to land: the side whose piece stays ("" when both fall).
+var _voice_at := -10.0
+var _last_voice := ""
 var _kill_quiet_until := 0.0
 var _last_tick := -1
 var _bed_check := 0.0
@@ -469,6 +488,7 @@ func _on_move_result(result: Dictionary) -> void:
 		if side != "":
 			_clash_side = Ranks.opponent(side) if _clash_outcome == "defender" else side
 			_clash_at = Time.get_ticks_msec() / 1000.0
+			_clash_winner = "" if _clash_outcome == "both" else _clash_side
 	elif side != "" and str(board.move_styles.get(side, MoveStyles.DEFAULT)) != MoveStyles.DEFAULT:
 		# A move style brings its own sound (quieter for the opponent's).
 		play(item_sound("move", str(board.move_styles[side])), -2.0 if side == board.my_side else -5.0)
@@ -512,14 +532,50 @@ func _on_taunt(node: Node) -> void:
 func _on_clash_impact(_strength: float) -> void:
 	if _clash_outcome == "both":
 		play("clash_tie")
+	var board := _board()
+	if _clash_outcome != "" and board != null and _in_match():
+		var kind := "wow" if _clash_winner == "" else ("good" if _clash_winner == board.my_side else "bad")
+		if randf() < float(VOICE_CHANCE[kind]):
+			voice(kind, 0.3)
 	_clash_outcome = ""
+	_clash_winner = ""
+
+
+## A voice line from VOICE_LINES[kind] after `delay` seconds: never one on top of another, never
+## the same line twice running, and not at all when Settings turned voices off.
+func voice(kind: String, delay := 0.0) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if not voices_on() or now - _voice_at < VOICE_GAP or not VOICE_LINES.has(kind):
+		return
+	var lines: Array = (VOICE_LINES[kind] as Array).filter(func(line: String) -> bool: return line != _last_voice)
+	var line: String = lines.pick_random()
+	_voice_at = now + delay
+	_last_voice = line
+	if delay <= 0.0:
+		play(line)
+	else:
+		get_tree().create_timer(delay).timeout.connect(play.bind(line))
+
+
+func voices_on() -> bool:
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_FILE)
+	return bool(cfg.get_value("ui", VOICE_SETTING, true))
+
+
+## A match on screen (not a shop or My Board preview).
+func _in_match() -> bool:
+	return _screen == "hud" and GameSession.has_match()
 
 
 func _on_game_over(info: Dictionary) -> void:
 	_last_tick = -1
 	_status = "finished"
-	play("victory" if bool(info.get("you_won", false)) else "defeat")
+	var won := bool(info.get("you_won", false))
+	play("victory" if won else "defeat")
 	_duck_music(4.0)
+	_voice_at = -10.0  # The game's end always gets its line, after the jingle starts.
+	voice("win" if won else "lose", 0.9)
 
 
 func _on_powerup_used(event: Dictionary) -> void:

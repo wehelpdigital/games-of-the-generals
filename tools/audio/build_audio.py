@@ -4,7 +4,8 @@
 
 --src is a folder holding the downloaded CC0 packs, unpacked as x/k_interface, x/k_impact,
 x/k_rpg, x/k_scifi, x/k_casino, x/k_digital, x/k_jingles, x/junkala and x/musicbox, plus the
-loose music files (see assets/audio/CREDITS.md for every URL). Treat it as untrusted data: this
+loose music files (see assets/audio/CREDITS.md for every URL), and x/voice_u67: the voice lines,
+fetched from Freesound with their titles in its SOURCES.tsv. Treat it as untrusted data: this
 script only decodes audio from it with ffmpeg.
 
 --catalog is a JSON dump of CosmeticCatalog (category -> slug -> {name}) used to document which
@@ -48,16 +49,16 @@ import sfxlib as S  # noqa: E402
 OUT = ROOT / "assets" / "audio"
 
 # Loudness targets: the loudest 50 ms window of a one-shot, in dBFS RMS, per group.
-TARGET_RMS = {"ui": -20.0, "game": -16.0, "kill": -12.0, "taunt": -14.0, "trail": -19.0, "aura": -19.0,
+TARGET_RMS = {"ui": -20.0, "game": -16.0, "voice": -15.0, "kill": -12.0, "taunt": -14.0, "trail": -19.0, "aura": -19.0,
               "topper": -17.0, "equip": -17.0, "other": -16.0}
-BITRATE = {"ui": 48, "game": 56, "kill": 64, "taunt": 64, "trail": 48, "aura": 48, "topper": 48, "equip": 48, "other": 56}
+BITRATE = {"ui": 48, "game": 56, "voice": 56, "kill": 64, "taunt": 64, "trail": 48, "aura": 48, "topper": 48, "equip": 48, "other": 56}
 LOOP_RMS = -26.0  # Ambience beds sit quietly under everything.
 MUSIC_LUFS = -16.0
 
 
 def group_of(name):
     for prefix, g in (("ui_", "ui"), ("kill_", "kill"), ("taunt_", "taunt"), ("trail_", "trail"), ("move_", "trail"), ("aura_", "aura"),
-                      ("topper_", "topper"), ("equip_", "equip")):
+                      ("topper_", "topper"), ("equip_", "equip"), ("voice_", "voice")):
         if name.startswith(prefix):
             return g
     return "ui" if name in ("coins", "daily_reward", "rank_up", "achievement") else "game"

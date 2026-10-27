@@ -30,7 +30,8 @@ const SECTIONS := [
 	]],
 	["Sound effects", [
 		"Sound packs by Kenney (kenney.nl) and The Essential Retro Video Game Sound Effects Collection by "
-			+ "Juhani Junkala (SubspaceAudio), all CC0. Other sounds were made for the game.",
+			+ "Juhani Junkala (SubspaceAudio), and voice lines from U67 Voice Acting by Sadiquecat (freesound.org), "
+			+ "all CC0. Other sounds were made for the game.",
 	]],
 	["Fonts", [
 		"Lilita One and Fredoka, from Google Fonts under the SIL Open Font Licence 1.1.",

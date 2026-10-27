@@ -63,6 +63,10 @@ func _ready() -> void:
 
 	body.add_child(ProfileUi.eyebrow("Sound"))
 	body.add_child(_toggle("Sound on", "sound_off", false, true, _on_sound))
+	body.add_child(_toggle("Voice reactions in matches (\"Nice!\", \"Oh no!\")", Audio.VOICE_SETTING, true, false,
+		func(on: bool) -> void:
+			if on:
+				Audio.voice("good")))
 	for bus: Array in [["Music", "Music"], ["SFX", "Effects"], ["Ambience", "Ambience"]]:
 		body.add_child(_volume_row(bus[0], bus[1]))
 	var test := AppTheme.button("Sound test: hear every sound", "Ghost", func() -> void: ui.show_screen("sound_test", {"back": "settings"}), 48)

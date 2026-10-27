@@ -18,6 +18,7 @@ Licence texts: https://creativecommons.org/publicdomain/zero/1.0/ and https://cr
 | RPG Audio | Kenney | CC0 1.0 | https://kenney.nl/assets/rpg-audio |
 | Casino Audio | Kenney | CC0 1.0 | https://kenney.nl/assets/casino-audio |
 | Digital Audio | Kenney | CC0 1.0 | https://kenney.nl/assets/digital-audio |
+| U67 Voice Acting - Generic NPC sounds and words | Sadiquecat | CC0 1.0 | https://freesound.org/people/Sadiquecat/packs/43317/ |
 | The Essential Retro Video Game Sound Effects Collection [512 sounds] | Juhani Junkala (SubspaceAudio) | CC0 1.0 | https://opengameart.org/content/512-sound-effects-8-bit-style |
 
 ## Music
@@ -394,4 +395,43 @@ Source files mixed into each sound (none = fully synthesized).
 | ui_toast | x/k_interface/Audio/pluck_001.ogg |
 | ui_toggle | x/k_interface/Audio/toggle_002.ogg |
 | victory | x/junkala/j512/General Sounds/Fanfares/sfx_sounds_fanfare2.wav |
+| voice_awesome | x/voice_u67/awesome.ogg |
+| voice_come_on | x/voice_u67/come_on.ogg |
+| voice_dang | x/voice_u67/dang.ogg |
+| voice_easy_1 | x/voice_u67/easy_1.ogg |
+| voice_easy_2 | x/voice_u67/easy_2.ogg |
+| voice_kidding_me | x/voice_u67/kidding_me.ogg |
+| voice_man | x/voice_u67/man.ogg |
+| voice_nice_1 | x/voice_u67/nice_1.ogg |
+| voice_nice_2 | x/voice_u67/nice_2.ogg |
+| voice_nice_try | x/voice_u67/nice_try.ogg |
+| voice_oh_no | x/voice_u67/oh_no.ogg |
+| voice_oh_well | x/voice_u67/oh_well.ogg |
+| voice_oh_well_2 | x/voice_u67/oh_well_2.ogg |
+| voice_oh_yeah | x/voice_u67/oh_yeah.ogg |
+| voice_ohh_noo | x/voice_u67/ohh_noo.ogg |
+| voice_oof_1 | x/voice_u67/oof_1.ogg |
+| voice_oof_2 | x/voice_u67/oof_2.ogg |
+| voice_ow | x/voice_u67/ow.ogg |
+| voice_seriously | x/voice_u67/seriously.ogg |
+| voice_sweet_1 | x/voice_u67/sweet_1.ogg |
+| voice_sweet_2 | x/voice_u67/sweet_2.ogg |
+| voice_sweet_3 | x/voice_u67/sweet_3.ogg |
+| voice_thats_right | x/voice_u67/thats_right.ogg |
+| voice_told_ya | x/voice_u67/told_ya.ogg |
+| voice_too_slow | x/voice_u67/too_slow.ogg |
+| voice_uh_oh | x/voice_u67/uh_oh.ogg |
+| voice_wait_what | x/voice_u67/wait_what.ogg |
+| voice_was_easy | x/voice_u67/was_easy.ogg |
+| voice_what_happened | x/voice_u67/what_happened.ogg |
+| voice_whoa | x/voice_u67/whoa.ogg |
+| voice_why_me | x/voice_u67/why_me.ogg |
+| voice_woohoo | x/voice_u67/woohoo.ogg |
+| voice_woow | x/voice_u67/woow.ogg |
+| voice_wow_2 | x/voice_u67/wow_2.ogg |
+| voice_yay | x/voice_u67/yay.ogg |
+| voice_yes_1 | x/voice_u67/yes_1.ogg |
+| voice_yes_2 | x/voice_u67/yes_2.ogg |
+| voice_yes_3 | x/voice_u67/yes_3.ogg |
+| voice_yes_4 | x/voice_u67/yes_4.ogg |
 | your_turn | none (synthesized) |

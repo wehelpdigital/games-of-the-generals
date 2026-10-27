@@ -1,6 +1,6 @@
 extends Node
 ## Server-wide settings the admin controls (GET /api/config): dashboard theme, shop test mode,
-## turn length, maintenance notice, the running season and whether Continue with Google is on. Fetched at start-up and whenever the
+## turn length, maintenance notice, the running season and whether Continue with Google (and Steam) is on. Fetched at start-up and whenever the
 ## login changes; DEFAULTS apply until then (and offline).
 
 signal changed
@@ -12,7 +12,8 @@ const DEFAULTS := {
 	"maintenance_message": "",
 	"season": null,
 	"google_login": false,  # Continue with Google is set up on the server (GoogleSignIn).
-	"store": {"google_play": false, "web": false},  # Which stores can sell now (Store).
+	"steam_login": false,  # Continue with Steam is set up on the server (SteamApp).
+	"store": {"google_play": false, "steam": false, "web": false},  # Which stores can sell now (Store).
 	"ads": {"enabled": true, "android_interstitial": ""},  # Ads after games on Android (Ads).
 }
 

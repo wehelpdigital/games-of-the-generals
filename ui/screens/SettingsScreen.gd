@@ -1,7 +1,8 @@
 extends Screen
-## Settings: interface theme, graphics quality, text size, battle clips, opponent taunts, ambience,
-## sound and volume (plus a Sound test page with every sound), the music theme, purchases (No Ads and
-## Restore purchases, in the Android app) and the Credits. Every choice is saved
+## Settings: interface theme, graphics quality (and Full screen in desktop builds), text size, battle
+## clips, opponent taunts, ambience, sound and volume (plus a Sound test page with every sound), the
+## music theme, purchases (No Ads and Restore purchases, in the Android app; Restore purchases on
+## Steam) and the Credits. Every choice is saved
 ## in user://settings.cfg and applies right away. Opened from the gear button on the title screen
 ## and the dashboard; Back returns to wherever it was opened from.
 
@@ -17,6 +18,7 @@ var _group_buttons := {}
 var _choices: Array[Button] = []  # Graphics and text size buttons, slimmed on phones.
 var _music_rows := {}  # Music theme id -> {"panel", "check", "play", "glyph"}
 var _purchases: VBoxContainer  # No Ads and Restore purchases (the Android app only).
+var _fullscreen: CheckButton  # Desktop builds only.
 
 
 func _ready() -> void:
@@ -43,6 +45,10 @@ func _ready() -> void:
 	body.add_child(_choice_row(GRAPHICS, Graphics.get_choice(), _set_graphics))
 	_graphics_note = ProfileUi.wrap("", 15, AppTheme.MUTED)
 	body.add_child(_graphics_note)
+	if DesktopWindow.applies():
+		_fullscreen = _toggle("Full screen (F11)", DesktopWindow.SETTING, true, false,
+			func(on: bool) -> void: DesktopWindow.set_fullscreen(ui, on))
+		body.add_child(_fullscreen)
 
 	body.add_child(ProfileUi.eyebrow("Text size"))
 	body.add_child(_choice_row(TEXT_SIZES, UiScale.text_size(), _set_text_size))
@@ -85,6 +91,8 @@ func open(args: Dictionary) -> void:
 	_back = str(args.get("back", _back))  # Coming back from Sound test or Credits keeps the way out.
 	_fill_themes()  # Here, not at boot: the previews load every theme's fonts.
 	_fill_purchases()
+	if _fullscreen:
+		_fullscreen.set_pressed_no_signal(DesktopWindow.is_fullscreen())  # F11 may have changed it.
 	_layout()
 	_update_graphics_note()
 	AppTheme.pop_in(_page["card"])

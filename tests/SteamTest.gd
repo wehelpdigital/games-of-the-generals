@@ -10,11 +10,13 @@ extends SmokeTestBase
 ##   - purchases: a cosmetic is ordered with store "steam" and the ticket, approved in the overlay,
 ##     finalized by the server and owned at once; a declined one finalizes nothing; No Ads is never
 ##     sold and no ads ever show; Settings has only Restore purchases, which asks the server; the
-##     browser names Steam once it sells.
+##     browser names Steam once it sells;
+##   - desktop builds start full screen; F11 and Alt+Enter switch to a window and back, kept in the
+##     settings, and Settings has the switch.
 ##   godot --headless --path . --audio-driver Dummy res://tests/SteamTest.tscn
 
 const Fakes := preload("res://tests/StoreFakes.gd")
-const KEPT_FILES := ["user://auth.json", "user://powerups.cfg", "user://loadout.cfg"]
+const KEPT_FILES := ["user://auth.json", "user://powerups.cfg", "user://loadout.cfg", "user://settings.cfg"]
 const ORDER_ID := "6f1c3f4e-1111-4b8a-9d55-000000000002"
 const LINKED := {"id": 31, "username": "Heneral_Luna", "credits": 900, "ad_free": false, "steam_linked": true, "rank_tier": 2, "xp": 300}
 const NEW_USER := {"id": 32, "username": "JoseRizal", "credits": 500, "ad_free": false, "steam_linked": true, "rank_tier": 0, "xp": 0}
@@ -44,6 +46,7 @@ func _ready() -> void:
 	_without_steam()
 	steam = Fakes.FakeSteam.new()
 	SteamApp.test_steam = steam
+	DesktopWindow.test_desktop = true
 	await boot()
 	var ui: UIRoot = main.get_node("UI")
 	await _quiet_sign_in(ui)
@@ -55,6 +58,7 @@ func _ready() -> void:
 	await _no_ads(ui)
 	await _restore(ui)
 	_browser_names_steam()
+	await _desktop_window(ui)
 	_cleanup()
 	finish()
 
@@ -65,6 +69,7 @@ func _cleanup() -> void:
 	ApiManager.user = {}
 	SteamApp.reset_for_tests()
 	Store.reset_for_tests()
+	DesktopWindow.test_desktop = false
 	for path: String in KEPT_FILES:
 		if _kept.has(path):
 			var file := FileAccess.open(path, FileAccess.WRITE)
@@ -80,7 +85,8 @@ func _api(method: int, path: String, body: Variant) -> Dictionary:
 	var data: Dictionary = body if body is Dictionary else {}
 	match path:
 		"/api/config":
-			return _ok({"steam_login": ServerConfig.values["steam_login"], "store": ServerConfig.values["store"], "shop_test_mode": false})
+			# What the server says (the game asks again whenever the login changes).
+			return _ok({"steam_login": true, "store": {"google_play": false, "steam": true, "web": false}, "shop_test_mode": false})
 		"/api/auth/steam":
 			if str(data.get("ticket", "")).length() != 10:
 				return _fail(422, {"message": "Steam couldn't confirm who you are. Please try again.", "error": "steam_ticket"})
@@ -253,6 +259,34 @@ func _browser_names_steam() -> void:
 	check(Store.storefront() != "steam" and Store.android_only_text().contains("Android app and on Steam"), "the browser names Steam once it sells")
 	ServerConfig.values["store"] = {"google_play": false, "steam": false, "web": false}
 	check(not Store.android_only_text().contains("Steam"), "and not before")
+
+
+func _desktop_window(ui: UIRoot) -> void:
+	check(DesktopWindow.is_fullscreen() and bool(ui.setting(DesktopWindow.SETTING, false)), "a desktop build starts full screen")
+	var f11 := InputEventKey.new()
+	f11.keycode = KEY_F11
+	f11.pressed = true
+	main.call("_unhandled_key_input", f11)
+	check(not DesktopWindow.is_fullscreen() and not bool(ui.setting(DesktopWindow.SETTING, true)), "F11 switches to a window, and it's remembered")
+	var alt_enter := InputEventKey.new()
+	alt_enter.keycode = KEY_ENTER
+	alt_enter.alt_pressed = true
+	alt_enter.pressed = true
+	main.call("_unhandled_key_input", alt_enter)
+	check(DesktopWindow.is_fullscreen(), "Alt+Enter goes back to full screen")
+	var plain_enter := InputEventKey.new()
+	plain_enter.keycode = KEY_ENTER
+	plain_enter.pressed = true
+	check(not DesktopWindow.is_toggle_key(plain_enter), "Enter alone does nothing to the window")
+	ui.show_screen("settings", {"back": "dashboard"})
+	await frames(2)
+	var toggle := ui.screen("settings").get("_fullscreen") as CheckButton
+	check(toggle != null and toggle.button_pressed and toggle.text.begins_with("Full screen"), "Settings has the Full screen switch, on")
+	if toggle:
+		toggle.button_pressed = false
+		check(not DesktopWindow.is_fullscreen(), "turning it off makes a window")
+	ui.show_screen("dashboard")
+	await frames(2)
 
 
 # --- Helpers -----------------------------------------------------------------------------------------

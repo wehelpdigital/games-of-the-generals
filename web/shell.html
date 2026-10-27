@@ -70,6 +70,13 @@ html, body, #stage, #canvas {
 	transform-origin: 0 0;
 }
 
+/* The phone was just turned: the stage fades back in where it was on the glass. */
+#stage.turned-now {
+	animation: stage-in 0.22s ease-out;
+}
+
+@keyframes stage-in { from { opacity: 0; } to { opacity: 1; } }
+
 #status {
 	position: absolute;
 	inset: 0;
@@ -754,22 +761,48 @@ let engine = null;
 	// the turned canvas (window.salpakanMapPoint, called by the engine's input code; tools/web/
 	// stamp_build.js adds that hook to index.js). On Android the first tap also goes fullscreen and
 	// locks landscape where the browser allows it, and the stage straightens by itself.
+	//
+	// Before that (while it loads, say) the browser still turns the page when the phone is stood up.
+	// The stage then turns back the way the phone was last held sideways (its top to the left or to
+	// the right), so the game stays where it was on the glass instead of ending up the other way round.
 	const stage = document.getElementById('stage');
 	const gameCanvas = document.getElementById('canvas');
 	let turned = false;
+	let spin = 0;  // How the stage is turned: 0, 90 (clockwise) or -90.
+	let laidOut = false;
+	let sideways = 90;  // The screen's angle when last in landscape: 90 (phone's top to the left) or 270.
 	function isPhone() {
 		const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 		return coarse && Math.min(window.screen.width, window.screen.height) < 600;
 	}
+	function screenAngle() {
+		if (window.screen.orientation && typeof window.screen.orientation.angle === 'number') {
+			return window.screen.orientation.angle;
+		}
+		return typeof window.orientation === 'number' ? (window.orientation + 360) % 360 : 0;  // Older iPhones.
+	}
 	function layoutStage() {
 		const vw = window.innerWidth;
 		const vh = window.innerHeight;
+		const angle = screenAngle();
+		if (vw > vh && (angle === 90 || angle === 270)) {
+			sideways = angle;
+		}
 		turned = isPhone() && vh > vw;
+		const was = spin;
+		spin = !turned ? 0 : (sideways === 270 ? -90 : 90);
 		const w = turned ? vh : vw;
 		const h = turned ? vw : vh;
 		stage.style.width = `${w}px`;
 		stage.style.height = `${h}px`;
-		stage.style.transform = turned ? `translateX(${vw}px) rotate(90deg)` : 'none';
+		stage.style.transform = spin === 90 ? `translateX(${vw}px) rotate(90deg)`
+			: spin === -90 ? `translateY(${vh}px) rotate(-90deg)` : 'none';
+		if (spin !== was && laidOut && isPhone()) {
+			stage.classList.remove('turned-now');
+			void stage.offsetWidth;  // Restarts the fade.
+			stage.classList.add('turned-now');
+		}
+		laidOut = true;
 		window.salpakanW = w;
 		window.salpakanH = h;
 		const dpr = window.devicePixelRatio || 1;
@@ -789,7 +822,7 @@ let engine = null;
 			return null;
 		}
 		const k = gameCanvas.width / gameCanvas.clientWidth;
-		return [clientY * k, (window.innerWidth - clientX) * k];
+		return spin === -90 ? [(window.innerHeight - clientY) * k, clientX * k] : [clientY * k, (window.innerWidth - clientX) * k];
 	};
 	let triedLock = false;
 	function lockLandscape() {
@@ -806,6 +839,9 @@ let engine = null;
 	document.addEventListener('touchend', lockLandscape, { capture: true, passive: true });
 	window.addEventListener('resize', layoutStage);
 	window.addEventListener('orientationchange', () => setTimeout(layoutStage, 50));
+	if (window.screen.orientation && window.screen.orientation.addEventListener) {
+		window.screen.orientation.addEventListener('change', layoutStage);
+	}
 	if (window.visualViewport) {
 		window.visualViewport.addEventListener('resize', layoutStage);
 	}

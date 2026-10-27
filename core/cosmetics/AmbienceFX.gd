@@ -245,6 +245,9 @@ const STYLES := {
 	"ambience_colectivos": {"name": "Colectivos", "rarity": "epic", "collection": "world_argentina",
 		"desc": "Little city buses painted in bright colours with golden scrollwork trundle round the edge of your half, headlights on, while violet jacaranda petals drift down.",
 		"swatch": [Color("d8302a"), Color("f2c230"), Color("2a74c0"), Color("a07ae0")]},
+	"ambience_hayride": {"name": "Hayride", "rarity": "epic", "collection": "world_usa",
+		"desc": "A little red tractor puffs round the edge of your half pulling a wagon of hay bales and sunflowers, while bits of straw drift on the summer breeze.",
+		"swatch": [Color("c8302a"), Color("e8c86a"), Color("f8c824"), Color("2a2428")]},
 }
 
 
@@ -513,6 +516,8 @@ func _ready() -> void:
 			_sheep_stroll()
 		"ambience_bazaar_lamps":
 			_bazaar_lamps()
+		"ambience_hayride":
+			_hayride()
 		"ambience_colectivos":
 			_colectivos()
 		"ambience_llama_trek":
@@ -3690,3 +3695,67 @@ func _tick_colectivo(actor: Dictionary, t: float, _delta: float) -> void:
 	_place_on_rim(node, along, true, 0.0)
 	node.scale = node.scale * (2.1 / PEOPLE_SCALE)
 	node.position.y += 0.012 * absf(sin(t * 9.0 + float(actor["offset"])))
+
+
+## Hayride: a little red tractor puffs round the rim of your half pulling a wagon of hay bales and
+## sunflowers, while bits of straw drift by.
+func _hayride() -> void:
+	var tractor := [
+		PropKit.pt("c8302a", ShapeKit.box(Vector3(0.12, 0.1, 0.22), 0.02, 0.006), Vector3(0, 0.13, -0.06), Vector3.ZERO, 0.01),
+		PropKit.pt("c8302a", ShapeKit.box(Vector3(0.16, 0.06, 0.12), 0.015, 0.005), Vector3(0, 0.12, 0.09), Vector3.ZERO, 0.01),
+		PropKit.pt("2a2428", ShapeKit.box(Vector3(0.06, 0.06, 0.06), 0.01, 0.003), Vector3(0, 0.2, 0.08), Vector3.ZERO, 0.008),
+		PropKit.pt("2a2428", ShapeKit.cylinder(0.012, 0.012, 0.1, 6), Vector3(0.03, 0.22, -0.12), Vector3.ZERO, 0.005),
+		PropKit.pt("fbf8f0", ShapeKit.box(Vector3(0.1, 0.03, 0.01), 0.008, 0.002), Vector3(0, 0.15, -0.172), Vector3.ZERO, 0.004),
+		PropKit.pt("ffe8a0|g1.8", ShapeKit.sphere(0.014, -1.0, 8), Vector3(0.04, 0.12, -0.175), Vector3.ZERO, 0.004),
+		PropKit.pt("ffe8a0|g1.8", ShapeKit.sphere(0.014, -1.0, 8), Vector3(-0.04, 0.12, -0.175), Vector3.ZERO, 0.004),
+	]
+	for side: float in [-1.0, 1.0]:
+		tractor.append(PropKit.pt("2a2428", ShapeKit.cylinder(0.085, 0.085, 0.045, 14), Vector3(side * 0.1, 0.085, 0.09), Vector3(0, 0, PI / 2.0), 0.01))
+		tractor.append(PropKit.pt("f6c02a", ShapeKit.cylinder(0.045, 0.045, 0.05, 12), Vector3(side * 0.1, 0.085, 0.09), Vector3(0, 0, PI / 2.0), 0.0))
+		tractor.append(PropKit.pt("2a2428", ShapeKit.cylinder(0.045, 0.045, 0.03, 12), Vector3(side * 0.07, 0.045, -0.12), Vector3(0, 0, PI / 2.0), 0.008))
+		tractor.append(PropKit.pt("f6c02a", ShapeKit.cylinder(0.022, 0.022, 0.034, 10), Vector3(side * 0.07, 0.045, -0.12), Vector3(0, 0, PI / 2.0), 0.0))
+	var wagon := [
+		PropKit.pt("8a5a3a", ShapeKit.box(Vector3(0.2, 0.025, 0.3), 0.006, 0.002), Vector3(0, 0.08, 0), Vector3.ZERO, 0.008),
+		PropKit.pt("8a5a3a", ShapeKit.cylinder(0.006, 0.006, 0.12, 4), Vector3(0, 0.07, -0.19), Vector3(PI / 2.0, 0, 0), 0.004),
+	]
+	for side: float in [-1.0, 1.0]:
+		for z: float in [-0.09, 0.09]:
+			wagon.append(PropKit.pt("2a2428", ShapeKit.cylinder(0.04, 0.04, 0.025, 12), Vector3(side * 0.1, 0.04, z), Vector3(0, 0, PI / 2.0), 0.008))
+		wagon.append(PropKit.pt("c8302a", ShapeKit.box(Vector3(0.012, 0.05, 0.3), 0.004, 0.001), Vector3(side * 0.1, 0.115, 0), Vector3.ZERO, 0.006))
+	for k in 4:
+		wagon.append(PropKit.pt("e8c86a", ShapeKit.box(Vector3(0.085, 0.055, 0.12), 0.01, 0.004), Vector3((k % 2 - 0.5) * 0.09, 0.12, (k / 2 - 0.5) * 0.13), Vector3.ZERO, 0.008))
+	wagon.append(PropKit.pt("e8c86a", ShapeKit.box(Vector3(0.085, 0.055, 0.12), 0.01, 0.004), Vector3(0, 0.175, 0.0), Vector3(0, 0.3, 0), 0.008))
+	for k in 3:
+		wagon.append(PropKit.pt("4a8a3a", ShapeKit.cylinder(0.004, 0.004, 0.12, 4), Vector3(-0.06 + k * 0.06, 0.2, 0.12), Vector3.ZERO, 0.0))
+		wagon.append(PropKit.pt("f8c824", ShapeKit.cylinder(0.026, 0.026, 0.008, 10), Vector3(-0.06 + k * 0.06, 0.265, 0.12), Vector3(PI / 2.0, 0, 0), 0.004))
+		wagon.append(PropKit.pt("6a4020", ShapeKit.cylinder(0.012, 0.012, 0.01, 8), Vector3(-0.06 + k * 0.06, 0.265, 0.124), Vector3(PI / 2.0, 0, 0), 0.0))
+	var cars := [["hayride_tractor", tractor, 0.0], ["hayride_wagon", wagon, 0.5]]
+	for car: Array in cars:
+		var node := PropKit.model(car[0], car[1])
+		var actor := _actor(node, _tick_hay, {"speed": 0.32, "offset": 2.6 - float(car[2])})
+		if car[0] == "hayride_tractor":
+			var smoke := FxTextures.particles("puff", false, _scaled(10), 1.2, 0.16)
+			smoke.local_coords = false
+			smoke.position = Vector3(0.03, 0.28, -0.12)
+			smoke.direction = Vector3.UP
+			smoke.spread = 15.0
+			smoke.initial_velocity_min = 0.3
+			smoke.initial_velocity_max = 0.5
+			smoke.gravity = Vector3(0, 0.2, 0)
+			smoke.color_ramp = FxTextures.gradient([Color(0.6, 0.6, 0.62, 0.6), Color(0.7, 0.7, 0.72, 0.3), Color(0.8, 0.8, 0.82, 0.0)])
+			smoke.emitting = true
+			node.add_child(smoke)
+			actor["smoke"] = smoke
+	var straw := _fall("leaf", false, 16, 0.12, [Color("e8c86a"), Color("d8b050"), Color("f6dc8a")], 0.4, Vector3(0.8, 0.0, 0.0), 260.0)
+	straw.position.y = 4.0
+
+
+func _tick_hay(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var length := _rim_length()
+	var along := fposmod(t * float(actor["speed"]) + float(actor["offset"]), length + 3.0) - 1.5
+	_place_on_rim(node, along, true, 0.0)
+	node.scale = node.scale * (2.4 / PEOPLE_SCALE)
+	node.position.y += 0.01 * absf(sin(t * 7.0 + float(actor["offset"])))
+	if actor.has("smoke"):
+		(actor["smoke"] as CPUParticles3D).emitting = node.visible

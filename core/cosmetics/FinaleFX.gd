@@ -238,6 +238,9 @@ const STYLES := {
 	"finale_tango_dip": {"name": "Tango Dip", "rarity": "epic", "collection": "world_argentina", "act": "tango_dip",
 		"desc": "A bandoneón plays a tango behind your army and your pieces pair up, step sharply side to side and finish in a dramatic dip, under a shower of red rose petals.",
 		"swatch": [Color("c8102e"), Color("1d1a22"), Color("e8c060"), Color("fbf6ee")]},
+	"finale_blue_ribbon": {"name": "Blue Ribbon", "rarity": "epic", "collection": "world_usa", "act": "blue_ribbon",
+		"desc": "A giant first-prize rosette spins down behind your army, its blue pleats and ribbon tails fluttering, and your pieces hop for joy under a shower of gold.",
+		"swatch": [Color("2a5ad8"), Color("f6c02a"), Color("fbf8f0"), Color("d02a3a")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -2859,3 +2862,39 @@ func _act_tango_dip() -> void:
 	_after(1.9, func() -> void:
 		_burst("petal", _center + Vector3(0.0, 1.0, 0.0), 50, [Color("c8102e"), Color("e8243a"), Color("8a0a1e")], 2.6, -1.2, 1.2, 0.22))
 	_rain("petal", 30, [Color("c8102e"), Color("e8243a"), Color("8a0a1e")], 2.2, 0.18, false, -0.9)
+
+
+func _act_blue_ribbon() -> void:
+	# A giant first-prize rosette spins down out of the sky behind the army: blue pleats round a gold
+	# middle with a star, and two notched ribbon tails; the pieces hop under a shower of gold.
+	var b := _back
+	var parts := [
+		PropKit.pt("f6c02a", ShapeKit.cylinder(0.28, 0.28, 0.08, 28), Vector3.ZERO, Vector3(PI / 2.0, 0.0, 0.0), 0.014),
+		PropKit.pt("fbf8f0", ShapeKit.torus(0.2, 0.235, 28, 4), Vector3(0.0, 0.0, 0.045), Vector3(PI / 2.0, 0.0, 0.0), 0.0),
+		PropKit.pt("2a5ad8", ShapeKit.prism(PackedVector2Array(FxSprites.star_points(Vector2.ZERO, 0.15, 0.45, 5).map(func(p: Vector2) -> Vector2: return Vector2(p.x, -p.y))), 0.03, 0.01), Vector3(0.0, 0.0, 0.06), Vector3.ZERO, 0.008),
+	]
+	for k in 18:
+		var ang := TAU * k / 18.0
+		parts.append(PropKit.pt("2a5ad8" if k % 2 == 0 else "3a74f0", ShapeKit.box(Vector3(0.2, 0.12, 0.05), 0.03, 0.008), Vector3(cos(ang), sin(ang), 0.0) * 0.36, Vector3(0.0, 0.0, ang), 0.012))
+	for side: float in [-1.0, 1.0]:
+		var tail := PackedVector2Array([Vector2(-0.1, 0.0), Vector2(0.1, 0.0), Vector2(0.12, -0.75), Vector2(0.0, -0.62), Vector2(-0.08, -0.75)])
+		parts.append(PropKit.pt("2a5ad8", ShapeKit.prism(tail, 0.03, 0.008), Vector3(side * 0.14, -0.3, -0.03), Vector3(0.0, 0.0, side * 0.22), 0.012))
+		parts.append(PropKit.pt("f6c02a", ShapeKit.box(Vector3(0.2, 0.03, 0.035), 0.01, 0.004), Vector3(side * 0.2, -0.62, -0.02), Vector3(0.0, 0.0, side * 0.22), 0.0))
+	var rosette := _prop("finale_blue_ribbon", parts)
+	var rest := _center + Vector3(0.0, 1.35, -1.3 * b)
+	rosette.position = rest + Vector3(0.0, 3.0, 0.0)
+	rosette.rotation.y = 0.0 if b > 0.0 else PI
+	_grow(rosette, 0.0, 0.25, Vector3.ONE * 1.55)
+	var drop := _tween()
+	drop.tween_property(rosette, "position", rest, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	drop.parallel().tween_property(rosette, "rotation:y", rosette.rotation.y + TAU * 2.0, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	drop.tween_property(rosette, "rotation:z", 0.12, 0.3).set_trans(Tween.TRANS_SINE)
+	drop.tween_property(rosette, "rotation:z", -0.1, 0.4).set_trans(Tween.TRANS_SINE)
+	drop.tween_property(rosette, "rotation:z", 0.0, 0.35).set_trans(Tween.TRANS_SINE)
+	_after(0.75, func() -> void:
+		_burst("sparkle", rest, 40, [Color("fff2b0"), Color("f6c02a"), Color.WHITE], 3.0, -1.0, 1.1, 0.22)
+		_burst("star", rest, 16, [Color("f6c02a"), Color("2a5ad8")], 2.4, -1.5, 1.0, 0.2))
+	for piece: Piece3D in _pieces:
+		_hop(piece, 0.8 + absf(piece.position.x) * 0.03, 0.45)
+		_hop(piece, 1.5 + absf(piece.position.x) * 0.03, 0.35)
+	_rain("square", 36, [Color("f6c02a"), Color("2a5ad8"), Color("d02a3a"), Color("fbf8f0")], 2.2, 0.15, false, -1.1)

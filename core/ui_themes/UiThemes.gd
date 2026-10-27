@@ -46,7 +46,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -54,7 +54,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -1946,6 +1946,42 @@ const THEMES := {
 			"tint_top": Color("1f5fa8"), "tint_top_a": 0.24, "tint_bottom": Color("fbf4e6"),
 			"tint_bottom_a": 0.74, "accent": Color("c8102e"), "accent2": Color("f2c230"),
 			"card": Color("fbf4e6"),
+		},
+	},
+	"diner_days": {
+		"name": "Diner Days",
+		"blurb": "Cherry red, mint and chrome.",
+		"desc": "A roadside diner in the fifties: cherry-red buttons trimmed in chrome, seafoam mint and butter yellow on cream, and a rounded retro display face.",
+		"rarity": "legendary", "collection": "world_usa", "swatch": [Color("d02a3a"), Color("fbf8f0"), Color("1aa8a0")],
+		"colors": {
+			"ink": Color("1a1d2a"), "paper": Color("fbf8f0"), "surface": Color("ffffff"), "muted": Color("4a5060"),
+			"line": Color("1a1d2a"), "outline": Color("1a1d2a"), "yellow": Color("f6c02a"), "red": Color("c41e30"),
+			"silver": Color("d8dde4"), "focus": Color("d02a3a"), "glow": Color("fbf8f0"), "title": Color("ffffff"),
+			"title_outline": Color("c41e30"), "page": Color("eaf4f2"),
+		},
+		"buttons": {
+			"Primary": [Color("d02a3a"), Color("ffffff")], "Secondary": [Color("12807a"), Color("ffffff")],
+			"Accent": [Color("f6c02a"), Color("1a1d2a")], "Success": [Color("1f7a3a"), Color("ffffff")],
+			"Danger": [Color("9a1424"), Color("ffffff")], "Ghost": [Color("fbf8f0"), Color("1a1d2a")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "righteous/Righteous-Regular.ttf", "scale": 0.94},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 18, "button_border": 3, "button_line": Color("8a96a4"), "lip": 6,
+			"text_outline": 0, "card_radius": 22, "card_border": 3, "card_shadow": [0.3, Vector2(0, 7), 2],
+			"shadow_color": Color("12807a"), "row_radius": 14, "row_border": 2, "row_line": Color("cfe6e2"),
+			"bar_radius": 16, "bar_border": 3, "field_radius": 14, "field_border": 2, "pill_radius": 999,
+			"pill_border": 2, "tip_radius": 12, "title_outline": 12, "title_shadow": [0.6, 5], "title_shadow_color": Color("1aa8a0"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "circle", "plate_fill": Color("d02a3a"), "plate_line": Color("d8dde4")},
+		"dashboard": {
+			"label": "Diner Days", "deco": "stars",
+			"tint_top": Color("1aa8a0"), "tint_top_a": 0.26, "tint_bottom": Color("fbf8f0"),
+			"tint_bottom_a": 0.72, "accent": Color("d02a3a"), "accent2": Color("f6c02a"),
+			"card": Color("fbf8f0"),
 		},
 	},
 }

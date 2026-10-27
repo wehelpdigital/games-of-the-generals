@@ -701,6 +701,16 @@ const ARENAS := {
 		"ground": {"pattern": 8, "a": Color("aaa49a"), "b": Color("9c968c"), "c": Color("6a665e"), "scale": 0.6},
 		"particles": "",
 	},
+	"county_fair": {
+		"name": "County Fair", "rarity": "legendary", "collection": "world_usa",
+		"desc": "A summer county fair on the farm: a red barn and a silo, striped tents strung with bunting, prize cows in a pen, hay bales, a chrome roadside diner with its sign and a windmill pump, white fences, and beyond them fields of sunflowers and corn, oak trees and a water tower under a big blue sky.",
+		"swatch": [Color("c8302a"), Color("f8c824"), Color("6aa848")],
+		"sky": [Color("4a8ae0"), Color("e8f4ff"), Color("c8d8b0")], "ambient": Color("f4f2ee"), "ambient_energy": 0.64,
+		"light": Color("fff4e0"), "light_energy": 0.26,
+		"fog": Color("e8f0f0"), "fog_range": Vector2(70.0, 200.0),
+		"ground": {"pattern": 2, "a": Color("7ab84a"), "b": Color("6aa840"), "c": Color("f8e070"), "scale": 0.6},
+		"particles": "",
+	},
 }
 
 

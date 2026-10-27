@@ -225,6 +225,8 @@ const STYLES := {
 		"swatch": [Color("c8306a"), Color("f2b42a"), Color("1a8a8a")]},
 	"empanada_toss": {"name": "Empanada Toss", "rarity": "rare", "collection": "world_argentina", "desc": "A golden empanada with a crimped edge lands on their side, bounces twice and lets off a puff of steam, scattering crumbs. YUM!",
 		"swatch": [Color("d8964a"), Color("c07a34"), Color("fbf8f0")]},
+	"fastball": {"name": "Fastball", "rarity": "rare", "collection": "world_usa", "desc": "A baseball comes whizzing in and a big leather catcher's mitt pops up on their side and snaps it out of the air in a puff of dust. STRIKE!",
+		"swatch": [Color("fbf8f0"), Color("c8302a"), Color("a8642a")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -305,6 +307,7 @@ const WORDS := {
 	"simit_toss": ["SIMIT!", Color("f0c060")],
 	"yarn_bomb": ["YARN BOMB!", Color("ff6aa8")],
 	"empanada_toss": ["YUM!", Color("f2c070")],
+	"fastball": ["STRIKE!", Color("ffffff")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -501,6 +504,7 @@ func _land() -> void:
 		"hat_frisbee": _splat_hat()
 		"dragon_dance": _splat_dragon_dance()
 		"simit_toss": _splat_simit()
+		"fastball": _splat_fastball()
 		"empanada_toss": _splat_empanada()
 		"yarn_bomb": _splat_yarn()
 		"hurley_whack": _splat_hurley()
@@ -2251,6 +2255,11 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_part(root, _capsule(0.018, 0.2), Color("c8306a"), Vector3(0.12, -0.16, 0.0), Vector3(0.0, 0.0, 1.1), Vector3.ONE, 1.15, 0.3)
 		"empanada_toss":
 			_empanada(root)
+		"fastball":
+			# A baseball: white leather with two loops of red stitching.
+			_part(root, _sphere(0.12), Color("fbf8f0"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.08, 0.5)
+			_part(root, _torus(0.112, 0.124), Color("d02a3a"), Vector3(0.0, 0.0, 0.0), Vector3(PI * 0.5, 0.0, 0.5), Vector3(1.0, 1.0, 0.55), 0.0, 0.4)
+			_part(root, _torus(0.112, 0.124), Color("d02a3a"), Vector3(0.0, 0.0, 0.0), Vector3(0.4, 0.0, PI * 0.5), Vector3(1.0, 1.0, 0.55), 0.0, 0.4)
 		"dragon_dance":
 			_dragon_head(root)
 		"hat_frisbee":
@@ -3900,3 +3909,33 @@ func _splat_empanada() -> void:
 					{"gravity": Vector3(0.0, 0.7, 0.0), "spread": 20.0, "lifetime": 1.0, "explosiveness": 0.4}))
 	_particles(target_local + Vector3(0.0, 0.1, 0.0), 16, _circle_mesh(0.03), [Color("f0c070"), Color("d8964a"), Color("fbf0d8")], Vector2(0.8, 1.8), {"spread": 80.0, "lifetime": 0.8})
 	_dots(Color("e8b060"), 12, 0.38, Vector2(0.012, 0.024))
+
+
+## Fastball: a catcher's mitt pops up on their side and snaps the ball out of the air.
+func _splat_fastball() -> void:
+	var mitt := Node3D.new()
+	mitt.position = target_local + Vector3(0.0, 0.34, 0.0)
+	mitt.rotation.y = _victim_facing()
+	add_child(mitt)
+	_keep.append(mitt)
+	var leather := Color("a8642a")
+	_part(mitt, _sphere(0.26), leather, Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 1.05, 0.45), 1.06, 0.5)
+	_part(mitt, _sphere(0.17), Color("c8844a"), Vector3(0.0, -0.02, 0.07), Vector3.ZERO, Vector3(1.0, 1.0, 0.35), 0.0, 0.4)
+	for k in 4:
+		_part(mitt, _capsule(0.055, 0.22), leather, Vector3(-0.15 + k * 0.1, 0.27, -0.01), Vector3(0.0, 0.0, (k - 1.5) * -0.12), Vector3(1.0, 1.0, 0.7), 1.08, 0.5)
+	_part(mitt, _capsule(0.06, 0.24), leather, Vector3(0.27, 0.0, 0.0), Vector3(0.0, 0.0, -0.9), Vector3(1.0, 1.0, 0.7), 1.08, 0.5)
+	_part(mitt, _box(Vector3(0.22, 0.06, 0.06)), Color("6a3a1a"), Vector3(0.0, -0.27, 0.0), Vector3.ZERO, Vector3.ONE, 1.1, 0.4)
+	for k in 5:
+		_part(mitt, _box(Vector3(0.02, 0.06, 0.02)), Color("e8d0a0"), Vector3(-0.15 + k * 0.1, 0.13, 0.05), Vector3.ZERO, Vector3.ONE, 0.0, 0.3)
+	_pop_up(mitt, 0.0, Vector3.ONE * 1.15)
+	_keep.append(_proj)
+	var pocket := Vector3(sin(mitt.rotation.y), 0.0, cos(mitt.rotation.y))
+	_proj.position = target_local + Vector3(0.0, 0.32, 0.0) + pocket * 0.12
+	_proj.scale = Vector3.ONE * 1.25
+	var snap := create_tween()
+	snap.tween_interval(0.18)
+	snap.tween_property(mitt, "scale", Vector3(1.3, 0.95, 1.15), 0.06)
+	snap.tween_property(mitt, "scale", Vector3.ONE * 1.15, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	snap.parallel().tween_property(_proj, "position", target_local + Vector3(0.0, 0.3, 0.0) + pocket * 0.1, 0.14)
+	_particles(target_local + Vector3(0.0, 0.1, 0.0), 16, _circle_mesh(0.05), [Color("d8c0a0"), Color("c8ac88"), Color("e8d8c0")], Vector2(0.6, 1.4), {"spread": 85.0, "lifetime": 0.8, "gravity": Vector3(0.0, -2.0, 0.0)})
+	_particles(target_local + Vector3(0.0, 0.5, 0.0), 10, _star_mesh(0.06), [Color("ffffff"), Color("ffd23f")], Vector2(1.0, 2.0), {"spin": 360.0, "lifetime": 0.7})

@@ -102,6 +102,8 @@ const LIST := {
 		"blurb": "Peru: an adobe village plaza below green terraces and snowy peaks, llamas in ear tassels, woven stripes and diamonds, panpipes and reed boats on a mountain lake."},
 	"world_argentina": {"name": "Tango & Filete", "color": Color("2a74c0"),
 		"blurb": "Argentina: a port street of colourful corrugated-tin houses, filete scrolls and jacarandas in bloom, a bandoneón tango, mate, empanadas and an asado on the grill."},
+	"world_usa": {"name": "Diner & County Fair", "color": Color("d02a3a"),
+		"blurb": "United States: a summer county fair by a red barn and silo, striped tents, prize cows and hay bales, a chrome roadside diner, sunflower and corn fields, a jukebox and a banana split."},
 	# General looks.
 	"sakura_blossom": {"name": "Cherry Blossom", "color": Color("ff7ab0"),
 		"blurb": "Blossom gardens, paper lanterns and pink petals on the breeze."},

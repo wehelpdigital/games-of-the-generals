@@ -32,6 +32,7 @@ const RECIPES := {
 	"balloon_valley": "_balloon_valley",
 	"andean_terraces": "_andean_terraces",
 	"tango_harbour": "_tango_harbour",
+	"county_fair": "_county_fair",
 }
 
 
@@ -3665,3 +3666,231 @@ static func _tango_harbour(a: Arena3D) -> void:
 		for side: float in [-1.0, 1.0]:
 			a._put(keys["iron"], a._box(Vector3(0.1, 0.6, 0.55)), at + Vector3(side * 1.05, GROUND_Y + 0.3, 0))
 	far_hills(a, [a._toon("th_far_a", Color("8aa8b8"), 0.0), a._toon("th_far_b", Color("9ab4c0"), 0.0)], 8, 110.0, 125.0, 5.0, 8.0, true)
+
+
+## A red barn facing along `yaw`, its gable end to the table: red board walls with white trim, a
+## gambrel roof, big doors with white cross braces, a hayloft door and a cupola on the ridge.
+static func red_barn(a: Arena3D, at: Vector3, yaw: float, keys: Dictionary) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var w := 8.0
+	var l := 10.0
+	var h := 3.6
+	var front := l * 0.5
+	a._put(keys["red"], a._box(Vector3(w, h, l)), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw)
+	var hw := w * 0.5
+	var outer := PackedVector2Array([Vector2(-hw - 0.45, -0.2), Vector2(-hw * 0.72, 2.3), Vector2(0.0, 3.6), Vector2(hw * 0.72, 2.3), Vector2(hw + 0.45, -0.2)])
+	var inner := PackedVector2Array([Vector2(-hw, 0.0), Vector2(-hw * 0.66, 2.05), Vector2(0.0, 3.2), Vector2(hw * 0.66, 2.05), Vector2(hw, 0.0)])
+	a._put(keys["roof"], a._slab(outer, l + 0.6, 0.06), at + Vector3(0, GROUND_Y + h, 0), yaw)
+	a._put(keys["red"], a._slab(inner, l + 0.7, 0.04), at + Vector3(0, GROUND_Y + h, 0), yaw)
+	# The big doors with white cross braces, and the hayloft door above.
+	a._put(keys["red_dark"], a._box(Vector3(3.6, 3.0, 0.16)), a._at(at, hf, hs, Vector3(0, 1.5, front + 0.05)), yaw)
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["white"], a._box(Vector3(1.8, 0.16, 0.2)), a._at(at, hf, hs, Vector3(side * 0.9, 1.5, front + 0.12)), yaw, Vector3(1.9, 1.0, 1.0), Vector3(0, 0, side * 1.0))
+		a._put(keys["white"], a._box(Vector3(1.8, 0.16, 0.2)), a._at(at, hf, hs, Vector3(side * 0.9, 1.5, front + 0.12)), yaw, Vector3(1.9, 1.0, 1.0), Vector3(0, 0, -side * 1.0))
+		a._put(keys["white"], a._box(Vector3(0.18, 3.1, 0.22)), a._at(at, hf, hs, Vector3(side * 1.8, 1.55, front + 0.1)), yaw)
+	a._put(keys["white"], a._box(Vector3(3.8, 0.18, 0.22)), a._at(at, hf, hs, Vector3(0, 3.05, front + 0.1)), yaw)
+	a._put(keys["white"], a._box(Vector3(0.18, 3.0, 0.22)), a._at(at, hf, hs, Vector3(0, 1.5, front + 0.1)), yaw)
+	a._put(keys["dark"], a._box(Vector3(1.4, 1.2, 0.14)), a._at(at, hf, hs, Vector3(0, h + 1.3, front + 0.38)), yaw)
+	a._put(keys["white"], a._box(Vector3(1.7, 0.16, 0.18)), a._at(at, hf, hs, Vector3(0, h + 1.95, front + 0.4)), yaw)
+	a._put(keys["white"], a._box(Vector3(1.7, 0.16, 0.18)), a._at(at, hf, hs, Vector3(0, h + 0.65, front + 0.4)), yaw)
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["white"], a._box(Vector3(0.16, 1.45, 0.18)), a._at(at, hf, hs, Vector3(side * 0.78, h + 1.3, front + 0.4)), yaw)
+		a._put(keys["white"], a._box(Vector3(0.2, h, 0.2)), a._at(at, hf, hs, Vector3(side * (hw - 0.1), h * 0.5, front + 0.02)), yaw)
+	# A cupola on the ridge with a weathervane.
+	a._put(keys["white"], a._box(Vector3(1.1, 1.0, 1.1)), at + Vector3(0, GROUND_Y + h + 3.6, 0), yaw)
+	a._put(keys["roof"], a._cyl(0.0, 1.0, 0.8, 4), at + Vector3(0, GROUND_Y + h + 4.5, 0), yaw + PI / 4.0)
+	a._put(keys["dark"], a._cyl(0.05, 0.05, 0.8, 4), at + Vector3(0, GROUND_Y + h + 5.2, 0))
+	a._put(keys["dark"], a._slab(rooster_outline(1.1), 0.08, 0.02), at + Vector3(0, GROUND_Y + h + 5.6, 0), yaw + 0.4)
+
+
+## A weathervane rooster's outline (XY, about `s` across, its feet at the origin).
+static func rooster_outline(s: float) -> PackedVector2Array:
+	var poly := PackedVector2Array([Vector2(-0.5, 0.15), Vector2(-0.42, -0.05), Vector2(-0.2, -0.15), Vector2(0.15, -0.15), Vector2(0.32, 0.02), Vector2(0.36, 0.3), Vector2(0.48, 0.4), Vector2(0.38, 0.45), Vector2(0.36, 0.56), Vector2(0.28, 0.62), Vector2(0.2, 0.55), Vector2(0.18, 0.4), Vector2(0.05, 0.18), Vector2(-0.15, 0.2), Vector2(-0.3, 0.45), Vector2(-0.45, 0.5)])
+	var out := PackedVector2Array()
+	for p in poly:
+		out.append((p + Vector2(0.0, 0.15)) * s)
+	return out
+
+
+## A striped fair tent: a round wall of red and white stripes under a pointed white roof, a
+## pennant on top.
+static func fair_tent(a: Arena3D, at: Vector3, s: float, wall: String, stripe: String, top: String, flag: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(wall, a._cyl(2.4 * s, 2.4 * s, 2.4 * s, 16), base + Vector3(0, 1.2 * s, 0))
+	for k in 8:
+		var ang := TAU * k / 8.0
+		a._put(stripe, a._box(Vector3(0.9, 2.42, 0.06) * s), base + Vector3(cos(ang) * 2.4, 1.2, sin(ang) * 2.4) * s, -ang + PI / 2.0)
+	a._put(top, a._cyl(0.0, 2.9 * s, 2.2 * s, 16), base + Vector3(0, 3.5 * s, 0))
+	for k in 8:
+		var ang := TAU * (k + 0.5) / 8.0
+		a._put(stripe, a._bead(0.28 * s), base + Vector3(cos(ang) * 2.75, 2.35, sin(ang) * 2.75) * s)
+	a._put(top, a._cyl(0.05, 0.05, 1.2, 4), base + Vector3(0, 4.6 * s + 0.6, 0))
+	a._put(flag, a._slab(PackedVector2Array([Vector2(0, 0.25), Vector2(0.9, 0.0), Vector2(0, -0.25)]), 0.05, 0.01), base + Vector3(0.05, 4.6 * s + 1.0, 0))
+
+
+## A streamlined roadside diner facing along `yaw`: a long chrome car with a cream barrel roof, a red
+## band, a row of windows, steps up to the door and a sign on posts topped with a coffee cup.
+static func diner_car(a: Arena3D, at: Vector3, yaw: float, keys: Dictionary) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var l := 11.0
+	var d := 4.2
+	var front := d * 0.5
+	a._put(keys["chrome"], a._box(Vector3(l, 3.2, d)), at + Vector3(0, GROUND_Y + 1.9, 0), yaw)
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["chrome"], a._cyl(d * 0.5, d * 0.5, 3.2, 12), at + hs * side * l * 0.5 + Vector3(0, GROUND_Y + 1.9, 0))
+		a._put(keys["cream"], a._cyl(d * 0.5 + 0.15, d * 0.5 + 0.15, 0.5, 12), at + hs * side * l * 0.5 + Vector3(0, GROUND_Y + 3.7, 0))
+	a._put(keys["cream"], a._box(Vector3(l, 0.5, d + 0.3)), at + Vector3(0, GROUND_Y + 3.7, 0), yaw)
+	a._put(keys["cream"], a._cyl(d * 0.5 + 0.1, d * 0.5 + 0.1, l, 14), at + Vector3(0, GROUND_Y + 3.95, 0), yaw, Vector3(0.3, 1.0, 1.0), Vector3(0, 0, PI / 2.0))
+	a._put(keys["band"], a._box(Vector3(l + 0.02, 0.45, d + 0.04)), at + Vector3(0, GROUND_Y + 1.15, 0), yaw)
+	a._put(keys["glass"], a._box(Vector3(l - 1.0, 1.1, d + 0.06)), at + Vector3(0, GROUND_Y + 2.45, 0), yaw)
+	for k in 9:
+		a._put(keys["chrome"], a._box(Vector3(0.12, 1.12, d + 0.1)), at + hs * (-l * 0.5 + 0.5 + k * (l - 1.0) / 8.0) + Vector3(0, GROUND_Y + 2.45, 0), yaw)
+	a._put(keys["band"], a._box(Vector3(1.3, 2.6, 0.14)), a._at(at, hf, hs, Vector3(0, 1.7, front + 0.05)), yaw)
+	a._put(keys["glass"], a._box(Vector3(0.9, 1.2, 0.16)), a._at(at, hf, hs, Vector3(0, 2.3, front + 0.06)), yaw)
+	for k in 2:
+		a._put(keys["chrome"], a._box(Vector3(1.8, 0.2, 0.55)), a._at(at, hf, hs, Vector3(0, 0.1 + k * 0.2, front + 0.75 - k * 0.4)), yaw)
+	var sign := a._at(at, hf, hs, Vector3(l * 0.5 + 2.6, 0, front))
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["chrome"], a._cyl(0.1, 0.1, 4.2, 6), sign + hs * side * 1.0 + Vector3(0, 2.1, 0))
+	a._put(keys["band"], a._box(Vector3(2.8, 1.3, 0.3)), sign + Vector3(0, 4.4, 0), yaw)
+	a._put(keys["neon"], a._box(Vector3(2.9, 0.12, 0.34)), sign + Vector3(0, 5.05, 0), yaw)
+	a._put(keys["neon"], a._box(Vector3(2.9, 0.12, 0.34)), sign + Vector3(0, 3.75, 0), yaw)
+	a._put(keys["cream"], a._cyl(0.55, 0.45, 0.8, 12), sign + Vector3(0, 5.5, 0))
+	a._put(keys["cream"], a._torus(0.15, 0.3, 10), sign + hs * 0.65 + Vector3(0, 5.55, 0), yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	a._put(keys["band"], a._cyl(0.47, 0.47, 0.1, 12), sign + Vector3(0, 5.88, 0))
+
+
+## A farm windmill pump: a lattice tower, a wheel of blades and a tail vane, beside a round tank.
+static func windpump(a: Arena3D, at: Vector3, yaw: float, steel: String, blades: String, tank: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	for k in 4:
+		var ang := PI / 4.0 + k * PI / 2.0
+		a._put(steel, a._tube([base + Vector3(cos(ang) * 1.3, 0, sin(ang) * 1.3), base + Vector3(cos(ang) * 0.25, 7.0, sin(ang) * 0.25)], 0.08, 4), Vector3.ZERO)
+	for k in 3:
+		var y := 1.8 + k * 1.8
+		var r := lerpf(1.3, 0.25, y / 7.0)
+		a._put(steel, a._box(Vector3(r * 2.0, 0.08, 0.08)), base + Vector3(0, y, 0), yaw)
+	var hub := base + Vector3(0, 7.4, 0)
+	var turn := Basis(Vector3.UP, yaw)
+	for k in 14:
+		var ang := TAU * k / 14.0
+		a._put(blades, a._box(Vector3(0.35, 1.5, 0.05)), hub + turn * Vector3(cos(ang) * 1.0, sin(ang) * 1.0, 0.3), yaw, Vector3.ONE, Vector3(0, 0, ang - PI / 2.0))
+	a._put(steel, a._cyl(0.2, 0.2, 0.5, 8), hub, yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	a._put(steel, a._box(Vector3(0.08, 0.08, 2.2)), hub + turn * Vector3(0, 0, -1.2), yaw)
+	a._put(blades, a._box(Vector3(0.05, 1.0, 1.0)), hub + turn * Vector3(0, 0.2, -2.3), yaw)
+	a._put(tank, a._cyl(1.8, 1.8, 1.1, 14), base + Vector3(2.6, 0.55, 1.0))
+
+
+## A black-and-white dairy cow standing facing `yaw`.
+static func fair_cow(a: Arena3D, at: Vector3, yaw: float, s: float, keys: Dictionary) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var base := at + Vector3(0, GROUND_Y, 0)
+	for k in 4:
+		a._put(keys["cow_white"], a._cyl(0.12 * s, 0.1 * s, 0.9 * s, 5), base + turn * Vector3((k % 2 - 0.5) * 0.5, 0.45, (k / 2 - 0.5) * 1.1) * s)
+	a._put(keys["cow_white"], a._box(Vector3(0.9, 0.8, 1.6) * s), base + turn * Vector3(0, 1.25, 0) * s, yaw)
+	a._put(keys["cow_black"], a._box(Vector3(0.92, 0.5, 0.6) * s), base + turn * Vector3(0, 1.35, -0.3) * s, yaw)
+	a._put(keys["cow_black"], a._box(Vector3(0.6, 0.3, 0.4) * s), base + turn * Vector3(0.18, 1.5, 0.5) * s, yaw)
+	a._put(keys["cow_white"], a._box(Vector3(0.5, 0.55, 0.6) * s), base + turn * Vector3(0, 1.55, 1.05) * s, yaw)
+	a._put(keys["cow_pink"], a._box(Vector3(0.52, 0.3, 0.3) * s), base + turn * Vector3(0, 1.35, 1.38) * s, yaw)
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["cow_black"], a._box(Vector3(0.3, 0.12, 0.16) * s), base + turn * Vector3(side * 0.38, 1.75, 0.95) * s, yaw)
+		a._put(keys["cow_horn"], a._cyl(0.0, 0.06 * s, 0.25 * s, 4), base + turn * Vector3(side * 0.18, 1.95, 0.95) * s)
+
+
+# --- County Fair (United States) ------------------------------------------------------------------
+
+static func _county_fair(a: Arena3D) -> void:
+	# A summer county fair on the farm: a red barn with a silo, striped tents and bunting, prize cows
+	# in a pen, hay bales, a chrome roadside diner with its sign, a windmill pump, white fences, and
+	# beyond them fields of sunflowers and corn, oak trees and a water tower against a blue sky.
+	var keys := {"red": a._toon("cf_red", Color("c8302a"), 0.06), "red_dark": a._toon("cf_red_dark", Color("9a2420"), 0.03),
+		"roof": a._toon("cf_roof", Color("5a5a62"), 0.06), "white": a._toon("cf_white", Color("fbf8f0"), 0.03), "dark": a._toon("cf_dark", Color("3a2a2a"), 0.03),
+		"chrome": a._toon("cf_chrome", Color("d0d6de"), 0.05), "cream": a._toon("cf_cream", Color("f6ecd0"), 0.05), "band": a._toon("cf_band", Color("d02a3a"), 0.03),
+		"glass": a._toon("cf_glass", Color("6ab8d8"), 0.0), "neon": a._glow("cf_neon", Color("7affe0"), 1.8),
+		"cow_white": a._toon("cf_cow_white", Color("f8f6f0"), 0.04), "cow_black": a._toon("cf_cow_black", Color("2a2428"), 0.0),
+		"cow_pink": a._toon("cf_cow_pink", Color("f0a8a8"), 0.03), "cow_horn": a._toon("cf_cow_horn", Color("e8dcc0"), 0.02)}
+	red_barn(a, Vector3(-15.0, 0, -22.0), atan2(-15.0, -22.0), keys)
+	# The silo beside the barn.
+	var silo := Vector3(-24.0, 0, -25.0)
+	a._put(a._toon("cf_silo", Color("8aa4b8"), 0.06), a._cyl(2.0, 2.0, 7.5, 14), silo + Vector3(0, GROUND_Y + 3.75, 0))
+	for k in 5:
+		a._put(keys["white"], a._cyl(2.04, 2.04, 0.14, 14), silo + Vector3(0, GROUND_Y + 1.0 + k * 1.4, 0))
+	a._put(a._toon("cf_silo_top", Color("c8cfd8"), 0.05), ball(2.0), silo + Vector3(0, GROUND_Y + 7.5, 0), 0.0, Vector3(1.0, 0.75, 1.0))
+	# Hay bales: round ones lying about, square ones stacked.
+	var hay := a._toon("cf_hay", Color("e8c86a"), 0.05)
+	var hay_end := a._toon("cf_hay_end", Color("d8b050"), 0.0)
+	for at: Vector3 in [Vector3(-7.0, 0, -19.0), Vector3(-9.5, 0, -17.5), Vector3(22.0, 0, -20.0), Vector3(-27.0, 0, -12.0)]:
+		var yaw := a._rng.randf() * TAU
+		a._put(hay, a._cyl(0.9, 0.9, 1.4, 12), at + Vector3(0, GROUND_Y + 0.9, 0), yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	for k in 6:
+		var at := Vector3(-19.5, 0, -14.0) + Vector3((k % 3) * 1.3, 0, 0)
+		a._put(hay, a._box(Vector3(1.25, 0.7, 0.8)), at + Vector3(0, GROUND_Y + 0.35 + (k / 3) * 0.7, (k / 3) * 0.1), 0.3)
+		a._put(hay_end, a._box(Vector3(1.26, 0.06, 0.82)), at + Vector3(0, GROUND_Y + 0.5 + (k / 3) * 0.7, (k / 3) * 0.1), 0.3)
+	# Striped tents with bunting strung between them.
+	var tent_red := a._toon("cf_tent_red", Color("e0342e"), 0.05)
+	var tent_blue := a._toon("cf_tent_blue", Color("2a6ac8"), 0.05)
+	var tent_white := a._toon("cf_tent_white", Color("fbf8f0"), 0.05)
+	var pennant := a._toon("cf_pennant", Color("f6c02a"), 0.02)
+	var tents := [[Vector3(5.0, 0, -22.0), tent_red], [Vector3(13.0, 0, -18.0), tent_blue], [Vector3(25.0, 0, -9.0), tent_red], [Vector3(-26.0, 0, 1.0), tent_blue]]
+	for t: Array in tents:
+		fair_tent(a, t[0], 1.0, tent_white, t[1], tent_white, pennant)
+	var rope := a._toon("cf_rope", Color("3a2a2a"), 0.0)
+	var flags := [a._toon("cf_flag_y", Color("f6c02a"), 0.0), a._toon("cf_flag_t", Color("1aa8a0"), 0.0), a._toon("cf_flag_o", Color("f08a2a"), 0.0), a._toon("cf_flag_p", Color("e8508a"), 0.0)]
+	a._bunting(Vector3(5.0, GROUND_Y + 4.2, -22.0), Vector3(13.0, GROUND_Y + 4.2, -18.0), 0.8, rope, flags, 9)
+	a._bunting(Vector3(13.0, GROUND_Y + 4.2, -18.0), Vector3(25.0, GROUND_Y + 4.2, -9.0), 0.9, rope, flags, 12)
+	# Prize cows in a white-fenced pen.
+	var pen := Vector3(-24.0, 0, -4.0)
+	for k in 10:
+		var ang := TAU * k / 10.0
+		a._put(keys["white"], a._box(Vector3(0.2, 1.2, 0.2)), pen + Vector3(cos(ang) * 4.0, GROUND_Y + 0.6, sin(ang) * 3.2))
+	a._put(keys["white"], a._torus(3.95, 4.05, 30), pen + Vector3(0, GROUND_Y + 1.05, 0), 0.0, Vector3(1.0, 1.0, 0.8))
+	a._put(keys["white"], a._torus(3.95, 4.05, 30), pen + Vector3(0, GROUND_Y + 0.6, 0), 0.0, Vector3(1.0, 1.0, 0.8))
+	fair_cow(a, pen + Vector3(-1.3, 0, 0.6), 0.8, 1.15, keys)
+	fair_cow(a, pen + Vector3(1.4, 0, -0.5), -2.2, 1.1, keys)
+	a._put(a._toon("cf_ribbon", Color("2a5ad8"), 0.02), a._cyl(0.35, 0.35, 0.1, 10), pen + Vector3(3.2, GROUND_Y + 1.4, 2.4), 0.0, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	# The roadside diner and its sign.
+	diner_car(a, Vector3(23.0, 0, 3.0), atan2(23.0, 3.0), keys)
+	windpump(a, Vector3(-30.0, 0, -20.0), 0.6, a._toon("cf_steel", Color("9aa0a8"), 0.04), a._toon("cf_blades", Color("e8e4dc"), 0.03), a._toon("cf_tank", Color("7a8a94"), 0.05))
+	# White fences along the fields.
+	for fence: Array in [[Vector3(-34.0, 0, -30.0), Vector3(-6.0, 0, -31.0)], [Vector3(8.0, 0, -28.0), Vector3(34.0, 0, -26.0)]]:
+		var p0: Vector3 = fence[0]
+		var p1: Vector3 = fence[1]
+		var count := int(p0.distance_to(p1) / 2.0)
+		for k in count + 1:
+			a._put(keys["white"], a._box(Vector3(0.2, 1.2, 0.2)), p0.lerp(p1, float(k) / count) + Vector3(0, GROUND_Y + 0.6, 0))
+		var mid := (p0 + p1) * 0.5
+		var yaw := atan2(p1.z - p0.z, p1.x - p0.x)
+		for y: float in [0.5, 1.0]:
+			a._put(keys["white"], a._box(Vector3(p0.distance_to(p1), 0.14, 0.1)), mid + Vector3(0, GROUND_Y + y, 0), -yaw)
+	# Sunflower fields and rows of corn beyond the fences.
+	var stem := a._toon("cf_stem", Color("4a8a3a"), 0.0)
+	var petal := a._toon("cf_petal", Color("f8c824"), 0.04)
+	var seed := a._toon("cf_seed", Color("6a4020"), 0.0)
+	for k in 70:
+		var at := Vector3(a._rng.randf_range(-40.0, -8.0) if k % 2 == 0 else a._rng.randf_range(10.0, 42.0), 0, a._rng.randf_range(-44.0, -33.0))
+		var h := a._rng.randf_range(2.2, 3.0)
+		a._put(stem, a._cyl(0.06, 0.08, h, 4), at + Vector3(0, GROUND_Y + h * 0.5, 0))
+		var face := atan2(-at.x, -at.z)
+		a._put(petal, a._cyl(0.7, 0.7, 0.12, 10), at + Vector3(0, GROUND_Y + h + 0.2, 0), face, Vector3.ONE, Vector3(PI / 2.0 - 0.3, 0, 0))
+		a._put(seed, a._cyl(0.36, 0.36, 0.14, 8), at + Vector3(0, GROUND_Y + h + 0.2, 0) + Vector3(sin(face), 0, cos(face)) * 0.03, face, Vector3.ONE, Vector3(PI / 2.0 - 0.3, 0, 0))
+	var corn := [a._toon("cf_corn_a", Color("6aa83a"), 0.0), a._toon("cf_corn_b", Color("7ab848"), 0.0)]
+	for row in 7:
+		for k in 26:
+			var at := Vector3(-60.0 + k * 4.8 + a._rng.randf_range(-0.8, 0.8), 0, -50.0 - row * 3.0)
+			var h := a._rng.randf_range(3.0, 4.2)
+			a._put(corn[(k + row) % 2], a._cyl(0.0, 0.9, h, 5), at + Vector3(0, GROUND_Y + h * 0.5, 0), a._rng.randf() * TAU)
+	# Oak trees, a water tower and low hills far away.
+	var bark := a._toon("cf_bark", Color("6a5040"), 0.04)
+	var crowns := [a._toon("cf_oak_a", Color("4a8a3a"), 0.05), a._toon("cf_oak_b", Color("5a9a44"), 0.05)]
+	for at: Vector3 in [Vector3(-33.0, 0, -8.0), Vector3(31.0, 0, -18.0), Vector3(-2.0, 0, -30.0), Vector3(36.0, 0, 10.0), Vector3(-36.0, 0, 12.0)]:
+		a._round_tree(at, 2.0, bark, crowns)
+	var tower := Vector3(40.0, 0, -62.0)
+	var steel := a._toon("cf_tower", Color("b8c4d0"), 0.04)
+	for k in 4:
+		var ang := PI / 4.0 + k * PI / 2.0
+		a._put(steel, a._cyl(0.25, 0.25, 9.0, 5), tower + Vector3(cos(ang) * 2.2, GROUND_Y + 4.5, sin(ang) * 2.2))
+	a._put(steel, a._cyl(3.4, 3.4, 4.0, 16), tower + Vector3(0, GROUND_Y + 11.0, 0))
+	a._put(steel, a._cyl(0.0, 3.6, 1.6, 16), tower + Vector3(0, GROUND_Y + 13.8, 0))
+	far_hills(a, [a._toon("cf_hill_a", Color("7aa85a"), 0.0), a._toon("cf_hill_b", Color("8ab868"), 0.0)], 9, 80.0, 95.0, 5.0, 9.0, true)

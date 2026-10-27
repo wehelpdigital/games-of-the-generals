@@ -693,6 +693,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("8a0a1e")],
 		"sky_top": Color("6aa8e8"), "sky_horizon": Color("ffe8d0"), "ambient": Color("f6eee6"),
 	},
+	"board_atomic_formica": {
+		"name": "Atomic Formica", "rarity": "epic", "collection": "world_usa", "desc": "Diner tabletop squares in mint, pink, butter yellow and sky blue, edged in chrome and printed with boomerangs, starbursts and dots.",
+		"swatch": [Color("9ad8c8"), Color("f4b0c0"), Color("f6dc80"), Color("d02a3a")],
+		"frame": Color("d02a3a"), "bed": Color("1a1d2a"), "tile_a": Color("9ad8c8"), "tile_b": Color("f4b0c0"),
+		"divider": Color("d8dde4"), "glow": 0.0, "tile_pattern": "atomic", "tile_shine": 0.55,
+		"pattern_colors": [Color("9ad8c8"), Color("f4b0c0"), Color("f6dc80"), Color("a8d0f0"), Color("2a3a4a")],
+		"frame_pattern": "chrome", "frame_colors": [Color("8a1420")],
+		"sky_top": Color("5a9ae8"), "sky_horizon": Color("e8f4ff"), "ambient": Color("f4f2ee"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1175,6 +1184,12 @@ const TERRITORIES := {
 		"swatch": [Color("a07ae0"), Color("e8e0f4"), Color("5a9a48")],
 		"tile_a": Color("e8e0f2"), "tile_b": Color("e2daee"), "pattern": "jacaranda",
 		"pattern_colors": [Color("8a62d0"), Color("c0a8ec"), Color("5a9a48"), Color("a07ae0"), Color("4a3a34")],
+	},
+	"territory_cherry_lattice": {
+		"name": "Cherry Lattice", "rarity": "rare", "collection": "world_usa", "desc": "Golden pie-crust strips woven over and under, sparkling with sugar, with plump cherries showing between them.",
+		"swatch": [Color("e0a050"), Color("b81c2a"), Color("fbf8f0")],
+		"tile_a": Color("b81c2a"), "tile_b": Color("ae1a28"), "pattern": "pie_lattice",
+		"pattern_colors": [Color("e8a858"), Color("6a0a14"), Color("b8702a"), Color("ffffff"), Color("ffffff")],
 	},
 }
 
@@ -1837,6 +1852,14 @@ const PIECE_SKINS := {
 			"pattern": "painted_tin", "pattern_colors": [Color("f2c230"), Color("7ac0e8"), Color("f0a0b8"), Color("9ad8a8"), Color("fbf8f0")]},
 		"black": {"body": Color("3a2a2a"), "base": Color("f2c230"), "ink": Color("fff0d8"), "label": Color("ffffff"), "label_outline": Color("1d1a1a"), "shine": 0.5,
 			"pattern": "painted_tin", "pattern_colors": [Color("a81e24"), Color("1f6a4a"), Color("1f3a6a"), Color("8a4a1e"), Color("2a2630")]},
+	},
+	"pieces_blue_denim": {
+		"name": "Blue Denim", "rarity": "epic", "collection": "world_usa", "desc": "Twill-woven denim with a faded wash and a stitched seam in orange thread: light stonewash, or deep raw indigo.",
+		"swatch": [Color("7a9ac8"), Color("1f2e5a"), Color("e8902a")],
+		"white": {"body": Color("8aa8d0"), "base": Color("d02a3a"), "ink": Color("1a1d2a"), "label": Color("1a1d2a"), "label_outline": Color("ffffff"), "shine": 0.1,
+			"pattern": "denim", "pattern_colors": [Color("5a7aa8"), Color("e8902a")]},
+		"black": {"body": Color("24345e"), "base": Color("f6c02a"), "ink": Color("fff0d8"), "label": Color("ffffff"), "label_outline": Color("101830"), "shine": 0.1,
+			"pattern": "denim", "pattern_colors": [Color("141e3e"), Color("e8902a")]},
 	},
 }
 

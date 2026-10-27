@@ -212,6 +212,9 @@ const BOARDS := {
 	"fb_world_argentina": {"name": "Port Tango", "theme": "world_argentina",
 		"arena": "tango_harbour", "board": "board_filete_scroll", "territory": "territory_jacaranda", "chip": "pieces_painted_tin", "shape": "shape_classic", "icons": "music", "aura": "aura_spotlight", "glow": "glow_marquee", "trail": "trail_star_steps", "kill": "kill_star_shower", "ambience": "ambience_colectivos",
 		"toppers": ["topper_tin_house", "topper_bandoneon", "topper_jacaranda"]},
+	"fb_world_usa": {"name": "Summer Fair", "theme": "world_usa",
+		"arena": "county_fair", "board": "board_atomic_formica", "territory": "territory_cherry_lattice", "chip": "pieces_blue_denim", "shape": "shape_bottle_cap", "icons": "classic", "aura": "aura_lucky_dice", "glow": "glow_picket", "trail": "trail_sparkle", "kill": "kill_cork_gun", "ambience": "ambience_hayride",
+		"toppers": ["topper_red_barn", "topper_ferris_wheel", "topper_jukebox"]},
 }
 
 

@@ -276,6 +276,12 @@ const STYLES := {
 		"swatch": [Color("1d1a22"), Color("c8102e"), Color("e8c060")]},
 	"topper_jacaranda": {"name": "Jacaranda Tree", "rarity": "rare", "kind": "object", "collection": "world_argentina", "desc": "A dark, twisting tree under a wide crown of violet blossom, with fallen petals around its roots.",
 		"swatch": [Color("a07ae0"), Color("8a62d0"), Color("4a3a34")]},
+	"topper_red_barn": {"name": "Red Barn", "rarity": "epic", "kind": "object", "collection": "world_usa", "desc": "A red barn with white cross-braced doors, a gambrel roof and a cupola whose weathervane swings in the breeze, with a silo and a hay bale beside it.",
+		"swatch": [Color("c8302a"), Color("fbf8f0"), Color("8aa4b8")]},
+	"topper_ferris_wheel": {"name": "Ferris Wheel", "rarity": "rare", "kind": "object", "collection": "world_usa", "desc": "A little fairground wheel ringed with glowing bulbs, its bubble cars in every colour slowly turning.",
+		"swatch": [Color("d02a3a"), Color("f6c02a"), Color("1aa8a0")]},
+	"topper_jukebox": {"name": "Jukebox", "rarity": "rare", "kind": "object", "collection": "world_usa", "desc": "An arched jukebox in wood and chrome with glowing bubble tubes, a record behind the glass and a row of buttons, on a checkered floor.",
+		"swatch": [Color("8a3a2a"), Color("ff5a8a"), Color("7affe0")]},
 }
 
 const MAX_SLOTS := 9

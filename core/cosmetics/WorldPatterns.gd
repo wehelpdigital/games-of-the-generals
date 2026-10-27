@@ -10,10 +10,10 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete"]
+	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
 	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim"]
 const HALF: Array = []
 
 
@@ -1424,3 +1424,70 @@ static func _px_painted_tin(u: float, v: float, _x: int, _y: int) -> int:
 		return L._px(7, 0.92)
 	var slot := 1 + int(L._h(col + 11, row + 5) * 5.0) % 5
 	return L._px(slot, 0.9 + 0.14 * (0.5 + 0.5 * sin(u * TAU * 40.0)))
+
+
+# --- United States --------------------------------------------------------------------------------
+
+# Atomic formica: diner tabletop laminate in mint, pink, butter yellow or sky blue, a chrome-white
+# edge, and the old space-age print: boomerangs, little starbursts and dots.
+static func _tile_atomic(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var tones := [c[1], c[2], c[3], c[4]]
+	var s := F.rect(0, 0, 128, 128, 0, tones[(cx + cy * 2) % 4])
+	s += F.rect(10, 10, 108, 108, 12, "none", 0.0, "stroke=\"%s\" stroke-width=\"5\"" % c[7])
+	s += F.rect(10, 10, 108, 108, 12, "none", 0.0, "stroke=\"%s\" stroke-width=\"1.2\" stroke-opacity=\"0.5\"" % c[5])
+	var boomerang := "M-20 7 C -12 -13, 12 -13, 20 7 C 11 -3, -11 -3, -20 7 Z"
+	var spots := [[Vector2(40, 38), -20.0, c[5]], [Vector2(88, 50), 35.0, c[6]], [Vector2(50, 90), 160.0, c[5]]]
+	if (cx + cy) % 2 == 1:
+		spots = [[Vector2(84, 36), 25.0, c[5]], [Vector2(40, 64), -150.0, c[6]], [Vector2(86, 92), 80.0, c[5]]]
+	for sp: Array in spots:
+		var p: Vector2 = sp[0]
+		s += "<g transform=\"translate(%s %s) rotate(%s)\">%s</g>" % [F.f(p.x), F.f(p.y), F.f(sp[1]), F.path(boomerang, sp[2], 1.2)]
+	for p: Vector2 in [Vector2(30, 70), Vector2(72, 26), Vector2(98, 78), Vector2(66, 104)]:
+		s += L._star(p, 8.0, 0.22, 4, c[7], 1.0, 45.0 * float((cx + cy) % 2))
+	for k in 9:
+		var p := Vector2(20.0 + L._h(k, cx * 7 + cy) * 88.0, 20.0 + L._h(k + 17, cy * 5 + cx) * 88.0)
+		s += F.circle(p, 1.8, c[6], 0.0, "fill-opacity=\"0.6\"")
+	return s
+
+
+# Pie lattice: golden crust strips woven over and under across cherry filling, the strips rounded
+# and sugared, plump cherries showing between them.
+static func _px_pie_lattice(u: float, v: float, _x: int, _y: int) -> int:
+	var pa := (u + v) * 4.0
+	var pb := (u - v) * 4.0
+	var ta := fposmod(pa, 1.0)
+	var tb := fposmod(pb, 1.0)
+	var on_a := ta < 0.34
+	var on_b := tb < 0.34
+	if on_a or on_b:
+		var top_a := on_a
+		if on_a and on_b:
+			top_a = posmod(int(floorf(pa)) + int(floorf(pb)), 2) == 0
+		var t := (ta if top_a else tb) / 0.34
+		var shade := 0.82 + 0.3 * sin(t * PI)
+		if L._h(int(u * 256.0), int(v * 256.0)) > 0.985:
+			return L._px(7, 1.0)
+		if t < 0.08 or t > 0.92:
+			return L._px(3, 0.95)
+		return L._px(1, shade)
+	L._voronoi(u, v, 12, 29, 0.7)
+	if L._vd1 < 0.05:
+		var lit := -L._voff.normalized().dot(L.LIGHT) * (L._vd1 / 0.05)
+		return L._px(2, 0.95 + 0.3 * lit) if lit < 0.6 else L._px(7, 0.9)
+	return L._px(0, 0.92 + 0.1 * L._fbm(u, v, 6, 2, 5))
+
+
+# Denim: a right-hand twill of dark and pale threads with a washed-out fade, and a stitched seam in
+# orange thread across the middle.
+static func _px_denim(u: float, v: float, x: int, y: int) -> int:
+	var fade := 0.9 + 0.16 * L._fbm(u, v, 5, 3, 21)
+	if absf(v - 0.5) < 0.035:
+		if absf(absf(v - 0.5) - 0.025) < 0.006 and fposmod(u * 24.0, 1.0) < 0.6:
+			return L._px(2, 1.0)
+		return L._px(1, fade * 0.85)
+	var twill := posmod(x + y, 3)
+	if twill == 0:
+		return L._px(1, fade)
+	if L._h(x, y) > 0.9:
+		return L._px(7, 0.85)
+	return L._px(0, fade)

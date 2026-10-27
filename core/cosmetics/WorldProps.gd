@@ -2907,3 +2907,150 @@ static func _asado_grill() -> Dictionary:
 		coals.append({"at": Vector3(-0.07 + k * 0.07, 0.07, 0.0), "parts": [_p(_c("ffaa3a", 0.0, 2.0), ShapeKit.sphere(0.014, 0.03, 8), Vector3(0, 0.012, 0), Basis.IDENTITY, 0.0)],
 			"anim": {"kind": "flicker", "speed": 8.0 + k, "amount": 0.25}})
 	return {"parts": parts, "anims": coals}
+
+
+# --- United States: toppers -----------------------------------------------------------------------
+
+static func _red_barn() -> Dictionary:
+	var red := _c("c8302a", 0.3)
+	var white := _c("fbf8f0", 0.3)
+	var roof := _c("5a5a62", 0.3)
+	var parts := [
+		_p(_c("6aa848", 0.2), ShapeKit.lathe(PackedVector2Array([Vector2(0.21, 0.0), Vector2(0.2, 0.025), Vector2(0.0, 0.035)]), 26), Vector3.ZERO, Basis.IDENTITY, 0.012),
+		_block(red, Vector3(0.22, 0.15, 0.26), Vector3(-0.02, 0.03, -0.02)),
+	]
+	var outer := PackedVector2Array([Vector2(-0.125, -0.005), Vector2(-0.08, 0.075), Vector2(0.0, 0.115), Vector2(0.08, 0.075), Vector2(0.125, -0.005)])
+	var inner := PackedVector2Array([Vector2(-0.11, 0.0), Vector2(-0.072, 0.066), Vector2(0.0, 0.1), Vector2(0.072, 0.066), Vector2(0.11, 0.0)])
+	parts.append(_p(roof, ShapeKit.prism(outer, 0.28, 0.004), Vector3(-0.02, 0.18, -0.02), Basis.IDENTITY, 0.008))
+	parts.append(_p(red, ShapeKit.prism(inner, 0.284, 0.003), Vector3(-0.02, 0.18, -0.02), Basis.IDENTITY, 0.0))
+	# Doors with white cross braces and a hayloft door on the gable.
+	var front := 0.11 + 0.002
+	parts.append(_p(_c("9a2420", 0.3), ShapeKit.box(Vector3(0.11, 0.1, 0.004), 0.003, 0.001), Vector3(-0.02, 0.08, front), Basis.IDENTITY, 0.0))
+	for side: float in [-1.0, 1.0]:
+		for dir: float in [-1.0, 1.0]:
+			parts.append(_p(white, ShapeKit.box(Vector3(0.068, 0.008, 0.004), 0.002, 0.0), Vector3(-0.02 + side * 0.0275, 0.08, front + 0.003), _tilt(Vector3.BACK, dir * 0.95), 0.0))
+		parts.append(_p(white, ShapeKit.box(Vector3(0.008, 0.106, 0.005), 0.002, 0.0), Vector3(-0.02 + side * 0.056, 0.08, front + 0.003), Basis.IDENTITY, 0.0))
+		parts.append(_p(white, ShapeKit.box(Vector3(0.008, 0.15, 0.006), 0.002, 0.0), Vector3(-0.02 + side * 0.106, 0.105, front + 0.002), Basis.IDENTITY, 0.0))
+	parts.append(_p(white, ShapeKit.box(Vector3(0.118, 0.008, 0.005), 0.002, 0.0), Vector3(-0.02, 0.132, front + 0.003), Basis.IDENTITY, 0.0))
+	parts.append(_p(_c("3a2a2a", 0.2), ShapeKit.box(Vector3(0.05, 0.045, 0.004), 0.003, 0.0), Vector3(-0.02, 0.225, front + 0.02), Basis.IDENTITY, 0.0))
+	parts.append(_p(white, ShapeKit.box(Vector3(0.058, 0.053, 0.003), 0.004, 0.0), Vector3(-0.02, 0.225, front + 0.018), Basis.IDENTITY, 0.0))
+	# A silo beside it with a dome, and a round hay bale.
+	parts.append(_p(_c("8aa4b8", 0.4), ShapeKit.cylinder(0.05, 0.05, 0.3, 18), Vector3(0.14, 0.18, -0.06)))
+	for k in 3:
+		parts.append(_p(white, ShapeKit.torus(0.048, 0.054, 18, 3), Vector3(0.14, 0.09 + k * 0.09, -0.06), Basis.IDENTITY, 0.0))
+	parts.append(_p(_c("c8cfd8", 0.5), ShapeKit.sphere(0.052, 0.07, 16), Vector3(0.14, 0.33, -0.06)))
+	parts.append(_p(_c("e8c86a", 0.2), ShapeKit.cylinder(0.035, 0.035, 0.05, 14), Vector3(0.12, 0.065, 0.11), _tilt(Vector3.RIGHT, PI / 2.0) * _tilt(Vector3.BACK, 0.3), 0.008))
+	# A cupola on the ridge.
+	parts.append(_block(white, Vector3(0.04, 0.035, 0.04), Vector3(-0.02, 0.29, -0.02)))
+	parts.append(_p(roof, ShapeKit.cone(0.035, 0.03, 4), Vector3(-0.02, 0.34, -0.02), _tilt(Vector3.UP, PI / 4.0), 0.006))
+	parts.append(_post(_c("3a2a2a", 0.3), 0.0025, 0.06, Vector3(-0.02, 0.355, -0.02), 4, Basis.IDENTITY, 0.0))
+	var vane := [_p(_c("3a2a2a", 0.4), ShapeKit.prism(WorldArenas.rooster_outline(0.06), 0.005, 0.0015), Vector3(0, -0.006, 0), Basis.IDENTITY, 0.003)]
+	var turn := Transform3D(Basis(Vector3.UP, -0.45) * Basis.from_scale(Vector3.ONE * 1.4), Vector3(0, 0, 0))
+	return {"parts": _moved(parts, turn), "anims": [{"at": turn * Vector3(-0.02, 0.41, -0.02), "parts": _moved(vane, Transform3D(turn.basis, Vector3.ZERO)), "anim": {"kind": "turn", "amount": 1.2, "speed": 0.6}}]}
+
+
+static func _ferris_wheel() -> Dictionary:
+	var steel := _c("e8ecf2", 0.6)
+	var parts := [_plinth("2a6ac8", 0.14, 0.04)]
+	for side: float in [-1.0, 1.0]:
+		parts.append(_limb(steel, Vector3(-0.1, 0.04, side * 0.05), Vector3(0.0, 0.32, side * 0.04), 0.008, 0.008, 6, 0.005))
+		parts.append(_limb(steel, Vector3(0.1, 0.04, side * 0.05), Vector3(0.0, 0.32, side * 0.04), 0.008, 0.008, 6, 0.005))
+	parts.append(_p(_c("f6c02a", 0.6), ShapeKit.cylinder(0.014, 0.014, 0.1, 10), Vector3(0, 0.32, 0), _tilt(Vector3.RIGHT, PI / 2.0), 0.005))
+	var wheel: Array = []
+	for side: float in [-1.0, 1.0]:
+		wheel.append(_p(_c("d02a3a", 0.5), ShapeKit.torus(0.2, 0.212, 32, 4), Vector3(0, 0, side * 0.03), _tilt(Vector3.RIGHT, PI / 2.0), 0.005))
+		wheel.append(_p(steel, ShapeKit.torus(0.1, 0.108, 24, 3), Vector3(0, 0, side * 0.03), _tilt(Vector3.RIGHT, PI / 2.0), 0.0))
+		for k in 12:
+			wheel.append(_p(steel, ShapeKit.cylinder(0.003, 0.003, 0.2, 4), Vector3(0, 0, side * 0.03) + Vector3(cos(TAU * k / 12.0), sin(TAU * k / 12.0), 0) * 0.1, _tilt(Vector3.BACK, TAU * k / 12.0 - PI / 2.0), 0.0))
+	var cars := ["d02a3a", "f6c02a", "1aa8a0", "2a6ac8", "e8508a", "f08a2a"]
+	for k in 12:
+		var at := Vector3(cos(TAU * k / 12.0), sin(TAU * k / 12.0), 0) * 0.212
+		wheel.append(_p(_c("fff2b0", 0.0, 1.8), ShapeKit.sphere(0.008, -1.0, 6), at, Basis.IDENTITY, 0.0))
+		if k % 2 == 0:
+			wheel.append(_p(_c(cars[(k / 2) % cars.size()], 0.5), ShapeKit.sphere(0.03, -1.0, 12), at * 0.94, Basis.IDENTITY, 0.006))
+			wheel.append(_p(_c("e6f6ff", 0.9, 0.0, 0.6), ShapeKit.sphere(0.022, 0.03, 10), at * 0.94 + Vector3(0, 0.012, 0.012), Basis.IDENTITY, 0.0))
+	return {"parts": parts, "anims": [{"at": Vector3(0, 0.32, 0), "parts": wheel, "anim": {"kind": "spin_z", "speed": 0.5}}]}
+
+
+static func _jukebox() -> Dictionary:
+	var parts: Array = []
+	# A checkered floor tile to stand on.
+	for k in 16:
+		var at := Vector3(-0.12 + (k % 4) * 0.08, 0.0, -0.12 + (k / 4) * 0.08)
+		parts.append(_block(_c("fbf8f0" if (k + k / 4) % 2 == 0 else "1d1a22", 0.3), Vector3(0.08, 0.02, 0.08), at, Basis.IDENTITY, 0.0))
+	parts.append(_p(_c("1d1a22", 0.3), ShapeKit.box(Vector3(0.33, 0.33, 0.02), 0.01, 0.002), Vector3(0, 0.01, 0), _tilt(Vector3.RIGHT, PI / 2.0), 0.01))
+	var wood := _c("8a3a2a", 0.6)
+	var chrome := _c("e0e6ee", 0.9)
+	parts.append(_block(wood, Vector3(0.24, 0.3, 0.14), Vector3(0, 0.02, 0)))
+	parts.append(_p(wood, ShapeKit.cylinder(0.12, 0.12, 0.14, 24), Vector3(0, 0.32, 0), _tilt(Vector3.RIGHT, PI / 2.0)))
+	parts.append(_p(chrome, ShapeKit.box(Vector3(0.18, 0.1, 0.01), 0.01, 0.003), Vector3(0, 0.1, 0.072), Basis.IDENTITY, 0.004))
+	for k in 6:
+		parts.append(_p(_c("6a6a72", 0.4), ShapeKit.box(Vector3(0.16, 0.005, 0.004), 0.001, 0.0), Vector3(0, 0.065 + k * 0.014, 0.078), Basis.IDENTITY, 0.0))
+	parts.append(_p(_c("1d1a22", 0.6), ShapeKit.box(Vector3(0.16, 0.1, 0.008), 0.03, 0.003), Vector3(0, 0.25, 0.071), Basis.IDENTITY, 0.004))
+	parts.append(_p(_c("2a2630", 0.5), ShapeKit.cylinder(0.045, 0.045, 0.004, 20), Vector3(0, 0.25, 0.076), _tilt(Vector3.RIGHT, PI / 2.0), 0.0))
+	parts.append(_p(_c("f6c02a", 0.6), ShapeKit.cylinder(0.014, 0.014, 0.006, 12), Vector3(0, 0.25, 0.078), _tilt(Vector3.RIGHT, PI / 2.0), 0.0))
+	parts.append(_p(chrome, ShapeKit.box(Vector3(0.2, 0.012, 0.03), 0.004, 0.001), Vector3(0, 0.185, 0.07), Basis.IDENTITY, 0.004))
+	for k in 5:
+		parts.append(_p(_c(["d02a3a", "f6c02a", "1aa8a0", "e8508a", "fbf8f0"][k], 0.5), ShapeKit.sphere(0.006, -1.0, 6), Vector3(-0.06 + k * 0.03, 0.19, 0.086), Basis.IDENTITY, 0.0))
+	# Bubble tubes glowing round the arch.
+	var lights := []
+	for k in 15:
+		var ang := PI * k / 14.0
+		lights.append(_p(_c(["ff5a8a", "f6c02a", "7affe0"][k % 3], 0.0, 1.6), ShapeKit.sphere(0.012, -1.0, 8), Vector3(cos(ang) * 0.108, sin(ang) * 0.108, 0.07), Basis.IDENTITY, 0.0))
+	for side: float in [-1.0, 1.0]:
+		lights.append(_p(_c("7affe0", 0.0, 1.6), ShapeKit.cylinder(0.009, 0.009, 0.24, 10), Vector3(side * 0.115, -0.15, 0.06), Basis.IDENTITY, 0.0))
+	return {"parts": _moved(parts, Transform3D(Basis.from_scale(Vector3.ONE * 1.3), Vector3.ZERO)), "anims": [{"at": Vector3(0, 0.32, 0) * 1.3, "parts": _moved(lights, Transform3D(Basis.from_scale(Vector3.ONE * 1.3), Vector3.ZERO)), "anim": {"kind": "pulse", "amount": 0.02, "speed": 3.0}}]}
+
+
+# --- United States: decors ------------------------------------------------------------------------
+
+static func _burger_fries() -> Dictionary:
+	var parts := [
+		DecorLibrary._box(_c("d02a3a", 0.4), Vector3(0.3, 0.035, 0.2), Vector3(-0.04, 0.0, 0.0), Basis.IDENTITY, 0.01, 0.008),
+	]
+	for k in 5:
+		parts.append(_p(_c("fbf8f0" if k % 2 == 0 else "d02a3a", 0.3), ShapeKit.box(Vector3(0.06, 0.004, 0.19), 0.001, 0.0), Vector3(-0.16 + k * 0.06, 0.037, 0.0), Basis.IDENTITY, 0.0))
+	# The burger: bun, patty, cheese, lettuce and tomato.
+	var at := Vector3(-0.07, 0.04, 0.0)
+	parts.append(_p(_c("e0a058", 0.3), ShapeKit.cylinder(0.065, 0.062, 0.022, 20), at + Vector3(0, 0.011, 0), Basis.IDENTITY, 0.008))
+	parts.append(_p(_c("6a3a20", 0.3), ShapeKit.cylinder(0.068, 0.068, 0.024, 20), at + Vector3(0, 0.034, 0), Basis.IDENTITY, 0.008))
+	parts.append(_p(_c("f6c02a", 0.4), ShapeKit.box(Vector3(0.11, 0.11, 0.006), 0.01, 0.002), at + Vector3(0, 0.048, 0), _tilt(Vector3.RIGHT, PI / 2.0) * _tilt(Vector3.BACK, PI / 4.0), 0.004))
+	parts.append(_p(_c("6ac040", 0.3), ShapeKit.cylinder(0.074, 0.07, 0.008, 12), at + Vector3(0, 0.056, 0), _tilt(Vector3.UP, 0.2), 0.004))
+	parts.append(_p(_c("d8302a", 0.4), ShapeKit.cylinder(0.06, 0.06, 0.01, 18), at + Vector3(0, 0.064, 0), Basis.IDENTITY, 0.004))
+	parts.append(_p(_c("e0a058", 0.4), ShapeKit.sphere(0.066, 0.06, 20), at + Vector3(0, 0.072, 0), Basis.IDENTITY, 0.008))
+	for k in 8:
+		var ang := TAU * k / 8.0 + 0.2
+		parts.append(_p(_c("fbf6e6", 0.3), ShapeKit.sphere(0.005, 0.003, 6), at + Vector3(cos(ang) * 0.03 * (1 + k % 2), 0.1 - (k % 2) * 0.006, sin(ang) * 0.03 * (1 + k % 2)), Basis.IDENTITY, 0.0))
+	# Fries in a red carton.
+	var carton := Vector3(0.09, 0.04, -0.02)
+	parts.append(_p(_c("d02a3a", 0.4), ShapeKit.cylinder(0.04, 0.03, 0.07, 4), carton + Vector3(0, 0.035, 0), _tilt(Vector3.UP, PI / 4.0) * Basis.from_scale(Vector3(1.0, 1.0, 0.6)), 0.006))
+	for k in 9:
+		var tilt := _tilt(Vector3(1, 0, 0.4 * (k % 3 - 1)), 0.12 * (k % 3 - 1)) * _tilt(Vector3.BACK, 0.15 * (k % 4 - 1.5))
+		parts.append(_p(_c("f8d060", 0.3), ShapeKit.box(Vector3(0.008, 0.07, 0.008), 0.002, 0.0), carton + Vector3(-0.024 + (k % 5) * 0.012, 0.085 + (k % 2) * 0.008, -0.006 + (k / 5) * 0.012), tilt, 0.004))
+	# A ramekin of ketchup.
+	parts.append(_p(_c("fbf8f0", 0.4), ShapeKit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.022, 0.0), Vector2(0.026, 0.022), Vector2(0.0, 0.022)]), 16), Vector3(0.13, 0.0, 0.08), Basis.IDENTITY, 0.005))
+	parts.append(_p(_c("c8201e", 0.5), ShapeKit.cylinder(0.023, 0.023, 0.003, 16), Vector3(0.13, 0.021, 0.08), Basis.IDENTITY, 0.0))
+	return {"parts": parts}
+
+
+static func _banana_split() -> Dictionary:
+	var glass := _c("e6f6ff", 0.9, 0.0, 0.5)
+	var parts := [
+		_p(glass, ShapeKit.box(Vector3(0.34, 0.11, 0.035), 0.05, 0.012), Vector3(0, 0.028, 0), _tilt(Vector3.RIGHT, PI / 2.0), 0.008),
+		_p(glass, ShapeKit.cylinder(0.03, 0.04, 0.012, 14), Vector3(0, 0.006, 0), Basis.IDENTITY, 0.006),
+	]
+	for side: float in [-1.0, 1.0]:
+		parts.append(_p(_c("f6dc70", 0.3), ShapeKit.capsule(0.02, 0.3, 12), Vector3(0, 0.05, side * 0.035), _tilt(Vector3.BACK, PI / 2.0) * _tilt(Vector3.RIGHT, side * 0.15), 0.008))
+	var scoops := ["fbf4e0", "ff9ab0", "7a4a2a"]
+	for k in 3:
+		var at := Vector3(-0.09 + k * 0.09, 0.075, 0.0)
+		parts.append(_p(_c(scoops[k], 0.3), ShapeKit.sphere(0.04, 0.07, 14), at, Basis.IDENTITY, 0.008))
+		parts.append(_p(_c("fbfbf8", 0.2), ShapeKit.cone(0.022, 0.035, 10), at + Vector3(0, 0.045, 0), Basis.IDENTITY, 0.006))
+		parts.append(_p(_c("c8102e", 0.6), ShapeKit.sphere(0.012, -1.0, 10), at + Vector3(0, 0.07, 0), Basis.IDENTITY, 0.005))
+		parts.append(_limb(_c("4a6a2a", 0.3), at + Vector3(0, 0.08, 0), at + Vector3(0.008, 0.1, 0.004), 0.0018, 0.0018, 4, 0.0))
+		for n in 5:
+			var ang := TAU * n / 5.0 + k
+			parts.append(_p(_c(["f6c02a", "1aa8a0", "e8508a", "fbf8f0", "2a6ac8"][n], 0.3), ShapeKit.box(Vector3(0.008, 0.003, 0.003), 0.001, 0.0), at + Vector3(cos(ang) * 0.025, 0.03, sin(ang) * 0.025), _tilt(Vector3.UP, ang), 0.0))
+	parts.append(_limb(_c("4a2a14", 0.5), Vector3(-0.12, 0.1, 0.02), Vector3(0.12, 0.1, -0.02), 0.004, 0.004, 6, 0.0))
+	parts.append(_p(_c("c8ccd6", 0.9), ShapeKit.box(Vector3(0.01, 0.004, 0.13), 0.002, 0.0), Vector3(0.13, 0.004, 0.08), _tilt(Vector3.UP, -0.4), 0.004))
+	return {"parts": parts}

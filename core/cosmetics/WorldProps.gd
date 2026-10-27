@@ -844,3 +844,91 @@ static func _mithai_box() -> Dictionary:
 			parts.append(_p(_c("e0e4ec", 0.9), ShapeKit.prism(PackedVector2Array([Vector2(0, 0.034), Vector2(0.034, 0), Vector2(0, -0.034), Vector2(-0.034, 0)]), 0.004, 0.001),
 				at + Vector3(0, 0.022, 0), ShapeKit.FLAT, 0.0))
 	return {"parts": parts}
+
+
+# --- Mexico: toppers ------------------------------------------------------------------------------
+
+static func _pinata() -> Dictionary:
+	var parts := [_plinth("7a4a2a", 0.1, 0.05), _post(_c("7a4a2a", 0.3), 0.012, 0.66, Vector3(-0.12, 0.05, 0), 8),
+		_p(_c("7a4a2a", 0.3), ShapeKit.cylinder(0.01, 0.01, 0.16, 6), Vector3(-0.05, 0.7, 0), _tilt(Vector3.BACK, PI / 2.0), 0.008)]
+	var colours := ["ff8a1f", "ffd23f", "2f8ae8", "27c98f", "9a4ad6", "ff3d8a", "ffd23f"]
+	var star := [
+		_p(_c("6a4a2a", 0.2), ShapeKit.cylinder(0.003, 0.003, 0.08, 4), Vector3(0, -0.04, 0), Basis.IDENTITY, 0.0),
+		_p(_c("ff3d8a", 0.3), ShapeKit.sphere(0.08, -1.0, 14), Vector3(0, -0.16, 0)),
+	]
+	for k in 7:
+		var dir := Vector3(cos(TAU * k / 7.0), sin(TAU * k / 7.0), 0.0)
+		var tip := Vector3(0, -0.16, 0) + dir * 0.12
+		star.append(_p(_c(colours[k], 0.3), ShapeKit.cone(0.035, 0.12, 10), tip, Basis(Quaternion(Vector3.UP, dir))))
+		star.append(_p(_c(colours[(k + 2) % 7], 0.2), ShapeKit.cylinder(0.006, 0.002, 0.08, 4), tip + dir * 0.06 + Vector3(0, -0.04, 0), Basis.IDENTITY, 0.0))
+	return {"parts": parts, "anims": [{"at": Vector3(0.03, 0.7, 0), "parts": star, "anim": {"kind": "sway", "amount": 0.12, "speed": 1.4}}]}
+
+
+static func _talavera_vase() -> Dictionary:
+	var profile := PackedVector2Array([Vector2(0.06, 0.0), Vector2(0.11, 0.06), Vector2(0.13, 0.15), Vector2(0.1, 0.24), Vector2(0.06, 0.29), Vector2(0.07, 0.33)])
+	var parts := [
+		_p(_c("fff8ec", 0.7), ShapeKit.lathe(profile, 24), Vector3.ZERO),
+		_p(_c("2a5ad8", 0.6), ShapeKit.torus(0.115, 0.135, 24, 4), Vector3(0, 0.08, 0), Basis.IDENTITY, 0.0),
+		_p(_c("ffc83a", 0.6), ShapeKit.torus(0.12, 0.135, 24, 3), Vector3(0, 0.17, 0), Basis.IDENTITY, 0.0),
+		_p(_c("2a5ad8", 0.6), ShapeKit.torus(0.06, 0.075, 18, 3), Vector3(0, 0.3, 0), Basis.IDENTITY, 0.0),
+	]
+	for k in 6:
+		var ang := TAU * k / 6.0
+		parts.append(_p(_c("2a5ad8", 0.6), ShapeKit.sphere(0.02, -1.0, 8), Vector3(cos(ang) * 0.13, 0.13, sin(ang) * 0.13), Basis.IDENTITY, 0.0))
+	var bunch: Array = []
+	for k in 5:
+		var ang := TAU * k / 5.0
+		var at := Vector3(cos(ang) * 0.05, 0.12 + (k % 2) * 0.04, sin(ang) * 0.05)
+		bunch.append(_p(_c("3f8a3a", 0.3), ShapeKit.cylinder(0.005, 0.005, 0.14, 4), at * 0.5 + Vector3(0, 0.0, 0), Basis.IDENTITY, 0.0))
+		bunch.append(_p(_c("ff8a1f" if k % 2 == 0 else "ffb020", 0.3), ShapeKit.sphere(0.04, 0.05, 10), at))
+	return {"parts": parts, "anims": [{"at": Vector3(0, 0.3, 0), "parts": bunch, "anim": {"kind": "sway", "amount": 0.06, "speed": 1.2}}]}
+
+
+static func _papel_banner() -> Dictionary:
+	var wood := _c("7a4a2a", 0.3)
+	var parts := [_block("7a4a2a", Vector3(0.5, 0.03, 0.08), Vector3.ZERO)]
+	for x: float in [-0.22, 0.22]:
+		parts.append(_post(wood, 0.01, 0.6, Vector3(x, 0.03, 0), 6))
+	var colours := ["ff3d8a", "ff8a1f", "ffd23f", "27c98f", "2f8ae8"]
+	var banner := [_p(_c("6a4a2a", 0.2), ShapeKit.cylinder(0.003, 0.003, 0.44, 4), Vector3.ZERO, _tilt(Vector3.BACK, PI / 2.0), 0.0)]
+	for k in 5:
+		var x := -0.17 + k * 0.085
+		banner.append(_p(_c(colours[k], 0.2), ShapeKit.box(Vector3(0.07, 0.09, 0.004), 0.004, 0.001), Vector3(x, -0.05, 0), Basis.IDENTITY, 0.006))
+		banner.append(_p(_c("fff8ec", 0.2), ShapeKit.box(Vector3(0.016, 0.016, 0.006), 0.002, 0.001), Vector3(x, -0.04, 0), _tilt(Vector3.BACK, PI / 4.0), 0.0))
+		banner.append(_p(_c("fff8ec", 0.2), ShapeKit.box(Vector3(0.05, 0.006, 0.006), 0.001, 0.0), Vector3(x, -0.08, 0), Basis.IDENTITY, 0.0))
+	return {"parts": parts, "anims": [{"at": Vector3(0, 0.6, 0), "parts": banner, "anim": {"kind": "nod", "amount": 0.2, "speed": 1.8}}]}
+
+
+# --- Mexico: decors -------------------------------------------------------------------------------
+
+static func _churros() -> Dictionary:
+	var parts := [
+		DecorLibrary._box(_c("2a5ad8", 0.4), Vector3(0.36, 0.02, 0.22), Vector3.ZERO, Basis.IDENTITY, 0.01),
+		DecorLibrary._tube(_c("fff8ec", 0.6), 0.055, 0.045, 0.1, Vector3(-0.1, 0.02, 0.0), 18),
+		DecorLibrary._cyl(_c("5a2a14", 0.4), 0.05, 0.008, Vector3(-0.1, 0.11, 0.0), 18, Basis.IDENTITY, 0.0),
+		DecorLibrary._ring(_c("2a5ad8", 0.5), 0.05, 0.058, Vector3(-0.1, 0.07, 0.0)),
+	]
+	for k in 4:
+		var at := Vector3(0.04 + k * 0.035, 0.035, -0.03 + (k % 2) * 0.04)
+		parts.append(_p(_c("d8943a", 0.3), ShapeKit.cylinder(0.012, 0.012, 0.2, 6), at, _tilt(Vector3.RIGHT, PI / 2.0) * _tilt(Vector3.FORWARD, 0.4 - k * 0.25)))
+	for k in 6:
+		parts.append(_p(_c("fff6e0", 0.2), ShapeKit.sphere(0.004, -1.0, 4), Vector3(0.05 + k * 0.02, 0.05, (k % 3) * 0.02 - 0.02), Basis.IDENTITY, 0.0))
+	return {"parts": parts, "anims": DecorLibrary._steam(Vector3(-0.1, 0.15, 0.0))}
+
+
+static func _molcajete() -> Dictionary:
+	var stone := _c("4a4440", 0.2)
+	var parts := [
+		_p(stone, ShapeKit.lathe(PackedVector2Array([Vector2(0.06, 0.0), Vector2(0.1, 0.02), Vector2(0.13, 0.08), Vector2(0.13, 0.08), Vector2(0.11, 0.08)]), 18), Vector3(0, 0.03, 0)),
+		_p(_c("8ac04a", 0.3), ShapeKit.sphere(0.105, 0.05, 18), Vector3(0, 0.108, 0), Basis.IDENTITY, 0.0),
+		_p(_c("e8342c", 0.3), ShapeKit.sphere(0.014, -1.0, 6), Vector3(0.02, 0.13, 0.03), Basis.IDENTITY, 0.0),
+		_p(_c("fff8ec", 0.3), ShapeKit.sphere(0.012, -1.0, 6), Vector3(-0.03, 0.13, 0.01), Basis.IDENTITY, 0.0),
+	]
+	for k in 3:
+		var ang := TAU * k / 3.0
+		parts.append(DecorLibrary._cyl(stone, 0.025, 0.03, Vector3(cos(ang) * 0.07, 0.0, sin(ang) * 0.07), 8))
+	for k in 6:
+		var ang := 0.4 + k * 0.5
+		parts.append(_p(_c("ffc83a", 0.3), ShapeKit.prism(PackedVector2Array([Vector2(0, 0), Vector2(0.05, 0.0), Vector2(0.025, 0.045)]), 0.006, 0.001),
+			Vector3(0.16 + cos(ang) * 0.04, 0.012, sin(ang) * 0.06), _tilt(Vector3.UP, ang) * _tilt(Vector3.RIGHT, -1.2), 0.006))
+	return {"parts": parts}

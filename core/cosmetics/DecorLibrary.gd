@@ -343,6 +343,10 @@ const STYLES := {
 		"desc": "A steel kettle of spiced milky tea, three little glasses poured and a plate of biscuits.", "swatch": [Color("c8945a"), Color("c8ccd6"), Color("e8b85a")]},
 	"decor_mithai_box": {"name": "Box of Sweets", "rarity": "rare", "collection": "world_india", "r": 0.26,
 		"desc": "A pink-and-gold box of festival sweets: round golden laddoos and silver-topped diamonds.", "swatch": [Color("ff3d8a"), Color("ffa020"), Color("f6e8c8")]},
+	"decor_churros": {"name": "Churros", "rarity": "common", "collection": "world_mexico", "r": 0.26,
+		"desc": "Sugary churros and a steaming cup of thick hot chocolate for dipping.", "swatch": [Color("d8943a"), Color("5a2a14"), Color("2a5ad8")]},
+	"decor_molcajete": {"name": "Molcajete", "rarity": "rare", "collection": "world_mexico", "r": 0.26,
+		"desc": "Fresh guacamole in a three-legged stone bowl, with a pile of crunchy chips.", "swatch": [Color("8ac04a"), Color("4a4440"), Color("ffc83a")]},
 }
 
 static func exists(slug: String) -> bool:

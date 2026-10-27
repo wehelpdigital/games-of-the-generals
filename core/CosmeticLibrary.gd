@@ -562,6 +562,14 @@ const BOARD_THEMES := {
 		"pattern_colors": [Color("2a3a7a"), Color("b8322a"), Color("e8a83a")],
 		"sky_top": Color("3a2a6a"), "sky_horizon": Color("ff9a5a"), "ambient": Color("f0dcd0"),
 	},
+	"board_talavera": {
+		"name": "Talavera Tiles", "rarity": "epic", "collection": "world_mexico", "desc": "Glazed white tiles painted with cobalt flowers and sunny yellow hearts; their corners join into rings.",
+		"swatch": [Color("1f4ac0"), Color("fffaf0"), Color("ffc83a"), Color("ff8a1f")],
+		"frame": Color("1f4ac0"), "bed": Color("12286a"), "tile_a": Color("fffaf0"), "tile_b": Color("f6f0e2"),
+		"divider": Color("ffc83a"), "glow": 0.0, "tile_pattern": "talavera", "tile_shine": 0.45,
+		"pattern_colors": [Color("1f4ac0"), Color("ffc83a"), Color("ff8a1f")],
+		"sky_top": Color("2a4aa8"), "sky_horizon": Color("ff9a5a"), "ambient": Color("f4e4d8"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -954,6 +962,12 @@ const TERRITORIES := {
 		"swatch": [Color("f6e6d0"), Color("ff3d8a"), Color("ff8a1f"), Color("27b86a")],
 		"tile_a": Color("f6e6d0"), "tile_b": Color("f0dcc4"), "pattern": "rangoli",
 		"pattern_colors": [Color("ff3d8a"), Color("ff8a1f"), Color("ffd23f"), Color("27b86a")],
+	},
+	"territory_calavera": {
+		"name": "Sugar Skulls", "rarity": "rare", "collection": "world_mexico", "desc": "A smiling sugar-skull pattern painted on every square, with flower eyes and a heart nose, in candy colours.",
+		"swatch": [Color("6a3ab8"), Color("fff8f0"), Color("ff3d8a"), Color("ffc83a")],
+		"tile_a": Color("6a3ab8"), "tile_b": Color("5f34a8"), "pattern": "calavera",
+		"pattern_colors": [Color("ff3d8a"), Color("e8242e"), Color("ffc83a"), Color("27c98f")],
 	},
 }
 
@@ -1496,6 +1510,14 @@ const PIECE_SKINS := {
 			"pattern": "mirrorwork", "pattern_colors": [Color("d81b72"), Color("27b86a"), Color("ffd23f")], "glow_slots": [7], "glow_energy": 0.7},
 		"black": {"body": Color("8a1048"), "base": Color("ffc23a"), "ink": Color("ffc23a"), "label": Color("ffffff"), "label_outline": Color("2a0818"), "shine": 0.5,
 			"pattern": "mirrorwork", "pattern_colors": [Color("0f7a82"), Color("ffc23a"), Color("ff8a1f")], "glow_slots": [7], "glow_energy": 0.9},
+	},
+	"pieces_marigold": {
+		"name": "Cempasúchil", "rarity": "epic", "collection": "world_mexico", "desc": "Round orange marigolds and fresh leaves, on sunny yellow or on deep violet.",
+		"swatch": [Color("ffe9a8"), Color("ff8a1f"), Color("4a1e7a"), Color("27a86a")],
+		"white": {"body": Color("ffe9a8"), "base": Color("1f4ac0"), "ink": Color("d81b6a"), "label": Color("3a1a10"), "label_outline": Color("ffffff"), "shine": 0.4,
+			"pattern": "marigold", "pattern_colors": [Color("ff8a1f"), Color("ffb020"), Color("3f9a3a"), Color("7a3a10")], "pattern_scale": 1.1},
+		"black": {"body": Color("4a1e7a"), "base": Color("ffc83a"), "ink": Color("ffc83a"), "label": Color("ffffff"), "label_outline": Color("1a0a2a"), "shine": 0.4,
+			"pattern": "marigold", "pattern_colors": [Color("ff8a1f"), Color("ffc83a"), Color("27a86a"), Color("7a3a10")], "pattern_scale": 1.1},
 	},
 }
 

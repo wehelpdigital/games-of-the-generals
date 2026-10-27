@@ -37,8 +37,8 @@ const SECTIONS := [
 		"Roboto Medium (the Continue with Google button), from Google Fonts under the SIL Open Font Licence 1.1.",
 		"Interface theme fonts: Alfa Slab One, Amarante, Architects Daughter, Bangers, Barlow, Berkshire Swash, "
 			+ "Bitter, Black Ops One, Bungee, Cinzel, Comfortaa, Creepster, Exo 2, Gochi Hand, Kaushan Script, Kavoon, "
-			+ "Lora, Manrope, Orbitron, Pacifico, Pixelify Sans, Reggae One, Ruslan Display, Share Tech Mono, Shrikhand, "
-			+ "Sniglet and Yatra One, from Google Fonts under the SIL Open Font Licence 1.1.",
+			+ "Lora, Manrope, Orbitron, Pacifico, Pixelify Sans, Reggae One, Ruslan Display, Sansita Swashed, Share Tech "
+			+ "Mono, Shrikhand, Sniglet and Yatra One, from Google Fonts under the SIL Open Font Licence 1.1.",
 	]],
 	["Trademarks", [
 		"Google and the Google \"G\" logo are trademarks of Google LLC, shown on the Continue with Google "

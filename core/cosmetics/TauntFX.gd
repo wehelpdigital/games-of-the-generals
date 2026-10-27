@@ -183,6 +183,8 @@ const STYLES := {
 	"firecracker_string": {"name": "Firecracker String", "rarity": "rare", "season": "lunar_new_year", "desc": "A string of firecrackers lands and they hop and pop one by one.",
 		"swatch": [Color("e8282e"), Color("ffcf3f"), Color("fff36b")]},
 	# World Cultures (WorldCultures).
+	"hot_chili": {"name": "Hot Chili", "rarity": "rare", "collection": "world_mexico", "desc": "A fiery red chili lands on their side, steams, puffs flames and hops about. ¡PICA!",
+		"swatch": [Color("e8242e"), Color("3f8a3a"), Color("ff8a1f")]},
 	"holi_colours": {"name": "Colour Splash", "rarity": "epic", "collection": "world_india", "desc": "A bag of festival colour powder lands and bursts into clouds of pink, yellow, green and blue all over their side.",
 		"swatch": [Color("ff3d8a"), Color("ffd23f"), Color("27b86a"), Color("2f8ae8")]},
 	"gamelan_gong": {"name": "Gong Strike", "rarity": "epic", "collection": "world_indonesia", "desc": "A bronze gong in its carved frame lands on their side and gets a mighty strike. GONNNG!",
@@ -260,6 +262,7 @@ const WORDS := {
 	"takraw_kick": ["SEPAK!", Color("ffcf3f")],
 	"gamelan_gong": ["GONNNG!", Color("ffcf3f")],
 	"holi_colours": ["HOLI HAI!", Color("ffd23f")],
+	"hot_chili": ["¡PICA!", Color("ff6a1a")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -450,6 +453,7 @@ func _land() -> void:
 		"takraw_kick": _splat_takraw()
 		"gamelan_gong": _splat_gong()
 		"holi_colours": _splat_holi()
+		"hot_chili": _splat_chili()
 	var t := create_tween()
 	t.tween_interval(LINGER)
 	t.tween_callback(_fade_out)
@@ -2145,6 +2149,11 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_takraw(root)
 		"gamelan_gong":
 			_gong_frame(root)
+		"hot_chili":
+			_part(root, _capsule(0.07, 0.36), Color("e8242e"), Vector3.ZERO, Vector3(0.0, 0.0, PI * 0.5 - 0.3), Vector3.ONE, 1.08, 0.8)
+			_part(root, _cyl(0.05, 0.075, 0.05), Color("3f8a3a"), Vector3(-0.17, 0.06, 0.0), Vector3(0.0, 0.0, PI * 0.5 - 0.3), Vector3.ONE, 1.12, 0.4)
+			_part(root, _cyl(0.015, 0.02, 0.08), Color("3f8a3a"), Vector3(-0.23, 0.08, 0.0), Vector3(0.0, 0.0, 0.6), Vector3.ONE, 1.15, 0.4)
+			_part(root, _sphere(0.03), Color(1.0, 1.0, 1.0, 0.85), Vector3(0.03, 0.06, 0.04), Vector3.ZERO, Vector3(1.6, 0.6, 0.8), 0.0, 0.3)
 		"holi_colours":
 			_part(root, _sphere(0.17), Color("ff3d8a"), Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 0.9, 1.0), 1.07, 0.3)
 			_part(root, _cyl(0.06, 0.09, 0.08), Color("ff3d8a"), Vector3(0.0, 0.17, 0.0), Vector3.ZERO, Vector3.ONE, 1.1, 0.3)
@@ -3370,3 +3379,21 @@ func _splat_holi() -> void:
 			if is_inside_tree():
 				_particles(target_local + Vector3(0.0, 0.15, 0.0), 26, _circle_mesh(0.07), [colours[k], colours[(k + 2) % colours.size()], Color(colours[k], 0.6)], Vector2(0.6, 1.8),
 					{"gravity": Vector3(0.0, -0.4, 0.0), "lifetime": 1.8, "damping": 1.2, "spread": 80.0, "explosiveness": 0.8}))
+
+
+func _splat_chili() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU), 0.1, 1.5)
+	var hop := create_tween()
+	for k in 3:
+		hop.tween_interval(0.2)
+		hop.tween_property(_proj, "position:y", 0.38, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		hop.parallel().tween_property(_proj, "rotation:y", _proj.rotation.y + 1.2, 0.24)
+		hop.tween_property(_proj, "position:y", 0.1, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	for k in 3:
+		get_tree().create_timer(0.3 + k * 0.44).timeout.connect(func() -> void:
+			if is_inside_tree():
+				_particles(target_local + Vector3(0.0, 0.25, 0.0), 10, _circle_mesh(0.05), [Color("ffd23f"), Color("ff8a1f"), Color("e8242e")], Vector2(0.8, 1.6),
+					{"gravity": Vector3(0.0, 1.2, 0.0), "lifetime": 0.6, "spread": 30.0})
+				_particles(target_local + Vector3(0.0, 0.3, 0.0), 6, _circle_mesh(0.07), [Color(1, 1, 1, 0.7), Color(0.9, 0.9, 0.9, 0.5)], Vector2(0.4, 0.8),
+					{"gravity": Vector3(0.0, 0.8, 0.0), "lifetime": 1.0, "spread": 40.0}))
+	_decal(Color(1.0, 0.45, 0.1, 0.3), 0.3, 7, 0, 0.12, Vector3.ZERO, false, false)

@@ -45,7 +45,7 @@ const GROUPS := [
 	{"key": "cute", "label": "Cute", "themes": ["bubblegum", "kawaii", "strawberry"]},
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
-	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli"]},
+	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -53,7 +53,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -1402,6 +1402,42 @@ const THEMES := {
 			"tint_top": Color("d81b72"), "tint_top_a": 0.25, "tint_bottom": Color("fff6e6"),
 			"tint_bottom_a": 0.72, "accent": Color("e8701a"), "accent2": Color("0f7a82"),
 			"card": Color("fff6e6"),
+		},
+	},
+	"talavera": {
+		"name": "Talavera",
+		"blurb": "Cobalt tiles, marigold orange and fiesta pink.",
+		"desc": "Glazed white tiles painted cobalt blue, marigold orange and fiesta pink, with a big swashy sign-painter's script. ¡Viva la fiesta!",
+		"rarity": "legendary", "collection": "world_mexico", "swatch": [Color("1f4ac0"), Color("fffaf0"), Color("ff8a1f")],
+		"colors": {
+			"ink": Color("1a1a3a"), "paper": Color("fffaf0"), "surface": Color("ffffff"), "muted": Color("4e5070"),
+			"line": Color("1f4ac0"), "outline": Color("1a1a3a"), "yellow": Color("ffc83a"), "red": Color("c41a3a"),
+			"silver": Color("d6dae8"), "focus": Color("e8246e"), "glow": Color("fffaf0"), "title": Color("ffc83a"),
+			"title_outline": Color("1f3a9a"), "page": Color("f4ecdc"),
+		},
+		"buttons": {
+			"Primary": [Color("1f4ac0"), Color("ffffff")], "Secondary": [Color("d81b6a"), Color("ffffff")],
+			"Accent": [Color("ffc83a"), Color("1a1a3a")], "Success": [Color("16804f"), Color("ffffff")],
+			"Danger": [Color("b0102a"), Color("ffffff")], "Ghost": [Color("fffaf0"), Color("1a1a3a")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "sansitaswashed/SansitaSwashed-ExtraBold.ttf", "scale": 0.86, "spacing": [-3, -2]},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 14, "button_border": 3, "lip": 6, "text_outline": 0,
+			"card_radius": 16, "card_border": 4, "card_shadow": [0.35, Vector2(0, 7), 2], "shadow_color": Color("1f4ac0"),
+			"row_radius": 12, "row_border": 3, "row_line": Color("c8d4f4"), "bar_radius": 14, "bar_border": 3,
+			"field_radius": 12, "field_border": 3, "pill_radius": 999, "pill_border": 3, "tip_radius": 10,
+			"title_outline": 14, "title_shadow": [0.6, 6], "title_shadow_color": Color("ff3d8a"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "circle", "plate_fill": Color("1f4ac0"), "plate_line": Color("ffc83a")},
+		"dashboard": {
+			"label": "Talavera", "deco": "bunting",
+			"tint_top": Color("1f4ac0"), "tint_top_a": 0.25, "tint_bottom": Color("fffaf0"),
+			"tint_bottom_a": 0.72, "accent": Color("ff8a1f"), "accent2": Color("1f4ac0"),
+			"card": Color("fffaf0"),
 		},
 	},
 }

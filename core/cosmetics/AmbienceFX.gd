@@ -182,6 +182,9 @@ const STYLES := {
 	"ambience_turkey_stroll": {"name": "Turkey Stroll", "rarity": "common", "season": "thanksgiving", "desc": "Turkeys strut round your rim, pecking as they go, under falling leaves.",
 		"swatch": [Color("8a5a2a"), Color("c8341c"), Color("ffcf3f")]},
 	# World Cultures (WorldCultures).
+	"ambience_papel_picado": {"name": "Papel Picado", "rarity": "epic", "collection": "world_mexico",
+		"desc": "Strings of cut-paper banners in every colour flutter over your half while marigold petals drift down.",
+		"swatch": [Color("ff3d8a"), Color("ff8a1f"), Color("2f8ae8"), Color("27c98f")]},
 	"ambience_diya_lights": {"name": "Diya Lights", "rarity": "epic", "collection": "world_india",
 		"desc": "Little clay lamps flicker all along your rim under a garland of marigolds and lamps, golden sparks drift up into the evening and marigold petals float down.",
 		"swatch": [Color("ffc04a"), Color("b8583a"), Color("ff8a1f")]},
@@ -452,6 +455,8 @@ func _ready() -> void:
 			_higantes()
 		"ambience_turkey_stroll":
 			_turkey_stroll()
+		"ambience_papel_picado":
+			_papel_picado()
 		"ambience_diya_lights":
 			_diya_lights()
 		"ambience_frangipani":
@@ -3085,3 +3090,33 @@ func _diya_lights() -> void:
 func _tick_flame(actor: Dictionary, t: float, _delta: float) -> void:
 	var f := 1.0 + 0.18 * sin(t * 11.0 + float(actor["phase"])) * sin(t * 4.1 + 1.0)
 	(actor["flame"] as Node3D).scale = Vector3(2.0 - f, f, 2.0 - f)
+
+
+## Papel Picado: rows of cut-paper banners across the half, each flag fluttering, with marigold
+## petals falling.
+func _papel_picado() -> void:
+	var colours := ["ff3d8a", "ff8a1f", "ffd23f", "27c98f", "2f8ae8", "9a4ad6"]
+	for row in 2:
+		var z := 1.0 + row * 2.0
+		var cord := []
+		for i in 10:
+			var x0 := lerpf(-HALF_X - 0.6, HALF_X + 0.6, i / 10.0)
+			var x1 := lerpf(-HALF_X - 0.6, HALF_X + 0.6, (i + 1) / 10.0)
+			var a := Vector3(x0, _sag(x0), z)
+			var b := Vector3(x1, _sag(x1), z)
+			cord.append(PropKit.pt("6a4a2a", ShapeKit.cylinder(0.008, 0.008, (b - a).length(), 4), (a + b) * 0.5, Vector3(0, 0, atan2(b.y - a.y, b.x - a.x) - PI / 2.0), 0.0))
+		add_child(PropKit.model("papel_cord_%d" % row, cord))
+		for i in 8:
+			var x := lerpf(-4.0, 4.0, i / 7.0) + (0.3 if row == 1 else 0.0)
+			var colour: String = colours[(i + row * 3) % colours.size()]
+			var flag := PropKit.model("papel_flag_" + colour, [
+				PropKit.pt(colour, ShapeKit.box(Vector3(0.42, 0.52, 0.01), 0.01, 0.002), Vector3(0, -0.28, 0), Vector3.ZERO, 0.006),
+				PropKit.pt("fff8ec", ShapeKit.box(Vector3(0.08, 0.08, 0.016), 0.006, 0.001), Vector3(0, -0.22, 0), Vector3(0, 0, PI / 4.0), 0.0),
+				PropKit.pt("fff8ec", ShapeKit.box(Vector3(0.3, 0.03, 0.016), 0.004, 0.001), Vector3(0, -0.44, 0), Vector3.ZERO, 0.0),
+				PropKit.pt("fff8ec", ShapeKit.box(Vector3(0.03, 0.03, 0.016), 0.004, 0.001), Vector3(-0.12, -0.12, 0), Vector3.ZERO, 0.0),
+				PropKit.pt("fff8ec", ShapeKit.box(Vector3(0.03, 0.03, 0.016), 0.004, 0.001), Vector3(0.12, -0.12, 0), Vector3.ZERO, 0.0),
+			])
+			flag.position = Vector3(x, _sag(x), z)
+			_actor(flag, _tick_pennant, {"phase": i * 0.9 + row * 1.7})
+	var petals := _fall("petal", false, 26, 0.22, [Color("ffb020"), Color("ff8a1f"), Color("ffc81f")], 0.5, Vector3(0.4, 0.0, 0.0), 220.0)
+	petals.position.y = 4.0

@@ -17,6 +17,7 @@ const RECIPES := {
 	"kampung_river": "_kampung_river",
 	"island_gates": "_island_gates",
 	"palace_courtyard": "_palace_courtyard",
+	"hacienda_fiesta": "_hacienda_fiesta",
 }
 
 
@@ -1266,3 +1267,148 @@ static func _palace_courtyard(a: Arena3D) -> void:
 		if not a._in_front(at):
 			a._round_tree(at, a._rng.randf_range(2.0, 2.8), trunk, leaves)
 	far_hills(a, [a._toon("pc_hill_a", Color("8a6a7a"), 0.0), a._toon("pc_hill_b", Color("7a5a72"), 0.0)], 8, 72.0, 86.0, 8.0, 14.0)
+
+
+## A saguaro cactus: a ribbed column with upturned arms.
+static func saguaro(a: Arena3D, at: Vector3, h: float, green: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(green, a._capsule(0.45, h), base + Vector3(0, h * 0.5, 0))
+	for k in 2:
+		var ang := a._rng.randf() * TAU
+		var out := Vector3(cos(ang), 0, sin(ang))
+		var y := h * a._rng.randf_range(0.4, 0.6)
+		a._put(green, a._tube([base + Vector3(0, y, 0) + out * 0.3, base + Vector3(0, y, 0) + out * 1.2, base + Vector3(0, y + 1.6, 0) + out * 1.3], 0.32, 6), Vector3.ZERO)
+		a._put(green, a._sphere(0.32), base + Vector3(0, y + 1.6, 0) + out * 1.3)
+
+
+## An agave: a rosette of stiff pointed leaves.
+static func agave(a: Arena3D, at: Vector3, s: float, green: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	for k in 9:
+		var ang := TAU * k / 9.0 + a._rng.randf() * 0.3
+		var out := Vector3(cos(ang), 0, sin(ang))
+		a._put_along(green, a._cyl(0.0, 0.25 * s, 1.8 * s, 4), base + out * 0.5 * s + Vector3(0, 0.7 * s, 0), out, 0.7 + (k % 3) * 0.2)
+
+
+## A string of cut-paper banners from a to b in turns of colour.
+static func papel_picado(a: Arena3D, p0: Vector3, p1: Vector3, sag: float, rope: String, flags: Array, count: int, white: String) -> void:
+	var pts := a._catenary(p0, p1, sag, 14)
+	a._put(rope, a._tube(pts, 0.03, 3), Vector3.ZERO)
+	var dir := p1 - p0
+	var yaw := atan2(-dir.z, dir.x)
+	for i in count:
+		var t := (i + 0.5) / count
+		var at := p0.lerp(p1, t) + Vector3(0, -sag * 4.0 * t * (1.0 - t) - 0.5, 0)
+		a._put(flags[i % flags.size()], a._box(Vector3(0.75, 0.95, 0.04)), at, yaw)
+		a._put(white, a._box(Vector3(0.12, 0.12, 0.05)), at + Vector3(0, 0.1, 0), yaw + PI / 4.0, Vector3.ONE, Vector3(0, 0, 0))
+		a._put(white, a._box(Vector3(0.6, 0.06, 0.05)), at + Vector3(0, -0.36, 0), yaw)
+
+
+# --- Hacienda Fiesta (Mexico) ---------------------------------------------------------------------
+
+static func _hacienda_fiesta(a: Arena3D) -> void:
+	# A sunset fiesta in a hacienda plaza: houses painted pink, cobalt, yellow and turquoise with
+	# shady arcades, a tiled fountain, strings of papel picado zigzagging overhead, an arch of
+	# marigolds, a star piñata hanging between posts, saguaros and agaves, and red mesas far away.
+	var terracotta := a._toon("hf_terracotta", Color("d8845a"), 0.0)
+	var cobalt := a._toon("hf_cobalt", Color("2a5ad8"), 0.04)
+	var white := a._toon("hf_white", Color("fff8ec"), 0.04)
+	var yellow := a._toon("hf_yellow", Color("ffc83a"), 0.04)
+	var orange := a._toon("hf_orange", Color("ff8a1f"), 0.04)
+	var shade := a._toon("hf_shade", Color("5a2a3a"), 0.0)
+	var wood := a._toon("hf_wood", Color("7a4a2a"), 0.04)
+	# A terracotta court round the table, bordered with blue-and-white tiles.
+	a._put(terracotta, a._cyl(11.0, 11.0, 0.03, 40), Vector3(0, GROUND_Y + 0.015, 0))
+	for k in 44:
+		var ang := TAU * k / 44.0
+		a._put(white if k % 2 == 0 else cobalt, a._box(Vector3(1.4, 0.02, 0.7)), Vector3(cos(ang) * 10.6, GROUND_Y + 0.034, sin(ang) * 10.6), -ang + PI / 2.0)
+	# Painted houses round the plaza with arcades.
+	var walls := [a._toon("hf_pink", Color("ff6a9a"), 0.06), a._toon("hf_blue", Color("3a7ae8"), 0.06), yellow,
+		a._toon("hf_turquoise", Color("2ac0b0"), 0.06), orange, a._toon("hf_violet", Color("9a5ad8"), 0.06)]
+	var arch := PackedVector2Array([Vector2(-1.1, 0.0), Vector2(1.1, 0.0), Vector2(1.1, 2.2)])
+	for k in 9:
+		var ang := PI * k / 8.0
+		arch.append(Vector2(cos(ang) * 1.1, 2.2 + sin(ang) * 1.1))
+	arch.append(Vector2(-1.1, 2.2))
+	var n := 0
+	for at in a._ring(16, 24.0, 27.0):
+		if a._in_front(at):
+			continue
+		var yaw := atan2(at.x, at.z)
+		var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+		var hs := Vector3(-hf.z, 0, hf.x)
+		var w := a._rng.randf_range(6.0, 8.0)
+		var h := a._rng.randf_range(5.0, 7.5)
+		var wall: String = walls[n % walls.size()]
+		a._put(wall, a._box(Vector3(w, h, 5.0)), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw)
+		a._put(white, a._box(Vector3(w + 0.3, 0.4, 5.3)), at + Vector3(0, GROUND_Y + h, 0), yaw)
+		for i in 3:
+			var x := -w * 0.32 + i * w * 0.32
+			a._put(shade, a._slab(arch, 0.2), a._at(at, hf, hs, Vector3(x, 0.0, 2.52)), yaw)
+			a._put(white, a._box(Vector3(1.0, 1.2, 0.12)), a._at(at, hf, hs, Vector3(x, h - 1.8, 2.52)), yaw)
+			a._put(wood, a._box(Vector3(0.8, 1.0, 0.16)), a._at(at, hf, hs, Vector3(x, h - 1.8, 2.53)), yaw)
+		n += 1
+	# The tiled fountain beyond the table.
+	var fountain := Vector3(0, 0, -17.0)
+	for k in 8:
+		var ang := TAU * k / 8.0
+		a._put(white if k % 2 == 0 else cobalt, a._box(Vector3(2.3, 1.0, 0.4)), fountain + Vector3(cos(ang) * 2.8, GROUND_Y + 0.5, sin(ang) * 2.8), -ang + PI / 2.0)
+	a._put(a._toon("hf_water", Color("4ac8e0"), 0.0), a._cyl(2.7, 2.7, 0.9, 16), fountain + Vector3(0, GROUND_Y + 0.45, 0))
+	a._put(yellow, a._cyl(0.5, 0.7, 2.6, 8), fountain + Vector3(0, GROUND_Y + 1.3, 0))
+	a._put(cobalt, a._cyl(1.3, 0.6, 0.5, 12), fountain + Vector3(0, GROUND_Y + 2.8, 0))
+	a._put(white, a._cyl(0.3, 0.4, 1.0, 8), fountain + Vector3(0, GROUND_Y + 3.5, 0))
+	a._put(a._glow("hf_spray", Color("dff6ff"), 1.1), a._sphere(0.5), fountain + Vector3(0, GROUND_Y + 4.2, 0), 0.0, Vector3(1.0, 1.4, 1.0))
+	# An arch of marigolds over the way behind the fountain.
+	var marigold := [orange, a._toon("hf_marigold_y", Color("ffb020"), 0.03)]
+	var arch_pts: Array = []
+	for k in 25:
+		var t := k / 24.0
+		arch_pts.append(Vector3(lerpf(-5.0, 5.0, t), GROUND_Y + 6.5 * sin(PI * t), -22.0))
+	for k in arch_pts.size():
+		a._put(marigold[k % 2], ball(), arch_pts[k], 0.0, Vector3.ONE * 0.55)
+	# Papel picado zigzagging over the plaza.
+	var rope := a._toon("hf_rope", Color("6a4a2a"), 0.0)
+	var flags := [a._toon("hf_flag_pink", Color("ff3d8a"), 0.0), a._toon("hf_flag_orange", Color("ff8a1f"), 0.0), a._toon("hf_flag_yellow", Color("ffd23f"), 0.0),
+		a._toon("hf_flag_green", Color("27c98f"), 0.0), a._toon("hf_flag_blue", Color("2f8ae8"), 0.0), a._toon("hf_flag_violet", Color("9a4ad6"), 0.0)]
+	var flag_white := a._toon("hf_flag_white", Color("fff8ec"), 0.0)
+	var poles: Array = []
+	for k in 10:
+		var ang := TAU * k / 10.0 + 0.3
+		var at := Vector3(cos(ang), 0, sin(ang)) * 13.0
+		if a._off_tables(at, 0.6) and not a._in_front(at):
+			a._put(wood, a._cyl(0.1, 0.12, 6.4, 6), at + Vector3(0, GROUND_Y + 3.2, 0))
+			poles.append(at)
+	for k in poles.size():
+		var p0: Vector3 = poles[k]
+		var p1: Vector3 = poles[(k + 1) % poles.size()]
+		if p0.distance_to(p1) < 14.0:
+			papel_picado(a, p0 + Vector3(0, GROUND_Y + 6.2, 0), p1 + Vector3(0, GROUND_Y + 6.2, 0), 0.7, rope, flags, 10, flag_white)
+	# A star piñata hanging between two posts on the left.
+	var pin := Vector3(-16.0, 0, -8.0)
+	for z: float in [-2.2, 2.2]:
+		a._put(wood, a._cyl(0.14, 0.16, 7.0, 6), pin + Vector3(0, GROUND_Y + 3.5, z))
+	a._put(rope, a._tube([pin + Vector3(0, GROUND_Y + 6.9, -2.2), pin + Vector3(0, GROUND_Y + 6.0, 0), pin + Vector3(0, GROUND_Y + 6.9, 2.2)], 0.04, 3), Vector3.ZERO)
+	var star := pin + Vector3(0, GROUND_Y + 4.6, 0)
+	a._put(a._toon("hf_pinata", Color("ff3d8a"), 0.06), a._sphere(0.9), star)
+	for k in 7:
+		var dir := Vector3(cos(TAU * k / 7.0), sin(TAU * k / 7.0), 0.0) if k < 5 else (Vector3.UP if k == 5 else Vector3.DOWN)
+		var turn := Basis(Vector3.RIGHT, PI) if dir.y < -0.99 else Basis(Quaternion(Vector3.UP, dir))
+		var cone_key: String = [orange, yellow, cobalt, flags[3], flags[5], orange, yellow][k]
+		a._append(cone_key, a._cyl(0.0, 0.42, 1.5, 6), Transform3D(turn, star + dir * 1.35))
+	# Saguaros, agaves and red mesas.
+	var cactus := a._toon("hf_cactus", Color("4f9f55"), 0.06)
+	var agave_green := a._toon("hf_agave", Color("6aa8a0"), 0.04)
+	for at in a._ring(14, 32.0, 44.0):
+		if not a._in_front(at):
+			saguaro(a, at, a._rng.randf_range(5.0, 8.0), cactus)
+	for at in a._arc_ring(10, 15.0, 19.0, 0.0, TAU):
+		if not a._in_front(at):
+			agave(a, at, a._rng.randf_range(0.9, 1.3), agave_green)
+	var mesas := [a._toon("hf_mesa_a", Color("d9774a"), 0.1), a._toon("hf_mesa_b", Color("c8613a"), 0.1), a._toon("hf_mesa_c", Color("eb9763"), 0.1)]
+	for at in a._ring(9, 70.0, 90.0):
+		var r := a._rng.randf_range(8.0, 14.0)
+		var y := GROUND_Y
+		for i in 3:
+			var hh := a._rng.randf_range(3.0, 5.0)
+			a._put(mesas[i], a._cyl(r * (1.0 - i * 0.16), r * (1.0 - i * 0.12), hh, 7), at + Vector3(0, y + hh * 0.5, 0), a._rng.randf() * TAU)
+			y += hh

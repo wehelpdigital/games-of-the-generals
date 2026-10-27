@@ -175,6 +175,9 @@ const STYLES := {
 		"desc": "Beach balls bounce across your half under the summer sun.",
 		"swatch": [Color("ffffff"), Color("ff5a5f"), Color("3d8bff"), Color("ffd23f")]},
 	# World Cultures (WorldCultures).
+	"finale_marigold_fiesta": {"name": "Piñata Burst", "rarity": "epic", "collection": "world_mexico", "act": "marigold",
+		"desc": "A star piñata drops over your army and bursts into confetti and sweets while marigold petals pour down.",
+		"swatch": [Color("ff8a1f"), Color("ff3d8a"), Color("2f8ae8"), Color("ffd23f")]},
 	"finale_rangoli_bloom": {"name": "Rangoli Bloom", "rarity": "epic", "collection": "world_india", "act": "rangoli",
 		"desc": "A giant rangoli blooms ring by ring across your half in pink, saffron and green, clay lamps flicker to life round it and golden sparks fly.",
 		"swatch": [Color("ff3d8a"), Color("ff8a1f"), Color("27b86a"), Color("ffc04a")]},
@@ -2263,3 +2266,27 @@ func _act_rangoli() -> void:
 		_burst("sparkle", _center + Vector3(0.0, 0.4, 0.0), 50, [Color("ffffff"), Color("ffcf3f"), Color("ff8a1f")], 3.2, -1.5, 1.3, 0.2))
 	for i in _pieces.size():
 		_hop(_pieces[i], 1.3 + (i % 4) * 0.07, 0.35)
+
+
+func _act_marigold() -> void:
+	# Just the star from the Star Piñata topper (not its post), hung over the army.
+	var star := ToppersLibrary.build("finale/pinata_star", {"parts": WorldProps._pinata()["anims"][0]["parts"]})
+	add_child(star)
+	var rest := _center + Vector3(0.0, 2.2, 0.0)
+	star.position = rest + Vector3(0.0, 3.0, 0.0)
+	star.scale = Vector3.ONE * 5.0
+	var t := _tween()
+	t.tween_property(star, "position", rest, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(star, "rotation:z", 0.3, 0.15)
+	t.tween_property(star, "rotation:z", -0.3, 0.15)
+	t.tween_property(star, "scale", Vector3.ONE * 6.0, 0.1)
+	t.tween_property(star, "scale", Vector3.ONE * 0.01, 0.12)
+	_after(0.85, func() -> void:
+		_burst("square", rest + Vector3(0.0, 2.0, 0.0), 60, [Color.WHITE, Color.WHITE], 4.0, -4.0, 1.4, 0.14, 180.0, true)
+		_burst("dot", rest + Vector3(0.0, 2.0, 0.0), 30, [Color("ff3d8a"), Color("ffd23f"), Color("27c98f"), Color("2f8ae8")], 3.0, -6.0, 1.2, 0.18))
+	var petals := _rain("petal", 60, [Color("ffb020"), Color("ff8a1f"), Color("ffc81f")], 2.2, 0.2, false, -0.7)
+	petals.angular_velocity_min = -300.0
+	petals.angular_velocity_max = 300.0
+	for i in _pieces.size():
+		_hop(_pieces[i], 0.95 + (i % 5) * 0.05, 0.4)
+		_sway(_pieces[i], 1.5, 3, 0.3, 0.18, 0.1)

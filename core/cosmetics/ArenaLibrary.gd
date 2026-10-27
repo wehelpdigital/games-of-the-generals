@@ -551,6 +551,16 @@ const ARENAS := {
 		"ground": {"pattern": 17, "a": Color("d8a888"), "b": Color("c89878"), "c": Color("6a4a4a"), "glow": Color("ff8a1f")},
 		"particles": "sparkles",
 	},
+	"hacienda_fiesta": {
+		"name": "Hacienda", "rarity": "legendary", "collection": "world_mexico",
+		"desc": "A fiesta at sunset in a hacienda plaza: houses painted pink, cobalt, yellow and turquoise with shady arches, a tiled fountain, papel picado zigzagging overhead, an arch of marigolds, a star piñata swinging between posts, saguaros and agaves, and red mesas on the horizon.",
+		"swatch": [Color("ff6a9a"), Color("2a5ad8"), Color("ff8a1f")],
+		"sky": [Color("2a4aa8"), Color("ffa868"), Color("e8b080")], "ambient": Color("f4e0d4"), "ambient_energy": 0.62,
+		"light": Color("ffdcb0"), "light_energy": 0.26,
+		"fog": Color("f0c8a8"), "fog_range": Vector2(55.0, 170.0),
+		"ground": {"pattern": 5, "a": Color("ecc890"), "b": Color("dcb47a"), "scale": 0.5},
+		"particles": "confetti",
+	},
 }
 
 

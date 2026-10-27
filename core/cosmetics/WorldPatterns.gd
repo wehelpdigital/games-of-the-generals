@@ -9,8 +9,8 @@ const F := preload("res://core/cosmetics/FxSprites.gd")
 const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
-const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli"]
-const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork"]
+const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera"]
+const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold"]
 const PIXEL := ["kintsugi", "calcada"]
 const HALF: Array = []
 
@@ -366,4 +366,66 @@ static func _svg_mirrorwork(c: PackedStringArray, _cols: Array) -> String:
 		s += L._place(m, p[0], p[1], 24)
 	for p: Array in L._scatter(4, 59, 0.3):
 		s += L._place(L._star(Vector2.ZERO, 7, 0.4, 4, c[2], 1.2, 45.0) + F.circle(Vector2.ZERO, 2, c[7]), p[0] + 32.0, p[1] + 32.0, 9)
+	return s
+
+
+# --- Mexico ---------------------------------------------------------------------------------------
+
+# Talavera: a glazed white tile with a cobalt flower medallion, yellow heart and corner quarter
+# circles that join into rings across the board.
+static func _tile_talavera(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	for corner: Vector2 in [Vector2(0, 0), Vector2(128, 0), Vector2(0, 128), Vector2(128, 128)]:
+		s += F.circle(corner, 30, c[1]) + F.circle(corner, 22, c[0]) + F.circle(corner, 14, c[3], 1.6)
+	var o := Vector2(64, 64)
+	for k in 8:
+		var ang := k * 45.0 + (22.5 if (cx + cy) % 2 == 1 else 0.0)
+		s += F.path("M%s %s Q %s %s %s %s Q %s %s %s %s Z" % [F.f(o.x), F.f(o.y), F.f(L._polar(o, 30, ang - 18.0).x), F.f(L._polar(o, 30, ang - 18.0).y),
+			F.f(L._polar(o, 36, ang).x), F.f(L._polar(o, 36, ang).y), F.f(L._polar(o, 30, ang + 18.0).x), F.f(L._polar(o, 30, ang + 18.0).y), F.f(o.x), F.f(o.y)], c[1], 1.4)
+	s += F.circle(o, 12, c[2], 1.6) + F.circle(o, 5, c[3], 1.2)
+	for k in 8:
+		s += F.circle(L._polar(o, 44, k * 45.0 + 22.5), 2.6, c[1])
+	return s
+
+
+# Calavera: a smiling sugar-skull pattern on every tile: flower eyes, a heart nose, a row of teeth
+# and swirls and petals painted in candy colours.
+static func _tile_calavera(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	for k in 6:
+		s += F.circle(L._polar(Vector2(64, 64), 56, 30.0 + k * 60.0), 3.0, c[4])
+	var skull := "M64 22 C 92 22, 102 44, 98 62 C 96 72, 90 76, 86 80 L 84 94 C 84 100, 44 100, 44 94 L 42 80 C 38 76, 32 72, 30 62 C 26 44, 36 22, 64 22 Z"
+	s += F.path(skull, c[7], 2.6)
+	var petal_col := c[1] if (cx + cy) % 2 == 0 else c[3]
+	for eye: Vector2 in [Vector2(50, 60), Vector2(78, 60)]:
+		for k in 6:
+			s += F.ellipse(L._polar(eye, 7, k * 60.0), Vector2(4.5, 6.5), petal_col, 1.2, k * 60.0 + 90.0)
+		s += F.circle(eye, 5, c[6]) + F.circle(eye + Vector2(-1.5, -1.5), 1.4, c[7])
+	s += F.path("M64 80 C 60 74, 56 76, 58 79 L 64 84 L 70 79 C 72 76, 68 74, 64 80 Z", c[2], 1.2)
+	s += F.rect(50, 88, 28, 6, 2, c[7], 1.2) + F.line("M55 88 V94 M60 88 V94 M64 88 V94 M68 88 V94 M73 88 V94", c[6], 1.0)
+	for k in 5:
+		s += F.ellipse(L._polar(Vector2(64, 36), 6, k * 72.0 - 90.0), Vector2(3.5, 5.5), c[2], 1.0, k * 72.0)
+	s += F.circle(Vector2(64, 36), 3, c[3])
+	s += F.line("M36 66 q 6 -6 10 2 q -4 4 -8 0", c[4], 1.8) + F.line("M92 66 q -6 -6 -10 2 q 4 4 8 0", c[4], 1.8)
+	return s
+
+
+# Marigolds: round orange pompom flowers with ruffled petals and fresh leaves.
+static func _svg_marigold(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(5, 41, 0.9):
+		var leaf := "<path d=\"M0 0 C 6 -8, 18 -8, 24 0 C 18 8, 6 8, 0 0 Z\" fill=\"%s\" stroke=\"%s\" stroke-width=\"1.6\"/>" % [c[3], F.INK]
+		s += L._place(leaf, p[0], p[1], 26, float(p[2]) * 360.0)
+	for p: Array in L._scatter(4, 17, 0.7):
+		var r := 15.0 + 5.0 * float(p[2])
+		var flower := ""
+		for ring in 3:
+			var rr := r * (1.0 - ring * 0.3)
+			var col: String = [c[1], c[2], c[1]][ring]
+			var bumps := ""
+			for k in 12:
+				bumps += F.circle(L._polar(Vector2.ZERO, rr * 0.82, k * 30.0 + ring * 15.0), rr * 0.32, col)
+			flower += bumps + F.circle(Vector2.ZERO, rr * 0.82, col)
+		flower = F.circle(Vector2.ZERO, r * 1.1, F.INK) + flower + F.circle(Vector2.ZERO, r * 0.18, c[4])
+		s += L._place(flower, p[0], p[1], r + 6)
 	return s

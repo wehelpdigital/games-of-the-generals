@@ -186,6 +186,12 @@ const STYLES := {
 		"swatch": [Color("e0a83a"), Color("c8643a"), Color("ffcf3f")]},
 	"topper_auto_rickshaw": {"name": "Auto Rickshaw", "rarity": "rare", "kind": "object", "collection": "world_india", "desc": "A green-and-yellow three-wheeler with its motor running, ready for the next fare.",
 		"swatch": [Color("2fa86a"), Color("ffd23f"), Color("1d1a22")]},
+	"topper_pinata": {"name": "Star Piñata", "rarity": "epic", "kind": "object", "collection": "world_mexico", "desc": "A seven-point star piñata in every colour, swinging from its post, waiting for a whack.",
+		"swatch": [Color("ff3d8a"), Color("ff8a1f"), Color("2f8ae8")]},
+	"topper_talavera_vase": {"name": "Talavera Vase", "rarity": "rare", "kind": "object", "collection": "world_mexico", "desc": "A glazed vase painted cobalt and yellow, full of nodding marigolds.",
+		"swatch": [Color("fff8ec"), Color("2a5ad8"), Color("ff8a1f")]},
+	"topper_papel_banner": {"name": "Paper Banner", "rarity": "rare", "kind": "object", "collection": "world_mexico", "desc": "A little string of cut-paper flags between two posts, fluttering in the breeze.",
+		"swatch": [Color("ff3d8a"), Color("ffd23f"), Color("2f8ae8")]},
 }
 
 const MAX_SLOTS := 9

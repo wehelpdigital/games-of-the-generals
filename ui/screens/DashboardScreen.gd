@@ -37,6 +37,7 @@ var _credits_button: Button
 var _reward_button: Button  # Daily login reward: a gift with a badge when today's is waiting.
 var _reward_badge: UnreadBadge
 var _bell_button: Button  # Notifications and announcements, with an unread badge.
+var _share_button: Button  # Share & earn XP (ShareSheet): every app, and how the link looks.
 var _bell_badge: UnreadBadge
 var _friends_badge: UnreadBadge
 var _logout_button: Button
@@ -215,6 +216,12 @@ func _build_header() -> void:
 	_bell_badge = UnreadBadge.new()
 	_bell_button.add_child(_bell_badge)
 	_paint_bell()
+	_share_button = ProfileUi.colored_button("", AppTheme.PINK, Color.WHITE, func() -> void: ShareSheet.open(ui), 44)
+	_share_button.custom_minimum_size.x = 52
+	_share_button.tooltip_text = "Share & earn XP"
+	var share := TileIcon.new("share", Vector2(26, 26))
+	ProfileUi.on_face(_share_button, share, 12, 12, 0.0)
+	_share_button.add_child(share)
 	_logout_button = ProfileUi.colored_button("", AppTheme.PAPER, AppTheme.INK, _confirm_logout, 44)
 	_logout_button.custom_minimum_size.x = 52
 	_logout_button.tooltip_text = "Log out"
@@ -334,8 +341,11 @@ func _fit_tiles() -> void:
 		if 4 * 76.0 + 3 * 10.0 > room:
 			columns = 3
 	_tile_grid.columns = columns
+	var width := 76.0 if small else 96.0
+	if _portrait:  # 360 px phones: three tiles a little narrower, so the card stays on the screen.
+		width = clampf(floorf((_frame.size.x - 56.0 - (columns - 1) * 10.0) / columns), 80.0, 96.0)
 	for t: Control in _tile_grid.get_children():
-		t.custom_minimum_size.x = 76 if small else 96
+		t.custom_minimum_size.x = width
 		for label: Node in t.find_children("*", "Label", true, false):
 			(label as Label).add_theme_font_size_override("font_size", 13 if small else 15)
 
@@ -542,7 +552,7 @@ func _arrange_header() -> void:
 	_names.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _portrait else Control.SIZE_FILL
 	_names.custom_minimum_size.x = 84.0 if _portrait else (100.0 if _phone_landscape else 190.0)
 	# Phones: the first row holds the photo, name, bell, settings and log-out, so slimmer buttons.
-	for b: Button in [_bell_button, _settings_button, _logout_button, _reward_button]:
+	for b: Button in [_share_button, _bell_button, _settings_button, _logout_button, _reward_button]:
 		b.custom_minimum_size.x = 46.0 if _portrait or _phone_landscape else 52.0
 	# SE-sized landscape phones: a shorter XP bar, so the coin credits button fits the row.
 	var landscape_xp := 96.0 if _frame.size.x < 800.0 else 120.0
@@ -560,7 +570,15 @@ func _arrange_header() -> void:
 		_put(_xp_bar, _row2)
 		_put(_credits_button, _row2)
 		_put(_reward_button, _row2)
-		_put(_guild_button, _row2)
+		_put(_share_button, _row2)
+		# Narrow phones (360 px) drop the guild chip, so Share fits the row: the Guild tile is below.
+		if _frame.size.x >= 370.0:
+			_put(_guild_button, _row2)
+		elif _guild_button.get_parent():
+			_guild_button.get_parent().remove_child(_guild_button)
+		for b: Button in [_reward_button, _share_button]:
+			b.custom_minimum_size.x = 42.0
+		_row2.add_theme_constant_override("separation", 6)
 		_row2.visible = true
 		_logo_holder.custom_minimum_size = Vector2(240, 150)
 		_logo_holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -577,6 +595,7 @@ func _arrange_header() -> void:
 			_guild_button.get_parent().remove_child(_guild_button)
 		_put(_credits_button, _row1)
 		_put(_reward_button, _row1)
+		_put(_share_button, _row1)
 		_put(_bell_button, _row1)
 		_put(_settings_button, _row1)
 		_put(_logout_button, _row1)

@@ -2,9 +2,15 @@ class_name Share
 extends RefCounted
 ## Sharing the game to social apps: Facebook, X, Messenger, WhatsApp, copy link, and the
 ## browser's own share sheet (Web Share API) when the device has one. Opening a share page counts
-## toward rank tasks (Profile.record_share); the server trusts the player on that.
+## toward rank tasks (Profile.record_share); the server trusts the player on that. The link shows
+## the share card (CARD here; the website's og:image, see web/shell.src.html) wherever it's posted.
+##
+##     await Share.share_to(ui, "whatsapp")   # The share dialog and the dashboard's Invite card.
 
 const URL := "https://games-of-the-generals-web-production-6zraos.laravel.cloud/"
+## The picture a shared link shows (tools/brand/make_social_card.py), at half size.
+const CARD := preload("res://assets/brand/social_card.jpg")
+const WEB_SHARE_SECONDS := 180.0  ## The device's share sheet: how long to wait for an answer.
 
 const PLATFORMS := [
 	{"key": "facebook", "label": "Facebook", "color": Color("1877f2")},
@@ -68,3 +74,41 @@ static func web_share(text: String, on_done: Callable, link := URL) -> void:
 			.then(function () { window.__gotgShareDone(true); })
 			.catch(function () { window.__gotgShareDone(false); });
 	""" % [JSON.stringify(text), JSON.stringify(link)], true)
+
+
+## Coroutine: shares the brag line and the link to `platform` (a PLATFORMS key, or "other" for the
+## device's own share sheet), says so for Copy link, and once it went out counts it for the level
+## tasks and the daily XP (a toast says how much). `sent` runs as soon as it went out (the share
+## dialog closes then). Resolves to whether it went out.
+static func share_to(ui: UIRoot, platform: String, sent := Callable()) -> bool:
+	var text := message(Profile.data)
+	var shared := true
+	if platform == "other":
+		shared = await _await_web_share(text)
+	else:
+		shared = send(platform, text)
+		if platform == "copy_link" and ui:
+			ui.toast("Link copied! Paste it anywhere.", AppTheme.MINT)
+	if not shared:
+		return false
+	if sent.is_valid():
+		sent.call()
+	if not ApiManager.is_logged_in():
+		return true
+	var res: Dictionary = await Profile.record_share(platform)
+	if res.ok and ui:
+		var xp := int(res.data.get("xp_awarded", 0))
+		ui.toast("+%d XP for sharing!" % xp if xp > 0 else "Thanks for sharing!", AppTheme.MINT if xp > 0 else AppTheme.INK)
+	return true
+
+
+static func _await_web_share(text: String) -> bool:
+	var result := [false, false]  # [finished, shared]
+	web_share(text, func(ok: bool) -> void:
+		result[0] = true
+		result[1] = ok)
+	var tree := Engine.get_main_loop() as SceneTree
+	var deadline := Time.get_ticks_msec() + int(WEB_SHARE_SECONDS * 1000.0)
+	while not result[0] and Time.get_ticks_msec() < deadline:
+		await tree.process_frame
+	return bool(result[1])

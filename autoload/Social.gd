@@ -86,6 +86,7 @@ func _ready() -> void:
 	HudRegistry.register(preload("res://ui/hud/RoomShareWidget.gd"), "top_center")
 	HudRegistry.register(preload("res://ui/hud/MatchChat.gd"), "bottom_left")
 	DashboardRegistry.register(preload("res://ui/widgets/GlobalChatPanel.gd"), "side")
+	DashboardRegistry.register(preload("res://ui/dashboard/SharePanel.gd"), "main", 30)  # Invite friends.
 
 	voice = VoiceChat.new()
 	voice.name = "VoiceChat"

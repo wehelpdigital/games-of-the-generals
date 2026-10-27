@@ -27,6 +27,7 @@ func _init() -> void:
 	_box.add_child(_list)
 	_timer = Timer.new()
 	_timer.wait_time = 30.0
+	_timer.autostart = true
 	_timer.timeout.connect(_update_reset)
 	add_child(_timer)
 
@@ -74,7 +75,8 @@ func _render() -> void:
 	for mission: Dictionary in period.get("missions", []):
 		_list.add_child(_row(mission, rerolls))
 	_update_reset()
-	_timer.start()
+	if _timer.is_inside_tree():  # Missions can refresh while the dashboard is closed (after a practice win).
+		_timer.start()
 
 
 func _row(mission: Dictionary, rerolls: int) -> PanelContainer:

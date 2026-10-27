@@ -91,7 +91,31 @@ func google_id_token(id_token: String) -> Dictionary:
 	return res
 
 
-## A new username, once, on an account Continue with Google created (403 for every other account).
+## Continue with Steam (the Steam build, SteamApp): signs in with a Steam Web API ticket (hex). With
+## `create` a Steam account no one linked yet gets a new account (data.new_account); without it that
+## answers 404 {error: "not_linked"}.
+func steam_sign_in(ticket: String, persona: String, create: bool) -> Dictionary:
+	var res := await request(HTTPClient.METHOD_POST, "/api/auth/steam", {
+		"ticket": ticket,
+		"persona": persona,
+		"create": create,
+		"device_name": _device_name(),
+	}, false)
+	if res.ok:
+		_set_session(res.data.get("token", ""), res.data.get("user", {}))
+	return res
+
+
+## From now on this Steam account signs in to the account signed in (409 when it already signs in to
+## another one).
+func steam_link(ticket: String) -> Dictionary:
+	var res := await request(HTTPClient.METHOD_POST, "/api/auth/steam/link", {"ticket": ticket})
+	if res.ok and res.data.get("user") is Dictionary:
+		_update_user(res.data["user"])
+	return res
+
+
+## A new username, once, on an account Continue with Google or Steam created (403 for every other account).
 func change_username(username: String) -> Dictionary:
 	var res := await request(HTTPClient.METHOD_PATCH, "/api/user/username", {"username": username})
 	if res.ok and res.data.get("user") is Dictionary:
@@ -174,6 +198,23 @@ func store_restore(purchases: Array) -> Dictionary:
 	var res := await request(HTTPClient.METHOD_POST, "/api/store/google/restore", {"purchases": purchases})
 	if res.ok:
 		_merge_user({"ad_free": res.data.get("ad_free"), "credits": res.data.get("credits")})
+	return res
+
+
+## The player approved a Steam order: the server finalizes it with Steam and grants it (200 with the
+## new inventory, 202 while Steam still waits for the approval, 409 when it was declined).
+func store_steam_finalize(order_id: String) -> Dictionary:
+	var res := await request(HTTPClient.METHOD_POST, "/api/store/steam/finalize", {"order_id": order_id})
+	if res.ok:
+		_merge_user({"credits": res.data.get("credits")})
+	return res
+
+
+## Steam orders a closed game left open: finished, or given up.
+func store_steam_restore() -> Dictionary:
+	var res := await request(HTTPClient.METHOD_POST, "/api/store/steam/restore")
+	if res.ok:
+		_merge_user({"credits": res.data.get("credits")})
 	return res
 
 

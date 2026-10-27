@@ -9,3 +9,7 @@ assets/shop_thumbs/*/
 /build/
 *.keystore
 *.jks
+
+# Steam (docs/steam.md): GodotSteam carries Valve's SDK libraries, and steam_appid.txt is for local runs.
+/addons/godotsteam/
+steam_appid.txt

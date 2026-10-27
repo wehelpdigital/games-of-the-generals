@@ -1,7 +1,8 @@
 extends Screen
 ## Log in or create an account. Afterwards it continues to `args.next` (default: title).
 ## In the browser, once the server has it set up, "Continue with Google" sits above the form with an
-## "or" line (GoogleSignIn). `args.error` opens it with a message (a Google sign-in that failed).
+## "or" line (GoogleSignIn); in the Steam build "Continue with Steam" does (SteamApp). `args.error`
+## opens it with a message (a Google sign-in that failed).
 ## Short landscape screens (phones) get slimmer rows, so logging in fits without scrolling.
 
 var _card: PanelContainer
@@ -9,8 +10,9 @@ var _box: VBoxContainer
 var _mode := "login"
 var _next := "title"
 var _tabs: Array[Button] = []
-var _google: VBoxContainer  # The Google button and the "or" line under it.
+var _google: VBoxContainer  # The Google and Steam buttons and the "or" line under them.
 var _google_button: Button
+var _steam_button: Button
 var _username: LineEdit
 var _email: LineEdit
 var _password: LineEdit
@@ -90,16 +92,25 @@ func _fit() -> void:
 	_back.custom_minimum_size.y = 42 if compact else 48
 	if _google_button != null:
 		_google_button.queue_free()
+		_steam_button.queue_free()
 	_google_button = GoogleSignIn.button(_continue_with_google, 44 if compact else 52)
+	_steam_button = SteamApp.button(_continue_with_steam, 44 if compact else 52)
 	_google.add_child(_google_button)
 	_google.move_child(_google_button, 0)
+	_google.add_child(_steam_button)
+	_google.move_child(_steam_button, 1)
 	_refresh_google()
 
 
 func _refresh_google() -> void:
-	_google.visible = GoogleSignIn.available()
+	var google := GoogleSignIn.available()
+	var steam := SteamApp.available()
+	_google.visible = google or steam
 	if _google_button != null:
+		_google_button.visible = google
 		_google_button.disabled = false
+		_steam_button.visible = steam
+		_steam_button.disabled = false
 
 
 func _continue_with_google() -> void:
@@ -110,6 +121,16 @@ func _continue_with_google() -> void:
 			b.disabled = false)
 	_show_error("")
 	GoogleSignIn.start()
+
+
+func _continue_with_steam() -> void:
+	_steam_button.disabled = true
+	_show_error("")
+	var res: Dictionary = await SteamApp.continue_with_steam(ui)
+	if is_instance_valid(_steam_button):
+		_steam_button.disabled = false
+	if not res.ok:
+		_show_error(str(res.error) if str(res.error) != "steam_ticket" else "Steam couldn't confirm who you are. Is Steam running?")
 
 
 func _set_mode(mode: String) -> void:

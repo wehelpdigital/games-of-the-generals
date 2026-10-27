@@ -1,8 +1,9 @@
 class_name Store
 extends RefCounted
 ## Real-money purchases: cosmetics ($1 to $5, never credits) and No Ads ($1). The web repo's
-## docs/monetization.md has the whole model. Only the Android app sells for now, through Google
-## Play Billing; the server checks every purchase before it grants anything:
+## docs/monetization.md has the whole model. The Android app sells through Google Play Billing and
+## the Steam build through Steam's in-game purchases (cosmetics only: Steam has no ads); the server
+## checks every purchase before it grants anything. In the Android app:
 ##
 ##   1. POST /api/store/orders {category, slug} (or {product: "remove_ads"}) prices the item and
 ##      opens an order naming the Play product that pays for it: a price tier (item_tier_1 ...
@@ -14,12 +15,21 @@ extends RefCounted
 ##   restore() sends what Play still holds (No Ads after a reinstall, a purchase whose verify never
 ##   arrived) to POST /api/store/google/restore.
 ##
+## In the Steam build (SteamApp):
+##
+##   1. POST /api/store/orders {category, slug, store: "steam", steam_ticket}: the ticket says which
+##      Steam account pays; the server opens the order with Steam, which asks the player to approve
+##      it in its overlay.
+##   2. SteamApp.authorization() hears their answer; POST /api/store/steam/finalize {order_id} then
+##      has the server take the money through Steam and grant the item.
+##   restore() asks POST /api/store/steam/restore to finish orders a closed game left open.
+##
 ## The Google Play Billing plugin (godot-sdk-integrations/godot-google-play-billing, Godot 4) is
 ## added at Android-port time: this talks straight to its engine singleton ("GodotGooglePlayBilling",
 ## the camelCase methods and signals its BillingClient.gd wraps), so it builds and runs without it.
-## Without the singleton (web, desktop, the editor) nothing is sold here: the shop shows the USD price
-## and says it's sold in the Android app (open_android_only). A web payment provider (PayMongo, say)
-## slots in through `web_checkout`.
+## Without either (web, desktop, the editor) nothing is sold here: the shop shows the USD price and
+## says where it's sold (open_android_only). A web payment provider (PayMongo, say) slots in through
+## `web_checkout`.
 ##
 ##     var res: Dictionary = await Store.buy_item(ui, "arena", "lava_pit")   # {ok, status, data, error}
 
@@ -97,22 +107,31 @@ static func billing() -> Object:
 	return _billing
 
 
-## True in the Android app with Google Play Billing: purchases happen here.
+## True where purchases happen in the game: the Android app with Google Play Billing, or the Steam
+## build with Steam running.
 static func native() -> bool:
-	return billing() != null
+	return billing() != null or SteamApp.running()
 
 
-## "google_play" (the Android app), "web" (the browser) or "none" (desktop and editor builds).
+## "google_play" (the Android app), "steam" (the Steam build), "web" (the browser) or "none" (other
+## desktop and editor builds).
 static func storefront() -> String:
-	if native():
+	if billing() != null:
 		return "google_play"
+	if SteamApp.running():
+		return "steam"
 	return "web" if OS.has_feature("web") or test_web else "none"
 
 
-## Whether the server can verify Google Play purchases (GET /api/config "store").
+## Whether the server can take this build's purchases (GET /api/config "store").
 static func server_ready() -> bool:
+	return store_live(storefront())
+
+
+## Whether a store sells on the server now ("google_play", "steam").
+static func store_live(store: String) -> bool:
 	var info: Variant = ServerConfig.get_value("store", {})
-	return info is Dictionary and bool((info as Dictionary).get("google_play", false))
+	return info is Dictionary and bool((info as Dictionary).get(store, false))
 
 
 static func reset_for_tests() -> void:
@@ -167,9 +186,10 @@ static func remove_ads_text() -> String:
 # --- Buying ----------------------------------------------------------------------------------------
 
 ## Coroutine: buys a cosmetic. Free ones and everything in test mode are claimed straight away
-## (Loadout.buy); paid ones go through Google Play in the Android app. Elsewhere it explains where to
-## buy it and resolves to {ok: false, error: "android_only"}. Resolves to {ok, status, data, error};
-## data.status is "completed", or "pending" while a payment is still on its way.
+## (Loadout.buy); paid ones go through Google Play in the Android app and through Steam in the Steam
+## build. Elsewhere it explains where to buy it and resolves to {ok: false, error: "android_only"}.
+## Resolves to {ok, status, data, error}; data.status is "completed", or "pending" while a payment is
+## still on its way.
 static func buy_item(ui: UIRoot, category: String, slug: String) -> Dictionary:
 	if Loadout.test_mode() or item_cents(category, slug) <= 0:
 		var free: Dictionary = await Loadout.buy(category, slug)
@@ -192,10 +212,15 @@ static func buy_item(ui: UIRoot, category: String, slug: String) -> Dictionary:
 	return res
 
 
-## Coroutine: buys No Ads ($1, once). Same answers as buy_item().
+## Coroutine: buys No Ads ($1, once) in the Android app. Same answers as buy_item(). Steam has no ads,
+## so it isn't sold there.
 static func buy_remove_ads(ui: UIRoot) -> Dictionary:
 	if Ads.ad_free():
 		return {"ok": true, "status": 200, "data": {"ad_free": true}, "error": ""}
+	if storefront() == "steam":
+		if ui:
+			ui.toast("There are no ads on Steam.", AppTheme.BLUE)
+		return _fail(0, "no_ads_on_steam")
 	if not native():
 		if ui:
 			open_android_only(ui, "No Ads", remove_ads_text())
@@ -210,16 +235,19 @@ static func buy_remove_ads(ui: UIRoot) -> Dictionary:
 
 
 ## Coroutine: sends every purchase Play still holds to the server (No Ads after a reinstall, a
-## purchase whose check never arrived), which grants what this account paid for. `quiet` skips the
-## toasts (the automatic check after logging in).
+## purchase whose check never arrived), which grants what this account paid for; in the Steam build
+## the server finishes the Steam orders a closed game left open. `quiet` skips the toasts (the
+## automatic check after logging in).
 static func restore(ui: UIRoot, quiet := false) -> Dictionary:
 	if not native() or not ApiManager.is_logged_in():
 		if ui and not quiet:
-			ui.toast("Restore purchases works in the Android app." if not native() else "Log in first.", AppTheme.BLUE)
+			ui.toast("Restore purchases works in the Android app and on Steam." if not native() else "Log in first.", AppTheme.BLUE)
 		return _fail(0, "android_only")
+	if storefront() == "steam":
+		return await _steam_restore(ui, quiet)
 	if not await _connect():
 		return _quiet_fail(ui, quiet, "Google Play isn't available right now.")
-	var wait := _wait(_bridge.purchases_found, QUERY_SECONDS)
+	var wait := wait_for(_bridge.purchases_found, QUERY_SECONDS)
 	billing().call("queryPurchases", "inapp", false)
 	var found: Variant = await wait.result()
 	if not found is Dictionary or int((found as Dictionary).get("response_code", -1)) != RESPONSE_OK:
@@ -251,12 +279,16 @@ static func restore(ui: UIRoot, quiet := false) -> Dictionary:
 	return res
 
 
-## The order, the Play purchase sheet, then the server's check.
+## The order, the store's checkout (Play's purchase sheet, or Steam's approval), then the server's check.
 static func _checkout(body: Dictionary) -> Dictionary:
 	if _busy:
 		return _fail(409, "A purchase is already open.")
 	_busy = true
-	var res := await _run_checkout(body)
+	var res: Dictionary
+	if storefront() == "steam":
+		res = await _run_steam_checkout(body)
+	else:
+		res = await _run_checkout(body)
 	_busy = false
 	return res
 
@@ -277,7 +309,7 @@ static func _run_checkout(body: Dictionary) -> Dictionary:
 	var plugin := billing()
 	plugin.call("setObfuscatedAccountId", order_id)
 	plugin.call("setObfuscatedProfileId", order_id)
-	var wait := _wait(_bridge.purchases_updated, CHECKOUT_SECONDS)
+	var wait := wait_for(_bridge.purchases_updated, CHECKOUT_SECONDS)
 	var launch: Variant = plugin.call("purchase", product, "", "", false)
 	if launch is Dictionary and (launch as Dictionary).has("response_code") and int(launch["response_code"]) != RESPONSE_OK:
 		return _fail(0, "Google Play couldn't open the purchase.")  # The wait just times out.
@@ -312,13 +344,53 @@ static func _verify(order_id: String, product: String, token: String) -> Diction
 	return res
 
 
+# --- Steam ---------------------------------------------------------------------------------------
+
+## The Steam build: a Web API ticket says which Steam account pays; the server opens the order with
+## Steam, which asks the player in its overlay; once they approve, the server finalizes it (the money
+## moves) and grants the item. An order they never answer is finished or given up by restore().
+static func _run_steam_checkout(body: Dictionary) -> Dictionary:
+	var ticket := await SteamApp.web_ticket()
+	if ticket == "":
+		return _fail(503, "Steam isn't available right now. Please try again.")
+	var order_res: Dictionary = await ApiManager.store_order(body.merged({"store": "steam", "steam_ticket": ticket}))
+	if not order_res.ok:
+		return order_res
+	var order: Dictionary = order_res.data
+	var approved: Variant = await SteamApp.authorization(str(order.get("steam_order_id", "")), CHECKOUT_SECONDS)
+	if approved == null:
+		return _fail(0, "The purchase timed out.")
+	if not approved:
+		return {"ok": false, "status": 0, "data": {"cancelled": true}, "error": ""}
+	var res: Dictionary = await ApiManager.store_steam_finalize(str(order.get("order_id", "")))
+	if res.status == 202:
+		return {"ok": false, "status": 202, "data": res.data, "error": ""}
+	if res.ok:
+		Loadout.apply_inventory(res.data)
+	return res
+
+
+static func _steam_restore(ui: UIRoot, quiet: bool) -> Dictionary:
+	var res: Dictionary = await ApiManager.store_steam_restore()
+	if not res.ok:
+		return _quiet_fail(ui, quiet, res.error)
+	Loadout.apply_inventory(res.data)
+	var restored := 0
+	for result: Variant in res.data.get("results", []):
+		if result is Dictionary and str(result.get("status", "")) == "completed":
+			restored += 1
+	if ui and not quiet:
+		ui.toast("Restored %d purchase%s." % [restored, "" if restored == 1 else "s"] if restored > 0 else "Nothing to restore for this account.", AppTheme.MINT if restored > 0 else AppTheme.BLUE)
+	return res
+
+
 static func _announce(ui: UIRoot, res: Dictionary, success: String) -> void:
 	if ui == null:
 		return
 	if res.ok:
 		ui.toast(success, AppTheme.MINT)  # "" shows nothing.
 	elif res.status == 202:
-		ui.toast("Payment pending: it's yours as soon as Google Play confirms it.", AppTheme.BLUE)
+		ui.toast("Payment pending: it's yours as soon as %s confirms it." % ("Steam" if storefront() == "steam" else "Google Play"), AppTheme.BLUE)
 	elif res.status == 401:
 		ui.require_login("shop")
 	elif str(res.get("error", "")) != "":
@@ -348,7 +420,7 @@ static func _connect() -> bool:
 	if plugin == null:
 		return false
 	if not _connected:
-		var wait := _wait(_bridge.connection, CONNECT_SECONDS)
+		var wait := wait_for(_bridge.connection, CONNECT_SECONDS)
 		plugin.call("startConnection")
 		var ok: Variant = await wait.result()
 		if not (ok is bool and ok):
@@ -361,7 +433,7 @@ static func _connect() -> bool:
 
 ## Coroutine: Play's product details (with local prices) for these products.
 static func _query_details(products: Array) -> void:
-	var wait := _wait(_bridge.details, QUERY_SECONDS)
+	var wait := wait_for(_bridge.details, QUERY_SECONDS)
 	billing().call("queryProductDetails", PackedStringArray(products), "inapp")
 	var response: Variant = await wait.result()
 	if response is Dictionary and int((response as Dictionary).get("response_code", -1)) == RESPONSE_OK:
@@ -370,9 +442,9 @@ static func _query_details(products: Array) -> void:
 				_details[str(details.get("product_id", ""))] = details
 
 
-## `sig`'s next first argument, or null after `seconds`: `var wait := _wait(...)` before starting
+## `sig`'s next first argument, or null after `seconds`: `var wait := wait_for(...)` before starting
 ## what emits it, then `await wait.result()`. The timer's callback keeps the waiter alive until then.
-static func _wait(sig: Signal, seconds: float) -> Waiter:
+static func wait_for(sig: Signal, seconds: float) -> Waiter:
 	var waiter := Waiter.new()
 	var relay := func(value: Variant) -> void: waiter.finish(value)
 	sig.connect(relay, CONNECT_ONE_SHOT)
@@ -402,12 +474,13 @@ static func _quiet_fail(ui: UIRoot, quiet: bool, error: String) -> Dictionary:
 
 # --- Messaging -------------------------------------------------------------------------------------
 
-## Outside the Android app: where this can be bought. Shows the price; nothing is attempted.
+## Outside the Android app and the Steam build: where this can be bought. Shows the price; nothing is
+## attempted.
 static func open_android_only(ui: UIRoot, item_name: String, price: String) -> void:
 	var card := AppTheme.card()
 	var box := AppTheme.vbox(12)
 	card.add_child(box)
-	box.add_child(ProfileUi.heading("Get it in the Android app", 26))
+	box.add_child(ProfileUi.heading("Get it in the app or on Steam" if store_live("steam") else "Get it in the Android app", 26))
 	var line := AppTheme.hbox(10)
 	var name_label := AppTheme.label(item_name, "", 20)
 	name_label.add_theme_font_override("font", AppTheme.heading_font())
@@ -424,9 +497,10 @@ static func open_android_only(ui: UIRoot, item_name: String, price: String) -> v
 	ProfileUi.overlay(ui, card, 460)
 
 
-## Why the browser can't sell (yet).
+## Why the browser can't sell (yet). Steam is named once it sells.
 static func android_only_text() -> String:
-	return "Shop items are sold in the Salpakan Tactics Android app for now. Buy it there with this account and it's yours here too."
+	var where := "Android app and on Steam" if store_live("steam") else "Android app"
+	return "Shop items are sold in the Salpakan Tactics %s for now. Buy it there with this account and it's yours here too." % where
 
 
 ## The Buy button's words outside the Android app: the price and where it's sold.
@@ -434,7 +508,7 @@ static func elsewhere_label(price: String) -> String:
 	return "%s · Android app" % price
 
 
-## A Buy button's words: "Buy  ·  $3.00" in the Android app; elsewhere the price and where it's
-## sold ("$3.00 · Android app").
+## A Buy button's words: "Buy  ·  $3.00" in the Android app and the Steam build; elsewhere the price
+## and where it's sold ("$3.00 · Android app").
 static func buy_label(verb: String, price: String) -> String:
 	return "%s  ·  %s" % [verb, price] if native() else elsewhere_label(price)

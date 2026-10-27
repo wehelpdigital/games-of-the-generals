@@ -1,10 +1,12 @@
 extends RefCounted
 ## Stand-ins for the Android plugins the port adds later, with the same methods and signals as their
 ## engine singletons: AdMob (Poing Studios' godot-admob-plugin: "PoingGodotAdMob" and
-## "PoingGodotAdMobInterstitialAd") and Google Play Billing ("GodotGooglePlayBilling"). Answers come
-## a frame later, like the real ones. Used by MonetizationTest and MonetizationShots:
+## "PoingGodotAdMobInterstitialAd") and Google Play Billing ("GodotGooglePlayBilling"); and for
+## GodotSteam ("Steam") in the Steam build. Answers come a frame later, like the real ones. Used by
+## MonetizationTest, MonetizationShots and SteamTest:
 ##     Ads.test_singletons = {Ads.ADMOB: Fakes.FakeAdMob.new(), Ads.INTERSTITIAL: Fakes.FakeInterstitial.new()}
 ##     Store.test_billing = Fakes.FakeBilling.new()
+##     SteamApp.test_steam = Fakes.FakeSteam.new()
 
 
 ## AdMob's two engine singletons (Poing Studios' plugin): same methods and signals.
@@ -109,3 +111,37 @@ class FakeBilling:
 
 	func queryPurchases(_type: String, _subs: bool) -> void:
 		query_purchases_response.emit.call_deferred({"response_code": 0, "debug_message": "", "purchases": held})
+
+
+## GodotSteam's engine singleton ("Steam", 4.11 or newer): same methods and signals. The ticket comes
+## a frame later, like Steam's callback; approve() is the player answering in Steam's overlay.
+class FakeSteam:
+	extends RefCounted
+	signal get_ticket_for_web_api(auth_ticket: int, result: int, ticket_size: int, ticket_buffer: PackedByteArray)
+	signal microtransaction_auth_response(app_id: int, order_id: int, authorized: bool)
+	var init_status := 0  # STEAM_API_INIT_RESULT_OK; 2 is "Steam isn't running".
+	var inits: Array = []  # [app_id, embed_callbacks]
+	var identities: Array = []
+	var cancelled: Array = []
+	var next_handle := 0
+	var ticket_result := 1  # k_EResultOK
+
+	func steamInitEx(app_id: int, embed_callbacks: bool) -> Dictionary:
+		inits.append([app_id, embed_callbacks])
+		return {"status": init_status, "verbal": "" if init_status == 0 else "Steam is not running."}
+
+	func getPersonaName() -> String:
+		return "José Rizal"
+
+	func getAuthTicketForWebApi(identity: String) -> int:
+		identities.append(identity)
+		next_handle += 1
+		var bytes := PackedByteArray([0xDE, 0xAD, 0xBE, 0xEF, next_handle, 0, 0])  # Two bytes past the ticket's size.
+		get_ticket_for_web_api.emit.call_deferred(next_handle, ticket_result, 5, bytes)
+		return next_handle
+
+	func cancelAuthTicket(handle: int) -> void:
+		cancelled.append(handle)
+
+	func approve(order_id: String, authorized := true) -> void:
+		microtransaction_auth_response.emit(480, int(order_id), authorized)

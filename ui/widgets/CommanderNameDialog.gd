@@ -1,11 +1,13 @@
 class_name CommanderNameDialog
 extends PanelContainer
-## "Choose your commander name": offered once, right after Continue with Google made a new account
-## with a name taken from the Google profile. Pre-filled with that name; Save renames the account
-## (ApiManager.change_username, allowed once on such accounts), "Keep this one" closes. Landscape
-## phones get a slimmer heading and padding so the card stays clear of the keyboard's half.
+## "Choose your commander name": offered once, right after Continue with Google (or Steam) made a new
+## account with a name taken from the Google (or Steam) profile. Pre-filled with that name; Save
+## renames the account (ApiManager.change_username, allowed once on such accounts), "Keep this one"
+## closes. Landscape phones get a slimmer heading and padding so the card stays clear of the
+## keyboard's half.
 ##
 ##     CommanderNameDialog.open(ui, str(ApiManager.user.username))
+##     CommanderNameDialog.open(ui, str(ApiManager.user.username), "Steam")
 
 const NAME_RULE := "^[A-Za-z0-9_-]{3,20}$"
 
@@ -16,12 +18,14 @@ var keep_button: Button
 var error_label: Label
 
 var _start_name := ""
+var _source := "Google"  # Whose profile the name came from.
 
 
-static func open(root: UIRoot, current_name: String) -> CommanderNameDialog:
+static func open(root: UIRoot, current_name: String, source := "Google") -> CommanderNameDialog:
 	var dialog := CommanderNameDialog.new()
 	dialog.ui = root
 	dialog._start_name = current_name
+	dialog._source = source
 	ProfileUi.overlay(root, dialog, 520.0 if AppTheme.short_screen(root) else 500.0)
 	return dialog
 
@@ -46,7 +50,7 @@ func _ready() -> void:
 	head.add_child(title)
 	box.add_child(head)
 
-	var note := ProfileUi.wrap("Other players see this name. We made it from your Google name: keep it, or pick your own now (3–20 letters, numbers, - or _).", 15 if short else 17, AppTheme.MUTED)
+	var note := ProfileUi.wrap("Other players see this name. We made it from your %s name: keep it, or pick your own now (3–20 letters, numbers, - or _)." % _source, 15 if short else 17, AppTheme.MUTED)
 	box.add_child(note)
 
 	field = AppTheme.field("Commander name")

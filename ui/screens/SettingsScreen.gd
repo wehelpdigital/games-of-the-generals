@@ -91,28 +91,16 @@ func open(args: Dictionary) -> void:
 
 
 ## Purchases, in the Android app: No Ads ($1, once) or a thank-you once bought, and Restore purchases.
-## Nothing shows where nothing can be bought (the browser has no ads to remove).
+## The Steam build has only Restore purchases (Steam has no ads). Nothing shows where nothing can be
+## bought (the browser has no ads to remove).
 func _fill_purchases() -> void:
 	ProfileUi.clear(_purchases)
 	_purchases.visible = Store.native()
 	if not _purchases.visible:
 		return
 	_purchases.add_child(ProfileUi.eyebrow("Purchases"))
-	if Ads.ad_free():
-		var thanks := AppTheme.pill("NO ADS · THANK YOU!", AppTheme.MINT, AppTheme.INK, 16)
-		thanks.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		_purchases.add_child(thanks)
-		_purchases.add_child(ProfileUi.wrap("Ads are off on every device you play on with this account.", 15, AppTheme.MUTED))
-	else:
-		var buy := AppTheme.button("Remove ads  ·  %s" % Store.remove_ads_text(), "Primary", Callable(), 48)
-		buy.pressed.connect(func() -> void:
-			buy.disabled = true
-			await Store.buy_remove_ads(ui)
-			if is_instance_valid(buy):
-				buy.disabled = false
-				_fill_purchases())
-		_purchases.add_child(buy)
-		_purchases.add_child(ProfileUi.wrap("One payment, no more ads after games, on every device with this account.", 15, AppTheme.MUTED))
+	if Store.storefront() != "steam":  # Steam has no ads to remove.
+		_add_no_ads()
 	var restore := AppTheme.button("Restore purchases", "Ghost", Callable(), 46)
 	restore.pressed.connect(func() -> void:
 		restore.disabled = true
@@ -121,6 +109,25 @@ func _fill_purchases() -> void:
 			restore.disabled = false
 			_fill_purchases())
 	_purchases.add_child(restore)
+
+
+## No Ads: the $1 button, or a thank-you once bought.
+func _add_no_ads() -> void:
+	if Ads.ad_free():
+		var thanks := AppTheme.pill("NO ADS · THANK YOU!", AppTheme.MINT, AppTheme.INK, 16)
+		thanks.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		_purchases.add_child(thanks)
+		_purchases.add_child(ProfileUi.wrap("Ads are off on every device you play on with this account.", 15, AppTheme.MUTED))
+		return
+	var buy := AppTheme.button("Remove ads  ·  %s" % Store.remove_ads_text(), "Primary", Callable(), 48)
+	buy.pressed.connect(func() -> void:
+		buy.disabled = true
+		await Store.buy_remove_ads(ui)
+		if is_instance_valid(buy):
+			buy.disabled = false
+			_fill_purchases())
+	_purchases.add_child(buy)
+	_purchases.add_child(ProfileUi.wrap("One payment, no more ads after games, on every device with this account.", 15, AppTheme.MUTED))
 
 
 func _layout() -> void:

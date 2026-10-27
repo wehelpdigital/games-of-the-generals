@@ -1,6 +1,7 @@
 class_name Ads
 extends RefCounted
-## Ads for free players in the Android app: one interstitial after the end of each game, shown once
+## Ads for free players in the Android app (never on Steam, whose rules forbid them, nor in the browser
+## or other desktop builds): one interstitial after the end of each game, shown once
 ## the game-over card is up (after the victory finale). Never after a cancelled match, never in
 ## Boot Camp, at most one per game, and never for players who bought No Ads (`ad_free` on the
 ## account; Store.buy_remove_ads) or when the admin turned ads off (ServerConfig "ads").

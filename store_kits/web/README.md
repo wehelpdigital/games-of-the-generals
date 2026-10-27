@@ -17,9 +17,11 @@ pages may say "Free to play".
 | Press kit | `press/fact_sheet.md`, `press/looks_collage_1920x1080.jpg` (the board in twelve Featured Boards) | |
 | Trailer (embed from YouTube) | `../shared/video/trailer_1920x1080.mp4` | |
 
-The website's current share card (`public/brand/social-card.jpg`, made by
-`tools/brand/make_social_card.py`) can be replaced by `og_image_1200x630.jpg` if you prefer the
-castle-arena art; both follow the same rules.
+`og_image_1200x630.jpg` is the website's share card (`public/brand/social-card-2.jpg`, made by
+`tools/brand/make_social_card.py`). The logo, tagline and pills sit in the middle 630x630 square,
+because Facebook and Messenger on phones held upright, and WhatsApp's thumbnail, crop link pictures
+to a square from the centre; the board fills the sides. A new picture needs a new file name, or
+Facebook keeps the one it saved (then press "Scrape Again" in Facebook's Sharing Debugger).
 
 ## Owner
 

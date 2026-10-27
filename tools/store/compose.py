@@ -12,6 +12,7 @@ Writes into store_kits/<platform>/ (see store_kits/README.md for the list). Only
 """
 
 import argparse
+import importlib.util
 import json
 import os
 import random
@@ -434,19 +435,13 @@ def web(r, cap):
     out = os.path.join(KITS, "web")
     logo = r["logo"]
     # Link preview (Open Graph / X card), 1200x630: logo, tagline and the board.
-    og = art_with_logo(r["key_right"], logo, 1200, 630, (40, 26, 470, 340), "left", reach=0.62, strength=215)
-    tag = font(HEADING, 46)
-    draw_line(og, 40 + 235, 384, "The classic Filipino", tag, CREAM, GOLD, 5)
-    draw_line(og, 40 + 235, 436, "strategy game, *in 3D!*", tag, CREAM, GOLD, 5)
-    pills = font(HEADING, 27)
-    d = ImageDraw.Draw(og)
-    x = 70
-    for text, fill in [("Free to play", MINT), ("Online & vs AI", CREAM)]:
-        tw = d.textlength(text, font=pills)
-        d.rounded_rectangle((x, 520, x + tw + 40, 570), 25, fill=fill, outline=INK, width=4)
-        d.text((x + 20, 530), text, font=pills, fill=INK)
-        x += tw + 56
-    save(og.convert("RGB"), os.path.join(out, "link_preview", "og_image_1200x630.jpg"))
+    # It is the website's share card (tools/brand/make_social_card.py): the words in the middle
+    # square, which phones in portrait and WhatsApp crop link pictures to.
+    spec = importlib.util.spec_from_file_location("make_social_card", os.path.join(ROOT, "tools", "brand", "make_social_card.py"))
+    card = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(card)
+    og = card.compose(os.path.join(KITS, "shared", "key_art", "key_wide_clean_3840x2160.jpg"))
+    save(og, os.path.join(out, "link_preview", "og_image_1200x630.jpg"))
     # itch.io-style cover, 630x500.
     cov = art_with_logo(r["key_tall"], logo, 630, 500, (125, 6, 380, 222), "top", focus=(0.5, 0.6), reach=0.5, strength=120)
     save(cov.convert("RGB"), os.path.join(out, "itch_io", "cover_630x500.png"))

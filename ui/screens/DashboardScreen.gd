@@ -8,6 +8,8 @@ extends Screen
 const LOGO_PATH := "res://ui/widgets/GameLogo.gd"
 const LEFT_WIDTH := 372.0
 const WIDE_MIN := 1100.0  ## Below this width the dashboard is one scrolling column.
+const HEADER_BUTTON := 46.0  ## Header buttons' height, lip included (desktops).
+const HEADER_BUTTON_COMPACT := 40.0  ## On phones and in the one-column layout.
 const COLUMN_MAX := 680.0
 const SIDE_WIDTH := 310.0
 ## Registry panels the home keeps as icons instead: the daily reward is the gift in the top bar,
@@ -32,6 +34,7 @@ var _name_label: Label
 var _insignia: RankInsignia
 var _rank_label: Label
 var _xp_bar: XpBar
+var _xp_slot: MarginContainer  # Holds the XP bar level with the buttons' faces (above their lip).
 var _guild_button: Button
 var _credits_button: Button
 var _reward_button: Button  # Daily login reward: a gift with a badge when today's is waiting.
@@ -184,6 +187,12 @@ func _build_header() -> void:
 	_xp_bar = XpBar.new(26)
 	_xp_bar.custom_minimum_size.x = 190
 	_xp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_xp_slot = MarginContainer.new()
+	_xp_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_xp_slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for side: String in ["left", "top", "right", "bottom"]:
+		_xp_slot.add_theme_constant_override("margin_" + side, 0)
+	_xp_slot.add_child(_xp_bar)
 	# Tap the bar for the Levels page: what the next level needs (XP and tasks).
 	_xp_bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	_xp_bar.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -551,9 +560,6 @@ func _arrange_header() -> void:
 	_put(_names, _row1)
 	_names.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _portrait else Control.SIZE_FILL
 	_names.custom_minimum_size.x = 84.0 if _portrait else (100.0 if _phone_landscape else 190.0)
-	# Phones: the first row holds the photo, name, bell, settings and log-out, so slimmer buttons.
-	for b: Button in [_share_button, _bell_button, _settings_button, _logout_button, _reward_button]:
-		b.custom_minimum_size.x = 46.0 if _portrait or _phone_landscape else 52.0
 	# SE-sized landscape phones: a shorter XP bar, so the coin credits button fits the row.
 	var landscape_xp := 96.0 if _frame.size.x < 800.0 else 120.0
 	_xp_bar.custom_minimum_size.x = 72.0 if _portrait else (landscape_xp if _phone_landscape else 190.0)
@@ -561,13 +567,14 @@ func _arrange_header() -> void:
 	# keeps its room (wide theme fonts too).
 	for b: Button in [_credits_button, _guild_button]:
 		_slim(b, _portrait or _phone_landscape)
+	_shape_header_buttons()
 	if _portrait:
 		# Phones: name, bell, settings and log-out on the first row; XP, credits and guild on the second.
 		_put(_bell_button, _row1)
 		_put(_settings_button, _row1)
 		_put(_logout_button, _row1)
-		_xp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_put(_xp_bar, _row2)
+		_xp_slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_put(_xp_slot, _row2)
 		_put(_credits_button, _row2)
 		_put(_reward_button, _row2)
 		_put(_share_button, _row2)
@@ -576,15 +583,13 @@ func _arrange_header() -> void:
 			_put(_guild_button, _row2)
 		elif _guild_button.get_parent():
 			_guild_button.get_parent().remove_child(_guild_button)
-		for b: Button in [_reward_button, _share_button]:
-			b.custom_minimum_size.x = 42.0
 		_row2.add_theme_constant_override("separation", 6)
 		_row2.visible = true
 		_logo_holder.custom_minimum_size = Vector2(240, 150)
 		_logo_holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	else:
-		_xp_bar.size_flags_horizontal = Control.SIZE_FILL
-		_put(_xp_bar, _row1)
+		_xp_slot.size_flags_horizontal = Control.SIZE_FILL
+		_put(_xp_slot, _row1)
 		_row1.add_child(_header_spacer())
 		_put(_logo_holder, _row1)
 		_row1.add_child(_header_spacer())
@@ -635,8 +640,36 @@ func _queue_fit_header() -> void:
 		_fit_header.call_deferred()
 
 
-## Narrows a button's side padding, or puts the normal padding back. Starts from the styles kept
-## in its "wide_<state>" meta (buttons coloured in code) or else from its theme variation.
+## The header's buttons, one height for the row (smaller on phones): the icon buttons are squares
+## (their face: the theme's thicker bottom lip doesn't count) with the icon in the middle, the
+## credits and guild buttons are as tall, all are centred on the row, and the XP bar sits level with
+## the buttons' faces rather than with their lips.
+func _shape_header_buttons() -> void:
+	var height := HEADER_BUTTON_COMPACT if _portrait or _phone_landscape else HEADER_BUTTON
+	var lip := 0.0
+	for b: Button in [_share_button, _bell_button, _settings_button, _logout_button, _reward_button]:
+		lip = _lip(b)
+		var width := height - lip
+		b.custom_minimum_size = Vector2(width, height)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		for child: Node in b.get_children():
+			if child is TileIcon:
+				var pad := (width - (child as TileIcon).custom_minimum_size.x) / 2.0
+				ProfileUi.on_face(b, child, pad, pad, 0.0)
+	for b: Button in [_credits_button, _guild_button]:
+		b.custom_minimum_size.y = height
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_xp_slot.add_theme_constant_override("margin_bottom", roundi(lip))
+
+
+## How much thicker a button's bottom edge is than its top (the theme's lip under the face).
+func _lip(b: Button) -> float:
+	var style := b.get_theme_stylebox("normal") as StyleBoxFlat
+	return maxf(0.0, float(style.border_width_bottom - style.border_width_top)) if style else 0.0
+
+
+## Narrows a button's padding (the sides, and a little above and below), or puts the normal
+## padding back. Starts from the styles kept in its "wide_<state>" meta (buttons coloured in code) or else from its theme variation.
 func _slim(b: Button, slim: bool) -> void:
 	for state: String in ["normal", "hover", "pressed", "disabled"]:
 		var key := "wide_" + state
@@ -645,6 +678,8 @@ func _slim(b: Button, slim: bool) -> void:
 			style = style.duplicate()
 			style.content_margin_left = 10
 			style.content_margin_right = 10
+			style.content_margin_top = maxf(2.0, style.content_margin_top - 4.0)  # The compact height (_shape_header_buttons).
+			style.content_margin_bottom = maxf(2.0, style.content_margin_bottom - 4.0)
 		b.add_theme_stylebox_override(state, style)
 
 

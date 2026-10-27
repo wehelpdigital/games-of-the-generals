@@ -1,12 +1,17 @@
 """The share card: the picture Facebook, Messenger, X and WhatsApp show with a link to the game
 (the website's og:image / twitter:image, 1200x630), and the same picture in the game's share dialog.
 
-The logo and a tagline on the brand's purple, beside a real render of the board (both armies, the
-default look) in a tilted frame. Make the render first (tests/SocialCardShots.tscn), then:
+Everything that matters sits in the middle square: phones in portrait (Facebook and Messenger's
+apps) and WhatsApp's thumbnail crop link pictures to a square from the centre, so the logo, the
+tagline and the pills stay whole there, and the board fills the sides. The board is the store kit's
+key art (store_kits/shared/key_art, a real render: tools/store/build.py), under a purple veil so the
+words read:
 
-    python tools/brand/make_social_card.py <board render.png> <web repo>
+    python tools/brand/make_social_card.py <key art.jpg> <web repo>
 
-It writes <web repo>/public/brand/social-card.jpg and assets/brand/social_card.jpg (the game's copy).
+It writes <web repo>/public/brand/social-card-2.jpg (a new name for each new picture: Facebook keeps
+the one it saved under a name), assets/brand/social_card.jpg (the game's copy)
+and store_kits/web/link_preview/og_image_1200x630.jpg.
 """
 
 import os
@@ -85,29 +90,75 @@ def pill(card: Image.Image, xy: tuple, text: str, font: ImageFont.FreeTypeFont, 
     return int(x + w + 40)
 
 
-def main() -> None:
-    render_path, web_repo = sys.argv[1], sys.argv[2]
+CARD_FILE = "social-card-2.jpg"  ## web/shell.src.html names it in og:image and twitter:image.
+SAFE = 600  ## The middle square's width (630 tall) less a margin: what every crop keeps.
+
+
+def art_background(art_path: str) -> Image.Image:
+    """The key art covering the card, the board low in the frame, under a purple veil that is
+    deepest in the middle (behind the words) and lets the board show at the sides."""
+    art = Image.open(art_path).convert("RGB")
+    scale = max(W / art.width, H / art.height) * 1.08
+    art = art.resize((round(art.width * scale), round(art.height * scale)), Image.LANCZOS)
+    left = (art.width - W) // 2
+    top = art.height - H - round(art.height * 0.02)  # Keep the board (low in the art) in view.
+    card = art.crop((left, top, left + W, top + H)).convert("RGBA")
+    veil = Image.new("RGBA", (W, H), (46, 24, 104, 0))
+    alpha = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(alpha)
+    for i in range(70, 0, -1):  # Concentric ellipses, denser in the middle.
+        t = i / 70
+        d.ellipse((W / 2 - 560 * t, H * 0.46 - 420 * t, W / 2 + 560 * t, H * 0.46 + 420 * t), fill=int(60 + 175 * (1 - t) ** 0.6))
+    alpha = alpha.filter(ImageFilter.GaussianBlur(30))
+    veil.putalpha(alpha)
+    card.alpha_composite(veil)
+    return card
+
+
+def centred_pills(card: Image.Image, y: int, items: list, font: ImageFont.FreeTypeFont) -> None:
+    d = ImageDraw.Draw(card)
+    widths = [d.textlength(text, font=font) + 40 for text, _fill in items]
+    gap = 14
+    x = (W - (sum(widths) + gap * (len(items) - 1))) / 2
+    for (text, fill), w in zip(items, widths):
+        pill(card, (round(x), y), text, font, fill, INK)
+        x += w + gap
+
+
+def centred_line(card: Image.Image, y: int, text: str, font: ImageFont.FreeTypeFont, fill) -> None:
+    w = ImageDraw.Draw(card).textlength(text, font=font)
+    assert w <= SAFE, f"{text!r} is {w:.0f} px wide: keep it inside the middle square"
+    outlined_text(card, ((W - w) / 2, y), text, font, fill)
+
+
+def compose(art_path: str) -> Image.Image:
+    """The card, 1200x630 (RGB). The store kit's web link preview is this too (tools/store/compose.py)."""
     heading = os.path.join(ROOT, "assets", "fonts", "LilitaOne-Regular.ttf")
-    card = background().convert("RGBA")
+    card = art_background(art_path)
     sparkles(card)
-    paste_with_shadow(card, framed_board(Image.open(render_path)), (548, 58), -4.0)
-    logo = Image.open(os.path.join(web_repo, "public", "brand", "logo@2x.png")).convert("RGBA")
-    logo_w = 470
+    logo = Image.open(os.path.join(ROOT, "store_kits", "shared", "logo", "logo_2000x1480.png")).convert("RGBA")
+    logo_w = 440
     logo = logo.resize((logo_w, round(logo.height * logo_w / logo.width)), Image.LANCZOS)
-    card.alpha_composite(logo, (40, 20))
-    tagline = ImageFont.truetype(heading, 44)
-    outlined_text(card, (52, 382), "The classic Filipino", tagline, CREAM)
-    outlined_text(card, (52, 434), "strategy game, in 3D!", tagline, GOLD)
-    small = ImageFont.truetype(heading, 26)
-    x = pill(card, (52, 520), "Free", small, (39, 201, 143), INK)
-    x = pill(card, (x + 12, 520), "Online & vs AI", small, CREAM, INK)
-    out = card.convert("RGB")
-    web_out = os.path.join(web_repo, "public", "brand", "social-card.jpg")
+    card.alpha_composite(logo, ((W - logo_w) // 2, 18))
+    tagline = ImageFont.truetype(heading, 42)
+    y = 18 + logo.height + 4
+    centred_line(card, y, "The classic Filipino", tagline, CREAM)
+    centred_line(card, y + 48, "strategy game, in 3D!", tagline, GOLD)
+    centred_pills(card, y + 112, [("Free", (39, 201, 143)), ("Online & vs AI", CREAM)], ImageFont.truetype(heading, 26))
+    return card.convert("RGB")
+
+
+def main() -> None:
+    art_path, web_repo = sys.argv[1], sys.argv[2]
+    out = compose(art_path)
+    web_out = os.path.join(web_repo, "public", "brand", CARD_FILE)
     out.save(web_out, quality=88, optimize=True, progressive=True)
     game_out = os.path.join(ROOT, "assets", "brand", "social_card.jpg")
     out.resize((600, 315), Image.LANCZOS).save(game_out, quality=88, optimize=True)
-    print(web_out, os.path.getsize(web_out), "bytes")
-    print(game_out, os.path.getsize(game_out), "bytes")
+    kit_out = os.path.join(ROOT, "store_kits", "web", "link_preview", "og_image_1200x630.jpg")
+    out.save(kit_out, quality=88, optimize=True, progressive=True)
+    for path in (web_out, game_out, kit_out):
+        print(path, os.path.getsize(path), "bytes")
 
 
 if __name__ == "__main__":

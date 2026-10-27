@@ -52,7 +52,7 @@ func _links() -> void:
 
 func _page_tags() -> void:
 	var page := FileAccess.get_file_as_string("res://web/shell.html")
-	var card := Share.URL + "brand/social-card.jpg"
+	var card := Share.URL + "brand/social-card-2.jpg"
 	check(page.contains('<meta property="og:image" content="%s">' % card), "the page's og:image is the share card, on the site the links point to")
 	check(page.contains('<meta property="og:url" content="%s">' % Share.URL), "and og:url is that link")
 	check(page.contains('og:image:width" content="1200"') and page.contains('og:image:height" content="630"'), "with its size, so feeds show it at once")

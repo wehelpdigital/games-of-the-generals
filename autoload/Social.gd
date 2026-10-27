@@ -41,6 +41,7 @@ const DM_POLL_SECONDS := 20.0  # Without realtime, unread direct messages are po
 const NOTICE_POLL_SECONDS := 25.0  # Without realtime, the bell is polled this often.
 const FOLLOW_POLL_SECONDS := 20.0  # Without realtime, the game on your other devices is checked this often.
 const FOLLOW_FOCUS_SECONDS := 5.0  # Coming back to the app checks it, at most this often.
+const FOLLOW_EVENT_DELAY := 1.2  # MatchFollow waits this long, so the device that started the game opens it itself.
 const LINK_KEY := "salpakan_room_link"  # Web: where the browser keeps a shared link until it's used.
 const LINK_KEEP_SECONDS := 7200.0  # A kept link older than this is dropped.
 ## What a shared link that no longer works says (Social.link_preview's status).
@@ -258,7 +259,7 @@ func _on_event(channel: String, event: String, data: Dictionary) -> void:
 			"RankedMatched":
 				ranked_matched.emit(int(data.get("match_id", 0)))
 			"MatchFollow":
-				follow_current(int(data.get("match_id", 0)))
+				_follow_soon(int(data.get("match_id", 0)))
 			"FriendUpdate":
 				_on_friend_update(data)
 			"InviteUpdate":
@@ -949,6 +950,13 @@ func follow_current(hint_id := 0) -> void:
 			ui.confirm("Your online game on your other device is on. Open it here?", "Open it", _show_followed.bind(view), false)
 		return
 	_show_followed(view)
+
+
+## MatchFollow reaches the device that started the game too: give its own request (Quick Match,
+## Ranked, a room) a moment to open the game first, so it isn't opened twice.
+func _follow_soon(hint_id: int) -> void:
+	await get_tree().create_timer(FOLLOW_EVENT_DELAY).timeout
+	follow_current(hint_id)
 
 
 func _show_followed(view: Dictionary) -> void:

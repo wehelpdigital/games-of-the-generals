@@ -183,6 +183,8 @@ const STYLES := {
 	"firecracker_string": {"name": "Firecracker String", "rarity": "rare", "season": "lunar_new_year", "desc": "A string of firecrackers lands and they hop and pop one by one.",
 		"swatch": [Color("e8282e"), Color("ffcf3f"), Color("fff36b")]},
 	# World Cultures (WorldCultures).
+	"dragon_dance": {"name": "Dancing Dragon", "rarity": "epic", "collection": "world_china", "desc": "A dancing dragon in red and gold lands on their side and weaves through their pieces, rippling from head to tail. ROAR!",
+		"swatch": [Color("d82a2a"), Color("f0c030"), Color("2a9a5a")]},
 	"hat_frisbee": {"name": "Hat Frisbee", "rarity": "rare", "collection": "world_vietnam", "desc": "A conical leaf hat sails in spinning like a frisbee, skids across their side and wobbles to a stop. WHOOSH!",
 		"swatch": [Color("f0dca0"), Color("c8a868"), Color("e83a6a")]},
 	"elephant_splash": {"name": "Trunk Spray", "rarity": "epic", "collection": "world_thailand", "desc": "A little elephant lands on their side and sprays a fountain of water from its trunk, for the water festival. SPLOOSH!",
@@ -272,6 +274,7 @@ const WORDS := {
 	"ddakji_flip": ["TTAK!", Color("ffffff")],
 	"elephant_splash": ["SPLOOSH!", Color("6fd0ff")],
 	"hat_frisbee": ["WHOOSH!", Color("f0dca0")],
+	"dragon_dance": ["ROAR!", Color("f0c030")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -466,6 +469,7 @@ func _land() -> void:
 		"ddakji_flip": _splat_ddakji()
 		"elephant_splash": _splat_elephant()
 		"hat_frisbee": _splat_hat()
+		"dragon_dance": _splat_dragon_dance()
 	var t := create_tween()
 	t.tween_interval(LINGER)
 	t.tween_callback(_fade_out)
@@ -2161,6 +2165,8 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_takraw(root)
 		"gamelan_gong":
 			_gong_frame(root)
+		"dragon_dance":
+			_dragon_head(root)
 		"hat_frisbee":
 			_part(root, _cyl(0.0, 0.3, 0.17), Color("e0b45a"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.09, 0.3)
 			_part(root, _torus(0.28, 0.31), Color("8a5a2a"), Vector3(0.0, -0.085, 0.0), Vector3.ZERO, Vector3.ONE, 0.0, 0.3)
@@ -3469,3 +3475,46 @@ func _splat_hat() -> void:
 	skid.tween_property(_proj, "rotation:z", 0.0, 0.1)
 	_particles(target_local + Vector3(0.0, 0.05, 0.0), 10, _circle_mesh(0.04), [Color("e8dcc0"), Color("c8b898")], Vector2(0.6, 1.2), {"spread": 70.0})
 	_decal(Color(0.85, 0.78, 0.6, 0.3), 0.3, 6, 0, 0.1, dir * 0.25, false, false, Vector3(1.6, 1.0, 0.7), atan2(dir.x, dir.z))
+
+
+## A dancing dragon's head: red with a gold snout and jaw, white eyes, horns and green whiskers.
+func _dragon_head(root: Node3D) -> void:
+	_part(root, _sphere(0.16), Color("d82a2a"), Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 0.9, 1.2), 1.06, 0.5)
+	_part(root, _box(Vector3(0.18, 0.1, 0.16)), Color("f0c030"), Vector3(0.0, -0.03, 0.17), Vector3.ZERO, Vector3.ONE, 1.08, 0.6)
+	_part(root, _box(Vector3(0.16, 0.04, 0.14)), Color("d82a2a"), Vector3(0.0, -0.1, 0.15), Vector3(0.3, 0.0, 0.0), Vector3.ONE, 1.1, 0.5)
+	for side: float in [-1.0, 1.0]:
+		_part(root, _sphere(0.045), Color("ffffff"), Vector3(side * 0.07, 0.07, 0.12), Vector3.ZERO, Vector3.ONE, 1.12, 0.3)
+		_part(root, _sphere(0.022), INK, Vector3(side * 0.075, 0.075, 0.155), Vector3.ZERO, Vector3.ONE, 0.0, 0.0)
+		_part(root, _cyl(0.0, 0.03, 0.14), Color("f0c030"), Vector3(side * 0.07, 0.17, -0.03), Vector3(-0.5, 0.0, side * -0.4), Vector3.ONE, 1.12, 0.6)
+		_part(root, _cyl(0.008, 0.008, 0.2), Color("2a9a5a"), Vector3(side * 0.12, -0.04, 0.2), Vector3(0.0, 0.0, side * 1.2), Vector3.ONE, 0.0, 0.3)
+
+
+func _splat_dragon_dance() -> void:
+	_rest_projectile(Basis.IDENTITY, 0.35, 1.3)
+	var segs: Array[Node3D] = []
+	var head_dir := Vector3(1.0 if target_local.x < 0.0 else -1.0, 0.0, 0.0)
+	for i in 6:
+		var seg := Node3D.new()
+		var colour := Color("d82a2a") if i % 2 == 0 else Color("f0c030")
+		_part(seg, _sphere(0.13), colour, Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 0.9, 1.0), 1.07, 0.5)
+		_part(seg, _cyl(0.0, 0.05, 0.12), Color("2a9a5a"), Vector3(0.0, 0.13, 0.0), Vector3.ZERO, Vector3.ONE, 1.12, 0.4)
+		seg.position = target_local - head_dir * (0.3 + i * 0.24) + Vector3(0.0, 0.3, 0.0)
+		seg.scale = Vector3.ONE * 0.01
+		add_child(seg)
+		_keep.append(seg)
+		segs.append(seg)
+		var pop := create_tween()
+		pop.tween_interval(0.05 * i)
+		pop.tween_property(seg, "scale", Vector3.ONE * (1.25 - i * 0.07), 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_proj.rotation.y = atan2(head_dir.x, head_dir.z)
+	var parts: Array[Node3D] = [_proj]
+	parts.append_array(segs)
+	for i in parts.size():
+		var node := parts[i]
+		var base_y := node.position.y
+		var wave := create_tween().set_loops(5)
+		wave.tween_interval(0.06 * i)
+		wave.tween_property(node, "position:y", base_y + 0.22, 0.2).set_trans(Tween.TRANS_SINE)
+		wave.tween_property(node, "position:y", base_y, 0.2).set_trans(Tween.TRANS_SINE)
+	_particles(target_local + Vector3(0.0, 0.4, 0.0), 18, _confetti_mesh(), [Color("d82a2a"), Color("f0c030"), Color("ffffff")], Vector2(1.0, 2.2),
+		{"gravity": Vector3(0.0, -2.0, 0.0), "lifetime": 1.4, "spin": 540.0})

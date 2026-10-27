@@ -21,6 +21,7 @@ const RECIPES := {
 	"hanok_palace": "_hanok_palace",
 	"golden_spires": "_golden_spires",
 	"lantern_river": "_lantern_river",
+	"moon_gate_garden": "_moon_gate_garden",
 }
 
 
@@ -1790,3 +1791,164 @@ static func _lantern_river(a: Arena3D) -> void:
 	var junk_sail := a._toon("lr_junk_sail", Color("c8402a"), 0.05)
 	junk_boat(a, Vector3(-22.0, 0, -62.0), 1.2, junk_hull, junk_sail, keys["shutter"])
 	junk_boat(a, Vector3(28.0, 0, -72.0), 1.0, junk_hull, junk_sail, keys["shutter"])
+
+
+## The two halves of a wall panel with a round moon-gate opening: `w` half-width, `h` height and
+## an opening of radius `r` resting on the ground. Returns [left, right] outlines.
+static func moon_gate_outlines(w: float, h: float, r: float, sill := 0.15) -> Array:
+	var left := PackedVector2Array([Vector2(0.0, h), Vector2(-w, h), Vector2(-w, 0.0), Vector2(0.0, 0.0)])
+	for k in 13:
+		var ang := -PI / 2.0 - PI * k / 12.0
+		left.append(Vector2(cos(ang) * r, r + sill + sin(ang) * r))
+	var right := PackedVector2Array()
+	for k in range(left.size() - 1, -1, -1):
+		right.append(Vector2(-left[k].x, left[k].y))
+	return [left, right]
+
+
+## An eight-sided pagoda: storeys of white walls and red posts under flared eaves.
+static func octagon_pagoda(a: Arena3D, at: Vector3, s: float, wall: String, red: String, tile: String, gold: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(wall, a._cyl(3.4 * s, 3.6 * s, 1.0 * s, 8), base + Vector3(0, 0.5 * s, 0), PI / 8.0)
+	var y := 1.0 * s
+	for k in 7:
+		var r := (2.6 - k * 0.24) * s
+		var h := (2.4 - k * 0.12) * s
+		a._put(wall, a._cyl(r, r, h, 8), base + Vector3(0, y + h * 0.5, 0), PI / 8.0)
+		for n in 8:
+			var ang := TAU * n / 8.0
+			a._put(red, a._cyl(0.12 * s, 0.12 * s, h, 5), base + Vector3(cos(ang) * r, y + h * 0.5, sin(ang) * r))
+		y += h
+		var eave := r + 1.1 * s
+		a._put(tile, a._cyl(r * 0.85, eave, 0.6 * s, 8), base + Vector3(0, y + 0.3 * s, 0), PI / 8.0)
+		for n in 8:
+			var ang := TAU * n / 8.0 + PI / 8.0
+			var out := Vector3(cos(ang), 0, sin(ang))
+			a._put_along(tile, a._cyl(0.0, 0.18 * s, 0.7 * s, 4), base + out * (eave / cos(PI / 8.0) * 0.98) + Vector3(0, y + 0.2 * s, 0), out, 1.0)
+		y += 0.6 * s
+	a._put(gold, a._cyl(0.0, 0.5 * s, 3.0 * s, 8), base + Vector3(0, y + 1.5 * s, 0))
+	a._put(gold, a._sphere(0.4 * s), base + Vector3(0, y + 0.6 * s, 0))
+
+
+## A plum tree in blossom: a dark crooked trunk, angular branches and clusters of blossom.
+static func plum_tree(a: Arena3D, at: Vector3, s: float, bark: String, blooms: Array) -> void:
+	var rng := a._rng
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var p := base
+	var pts: Array = [p]
+	for k in 3:
+		p += Vector3(rng.randf_range(-0.8, 0.8), 1.1, rng.randf_range(-0.8, 0.8)) * s
+		pts.append(p)
+	a._put(bark, a._tube(pts, 0.3 * s, 5, 0.5), Vector3.ZERO)
+	for k in 5:
+		var from: Vector3 = pts[1 + k % 3]
+		var ang := rng.randf() * TAU
+		var mid := from + Vector3(cos(ang) * 0.9, 0.7, sin(ang) * 0.9) * s
+		var tip := mid + Vector3(cos(ang + 0.6) * 0.9, 0.5, sin(ang + 0.6) * 0.9) * s
+		a._put(bark, a._tube([from, mid, tip], 0.12 * s, 4, 0.5), Vector3.ZERO)
+		for n in 4:
+			var q := mid.lerp(tip, n / 3.0) + Vector3(rng.randf_range(-0.3, 0.3), rng.randf_range(-0.1, 0.3), rng.randf_range(-0.3, 0.3)) * s
+			a._put(blooms[(k + n) % blooms.size()], ball(), q, 0.0, Vector3.ONE * 0.45 * s)
+
+
+## A weeping willow: a trunk, a round crown and strands drooping almost to the ground.
+static func willow(a: Arena3D, at: Vector3, s: float, bark: String, leaf: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(bark, a._cyl(0.25 * s, 0.4 * s, 4.0 * s, 6), base + Vector3(0, 2.0 * s, 0))
+	var crown := base + Vector3(0, 4.6 * s, 0)
+	a._put(leaf, ball(), crown, 0.0, Vector3(2.2, 1.0, 2.2) * s)
+	for k in 10:
+		var ang := TAU * k / 10.0
+		var out := Vector3(cos(ang), 0, sin(ang))
+		a._put(leaf, a._tube([crown + out * 1.8 * s, crown + out * 2.3 * s - Vector3(0, 1.4, 0) * s, crown + out * 2.4 * s - Vector3(0, 3.4, 0) * s], 0.22 * s, 4, 0.4), Vector3.ZERO)
+
+
+# --- Moon Gate Garden (China) ---------------------------------------------------------------------
+
+static func _moon_gate_garden(a: Arena3D) -> void:
+	# A classical garden in early spring: a white wall with a round moon gate looks through to a pond
+	# with a zig-zag bridge, a little pavilion and an eight-sided pagoda; plum trees blossom red and
+	# pink, willows droop over the water, bamboo and holey garden rocks stand about, and ink-wash
+	# mountains fade into the mist.
+	var wall := a._toon("mg_wall", Color("f6f2ea"), 0.07)
+	var coping := a._toon("mg_coping", Color("3a3e48"), 0.06)
+	var red := a._toon("mg_red", Color("b82a2a"), 0.05)
+	var tile := a._toon("mg_tile", Color("3a3e48"), 0.07)
+	var gold := a._toon("mg_gold", Color("e8b43a"), 0.04)
+	var stone := a._toon("mg_stone", Color("a8a8a0"), 0.06)
+	# A court of grey stone round the table.
+	a._put(a._toon("mg_court", Color("cfccc2"), 0.0), a._cyl(11.0, 11.0, 0.04, 40), Vector3(0, GROUND_Y + 0.02, 0))
+	# The white wall with its moon gate.
+	var wz := -19.0
+	var halves: Array = moon_gate_outlines(3.2, 5.0, 2.2)
+	a._put(wall, a._slab(halves[0], 1.0), Vector3(0, GROUND_Y, wz - 0.5))
+	a._put(wall, a._slab(halves[1], 1.0), Vector3(0, GROUND_Y, wz - 0.5))
+	a._put(stone, a._torus(2.1, 2.45, 32), Vector3(0, GROUND_Y + 2.35, wz + 0.05), 0.0, Vector3(1.0, 1.0, 1.0), Vector3(PI / 2.0, 0, 0))
+	for side: float in [-1.0, 1.0]:
+		a._put(wall, a._box(Vector3(22.0, 5.0, 1.0)), Vector3(side * 14.2, GROUND_Y + 2.5, wz))
+	a._put(coping, a._box(Vector3(51.2, 0.5, 1.6)), Vector3(0, GROUND_Y + 5.25, wz))
+	a._put(tile, a._cyl(0.0, 1.1, 0.7, 4), Vector3(0, GROUND_Y + 5.8, wz), PI / 4.0, Vector3(36.0, 1.0, 1.0))
+	for x: float in [-12.0, 12.0]:
+		a._put(wall, a._box(Vector3(1.2, 1.2, 0.3)), Vector3(x, GROUND_Y + 3.0, wz + 0.5), PI / 4.0)
+		a._put(coping, a._box(Vector3(0.7, 0.7, 0.32)), Vector3(x, GROUND_Y + 3.0, wz + 0.52), PI / 4.0)
+	# The pond, the zig-zag bridge, a pavilion and the pagoda beyond the wall.
+	var water := a._toon("mg_water", Color("5aa0a8"), 0.0)
+	a._put(stone, a._cyl(15.0, 15.5, 0.3, 28), Vector3(0, GROUND_Y + 0.12, -34.0), 0.0, Vector3(1.4, 1.0, 0.7))
+	a._put(water, a._cyl(14.4, 14.4, 0.32, 28), Vector3(0, GROUND_Y + 0.13, -34.0), 0.0, Vector3(1.4, 1.0, 0.7))
+	var pad := a._toon("mg_pad", Color("4f8a3a"), 0.0)
+	for k in 10:
+		a._put(pad, a._cyl(0.6, 0.6, 0.04, 10), Vector3(a._rng.randf_range(-16.0, 16.0), GROUND_Y + 0.32, -34.0 + a._rng.randf_range(-7.0, 7.0)))
+	var zig := [Vector3(0, 0, -23.0), Vector3(-3.0, 0, -27.0), Vector3(2.0, 0, -31.0), Vector3(-2.0, 0, -35.0), Vector3(1.5, 0, -39.0)]
+	for k in zig.size() - 1:
+		var p0: Vector3 = zig[k]
+		var p1: Vector3 = zig[k + 1]
+		var mid := (p0 + p1) * 0.5
+		var yaw := atan2(p1.x - p0.x, p1.z - p0.z)
+		var l := p0.distance_to(p1)
+		a._put(stone, a._box(Vector3(1.8, 0.25, l + 0.4)), mid + Vector3(0, GROUND_Y + 0.6, 0), yaw)
+		for side: float in [-1.0, 1.0]:
+			var off := Vector3(cos(yaw), 0, -sin(yaw)) * 0.85 * side
+			a._put(red, a._box(Vector3(0.1, 0.1, l)), mid + off + Vector3(0, GROUND_Y + 1.5, 0), yaw)
+			a._put(red, a._box(Vector3(0.12, 0.8, 0.12)), p0 + off + Vector3(0, GROUND_Y + 1.1, 0))
+	var pav := Vector3(-12.0, 0, -30.0)
+	for k in 6:
+		var ang := TAU * k / 6.0
+		a._put(red, a._cyl(0.18, 0.2, 3.4, 6), pav + Vector3(cos(ang) * 2.2, GROUND_Y + 1.7, sin(ang) * 2.2))
+	a._put(stone, a._cyl(2.8, 2.9, 0.5, 6), pav + Vector3(0, GROUND_Y + 0.25, 0))
+	a._put(tile, a._cyl(0.2, 3.6, 2.2, 6), pav + Vector3(0, GROUND_Y + 4.5, 0))
+	for k in 6:
+		var ang := TAU * k / 6.0
+		var out := Vector3(cos(ang), 0, sin(ang))
+		a._put_along(tile, a._cyl(0.0, 0.2, 0.9, 4), pav + out * 3.6 + Vector3(0, GROUND_Y + 3.6, 0), out, 0.9)
+	a._put(gold, a._sphere(0.3), pav + Vector3(0, GROUND_Y + 5.8, 0))
+	octagon_pagoda(a, Vector3(13.0, 0, -46.0), 0.5, wall, red, tile, gold)
+	# Plum trees, willows, bamboo and garden rocks.
+	var bark := a._toon("mg_bark", Color("3a2a2a"), 0.05)
+	var blooms := [a._toon("mg_plum_red", Color("e83a5a"), 0.04), a._toon("mg_plum_pink", Color("ff9ab8"), 0.04), a._toon("mg_plum_white", Color("fff0f4"), 0.04)]
+	for at: Vector3 in [Vector3(-13.0, 0, -12.0), Vector3(13.5, 0, -12.5), Vector3(-17.0, 0, 3.0), Vector3(17.5, 0, 2.0), Vector3(-6.0, 0, -44.0), Vector3(20.0, 0, -28.0),
+			Vector3(-22.0, 0, -36.0), Vector3(-24.0, 0, 12.0), Vector3(24.0, 0, 13.0)]:
+		plum_tree(a, at, a._rng.randf_range(1.1, 1.4), bark, blooms)
+	var willow_leaf := a._toon("mg_willow", Color("8ac05a"), 0.05)
+	for at: Vector3 in [Vector3(-18.0, 0, -28.0), Vector3(18.0, 0, -36.0), Vector3(4.0, 0, -46.0)]:
+		willow(a, at, 1.2, bark, willow_leaf)
+	var bamboo := a._toon("mg_bamboo", Color("6aa848"), 0.04)
+	var bamboo_leaf := a._toon("mg_bamboo_leaf", Color("3f8a3a"), 0.04)
+	for k in 12:
+		var at := Vector3(20.0 + a._rng.randf_range(-2.5, 2.5), 0, -6.0 + a._rng.randf_range(-3.0, 3.0))
+		var h := a._rng.randf_range(6.0, 9.0)
+		a._put(bamboo, a._cyl(0.1, 0.13, h, 5), at + Vector3(0, GROUND_Y + h * 0.5, 0))
+		a._put(bamboo_leaf, ball(), at + Vector3(0, GROUND_Y + h, 0), 0.0, Vector3(0.9, 0.5, 0.9))
+	var rock := a._toon("mg_rock", Color("9a9a94"), 0.06)
+	var hole := a._toon("mg_rock_hole", Color("4a4a48"), 0.0)
+	for at: Vector3 in [Vector3(-9.0, 0, -15.0), Vector3(9.5, 0, -16.0), Vector3(-15.0, 0, -6.0)]:
+		a._put(rock, ball(), at + Vector3(0, GROUND_Y + 1.8, 0), a._rng.randf(), Vector3(1.0, 2.0, 0.8))
+		for n in 3:
+			a._put(hole, a._sphere(0.25), at + Vector3(a._rng.randf_range(-0.5, 0.5), GROUND_Y + 1.0 + n * 0.9, 0.7), 0.0, Vector3(1.0, 1.3, 0.4))
+	# Ink-wash mountains fading into the mist.
+	var inks := [a._toon("mg_mount_a", Color("6a7a8a"), 0.0), a._toon("mg_mount_b", Color("8a98a6"), 0.0), a._toon("mg_mount_c", Color("aab4c0"), 0.0)]
+	for layer in 3:
+		for k in 6:
+			var ang := PI * 1.1 + k * PI * 0.16 + layer * 0.05
+			var at := Vector3(cos(ang), 0, sin(ang)) * (72.0 + layer * 20.0)
+			a._put(inks[layer], a._lathe(PackedVector2Array([Vector2(1.0, 0.0), Vector2(0.8, 0.4), Vector2(0.5, 0.8), Vector2(0.2, 1.0), Vector2(0.0, 1.02)]), 7),
+				at + Vector3(0, GROUND_Y, 0), a._rng.randf(), Vector3(12.0 + layer * 3.0, 26.0 + layer * 4.0, 10.0))

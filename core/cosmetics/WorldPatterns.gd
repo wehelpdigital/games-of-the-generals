@@ -9,9 +9,11 @@ const F := preload("res://core/cosmetics/FxSprites.gd")
 const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
-const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl"]
-const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns"]
-const PIXEL := ["kintsugi", "calcada"]
+const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
+	"cloud_scroll"]
+const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
+	"plum"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar"]
 const HALF: Array = []
 
 
@@ -608,3 +610,59 @@ static func _svg_silk_lanterns(c: PackedStringArray, _cols: Array) -> String:
 			lantern += F.rect(-5, 14, 10, 3, 1, c[7], 1.0) + F.line("M0 17 V 26", col, 2.2)
 			s += L._place(lantern, at.x, at.y, 30)
 	return s
+
+
+# --- China ----------------------------------------------------------------------------------------
+
+# Blue and white: a porcelain plate's double ring, curling cloud scrolls inside and lotus leaves in
+# the corners, all in cobalt on white.
+static func _tile_cloud_scroll(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	var blue := c[1]
+	var o := Vector2(64, 64)
+	s += F.circle(o, 52, "none", 0.0, "stroke=\"%s\" stroke-width=\"3\"" % blue) + F.circle(o, 46, "none", 0.0, "stroke=\"%s\" stroke-width=\"1.4\"" % blue)
+	var flip := 1.0 if (cx + cy) % 2 == 0 else -1.0
+	var cloud := "M-22 6 C -30 6, -30 -8, -20 -8 C -20 -18, -6 -18, -6 -8 C -2 -16, 12 -14, 10 -4 C 20 -6, 24 6, 14 8 Z"
+	s += "<g transform=\"translate(64 60) scale(%s 1)\">%s%s%s</g>" % [F.f(flip * 1.25), F.path(cloud, c[2], 2.4),
+		F.line("M-18 -2 c 4 -6, 10 -2, 6 2 M-2 -8 c 4 -4, 8 0, 4 4", blue, 2.0), F.line("M-10 10 q 10 8 24 0", blue, 2.0)]
+	for k in 3:
+		s += F.circle(L._polar(o, 30, 120.0 + k * 30.0), 2.4, blue)
+	for corner: Vector2 in [Vector2(0, 0), Vector2(128, 0), Vector2(0, 128), Vector2(128, 128)]:
+		var inward := (o - corner).normalized()
+		var ang := rad_to_deg(inward.angle())
+		s += F.ellipse(corner + inward * 10.0, Vector2(12, 6), blue, 0.0, ang)
+		s += F.ellipse(corner + inward * 10.0, Vector2(6, 2.5), c[0], 0.0, ang)
+	return s
+
+
+# Plum blossom: dark ink branches with five-petalled red and pink blossoms and buds on rice paper.
+static func _svg_plum(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(2, 29, 0.6):
+		var branch := F.line("M-60 30 L -30 10 L -10 16 L 20 -10 L 46 -16 M-30 10 L -24 -16 M20 -10 L 26 8", c[1], 5.0)
+		branch += F.line("M-60 30 L -30 10 L -10 16 L 20 -10 L 46 -16", c[1], 2.0, "stroke-opacity=\"0.6\"")
+		s += L._place(branch, p[0], p[1], 66, float(p[2]) * 360.0)
+	for p: Array in L._scatter(5, 53, 0.9):
+		var col := c[2] if float(p[2]) < 0.6 else c[4]
+		var bloom := ""
+		for k in 5:
+			bloom += F.circle(L._polar(Vector2.ZERO, 5.5, k * 72.0 - 90.0), 5.2, col, 1.2)
+		bloom += F.circle(Vector2.ZERO, 3.2, c[3])
+		for k in 5:
+			bloom += F.line(L._seg(Vector2.ZERO, L._polar(Vector2.ZERO, 6.5, k * 72.0 - 54.0)), c[1], 0.8)
+		s += L._place(bloom, p[0], p[1], 12, float(p[2]) * 72.0)
+	for p: Array in L._scatter(4, 77, 0.9):
+		s += L._place(F.circle(Vector2.ZERO, 3.4, c[2], 1.0), p[0] + 20.0, p[1] + 12.0, 5)
+	return s
+
+
+# Carved cinnabar: red lacquer carved in deep concentric swirls, lit from the top left.
+static func _px_cinnabar(u: float, v: float, _x: int, _y: int) -> int:
+	L._voronoi(u, v, 4, 19, 0.6)
+	var ring := fposmod(L._vd1 * 9.0 + L._h(L._vid, 3) * 0.5, 1.0)
+	var lit := L._voff.normalized().dot(L.LIGHT)
+	if ring < 0.22:
+		return L._px(1, 0.75 + 0.15 * lit)
+	if L._vd2 - L._vd1 < 0.03:
+		return L._px(1, 0.7)
+	return L._px(0, 0.95 + 0.1 * lit * (1.0 - ring))

@@ -591,6 +591,16 @@ const ARENAS := {
 		"ground": {"pattern": 2, "a": Color("6aa84a"), "b": Color("5e9a42"), "c": Color("ffc83a"), "scale": 0.6},
 		"particles": "fireflies",
 	},
+	"moon_gate_garden": {
+		"name": "Moon Garden", "rarity": "legendary", "collection": "world_china",
+		"desc": "A classical garden in early spring: a round moon gate in a white wall looks through to a pond with a zig-zag bridge, a little pavilion and an eight-sided pagoda; plum trees blossom red and pink, willows droop over the water, bamboo and holey rocks stand about and ink-wash mountains fade into the mist.",
+		"swatch": [Color("f6f2ea"), Color("e83a5a"), Color("3a3e48")],
+		"sky": [Color("8ab0d0"), Color("f4ece0"), Color("c8d0c0")], "ambient": Color("eeece6"), "ambient_energy": 0.64,
+		"light": Color("fff4e8"), "light_energy": 0.24,
+		"fog": Color("eceae4"), "fog_range": Vector2(45.0, 150.0),
+		"ground": {"pattern": 8, "a": Color("b8bca8"), "b": Color("a8ac98"), "c": Color("7a8a6a"), "scale": 0.5},
+		"particles": "petals",
+	},
 }
 
 

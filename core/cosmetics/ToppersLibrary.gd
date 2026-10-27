@@ -210,6 +210,12 @@ const STYLES := {
 		"swatch": [Color("f0dca0"), Color("c8a868"), Color("e83a6a")]},
 	"topper_junk": {"name": "Junk Boat", "rarity": "epic", "kind": "object", "collection": "world_vietnam", "desc": "A little wooden junk under three ribbed red sails, rocking at anchor.",
 		"swatch": [Color("5a3420"), Color("c8402a"), Color("3a6a8a")]},
+	"topper_moon_gate": {"name": "Moon Gate", "rarity": "rare", "kind": "object", "collection": "world_china", "desc": "A little white garden wall with a round moon gate, a tiled cap and a sprig of plum blossom.",
+		"swatch": [Color("f6f2ea"), Color("3a3e48"), Color("e83a5a")]},
+	"topper_porcelain_vase": {"name": "Porcelain Vase", "rarity": "rare", "kind": "object", "collection": "world_china", "desc": "A tall blue-and-white vase painted with bands and lotus petals, on a carved wooden stand.",
+		"swatch": [Color("f8f8ff"), Color("1f4aa8"), Color("8a4a2a")]},
+	"topper_octagon_pagoda": {"name": "Octagon Pagoda", "rarity": "epic", "kind": "object", "collection": "world_china", "desc": "Six white storeys with red doors under flared grey eaves, crowned with a golden spire.",
+		"swatch": [Color("f6f2ea"), Color("3a3e48"), Color("e8b43a")]},
 }
 
 const MAX_SLOTS := 9

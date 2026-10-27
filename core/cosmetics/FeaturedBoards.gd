@@ -179,6 +179,9 @@ const BOARDS := {
 	"fb_world_vietnam": {"name": "River Lights", "theme": "world_vietnam",
 		"arena": "lantern_river", "board": "board_lacquer_pearl", "territory": "territory_karst_bay", "chip": "pieces_silk_lantern", "shape": "shape_lantern", "icons": "ocean", "aura": "aura_enchanted", "glow": "glow_firefly_edge", "trail": "trail_firefly", "kill": "kill_star_shower", "ambience": "ambience_lantern_town",
 		"toppers": ["topper_junk", "topper_hoi_an_lantern", "topper_conical_hat"]},
+	"fb_world_china": {"name": "Spring Garden", "theme": "world_china",
+		"arena": "moon_gate_garden", "board": "board_blue_white", "territory": "territory_plum_blossom", "chip": "pieces_cinnabar", "shape": "shape_lantern", "icons": "fantasy", "aura": "aura_wish_sparkles", "glow": "glow_bamboo", "trail": "trail_ink_stroke", "kill": "kill_star_shower", "ambience": "ambience_plum_snow",
+		"toppers": ["topper_octagon_pagoda", "topper_moon_gate", "topper_porcelain_vase"]},
 }
 
 

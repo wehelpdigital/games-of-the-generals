@@ -175,6 +175,9 @@ const STYLES := {
 		"desc": "Beach balls bounce across your half under the summer sun.",
 		"swatch": [Color("ffffff"), Color("ff5a5f"), Color("3d8bff"), Color("ffd23f")]},
 	# World Cultures (WorldCultures).
+	"finale_dragon_kite": {"name": "Dragon Kite", "rarity": "epic", "collection": "world_china", "act": "dragon_kite",
+		"desc": "A long dragon kite of red-and-gold discs snakes across the sky over your army, its tail fluttering, as plum petals fall.",
+		"swatch": [Color("d82a2a"), Color("f0c030"), Color("2a9a5a")]},
 	"finale_lantern_glow": {"name": "Lantern Glow", "rarity": "epic", "collection": "world_vietnam", "act": "lantern_glow",
 		"desc": "A ring of silk lanterns in every colour lights up round your half one by one and rises gently, glowing over your cheering army.",
 		"swatch": [Color("ff4a3a"), Color("ffc83a"), Color("4ad87a"), Color("b85aff")]},
@@ -2379,3 +2382,34 @@ func _act_lantern_glow() -> void:
 	for i in _pieces.size():
 		_hop(_pieces[i], 0.5 + (i % 5) * 0.1, 0.35)
 		_hop(_pieces[i], 1.4 + (i % 5) * 0.1, 0.3)
+
+
+func _act_dragon_kite() -> void:
+	var c := _center
+	var b := _back
+	var path := func(u: float) -> Vector3:
+		return c + Vector3(lerpf(-7.0, 7.0, u), 3.0 + sin(u * TAU * 1.5) * 0.6, b * (0.4 + sin(u * PI) * 1.0))
+	var head := _prop("finale_kite_head", [
+		PropKit.pt("d82a2a", ShapeKit.sphere(0.36, 0.6, 14), Vector3.ZERO),
+		PropKit.pt("f0c030", ShapeKit.box(Vector3(0.4, 0.22, 0.3), 0.06, 0.02), Vector3(0.0, -0.08, 0.32)),
+		PropKit.pt("ffffff", ShapeKit.sphere(0.09, -1.0, 8), Vector3(0.16, 0.12, 0.26)),
+		PropKit.pt("ffffff", ShapeKit.sphere(0.09, -1.0, 8), Vector3(-0.16, 0.12, 0.26)),
+		PropKit.pt("1d1736", ShapeKit.sphere(0.045, -1.0, 6), Vector3(0.17, 0.13, 0.33), Vector3.ZERO, 0.0),
+		PropKit.pt("1d1736", ShapeKit.sphere(0.045, -1.0, 6), Vector3(-0.17, 0.13, 0.33), Vector3.ZERO, 0.0),
+		PropKit.pt("f0c030", ShapeKit.cone(0.06, 0.3, 6), Vector3(0.18, 0.4, -0.05), Vector3(-0.4, 0.0, -0.3)),
+		PropKit.pt("f0c030", ShapeKit.cone(0.06, 0.3, 6), Vector3(-0.18, 0.4, -0.05), Vector3(-0.4, 0.0, 0.3)),
+	])
+	head.position = path.call(0.0)
+	_fly(head, path, 0.0, 2.3, true)
+	for i in 12:
+		var colour := "d82a2a" if i % 2 == 0 else "f0c030"
+		var disc := _prop("finale_kite_disc_" + colour, [PropKit.pt(colour, ShapeKit.cylinder(0.24, 0.24, 0.03, 16), Vector3.ZERO, Vector3(PI / 2.0, 0.0, 0.0)),
+			PropKit.pt("2a9a5a", ShapeKit.cylinder(0.008, 0.008, 0.7, 4), Vector3.ZERO, Vector3(0.0, 0.0, PI / 2.0), 0.0)])
+		var lag := (i + 1) * 0.035
+		disc.position = path.call(0.0)
+		disc.scale = Vector3.ONE * (1.0 - i * 0.04)
+		_fly(disc, func(u: float) -> Vector3: return path.call(maxf(u - lag, 0.0)), 0.0, 2.3, true)
+	_rain("petal", 40, [Color("ffd6e2"), Color("ff7a9a"), Color("e83a5a")], 2.2, 0.2, false, -0.6)
+	for piece: Piece3D in _pieces:
+		var when := clampf((piece.position.x + 7.0) / 14.0, 0.0, 1.0) * 2.0
+		_hop(piece, 0.1 + when, 0.35)

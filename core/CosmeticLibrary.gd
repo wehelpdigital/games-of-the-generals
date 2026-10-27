@@ -594,6 +594,15 @@ const BOARD_THEMES := {
 		"pattern_colors": [Color("f4f0f8"), Color("c8d8f0"), Color("e8b43a")], "glow_slots": [1], "glow_energy": 0.15,
 		"sky_top": Color("3a3070"), "sky_horizon": Color("ffa868"), "ambient": Color("eadcd4"),
 	},
+	"board_blue_white": {
+		"name": "Blue & White", "rarity": "epic", "collection": "world_china", "desc": "Porcelain-white squares painted in cobalt with cloud scrolls and lotus leaves inside a double ring.",
+		"swatch": [Color("1f4aa8"), Color("f8f8ff"), Color("8a4a2a"), Color("e0b040")],
+		"frame": Color("1f4aa8"), "bed": Color("142e6a"), "tile_a": Color("f8f8ff"), "tile_b": Color("eef0fa"),
+		"divider": Color("e0b040"), "glow": 0.0, "tile_pattern": "cloud_scroll", "tile_shine": 0.5,
+		"pattern_colors": [Color("1f4aa8"), Color("c8d4f0")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("0e1e4a")],
+		"sky_top": Color("8ab0d0"), "sky_horizon": Color("f4ece0"), "ambient": Color("eceae4"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1010,6 +1019,12 @@ const TERRITORIES := {
 		"swatch": [Color("4aa0a0"), Color("8a9a88"), Color("c8402a")],
 		"tile_a": Color("4aa0a0"), "tile_b": Color("449898"), "pattern": "karst_bay",
 		"pattern_colors": [Color("8a9a88"), Color("3a8a4a"), Color("c8402a"), Color("5a3420")],
+	},
+	"territory_plum_blossom": {
+		"name": "Plum Blossom", "rarity": "rare", "collection": "world_china", "desc": "Ink-black branches with red and pink plum blossoms on rice paper.",
+		"swatch": [Color("f6efe0"), Color("2a2222"), Color("e83a5a")],
+		"tile_a": Color("f6efe0"), "tile_b": Color("f0e8d6"), "pattern": "plum",
+		"pattern_colors": [Color("2a2222"), Color("e83a5a"), Color("ffd23f"), Color("ff9ab8")],
 	},
 }
 
@@ -1584,6 +1599,14 @@ const PIECE_SKINS := {
 			"pattern": "silk_lanterns", "pattern_colors": [Color("ff4a3a"), Color("4ad87a"), Color("4a8aff"), Color("b85aff"), Color("ff6ab8")], "glow_slots": [1, 2, 3, 4, 5], "glow_energy": 0.25},
 		"black": {"body": Color("1a2a5a"), "base": Color("f0c050"), "ink": Color("f0c050"), "label": Color("ffffff"), "label_outline": Color("0a1028"), "shine": 0.5,
 			"pattern": "silk_lanterns", "pattern_colors": [Color("ff4a3a"), Color("ffc83a"), Color("4ad87a"), Color("b85aff"), Color("ff6ab8")], "glow_slots": [1, 2, 3, 4, 5], "glow_energy": 0.6},
+	},
+	"pieces_cinnabar": {
+		"name": "Cinnabar", "rarity": "epic", "collection": "world_china", "desc": "Red lacquer carved in deep swirls, or black lacquer carved the same way, lit by the light.",
+		"swatch": [Color("c83a2a"), Color("7a1a14"), Color("2a2222"), Color("e0b040")],
+		"white": {"body": Color("d8483a"), "base": Color("e0b040"), "ink": Color("2a2222"), "label": Color("2a1010"), "label_outline": Color("fff4e8"), "shine": 0.7,
+			"pattern": "cinnabar", "pattern_colors": [Color("8a2018")]},
+		"black": {"body": Color("2e2828"), "base": Color("c83a2a"), "ink": Color("e0b040"), "label": Color("ffffff"), "label_outline": Color("000000"), "shine": 0.7,
+			"pattern": "cinnabar", "pattern_colors": [Color("141010")]},
 	},
 }
 

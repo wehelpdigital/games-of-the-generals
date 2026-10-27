@@ -182,6 +182,9 @@ const STYLES := {
 	"ambience_turkey_stroll": {"name": "Turkey Stroll", "rarity": "common", "season": "thanksgiving", "desc": "Turkeys strut round your rim, pecking as they go, under falling leaves.",
 		"swatch": [Color("8a5a2a"), Color("c8341c"), Color("ffcf3f")]},
 	# World Cultures (WorldCultures).
+	"ambience_plum_snow": {"name": "Plum Snow", "rarity": "epic", "collection": "world_china",
+		"desc": "Red and pink plum petals twirl down through light snow, the first flowers of the year.",
+		"swatch": [Color("e83a5a"), Color("ff9ab8"), Color("ffffff")]},
 	"ambience_lantern_town": {"name": "Pole Lanterns", "rarity": "epic", "collection": "world_vietnam",
 		"desc": "Silk lanterns in red, yellow, green and violet sway from bamboo poles at your corners and along a string across your half while fireflies wander between them.",
 		"swatch": [Color("ff4a3a"), Color("ffc83a"), Color("4ad87a"), Color("b85aff")]},
@@ -464,6 +467,11 @@ func _ready() -> void:
 			_higantes()
 		"ambience_turkey_stroll":
 			_turkey_stroll()
+		"ambience_plum_snow":
+			var plum := _fall("petal", false, 40, 0.24, [Color("ffd6e2"), Color("ff7a9a"), Color("e83a5a")], 0.5, Vector3(0.5, 0.0, 0.0), 220.0)
+			plum.tangential_accel_min = -0.5
+			plum.tangential_accel_max = 0.5
+			_fall("snowflake", false, 40, 0.16, [Color("ffffff"), Color("eef4ff"), Color("d8e4f4")], 0.55, Vector3(0.3, 0.0, 0.0), 120.0)
 		"ambience_lantern_town":
 			_lantern_town()
 		"ambience_krathong_glow":

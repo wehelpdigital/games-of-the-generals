@@ -286,61 +286,23 @@ func _sections() -> Array:
 	return entries
 
 
-## A rail entry: an icon (a real item's picture for item categories) and the name; slimmer on a
-## landscape phone.
+## A rail entry (CategoryButton, as My Board's locker has them): an icon (a real item's picture for
+## item categories) and the name; slimmer on a landscape phone.
 func _rail_button(entry: Dictionary) -> Button:
 	var key: String = entry["key"]
-	var b := AppTheme.button("", "Ghost", _switch.bind(key), 40 if _short else 50)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var row := AppTheme.hbox(8 if _short else 10)
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	row.offset_left = 8 if _short else 12
-	row.offset_right = -8
-	var face := AppTheme.get_theme().get_stylebox("normal", "GhostButton")  # Lit tabs share its margins.
-	row.offset_top = face.content_margin_top - ProfileUi.FACE_PAD
-	row.offset_bottom = -(face.content_margin_bottom - ProfileUi.FACE_PAD)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var glyph: Control
-	var side := Vector2(24, 24) if _short else Vector2(30, 30)
 	match key:
 		FEATURED:
-			glyph = TileIcon.new("star", side)
+			glyph = CategoryButton.icon("star", _short)
 		THEMES:
-			glyph = TileIcon.new("board", side)
+			glyph = CategoryButton.icon("board", _short)
 		SEASONAL:
-			glyph = TileIcon.new("crown", side)
+			glyph = CategoryButton.icon("crown", _short)
 		EXTRAS:
-			glyph = TileIcon.new("bolt", side)
+			glyph = CategoryButton.icon("bolt", _short)
 		_:
-			var picture := TextureRect.new()
-			var sample := _sample_slug(key)
-			ShopThumbs.when_ready(key, sample, func() -> void:
-				if is_instance_valid(picture):
-					picture.texture = ShopThumbs.icon(key, sample, 44))
-			picture.custom_minimum_size = Vector2(36, 25) if _short else Vector2(46, 32)
-			picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			glyph = picture
-	glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(glyph)
-	var name_label := AppTheme.label(entry["label"], "", 15 if _short else 17)
-	name_label.add_theme_font_override("font", AppTheme.heading_font())
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	AppTheme.fit_label(name_label, 11)  # Long names shrink to the room beside the icon (in the theme's font).
-	row.add_child(name_label)
-	b.add_child(row)
-	return b
-
-
-## A recognisable item of the category for its rail icon (not the plain default).
-func _sample_slug(category: String) -> String:
-	var all := CosmeticCatalog.slugs(category)
-	for slug: String in all:
-		if slug != Loadout.DEFAULTS.get(category, "") and str(CosmeticCatalog.info(category, slug).get("season", "")) == "" \
-				and not (category == "topper" and ToppersLibrary.is_country_item(slug)):
-			return slug
-	return all[0] if not all.is_empty() else ""
+			glyph = CategoryButton.item_picture(key, _short)
+	return CategoryButton.make(entry["label"], glyph, _switch.bind(key), _short)
 
 
 ## The wallet: the coin and your credits, or ALL FREE in test mode.

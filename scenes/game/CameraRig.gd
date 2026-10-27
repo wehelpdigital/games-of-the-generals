@@ -15,6 +15,11 @@ extends Node3D
 ## Past the zoom and pan limits the board gives a little, then springs back on release.
 ## Simple view (`simple`) looks straight down on a flat (orthographic) board: dragging pans and
 ## pinching or the wheel zooms, nothing tilts or turns.
+## Showcase (`showcase`, My Board) handles the board like a model in a viewer instead: one finger
+## (or the mouse) turns it all the way round and tilts it, and a flick keeps it spinning; pinching
+## zooms; two fingers move it only once zoomed in, and it eases back to the middle as you zoom out.
+## fit_shot() steps the camera back until the board shows whole in the part of the screen a panel
+## leaves free (`fit_room`).
 ## Board3D sees input first and consumes it when the pointer grabs a piece, so dragging your own
 ## pieces during setup still moves them.
 
@@ -54,6 +59,11 @@ const EYE_LIFT := 0.45
 const SIMPLE_PITCH := -89.0  ## Simple view looks straight down (a hair off, so "up" stays defined).
 const SIMPLE_BOARD := Vector2(10.2, 9.2)  ## The board's width and depth with its frame (board units).
 const SIMPLE_ZOOM := Vector2(0.4, 1.15)  ## Simple view's zoom range, as fractions of its standard shot.
+const SPIN_PER_PX := 0.32  ## Showcase: degrees the board turns per pixel of a one-finger drag...
+const SPIN_TILT_PER_PX := 0.22  ## ...and tilts per pixel up or down.
+const SPIN_FRICTION := 4.0  ## How quickly a flicked spin slows down (per second).
+const SPIN_MIN_SPEED := 25.0  ## Degrees per second below which a release doesn't spin on.
+const FIT_MARGIN := 0.06  ## fit_shot(): the free room's share left empty around the board.
 
 var _base_yaw := 0.0
 var _yaw := 0.0
@@ -86,6 +96,22 @@ var _last_tap_pos := Vector2.ZERO
 var _double_tap_at := Vector2(-1.0, -1.0)  # Where a double tap came down, while it's held.
 var _quick_zoom := false  # That double tap is being dragged: zooming.
 var _flinging := false
+var _shot := ""  # The last frame() shot, and where it (and fit_shot) settled.
+var _shot_distance := 0.0
+var _shot_pan := Vector2.ZERO
+var _spin_speed := 0.0  # Showcase: degrees per second of the glide after a flicked turn.
+var _spinning := false
+
+## Showcase: the board as a model to look at (My Board). See the class notes.
+var showcase := false:
+	set(value):
+		showcase = value
+		_spinning = false
+		_flinging = false
+
+## The part of the screen the board should fit in, in fractions of it (x, y, w, h); empty: all of
+## it. fit_shot() uses it; a side panel's owner sets it.
+var fit_room := Rect2()
 
 ## Returns true while the board holds a piece under the finger (dragging it), so the camera
 ## leaves that finger alone. Set by Game3D.
@@ -166,6 +192,9 @@ func reset_view() -> void:
 func frame(shot: String) -> void:
 	attract = false
 	_flinging = false
+	_spinning = false
+	_shot = shot
+	_target_yaw = 0.0  # A board spun round (showcase) turns back to face you.
 	match shot:
 		"close":
 			_target_pitch = -34.0
@@ -195,6 +224,88 @@ func frame(shot: String) -> void:
 	if _portrait:
 		_target_distance *= 1.45
 		_target_pitch = minf(_target_pitch, -40.0)
+	fit_shot()
+
+
+## Steps back from the shot frame() set (never closer) until what the shot is about fits in
+## `fit_room` with a margin: the whole board for "wide", your half (with the toppers' spots behind
+## it) for "half", "sky" and "toppers". "close" stays close and "decors" is far already. What it
+## settles on becomes the shot: showcase gestures zoom and move from there. Call it again after
+## zooming a shot (zoom_by).
+func fit_shot() -> void:
+	var points := _shot_points()
+	if not points.is_empty() and fit_room.has_area() and not simple:
+		var view := get_viewport().get_visible_rect().size
+		var room := Rect2(fit_room.position * view, fit_room.size * view)
+		room = room.grow(-minf(room.size.x, room.size.y) * FIT_MARGIN)
+		var middle := room.get_center()
+		for i in 6:  # Perspective: stepping back shrinks the near edge faster, so it takes a few tries.
+			var box: Variant = _projected_box(points)
+			if box == null:
+				break
+			var r := box as Rect2
+			var over := maxf(maxf(middle.x - r.position.x, r.end.x - middle.x) / (room.size.x * 0.5),
+				maxf(middle.y - r.position.y, r.end.y - middle.y) / (room.size.y * 0.5))
+			if over <= 1.01:
+				break
+			_target_distance *= minf(over, 2.0)
+	_shot_distance = _target_distance
+	_shot_pan = _target_pan
+
+
+## The board points (rig space) a shot is about, from the viewer's side: the frame's corners at the
+## table and at the pieces' height.
+func _shot_points() -> Array[Vector3]:
+	var half_w := SIMPLE_BOARD.x * 0.5
+	var half_d := SIMPLE_BOARD.y * 0.5
+	var near := 1.0 if is_zero_approx(_base_yaw) else -1.0  # The viewer's own half.
+	var depth := Vector2.ZERO
+	var height := 1.0
+	match _shot:
+		"wide":
+			depth = Vector2(-half_d, half_d)
+		"half":
+			depth = Vector2(0.0, half_d)
+		"sky":
+			depth = Vector2(0.0, half_d)
+			height = 2.2
+		"toppers":
+			depth = Vector2(0.0, half_d + 1.2)
+		_:
+			return []
+	var points: Array[Vector3] = []
+	for x: float in [-half_w, half_w]:
+		for z: float in [depth.x, depth.y]:
+			for y: float in [0.0, height]:
+				points.append(Vector3(x, y, z * near))
+	return points
+
+
+## Where points (rig space) land on the screen with the camera at the target view, as a box; the
+## camera itself doesn't move. Null when one is behind the camera.
+func _projected_box(points: Array[Vector3]) -> Variant:
+	var yaw := deg_to_rad(_base_yaw + _target_yaw)
+	var lift := EYE_LIFT * clampf(inverse_lerp(LIFT_FROM_PITCH, max_pitch_deg, _target_pitch), 0.0, 1.0)
+	var pivot := Vector3(_target_pan.x, lift, _target_pan.y).rotated(Vector3.UP, yaw)
+	var eye := pivot + Vector3(0.0, 0.0, _target_distance).rotated(Vector3.RIGHT, deg_to_rad(_target_pitch)).rotated(Vector3.UP, yaw)
+	var view_t := global_transform * Transform3D(Basis(), eye).looking_at(pivot, Vector3.UP)
+	# The screen shift (camera.h_offset / v_offset, as _apply sets them for this distance).
+	var view := get_viewport().get_visible_rect().size
+	var aspect := view.x / maxf(view.y, 1.0)
+	var half := _target_distance * tan(deg_to_rad(camera.fov) * 0.5)
+	var half_w := half * aspect if camera.keep_aspect == Camera3D.KEEP_HEIGHT else half
+	var half_h := half if camera.keep_aspect == Camera3D.KEEP_HEIGHT else half / aspect
+	view_t.origin += view_t.basis.x * (-screen_shift.x * 2.0 * half_w) + view_t.basis.y * (screen_shift.y * 2.0 * half_h)
+	var projection := camera.get_camera_projection()
+	var box := Rect2()
+	for i in points.size():
+		var p := view_t.affine_inverse() * (global_transform * points[i])
+		if p.z > -0.01:
+			return null
+		var clip := projection * Vector4(p.x, p.y, p.z, 1.0)
+		var at := Vector2((clip.x / clip.w * 0.5 + 0.5) * view.x, (0.5 - clip.y / clip.w * 0.5) * view.y)
+		box = Rect2(at, Vector2.ZERO) if i == 0 else box.expand(at)
+	return box
 
 
 ## The victory finale's shot: closer in on the winner's half (`own_half`: the viewer's), so the
@@ -221,6 +332,7 @@ func _process(delta: float) -> void:
 	if not attract:
 		_step_touch(delta)
 		_step_fling(delta)
+		_step_spin(delta)
 	if attract:
 		_target_yaw += delta * 7.0
 		_target_pitch = -40.0
@@ -316,7 +428,11 @@ func _home_pitch() -> float:
 
 ## How close and how far the camera may go (Simple view's range follows its standard shot).
 func _zoom_range() -> Vector2:
-	return SIMPLE_ZOOM * _home_distance() if simple else Vector2(min_distance, max_distance)
+	if simple:
+		return SIMPLE_ZOOM * _home_distance()
+	if showcase:  # A fitted (or far) shot is as far out as it goes: a pinch never jumps in from it.
+		return Vector2(min_distance, maxf(max_distance, _shot_distance * 1.1))
+	return Vector2(min_distance, max_distance)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -354,7 +470,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			return  # Small movements stay clicks (select, move) instead of nudging the camera.
 		_drag_live = true
 		if _orbiting and not simple:
-			_target_yaw = clampf(_target_yaw - event.relative.x * orbit_sensitivity, -yaw_limit_deg, yaw_limit_deg)
+			_target_yaw -= event.relative.x * orbit_sensitivity
+			if not showcase:  # A showcased board turns all the way round.
+				_target_yaw = clampf(_target_yaw, -yaw_limit_deg, yaw_limit_deg)
 			_target_pitch = clampf(_target_pitch - event.relative.y * orbit_sensitivity, min_pitch_deg, max_pitch_deg)
 		elif _panning or _orbiting:  # Simple view: any drag moves the board.
 			_pan_by(event.relative)
@@ -370,8 +488,10 @@ func _on_touch(event: InputEventScreenTouch) -> void:
 		_touches[event.index] = event.position
 		_touch_prev[event.index] = event.position
 		_touch_start[event.index] = event.position
-		_flinging = false  # A finger on a gliding board catches it.
+		_flinging = false  # A finger on a gliding (or spinning) board catches it.
+		_spinning = false
 		_velocity = Vector2.ZERO
+		_spin_speed = 0.0
 		if _touches.size() >= 2:
 			_gesture_live = true  # Two fingers always move the camera.
 			_settle()
@@ -416,7 +536,10 @@ func _on_touch(event: InputEventScreenTouch) -> void:
 		_double_tap_at = Vector2(-1.0, -1.0)
 		_quick_zoom = false
 	if _touches.is_empty():
-		_flinging = _gesture_live and _velocity.length() > FLING_MIN_SPEED
+		if showcase and not simple:  # A flicked turn spins on; nothing glides away.
+			_spinning = _gesture_live and not was_two and absf(_spin_speed) > SPIN_MIN_SPEED
+		else:
+			_flinging = _gesture_live and _velocity.length() > FLING_MIN_SPEED
 		_gesture_live = false
 		_spring_back()
 	else:
@@ -459,7 +582,10 @@ func _step_touch(delta: float) -> void:
 			_settle()
 			_touch_prev[only] = _touches[only]  # Start from here, so the board doesn't jump.
 			return
-		_drag_points(_touch_prev[only], _touches[only], 1.0, 0.0, delta)
+		if showcase and not simple:
+			_turn_by((_touches[only] as Vector2) - (_touch_prev[only] as Vector2), delta)
+		else:
+			_drag_points(_touch_prev[only], _touches[only], 1.0, 0.0, delta)
 	else:
 		var a0: Vector2 = _touch_prev[ids[0]]
 		var b0: Vector2 = _touch_prev[ids[1]]
@@ -531,6 +657,29 @@ func _drag_points(from: Vector2, to: Vector2, zoom: float, turn: float, delta: f
 		_velocity = _velocity.lerp((_pan - before) / delta, 0.35)
 
 
+## Showcase: a one-finger drag turns the board (sideways) and tilts it (up and down), at once.
+func _turn_by(moved: Vector2, delta: float) -> void:
+	var turn := moved.x * SPIN_PER_PX
+	_yaw = wrapf(_yaw - turn, -180.0, 180.0)
+	_target_yaw = _yaw
+	_pitch = clampf(_pitch - moved.y * SPIN_TILT_PER_PX, min_pitch_deg, max_pitch_deg)
+	_target_pitch = _pitch
+	_apply(0.0)
+	if delta > 0.0:  # Smoothed speed for the spin after release.
+		_spin_speed = lerpf(_spin_speed, -turn / delta, 0.35)
+
+
+## A flicked showcase board spins on and slows down.
+func _step_spin(delta: float) -> void:
+	if not _spinning:
+		return
+	_yaw = wrapf(_yaw + _spin_speed * delta, -180.0, 180.0)
+	_target_yaw = _yaw
+	_spin_speed *= exp(-SPIN_FRICTION * delta)
+	if absf(_spin_speed) < 4.0:
+		_spinning = false
+
+
 ## A flicked board glides on and slows down.
 func _step_fling(delta: float) -> void:
 	if not _flinging:
@@ -559,7 +708,15 @@ func _to_pan(shift: Vector3) -> Vector2:
 	return Vector2(local.x, local.z)
 
 
-func _clamp_pan(pan: Vector2, give := 0.0) -> Vector2:
+func _clamp_pan(pan: Vector2, give := 0.0, at_distance := -1.0) -> Vector2:
+	if showcase and not simple:
+		# Around the shot's own look point, and only as far as the zoom allows: none at the shot's
+		# distance, all of the pan limits closest in. Zooming back out brings the board home.
+		var zoomed := 1.0
+		if _shot_distance > min_distance:
+			zoomed = clampf(inverse_lerp(_shot_distance, min_distance, _distance if at_distance < 0.0 else at_distance), 0.0, 1.0)
+		var room := pan_limit * zoomed + Vector2.ONE * give
+		return _shot_pan + (pan - _shot_pan).clamp(-room, room)
 	var limit := pan_limit + Vector2.ONE * give
 	return Vector2(clampf(pan.x, -limit.x, limit.x), clampf(pan.y, -limit.y, limit.y))
 
@@ -568,7 +725,7 @@ func _clamp_pan(pan: Vector2, give := 0.0) -> Vector2:
 ## already inside (e.g. a tap's zoom) are left alone.
 func _spring_back() -> void:
 	_target_distance = clampf(_target_distance, _zoom_range().x, _zoom_range().y)
-	_target_pan = _clamp_pan(_target_pan)
+	_target_pan = _clamp_pan(_target_pan, 0.0, _target_distance)
 
 
 ## Catches up with any smoothing still in flight, so touch steps start from what's on screen.
@@ -608,8 +765,7 @@ func _zoom_at(factor: float, screen_pos: Vector2) -> void:
 	var yaw := deg_to_rad(_base_yaw + _yaw)
 	var pivot := Vector3(_target_pan.x, 0.0, _target_pan.y).rotated(Vector3.UP, yaw)
 	var shift := ((local - pivot) * (1.0 - applied)).rotated(Vector3.UP, -yaw)
-	_target_pan.x = clampf(_target_pan.x + shift.x, -pan_limit.x, pan_limit.x)
-	_target_pan.y = clampf(_target_pan.y + shift.z, -pan_limit.y, pan_limit.y)
+	_target_pan = _clamp_pan(_target_pan + Vector2(shift.x, shift.z), 0.0, _target_distance)
 
 
 ## Whether the view is away from the standard shot (for the HUD's Reset view button).
@@ -627,5 +783,4 @@ func _update_moved() -> void:
 
 func _pan_by(relative: Vector2) -> void:
 	var units_per_pixel := _distance * 0.0016
-	_target_pan.x = clampf(_target_pan.x - relative.x * units_per_pixel, -pan_limit.x, pan_limit.x)
-	_target_pan.y = clampf(_target_pan.y - relative.y * units_per_pixel, -pan_limit.y, pan_limit.y)
+	_target_pan = _clamp_pan(_target_pan - relative * units_per_pixel, 0.0, _target_distance)

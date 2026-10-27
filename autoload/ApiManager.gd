@@ -4,7 +4,9 @@ extends Node
 ## Every call is a coroutine that resolves to a uniform result:
 ##     var res := await ApiManager.login("aguinaldo", "secret123")
 ##     if res.ok: print(res.data) else: print(res.status, res.error)
-## The token is stored in user://auth.json (IndexedDB on web, app storage on Android/iOS).
+## The token is stored in user://auth.json (IndexedDB on web, app storage on Android/iOS). Tokens
+## never expire: a login lasts until the player logs out. In the browser the server also keeps it in
+## a login cookie, which restore_session() trades back when the browser cleared the game's storage.
 ## Override the server with a user arg (`godot -- --api-url=http://127.0.0.1:8000`) or the
 ## GOTG_API_URL environment variable.
 
@@ -131,6 +133,19 @@ func logout() -> void:
 	if is_logged_in():
 		await request(HTTPClient.METHOD_POST, "/api/logout")
 	_clear_session()
+
+
+## Web: signs back in with the server's login cookie after the browser cleared the game's storage
+## (Safari drops a site's storage after a week away). Resolves to whether it did; without a cookie it
+## quietly does nothing.
+func restore_session() -> bool:
+	if is_logged_in():
+		return false
+	var res := await request(HTTPClient.METHOD_POST, "/api/auth/restore", null, false)
+	if not res.ok or is_logged_in() or str(res.data.get("token", "")) == "":
+		return false
+	_set_session(str(res.data["token"]), res.data.get("user", {}))
+	return true
 
 
 func fetch_user() -> Dictionary:

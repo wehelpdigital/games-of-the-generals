@@ -571,6 +571,16 @@ const ARENAS := {
 		"ground": {"pattern": 2, "a": Color("a8b86a"), "b": Color("98a85a"), "c": Color("f0a030"), "scale": 0.6},
 		"particles": "",
 	},
+	"golden_spires": {
+		"name": "Golden Spires", "rarity": "legendary", "collection": "world_thailand",
+		"desc": "A temple garden at twilight on the night of the lantern festival: a white hall under layered red-and-green roofs edged with gold, white-and-gold bells with ringed spires, a lotus pond, a river of long-tail boats and floating flower lanterns, palms and pink bougainvillea, with paper lanterns drifting up into the sky.",
+		"swatch": [Color("f0b830"), Color("c8302a"), Color("1a1a40")],
+		"sky": [Color("1a1a40"), Color("ff9a5a"), Color("6a4a5a")], "ambient": Color("e8dcd8"), "ambient_energy": 0.6,
+		"light": Color("ffd8b0"), "light_energy": 0.23,
+		"fog": Color("6a4a6a"), "fog_range": Vector2(50.0, 160.0),
+		"ground": {"pattern": 2, "a": Color("5a9a4a"), "b": Color("4e8a42"), "c": Color("ff8ab8"), "scale": 0.6},
+		"particles": "sky_lanterns",
+	},
 }
 
 

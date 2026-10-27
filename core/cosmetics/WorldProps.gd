@@ -1014,3 +1014,93 @@ static func _hand_fan() -> Dictionary:
 			Vector3(0, 0, 0.003 * k), _tilt(Vector3.BACK, -ang), 0.008))
 	fan.append(_p(_c("f0c030", 0.8), ShapeKit.sphere(0.014, -1.0, 8), Vector3(0, 0, 0.03), Basis.IDENTITY, 0.0))
 	return {"parts": parts, "anims": [{"at": Vector3(0, 0.16, 0), "parts": fan, "anim": {"kind": "sway", "amount": 0.08, "speed": 1.6}}]}
+
+
+# --- Thailand: toppers ----------------------------------------------------------------------------
+
+static func _krathong() -> Dictionary:
+	var parts := [
+		_p(_c("4a9ab8", 0.6), ShapeKit.cylinder(0.16, 0.16, 0.02, 24), Vector3(0, 0.01, 0)),
+		_p(_c("8ac0d8", 0.6), ShapeKit.torus(0.13, 0.15, 24, 3), Vector3(0, 0.025, 0), Basis.IDENTITY, 0.0),
+		_p(_c("3f8a3a", 0.3), ShapeKit.cylinder(0.11, 0.12, 0.05, 16), Vector3(0, 0.05, 0)),
+	]
+	for k in 8:
+		var ang := TAU * k / 8.0
+		parts.append(_p(_c("4fa04a", 0.3), ShapeKit.cone(0.03, 0.08, 4), Vector3(cos(ang) * 0.11, 0.1, sin(ang) * 0.11), _tilt(Vector3(-sin(ang), 0, cos(ang)), -0.4)))
+	for k in 6:
+		var ang := TAU * k / 6.0 + 0.3
+		parts.append(_p(_c("ff8ab8" if k % 2 == 0 else "ffd0e2", 0.3), ShapeKit.cone(0.035, 0.1, 6), Vector3(cos(ang) * 0.06, 0.12, sin(ang) * 0.06),
+			_tilt(Vector3(-sin(ang), 0, cos(ang)), -0.35)))
+	parts.append(_p(_c("ffd23f", 0.3), ShapeKit.sphere(0.03, -1.0, 8), Vector3(0, 0.11, 0)))
+	parts.append(_post(_c("fff8ec", 0.3), 0.012, 0.09, Vector3(0, 0.12, 0), 8))
+	return {"parts": parts, "anims": [
+		{"at": Vector3(0, 0.22, 0), "parts": [_p(_c("ffcf3f", 0.0, 2.2), ShapeKit.sphere(0.014, 0.04, 8), Vector3(0, 0.015, 0), Basis.IDENTITY, 0.0)],
+			"anim": {"kind": "flicker", "speed": 9.0, "amount": 0.2}},
+	], "anim": {"kind": "bob", "amount": 0.01, "speed": 1.4}}
+
+
+static func _longtail_boat() -> Dictionary:
+	var wood := _c("8a5030", 0.4)
+	var parts := [_block("3a98b0", Vector3(0.46, 0.02, 0.16), Vector3.ZERO)]
+	parts.append(_p(wood, ShapeKit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.05, 0.005), Vector2(0.06, 0.05), Vector2(0.0, 0.05)]), 10), Vector3(0, 0.02, 0),
+		Basis.from_scale(Vector3(1.0, 1.0, 1.0)) * _tilt(Vector3.BACK, 0.0) * Basis(Vector3.UP, PI / 2.0) * Basis.from_scale(Vector3(1.0, 1.0, 4.2))))
+	parts.append(_p(wood, ShapeKit.cylinder(0.012, 0.02, 0.18, 8), Vector3(0.23, 0.11, 0), _tilt(Vector3.BACK, -0.5)))
+	for n in 3:
+		parts.append(_p(_c(["ff3d8a", "ffd23f", "2fb8ff"][n], 0.3), ShapeKit.torus(0.008, 0.02, 10, 4), Vector3(0.26 + n * 0.012, 0.15 + n * 0.02, 0), _tilt(Vector3.BACK, PI / 2.0 - 0.5), 0.0))
+	parts.append(_p(_c("2a6ad8", 0.4), ShapeKit.box(Vector3(0.14, 0.04, 0.09), 0.01, 0.004), Vector3(0.0, 0.08, 0)))
+	parts.append(_p(_c("c8302a", 0.4), ShapeKit.box(Vector3(0.05, 0.05, 0.05), 0.01, 0.004), Vector3(-0.2, 0.08, 0)))
+	parts.append(_p(_c("c8ccd6", 0.8), ShapeKit.cylinder(0.006, 0.006, 0.26, 6), Vector3(-0.3, 0.06, 0), _tilt(Vector3.BACK, PI / 2.0 + 0.2), 0.006))
+	parts.append(_p(_c("ffd23f", 0.4), ShapeKit.box(Vector3(0.01, 0.04, 0.03), 0.004, 0.001), Vector3(-0.43, 0.03, 0), Basis.IDENTITY, 0.006))
+	return {"parts": parts, "anim": {"kind": "rock", "amount": 0.04, "speed": 2.0}}
+
+
+static func _lotus_bowl() -> Dictionary:
+	var parts := [
+		_p(_c("f6f2ea", 0.6), ShapeKit.lathe(PackedVector2Array([Vector2(0.06, 0.0), Vector2(0.14, 0.04), Vector2(0.16, 0.12), Vector2(0.16, 0.12), Vector2(0.15, 0.12)]), 22), Vector3.ZERO),
+		_p(_c("f0b830", 0.8), ShapeKit.torus(0.15, 0.165, 22, 3), Vector3(0, 0.11, 0), Basis.IDENTITY, 0.0),
+		_p(_c("3aa8a8", 0.4), ShapeKit.cylinder(0.15, 0.15, 0.008, 22), Vector3(0, 0.115, 0), Basis.IDENTITY, 0.0),
+		_p(_c("4f9a3a", 0.3), ShapeKit.cylinder(0.07, 0.07, 0.008, 14), Vector3(0.06, 0.122, 0.04), Basis.IDENTITY, 0.006),
+		_post(_c("3f8a3a", 0.3), 0.008, 0.2, Vector3(0, 0.12, 0), 6),
+	]
+	var flower: Array = []
+	for k in 8:
+		var ang := TAU * k / 8.0
+		flower.append(_p(_c("ff8ab8" if k % 2 == 0 else "ffc0d8", 0.3), ShapeKit.cone(0.035, 0.12, 6), Vector3(cos(ang) * 0.04, 0.05, sin(ang) * 0.04),
+			_tilt(Vector3(-sin(ang), 0, cos(ang)), -0.5)))
+	flower.append(_p(_c("ffd23f", 0.4), ShapeKit.cylinder(0.025, 0.03, 0.03, 10), Vector3(0, 0.03, 0)))
+	return {"parts": parts, "anims": [{"at": Vector3(0, 0.32, 0), "parts": flower, "anim": {"kind": "sway", "amount": 0.08, "speed": 1.2}}]}
+
+
+# --- Thailand: decors -----------------------------------------------------------------------------
+
+static func _mango_sticky_rice() -> Dictionary:
+	var parts := [
+		DecorLibrary._cyl(_c("3f8a3a", 0.3), 0.15, 0.012, Vector3.ZERO, 22),
+		DecorLibrary._cyl(_c("fff6e6", 0.5), 0.13, 0.012, Vector3(0, 0.012, 0), 22),
+		# A tall mound of sticky rice under coconut cream, sprinkled with toasted mung beans.
+		_p(_c("fffbf2", 0.3), ShapeKit.sphere(0.055, 0.1, 14), Vector3(-0.045, 0.055, -0.01)),
+		_p(_c("fff2c8", 0.3), ShapeKit.sphere(0.04, 0.03, 12), Vector3(-0.045, 0.098, -0.01), Basis.IDENTITY, 0.0),
+	]
+	for k in 5:
+		parts.append(_p(_c("e8c058", 0.3), ShapeKit.sphere(0.006, -1.0, 4), Vector3(-0.06 + (k % 3) * 0.015, 0.112, -0.02 + (k / 3) * 0.02), Basis.IDENTITY, 0.0))
+	# Golden mango slices fanned beside it.
+	for k in 5:
+		var ang := -0.7 + k * 0.35
+		parts.append(_p(_c("ffb81f", 0.45), ShapeKit.sphere(0.03, 0.026, 12), Vector3(0.05 + cos(ang) * 0.035, 0.032, sin(ang) * 0.055),
+			_tilt(Vector3.UP, -ang) * Basis.from_scale(Vector3(1.0, 1.0, 2.0))))
+	return {"parts": parts}
+
+
+static func _benjarong_bowl() -> Dictionary:
+	var parts := [
+		_p(_c("1f8a8a", 0.7), ShapeKit.lathe(PackedVector2Array([Vector2(0.06, 0.0), Vector2(0.12, 0.04), Vector2(0.14, 0.11), Vector2(0.13, 0.14)]), 24), Vector3(0, 0.0, 0)),
+		_p(_c("1f8a8a", 0.7), ShapeKit.sphere(0.135, 0.12, 22), Vector3(0, 0.14, 0)),
+		_p(_c("f0b830", 0.9), ShapeKit.torus(0.13, 0.145, 22, 3), Vector3(0, 0.14, 0), Basis.IDENTITY, 0.0),
+		_p(_c("f0b830", 0.9), ShapeKit.cone(0.03, 0.08, 10), Vector3(0, 0.23, 0)),
+		_p(_c("f0b830", 0.9), ShapeKit.sphere(0.018, -1.0, 8), Vector3(0, 0.275, 0)),
+	]
+	for k in 8:
+		var ang := TAU * k / 8.0
+		parts.append(_p(_c("ff8ab8" if k % 2 == 0 else "ffd23f", 0.6), ShapeKit.sphere(0.018, -1.0, 8), Vector3(cos(ang) * 0.135, 0.08, sin(ang) * 0.135), Basis.IDENTITY, 0.0))
+		parts.append(_p(_c("2fa86a", 0.6), ShapeKit.sphere(0.012, -1.0, 6), Vector3(cos(ang + 0.4) * 0.12, 0.17, sin(ang + 0.4) * 0.12), Basis.IDENTITY, 0.0))
+	return {"parts": parts}

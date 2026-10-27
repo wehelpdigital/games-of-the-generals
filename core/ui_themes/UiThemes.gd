@@ -45,7 +45,7 @@ const GROUPS := [
 	{"key": "cute", "label": "Cute", "themes": ["bubblegum", "kawaii", "strawberry"]},
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
-	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong"]},
+	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -53,7 +53,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -1474,6 +1474,42 @@ const THEMES := {
 			"tint_top": Color("1f7a5e"), "tint_top_a": 0.3, "tint_bottom": Color("fbf7ee"),
 			"tint_bottom_a": 0.72, "accent": Color("c8302a"), "accent2": Color("1f7a5e"),
 			"card": Color("fbf7ee"),
+		},
+	},
+	"gold_leaf": {
+		"name": "Gold Leaf",
+		"blurb": "Black lacquer, gold leaf and temple red.",
+		"desc": "Black lacquer buttons laid with gold leaf, temple red and green, ivory cards and an elegant flared serif with a hint of the temple roof.",
+		"rarity": "legendary", "collection": "world_thailand", "swatch": [Color("1a1410"), Color("fbf6e6"), Color("e0b030")],
+		"colors": {
+			"ink": Color("1a1410"), "paper": Color("fbf6e6"), "surface": Color("fffcf2"), "muted": Color("5a4c3c"),
+			"line": Color("1a1410"), "outline": Color("1a1410"), "yellow": Color("e0b030"), "red": Color("b0202a"),
+			"silver": Color("ddd4c0"), "focus": Color("b0202a"), "glow": Color("1a1410"), "title": Color("f6d872"),
+			"title_outline": Color("1a1410"), "page": Color("f0e6cc"),
+		},
+		"buttons": {
+			"Primary": [Color("1a1410"), Color("f6d872")], "Secondary": [Color("b0202a"), Color("ffffff")],
+			"Accent": [Color("e0b030"), Color("1a1410")], "Success": [Color("1f6a4a"), Color("ffffff")],
+			"Danger": [Color("8a1018"), Color("ffffff")], "Ghost": [Color("fbf6e6"), Color("1a1410")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "chonburi/Chonburi-Regular.ttf", "scale": 0.84, "spacing": [-3, -2]},
+			"heading": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 700, "spacing": [-1, -1]},
+			"body": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 600, "spacing": [-1, -1]},
+		},
+		"shape": {
+			"button": "flat", "button_radius": 10, "button_border": 2, "button_line": Color("e0b030"), "lip": 0,
+			"text_outline": 0, "button_shadow": [0.4, Vector2(0, 3), 4], "card_radius": 14, "card_border": 3,
+			"card_shadow": [0.45, Vector2(0, 8), 3], "row_radius": 10, "row_border": 2, "row_line": Color("e8d4a0"),
+			"bar_radius": 12, "bar_border": 2, "field_radius": 10, "field_border": 2, "pill_radius": 999, "pill_border": 2,
+			"tip_radius": 10, "title_outline": 12, "title_shadow": [0.7, 5],
+		},
+		"icons": {"fill": Color("f6d872"), "plate": "crest", "plate_fill": Color("1a1410"), "plate_line": Color("e0b030"), "line": 0.06},
+		"dashboard": {
+			"label": "Gold Leaf", "deco": "lanterns",
+			"tint_top": Color("1a1410"), "tint_top_a": 0.55, "tint_bottom": Color("3a2a10"),
+			"tint_bottom_a": 0.4, "accent": Color("e0b030"), "accent2": Color("b0202a"),
+			"card": Color("fbf6e6"),
 		},
 	},
 }

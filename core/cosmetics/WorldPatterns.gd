@@ -9,8 +9,8 @@ const F := preload("res://core/cosmetics/FxSprites.gd")
 const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
-const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice"]
-const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon"]
+const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai"]
+const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong"]
 const PIXEL := ["kintsugi", "calcada"]
 const HALF: Array = []
 
@@ -483,4 +483,71 @@ static func _svg_celadon(c: PackedStringArray, _cols: Array) -> String:
 	for p: Array in L._scatter(3, 71, 0.6):
 		var cloud := F.line("M-16 4 C -16 -6, -4 -6, -4 0 C -4 -10, 10 -10, 10 0 C 10 -6, 20 -4, 18 4 Z", c[7], 2.0)
 		s += L._place(cloud, p[0] + 40.0, p[1] + 42.0, 22)
+	return s
+
+
+# --- Thailand -------------------------------------------------------------------------------------
+
+# Lai Thai: gold leaf on black lacquer: a four-petal flower in a diamond, flame-tipped scrolls curling
+# from the corners and a fine gold border.
+static func _tile_lai_thai(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	var gold := c[1]
+	var o := Vector2(64, 64)
+	s += F.path(F.poly([Vector2(64, 20), Vector2(108, 64), Vector2(64, 108), Vector2(20, 64)]), "none", 0.0, "stroke=\"%s\" stroke-width=\"2.4\"" % gold)
+	for k in 4:
+		var ang := k * 90.0 - 90.0
+		var tip := L._polar(o, 28, ang)
+		s += F.path("M%s %s Q %s %s %s %s Q %s %s %s %s Z" % [F.f(o.x), F.f(o.y), F.f(L._polar(o, 20, ang - 30.0).x), F.f(L._polar(o, 20, ang - 30.0).y),
+			F.f(tip.x), F.f(tip.y), F.f(L._polar(o, 20, ang + 30.0).x), F.f(L._polar(o, 20, ang + 30.0).y), F.f(o.x), F.f(o.y)], gold, 0.0)
+	s += F.circle(o, 7, c[0]) + F.circle(o, 4, c[2])
+	var flip := 1.0 if (cx + cy) % 2 == 0 else -1.0
+	for corner: Vector2 in [Vector2(10, 10), Vector2(118, 10), Vector2(10, 118), Vector2(118, 118)]:
+		var inward := (o - corner).normalized()
+		var side := Vector2(-inward.y, inward.x) * flip
+		var p0 := corner + inward * 6.0
+		var p1 := corner + inward * 22.0 + side * 8.0
+		var p2 := corner + inward * 26.0 - side * 4.0
+		s += F.line("M%s %s Q %s %s %s %s" % [F.f(p0.x), F.f(p0.y), F.f(p1.x), F.f(p1.y), F.f(p2.x), F.f(p2.y)], gold, 3.0)
+		s += F.circle(p2, 3.2, gold)
+		s += F.path(F.poly([p1 + side * 2.0, p1 + side * 9.0 + inward * 4.0, p1 + inward * 6.0]), gold, 0.0)
+	s += F.line(F.poly([Vector2(5, 5), Vector2(123, 5), Vector2(123, 123), Vector2(5, 123)]), gold, 1.6)
+	return s
+
+
+# Lotus pond: pink lotus flowers with pointed petals, buds and round pads on clear teal water.
+static func _svg_lotus(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(4, 47, 0.9):
+		var r := 15.0 + 8.0 * float(p[2])
+		var pad := "<path d=\"M0 0 L%s %s A%s %s 0 1 1 %s %s Z\" fill=\"%s\" stroke=\"%s\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/>" % [
+			F.f(cos(0.3) * r), F.f(sin(0.3) * r), F.f(r), F.f(r), F.f(cos(-0.3) * r), F.f(sin(-0.3) * r), c[3], F.INK]
+		s += L._place(pad, p[0], p[1], r + 3, float(p[2]) * 360.0)
+	for p: Array in L._scatter(3, 19, 0.8):
+		var flower := ""
+		for k in 7:
+			var ang := lerpf(-150.0, -30.0, k / 6.0)
+			var tip := L._polar(Vector2.ZERO, 22, ang)
+			flower += F.path("M0 0 Q %s %s %s %s Q %s %s 0 0 Z" % [F.f(L._polar(Vector2.ZERO, 14, ang - 16.0).x), F.f(L._polar(Vector2.ZERO, 14, ang - 16.0).y),
+				F.f(tip.x), F.f(tip.y), F.f(L._polar(Vector2.ZERO, 14, ang + 16.0).x), F.f(L._polar(Vector2.ZERO, 14, ang + 16.0).y)], c[1] if k % 2 == 0 else c[2], 1.4)
+		flower += F.ellipse(Vector2(0, -4), Vector2(6, 4), c[4], 1.2)
+		s += L._place(flower, p[0], p[1], 26)
+	for p: Array in L._scatter(3, 83, 0.9):
+		s += L._place(F.path("M0 10 Q -7 0 0 -12 Q 7 0 0 10 Z", c[1], 1.4) + F.line("M0 10 L0 20", c[3], 2.0), p[0] + 40.0, p[1] + 40.0, 22)
+	return s
+
+
+# Benjarong: five-colour enamel porcelain: little flower medallions outlined in gold on teal.
+static func _svg_benjarong(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for j in 4:
+		for i in 4:
+			var at := Vector2(32 + i * 64 + (32 if j % 2 == 1 else 0), 32 + j * 64)
+			var m := ""
+			for k in 8:
+				m += F.ellipse(L._polar(Vector2.ZERO, 13, k * 45.0), Vector2(5, 9), c[1] if k % 2 == 0 else c[2], 0.0, k * 45.0 + 90.0, "stroke=\"%s\" stroke-width=\"1.4\"" % c[4])
+			m += F.circle(Vector2.ZERO, 6, c[3], 0.0, "stroke=\"%s\" stroke-width=\"1.4\"" % c[4])
+			m += F.circle(Vector2.ZERO, 22, "none", 0.0, "stroke=\"%s\" stroke-width=\"1.6\"" % c[4])
+			s += L._place(m, at.x, at.y, 24)
+			s += L._place(L._star(Vector2.ZERO, 5, 0.4, 4, c[4], 0.0, 45.0), at.x + 32.0, at.y, 6)
 	return s

@@ -198,6 +198,12 @@ const STYLES := {
 		"swatch": [Color("4a7aff"), Color("ff4a3a"), Color("f0c030")]},
 	"topper_janggu": {"name": "Janggu Drum", "rarity": "rare", "kind": "object", "collection": "world_korea", "desc": "An hourglass drum on its stand, laced in gold and thrumming to the beat.",
 		"swatch": [Color("c8302a"), Color("fbf7ee"), Color("2a5ab8")]},
+	"topper_krathong": {"name": "Krathong", "rarity": "rare", "kind": "object", "collection": "world_thailand", "desc": "A floating flower lantern of banana leaves and lotus petals, its candle flickering.",
+		"swatch": [Color("3f8a3a"), Color("ff8ab8"), Color("ffcf3f")]},
+	"topper_longtail_boat": {"name": "Long-tail Boat", "rarity": "epic", "kind": "object", "collection": "world_thailand", "desc": "A slim wooden boat with garlands on its tall prow and a long propeller shaft, rocking on the water.",
+		"swatch": [Color("8a5030"), Color("ff3d8a"), Color("2a6ad8")]},
+	"topper_lotus_bowl": {"name": "Lotus Bowl", "rarity": "common", "kind": "object", "collection": "world_thailand", "desc": "A pink lotus standing tall from a white-and-gold water bowl.",
+		"swatch": [Color("ff8ab8"), Color("f6f2ea"), Color("f0b830")]},
 }
 
 const MAX_SLOTS := 9

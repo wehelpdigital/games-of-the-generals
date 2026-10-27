@@ -19,6 +19,7 @@ const RECIPES := {
 	"palace_courtyard": "_palace_courtyard",
 	"hacienda_fiesta": "_hacienda_fiesta",
 	"hanok_palace": "_hanok_palace",
+	"golden_spires": "_golden_spires",
 }
 
 
@@ -1532,3 +1533,125 @@ static func _hanok_palace(a: Arena3D) -> void:
 			var ang := PI * 1.15 + k * PI * 0.18 + layer * 0.07
 			var at := Vector3(cos(ang), 0, sin(ang)) * (70.0 + layer * 22.0)
 			a._put(ridges[layer], a._cyl(0.0, 22.0 + layer * 6.0, 22.0 + layer * 6.0, 6), at + Vector3(0, GROUND_Y + 10.0 + layer * 2.0, 0), a._rng.randf() * TAU)
+
+
+## A temple hall in a generic Thai style: a white body on a stepped platform, three layers of steep
+## gable roofs in red and green edged with gold, horn-like gold finials at the gable tips and gold
+## gable boards. Faces +z.
+static func spire_hall(a: Arena3D, at: Vector3, s: float, keys: Dictionary) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(keys["white"], a._box(Vector3(16.0, 1.6, 26.0) * s), base + Vector3(0, 0.8 * s, 0))
+	for k in 4:
+		a._put(keys["white"], a._box(Vector3(6.0, 0.4, 0.9) * s), base + Vector3(0, (0.2 + k * 0.4) * s, (13.4 + (3 - k) * 0.9) * s))
+	a._put(keys["white"], a._box(Vector3(12.0, 6.0, 22.0) * s), base + Vector3(0, 4.6 * s, 0))
+	for k in 5:
+		var z := (-8.0 + k * 4.0) * s
+		for side: float in [-1.0, 1.0]:
+			a._put(keys["gold"], a._box(Vector3(0.2, 3.0, 1.6) * s), base + Vector3(side * 6.02 * s, 4.4 * s, z))
+	for x: float in [-4.0, -1.4, 1.4, 4.0]:
+		a._put(keys["gold"], a._cyl(0.4 * s, 0.45 * s, 6.0 * s, 8), base + Vector3(x * s, 4.6 * s, 11.6 * s))
+	a._put(keys["gold"], a._box(Vector3(2.4, 4.0, 0.2) * s), base + Vector3(0, 3.6 * s, 11.02 * s))
+	for tier in 3:
+		var w := (13.0 - tier * 2.6) * s
+		var h := (5.0 - tier * 0.6) * s
+		var y := (7.6 + tier * 1.4) * s
+		var z := (-1.0 + tier * 0.0) * s
+		var run := (24.0 - tier * 5.0) * s
+		var gable := PackedVector2Array([Vector2(-w * 0.5, 0.0), Vector2(w * 0.5, 0.0), Vector2(0.0, h)])
+		a._put(keys["roof_a"] if tier % 2 == 0 else keys["roof_b"], a._slab(gable, run), base + Vector3(0, y, z - run * 0.5))
+		var front := base + Vector3(0, y, z + run * 0.5 + 0.05 * s)
+		a._put(keys["gold"], a._slab(PackedVector2Array([Vector2(-w * 0.42, 0.2 * s), Vector2(w * 0.42, 0.2 * s), Vector2(0.0, h * 0.86)]), 0.2 * s), front)
+		a._put(keys["red"], a._slab(PackedVector2Array([Vector2(-w * 0.3, 0.6 * s), Vector2(w * 0.3, 0.6 * s), Vector2(0.0, h * 0.62)]), 0.24 * s), front)
+		for side: float in [-1.0, 1.0]:
+			a._put(keys["gold"], a._box(Vector3(0.3 * s, 0.3 * s, run + 0.3 * s)), base + Vector3(side * w * 0.5, y + 0.1 * s, z))
+		var tip := front + Vector3(0, h + 0.1 * s, 0)
+		a._put(keys["gold"], a._tube([tip, tip + Vector3(0, 1.0, 0.3) * s, tip + Vector3(0, 1.6, -0.2) * s, tip + Vector3(0, 1.4, -0.6) * s], 0.18 * s, 5, 0.3), Vector3.ZERO)
+		for side: float in [-1.0, 1.0]:
+			var eave := front + Vector3(side * w * 0.5, 0.1 * s, 0)
+			a._put(keys["gold"], a._tube([eave, eave + Vector3(side * 0.5, 0.6, 0.3) * s, eave + Vector3(side * 0.4, 1.1, 0.1) * s], 0.12 * s, 4, 0.3), Vector3.ZERO)
+
+
+## A bell-shaped chedi: square terraces, a white bell and a tall ringed gold spire.
+static func chedi(a: Arena3D, at: Vector3, s: float, white: String, gold: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	for k in 3:
+		a._put(white, a._box(Vector3(6.0 - k * 1.4, 1.0, 6.0 - k * 1.4) * s), base + Vector3(0, (0.5 + k) * s, 0))
+	a._put(white, a._lathe(PackedVector2Array([Vector2(1.9, 0.0), Vector2(2.0, 0.5), Vector2(1.7, 1.8), Vector2(1.1, 2.8), Vector2(0.6, 3.2), Vector2(0.0, 3.3)]), 14),
+		base + Vector3(0, 3.0 * s, 0), 0.0, Vector3.ONE * s)
+	a._put(gold, a._box(Vector3(1.2, 0.8, 1.2) * s), base + Vector3(0, 6.5 * s, 0))
+	for k in 7:
+		a._put(gold, a._torus(0.15 * s, (0.6 - k * 0.07) * s, 12), base + Vector3(0, (7.0 + k * 0.45) * s, 0))
+	a._put(gold, a._cyl(0.0, 0.3 * s, 3.4 * s, 8), base + Vector3(0, 11.6 * s, 0))
+	a._put(gold, a._sphere(0.28 * s), base + Vector3(0, 10.2 * s, 0))
+
+
+# --- Golden Spires (Thailand) ---------------------------------------------------------------------
+
+static func _golden_spires(a: Arena3D) -> void:
+	# A temple garden at twilight on the night of the lantern festival: a white hall under layered
+	# red-and-green roofs edged with gold and tipped with golden finials, white-and-gold chedis with
+	# ringed spires, a lotus pond, a river with long-tail boats and floating flower lanterns, palms
+	# and pink bougainvillea, while paper lanterns drift up into the sky.
+	var keys := {"white": a._toon("gs_white", Color("f6f2ea"), 0.07), "gold": a._toon("gs_gold", Color("f0b830"), 0.04),
+		"roof_a": a._toon("gs_roof_red", Color("c8302a"), 0.07), "roof_b": a._toon("gs_roof_green", Color("2a8a5a"), 0.07), "red": a._toon("gs_red", Color("b82028"), 0.04)}
+	# A courtyard of pale stone.
+	a._put(a._toon("gs_court", Color("e8e0d0"), 0.0), a._cyl(11.0, 11.0, 0.03, 40), Vector3(0, GROUND_Y + 0.015, 0))
+	a._put(keys["gold"], a._torus(10.7, 11.2, 48), Vector3(0, GROUND_Y + 0.035, 0), 0.0, Vector3(1.0, 0.04, 1.0))
+	# The temple hall and its chedis.
+	spire_hall(a, Vector3(0, 0, -34.0), 0.64, keys)
+	chedi(a, Vector3(-15.0, 0, -27.0), 0.78, keys["white"], keys["gold"])
+	chedi(a, Vector3(15.5, 0, -28.0), 0.68, keys["white"], keys["gold"])
+	chedi(a, Vector3(-26.0, 0, -12.0), 0.55, keys["white"], keys["gold"])
+	# A low white wall with gold posts round the temple ground.
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["white"], a._box(Vector3(26.0, 1.4, 0.8)), Vector3(side * 17.0, GROUND_Y + 0.7, -22.0))
+		for k in 6:
+			a._put(keys["gold"], a._cyl(0.0, 0.3, 0.9, 4), Vector3(side * (5.0 + k * 4.8), GROUND_Y + 1.8, -22.0), PI / 4.0)
+	# The lotus pond on the left.
+	var pond := Vector3(-17.0, 0, -4.0)
+	a._put(keys["white"], a._cyl(5.6, 5.8, 0.4, 24), pond + Vector3(0, GROUND_Y + 0.2, 0), 0.0, Vector3(1.0, 1.0, 0.8))
+	a._put(a._toon("gs_pond", Color("3aa8a8"), 0.0), a._cyl(5.2, 5.2, 0.42, 24), pond + Vector3(0, GROUND_Y + 0.21, 0), 0.0, Vector3(1.0, 1.0, 0.8))
+	var pad := a._toon("gs_pad", Color("4f9a3a"), 0.0)
+	var lotus := [a._toon("gs_lotus", Color("ff8ab8"), 0.03), a._toon("gs_lotus_hi", Color("ffd0e2"), 0.03)]
+	for k in 9:
+		var at := pond + Vector3(a._rng.randf_range(-4.2, 4.2), GROUND_Y + 0.44, a._rng.randf_range(-3.2, 3.2))
+		a._put(pad, a._cyl(0.6, 0.6, 0.04, 10), at)
+		if k % 2 == 0:
+			for n in 6:
+				var ang := TAU * n / 6.0
+				a._put(lotus[n % 2], a._cyl(0.0, 0.18, 0.5, 4), at + Vector3(cos(ang) * 0.15, 0.25, sin(ang) * 0.15), 0.0, Vector3.ONE, Vector3(sin(ang) * 0.4, 0, -cos(ang) * 0.4))
+	# The river on the right with long-tail boats and floating flower lanterns.
+	var river: Array = []
+	for i in 21:
+		var z := lerpf(30.0, -90.0, i / 20.0)
+		river.append(Vector3(26.0 + 4.0 * sin(z * 0.05), 0.0, z))
+	a._put(a._toon("gs_river", Color("3a98b0"), 0.0), a._tube(river, 6.0, 6), Vector3(0, GROUND_Y + 0.05, 0), 0.0, Vector3(1.0, 0.012, 1.0))
+	var hull_cols := [a._toon("gs_boat_a", Color("6a3a20"), 0.05), a._toon("gs_boat_b", Color("8a5030"), 0.05)]
+	var garland := [a._toon("gs_garland_a", Color("ff3d8a"), 0.03), a._toon("gs_garland_b", Color("ffd23f"), 0.03), a._toon("gs_garland_c", Color("2fb8ff"), 0.03)]
+	for k in 2:
+		var at := Vector3(25.0 + k * 3.0, 0, -6.0 - k * 14.0)
+		a._put(hull_cols[k], a._lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.6, 0.05), Vector2(0.7, 0.5), Vector2(0.0, 0.5)]), 8), at + Vector3(0, GROUND_Y + 0.05, 0), 0.0, Vector3(1.0, 1.0, 6.0))
+		a._put(hull_cols[k], a._tube([at + Vector3(0, GROUND_Y + 0.5, -4.0), at + Vector3(0, GROUND_Y + 1.6, -5.0)], 0.2, 5), Vector3.ZERO)
+		for n in 3:
+			a._put(garland[n], a._torus(0.15, 0.28, 10), at + Vector3(0, GROUND_Y + 1.1 + n * 0.25, -4.6 - n * 0.2), 0.0, Vector3(1.0, 1.0, 1.0), Vector3(PI / 2.0, 0, 0))
+	var float_glow := a._glow("gs_krathong", Color("ffd27a"), 1.6)
+	var leaf := a._toon("gs_banana_leaf", Color("3f8a3a"), 0.03)
+	for k in 8:
+		var z := lerpf(10.0, -50.0, k / 7.0)
+		var at := Vector3(26.0 + 4.0 * sin(z * 0.05) + a._rng.randf_range(-2.5, 2.5), GROUND_Y + 0.12, z)
+		a._put(leaf, a._cyl(0.45, 0.5, 0.2, 8), at)
+		a._put(lotus[k % 2], a._cyl(0.0, 0.3, 0.35, 6), at + Vector3(0, 0.25, 0))
+		a._put(float_glow, a._bead(0.1), at + Vector3(0, 0.5, 0))
+	# Palms, frangipani-white and bougainvillea-pink bushes.
+	var trunk := a._toon("gs_palm", Color("a8783a"), 0.04)
+	var frond := a._toon("gs_frond", Color("3faa4a"), 0.04)
+	var nut := a._toon("gs_nut", Color("6a4a22"), 0.03)
+	for at in a._ring(16, 28.0, 40.0):
+		if not a._in_front(at) and at.x < 18.0:
+			a._palm(at, a._rng.randf_range(6.5, 9.0), trunk, frond, nut)
+	var bush := a._toon("gs_bush", Color("2f7a3a"), 0.05)
+	var bougain := a._toon("gs_bougainvillea", Color("e83a9a"), 0.04)
+	for at in a._arc_ring(12, 12.5, 14.0, PI * 1.05, PI * 1.95):
+		a._put(bush, ball(), at + Vector3(0, GROUND_Y + 0.5, 0), 0.0, Vector3(1.2, 0.9, 1.2))
+		a._put(bougain, ball(), at + Vector3(0.3, GROUND_Y + 1.1, 0.2), 0.0, Vector3(0.8, 0.5, 0.8))
+	far_hills(a, [a._toon("gs_hill_a", Color("4a7a6a"), 0.0), a._toon("gs_hill_b", Color("5a8a74"), 0.0)], 8, 72.0, 86.0, 8.0, 14.0)

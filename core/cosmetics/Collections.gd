@@ -76,6 +76,8 @@ const LIST := {
 		"blurb": "Mexico: papel picado over a hacienda courtyard, talavera tiles, marigolds, cacti on the mesa and a piñata to break."},
 	"world_korea": {"name": "Hanok & Dancheong", "color": Color("1f7a6a"),
 		"blurb": "Korea: curved hanok roofs, painted dancheong in five colours, silk lanterns and a palace gate at dusk."},
+	"world_thailand": {"name": "Lotus & Lanterns", "color": Color("c8941a"),
+		"blurb": "Thailand: temple roofs with golden finials, floating lanterns over a lotus pond, longtail boats and a gentle elephant."},
 	# General looks.
 	"sakura_blossom": {"name": "Cherry Blossom", "color": Color("ff7ab0"),
 		"blurb": "Blossom gardens, paper lanterns and pink petals on the breeze."},

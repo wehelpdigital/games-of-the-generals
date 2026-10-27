@@ -175,6 +175,9 @@ const STYLES := {
 		"desc": "Beach balls bounce across your half under the summer sun.",
 		"swatch": [Color("ffffff"), Color("ff5a5f"), Color("3d8bff"), Color("ffd23f")]},
 	# World Cultures (WorldCultures).
+	"finale_lantern_release": {"name": "Lantern Flight", "rarity": "epic", "collection": "world_thailand", "act": "lantern_release",
+		"desc": "Glowing paper lanterns lift off from among your army one after another and float up into the night sky.",
+		"swatch": [Color("ffd27a"), Color("ff9a4a"), Color("1a1a40")]},
 	"finale_fan_dance": {"name": "Fan Dance", "rarity": "epic", "collection": "world_korea", "act": "fan_dance",
 		"desc": "Big folding fans in bright silk colours open one after another round your half like a dance, as petals swirl through them.",
 		"swatch": [Color("ff6a9a"), Color("2ab08a"), Color("f0c030"), Color("2a5ab8")]},
@@ -2321,3 +2324,30 @@ func _act_fan_dance() -> void:
 	petals.tangential_accel_max = 3.0
 	for i in _pieces.size():
 		_sway(_pieces[i], 0.4 + (i % 6) * 0.05, 4, 0.4, 0.2, 0.1)
+
+
+func _act_lantern_release() -> void:
+	# Paper sky lanterns lift off from among the army one after another and float up and away,
+	# glowing, while sparks drift down.
+	var spots := _army_points(0.6)
+	var count := mini(14, spots.size())
+	for k in count:
+		var lantern := _prop("finale_sky_lantern", [
+			PropKit.pt("ffb860|g1.8", ShapeKit.cylinder(0.26, 0.2, 0.6, 12), Vector3(0, 0.3, 0)),
+			PropKit.pt("ffd27a|g1.3", ShapeKit.cylinder(0.26, 0.26, 0.04, 12), Vector3(0, 0.6, 0), Vector3.ZERO, 0.0),
+			PropKit.pt("fff2b0|g2.6", ShapeKit.sphere(0.07, -1.0, 8), Vector3(0, 0.04, 0), Vector3.ZERO, 0.0),
+		])
+		var from: Vector3 = spots[(k * 7) % spots.size()] + Vector3(0, 0.3, 0)
+		lantern.position = from
+		lantern.scale = Vector3.ONE * 0.01
+		var t := _tween()
+		t.tween_interval(0.1 + k * 0.1)
+		t.tween_property(lantern, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.tween_property(lantern, "position", from + Vector3(sin(k * 1.7) * 0.8, 4.2 + (k % 3) * 0.5, -0.6 * _back), 2.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	for i in _pieces.size():
+		var piece: Piece3D = _pieces[i]
+		var t := _tween()
+		t.tween_interval(0.2 + (i % 7) * 0.08)
+		t.tween_property(piece.rig(), "position:y", 0.3, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		t.tween_property(piece.rig(), "position:y", 0.0, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_rain("sparkle", 24, [Color("fff6c8"), Color("ffd27a"), Color("ff9a4a")], 2.2, 0.12, false, -0.4)

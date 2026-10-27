@@ -173,6 +173,9 @@ const BOARDS := {
 	"fb_world_korea": {"name": "Palace Autumn", "theme": "world_korea",
 		"arena": "hanok_palace", "board": "board_dancheong", "territory": "territory_hanji_window", "chip": "pieces_celadon", "shape": "shape_hex", "icons": "classic", "aura": "aura_enchanted", "glow": "glow_meadow", "trail": "trail_maple", "kill": "kill_rainbow_beam", "ambience": "ambience_silk_lanterns",
 		"toppers": ["topper_jeongja", "topper_silk_lantern", "topper_janggu"]},
+	"fb_world_thailand": {"name": "Lantern Night", "theme": "world_thailand",
+		"arena": "golden_spires", "board": "board_lai_thai", "territory": "territory_lotus_pond", "chip": "pieces_benjarong", "shape": "shape_lantern", "icons": "safari", "aura": "aura_wish_sparkles", "glow": "glow_firefly_edge", "trail": "trail_flower_path", "kill": "kill_star_shower", "ambience": "ambience_krathong_glow",
+		"toppers": ["topper_longtail_boat", "topper_krathong", "topper_lotus_bowl"]},
 }
 
 

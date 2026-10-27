@@ -578,6 +578,14 @@ const BOARD_THEMES := {
 		"pattern_colors": [Color("2a8a6a"), Color("c8302a"), Color("f0c030"), Color("2a5ab8")],
 		"sky_top": Color("5a98d8"), "sky_horizon": Color("f6ecd8"), "ambient": Color("ecece0"),
 	},
+	"board_lai_thai": {
+		"name": "Gold Lacquer", "rarity": "epic", "collection": "world_thailand", "desc": "Black lacquer squares laid with gold leaf: four-petal flowers in diamonds and flame-tipped scrolls.",
+		"swatch": [Color("1a1410"), Color("e0b030"), Color("b0202a"), Color("f6d872")],
+		"frame": Color("b0202a"), "bed": Color("0e0a08"), "tile_a": Color("1e1814"), "tile_b": Color("181210"),
+		"divider": Color("f6d872"), "glow": 0.0, "tile_pattern": "lai_thai",
+		"pattern_colors": [Color("e8b838"), Color("b0202a")], "glow_slots": [1], "glow_energy": 0.25,
+		"sky_top": Color("1a1a40"), "sky_horizon": Color("ff9a5a"), "ambient": Color("e8dcd0"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -982,6 +990,12 @@ const TERRITORIES := {
 		"swatch": [Color("f4e4b8"), Color("5a3a24"), Color("c8302a")],
 		"tile_a": Color("f4e4b8"), "tile_b": Color("eedcae"), "pattern": "lattice",
 		"pattern_colors": [Color("6a4428"), Color("c8302a")],
+	},
+	"territory_lotus_pond": {
+		"name": "Lotus Pond", "rarity": "rare", "collection": "world_thailand", "desc": "Pink lotus flowers and buds among round pads on clear teal water.",
+		"swatch": [Color("3aa8a8"), Color("ff8ab8"), Color("4f9a3a")],
+		"tile_a": Color("3aa8a8"), "tile_b": Color("34a0a0"), "pattern": "lotus",
+		"pattern_colors": [Color("ff8ab8"), Color("ffc0d8"), Color("4f9a3a"), Color("ffd23f")],
 	},
 }
 
@@ -1540,6 +1554,14 @@ const PIECE_SKINS := {
 			"pattern": "celadon", "pattern_colors": [Color("6a9a7a"), Color("c8302a")], "pattern_scale": 1.1},
 		"black": {"body": Color("1f3a4a"), "base": Color("f0c030"), "ink": Color("9ec8a8"), "label": Color("ffffff"), "label_outline": Color("0a141a"), "shine": 0.8,
 			"pattern": "celadon", "pattern_colors": [Color("3a5a6a"), Color("f0c030")], "pattern_scale": 1.1},
+	},
+	"pieces_benjarong": {
+		"name": "Benjarong", "rarity": "epic", "collection": "world_thailand", "desc": "Five-colour enamel porcelain: little flower medallions outlined in gold, on jade or on deep plum.",
+		"swatch": [Color("1f8a8a"), Color("ff8ab8"), Color("4a1a3a"), Color("e0b030")],
+		"white": {"body": Color("2aa0a0"), "base": Color("e0b030"), "ink": Color("4a1a3a"), "label": Color("102828"), "label_outline": Color("ffffff"), "shine": 0.8,
+			"pattern": "benjarong", "pattern_colors": [Color("ff8ab8"), Color("ffd23f"), Color("2fa86a"), Color("e0b030")], "pattern_scale": 1.1},
+		"black": {"body": Color("4a1a3a"), "base": Color("e0b030"), "ink": Color("e0b030"), "label": Color("ffffff"), "label_outline": Color("1a0a14"), "shine": 0.8,
+			"pattern": "benjarong", "pattern_colors": [Color("2aa0a0"), Color("ffd23f"), Color("ff8ab8"), Color("e0b030")], "pattern_scale": 1.1},
 	},
 }
 

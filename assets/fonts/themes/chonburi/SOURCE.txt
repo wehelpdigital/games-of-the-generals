@@ -1,0 +1,4 @@
+Source: https://github.com/google/fonts/tree/main/ofl/chonburi (Google Fonts)
+File: Chonburi-Regular.ttf
+Licence: SIL Open Font License 1.1 (see OFL.txt)
+Subset to Latin characters with fontTools (hinting removed) to keep the game download small. The font has no Reserved Font Name.

@@ -183,6 +183,8 @@ const STYLES := {
 	"firecracker_string": {"name": "Firecracker String", "rarity": "rare", "season": "lunar_new_year", "desc": "A string of firecrackers lands and they hop and pop one by one.",
 		"swatch": [Color("e8282e"), Color("ffcf3f"), Color("fff36b")]},
 	# World Cultures (WorldCultures).
+	"elephant_splash": {"name": "Trunk Spray", "rarity": "epic", "collection": "world_thailand", "desc": "A little elephant lands on their side and sprays a fountain of water from its trunk, for the water festival. SPLOOSH!",
+		"swatch": [Color("8a90a8"), Color("4ac8f0"), Color("ff8ab8")]},
 	"ddakji_flip": {"name": "Ddakji Flip", "rarity": "rare", "collection": "world_korea", "desc": "A folded paper tile slams down on their side so hard it flips right over. TTAK!",
 		"swatch": [Color("2a5ab8"), Color("e8342c"), Color("fbf7ee")]},
 	"hot_chili": {"name": "Hot Chili", "rarity": "rare", "collection": "world_mexico", "desc": "A fiery red chili lands on their side, steams, puffs flames and hops about. ¡PICA!",
@@ -266,6 +268,7 @@ const WORDS := {
 	"holi_colours": ["HOLI HAI!", Color("ffd23f")],
 	"hot_chili": ["¡PICA!", Color("ff6a1a")],
 	"ddakji_flip": ["TTAK!", Color("ffffff")],
+	"elephant_splash": ["SPLOOSH!", Color("6fd0ff")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -458,6 +461,7 @@ func _land() -> void:
 		"holi_colours": _splat_holi()
 		"hot_chili": _splat_chili()
 		"ddakji_flip": _splat_ddakji()
+		"elephant_splash": _splat_elephant()
 	var t := create_tween()
 	t.tween_interval(LINGER)
 	t.tween_callback(_fade_out)
@@ -2153,6 +2157,11 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_takraw(root)
 		"gamelan_gong":
 			_gong_frame(root)
+		"elephant_splash":
+			var toy := ToppersLibrary.create("topper_elephant")
+			toy.position = Vector3(0.0, -0.18, 0.0)
+			toy.scale = Vector3.ONE * 0.9
+			root.add_child(toy)
 		"ddakji_flip":
 			_part(root, _box(Vector3(0.34, 0.05, 0.34)), Color("2a5ab8"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.07, 0.3)
 			_part(root, _box(Vector3(0.24, 0.055, 0.04)), Color("1d3a8a"), Vector3(0.0, 0.002, 0.0), Vector3(0.0, PI / 4.0, 0.0), Vector3.ONE, 0.0, 0.3)
@@ -3426,3 +3435,15 @@ func _splat_ddakji() -> void:
 	wave.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.35)
 	wave.tween_callback(ring.queue_free)
 	_particles(target_local + Vector3(0.0, 0.08, 0.0), 12, _circle_mesh(0.03), [Color("fbf7ee"), Color("d8d0c0")], Vector2(1.0, 2.0), {"spread": 80.0})
+
+
+func _splat_elephant() -> void:
+	_rest_projectile(Basis(Vector3.UP, PI * 0.5 if target_local.z > 0.0 else -PI * 0.5), 0.18, 1.5)
+	# The trunk's tip (the Elephant topper is built turned three-quarters), raised a little.
+	var spout := target_local + Vector3(0.0, 0.45, 0.0) + _proj.basis * (Vector3(0.2, 0.0, 0.18) * 1.35)
+	for k in 3:
+		get_tree().create_timer(0.2 + k * 0.4).timeout.connect(func() -> void:
+			if is_inside_tree():
+				_particles(spout, 34, _circle_mesh(0.06), [Color("bfeeff"), Color("6fd0ff"), Color("ffffff")], Vector2(1.8, 2.8),
+					{"gravity": Vector3(0.0, -6.0, 0.0), "lifetime": 0.9, "spread": 22.0}))
+	_decal(Color(0.45, 0.8, 1.0, 0.5), 0.36, 8, 5, 0.2, Vector3(0.0, 0.0, 0.5 if target_local.z < 0.0 else -0.5), false, true)

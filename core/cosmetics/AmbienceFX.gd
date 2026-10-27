@@ -182,6 +182,9 @@ const STYLES := {
 	"ambience_turkey_stroll": {"name": "Turkey Stroll", "rarity": "common", "season": "thanksgiving", "desc": "Turkeys strut round your rim, pecking as they go, under falling leaves.",
 		"swatch": [Color("8a5a2a"), Color("c8341c"), Color("ffcf3f")]},
 	# World Cultures (WorldCultures).
+	"ambience_krathong_glow": {"name": "Krathong Glow", "rarity": "epic", "collection": "world_thailand",
+		"desc": "Flower lanterns with flickering candles float slowly round your rim while fireflies and little sky lanterns rise into the night.",
+		"swatch": [Color("ffd27a"), Color("ff8ab8"), Color("3f8a3a")]},
 	"ambience_silk_lanterns": {"name": "Silk Lights", "rarity": "epic", "collection": "world_korea",
 		"desc": "Blue-and-red silk lanterns float softly over your half, bobbing on the evening air while maple leaves drift down.",
 		"swatch": [Color("4a7aff"), Color("ff4a3a"), Color("f0c030")]},
@@ -458,6 +461,21 @@ func _ready() -> void:
 			_higantes()
 		"ambience_turkey_stroll":
 			_turkey_stroll()
+		"ambience_krathong_glow":
+			for i in (3 if reduced else 5):
+				var holder := Node3D.new()
+				holder.add_child(ToppersLibrary.create("topper_krathong"))
+				_actor(holder, _tick_krathong, {"offset": i * 3.1, "speed": 0.25})
+			# Paper sky lanterns rising slowly over the half.
+			for i in (3 if reduced else 6):
+				var lantern := PropKit.model("sky_lantern", [
+					PropKit.pt("ffb860|g1.6", ShapeKit.cylinder(0.13, 0.1, 0.3, 10), Vector3(0, 0.15, 0)),
+					PropKit.pt("ffd27a|g1.2", ShapeKit.cylinder(0.13, 0.13, 0.02, 10), Vector3(0, 0.3, 0), Vector3.ZERO, 0.0),
+					PropKit.pt("fff2b0|g2.4", ShapeKit.sphere(0.04, -1.0, 6), Vector3(0, 0.02, 0), Vector3.ZERO, 0.0),
+				])
+				_actor(lantern, _tick_sky_lantern, {"x": -3.6 + i * 1.45, "z": 0.8 + (i % 3) * 1.2, "phase": i * 0.9})
+			_fireflies()
+			_rising("dot", 10, 0.3, [Color("ffd27a"), Color("ffb860"), Color("ff9a4a")], 0.35)
 		"ambience_silk_lanterns":
 			for i in (4 if reduced else 6):
 				var lantern := PropKit.model("silk_lantern", [
@@ -3136,3 +3154,20 @@ func _papel_picado() -> void:
 			_actor(flag, _tick_pennant, {"phase": i * 0.9 + row * 1.7})
 	var petals := _fall("petal", false, 26, 0.22, [Color("ffb020"), Color("ff8a1f"), Color("ffc81f")], 0.5, Vector3(0.4, 0.0, 0.0), 220.0)
 	petals.position.y = 4.0
+
+
+func _tick_krathong(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var length := _rim_length()
+	var along := fposmod(t * float(actor["speed"]) + float(actor["offset"]), length + 2.0) - 1.0
+	_place_on_rim(node, along, true, 0.0)
+	node.scale = node.scale * (1.5 / PEOPLE_SCALE)
+	node.position.y += 0.03 * sin(t * 1.5 + float(actor["offset"]))
+
+
+## A sky lantern rising from low over the half to high above it, swaying, then starting again.
+func _tick_sky_lantern(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var u := fposmod(t * 0.07 + float(actor["phase"]) * 0.17, 1.0)
+	node.position = Vector3(float(actor["x"]) + sin(t * 0.6 + float(actor["phase"])) * 0.3, 1.2 + u * 3.6, float(actor["z"]))
+	node.scale = Vector3.ONE * (1.3 * clampf(minf(u, 1.0 - u) * 6.0, 0.0, 1.0))

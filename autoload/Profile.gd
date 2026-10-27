@@ -110,13 +110,15 @@ func record_share(platform: String) -> Dictionary:
 
 
 ## level: "region" | "province" | "city"; parent: the parent's code. Cached per session.
-func locations(level: String, parent := "") -> Array:
-	var key := level + "|" + parent
+func locations(level: String, parent := "", search := "") -> Array:
+	var key := level + "|" + parent + "|" + search
 	if _locations.has(key):
 		return _locations[key]
 	var query := "/api/locations?level=" + level
 	if parent != "":
 		query += "&parent=" + parent.uri_encode()
+	if search != "":
+		query += "&q=" + search.uri_encode()
 	var res := await api(HTTPClient.METHOD_GET, query, null, false)
 	if not res.ok:
 		return []

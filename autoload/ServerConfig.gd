@@ -13,6 +13,7 @@ const DEFAULTS := {
 	"season": null,
 	"google_login": false,  # Continue with Google is set up on the server (GoogleSignIn).
 	"steam_login": false,  # Continue with Steam is set up on the server (SteamApp).
+	"analytics": {"enabled": false},  # The tracking codes DS AXIS set (Analytics).
 	"store": {"google_play": false, "steam": false, "web": false},  # Which stores can sell now (Store).
 	"ads": {"enabled": true, "android_interstitial": ""},  # Ads after games on Android (Ads).
 }

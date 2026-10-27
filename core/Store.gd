@@ -207,7 +207,10 @@ static func buy_item(ui: UIRoot, category: String, slug: String) -> Dictionary:
 	if not native():  # The web provider's checkout (none yet).
 		var web_order: Dictionary = await ApiManager.store_order({"category": category, "slug": slug})
 		return await web_checkout.call(web_order.get("data", {}), ui) if web_order.ok else web_order
+	var cents := item_cents(category, slug)  # Before: once owned it's free.
 	var res := await _checkout({"category": category, "slug": slug})
+	if res.ok:
+		Analytics.purchase(category, slug, cents, str(res.data.get("order_id", "")))
 	_announce(ui, res, "")  # The screen says it's unlocked.
 	return res
 

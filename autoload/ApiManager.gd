@@ -51,6 +51,7 @@ func register(username: String, email: String, password: String, password_confir
 	}, false)
 	if res.ok:
 		_set_session(res.data.get("token", ""), res.data.get("user", {}))
+		Analytics.event("sign_up", {"method": "password"})
 	return res
 
 
@@ -63,6 +64,7 @@ func login(login_name: String, password: String) -> Dictionary:
 	}, false)
 	if res.ok:
 		_set_session(res.data.get("token", ""), res.data.get("user", {}))
+		Analytics.event("login", {"method": "password"})
 	return res
 
 
@@ -76,6 +78,7 @@ func google_exchange(code: String) -> Dictionary:
 	}, false)
 	if res.ok:
 		_set_session(res.data.get("token", ""), res.data.get("user", {}))
+		Analytics.event("sign_up" if bool(res.data.get("new_account", false)) else "login", {"method": "google"})
 	return res
 
 
@@ -103,6 +106,7 @@ func steam_sign_in(ticket: String, persona: String, create: bool) -> Dictionary:
 	}, false)
 	if res.ok:
 		_set_session(res.data.get("token", ""), res.data.get("user", {}))
+		Analytics.event("sign_up" if bool(res.data.get("new_account", false)) else "login", {"method": "steam"})
 	return res
 
 
@@ -301,7 +305,8 @@ func request(method: int, path: String, body: Variant = null, authenticated := t
 	http.accept_gzip = not OS.has_feature("web")
 	add_child(http)
 
-	var headers := PackedStringArray(["Accept: application/json"])
+	# The platform, for the server's usage history (App\Activity\ActivityLog).
+	var headers := PackedStringArray(["Accept: application/json", "X-Client-Platform: " + Analytics.platform()])
 	var payload := ""
 	if body != null:
 		headers.append("Content-Type: application/json")

@@ -47,6 +47,8 @@ const SECTIONS := [
 	["Data", [
 		"Philippine regions, provinces and towns from the PSA's Philippine Standard Geographic Code, "
 			+ "via the ph-locations package (MIT licence).",
+		"Regions, cities and towns of every other country from GeoNames (geonames.org), licensed under "
+			+ "Creative Commons Attribution 4.0 (CC BY 4.0).",
 	]],
 ]
 

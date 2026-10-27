@@ -33,6 +33,7 @@ const TAUNT_COOLDOWN := 3.0  ## Seconds between taunts (the server enforces the 
 const TIMEOUT_GRACE := 2.0  ## The server settles a turn only this long after its deadline.
 
 var kind := Kind.NONE
+var _started_msec := 0  # When this game started, for the minutes it took (analytics, usage history).
 var practice_level := SalpakanAI.Difficulty.MEDIUM  ## Last AI difficulty, for "Play again".
 var practice_mode := PowerupLibrary.MODE_SELECT     ## Last practice powerup mode, for "Play again".
 var ai_loadout: Dictionary = {}  ## The practice AI's look (AiLooks): a whole themed set, dressed up.
@@ -368,6 +369,8 @@ func join_match(id: int) -> Dictionary:
 
 ## Re-enter a match you're already part of (from the lobby's "Resume").
 func open_match(id: int) -> Dictionary:
+	if _started_msec == 0 or kind != Kind.ONLINE:
+		_started_msec = Time.get_ticks_msec()
 	return await _online_request(ApiManager.get_match.bind(id))
 
 
@@ -804,6 +807,11 @@ func _emit_finished(data: Dictionary) -> void:
 		_announce_status()
 		return
 	games_finished += 1
+	var minutes := roundi((Time.get_ticks_msec() - _started_msec) / 60000.0) if _started_msec > 0 else 0
+	if kind == Kind.PRACTICE:
+		Analytics.practice_finished(bool(info["you_won"]), minutes)  # Also the server's usage history.
+	else:
+		Analytics.event("match_end", {"mode": "online", "result": "win" if info["you_won"] else "loss", "minutes": minutes})
 	game_over.emit(info)
 	_announce_status()
 
@@ -929,6 +937,7 @@ func start_practice(level: SalpakanAI.Difficulty = SalpakanAI.Difficulty.MEDIUM,
 		mode = PowerupLibrary.MODE_RANDOM  # Guests are dealt their hand (GameOptions offers them On or Off).
 	leave()
 	kind = Kind.PRACTICE
+	_started_msec = Time.get_ticks_msec()
 	practice_level = level
 	practice_mode = mode
 	# The AI shows off a whole themed set. In browsers the UI warms its shaders first (prepare_practice

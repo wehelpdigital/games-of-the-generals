@@ -93,6 +93,7 @@ static func share_to(ui: UIRoot, platform: String, sent := Callable()) -> bool:
 		return false
 	if sent.is_valid():
 		sent.call()
+	Analytics.event("share", {"method": platform})
 	if not ApiManager.is_logged_in():
 		return true
 	var res: Dictionary = await Profile.record_share(platform)

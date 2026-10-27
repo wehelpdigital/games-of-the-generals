@@ -1,8 +1,10 @@
 class_name LocationPicker
 extends PanelContainer
 ## Hometown wizard for the local leaderboards: country (Philippines first), then region, province
-## and city/municipality from /api/locations, each with a search box. Players abroad type their
-## city. Saving calls Profile.set_location.
+## and city/municipality from /api/locations, each with a search box. Other countries go country,
+## region (state, province...) and city or town; a region with more towns than the list holds is
+## searched on the server, and "My town isn't listed" lets the player type it. Saving calls
+## Profile.set_location.
 ##
 ##     LocationPicker.open(ui, func() -> void: refresh())
 
@@ -20,9 +22,11 @@ const PROMPTS := {
 	"region": "Pick your region",
 	"province": "Pick your province",
 	"city": "Pick your city or municipality",
-	"abroad": "Type your city",
+	"abroad": "Type your city or town",
 }
+const PROMPTS_ABROAD := {"region": "Pick your state or region", "city": "Pick your city or town"}
 const LIST_LIMIT := 150
+const SERVER_LIST := 400  ## The most towns the server lists for a region abroad (the rest: search).
 
 var ui: UIRoot
 var on_saved := Callable()
@@ -38,6 +42,8 @@ var _city_field: LineEdit
 var _error: Label
 var _save: Button
 var _request := 0
+var _not_listed: Button  # Abroad: type a town that isn't listed.
+var _search_ticket := 0
 
 
 static func open(root: UIRoot, saved := Callable()) -> void:
@@ -77,8 +83,13 @@ func _ready() -> void:
 	_prompt.add_theme_font_override("font", AppTheme.heading_font())
 	box.add_child(_prompt)
 	_search = AppTheme.field("Search...")
-	_search.text_changed.connect(func(_text: String) -> void: _render_list())
+	_search.text_changed.connect(func(_text: String) -> void:
+		_render_list()
+		_search_server())
 	box.add_child(_search)
+	_not_listed = AppTheme.button("My town isn't listed", "Ghost", func() -> void: _go("abroad"), 42)
+	_not_listed.add_theme_font_size_override("font_size", 16)
+	box.add_child(_not_listed)
 	_city_field = AppTheme.field("City or town")
 	_city_field.text_changed.connect(func(_text: String) -> void: _update_save())
 	box.add_child(_city_field)
@@ -105,27 +116,42 @@ func _ready() -> void:
 	# Start from the current hometown when there is one.
 	var country := Profile.place("country")
 	_picked["country"] = country if not country.is_empty() else Profile.DEFAULT_COUNTRY
-	if str(_picked["country"].get("code", "PH")) != "PH":
+	if _abroad():
+		var region := Profile.place("region")
 		var city := Profile.place("city")
-		_city_field.text = str(city.get("name", ""))
-		_go("abroad")
+		if not region.is_empty():
+			_picked["region"] = region
+		if str(city.get("code", "")).begins_with("G"):  # A listed town: pick from its region again.
+			_picked["city"] = city
+			_go("city")
+		elif not city.is_empty():
+			_city_field.text = str(city.get("name", ""))
+			_go("abroad")
+		else:
+			_go("region")
 	else:
 		_go("region")
+
+
+func _abroad() -> bool:
+	return str(_picked.get("country", {}).get("code", "PH")) != "PH"
 
 
 func _go(step: String) -> void:
 	_step = step
 	_error.visible = false
 	_search.text = ""
-	_prompt.text = PROMPTS[step]
+	_prompt.text = PROMPTS_ABROAD.get(step, PROMPTS[step]) if _abroad() else PROMPTS[step]
 	_search.visible = step != "abroad"
 	_city_field.visible = step == "abroad"
+	_not_listed.visible = _abroad() and step in ["region", "city"]
 	_render_crumbs()
 	_options = []
 	_update_save()
 	if step == "abroad":
 		ProfileUi.clear(_list)
-		_list.add_child(ProfileUi.note("Local boards outside the Philippines group players by country and city."))
+		var where := str(_picked["region"]["name"]) if _picked.has("region") else str(_picked["country"]["name"])
+		_list.add_child(ProfileUi.note("Type your town in %s. Players who type the same town share its board." % where))
 		return
 	ProfileUi.clear(_list)
 	_list.add_child(ProfileUi.note("Loading..."))
@@ -133,10 +159,17 @@ func _go(step: String) -> void:
 	var ticket := _request
 	var parent := ""
 	match step:
+		"region":
+			parent = str(_picked["country"]["code"])
 		"province":
 			parent = str(_picked["region"]["code"])
 		"city":
-			parent = str(_picked["province"]["code"]) if _picked.has("province") else str(_picked["region"]["code"])
+			if _picked.has("province"):
+				parent = str(_picked["province"]["code"])
+			elif _picked.has("region"):
+				parent = str(_picked["region"]["code"])
+			else:
+				parent = str(_picked["country"]["code"])  # A country without regions: its towns.
 	var options := await Profile.locations(step, parent)
 	if ticket != _request or not is_inside_tree():
 		return
@@ -146,6 +179,12 @@ func _go(step: String) -> void:
 	if options.is_empty() and step == "province":
 		# Metro Manila has no provinces: its cities sit right under the region.
 		_go("city")
+		return
+	if options.is_empty() and step == "region" and _abroad():
+		_go("city")  # No regions listed here: straight to the towns.
+		return
+	if options.is_empty() and step == "city" and _abroad():
+		_go("abroad")  # No towns listed: type it.
 		return
 	_options = options
 	if options.is_empty():
@@ -207,11 +246,11 @@ func _pick(option: Dictionary) -> void:
 		"country":
 			for level: String in ["region", "province", "city"]:
 				_picked.erase(level)
-			_go("region" if str(option.get("code")) == "PH" else "abroad")
+			_go("region")
 		"region":
 			_picked.erase("province")
 			_picked.erase("city")
-			_go("province")
+			_go("city" if _abroad() else "province")
 		"province":
 			_picked.erase("city")
 			_go("city")
@@ -219,6 +258,29 @@ func _pick(option: Dictionary) -> void:
 			_render_crumbs()
 			_render_list()
 			_update_save()
+
+
+## Abroad, a region can have more towns than the list holds: a search past the list asks the server.
+func _search_server() -> void:
+	var query := _search.text.strip_edges()
+	if _step != "city" or not _abroad() or query.length() < 2 or _options.size() < SERVER_LIST:
+		return
+	_search_ticket += 1
+	var ticket := _search_ticket
+	await get_tree().create_timer(0.35).timeout  # Typing: wait for a pause.
+	if ticket != _search_ticket or not is_inside_tree():
+		return
+	var parent := str(_picked["region"]["code"]) if _picked.has("region") else str(_picked["country"]["code"])
+	var found := await Profile.locations("city", parent, query)
+	if ticket != _search_ticket or not is_inside_tree() or _step != "city":
+		return
+	var known := {}
+	for option: Variant in _options:
+		known[str((option as Dictionary).get("code", ""))] = true
+	for option: Variant in found:
+		if option is Dictionary and not known.has(str(option.get("code", ""))):
+			_options.append({"code": option.get("code"), "name": option.get("name")})
+	_render_list()
 
 
 func _update_save() -> void:
@@ -231,7 +293,9 @@ func _update_save() -> void:
 func _on_save() -> void:
 	var body := {"country": str(_picked["country"]["code"])}
 	if _step == "abroad":
-		body.merge({"region": null, "province": null, "city": _city_field.text.strip_edges()})
+		body.merge({"region": _picked["region"]["code"] if _picked.has("region") else null, "province": null, "city": _city_field.text.strip_edges()})
+	elif _abroad():
+		body.merge({"region": _picked["region"]["code"] if _picked.has("region") else null, "province": null, "city": _picked["city"]["code"]})
 	else:
 		body["region"] = _picked["region"]["code"]
 		body["province"] = _picked["province"]["code"] if _picked.has("province") else null

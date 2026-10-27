@@ -46,7 +46,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -54,7 +54,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -1800,6 +1800,43 @@ const THEMES := {
 			"tint_top": Color("26449a"), "tint_top_a": 0.25, "tint_bottom": Color("fbfaf6"),
 			"tint_bottom_a": 0.72, "accent": Color("d8283e"), "accent2": Color("26449a"),
 			"card": Color("fbfaf6"),
+		},
+	},
+	"emerald_isle": {
+		"name": "Emerald Isle",
+		"blurb": "Emerald green, heather and whitewash.",
+		"desc": "Field green and whitewash cream with heather purple, a red half-door and a gleam of gold, and an old rounded uncial hand for headlines.",
+		"rarity": "legendary", "collection": "world_ireland", "swatch": [Color("1f7a4a"), Color("fbf9ef"), Color("6a3a7a")],
+		"colors": {
+			"ink": Color("13261c"), "paper": Color("fbf9ef"), "surface": Color("ffffff"), "muted": Color("4a5a50"),
+			"line": Color("13261c"), "outline": Color("13261c"), "yellow": Color("e8b84a"), "red": Color("b8302a"),
+			"silver": Color("d4dcd2"), "focus": Color("1f7a4a"), "glow": Color("fbf9ef"), "title": Color("fbf9ef"),
+			"title_outline": Color("1a5a38"), "page": Color("eaf0e2"),
+		},
+		"buttons": {
+			"Primary": [Color("1f7a4a"), Color("ffffff")], "Secondary": [Color("6a3a7a"), Color("ffffff")],
+			"Accent": [Color("e8b84a"), Color("13261c")], "Success": [Color("2f8a5a"), Color("ffffff")],
+			"Danger": [Color("a8202a"), Color("ffffff")], "Ghost": [Color("fbf9ef"), Color("13261c")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "uncialantiqua/UncialAntiqua-Regular.ttf", "scale": 0.86},
+			"heading": {"path": FONTS + "manrope/Manrope-Variable.ttf", "wght": 800, "spacing": [-3, -2]},
+			"body": {"path": FONTS + "manrope/Manrope-Variable.ttf", "wght": 600, "spacing": [-2, -2]},
+		},
+		"shape": {
+			"button": "flat", "button_radius": 14, "button_border": 2, "button_line": Color("e8b84a"), "lip": 0,
+			"text_outline": 0, "button_shadow": [0.35, Vector2(0, 3), 4],
+			"card_radius": 20, "card_border": 3, "card_shadow": [0.3, Vector2(0, 8), 8], "shadow_color": Color("1a5a38"),
+			"row_radius": 14, "row_border": 2, "row_line": Color("cfe0cc"), "bar_radius": 16, "bar_border": 2,
+			"field_radius": 12, "field_border": 2, "pill_radius": 999, "pill_border": 2, "tip_radius": 12,
+			"title_outline": 12, "title_shadow": [0.5, 5],
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "ring", "plate_fill": Color("1f7a4a"), "plate_line": Color("e8b84a")},
+		"dashboard": {
+			"label": "Emerald Isle", "deco": "leaves",
+			"tint_top": Color("1f7a4a"), "tint_top_a": 0.3, "tint_bottom": Color("fbf9ef"),
+			"tint_bottom_a": 0.72, "accent": Color("1f7a4a"), "accent2": Color("6a3a7a"),
+			"card": Color("fbf9ef"),
 		},
 	},
 }

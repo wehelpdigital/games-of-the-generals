@@ -200,6 +200,9 @@ const BOARDS := {
 	"fb_world_netherlands": {"name": "Canal Spring", "theme": "world_netherlands",
 		"arena": "windmill_canal", "board": "board_delft_tiles", "territory": "territory_tulip_fields", "chip": "pieces_stroopwafel", "shape": "shape_cloud", "icons": "classic", "aura": "aura_wish_sparkles", "glow": "glow_rainbow", "trail": "trail_petals", "kill": "kill_tornado", "ambience": "ambience_windmill_breeze",
 		"toppers": ["topper_polder_mill", "topper_canal_house", "topper_wooden_clogs"]},
+	"fb_world_ireland": {"name": "Green Hills", "theme": "world_ireland",
+		"arena": "emerald_hills", "board": "board_aran_knit", "territory": "territory_green_patchwork", "chip": "pieces_green_marble", "shape": "shape_drum", "icons": "classic", "aura": "aura_music", "glow": "glow_meadow", "trail": "trail_ribbon_stars", "kill": "kill_wand_twinkle", "ambience": "ambience_sheep_stroll",
+		"toppers": ["topper_white_cottage", "topper_woolly_sheep", "topper_lighthouse"]},
 }
 
 

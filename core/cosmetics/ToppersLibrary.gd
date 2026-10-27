@@ -252,6 +252,12 @@ const STYLES := {
 		"swatch": [Color("a84a32"), Color("fbfaf6"), Color("1f4a3a")]},
 	"topper_wooden_clogs": {"name": "Wooden Clogs", "rarity": "rare", "kind": "object", "collection": "world_netherlands", "desc": "A pair of yellow painted clogs on a little bench, planted with red, yellow, pink and white tulips.",
 		"swatch": [Color("f2c03a"), Color("e8243a"), Color("4a9a3a")]},
+	"topper_white_cottage": {"name": "White Cottage", "rarity": "epic", "kind": "object", "collection": "world_ireland", "desc": "A long, low whitewashed cottage under a roped thatch, a red half-door, a turf stack, a little stone wall and smoke from the chimney.",
+		"swatch": [Color("f8f6ee"), Color("c8a060"), Color("c8302a")]},
+	"topper_woolly_sheep": {"name": "Woolly Sheep", "rarity": "rare", "kind": "object", "collection": "world_ireland", "desc": "A fluffy black-faced sheep with a blue mark on its fleece, grazing on a mossy rock.",
+		"swatch": [Color("f6f2e6"), Color("2a2428"), Color("3a6ad8")]},
+	"topper_lighthouse": {"name": "Lighthouse", "rarity": "rare", "kind": "object", "collection": "world_ireland", "desc": "A white lighthouse with red bands on a rock in the sea, its lamp glowing behind a little iron gallery.",
+		"swatch": [Color("fbfaf6"), Color("c8302a"), Color("3a7ab8")]},
 }
 
 const MAX_SLOTS := 9

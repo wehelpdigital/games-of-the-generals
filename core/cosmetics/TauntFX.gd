@@ -217,6 +217,8 @@ const STYLES := {
 		"swatch": [Color("c8843a"), Color("fbfbf6"), Color("8a4a1e")]},
 	"clog_clomp": {"name": "Clog Clomp", "rarity": "rare", "collection": "world_netherlands", "desc": "A big yellow wooden clog lands on their side and stomps three times, shaking tulip petals loose. KLOMP!",
 		"swatch": [Color("f2c03a"), Color("5a3a24"), Color("e8243a")]},
+	"hurley_whack": {"name": "Hurley Whack", "rarity": "rare", "collection": "world_ireland", "desc": "A leather ball drops onto their side and a hurley swings in from nowhere and whacks it away across the board. WHACK!",
+		"swatch": [Color("f2ece0"), Color("c8a068"), Color("1f7a4a")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -293,6 +295,7 @@ const WORDS := {
 	"bowled_out": ["HOWZAT!", Color("ffffff")],
 	"pretzel_bounce": ["BOING!", Color("f0c060")],
 	"clog_clomp": ["KLOMP!", Color("f2c03a")],
+	"hurley_whack": ["WHACK!", Color("ffffff")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -488,6 +491,7 @@ func _land() -> void:
 		"elephant_splash": _splat_elephant()
 		"hat_frisbee": _splat_hat()
 		"dragon_dance": _splat_dragon_dance()
+		"hurley_whack": _splat_hurley()
 		"clog_clomp": _splat_clog()
 		"pretzel_bounce": _splat_pretzel()
 		"bowled_out": _splat_bowled()
@@ -2214,6 +2218,10 @@ func _build_more(root: Node3D, slug: String) -> void:
 				var ang := TAU * k / 5.0
 				_part(root, _sphere(0.022), Color("e8243a"), Vector3(0.12 + cos(ang) * 0.03, 0.07 + sin(ang) * 0.03, 0.105), Vector3.ZERO, Vector3(1.0, 1.0, 0.4), 0.0, 0.3)
 			_part(root, _sphere(0.016), Color("2a5ab0"), Vector3(0.12, 0.07, 0.11), Vector3.ZERO, Vector3(1.0, 1.0, 0.4), 0.0, 0.3)
+		"hurley_whack":
+			_part(root, _sphere(0.11), Color("f2ece0"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.08, 0.5)
+			_part(root, _torus(0.105, 0.125), Color("c8402a"), Vector3.ZERO, Vector3(PI * 0.5, 0.0, 0.0), Vector3(1.0, 1.0, 0.6), 0.0, 0.4)
+			_part(root, _torus(0.105, 0.125), Color("c8402a"), Vector3.ZERO, Vector3(0.0, 0.0, PI * 0.5), Vector3(1.0, 1.0, 0.6), 0.0, 0.4)
 		"dragon_dance":
 			_dragon_head(root)
 		"hat_frisbee":
@@ -3738,3 +3746,35 @@ func _splat_clog() -> void:
 				wave.tween_property(ring, "scale", Vector3(2.6, 1.0, 2.6), 0.35).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 				wave.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.35)
 				wave.tween_callback(ring.queue_free))
+
+
+## Hurley whack: the ball lands, a hurley swings in from the side and whacks it rolling away.
+func _splat_hurley() -> void:
+	var side := 1.0 if _rng.randf() < 0.5 else -1.0
+	_rest_projectile(Basis.IDENTITY, 0.16, 1.4)
+	var pivot := Node3D.new()
+	pivot.position = target_local + Vector3(side * 0.55, 1.05, 0.0)
+	add_child(pivot)
+	_keep.append(pivot)
+	var stick := Node3D.new()
+	pivot.add_child(stick)
+	_part(stick, _cyl(0.025, 0.03, 0.62), Color("d8b07a"), Vector3(0.0, -0.31, 0.0), Vector3.ZERO, Vector3.ONE, 1.08, 0.4)
+	_part(stick, _box(Vector3(0.05, 0.08, 0.04)), Color("1f7a4a"), Vector3(0.0, -0.05, 0.0), Vector3.ZERO, Vector3.ONE, 1.1, 0.4)
+	_part(stick, _sphere(0.12), Color("d8b07a"), Vector3(-side * 0.06, -0.72, 0.0), Vector3.ZERO, Vector3(1.4, 0.95, 0.35), 1.06, 0.4)
+	_part(stick, _box(Vector3(0.26, 0.03, 0.05)), Color("c8402a"), Vector3(-side * 0.06, -0.66, 0.0), Vector3.ZERO, Vector3.ONE, 0.0, 0.3)
+	pivot.rotation.z = side * 1.1
+	_pop_up(pivot, 0.0)
+	var swing := create_tween()
+	swing.tween_interval(0.2)
+	swing.tween_property(pivot, "rotation:z", -side * 0.7, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	swing.tween_property(pivot, "rotation:z", -side * 0.45, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var away := target_local + Vector3(-side * 1.2, 0.16, _rng.randf_range(-0.3, 0.3))
+	var roll := create_tween()
+	roll.tween_interval(0.33)
+	roll.tween_property(_proj, "position:x", away.x, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	roll.parallel().tween_property(_proj, "position:z", away.z, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	roll.parallel().tween_property(_proj, "rotation:z", side * TAU * 1.5, 0.45)
+	get_tree().create_timer(0.34).timeout.connect(func() -> void:
+		if is_inside_tree():
+			_particles(target_local + Vector3(0.0, 0.2, 0.0), 16, _star_mesh(0.06), [Color("ffffff"), Color("ffd23f")], Vector2(1.0, 2.2), {"spin": 360.0, "lifetime": 0.7})
+			_particles(target_local + Vector3(0.0, 0.08, 0.0), 12, _circle_mesh(0.03), [Color("5aa84a"), Color("8ac85a"), Color("a88a5a")], Vector2(0.8, 1.6), {"spread": 75.0}))

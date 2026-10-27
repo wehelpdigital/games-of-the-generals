@@ -661,6 +661,16 @@ const ARENAS := {
 		"ground": {"pattern": 14, "a": Color("b0604a"), "b": Color("9a5440"), "c": Color("5a3a2e"), "glow": Color("e8e0d0")},
 		"particles": "",
 	},
+	"emerald_hills": {
+		"name": "Emerald Hills", "rarity": "legendary", "collection": "world_ireland",
+		"desc": "Green fields crossed by grey dry-stone walls round a little stone yard: whitewashed cottages under deep thatch with red half-doors and turf stacks, sheep grazing, wind-bent hawthorns, a stream under a stone bridge, and beyond, green hills, sea cliffs and a lighthouse on a headland over the Atlantic.",
+		"swatch": [Color("5aa84a"), Color("f8f6ee"), Color("3a7ab8")],
+		"sky": [Color("6aa0d8"), Color("eef2e8"), Color("b8d0a8")], "ambient": Color("eef2ea"), "ambient_energy": 0.64,
+		"light": Color("fff8ee"), "light_energy": 0.22,
+		"fog": Color("e4ece4"), "fog_range": Vector2(55.0, 170.0),
+		"ground": {"pattern": 2, "a": Color("62aa48"), "b": Color("54983e"), "c": Color("fff8e0"), "scale": 0.6},
+		"particles": "",
+	},
 }
 
 

@@ -28,6 +28,7 @@ const RECIPES := {
 	"village_green": "_village_green",
 	"timber_square": "_timber_square",
 	"windmill_canal": "_windmill_canal",
+	"emerald_hills": "_emerald_hills",
 }
 
 
@@ -3023,3 +3024,138 @@ static func _windmill_canal(a: Arena3D) -> void:
 	for k in 10:
 		cypress(a, Vector3(-60.0 + k * 13.0, 0, -100.0), a._rng.randf_range(7.0, 9.0), poplar, trunk)
 	far_hills(a, [a._toon("wc_far_a", Color("8ab868"), 0.0), a._toon("wc_far_b", Color("9ac078"), 0.0)], 12, 110.0, 125.0, 3.0, 5.0)
+
+
+## A dry-stone wall from `p0` to `p1` (ground points): two courses of grey stones and a capping row,
+## about a metre high.
+static func stone_wall(a: Arena3D, p0: Vector3, p1: Vector3, stones: Array) -> void:
+	var length := p0.distance_to(p1)
+	var dir := (p1 - p0).normalized()
+	var yaw := atan2(dir.x, dir.z)
+	var count := maxi(2, int(length / 0.85))
+	for k in count:
+		var at := p0.lerp(p1, (k + 0.5) / count)
+		for row in 3:
+			var size := Vector3(0.5, 0.32, 0.62) * a._rng.randf_range(0.85, 1.15) if row < 2 else Vector3(0.45, 0.22, 0.4)
+			var off := dir * (0.42 if row == 1 else 0.0) + Vector3(0, GROUND_Y + 0.25 + row * 0.36, 0)
+			a._put(stones[(k + row) % stones.size()], ball(), at + off, yaw + a._rng.randf_range(-0.3, 0.3), size)
+
+
+## A whitewashed Irish cottage facing along `yaw`: long and low under a deep thatch, a red half-door,
+## small deep-set windows with red frames, a chimney at each gable and a stack of turf beside it.
+static func irish_cottage(a: Arena3D, at: Vector3, yaw: float, keys: Dictionary) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var w := 9.0
+	var d := 4.4
+	var front := d * 0.5
+	a._put(keys["white"], a._box(Vector3(w, 2.8, d)), at + Vector3(0, GROUND_Y + 1.4, 0), yaw)
+	a._put(keys["thatch"], roof(w * 0.5 + 0.45, front + 0.6, [[0.3, 0.7], [0.8, 1.6], [front + 0.6, 2.5]]), at + Vector3(0, GROUND_Y + 2.6, 0), yaw)
+	a._put(keys["thatch_dark"], a._box(Vector3(w - d + 0.4, 0.3, 0.5)), at + Vector3(0, GROUND_Y + 5.1, 0), yaw)
+	for k in 6:
+		a._put(keys["rope"], a._box(Vector3(w + 0.6, 0.05, 0.05)), a._at(at, hf, hs, Vector3(0, 2.75 + k * 0.38, front + 0.3 - k * 0.42)), yaw, Vector3.ONE, Vector3(-0.85, 0, 0))
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["white"], a._box(Vector3(0.9, 1.6, 0.9)), at + hs * side * (w * 0.5 - 0.45) + Vector3(0, GROUND_Y + 4.7, 0), yaw)
+		a._put(keys["dark"], a._box(Vector3(0.95, 0.2, 0.95)), at + hs * side * (w * 0.5 - 0.45) + Vector3(0, GROUND_Y + 5.55, 0), yaw)
+		var wx := side * w * 0.27
+		a._put(keys["red"], a._box(Vector3(1.0, 1.0, 0.12)), a._at(at, hf, hs, Vector3(wx, 1.5, front + 0.02)), yaw)
+		a._put(keys["glass"], a._box(Vector3(0.75, 0.75, 0.14)), a._at(at, hf, hs, Vector3(wx, 1.5, front + 0.03)), yaw)
+		a._put(keys["white"], a._box(Vector3(0.07, 0.75, 0.16)), a._at(at, hf, hs, Vector3(wx, 1.5, front + 0.04)), yaw)
+	a._put(keys["red"], a._box(Vector3(1.0, 1.0, 0.14)), a._at(at, hf, hs, Vector3(-0.6, 0.5, front + 0.03)), yaw)
+	a._put(keys["glass"], a._box(Vector3(1.0, 1.0, 0.12)), a._at(at, hf, hs, Vector3(-0.6, 1.5, front + 0.01)), yaw)
+	a._put(keys["turf"], a._box(Vector3(1.6, 1.1, 1.2)), a._at(at, hf, hs, Vector3(w * 0.5 + 1.3, 0.55, 0.8)), yaw + 0.2)
+	a._put(keys["turf"], a._cyl(0.0, 1.0, 0.7, 6), a._at(at, hf, hs, Vector3(w * 0.5 + 1.3, 1.45, 0.8)), yaw + 0.2)
+
+
+## A woolly sheep facing `yaw`: a fleece of white puffs, a black face and legs, a blue mark.
+static func field_sheep(a: Arena3D, at: Vector3, yaw: float, s: float, keys: Dictionary) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var base := at + Vector3(0, GROUND_Y, 0)
+	for k in 4:
+		a._put(keys["face"], a._cyl(0.06 * s, 0.06 * s, 0.5 * s, 4), base + turn * Vector3((k % 2 - 0.5) * 0.4, 0.25, (k / 2 - 0.5) * 0.7) * s)
+	a._put(keys["wool"], a._bead(0.55 * s), base + turn * Vector3(0, 0.75, 0) * s, yaw, Vector3(0.95, 0.8, 1.3))
+	a._put(keys["wool"], a._bead(0.3 * s), base + turn * Vector3(0.18, 1.0, -0.2) * s)
+	a._put(keys["wool"], a._bead(0.3 * s), base + turn * Vector3(-0.18, 1.0, 0.15) * s)
+	a._put(keys["face"], a._bead(0.22 * s), base + turn * Vector3(0, 0.9, 0.72) * s, yaw, Vector3(0.85, 1.0, 1.25))
+	if a._rng.randf() < 0.6:
+		a._put(keys["mark"], a._bead(0.16 * s), base + turn * Vector3(0, 1.17, -0.25) * s, 0.0, Vector3(1.4, 0.35, 1.0))
+
+
+# --- Emerald Hills (Ireland) ----------------------------------------------------------------------
+
+static func _emerald_hills(a: Arena3D) -> void:
+	# Green fields crossed by grey dry-stone walls round a little stone yard: whitewashed cottages
+	# under deep thatch with red half-doors and turf stacks, sheep with paint marks grazing, wind-bent
+	# hawthorns, a stream under a stone bridge, and beyond, green hills, sea cliffs and a lighthouse on
+	# a headland above the blue Atlantic.
+	var keys := {"white": a._toon("eh_white", Color("f8f6ee"), 0.06), "thatch": a._toon("eh_thatch", Color("c8a060"), 0.06),
+		"thatch_dark": a._toon("eh_thatch_dark", Color("a8844a"), 0.05), "rope": a._toon("eh_rope", Color("8a6a3a"), 0.0),
+		"dark": a._toon("eh_dark", Color("3a3438"), 0.03), "red": a._toon("eh_red", Color("c8302a"), 0.03),
+		"glass": a._toon("eh_glass", Color("2a2a34"), 0.0), "turf": a._toon("eh_turf", Color("4a3424"), 0.04)}
+	var stones := [a._toon("eh_stone_a", Color("9a9a92"), 0.05), a._toon("eh_stone_b", Color("b0aea4"), 0.05), a._toon("eh_stone_c", Color("848480"), 0.05)]
+	# A stone wall round the yard behind the table, open toward you.
+	var flag := a._toon("eh_flags", Color("a8a89c"), 0.0)
+	for k in 26:
+		var ang := TAU * k / 26.0 + 0.1
+		a._put(flag, a._cyl(0.75, 0.8, 0.03, 7), Vector3(cos(ang) * 10.3, GROUND_Y + 0.016, sin(ang) * 10.3), a._rng.randf() * TAU, Vector3(1.0, 1.0, 0.75))
+	for k in 16:
+		var a0 := PI * 0.95 + k * PI * 1.1 / 16.0
+		var a1 := PI * 0.95 + (k + 1) * PI * 1.1 / 16.0
+		stone_wall(a, Vector3(cos(a0), 0, sin(a0)) * 15.5, Vector3(cos(a1), 0, sin(a1)) * 15.5, stones)
+	# Field walls running away across the land.
+	for wall: Array in [[Vector3(-16.0, 0, -6.0), Vector3(-34.0, 0, -2.0)], [Vector3(16.0, 0, -6.0), Vector3(36.0, 0, -12.0)], [Vector3(-8.0, 0, -15.0), Vector3(-14.0, 0, -44.0)],
+			[Vector3(8.0, 0, -15.0), Vector3(18.0, 0, -42.0)], [Vector3(-14.0, 0, -30.0), Vector3(-40.0, 0, -34.0)], [Vector3(14.0, 0, -28.0), Vector3(40.0, 0, -30.0)],
+			[Vector3(-30.0, 0, 4.0), Vector3(-40.0, 0, -20.0)], [Vector3(30.0, 0, 4.0), Vector3(42.0, 0, -14.0)]]:
+		stone_wall(a, wall[0], wall[1], stones)
+	# Cottages, turf and sheep.
+	for at: Vector3 in [Vector3(-12.0, 0, -24.0), Vector3(22.0, 0, -18.0), Vector3(-25.0, 0, -6.0)]:
+		irish_cottage(a, at, atan2(at.x, at.z), keys)
+	var sheep := {"wool": a._toon("eh_wool", Color("f6f2e6"), 0.04), "face": a._toon("eh_face", Color("2a2428"), 0.03), "mark": a._toon("eh_mark", Color("3a6ad8"), 0.0)}
+	for k in 18:
+		var at := Vector3(a._rng.randf_range(-40.0, 40.0), 0, a._rng.randf_range(-50.0, -14.0))
+		if absf(at.x) < 6.0 and at.z > -20.0:
+			continue
+		field_sheep(a, at, a._rng.randf() * TAU, a._rng.randf_range(1.0, 1.25), sheep)
+	for at: Vector3 in [Vector3(-18.0, 0, 3.0), Vector3(19.0, 0, 2.0), Vector3(-15.5, 0, 6.5)]:
+		field_sheep(a, at, a._rng.randf() * TAU, 1.2, sheep)
+	# Wind-bent hawthorns.
+	var bark := a._toon("eh_bark", Color("5a4430"), 0.04)
+	var haw := [a._toon("eh_haw_a", Color("4a8a3a"), 0.05), a._toon("eh_haw_b", Color("5f9a44"), 0.05)]
+	for at: Vector3 in [Vector3(-20.0, 0, -14.0), Vector3(25.0, 0, -6.0), Vector3(4.0, 0, -36.0), Vector3(-34.0, 0, -26.0), Vector3(34.0, 0, -36.0)]:
+		var base := at + Vector3(0, GROUND_Y, 0)
+		a._put(bark, a._tube([base, base + Vector3(0.6, 1.4, 0.1), base + Vector3(1.6, 2.4, 0.2)], 0.3, 5, 0.6), Vector3.ZERO)
+		a._put(haw[0], ball(), base + Vector3(1.9, 2.8, 0.2), 0.0, Vector3(2.4, 1.0, 1.6))
+		a._put(haw[1], ball(), base + Vector3(0.9, 2.6, 0.0), 0.0, Vector3(1.4, 0.8, 1.2))
+	# A stream winding in from the hills under a little stone bridge.
+	var water := a._toon("eh_water", Color("5aa0c0"), 0.0)
+	var stream: Array = []
+	for i in 12:
+		var z := lerpf(-70.0, 8.0, i / 11.0)
+		stream.append(Vector3(-36.0 + 6.0 * sin(z * 0.08) + (z + 70.0) * 0.08, 0.0, z))
+	a._put(water, a._tube(stream, 1.6, 6), Vector3(0, GROUND_Y + 0.03, 0), 0.0, Vector3(1.0, 0.03, 1.0))
+	var bridge_z := -16.0
+	hump_bridge(a, Vector3(-36.0 + 6.0 * sin(bridge_z * 0.08) + (bridge_z + 70.0) * 0.08, 0, bridge_z), 0.0, 6.0, 2.6, stones[1], stones[0])
+	# Green hills, sea cliffs, the sea and a lighthouse on the headland.
+	var hills := [a._toon("eh_hill_a", Color("4a9a44"), 0.0), a._toon("eh_hill_b", Color("5aaa4c"), 0.0), a._toon("eh_hill_c", Color("6ab858"), 0.0)]
+	for k in 7:
+		var x := -70.0 + k * 18.0 + a._rng.randf_range(-4.0, 4.0)
+		if x > 22.0:
+			continue
+		a._put(hills[k % hills.size()], ball(), Vector3(x, GROUND_Y - 4.0, -64.0 - a._rng.randf_range(0.0, 10.0)), 0.0, Vector3(16.0, 10.0, 12.0))
+	a._put(a._toon("eh_sea", Color("3a7ab8"), 0.0), a._box(Vector3(170.0, 0.1, 150.0)), Vector3(95.0, GROUND_Y + 0.04, -125.0))
+	var cliff := a._toon("eh_cliff", Color("8a8278"), 0.05)
+	var turf_top := a._toon("eh_cliff_top", Color("5aa84a"), 0.04)
+	for k in 6:
+		var at := Vector3(26.0 + k * 9.0, 0, -52.0 + k * 3.0 - (k % 2) * 4.0)
+		a._put(cliff, a._box(Vector3(9.6, 5.0, 8.0)), at + Vector3(0, GROUND_Y + 1.2, 0), 0.3 + k * 0.1)
+		a._put(turf_top, a._box(Vector3(9.8, 0.6, 8.2)), at + Vector3(0, GROUND_Y + 3.9, 0), 0.3 + k * 0.1)
+	for at: Vector3 in [Vector3(58.0, 0, -74.0), Vector3(70.0, 0, -66.0)]:
+		a._put(cliff, a._cyl(1.6, 3.0, 9.0, 6), at + Vector3(0, GROUND_Y + 2.5, 0))
+		a._put(turf_top, a._cyl(1.7, 1.7, 0.4, 6), at + Vector3(0, GROUND_Y + 7.1, 0))
+	var head := Vector3(30.0, 0, -50.0)
+	a._put(keys["white"], a._cyl(0.9, 1.3, 6.0, 10), head + Vector3(0, GROUND_Y + 7.0, 0))
+	a._put(keys["red"], a._cyl(1.05, 1.15, 1.2, 10), head + Vector3(0, GROUND_Y + 7.2, 0))
+	a._put(keys["dark"], a._cyl(1.3, 1.3, 0.2, 10), head + Vector3(0, GROUND_Y + 10.1, 0))
+	a._put(a._glow("eh_lamp", Color("fff2b0"), 1.6), a._cyl(0.7, 0.7, 1.0, 8), head + Vector3(0, GROUND_Y + 10.7, 0))
+	a._put(keys["dark"], a._cyl(0.0, 0.9, 0.8, 8), head + Vector3(0, GROUND_Y + 11.6, 0))
+	far_hills(a, [hills[0], hills[1]], 8, 90.0, 105.0, 8.0, 12.0, true)

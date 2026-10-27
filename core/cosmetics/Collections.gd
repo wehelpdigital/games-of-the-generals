@@ -94,6 +94,8 @@ const LIST := {
 		"blurb": "Germany: a market square of half-timbered houses under steep red roofs, dark fir forests, folk-painted flowers, a cuckoo clock, pretzels and a toy train."},
 	"world_netherlands": {"name": "Tulips & Windmills", "color": Color("d8283e"),
 		"blurb": "The Netherlands: tall gabled canal houses and bicycles by the water, windmills over striped tulip fields, Delft-blue tiles, clogs and wheels of cheese."},
+	"world_ireland": {"name": "Stone Walls & Sheep", "color": Color("1f7a4a"),
+		"blurb": "Ireland: green fields crossed by dry-stone walls, whitewashed cottages under thatch, sheep on the hills, sea cliffs and a lighthouse, Aran knits and a fiddle reel."},
 	# General looks.
 	"sakura_blossom": {"name": "Cherry Blossom", "color": Color("ff7ab0"),
 		"blurb": "Blossom gardens, paper lanterns and pink petals on the breeze."},

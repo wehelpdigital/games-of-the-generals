@@ -657,6 +657,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("16285e")],
 		"sky_top": Color("6aa0e0"), "sky_horizon": Color("eef4fa"), "ambient": Color("eef0f4"),
 	},
+	"board_aran_knit": {
+		"name": "Aran Knit", "rarity": "epic", "collection": "world_ireland", "desc": "Cream wool knitted with rope cables, diamonds with bobbles, honeycomb columns and purl ribs, on a mossy tweed frame.",
+		"swatch": [Color("f2ead6"), Color("c8b894"), Color("4a6a4a")],
+		"frame": Color("4a6a4a"), "bed": Color("2a3a2a"), "tile_a": Color("f2ead6"), "tile_b": Color("ece2cc"),
+		"divider": Color("e8b84a"), "glow": 0.0, "tile_pattern": "aran", "tile_shine": 0.0,
+		"pattern_colors": [Color("a08a62"), Color("fffcf4"), Color("f8f2e4")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("2a3a2a")],
+		"sky_top": Color("7aaad8"), "sky_horizon": Color("eef2e8"), "ambient": Color("eef2ea"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1115,6 +1124,12 @@ const TERRITORIES := {
 		"swatch": [Color("e8243a"), Color("ffd23f"), Color("4a9a3a")],
 		"tile_a": Color("dcecc4"), "tile_b": Color("d4e6ba"), "pattern": "tulips",
 		"pattern_colors": [Color("e8243a"), Color("ffd23f"), Color("ff7ab0"), Color("4a9a3a"), Color("8a4ad6")],
+	},
+	"territory_green_patchwork": {
+		"name": "Stone Fields", "rarity": "rare", "collection": "world_ireland", "desc": "Fields in every green, and one of barley, divided by grey dry-stone walls, with white sheep dotted about.",
+		"swatch": [Color("5aa84a"), Color("9a9a92"), Color("f6f2e6")],
+		"tile_a": Color("5aa84a"), "tile_b": Color("54a046"), "pattern": "stone_fields",
+		"pattern_colors": [Color("3f8a3a"), Color("7ac05a"), Color("a0a098"), Color("d8c870")],
 	},
 }
 
@@ -1745,6 +1760,14 @@ const PIECE_SKINS := {
 			"pattern": "waffle", "pattern_colors": [Color("a8682a")]},
 		"black": {"body": Color("5a2e1c"), "base": Color("f2b82a"), "ink": Color("f2b82a"), "label": Color("ffffff"), "label_outline": Color("1a0a04"), "shine": 0.6,
 			"pattern": "waffle", "pattern_colors": [Color("32180c")]},
+	},
+	"pieces_green_marble": {
+		"name": "Green Marble", "rarity": "epic", "collection": "world_ireland", "desc": "Polished green marble with cloudy greens and winding dark veins, pale or deep.",
+		"swatch": [Color("a8d0a0"), Color("1f5a38"), Color("0e2a1a"), Color("e8b84a")],
+		"white": {"body": Color("b8dcb0"), "base": Color("e8b84a"), "ink": Color("1f5a38"), "label": Color("0e2a1a"), "label_outline": Color("ffffff"), "shine": 0.85,
+			"pattern": "serpentine", "pattern_colors": [Color("2f6a44"), Color("8ac08a")]},
+		"black": {"body": Color("1f5a38"), "base": Color("e8b84a"), "ink": Color("e8b84a"), "label": Color("ffffff"), "label_outline": Color("061a0e"), "shine": 0.85,
+			"pattern": "serpentine", "pattern_colors": [Color("0a2a16"), Color("3a7a50")]},
 	},
 }
 

@@ -10,10 +10,10 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft"]
+	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
 	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine"]
 const HALF: Array = []
 
 
@@ -1128,3 +1128,67 @@ static func _px_waffle(u: float, v: float, _x: int, _y: int) -> int:
 		return L._px(1, 0.85 + groove * 2.0)
 	var lit := (0.5 - fa) * 0.35 + (0.5 - fb) * 0.1
 	return L._px(0, 0.98 + lit)
+
+
+# --- Ireland --------------------------------------------------------------------------------------
+
+# Aran knit: cream wool with a twisted rope cable down the middle (or a diamond with bobbles inside),
+# honeycomb columns either side and purl ribs, shaded like raised stitches.
+static func _tile_aran(c: PackedStringArray, _cols: Array, cx: int, _cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	var shade := c[1]
+	var light := c[2]
+	var yarn := c[3]
+	for x: float in [20.0, 108.0]:
+		s += F.line("M%s 6 V122" % F.f(x), shade, 3.0, "stroke-opacity=\"0.55\"")
+	for side: float in [-1.0, 1.0]:
+		var cx0 := 64.0 + side * 30.0
+		for k in 7:
+			var y := 10.0 + k * 18.0
+			var d := "M%s %s L %s %s L %s %s L %s %s Z" % [F.f(cx0), F.f(y - 9.0), F.f(cx0 + 7.0), F.f(y), F.f(cx0), F.f(y + 9.0), F.f(cx0 - 7.0), F.f(y)]
+			s += F.path(d, yarn) + F.line(d, shade, 1.6)
+			s += F.circle(Vector2(cx0 - 1.5, y - 2.0), 1.6, light)
+	if cx % 2 == 0:
+		for k in 8:
+			var y := 6.0 + k * 16.0
+			s += F.ellipse(Vector2(64, y), Vector2(13, 7.5), yarn, 0.0, -35.0, "stroke=\"%s\" stroke-width=\"2\"" % shade)
+			s += F.ellipse(Vector2(60, y - 2), Vector2(6, 2.2), light, 0.0, -35.0, "fill-opacity=\"0.8\"")
+	else:
+		var d := "M64 10 L 82 40 L 64 70 L 46 40 Z M64 70 L 82 100 L 64 130 L 46 100 Z"
+		s += F.line(d, shade, 8.0) + F.line(d, yarn, 5.0)
+		for p: Vector2 in [Vector2(64, 40), Vector2(64, 100)]:
+			s += F.circle(p, 6.0, yarn, 0.0, "stroke=\"%s\" stroke-width=\"2\"" % shade) + F.circle(p + Vector2(-2, -2), 2.0, light)
+	return s
+
+
+# Green patchwork: fields in different greens (and one of barley) seen from above, divided by grey
+# dry-stone walls, with white sheep dotted about.
+static func _px_stone_fields(u: float, v: float, _x: int, _y: int) -> int:
+	L._voronoi(u, v, 4, 83, 0.85)
+	var gap := L._vd2 - L._vd1
+	if gap < 0.045:
+		var stone := L._h(int(u * 90.0), int(v * 90.0))
+		return L._px(3, 0.85 + 0.3 * stone)
+	if gap < 0.06:
+		return L._px(6, 0.7)
+	var field := int(L._h(L._vid, 5) * 7.0)
+	var slot: int = [0, 1, 2, 0, 1, 4, 2][field]
+	var sheep_at := Vector2(L._h(L._vid, 9) - 0.5, L._h(L._vid, 13) - 0.5) * 0.5
+	if L._h(L._vid, 21) < 0.6 and (L._voff - sheep_at).length() < 0.06:
+		return L._px(7, 1.0)
+	var furrow := 0.96 + 0.06 * sin((u * cos(L._vid * 1.3) + v * sin(L._vid * 1.3)) * 140.0)
+	return L._px(slot, furrow)
+
+
+# Green marble: serpentine stone with soft cloudy greens and dark winding veins.
+static func _px_serpentine(u: float, v: float, _x: int, _y: int) -> int:
+	var warp := L._fbm(u, v, 3, 4, 31)
+	var band := fposmod((u * 0.7 + v * 0.3) * 4.0 + warp * 3.0, 1.0)
+	var cloud := L._fbm(u, v, 5, 3, 7)
+	if absf(band - 0.5) < 0.035:
+		return L._px(1, 0.95 + 0.1 * cloud)
+	if absf(band - 0.2) < 0.012:
+		return L._px(1, 1.1)
+	if cloud > 0.6:
+		return L._px(2, 0.95 + 0.1 * cloud)
+	return L._px(0, 0.92 + 0.16 * cloud)

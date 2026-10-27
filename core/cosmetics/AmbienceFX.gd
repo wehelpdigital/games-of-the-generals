@@ -233,6 +233,9 @@ const STYLES := {
 	"ambience_windmill_breeze": {"name": "Windmill Breeze", "rarity": "epic", "collection": "world_netherlands",
 		"desc": "Little windmills at the corners of your half turn their sails in the breeze while tulip petals in every colour blow across.",
 		"swatch": [Color("6a6a62"), Color("e8e2d4"), Color("e8243a"), Color("ffd23f")]},
+	"ambience_sheep_stroll": {"name": "Sheep Stroll", "rarity": "epic", "collection": "world_ireland",
+		"desc": "Woolly sheep with black faces wander round the edge of your half, stopping to graze, while clover leaves blow past.",
+		"swatch": [Color("f6f2e6"), Color("2a2428"), Color("5aa84a")]},
 }
 
 
@@ -497,6 +500,8 @@ func _ready() -> void:
 			_toy_railway()
 		"ambience_windmill_breeze":
 			_windmill_breeze()
+		"ambience_sheep_stroll":
+			_sheep_stroll()
 		"ambience_plum_snow":
 			var plum := _fall("petal", false, 40, 0.24, [Color("ffd6e2"), Color("ff7a9a"), Color("e83a5a")], 0.5, Vector3(0.5, 0.0, 0.0), 220.0)
 			plum.tangential_accel_min = -0.5
@@ -3493,3 +3498,35 @@ func _windmill_breeze() -> void:
 func _tick_topper_anims(actor: Dictionary, t: float, _delta: float) -> void:
 	for entry: Array in actor["anims"]:
 		(entry[0] as Node3D).transform = (entry[2] as Transform3D) * Toppers3D.pose(entry[1], t + float(actor["phase"]))
+
+
+## Sheep Stroll: woolly black-faced sheep wander round the rim of your half, now and then stopping to
+## graze, with clover leaves on the breeze.
+func _sheep_stroll() -> void:
+	var sheep := [
+		PropKit.pt("f6f2e6", ShapeKit.sphere(0.13, 0.2, 14), Vector3(0, 0.2, 0.02), Vector3.ZERO, 0.012),
+		PropKit.pt("f6f2e6", ShapeKit.sphere(0.07, -1.0, 10), Vector3(0.07, 0.27, 0.06), Vector3.ZERO, 0.01),
+		PropKit.pt("f6f2e6", ShapeKit.sphere(0.07, -1.0, 10), Vector3(-0.06, 0.27, -0.03), Vector3.ZERO, 0.01),
+		PropKit.pt("2a2428", ShapeKit.sphere(0.055, 0.085, 10), Vector3(0, 0.25, -0.15), Vector3(-0.5, 0, 0), 0.01),
+		PropKit.pt("2a2428", ShapeKit.sphere(0.022, 0.014, 8), Vector3(0.06, 0.28, -0.13), Vector3(0, 0, 0.5), 0.006),
+		PropKit.pt("2a2428", ShapeKit.sphere(0.022, 0.014, 8), Vector3(-0.06, 0.28, -0.13), Vector3(0, 0, -0.5), 0.006),
+		PropKit.pt("3a6ad8", ShapeKit.sphere(0.05, 0.016, 8), Vector3(0, 0.3, 0.05), Vector3.ZERO, 0.0),
+	]
+	for k in 4:
+		sheep.append(PropKit.pt("2a2428", ShapeKit.cylinder(0.016, 0.016, 0.14, 5), Vector3((k % 2 - 0.5) * 0.12, 0.07, (k / 2 - 0.5) * 0.16), Vector3.ZERO, 0.006))
+	for i in 4:
+		var node := PropKit.model("stroll_sheep", sheep)
+		_actor(node, _tick_sheep, {"speed": 0.22, "offset": 3.2 - i * 1.3, "phase": i * 1.7})
+	var clover := _fall("leaf", false, 18, 0.16, [Color("5aa84a"), Color("3a8a3a"), Color("8ac85a")], 0.4, Vector3(0.6, 0.0, 0.0), 160.0)
+	clover.position.y = 4.0
+
+
+func _tick_sheep(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var ph: float = actor["phase"]
+	# Amble on, stop to graze, amble on.
+	var walk := t * float(actor["speed"]) - 0.35 * maxf(0.0, sin(t * 0.5 + ph))
+	var length := _rim_length()
+	var along := fposmod(walk + float(actor["offset"]), length + 2.0) - 1.0
+	_place_on_rim(node, along, true, t * 7.0)
+	node.scale = node.scale * (2.0 / PEOPLE_SCALE)

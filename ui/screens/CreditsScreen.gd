@@ -39,7 +39,7 @@ const SECTIONS := [
 			+ "Barlow, Berkshire Swash, Bitter, Black Ops One, Bodoni Moda, Bungee, Chonburi, Cinzel, Comfortaa, Creepster, "
 			+ "Exo 2, Fraunces, Gochi Hand, Grenze, Gugi, Kaushan Script, Kavoon, Limelight, Lora, Ma Shan Zheng, Manrope, "
 			+ "Orbitron, Pacifico, Phudu, Pixelify Sans, Reggae One, Ruslan Display, Sansita Swashed, Share Tech Mono, "
-			+ "Shrikhand, Sniglet and Yatra One, from Google Fonts under the SIL Open Font Licence 1.1.",
+			+ "Shrikhand, Sniglet, Uncial Antiqua and Yatra One, from Google Fonts under the SIL Open Font Licence 1.1.",
 	]],
 	["Trademarks", [
 		"Google and the Google \"G\" logo are trademarks of Google LLC, shown on the Continue with Google "

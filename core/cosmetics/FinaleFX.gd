@@ -226,6 +226,9 @@ const STYLES := {
 	"finale_tulip_bloom": {"name": "Tulip Bloom", "rarity": "epic", "collection": "world_netherlands", "act": "tulip_bloom",
 		"desc": "Rows of tulips spring up across your half in a wave, red, yellow, pink and white, sway in the breeze and burst into petals as your army cheers.",
 		"swatch": [Color("e8243a"), Color("ffd23f"), Color("ff7ab0"), Color("4a9a3a")]},
+	"finale_ceili": {"name": "Céilí Dance", "rarity": "epic", "collection": "world_ireland", "act": "ceili",
+		"desc": "A fiddle strikes up a reel behind your army and the pieces dance: rows skipping and swapping in turn as notes and green and gold confetti fly.",
+		"swatch": [Color("1f7a4a"), Color("e8b84a"), Color("a8743a")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -2656,3 +2659,49 @@ func _act_tulip_bloom() -> void:
 	_after(1.6, func() -> void:
 		_burst("petal", _center + Vector3(0.0, 0.8, 0.0), 60, [Color("e8243a"), Color("ffd23f"), Color("ff7ab0"), Color("fbfaf6")], 3.0, -1.2, 1.2, 0.22))
 	_rain("petal", 30, [Color("e8243a"), Color("ffd23f"), Color("ff7ab0")], 2.2, 0.18, false, -0.8)
+
+
+func _act_ceili() -> void:
+	# A fiddle plays a reel behind the army and the pieces dance: rows take turns skipping on the spot
+	# and stepping side to side, with notes and green and gold confetti in the air.
+	var b := _back
+	var body := PackedVector2Array()
+	for k in 24:
+		var t := TAU * k / 24.0
+		var r := 0.32 + 0.1 * cos(2.0 * t)
+		body.append(Vector2(sin(t) * r * 0.9, cos(t) * r * 1.3))
+	var fiddle := _prop("finale_fiddle", [PropKit.pt("a8582a", ShapeKit.prism(body, 0.16, 0.03), Vector3.ZERO, Vector3.ZERO, 0.02),
+		PropKit.pt("2a1810", ShapeKit.box(Vector3(0.1, 0.7, 0.06), 0.02, 0.005), Vector3(0.0, 0.72, 0.03)),
+		PropKit.pt("a8582a", ShapeKit.torus(0.03, 0.07, 10, 4), Vector3(0.0, 1.12, 0.03), Vector3(0.0, PI / 2.0, 0.0), 0.012),
+		PropKit.pt("1d1418", ShapeKit.box(Vector3(0.025, 0.14, 0.04), 0.008, 0.002), Vector3(-0.1, 0.05, 0.09), Vector3.ZERO, 0.0),
+		PropKit.pt("1d1418", ShapeKit.box(Vector3(0.025, 0.14, 0.04), 0.008, 0.002), Vector3(0.1, 0.05, 0.09), Vector3.ZERO, 0.0),
+		PropKit.pt("2a1810", ShapeKit.box(Vector3(0.16, 0.05, 0.04), 0.01, 0.003), Vector3(0.0, -0.18, 0.09), Vector3.ZERO, 0.0),
+		PropKit.pt("f6f2ea", ShapeKit.box(Vector3(0.06, 1.0, 0.012), 0.004, 0.001), Vector3(0.0, 0.32, 0.1), Vector3.ZERO, 0.0)])
+	fiddle.position = _center + Vector3(0.0, 1.5, -1.5 * b)
+	fiddle.rotation = Vector3(0.0, 0.0 if b > 0.0 else PI, -0.5)
+	_grow(fiddle, 0.0, 0.3, Vector3.ONE * 1.5)
+	var bow := _prop("finale_fiddle_bow", [PropKit.pt("5a3420", ShapeKit.cylinder(0.018, 0.018, 1.6, 6), Vector3.ZERO, Vector3(0.0, 0.0, PI / 2.0), 0.012),
+		PropKit.pt("f6f2ea", ShapeKit.cylinder(0.008, 0.008, 1.5, 4), Vector3(0.0, -0.06, 0.0), Vector3(0.0, 0.0, PI / 2.0), 0.0)])
+	var bow_at := _center + Vector3(0.0, 1.6, -1.3 * b)
+	bow.position = bow_at
+	bow.rotation.z = 0.35
+	_grow(bow, 0.15, 0.3, Vector3.ONE * 1.3)
+	var saw := _tween()
+	saw.tween_interval(0.4)
+	for k in 6:
+		saw.tween_property(bow, "position:x", bow_at.x + (0.5 if k % 2 == 0 else -0.5), 0.17).set_trans(Tween.TRANS_SINE)
+	for k in 5:
+		_after(0.45 + k * 0.38, func() -> void:
+			_burst("note", _center + Vector3(randf_range(-0.6, 0.6), 2.3, -1.4 * b), 6, [Color("1d1a22"), Color("1f7a4a"), Color("e8b84a")], 1.5, 0.6, 1.4, 0.24, 70.0))
+	for i in _pieces.size():
+		var piece: Piece3D = _pieces[i]
+		var row := int(round(piece.position.z * _back))
+		if row % 2 == 0:
+			_hop(piece, 0.35, 0.3, 0.3)
+			_hop(piece, 0.7, 0.3, 0.3)
+			_sway(piece, 1.1, 3, 0.36, 0.18, 0.06)
+		else:
+			_sway(piece, 0.35, 3, 0.36, 0.18, 0.06)
+			_hop(piece, 1.4, 0.3, 0.3)
+			_hop(piece, 1.75, 0.3, 0.3)
+	_rain("square", 40, [Color("1f7a4a"), Color("e8b84a"), Color("fbf9ef"), Color("5aa84a")], 2.2, 0.16, false, -1.2)

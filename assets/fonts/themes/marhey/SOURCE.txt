@@ -1,0 +1,4 @@
+Source: https://github.com/google/fonts/tree/main/ofl/marhey (Google Fonts)
+File: Marhey-Bold.ttf
+Licence: SIL Open Font License 1.1 (see OFL.txt)
+Instanced from the variable font at weight 700, then subset to Latin characters (and Latin Extended, for Turkish letters) with fontTools (hinting removed) to keep the game download small. The font has no Reserved Font Name.

@@ -10,10 +10,10 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran"]
+	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
 	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered"]
 const HALF: Array = []
 
 
@@ -1192,3 +1192,79 @@ static func _px_serpentine(u: float, v: float, _x: int, _y: int) -> int:
 	if cloud > 0.6:
 		return L._px(2, 0.95 + 0.1 * cloud)
 	return L._px(0, 0.92 + 0.16 * cloud)
+
+
+# --- Türkiye --------------------------------------------------------------------------------------
+
+# Iznik tiles: glazed white tiles with a red tulip between curling serrated leaves, cobalt carnation
+# fans and turquoise blossoms, in a cobalt border dotted with turquoise; the spray mirrors from tile
+# to tile.
+static func _tile_iznik(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	s += F.rect(9, 9, 110, 110, 8, "none", 0.0, "stroke=\"%s\" stroke-width=\"6\"" % c[1])
+	for k in 12:
+		var t := (k + 0.5) / 12.0
+		for p: Vector2 in [Vector2(9 + t * 110, 9), Vector2(9 + t * 110, 119), Vector2(9, 9 + t * 110), Vector2(119, 9 + t * 110)]:
+			s += F.circle(p, 1.5, c[2])
+	var flip := -1.0 if (cx + cy) % 2 == 1 else 1.0
+	var g := ""
+	g += F.line("M0 46 C 2 30, -2 18, 0 6", c[4], 3.0)
+	for side: float in [-1.0, 1.0]:
+		var leaf := "M0 40 C %s 30, %s 8, %s -14 C %s 4, %s 22, 0 40 Z" % [F.f(side * 10.0), F.f(side * 26.0), F.f(side * 30.0), F.f(side * 18.0), F.f(side * 8.0)]
+		g += F.path(leaf, c[4], 1.6)
+		g += F.line("M%s 30 l%s -3 M%s 18 l%s -3 M%s 6 l%s -3" % [F.f(side * 12.0), F.f(side * 4.0), F.f(side * 19.0), F.f(side * 4.0), F.f(side * 24.0), F.f(side * 4.0)], c[0], 1.4)
+		var fan := ""
+		for k in 5:
+			var ang := -60.0 + k * 30.0
+			fan += F.ellipse(L._polar(Vector2.ZERO, 7.0, ang - 90.0), Vector2(3.0, 7.0), c[1], 1.0, ang)
+		g += "<g transform=\"translate(%s 18) rotate(%s)\">%s%s</g>" % [F.f(side * 34.0), F.f(side * 30.0), fan, F.circle(Vector2(0, 2), 3.0, c[3], 1.0)]
+		for k in 5:
+			g += F.circle(L._polar(Vector2(side * 22.0, 40.0), 4.0, k * 72.0), 3.2, c[2], 0.8)
+		g += F.circle(Vector2(side * 22.0, 40.0), 2.0, c[3])
+	g += F.path("M-12 -2 C -14 -18, -8 -28, 0 -32 C 8 -28, 14 -18, 12 -2 C 6 2, -6 2, -12 -2 Z", c[3], 2.0)
+	g += F.line("M-4 -26 C -6 -16, -4 -8, 0 -2 M4 -26 C 6 -16, 4 -8, 0 -2", c[0], 1.2, "stroke-opacity=\"0.6\"")
+	s += "<g transform=\"translate(64 66) scale(%s 1)\">%s</g>" % [F.f(flip), g]
+	return s
+
+
+# Kilim: a flat-woven rug of stepped diamonds in madder red, cream, indigo and ochre with dark
+# outlines, rows offset, zigzag bands between them.
+static func _px_kilim(u: float, v: float, _x: int, _y: int) -> int:
+	var cols := 4.0
+	var rows := 4.0
+	var gx := u * cols
+	var gy := v * rows
+	var row := floorf(gy)
+	var lx := fposmod(gx + (0.5 if int(row) % 2 == 1 else 0.0), 1.0) - 0.5
+	var ly := fposmod(gy, 1.0) - 0.5
+	var step := 0.0625
+	var d := floorf(absf(lx) / step) * step + floorf(absf(ly) / step) * step
+	if absf(ly) > 0.42:
+		var zig := absf(fposmod(u * 32.0, 2.0) - 1.0) * 0.06
+		return L._px(3 if absf(absf(ly) - 0.46) < zig else 0, 1.0)
+	if d < 0.08:
+		return L._px(3, 1.0)
+	if d < 0.16:
+		return L._px(4, 1.0)
+	if d < 0.2:
+		return L._px(1, 1.0)
+	if d < 0.3:
+		return L._px(2, 1.0)
+	if d < 0.34:
+		return L._px(4, 1.0)
+	if d < 0.4:
+		return L._px(1, 1.0)
+	return L._px(0, 0.96 + 0.06 * L._h(int(u * 128.0), int(v * 128.0)))
+
+
+# Hammered copper: a metal sheet beaten into little round dimples, each catching the light on its
+# far side, with a fine engraved band now and then.
+static func _px_hammered(u: float, v: float, _x: int, _y: int) -> int:
+	L._voronoi(u, v, 9, 71, 0.8)
+	var lit := -L._voff.normalized().dot(L.LIGHT) * clampf(L._vd1 * 2.2, 0.0, 1.0)
+	var rim := L._vd2 - L._vd1
+	if absf(fposmod(v * 3.0, 1.0) - 0.5) < 0.012:
+		return L._px(1, 0.8)
+	if rim < 0.05:
+		return L._px(0, 1.12)
+	return L._px(0, 0.95 + 0.22 * lit)

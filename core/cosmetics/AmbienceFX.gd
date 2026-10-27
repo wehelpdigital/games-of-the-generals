@@ -236,6 +236,9 @@ const STYLES := {
 	"ambience_sheep_stroll": {"name": "Sheep Stroll", "rarity": "epic", "collection": "world_ireland",
 		"desc": "Woolly sheep with black faces wander round the edge of your half, stopping to graze, while clover leaves blow past.",
 		"swatch": [Color("f6f2e6"), Color("2a2428"), Color("5aa84a")]},
+	"ambience_bazaar_lamps": {"name": "Bazaar Lamps", "rarity": "epic", "collection": "world_turkey",
+		"desc": "Mosaic glass lamps in every colour glow and sway over your half, hung from brass posts and strung across it, while sparks of light drift up.",
+		"swatch": [Color("ff4a3a"), Color("4a8aff"), Color("4ad87a"), Color("e0b040")]},
 }
 
 
@@ -502,6 +505,8 @@ func _ready() -> void:
 			_windmill_breeze()
 		"ambience_sheep_stroll":
 			_sheep_stroll()
+		"ambience_bazaar_lamps":
+			_bazaar_lamps()
 		"ambience_plum_snow":
 			var plum := _fall("petal", false, 40, 0.24, [Color("ffd6e2"), Color("ff7a9a"), Color("e83a5a")], 0.5, Vector3(0.5, 0.0, 0.0), 220.0)
 			plum.tangential_accel_min = -0.5
@@ -3530,3 +3535,73 @@ func _tick_sheep(actor: Dictionary, t: float, _delta: float) -> void:
 	var along := fposmod(walk + float(actor["offset"]), length + 2.0) - 1.0
 	_place_on_rim(node, along, true, t * 7.0)
 	node.scale = node.scale * (2.0 / PEOPLE_SCALE)
+
+
+## Bazaar Lamps: mosaic glass lamps glowing in every colour, hung from brass posts at the corners of
+## your half and strung across it, swaying, with sparks of light drifting up.
+func _bazaar_lamps() -> void:
+	# Each lamp glows in its own colour through bands of glass pieces: amber, cobalt or ruby.
+	var looks := [["c8601a", ["ff3a2a", "ffc83a"], ["3a7aff"], ["ff3a2a", "3ad87a", "3a7aff", "ffc83a"]],
+		["1a44c0", ["3ad8d0", "fff2c8"], ["ffc83a"], ["3ad8d0", "ff4a8a", "fff2c8", "3ad87a"]],
+		["b8201a", ["ffc83a", "3ad87a"], ["ff9a3a"], ["ffc83a", "3a7aff", "3ad87a", "ff9a3a"]]]
+	var lamp_for := func(n: int, drop: float) -> Node3D:
+		var look: Array = looks[n % looks.size()]
+		var mid := Vector3(0, -0.18 - drop, 0)
+		var parts := [PropKit.pt("3a2a22", ShapeKit.cylinder(0.006, 0.006, drop + 0.03, 4), Vector3(0, -(drop + 0.03) * 0.5, 0), Vector3.ZERO, 0.0),
+			PropKit.pt("e0b040", ShapeKit.cylinder(0.045, 0.075, 0.05, 10), mid + Vector3(0, 0.145, 0)),
+			PropKit.pt(look[0] + "|g0.6", ShapeKit.sphere(0.13, -1.0, 14), mid, Vector3.ZERO, 0.012),
+			PropKit.pt("e0b040", ShapeKit.cylinder(0.065, 0.035, 0.04, 10), mid - Vector3(0, 0.13, 0)),
+			PropKit.pt("e0b040", ShapeKit.cone(0.016, 0.05, 6), mid - Vector3(0, 0.17, 0), Vector3(PI, 0, 0), 0.004),
+			PropKit.pt("c8302a", ShapeKit.sphere(0.018, -1.0, 6), mid - Vector3(0, 0.205, 0), Vector3.ZERO, 0.004)]
+		for ring in 5:
+			var lat := -0.9 + ring * 0.45
+			var count := roundi(13.0 * cos(lat))
+			var band: Array = look[[1, 2, 3, 2, 1][ring]]
+			for k in count:
+				var lon := TAU * k / count + ring * 0.3
+				var dir := Vector3(cos(lon) * cos(lat), sin(lat), sin(lon) * cos(lat))
+				parts.append(ShapeKit.part(str(band[k % band.size()]) + "|g1.4", ShapeKit.sphere(0.026, 0.012, 8), Transform3D(Basis(Quaternion(Vector3.UP, dir)), mid + dir * 0.127), 0.0))
+		return PropKit.model("bazaar_lamp_%d_%d" % [n % looks.size(), roundi(drop * 100.0)], parts)
+	# Brass posts at the corners of your half, a cord across the far edge and one down each side.
+	var top := _sag(RIM_X + 0.4) - 0.4
+	var posts: Array = []
+	for side: float in [-1.0, 1.0]:
+		var x := side * (RIM_X + 0.4)
+		for z: float in [0.4, RIM_Z + 0.2]:
+			var h := top - Board3D.GROUND_Y
+			posts.append_array([PropKit.pt("e0b040", ShapeKit.cylinder(0.04, 0.06, h, 10), Vector3(x, Board3D.GROUND_Y + h * 0.5, z)),
+				PropKit.pt("8a5a2a", ShapeKit.cylinder(0.12, 0.15, 0.24, 10), Vector3(x, Board3D.GROUND_Y + 0.12, z)),
+				PropKit.pt("e0b040", ShapeKit.sphere(0.075, -1.0, 8), Vector3(x, top + 0.06, z))])
+	add_child(PropKit.model("bazaar_lamp_posts", posts))
+	var cord: Array = []
+	var cord_at := func(i: int) -> Vector3:
+		return Vector3(lerpf(-RIM_X - 0.4, RIM_X + 0.4, i / 18.0), _sag(lerpf(-RIM_X - 0.4, RIM_X + 0.4, i / 18.0)) - 0.4, 0.4)
+	for i in range(1, 19):
+		var a: Vector3 = cord_at.call(i - 1)
+		var b: Vector3 = cord_at.call(i)
+		cord.append(PropKit.pt("3a2a22", ShapeKit.cylinder(0.008, 0.008, (b - a).length(), 4), (a + b) * 0.5, Vector3(0, 0, atan2(b.y - a.y, b.x - a.x) - PI / 2.0), 0.0))
+	var side_at := func(side: float, u: float) -> Vector3:
+		return Vector3(side * (RIM_X + 0.4), top - 0.22 * sin(u * PI), lerpf(0.4, RIM_Z + 0.2, u))
+	for side: float in [-1.0, 1.0]:
+		for i in range(1, 11):
+			var a: Vector3 = side_at.call(side, (i - 1) / 10.0)
+			var b: Vector3 = side_at.call(side, i / 10.0)
+			cord.append(PropKit.pt("3a2a22", ShapeKit.cylinder(0.008, 0.008, (b - a).length(), 4), (a + b) * 0.5, Vector3(atan2(b.z - a.z, b.y - a.y), 0, 0), 0.0))
+	add_child(PropKit.model("bazaar_lamp_cord", cord))
+	var n := 0
+	var drops := [0.0, 0.12, 0.04]
+	for i in 7:
+		var x := lerpf(-3.9, 3.9, i / 6.0)
+		var lamp: Node3D = lamp_for.call(n, drops[i % drops.size()])
+		lamp.position = Vector3(x, _sag(x) - 0.4, 0.4)
+		lamp.scale = Vector3.ONE * 1.8
+		_actor(lamp, _tick_hanging, {"phase": i * 1.2, "amount": 0.08})
+		n += 1
+	for side: float in [-1.0, 1.0]:
+		for u: float in [1.0 / 3.0, 2.0 / 3.0]:
+			var lamp: Node3D = lamp_for.call(n, 0.08 if u < 0.5 else 0.0)
+			lamp.position = side_at.call(side, u)
+			lamp.scale = Vector3.ONE * 1.7
+			_actor(lamp, _tick_hanging, {"phase": u * 4.0 + side, "amount": 0.07})
+			n += 1
+	_rising("sparkle", 18, 0.14, [Color("fff2b0"), Color("ffc83a"), Color("ff8a4a")], 0.35, 90.0)

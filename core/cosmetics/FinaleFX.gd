@@ -229,6 +229,9 @@ const STYLES := {
 	"finale_ceili": {"name": "Céilí Dance", "rarity": "epic", "collection": "world_ireland", "act": "ceili",
 		"desc": "A fiddle strikes up a reel behind your army and the pieces dance: rows skipping and swapping in turn as notes and green and gold confetti fly.",
 		"swatch": [Color("1f7a4a"), Color("e8b84a"), Color("a8743a")]},
+	"finale_dawn_balloons": {"name": "Dawn Balloons", "rarity": "epic", "collection": "world_turkey", "act": "dawn_balloons",
+		"desc": "Hot-air balloons in bright stripes rise from among your army into a golden morning sky, their burners flaring, as your pieces jump to wave them off.",
+		"swatch": [Color("e8342c"), Color("ffd23f"), Color("2a6ad8"), Color("ffb860")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -2705,3 +2708,30 @@ func _act_ceili() -> void:
 			_hop(piece, 1.4, 0.3, 0.3)
 			_hop(piece, 1.75, 0.3, 0.3)
 	_rain("square", 40, [Color("1f7a4a"), Color("e8b84a"), Color("fbf9ef"), Color("5aa84a")], 2.2, 0.16, false, -1.2)
+
+
+func _act_dawn_balloons() -> void:
+	# Striped hot-air balloons swell up from among the army and rise into a golden morning sky, their
+	# burners flaring; the pieces jump to wave them off.
+	var looks := [["e8342c", "ffd23f"], ["2a6ad8", "fbf6ea"], ["1a9aa0", "ff8a2a"], ["8a4ad6", "ff7ab0"], ["ffd23f", "e8342c"], ["fbf6ea", "1a9aa0"]]
+	var prof := [Vector2(0.11, 0.0), Vector2(0.26, 0.12), Vector2(0.44, 0.34), Vector2(0.5, 0.58), Vector2(0.46, 0.78), Vector2(0.3, 0.94), Vector2(0.0, 1.0)]
+	for k in 6:
+		var look: Array = looks[k]
+		var parts := [PropKit.pt("8a5a30", ShapeKit.box(Vector3(0.16, 0.14, 0.16), 0.02, 0.006), Vector3(0, 0.07, 0)),
+			PropKit.pt("ffb83a|g2.4", ShapeKit.sphere(0.05, 0.1, 8), Vector3(0, 0.22, 0), Vector3.ZERO, 0.0)]
+		for n in prof.size() - 1:
+			parts.append(PropKit.pt(look[n % 2], ShapeKit.lathe(PackedVector2Array([prof[n], prof[n + 1]]), 16), Vector3(0, 0.3, 0)))
+		for n in 4:
+			var ang := PI / 4.0 + n * PI / 2.0
+			parts.append(PropKit.pt("3a2a22", ShapeKit.cylinder(0.006, 0.006, 0.18, 3), Vector3(cos(ang) * 0.09, 0.22, sin(ang) * 0.09), Vector3.ZERO, 0.0))
+		var balloon := _prop("finale_balloon_%d" % k, parts)
+		var from := _center + Vector3(-3.8 + k * 1.5, 0.2, randf_range(-1.2, 1.2) * _back)
+		balloon.position = from
+		_grow(balloon, 0.1 + k * 0.1, 0.4, Vector3.ONE * 1.5)
+		var to := from + Vector3(randf_range(-0.6, 0.6), 3.6 + (k % 3) * 0.6, -1.2 * _back)
+		_fly(balloon, func(u: float) -> Vector3: return from.lerp(to, u * u * (3.0 - 2.0 * u)), 0.5 + k * 0.1, 2.0)
+		_after(0.6 + k * 0.1, func() -> void: _burst("sparkle", balloon.position + Vector3(0, 0.4, 0), 10, [Color("fff2b0"), Color("ffb83a")], 1.2, -0.5, 0.7, 0.18))
+	for piece: Piece3D in _pieces:
+		_hop(piece, 0.6 + absf(piece.position.x) * 0.04, 0.45)
+		_hop(piece, 1.4 + absf(piece.position.x) * 0.04, 0.35)
+	_rain("sparkle", 30, [Color("fff2b0"), Color("ffd27a"), Color("ff9a5a")], 2.2, 0.16, false, -0.4)

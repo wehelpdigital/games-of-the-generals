@@ -46,7 +46,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -54,7 +54,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -1837,6 +1837,42 @@ const THEMES := {
 			"tint_top": Color("1f7a4a"), "tint_top_a": 0.3, "tint_bottom": Color("fbf9ef"),
 			"tint_bottom_a": 0.72, "accent": Color("1f7a4a"), "accent2": Color("6a3a7a"),
 			"card": Color("fbf9ef"),
+		},
+	},
+	"iznik": {
+		"name": "Iznik",
+		"blurb": "Turquoise, cobalt and tomato red on white.",
+		"desc": "Glazed white with turquoise, cobalt and the deep tomato red of old tiles, brass gold accents and a lively curved display face.",
+		"rarity": "legendary", "collection": "world_turkey", "swatch": [Color("17868c"), Color("fdfaf2"), Color("c02a2a")],
+		"colors": {
+			"ink": Color("16203a"), "paper": Color("fdfaf2"), "surface": Color("ffffff"), "muted": Color("4a5468"),
+			"line": Color("16203a"), "outline": Color("16203a"), "yellow": Color("f0b42a"), "red": Color("c02a2a"),
+			"silver": Color("dcdcd8"), "focus": Color("17868c"), "glow": Color("fdfaf2"), "title": Color("fdfaf2"),
+			"title_outline": Color("1f3a8a"), "page": Color("eef4f2"),
+		},
+		"buttons": {
+			"Primary": [Color("17868c"), Color("ffffff")], "Secondary": [Color("1f3a8a"), Color("ffffff")],
+			"Accent": [Color("f0b42a"), Color("16203a")], "Success": [Color("2a7a4a"), Color("ffffff")],
+			"Danger": [Color("a81e24"), Color("ffffff")], "Ghost": [Color("fdfaf2"), Color("16203a")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "marhey/Marhey-Bold.ttf", "scale": 0.9},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 14, "button_border": 3, "button_line": Color("16203a"), "lip": 6,
+			"text_outline": 0, "card_radius": 18, "card_border": 3, "card_shadow": [0.35, Vector2(0, 7), 2],
+			"shadow_color": Color("1f3a8a"), "row_radius": 12, "row_border": 2, "row_line": Color("cde4e4"),
+			"bar_radius": 14, "bar_border": 3, "field_radius": 12, "field_border": 2, "pill_radius": 999,
+			"pill_border": 2, "tip_radius": 10, "title_outline": 12, "title_shadow": [0.6, 5], "title_shadow_color": Color("c02a2a"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "hex", "plate_fill": Color("17868c"), "plate_line": Color("f0b42a")},
+		"dashboard": {
+			"label": "Iznik", "deco": "lanterns",
+			"tint_top": Color("17868c"), "tint_top_a": 0.28, "tint_bottom": Color("fdfaf2"),
+			"tint_bottom_a": 0.72, "accent": Color("c02a2a"), "accent2": Color("1f3a8a"),
+			"card": Color("fdfaf2"),
 		},
 	},
 }

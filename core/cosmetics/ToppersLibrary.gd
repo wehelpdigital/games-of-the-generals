@@ -258,6 +258,12 @@ const STYLES := {
 		"swatch": [Color("f6f2e6"), Color("2a2428"), Color("3a6ad8")]},
 	"topper_lighthouse": {"name": "Lighthouse", "rarity": "rare", "kind": "object", "collection": "world_ireland", "desc": "A white lighthouse with red bands on a rock in the sea, its lamp glowing behind a little iron gallery.",
 		"swatch": [Color("fbfaf6"), Color("c8302a"), Color("3a7ab8")]},
+	"topper_mosaic_lamp": {"name": "Mosaic Lamp", "rarity": "epic", "kind": "object", "collection": "world_turkey", "desc": "A globe of coloured glass pieces glowing between brass caps, swinging gently from a brass stand.",
+		"swatch": [Color("ff4a3a"), Color("4a8aff"), Color("e0b040")]},
+	"topper_fairy_chimney": {"name": "Fairy Chimney", "rarity": "rare", "kind": "object", "collection": "world_turkey", "desc": "Two cones of soft rock under dark cap stones, with cave windows and a door, and a little hot-air balloon floating beside them.",
+		"swatch": [Color("e6caa4"), Color("8a6a5a"), Color("e8342c")]},
+	"topper_spice_cones": {"name": "Spice Cones", "rarity": "rare", "kind": "object", "collection": "world_turkey", "desc": "Tall cones of paprika, turmeric, saffron, mint and sumac in brass bowls on a little stall under a striped awning.",
+		"swatch": [Color("d8341e"), Color("f0c020"), Color("e0b040")]},
 }
 
 const MAX_SLOTS := 9

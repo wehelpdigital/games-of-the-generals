@@ -671,6 +671,16 @@ const ARENAS := {
 		"ground": {"pattern": 2, "a": Color("62aa48"), "b": Color("54983e"), "c": Color("fff8e0"), "scale": 0.6},
 		"particles": "",
 	},
+	"balloon_valley": {
+		"name": "Balloon Valley", "rarity": "legendary", "collection": "world_turkey",
+		"desc": "A bazaar square at the edge of a valley: stone stalls with red bands and arched niches full of spice cones, copper and glowing glass lamps, rugs and striped awnings, a tiled fountain, and past the stalls the soft rock cones of the valley with cave windows and hot-air balloons rising over them in the morning light.",
+		"swatch": [Color("ead8b8"), Color("17868c"), Color("e8342c")],
+		"sky": [Color("6aa8e0"), Color("ffe8c8"), Color("e8d0b0")], "ambient": Color("f6eee4"), "ambient_energy": 0.64,
+		"light": Color("fff0dc"), "light_energy": 0.26,
+		"fog": Color("f2e4d0"), "fog_range": Vector2(60.0, 180.0),
+		"ground": {"pattern": 8, "a": Color("dcc6a6"), "b": Color("d0b896"), "c": Color("9a7e60"), "scale": 0.55},
+		"particles": "",
+	},
 }
 
 

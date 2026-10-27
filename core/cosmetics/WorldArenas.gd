@@ -29,6 +29,7 @@ const RECIPES := {
 	"timber_square": "_timber_square",
 	"windmill_canal": "_windmill_canal",
 	"emerald_hills": "_emerald_hills",
+	"balloon_valley": "_balloon_valley",
 }
 
 
@@ -3159,3 +3160,131 @@ static func _emerald_hills(a: Arena3D) -> void:
 	a._put(a._glow("eh_lamp", Color("fff2b0"), 1.6), a._cyl(0.7, 0.7, 1.0, 8), head + Vector3(0, GROUND_Y + 10.7, 0))
 	a._put(keys["dark"], a._cyl(0.0, 0.9, 0.8, 8), head + Vector3(0, GROUND_Y + 11.6, 0))
 	far_hills(a, [hills[0], hills[1]], 8, 90.0, 105.0, 8.0, 12.0, true)
+
+
+## A bazaar stall facing along `yaw`: a stone front with red bands and an arched niche full of
+## wares (spice cones, copper pots), hanging glass lamps, rugs on the piers, a striped awning.
+static func bazaar_stall(a: Arena3D, at: Vector3, yaw: float, keys: Dictionary, wares: Array, lamps: Array, rugs: Array) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var w := 6.4
+	var h := 5.0
+	var d := 4.0
+	var front := d * 0.5
+	a._put(keys["stone"], a._box(Vector3(w, h, d)), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw)
+	for y: float in [3.9, 4.55]:
+		a._put(keys["red_stone"], a._box(Vector3(w + 0.06, 0.32, d + 0.06)), at + Vector3(0, GROUND_Y + y, 0), yaw)
+	a._put(keys["stone"], a._box(Vector3(w + 0.4, 0.3, d + 0.4)), at + Vector3(0, GROUND_Y + h + 0.15, 0), yaw)
+	a._put(keys["ochre"], a._slab(round_arch(4.6, 3.9, 10), 0.12), a._at(at, hf, hs, Vector3(0, 0.0, front + 0.02)), yaw)
+	a._put(keys["shade"], a._slab(round_arch(4.0, 3.6, 10), 0.16), a._at(at, hf, hs, Vector3(0, 0.0, front + 0.03)), yaw)
+	a._put(keys["wood"], a._box(Vector3(3.8, 1.0, 1.0)), a._at(at, hf, hs, Vector3(0, 0.5, front + 0.6)), yaw)
+	for k in 5:
+		var x := -1.5 + k * 0.75
+		a._put(keys["brass"], a._cyl(0.34, 0.26, 0.16, 8), a._at(at, hf, hs, Vector3(x, 1.08, front + 0.6)))
+		a._put(wares[k % wares.size()], a._cyl(0.0, 0.3, 0.6, 8), a._at(at, hf, hs, Vector3(x, 1.46, front + 0.6)))
+	for k in 3:
+		a._put(keys["copper"], a._sphere(0.3), a._at(at, hf, hs, Vector3(-1.2 + k * 1.2, 2.3, front + 0.25)), 0.0, Vector3(1.0, 0.8, 1.0))
+	for k in 3:
+		var lamp_at := a._at(at, hf, hs, Vector3(-1.0 + k * 1.0, 3.0 - (k % 2) * 0.3, front + 0.35))
+		a._put(keys["cord"], a._cyl(0.02, 0.02, 0.6, 3), lamp_at + Vector3(0, 0.55, 0))
+		a._put(lamps[(k + int(at.x)) % lamps.size()], a._sphere(0.26), lamp_at)
+		a._put(keys["brass"], a._cyl(0.1, 0.16, 0.12, 6), lamp_at + Vector3(0, 0.24, 0))
+	for side: float in [-1.0, 1.0]:
+		var rug: String = rugs[(int(side + 1.0) + int(absf(at.z))) % rugs.size()]
+		a._put(rug, a._box(Vector3(0.9, 2.6, 0.08)), a._at(at, hf, hs, Vector3(side * 2.75, 2.1, front + 0.06)), yaw)
+		for k in 3:
+			a._put(keys["rug_mark"], a._box(Vector3(0.36, 0.36, 0.1)), a._at(at, hf, hs, Vector3(side * 2.75, 1.3 + k * 0.8, front + 0.07)), yaw, Vector3.ONE, Vector3(0, 0, PI / 4.0))
+	var stripes := 10
+	for k in stripes:
+		var x := -w * 0.5 + (k + 0.5) * w / stripes
+		a._put(keys["awning_a"] if k % 2 == 0 else keys["awning_b"], a._box(Vector3(w / stripes, 0.08, 1.5)), a._at(at, hf, hs, Vector3(x, 4.1, front + 0.7)), yaw, Vector3.ONE, Vector3(-0.38, 0, 0))
+
+
+## A fairy chimney: a tall cone of soft rock under a darker cap stone, with little cave windows and a
+## door cut into the side that faces the table.
+static func fairy_chimney(a: Arena3D, at: Vector3, h: float, r: float, rock: String, cap: String, dark: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(rock, a._lathe(PackedVector2Array([Vector2(r, 0.0), Vector2(r * 0.86, h * 0.3), Vector2(r * 0.56, h * 0.68), Vector2(r * 0.36, h * 0.9), Vector2(0.0, h)]), 10), base, a._rng.randf() * TAU)
+	a._put(cap, ball(), base + Vector3(0, h * 0.96, 0), a._rng.randf() * TAU, Vector3(r * 0.72, h * 0.11, r * 0.7))
+	var dir := Vector3(-at.x, 0, -at.z).normalized()
+	var yaw := atan2(dir.x, dir.z)
+	for k in 3:
+		var t := 0.12 + k * 0.22
+		var rad := lerpf(r, r * 0.56, (t - 0.0) / 0.68) * 0.98
+		var side := Vector3(dir.z, 0, -dir.x) * (0.0 if k == 0 else (0.5 if k == 1 else -0.4)) * rad
+		a._put(dark, a._slab(round_arch(0.7 if k > 0 else 0.9, 1.0 if k > 0 else 1.5, 6), 0.4), base + dir * rad + side + Vector3(0, h * t, 0), yaw)
+
+
+## A hot-air balloon at `at` (the basket's height included): a striped envelope in bands of
+## colour, ropes and a wicker basket. At `s` 1 it is about 7 tall.
+static func hot_air_balloon(a: Arena3D, at: Vector3, s: float, colors: Array, basket: String, rope: String) -> void:
+	var prof := [Vector2(0.55, 0.0), Vector2(1.3, 0.6), Vector2(2.2, 1.7), Vector2(2.5, 2.9), Vector2(2.3, 3.9), Vector2(1.5, 4.7), Vector2(0.0, 5.0)]
+	var mouth := at + Vector3(0, 1.6 * s, 0)
+	for k in prof.size() - 1:
+		a._put(colors[k % colors.size()], a._lathe(PackedVector2Array([prof[k], prof[k + 1]]), 12), mouth, 0.0, Vector3.ONE * s)
+	a._put(basket, a._box(Vector3(0.8, 0.7, 0.8) * s), at + Vector3(0, 0.35 * s, 0))
+	for k in 4:
+		var ang := PI / 4.0 + k * PI / 2.0
+		a._put(rope, a._tube([at + Vector3(cos(ang) * 0.38, 0.7, sin(ang) * 0.38) * s, mouth + Vector3(cos(ang) * 0.5, 0.0, sin(ang) * 0.5) * s], 0.03 * s, 3), Vector3.ZERO)
+
+
+# --- Balloon Valley (Türkiye) ---------------------------------------------------------------------
+
+static func _balloon_valley(a: Arena3D) -> void:
+	# A bazaar square at the edge of a valley of fairy chimneys: stone stalls with red bands and arched
+	# niches full of spice cones, copper and glass lamps, rugs and striped awnings, a tiled fountain,
+	# and past the stalls the soft rock cones of the valley, cave windows and all, with hot-air
+	# balloons rising over them in the morning light.
+	var keys := {"stone": a._toon("bv_stone", Color("ead8b8"), 0.06), "red_stone": a._toon("bv_red_stone", Color("b8503a"), 0.04),
+		"ochre": a._toon("bv_ochre", Color("e0a860"), 0.04), "shade": a._toon("bv_shade", Color("4a3430"), 0.0),
+		"wood": a._toon("bv_wood", Color("7a4a2a"), 0.04), "brass": a._toon("bv_brass", Color("e0b040"), 0.03),
+		"copper": a._toon("bv_copper", Color("c8643a"), 0.04), "cord": a._toon("bv_cord", Color("3a2a22"), 0.0),
+		"rug_mark": a._toon("bv_rug_mark", Color("f2e6c8"), 0.0), "awning_a": a._toon("bv_awning_red", Color("c8302a"), 0.03),
+		"awning_b": a._toon("bv_awning_white", Color("fbf6ea"), 0.03)}
+	var wares := [a._toon("bv_paprika", Color("d8341e"), 0.03), a._toon("bv_turmeric", Color("f0c020"), 0.03), a._toon("bv_saffron", Color("f08a1a"), 0.03),
+		a._toon("bv_mint", Color("5aa040"), 0.03), a._toon("bv_sumac", Color("8a2a3a"), 0.03)]
+	var lamps := [a._glow("bv_lamp_red", Color("ff5a4a"), 1.6), a._glow("bv_lamp_blue", Color("4a8aff"), 1.6), a._glow("bv_lamp_green", Color("4ad87a"), 1.5),
+		a._glow("bv_lamp_amber", Color("ffb83a"), 1.6), a._glow("bv_lamp_violet", Color("b85aff"), 1.5)]
+	var rugs := [a._toon("bv_rug_red", Color("a8282a"), 0.03), a._toon("bv_rug_blue", Color("2a3a7a"), 0.03), a._toon("bv_rug_ochre", Color("c88a2a"), 0.03)]
+	# The stalls stand in a horseshoe round the square, open toward the valley behind the fountain.
+	for at: Vector3 in [Vector3(-14.0, 0, -16.0), Vector3(-20.0, 0, -10.0), Vector3(-23.0, 0, -2.0), Vector3(-24.0, 0, 6.0), Vector3(-22.0, 0, 14.0)]:
+		for side: float in [-1.0, 1.0]:
+			var spot := Vector3(at.x * side, 0, at.z)
+			bazaar_stall(a, spot, atan2(spot.x, spot.z), keys, wares, lamps, rugs)
+	# A tiled fountain on the square.
+	var tile := a._toon("bv_tile", Color("1a8a90"), 0.05)
+	var cobalt := a._toon("bv_cobalt", Color("1f3a8a"), 0.04)
+	var fountain := Vector3(0, GROUND_Y, -13.0)
+	a._put(tile, a._cyl(2.4, 2.5, 0.9, 8), fountain + Vector3(0, 0.45, 0), PI / 8.0)
+	a._put(keys["stone"], a._cyl(2.55, 2.55, 0.18, 8), fountain + Vector3(0, 0.95, 0), PI / 8.0)
+	a._put(a._toon("bv_water", Color("6ac0d0"), 0.0), a._cyl(2.15, 2.15, 0.12, 8), fountain + Vector3(0, 0.98, 0), PI / 8.0)
+	a._put(cobalt, a._cyl(0.35, 0.5, 1.8, 8), fountain + Vector3(0, 1.8, 0))
+	a._put(tile, a._lathe(PackedVector2Array([Vector2(0.3, 0.0), Vector2(1.0, 0.3), Vector2(1.05, 0.42), Vector2(0.0, 0.4)]), 12), fountain + Vector3(0, 2.7, 0))
+	a._put(keys["brass"], a._sphere(0.25), fountain + Vector3(0, 3.35, 0))
+	# The valley: fairy chimneys of soft rock with their caps, and ridges beyond.
+	var rocks := [a._toon("bv_rock_a", Color("e6caa4"), 0.06), a._toon("bv_rock_b", Color("ecc2a8"), 0.06), a._toon("bv_rock_c", Color("dcc09a"), 0.06)]
+	var cap := a._toon("bv_cap", Color("8a6a5a"), 0.05)
+	var cave := a._toon("bv_cave", Color("4a3430"), 0.0)
+	a._put(a._toon("bv_valley", Color("d8c09a"), 0.0), a._box(Vector3(200.0, 0.06, 80.0)), Vector3(0, GROUND_Y + 0.02, -66.0))
+	for k in 16:
+		var at := Vector3(a._rng.randf_range(-46.0, 46.0), 0, a._rng.randf_range(-30.0, -70.0))
+		if absf(at.x) < 7.0 and at.z > -40.0:
+			continue
+		var h := a._rng.randf_range(6.0, 11.0) * (0.7 if at.z > -40.0 else 1.0)
+		fairy_chimney(a, at, h, h * a._rng.randf_range(0.28, 0.36), rocks[k % rocks.size()], cap, cave)
+	for at: Vector3 in [Vector3(-24.0, 0, -26.0), Vector3(25.0, 0, -28.0), Vector3(-34.0, 0, -14.0), Vector3(34.0, 0, -16.0)]:
+		fairy_chimney(a, at, a._rng.randf_range(5.0, 7.0), 2.2, rocks[0], cap, cave)
+	var poplar := a._toon("bv_poplar", Color("6a9a4a"), 0.04)
+	var trunk := a._toon("bv_trunk", Color("6a5040"), 0.03)
+	for k in 8:
+		cypress(a, Vector3(-30.0 + k * 8.5 + a._rng.randf_range(-1.0, 1.0), 0, -34.0 - (k % 3) * 2.0), a._rng.randf_range(6.0, 8.0), poplar, trunk)
+	far_hills(a, [a._toon("bv_ridge_a", Color("d8b494"), 0.0), a._toon("bv_ridge_b", Color("c8a08a"), 0.0), a._toon("bv_ridge_c", Color("e0c0a8"), 0.0)], 12, 85.0, 105.0, 8.0, 14.0, true)
+	# Hot-air balloons rising over the valley.
+	var envelope := [[a._toon("bv_balloon_red", Color("e8342c"), 0.05), a._toon("bv_balloon_yellow", Color("ffd23f"), 0.05)],
+		[a._toon("bv_balloon_blue", Color("2a6ad8"), 0.05), a._toon("bv_balloon_white", Color("fbf6ea"), 0.05)],
+		[a._toon("bv_balloon_teal", Color("1a9aa0"), 0.05), a._toon("bv_balloon_orange", Color("ff8a2a"), 0.05)],
+		[a._toon("bv_balloon_violet", Color("8a4ad6"), 0.05), a._toon("bv_balloon_pink", Color("ff7ab0"), 0.05)]]
+	var basket := a._toon("bv_basket", Color("8a5a30"), 0.04)
+	for k in 10:
+		var at := Vector3(lerpf(-40.0, 40.0, k / 9.0) + a._rng.randf_range(-3.0, 3.0), a._rng.randf_range(3.0, 9.0), -36.0 - a._rng.randf_range(0.0, 28.0))
+		hot_air_balloon(a, at + Vector3(0, GROUND_Y, 0), a._rng.randf_range(0.9, 1.3), envelope[k % envelope.size()], basket, keys["cord"])

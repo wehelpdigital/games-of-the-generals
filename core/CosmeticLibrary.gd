@@ -666,6 +666,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("2a3a2a")],
 		"sky_top": Color("7aaad8"), "sky_horizon": Color("eef2e8"), "ambient": Color("eef2ea"),
 	},
+	"board_iznik": {
+		"name": "Iznik Tiles", "rarity": "epic", "collection": "world_turkey", "desc": "Glazed white tiles with a red tulip between serrated leaves, cobalt carnations and turquoise blossoms in a dotted cobalt border.",
+		"swatch": [Color("1f3a8a"), Color("fdfaf2"), Color("17a0a6"), Color("c02a2a")],
+		"frame": Color("17868c"), "bed": Color("0e5a5e"), "tile_a": Color("fdfaf2"), "tile_b": Color("f6f4ec"),
+		"divider": Color("e0b040"), "glow": 0.0, "tile_pattern": "iznik", "tile_shine": 0.5,
+		"pattern_colors": [Color("1f3a8a"), Color("17a0a6"), Color("c02a2a"), Color("2a8a4a")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("0e5a5e")],
+		"sky_top": Color("6aa8e0"), "sky_horizon": Color("ffe8c8"), "ambient": Color("f6eee4"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1130,6 +1139,12 @@ const TERRITORIES := {
 		"swatch": [Color("5aa84a"), Color("9a9a92"), Color("f6f2e6")],
 		"tile_a": Color("5aa84a"), "tile_b": Color("54a046"), "pattern": "stone_fields",
 		"pattern_colors": [Color("3f8a3a"), Color("7ac05a"), Color("a0a098"), Color("d8c870")],
+	},
+	"territory_kilim": {
+		"name": "Kilim Weave", "rarity": "rare", "collection": "world_turkey", "desc": "A flat-woven rug of stepped diamonds in madder red, cream, indigo and ochre, with zigzag bands between the rows.",
+		"swatch": [Color("a8282a"), Color("f2e6c8"), Color("2a3a7a")],
+		"tile_a": Color("a8282a"), "tile_b": Color("a02428"), "pattern": "kilim",
+		"pattern_colors": [Color("f2e6c8"), Color("2a3a7a"), Color("e0a030"), Color("3a1a14")],
 	},
 }
 
@@ -1768,6 +1783,14 @@ const PIECE_SKINS := {
 			"pattern": "serpentine", "pattern_colors": [Color("2f6a44"), Color("8ac08a")]},
 		"black": {"body": Color("1f5a38"), "base": Color("e8b84a"), "ink": Color("e8b84a"), "label": Color("ffffff"), "label_outline": Color("061a0e"), "shine": 0.85,
 			"pattern": "serpentine", "pattern_colors": [Color("0a2a16"), Color("3a7a50")]},
+	},
+	"pieces_hammered_copper": {
+		"name": "Beaten Copper", "rarity": "epic", "collection": "world_turkey", "desc": "Beaten metal with little round dimples catching the light, in tinned silver or warm copper, with a fine engraved band.",
+		"swatch": [Color("dcdcd4"), Color("c8643a"), Color("e0b040"), Color("6a2a14")],
+		"white": {"body": Color("dcdcd4"), "base": Color("17868c"), "ink": Color("16203a"), "label": Color("16203a"), "label_outline": Color("ffffff"), "shine": 0.95,
+			"pattern": "hammered", "pattern_colors": [Color("8a8a84")]},
+		"black": {"body": Color("c0603a"), "base": Color("e0b040"), "ink": Color("fff0d0"), "label": Color("ffffff"), "label_outline": Color("3a1408"), "shine": 0.95,
+			"pattern": "hammered", "pattern_colors": [Color("6a2a14")]},
 	},
 }
 

@@ -203,6 +203,9 @@ const BOARDS := {
 	"fb_world_ireland": {"name": "Green Hills", "theme": "world_ireland",
 		"arena": "emerald_hills", "board": "board_aran_knit", "territory": "territory_green_patchwork", "chip": "pieces_green_marble", "shape": "shape_drum", "icons": "classic", "aura": "aura_music", "glow": "glow_meadow", "trail": "trail_ribbon_stars", "kill": "kill_wand_twinkle", "ambience": "ambience_sheep_stroll",
 		"toppers": ["topper_white_cottage", "topper_woolly_sheep", "topper_lighthouse"]},
+	"fb_world_turkey": {"name": "Bazaar Dawn", "theme": "world_turkey",
+		"arena": "balloon_valley", "board": "board_iznik", "territory": "territory_kilim", "chip": "pieces_hammered_copper", "shape": "shape_hex", "icons": "classic", "aura": "aura_sunset_haze", "glow": "glow_treasure_gold", "trail": "trail_golden_sand", "kill": "kill_star_shower", "ambience": "ambience_bazaar_lamps",
+		"toppers": ["topper_mosaic_lamp", "topper_fairy_chimney", "topper_spice_cones"]},
 }
 
 

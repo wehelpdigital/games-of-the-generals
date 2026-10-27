@@ -219,6 +219,8 @@ const STYLES := {
 		"swatch": [Color("f2c03a"), Color("5a3a24"), Color("e8243a")]},
 	"hurley_whack": {"name": "Hurley Whack", "rarity": "rare", "collection": "world_ireland", "desc": "A leather ball drops onto their side and a hurley swings in from nowhere and whacks it away across the board. WHACK!",
 		"swatch": [Color("f2ece0"), Color("c8a068"), Color("1f7a4a")]},
+	"simit_toss": {"name": "Simit Toss", "rarity": "rare", "collection": "world_turkey", "desc": "A sesame bread ring lands on its edge on their side and settles like a dropped coin, whirling round faster and faster until it lies flat, scattering sesame. SIMIT!",
+		"swatch": [Color("c8843a"), Color("f6e6b8"), Color("8a4a1e")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -296,6 +298,7 @@ const WORDS := {
 	"pretzel_bounce": ["BOING!", Color("f0c060")],
 	"clog_clomp": ["KLOMP!", Color("f2c03a")],
 	"hurley_whack": ["WHACK!", Color("ffffff")],
+	"simit_toss": ["SIMIT!", Color("f0c060")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -491,6 +494,7 @@ func _land() -> void:
 		"elephant_splash": _splat_elephant()
 		"hat_frisbee": _splat_hat()
 		"dragon_dance": _splat_dragon_dance()
+		"simit_toss": _splat_simit()
 		"hurley_whack": _splat_hurley()
 		"clog_clomp": _splat_clog()
 		"pretzel_bounce": _splat_pretzel()
@@ -2222,6 +2226,15 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_part(root, _sphere(0.11), Color("f2ece0"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.08, 0.5)
 			_part(root, _torus(0.105, 0.125), Color("c8402a"), Vector3.ZERO, Vector3(PI * 0.5, 0.0, 0.0), Vector3(1.0, 1.0, 0.6), 0.0, 0.4)
 			_part(root, _torus(0.105, 0.125), Color("c8402a"), Vector3.ZERO, Vector3(0.0, 0.0, PI * 0.5), Vector3(1.0, 1.0, 0.6), 0.0, 0.4)
+		"simit_toss":
+			# A simit: a bread ring, deep golden brown and crusted all over with sesame.
+			_part(root, _torus(0.13, 0.27), Color("c07a34"), Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 1.3, 1.0), 1.06, 0.6)
+			for face: float in [1.0, -1.0]:
+				for k in 22:
+					var ang := TAU * k / 22.0 + face * 0.1
+					var d: float = [-0.034, 0.0, 0.034][k % 3]
+					var y := face * (0.091 * sqrt(1.0 - (d / 0.07) * (d / 0.07)) + 0.002)
+					_part(root, _box(Vector3(0.028, 0.008, 0.014)), Color("f6e6b8"), Vector3(cos(ang) * (0.2 + d), y, sin(ang) * (0.2 + d)), Vector3(0.0, -ang + k * 0.9, 0.0), Vector3.ONE, 0.0, 0.2)
 		"dragon_dance":
 			_dragon_head(root)
 		"hat_frisbee":
@@ -3778,3 +3791,28 @@ func _splat_hurley() -> void:
 		if is_inside_tree():
 			_particles(target_local + Vector3(0.0, 0.2, 0.0), 16, _star_mesh(0.06), [Color("ffffff"), Color("ffd23f")], Vector2(1.0, 2.2), {"spin": 360.0, "lifetime": 0.7})
 			_particles(target_local + Vector3(0.0, 0.08, 0.0), 12, _circle_mesh(0.03), [Color("5aa84a"), Color("8ac85a"), Color("a88a5a")], Vector2(0.8, 1.6), {"spread": 75.0}))
+
+
+## Simit: the ring lands on its edge and settles like a dropped coin, leaning lower and whirling round
+## faster and faster until it lies flat, scattering sesame.
+func _splat_simit() -> void:
+	_keep.append(_proj)
+	var size := 1.5
+	var start := _rng.randf() * TAU
+	var settle := func(u: float) -> void:
+		if not is_instance_valid(_proj):
+			return
+		var lean := 1.2 * pow(1.0 - u, 1.3)
+		var turn := start + TAU * 3.0 * pow(u, 1.6)
+		var lift := 0.2 * size * sin(lean) + lerpf(0.091, 0.07, sin(lean)) * size
+		_proj.transform = Transform3D(Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, lean) * Basis.from_scale(Vector3.ONE * size), target_local + Vector3(0.0, lift, 0.0))
+	settle.call(0.0)
+	var t := create_tween()
+	t.tween_method(settle, 0.0, 1.0, 1.5)
+	t.tween_property(_proj, "scale", Vector3(size * 1.12, size * 0.8, size * 1.12), 0.06)
+	t.tween_property(_proj, "scale", Vector3.ONE * size, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_particles(target_local + Vector3(0.0, 0.15, 0.0), 20, _box(Vector3(0.025, 0.01, 0.014)), [Color("f6e6b8"), Color("e8d090")], Vector2(0.8, 1.6), {"spread": 80.0, "spin": 400.0, "lifetime": 0.8})
+	get_tree().create_timer(1.5).timeout.connect(func() -> void:
+		if is_inside_tree():
+			_particles(target_local + Vector3(0.0, 0.08, 0.0), 16, _box(Vector3(0.025, 0.01, 0.014)), [Color("f6e6b8"), Color("e8d090")], Vector2(0.6, 1.2), {"spread": 85.0, "spin": 400.0, "lifetime": 0.7}))
+	_dots(Color("f6e6b8"), 14, 0.42, Vector2(0.012, 0.022))

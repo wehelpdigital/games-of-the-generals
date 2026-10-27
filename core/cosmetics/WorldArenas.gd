@@ -16,6 +16,7 @@ const RECIPES := {
 	"onion_dome_square": "_onion_dome_square",
 	"kampung_river": "_kampung_river",
 	"island_gates": "_island_gates",
+	"palace_courtyard": "_palace_courtyard",
 }
 
 
@@ -1109,3 +1110,159 @@ static func _island_gates(a: Arena3D) -> void:
 	var smoke := a._toon("ig_smoke", Color("f2f0ec"), 0.0)
 	for k in 4:
 		a._put(smoke, ball(), volcano + Vector3(k * 2.5, GROUND_Y + 38.0 + k * 3.0, 0), 0.0, Vector3(4.0 + k, 2.5 + k * 0.6, 4.0))
+
+
+## A scalloped (cusped) arch outline, `w` wide and `h` tall, for recesses and openings.
+static func cusped_arch(w: float, h: float) -> PackedVector2Array:
+	var out := PackedVector2Array([Vector2(-w * 0.5, 0.0), Vector2(w * 0.5, 0.0), Vector2(w * 0.5, h * 0.55)])
+	for k in 7:
+		var t := k / 6.0
+		var ang := lerpf(0.0, PI, t)
+		var r := w * 0.5 * (0.88 if k % 2 == 1 else 1.0)
+		out.append(Vector2(cos(ang) * r, h * 0.55 + sin(ang) * r * (h * 0.45 / (w * 0.5))))
+	out.append(Vector2(-w * 0.5, h * 0.55))
+	return out
+
+
+## A rooftop pavilion (chhatri): four slim pillars under a little dome with a gold tip.
+static func chhatri(a: Arena3D, at: Vector3, s: float, stone: String, dome: String, gold: String) -> void:
+	for x: float in [-0.7, 0.7]:
+		for z: float in [-0.7, 0.7]:
+			a._put(stone, a._cyl(0.1 * s, 0.12 * s, 1.6 * s, 6), at + Vector3(x * s, 0.8 * s, z * s))
+	a._put(stone, a._box(Vector3(1.9, 0.25, 1.9) * s), at + Vector3(0, 1.72 * s, 0))
+	a._put(dome, a._lathe(PackedVector2Array([Vector2(0.85, 0.0), Vector2(0.95, 0.25), Vector2(0.8, 0.7), Vector2(0.4, 1.05), Vector2(0.0, 1.15)]), 10),
+		at + Vector3(0, 1.84 * s, 0), 0.0, Vector3.ONE * s)
+	a._put(gold, a._cyl(0.0, 0.1 * s, 0.6 * s, 5), at + Vector3(0, 3.25 * s, 0))
+
+
+## A toy-like decorated elephant facing `yaw`: grey body, a painted face, a red and gold cloth.
+static func decorated_elephant(a: Arena3D, at: Vector3, yaw: float, s: float, keys: Dictionary) -> void:
+	var f := Vector3(sin(yaw), 0, cos(yaw))
+	var side := Vector3(cos(yaw), 0, -sin(yaw))
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(keys["hide"], ball(), base + Vector3(0, 2.6 * s, 0), yaw, Vector3(1.5, 1.35, 2.0) * s)
+	for fx: float in [-0.9, 0.9]:
+		for sx: float in [-0.6, 0.6]:
+			a._put(keys["hide"], a._cyl(0.38 * s, 0.42 * s, 1.8 * s, 8), base + f * fx * s + side * sx * s + Vector3(0, 0.9 * s, 0))
+			a._put(keys["nail"], a._cyl(0.43 * s, 0.43 * s, 0.15 * s, 8), base + f * fx * s + side * sx * s + Vector3(0, 0.08 * s, 0))
+	var head := base + f * 1.8 * s + Vector3(0, 3.2 * s, 0)
+	a._put(keys["hide"], ball(), head, yaw, Vector3(1.0, 1.0, 0.9) * s)
+	for sx: float in [-1.0, 1.0]:
+		a._put(keys["hide"], ball(), head + side * sx * 0.95 * s - f * 0.2 * s, yaw, Vector3(0.15, 0.9, 0.75) * s)
+		a._put(keys["ink"], a._sphere(0.1 * s), head + side * sx * 0.45 * s + f * 0.7 * s + Vector3(0, 0.15 * s, 0))
+		a._put(keys["tusk"], a._tube([head + side * sx * 0.35 * s + f * 0.7 * s - Vector3(0, 0.45 * s, 0), head + side * sx * 0.4 * s + f * 1.3 * s - Vector3(0, 0.6 * s, 0),
+			head + side * sx * 0.35 * s + f * 1.6 * s - Vector3(0, 0.3 * s, 0)], 0.1 * s, 5, 0.4), Vector3.ZERO)
+	a._put(keys["hide"], a._tube([head + f * 0.8 * s, head + f * 1.3 * s - Vector3(0, 0.9 * s, 0), head + f * 1.4 * s - Vector3(0, 2.0 * s, 0),
+		head + f * 1.7 * s - Vector3(0, 2.6 * s, 0)], 0.3 * s, 7, 0.45), Vector3.ZERO)
+	a._put(keys["paint"], a._slab(PackedVector2Array([Vector2(0.0, 0.5), Vector2(0.35, 0.0), Vector2(0.0, -0.9), Vector2(-0.35, 0.0)]), 0.1), head + f * 0.85 * s + Vector3(0, 0.15 * s, 0), yaw, Vector3.ONE * s)
+	a._put(keys["cloth"], a._box(Vector3(2.4, 0.12, 2.6) * s), base + Vector3(0, 3.9 * s, -0.1 * s) - f * 0.1 * s, yaw)
+	for sx: float in [-1.0, 1.0]:
+		a._put(keys["cloth"], a._box(Vector3(0.12, 1.4, 2.4) * s), base + side * sx * 1.25 * s + Vector3(0, 3.2 * s, 0) - f * 0.1 * s, yaw)
+		a._put(keys["gold"], a._box(Vector3(0.14, 0.2, 2.5) * s), base + side * sx * 1.26 * s + Vector3(0, 2.5 * s, 0) - f * 0.1 * s, yaw)
+	a._put(keys["gold"], a._box(Vector3(1.0, 0.7, 0.12) * s), head + f * 0.75 * s + Vector3(0, 0.75 * s, 0), yaw)
+	a._put(keys["hide"], a._tube([base - f * 1.9 * s + Vector3(0, 2.8 * s, 0), base - f * 2.2 * s + Vector3(0, 1.8 * s, 0)], 0.08 * s, 4), Vector3.ZERO)
+
+
+# --- Palace Courtyard (India) ---------------------------------------------------------------------
+
+static func _palace_courtyard(a: Arena3D) -> void:
+	# A palace courtyard at dusk on the festival of lights: pink sandstone walls with scalloped arches,
+	# balconies and little domed rooftop pavilions, a great gateway under a dome, colonnades on the
+	# sides strung with marigold garlands, a giant rangoli round the table ringed with glowing clay
+	# lamps, hanging star lanterns and a painted elephant standing by.
+	var sand := a._toon("pc_sand", Color("e09a72"), 0.07)
+	var sand_lt := a._toon("pc_sand_lt", Color("f0c0a0"), 0.05)
+	var shade := a._toon("pc_shade", Color("6a3a3a"), 0.0)
+	var dome := a._toon("pc_dome", Color("f6e6d8"), 0.06)
+	var gold := a._toon("pc_gold", Color("f0b830"), 0.04)
+	var lamp := a._glow("pc_lamp", Color("ffc04a"), 1.8)
+	var window := a._glow("pc_window", Color("ffb860"), 1.4)
+	# The courtyard floor and the rangoli round the table.
+	a._put(sand_lt, a._cyl(11.4, 11.4, 0.03, 40), Vector3(0, GROUND_Y + 0.015, 0))
+	var powders := [a._toon("pc_pink", Color("ff3d8a"), 0.0), a._toon("pc_orange", Color("ff8a1f"), 0.0), a._toon("pc_yellow", Color("ffd23f"), 0.0),
+		a._toon("pc_green", Color("27b86a"), 0.0), a._toon("pc_blue", Color("2f8ae8"), 0.0), a._toon("pc_violet", Color("8a4ad6"), 0.0)]
+	var dots := a._toon("pc_dots", Color("fffaf0"), 0.0)
+	for k in 4:
+		var r := 7.2 + k * 0.85
+		a._put(powders[k], a._torus(r - 0.32, r + 0.32, 56), Vector3(0, GROUND_Y + 0.035, 0), 0.0, Vector3(1.0, 0.025, 1.0))
+	for k in 24:
+		var ang := TAU * k / 24.0
+		a._put(powders[(k % 3) + 3], ball(), Vector3(cos(ang) * 10.6, GROUND_Y + 0.035, sin(ang) * 10.6), -ang, Vector3(0.8, 0.012, 0.45))
+		a._put(dots, a._bead(0.12), Vector3(cos(ang + 0.13) * 9.95, GROUND_Y + 0.035, sin(ang + 0.13) * 9.95), 0.0, Vector3(1.0, 0.08, 1.0))
+	# Clay lamps all round the edge of the courtyard.
+	var clay := a._toon("pc_clay", Color("b8583a"), 0.03)
+	for k in 36:
+		var ang := TAU * k / 36.0
+		var at := Vector3(cos(ang) * 11.6, GROUND_Y, sin(ang) * 11.6)
+		if not a._off_tables(at, 0.3):
+			continue
+		a._put(clay, a._lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.22, 0.04), Vector2(0.28, 0.16), Vector2(0.0, 0.14)]), 6), at)
+		a._put(lamp, a._cyl(0.0, 0.07, 0.22, 4), at + Vector3(0, 0.27, 0))
+	# The palace across the court, kept low so its domes stay in view: a long sandstone front with a
+	# row of arches below and lit balcony windows above, little domed pavilions on the roof, and a
+	# gateway between two slim towers under a broad dome.
+	var p := Vector3(0, 0, -32.0)
+	a._put(sand, a._box(Vector3(56.0, 7.0, 6.0)), p + Vector3(0, GROUND_Y + 3.5, 0))
+	a._put(sand_lt, a._box(Vector3(56.6, 0.5, 6.6)), p + Vector3(0, GROUND_Y + 7.2, 0))
+	for k in 12:
+		var x := -24.75 + k * 4.5
+		if absf(x) < 5.0:
+			continue
+		a._put(shade, a._slab(cusped_arch(2.4, 3.2), 0.2), p + Vector3(x, GROUND_Y + 0.6, 3.0))
+		a._put(window if k % 2 == 0 else shade, a._slab(cusped_arch(1.6, 2.0), 0.24), p + Vector3(x, GROUND_Y + 4.3, 3.0))
+		a._put(sand_lt, a._box(Vector3(2.6, 0.3, 1.2)), p + Vector3(x, GROUND_Y + 4.15, 3.5))
+	for x: float in [-22.0, -13.0, 13.0, 22.0]:
+		chhatri(a, p + Vector3(x, GROUND_Y + 7.45, 0), 0.95, sand_lt, dome, gold)
+	# The gateway: a tall scalloped arch in a framed block between two slim towers, a dome on top.
+	a._put(sand_lt, a._box(Vector3(11.0, 9.0, 7.0)), p + Vector3(0, GROUND_Y + 4.5, 0.6))
+	a._put(shade, a._slab(cusped_arch(5.6, 7.4), 0.2), p + Vector3(0, GROUND_Y + 0.0, 4.12))
+	a._put(window, a._slab(cusped_arch(3.8, 5.2), 0.24), p + Vector3(0, GROUND_Y + 0.0, 4.14))
+	for x: float in [-4.6, 4.6]:
+		a._put(sand, a._cyl(0.5, 0.6, 9.4, 8), p + Vector3(x, GROUND_Y + 4.7, 4.2))
+		chhatri(a, p + Vector3(x, GROUND_Y + 9.4, 4.2), 0.6, sand_lt, dome, gold)
+	a._put(sand, a._cyl(3.0, 3.2, 1.0, 16), p + Vector3(0, GROUND_Y + 9.5, 0.0))
+	a._put(dome, a._lathe(PackedVector2Array([Vector2(3.1, 0.0), Vector2(3.5, 0.9), Vector2(3.3, 2.0), Vector2(2.3, 3.2), Vector2(1.0, 4.0), Vector2(0.0, 4.3)]), 16),
+		p + Vector3(0, GROUND_Y + 10.0, 0.0))
+	a._put(gold, a._sphere(0.3), p + Vector3(0, GROUND_Y + 14.3, 0.0))
+	a._put(gold, a._cyl(0.0, 0.26, 1.6, 6), p + Vector3(0, GROUND_Y + 15.2, 0.0))
+	# Colonnades down both sides of the court, strung with marigold garlands and star lanterns.
+	var marigold := [a._toon("pc_marigold_o", Color("ff8a1f"), 0.03), a._toon("pc_marigold_y", Color("ffc81f"), 0.03)]
+	for side: float in [-1.0, 1.0]:
+		var x := side * 21.0
+		a._put(sand, a._box(Vector3(4.0, 0.8, 34.0)), Vector3(x + side * 1.0, GROUND_Y + 7.2, -8.0))
+		a._put(sand, a._box(Vector3(5.0, 7.0, 34.0)), Vector3(x + side * 3.0, GROUND_Y + 3.5, -8.0))
+		a._put(sand_lt, a._box(Vector3(4.4, 0.5, 34.4)), Vector3(x + side * 1.0, GROUND_Y + 7.8, -8.0))
+		var tops: Array = []
+		for k in 8:
+			var z := -23.0 + k * 4.3
+			if a._in_front(Vector3(x, 0, z)):
+				continue
+			a._put(sand_lt, a._cyl(0.35, 0.42, 6.8, 8), Vector3(x, GROUND_Y + 3.4, z))
+			a._put(shade, a._slab(cusped_arch(3.4, 5.2), 0.2), Vector3(x + side * 0.5, GROUND_Y + 0.0, z + 2.15), PI / 2.0)
+			tops.append(Vector3(x, GROUND_Y + 6.5, z))
+		for k in tops.size() - 1:
+			var pts := a._catenary(tops[k], tops[k + 1], 1.1, 12)
+			for i in pts.size():
+				a._put(marigold[i % 2], a._bead(0.17), pts[i])
+			a._put(lamp, a._slab(a._star_poly(5, 0.5, 0.22), 0.3), (tops[k] + tops[k + 1]) * 0.5 - Vector3(0, 2.0, 0), PI / 2.0)
+	# Garlands across the gateway.
+	for k in 3:
+		var y := GROUND_Y + 8.2 - k * 1.0
+		var pts := a._catenary(p + Vector3(-5.0, y, 4.4), p + Vector3(5.0, y, 4.4), 1.4, 16)
+		for i in pts.size():
+			a._put(marigold[(i + k) % 2], a._bead(0.2), pts[i])
+	# A painted elephant standing by on the left, and potted trees.
+	decorated_elephant(a, Vector3(-16.0, 0, -13.0), 0.6, 1.0, {"hide": a._toon("pc_hide", Color("8a90a8"), 0.06), "nail": a._toon("pc_nail", Color("f0e8dc"), 0.03),
+		"ink": a._toon("pc_ink", Color("1d1736"), 0.0), "tusk": a._toon("pc_tusk", Color("fff8ec"), 0.04), "paint": a._toon("pc_paint", Color("ff3d8a"), 0.0),
+		"cloth": a._toon("pc_cloth", Color("c8202e"), 0.05), "gold": gold})
+	var pot := a._toon("pc_pot", Color("c8643a"), 0.04)
+	var leaves := [a._toon("pc_leaf_a", Color("3a8a3a"), 0.05), a._toon("pc_leaf_b", Color("4fa04a"), 0.05)]
+	for at in a._arc_ring(6, 13.5, 14.5, PI * 1.1, PI * 1.9):
+		a._put(pot, a._lathe(PackedVector2Array([Vector2(0.4, 0.0), Vector2(0.6, 0.5), Vector2(0.7, 0.9), Vector2(0.0, 0.9)]), 8), at + Vector3(0, GROUND_Y, 0))
+		a._put(leaves[a._rng.randi() % 2], ball(), at + Vector3(0, GROUND_Y + 1.8, 0), 0.0, Vector3(1.0, 1.1, 1.0))
+	# Trees and hills beyond the walls.
+	var trunk := a._toon("pc_trunk", Color("6a4a32"), 0.04)
+	for at in a._ring(14, 40.0, 50.0):
+		if not a._in_front(at):
+			a._round_tree(at, a._rng.randf_range(2.0, 2.8), trunk, leaves)
+	far_hills(a, [a._toon("pc_hill_a", Color("8a6a7a"), 0.0), a._toon("pc_hill_b", Color("7a5a72"), 0.0)], 8, 72.0, 86.0, 8.0, 14.0)

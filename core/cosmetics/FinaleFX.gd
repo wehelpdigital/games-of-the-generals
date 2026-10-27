@@ -175,6 +175,9 @@ const STYLES := {
 		"desc": "Beach balls bounce across your half under the summer sun.",
 		"swatch": [Color("ffffff"), Color("ff5a5f"), Color("3d8bff"), Color("ffd23f")]},
 	# World Cultures (WorldCultures).
+	"finale_rangoli_bloom": {"name": "Rangoli Bloom", "rarity": "epic", "collection": "world_india", "act": "rangoli",
+		"desc": "A giant rangoli blooms ring by ring across your half in pink, saffron and green, clay lamps flicker to life round it and golden sparks fly.",
+		"swatch": [Color("ff3d8a"), Color("ff8a1f"), Color("27b86a"), Color("ffc04a")]},
 	"finale_shadow_play": {"name": "Shadow Play", "rarity": "epic", "collection": "world_indonesia", "act": "shadow_play",
 		"desc": "A great golden puppet of the shadow theatre rises over the middle of the board, glowing with lamplight and twirling as your army sways.",
 		"swatch": [Color("e8b43a"), Color("b8282e"), Color("1f3a6a")]},
@@ -2226,3 +2229,37 @@ func _act_shadow_play() -> void:
 	_rain("sparkle", 30, [Color("fff6c8"), Color("ffcf3f"), Color("ff8a1a")], 2.2, 0.14, false, -0.6)
 	for i in _pieces.size():
 		_sway(_pieces[i], 0.5 + (i % 3) * 0.06, 4, 0.45, 0.16, 0.06)
+
+
+func _act_rangoli() -> void:
+	var colours := ["ff3d8a", "ff8a1f", "ffd23f", "27b86a", "2f8ae8", "8a4ad6"]
+	var parts: Array = []
+	for ring in 3:
+		var r := 0.9 + ring * 1.0
+		var n := 8 + ring * 4
+		for k in n:
+			var ang := TAU * k / n + ring * 0.2
+			parts.append(PropKit.pt(colours[(ring * 2 + k % 2) % colours.size()], ShapeKit.sphere(0.22, 0.04, 10), Vector3(cos(ang) * r, 0.0, sin(ang) * r),
+				Vector3(0.0, -ang, 0.0), 0.0))
+	var rangoli := Node3D.new()
+	add_child(rangoli)
+	rangoli.position = _center + Vector3(0.0, 0.06, 0.0)
+	for ring in 3:
+		var bloom := PropKit.model("finale_rangoli_%d" % ring, parts.filter(func(d: Dictionary) -> bool:
+			var at: Vector3 = (d["xf"] as Transform3D).origin
+			return absf(Vector2(at.x, at.z).length() - (0.9 + ring * 1.0)) < 0.3))
+		bloom.scale = Vector3(1.0, 1.0, 0.55) * 0.01
+		rangoli.add_child(bloom)
+		var t := _tween()
+		t.tween_interval(0.15 + ring * 0.3)
+		t.tween_property(bloom, "scale", Vector3(1.0, 1.0, 0.55) * 1.2, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.parallel().tween_property(bloom, "rotation:y", 0.6 * (1.0 if ring % 2 == 0 else -1.0), 1.6)
+	for k in 12:
+		var ang := TAU * k / 12.0
+		var spot := _center + Vector3(cos(ang) * 4.1, 0.1, sin(ang) * 2.2)
+		_after(0.8 + k * 0.06, func() -> void:
+			_burst("flame", spot, 3, [Color("fff6c8"), Color("ffcf3f"), Color("ff8a1f", 0.0)], 0.4, 0.8, 1.6, 0.22, 20.0))
+	_after(1.2, func() -> void:
+		_burst("sparkle", _center + Vector3(0.0, 0.4, 0.0), 50, [Color("ffffff"), Color("ffcf3f"), Color("ff8a1f")], 3.2, -1.5, 1.3, 0.2))
+	for i in _pieces.size():
+		_hop(_pieces[i], 1.3 + (i % 4) * 0.07, 0.35)

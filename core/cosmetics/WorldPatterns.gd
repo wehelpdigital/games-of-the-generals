@@ -9,8 +9,8 @@ const F := preload("res://core/cosmetics/FxSprites.gd")
 const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
-const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung"]
-const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang"]
+const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli"]
+const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork"]
 const PIXEL := ["kintsugi", "calcada"]
 const HALF: Array = []
 
@@ -308,3 +308,62 @@ static func _svg_parang(c: PackedStringArray, _cols: Array) -> String:
 		for k in range(-26, 27):
 			body += F.circle(Vector2(k * period * 0.5, v + spacing * 0.5), 1.4, c[7], 0.0, "fill-opacity=\"0.8\"")
 	return "<g transform=\"rotate(45 128 128) translate(128 128)\">%s</g>" % body
+
+
+# --- India ----------------------------------------------------------------------------------------
+
+# Block print: a paisley stamped in indigo and madder red on cream, little flowers round it and a
+# border of dots, as if pressed by a carved wooden block.
+static func _tile_blockprint(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	for k in 15:
+		var t := 8.0 + k * 8.0
+		for p: Vector2 in [Vector2(t, 7), Vector2(t, 121), Vector2(7, t), Vector2(121, t)]:
+			s += F.circle(p, 1.8, c[2])
+	var flip := (cx + cy) % 2 == 1
+	var paisley := "<path d=\"M0 30 C -24 30, -30 2, -12 -12 C 0 -22, 16 -26, 20 -44 C 32 -18, 28 30, 0 30 Z\" fill=\"%s\" stroke=\"%s\" stroke-width=\"2.4\"/>" % [c[1], F.INK]
+	paisley += "<path d=\"M0 20 C -14 20, -18 4, -8 -4 C 0 -10, 10 -12, 13 -24 C 20 -8, 16 20, 0 20 Z\" fill=\"%s\"/>" % c[0]
+	paisley += F.circle(Vector2(-2, 6), 7, c[2], 1.6) + F.circle(Vector2(-2, 6), 2.6, c[3])
+	for k in 6:
+		paisley += F.circle(L._polar(Vector2(-2, 6), 11, k * 60.0), 2.0, c[2])
+	s += "<g transform=\"translate(64 64) rotate(%s) scale(1.15)\">%s</g>" % ["25" if flip else "-25", paisley]
+	for corner: Vector2 in [Vector2(22, 22), Vector2(106, 22), Vector2(22, 106), Vector2(106, 106)]:
+		for k in 5:
+			s += F.ellipse(L._polar(corner, 5, k * 72.0), Vector2(3, 5), c[2], 0.0, k * 72.0 + 90.0)
+		s += F.circle(corner, 2.2, c[3])
+	return s
+
+
+# Rangoli: a round flower in powder colours, rings of petals and a ring of white dots.
+static func _tile_rangoli(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	var o := Vector2(64, 64)
+	var turn := 0.0 if (cx + cy) % 2 == 0 else 22.5
+	for k in 8:
+		var ang := k * 45.0 + turn
+		s += F.ellipse(L._polar(o, 40, ang), Vector2(9, 15), c[1], 1.4, ang + 90.0)
+	for k in 8:
+		var ang := k * 45.0 + 22.5 + turn
+		s += F.ellipse(L._polar(o, 28, ang), Vector2(8, 13), c[2], 1.4, ang + 90.0)
+	s += F.circle(o, 19, c[3], 1.4)
+	for k in 6:
+		s += F.ellipse(L._polar(o, 10, k * 60.0), Vector2(4.5, 8), c[4], 0.0, k * 60.0 + 90.0)
+	s += F.circle(o, 4.5, c[1], 1.2)
+	for k in 16:
+		s += F.circle(L._polar(o, 52, k * 22.5), 2.2, c[7])
+	return s
+
+
+# Mirror work: little round mirrors stitched on with bright thread, embroidered petals between.
+static func _svg_mirrorwork(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(4, 37, 0.25):
+		var m := ""
+		for k in 8:
+			m += F.ellipse(L._polar(Vector2.ZERO, 17, k * 45.0), Vector2(4, 7), c[3], 0.0, k * 45.0 + 90.0)
+		m += F.circle(Vector2.ZERO, 12.5, c[1]) + F.circle(Vector2.ZERO, 12.5, "none", 0.0, "stroke=\"%s\" stroke-width=\"2\" stroke-dasharray=\"3 2\"" % c[2])
+		m += F.circle(Vector2.ZERO, 8.5, c[7], 1.4) + F.ellipse(Vector2(-2.5, -3), Vector2(3, 1.6), "#ffffff", 0.0, -35.0, "fill-opacity=\"0.9\"")
+		s += L._place(m, p[0], p[1], 24)
+	for p: Array in L._scatter(4, 59, 0.3):
+		s += L._place(L._star(Vector2.ZERO, 7, 0.4, 4, c[2], 1.2, 45.0) + F.circle(Vector2.ZERO, 2, c[7]), p[0] + 32.0, p[1] + 32.0, 9)
+	return s

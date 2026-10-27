@@ -554,6 +554,14 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("2a1a0c")],
 		"sky_top": Color("4aa0f0"), "sky_horizon": Color("ffe8c8"), "ambient": Color("f2e8dc"),
 	},
+	"board_block_print": {
+		"name": "Block Print", "rarity": "epic", "collection": "world_india", "desc": "Cream cotton squares stamped by hand with indigo paisleys, madder-red flowers and borders of dots.",
+		"swatch": [Color("2a3a7a"), Color("faf0dc"), Color("b8322a"), Color("e8a83a")],
+		"frame": Color("2a3a7a"), "bed": Color("16204a"), "tile_a": Color("faf0dc"), "tile_b": Color("f2e6cc"),
+		"divider": Color("e8a83a"), "glow": 0.0, "tile_pattern": "blockprint",
+		"pattern_colors": [Color("2a3a7a"), Color("b8322a"), Color("e8a83a")],
+		"sky_top": Color("3a2a6a"), "sky_horizon": Color("ff9a5a"), "ambient": Color("f0dcd0"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -940,6 +948,12 @@ const TERRITORIES := {
 		"swatch": [Color("f2e4c8"), Color("7a4422"), Color("26406e")],
 		"tile_a": Color("f2e4c8"), "tile_b": Color("ecdcbc"), "pattern": "parang",
 		"pattern_colors": [Color("7a4422"), Color("2a1a0e"), Color("26406e"), Color("e6d2a8")],
+	},
+	"territory_rangoli": {
+		"name": "Rangoli Tiles", "rarity": "rare", "collection": "world_india", "desc": "A round flower of coloured powder on every square, ringed with white dots.",
+		"swatch": [Color("f6e6d0"), Color("ff3d8a"), Color("ff8a1f"), Color("27b86a")],
+		"tile_a": Color("f6e6d0"), "tile_b": Color("f0dcc4"), "pattern": "rangoli",
+		"pattern_colors": [Color("ff3d8a"), Color("ff8a1f"), Color("ffd23f"), Color("27b86a")],
 	},
 }
 
@@ -1474,6 +1488,14 @@ const PIECE_SKINS := {
 			"pattern": "parang", "pattern_colors": [Color("7a4422"), Color("2a1a0e"), Color("26406e"), Color("e6d2a8")], "pattern_scale": 1.1},
 		"black": {"body": Color("1f3460"), "base": Color("d8a43a"), "ink": Color("f2e4c8"), "label": Color("ffffff"), "label_outline": Color("0a1428"), "shine": 0.3,
 			"pattern": "parang", "pattern_colors": [Color("f2e4c8"), Color("0a1428"), Color("d8a43a"), Color("2a4a80")], "pattern_scale": 1.1},
+	},
+	"pieces_mirror_work": {
+		"name": "Mirror Work", "rarity": "epic", "collection": "world_india", "desc": "Little round mirrors stitched on with bright thread that glint as your pieces move, on saffron or on deep magenta.",
+		"swatch": [Color("ff9a2a"), Color("8a1048"), Color("e8eef8"), Color("27b86a")],
+		"white": {"body": Color("ff9a2a"), "base": Color("8a1048"), "ink": Color("8a1048"), "label": Color("2a1028"), "label_outline": Color("ffffff"), "shine": 0.5,
+			"pattern": "mirrorwork", "pattern_colors": [Color("d81b72"), Color("27b86a"), Color("ffd23f")], "glow_slots": [7], "glow_energy": 0.7},
+		"black": {"body": Color("8a1048"), "base": Color("ffc23a"), "ink": Color("ffc23a"), "label": Color("ffffff"), "label_outline": Color("2a0818"), "shine": 0.5,
+			"pattern": "mirrorwork", "pattern_colors": [Color("0f7a82"), Color("ffc23a"), Color("ff8a1f")], "glow_slots": [7], "glow_energy": 0.9},
 	},
 }
 

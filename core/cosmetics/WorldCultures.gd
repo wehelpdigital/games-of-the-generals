@@ -25,9 +25,10 @@ const COUNTRIES := {
 	"world_russia": {"country": "Russia", "ui_theme": "gzhel_winter", "arena": "onion_dome_square", "featured": "fb_world_russia"},
 	"world_malaysia": {"country": "Malaysia", "ui_theme": "kampung", "arena": "kampung_river", "featured": "fb_world_malaysia"},
 	"world_indonesia": {"country": "Indonesia", "ui_theme": "batik", "arena": "island_gates", "featured": "fb_world_indonesia"},
+	"world_india": {"country": "India", "ui_theme": "rangoli", "arena": "palace_courtyard", "featured": "fb_world_india"},
 }
 ## Shelf order in the shop and in Settings.
-const ORDER := ["world_japan", "world_brazil", "world_russia", "world_malaysia", "world_indonesia"]
+const ORDER := ["world_japan", "world_brazil", "world_russia", "world_malaysia", "world_indonesia", "world_india"]
 ## Categories every country fills with at least one item of its own.
 const REQUIRED := ["ui_theme", "arena", "board", "territory", "chip", "topper", "decor", "ambience", "taunt", "finale"]
 

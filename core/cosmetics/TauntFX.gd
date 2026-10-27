@@ -183,6 +183,8 @@ const STYLES := {
 	"firecracker_string": {"name": "Firecracker String", "rarity": "rare", "season": "lunar_new_year", "desc": "A string of firecrackers lands and they hop and pop one by one.",
 		"swatch": [Color("e8282e"), Color("ffcf3f"), Color("fff36b")]},
 	# World Cultures (WorldCultures).
+	"holi_colours": {"name": "Colour Splash", "rarity": "epic", "collection": "world_india", "desc": "A bag of festival colour powder lands and bursts into clouds of pink, yellow, green and blue all over their side.",
+		"swatch": [Color("ff3d8a"), Color("ffd23f"), Color("27b86a"), Color("2f8ae8")]},
 	"gamelan_gong": {"name": "Gong Strike", "rarity": "epic", "collection": "world_indonesia", "desc": "A bronze gong in its carved frame lands on their side and gets a mighty strike. GONNNG!",
 		"swatch": [Color("c8902a"), Color("b8282e"), Color("e8b43a")]},
 	"takraw_kick": {"name": "Sepak Takraw", "rarity": "rare", "collection": "world_malaysia", "desc": "A woven rattan ball comes in off a flying overhead kick and bounces about their side. SEPAK!",
@@ -257,6 +259,7 @@ const WORDS := {
 	"matryoshka_pop": ["POP!", Color("f0b830")],
 	"takraw_kick": ["SEPAK!", Color("ffcf3f")],
 	"gamelan_gong": ["GONNNG!", Color("ffcf3f")],
+	"holi_colours": ["HOLI HAI!", Color("ffd23f")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -446,6 +449,7 @@ func _land() -> void:
 		"matryoshka_pop": _splat_matryoshka()
 		"takraw_kick": _splat_takraw()
 		"gamelan_gong": _splat_gong()
+		"holi_colours": _splat_holi()
 	var t := create_tween()
 	t.tween_interval(LINGER)
 	t.tween_callback(_fade_out)
@@ -2141,6 +2145,11 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_takraw(root)
 		"gamelan_gong":
 			_gong_frame(root)
+		"holi_colours":
+			_part(root, _sphere(0.17), Color("ff3d8a"), Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 0.9, 1.0), 1.07, 0.3)
+			_part(root, _cyl(0.06, 0.09, 0.08), Color("ff3d8a"), Vector3(0.0, 0.17, 0.0), Vector3.ZERO, Vector3.ONE, 1.1, 0.3)
+			_part(root, _torus(0.05, 0.075), Color("ffd23f"), Vector3(0.0, 0.13, 0.0), Vector3.ZERO, Vector3.ONE, 1.1, 0.5)
+			_part(root, _sphere(0.06), Color("ffd23f"), Vector3(0.0, 0.22, 0.0), Vector3.ZERO, Vector3(1.0, 0.6, 1.0), 0.0, 0.3)
 
 
 # --- Models shared by projectiles and splats ------------------------------------------------------
@@ -3347,3 +3356,17 @@ func _splat_gong() -> void:
 		wave.tween_callback(ring.queue_free)
 	_particles(target_local + Vector3(0.0, 0.4, 0.0), 14, _star_mesh(0.05), [Color("fff36b"), Color("ffcf3f"), Color.WHITE], Vector2(1.0, 2.0), {"spin": 360.0, "lifetime": 0.7})
 	_decal(Color(0.9, 0.7, 0.3, 0.3), 0.34, 8, 0, 0.12, Vector3.ZERO, false, false)
+
+
+func _splat_holi() -> void:
+	_drop_projectile()
+	var colours := [Color("ff3d8a"), Color("ffd23f"), Color("27b86a"), Color("2f8ae8"), Color("8a4ad6"), Color("ff8a1f")]
+	for k in 5:
+		var off := Vector3(cos(k * 1.26), 0.0, sin(k * 1.26)) * 0.22 * (1 if k > 0 else 0)
+		_decal(Color(colours[k], 0.7), 0.24 + _rng.randf() * 0.1, 7, 2, 0.2, off, false, false)
+	for k in 4:
+		var delay := k * 0.18
+		get_tree().create_timer(delay).timeout.connect(func() -> void:
+			if is_inside_tree():
+				_particles(target_local + Vector3(0.0, 0.15, 0.0), 26, _circle_mesh(0.07), [colours[k], colours[(k + 2) % colours.size()], Color(colours[k], 0.6)], Vector2(0.6, 1.8),
+					{"gravity": Vector3(0.0, -0.4, 0.0), "lifetime": 1.8, "damping": 1.2, "spread": 80.0, "explosiveness": 0.8}))

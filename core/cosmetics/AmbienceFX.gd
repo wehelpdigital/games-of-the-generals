@@ -182,6 +182,9 @@ const STYLES := {
 	"ambience_turkey_stroll": {"name": "Turkey Stroll", "rarity": "common", "season": "thanksgiving", "desc": "Turkeys strut round your rim, pecking as they go, under falling leaves.",
 		"swatch": [Color("8a5a2a"), Color("c8341c"), Color("ffcf3f")]},
 	# World Cultures (WorldCultures).
+	"ambience_diya_lights": {"name": "Diya Lights", "rarity": "epic", "collection": "world_india",
+		"desc": "Little clay lamps flicker all along your rim under a garland of marigolds and lamps, golden sparks drift up into the evening and marigold petals float down.",
+		"swatch": [Color("ffc04a"), Color("b8583a"), Color("ff8a1f")]},
 	"ambience_frangipani": {"name": "Frangipani", "rarity": "epic", "collection": "world_indonesia",
 		"desc": "White-and-gold frangipani blossoms twirl down over your half while butterflies flit between your pieces.",
 		"swatch": [Color("fffaf0"), Color("ffcf3f"), Color("3f8a3a")]},
@@ -449,6 +452,8 @@ func _ready() -> void:
 			_higantes()
 		"ambience_turkey_stroll":
 			_turkey_stroll()
+		"ambience_diya_lights":
+			_diya_lights()
 		"ambience_frangipani":
 			var blooms := _fall("dot", false, 30, 0.32, [Color.WHITE, Color.WHITE, Color.WHITE], 0.4, Vector3(0.6, 0.0, 0.0), 160.0)
 			blooms.material_override = FxSprites.particle_material("frangipani")
@@ -3037,3 +3042,46 @@ func _wau_kites() -> void:
 		_actor(kite, _tick_kite, {"home": home, "anchor": anchor, "tail": tail, "line": line, "phase": i * 2.2})
 	var petals := _fall("petal", false, 24, 0.24, [Color("ff6a7a"), Color("e8243e"), Color("c81a30")], 0.6, Vector3(2.0, 0.0, 0.0), 260.0)
 	petals.position.x -= 2.0
+
+
+## Festival of Lights: clay lamps all along the rim, each with a flickering flame, golden sparks
+## rising and marigold petals falling.
+func _diya_lights() -> void:
+	var diya := [PropKit.pt("b8583a", ShapeKit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.06, 0.012), Vector2(0.075, 0.045), Vector2(0.0, 0.04)]), 10), Vector3.ZERO),
+		PropKit.pt("ffe08a|g0.5", ShapeKit.torus(0.05, 0.075, 12, 3), Vector3(0.0, 0.044, 0.0), Vector3.ZERO, 0.0)]
+	var spots: Array = []
+	var length := _rim_length()
+	for k in (10 if reduced else 16):
+		spots.append(length * (k + 0.5) / (10 if reduced else 16))
+	for along: float in spots:
+		var holder := Node3D.new()
+		holder.add_child(PropKit.model("diya", diya))
+		var flame := PropKit.model("diya_flame", [PropKit.pt("ffcf3f|g2.2", ShapeKit.sphere(0.022, 0.07, 8), Vector3(0.0, 0.08, 0.0), Vector3.ZERO, 0.0)])
+		holder.add_child(flame)
+		_place_on_rim(holder, along, true, 0.0)
+		holder.scale = Vector3.ONE * 2.4
+		_actor(holder, _tick_flame, {"phase": along, "flame": flame})
+	# A garland of marigolds and little glowing lamps strung across the half.
+	var garland: Array = []
+	var count := 25
+	var prev := Vector3.ZERO
+	for i in count:
+		var x := lerpf(-HALF_X - 0.5, HALF_X + 0.5, i / float(count - 1))
+		var at := Vector3(x, _sag(x) - 0.1, 2.2)
+		if i > 0:
+			garland.append(PropKit.pt("6a4a2a", ShapeKit.cylinder(0.008, 0.008, (at - prev).length(), 4), (at + prev) * 0.5,
+				Vector3(0, 0, atan2(at.y - prev.y, at.x - prev.x) - PI / 2.0), 0.0))
+		if i % 2 == 0:
+			garland.append(PropKit.pt("ffcf3f|g1.8" if i % 4 == 0 else "ff9a3a|g1.5", ShapeKit.sphere(0.065, 0.09, 8), at - Vector3(0, 0.06, 0), Vector3.ZERO, 0.0))
+		else:
+			garland.append(PropKit.pt("ff8a1f" if i % 3 else "ffc81f", ShapeKit.sphere(0.085, -1.0, 8), at, Vector3.ZERO, 0.01))
+		prev = at
+	add_child(PropKit.model("diya_garland", garland))
+	_rising("sparkle", 22, 0.16, [Color("fff6c8"), Color("ffcf3f"), Color("ff8a1f")], 0.45, 120.0)
+	var petals := _fall("petal", false, 22, 0.2, [Color("ffb020"), Color("ff8a1f"), Color("ffc81f")], 0.5, Vector3(0.4, 0.0, 0.0), 220.0)
+	petals.position.y = 4.0
+
+
+func _tick_flame(actor: Dictionary, t: float, _delta: float) -> void:
+	var f := 1.0 + 0.18 * sin(t * 11.0 + float(actor["phase"])) * sin(t * 4.1 + 1.0)
+	(actor["flame"] as Node3D).scale = Vector3(2.0 - f, f, 2.0 - f)

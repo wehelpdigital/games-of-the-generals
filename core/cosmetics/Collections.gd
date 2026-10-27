@@ -70,6 +70,8 @@ const LIST := {
 		"blurb": "Malaysia: stilt houses by the river, moon kites in the sky, hibiscus in bloom and songket woven with gold."},
 	"world_indonesia": {"name": "Batik & Wayang", "color": Color("8a5a2a"),
 		"blurb": "Indonesia: split gates and tiered shrine towers, batik patterns, gamelan gongs and a shadow-puppet show."},
+	"world_india": {"name": "Rangoli & Marigolds", "color": Color("e8701a"),
+		"blurb": "India: a palace courtyard aglow with clay lamps, rangoli in every colour, marigold garlands and block-printed cotton."},
 	# General looks.
 	"sakura_blossom": {"name": "Cherry Blossom", "color": Color("ff7ab0"),
 		"blurb": "Blossom gardens, paper lanterns and pink petals on the breeze."},

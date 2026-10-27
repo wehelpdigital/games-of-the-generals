@@ -180,6 +180,12 @@ const STYLES := {
 		"swatch": [Color("8a7a5a"), Color("5a4e3a"), Color("ff6a6a")]},
 	"topper_gamelan_gong": {"name": "Gamelan Gong", "rarity": "rare", "kind": "object", "collection": "world_indonesia", "desc": "A bronze gong hanging in a carved red-and-gold frame, still humming from its last strike.",
 		"swatch": [Color("c8902a"), Color("b8282e"), Color("e8b43a")]},
+	"topper_elephant": {"name": "Elephant", "rarity": "epic", "kind": "object", "collection": "world_india", "desc": "A little elephant dressed in red and gold with a painted face, swinging its trunk.",
+		"swatch": [Color("8a90a8"), Color("c8202e"), Color("f0b830")]},
+	"topper_diya_stand": {"name": "Diya Stand", "rarity": "rare", "kind": "object", "collection": "world_india", "desc": "A brass lamp stand holding five clay lamps, every flame flickering.",
+		"swatch": [Color("e0a83a"), Color("c8643a"), Color("ffcf3f")]},
+	"topper_auto_rickshaw": {"name": "Auto Rickshaw", "rarity": "rare", "kind": "object", "collection": "world_india", "desc": "A green-and-yellow three-wheeler with its motor running, ready for the next fare.",
+		"swatch": [Color("2fa86a"), Color("ffd23f"), Color("1d1a22")]},
 }
 
 const MAX_SLOTS := 9

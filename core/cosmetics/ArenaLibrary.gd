@@ -541,6 +541,16 @@ const ARENAS := {
 		"ground": {"pattern": 2, "a": Color("7ac458"), "b": Color("6ab44c"), "c": Color("fff6e0"), "scale": 0.6},
 		"particles": "",
 	},
+	"palace_courtyard": {
+		"name": "Palace Court", "rarity": "legendary", "collection": "world_india",
+		"desc": "A palace courtyard at dusk on the festival of lights: pink sandstone walls with scalloped arches and little domed pavilions, colonnades hung with marigold garlands and star lanterns, a giant rangoli round your table ringed with glowing clay lamps, and a painted elephant standing by.",
+		"swatch": [Color("e09a72"), Color("ffc04a"), Color("ff3d8a")],
+		"sky": [Color("3a2a6a"), Color("ff9a5a"), Color("c88a6a")], "ambient": Color("f0dcd0"), "ambient_energy": 0.6,
+		"light": Color("ffd8b0"), "light_energy": 0.24,
+		"fog": Color("8a5a6a"), "fog_range": Vector2(50.0, 160.0),
+		"ground": {"pattern": 17, "a": Color("d8a888"), "b": Color("c89878"), "c": Color("6a4a4a"), "glow": Color("ff8a1f")},
+		"particles": "sparkles",
+	},
 }
 
 

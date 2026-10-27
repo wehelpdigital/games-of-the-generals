@@ -237,6 +237,7 @@ func _invite() -> void:
 	if share:
 		share.call("_refresh")
 	hud.call("_refresh")
+	GameSession._announce_status()  # The waiting room's own line, not the last match's.
 	await _snap("invite", 1.6)
 	GameSession.kind = GameSession.Kind.NONE
 	GameSession.match_view = {}
@@ -403,10 +404,20 @@ func _controller() -> void:
 
 ## A win: the victory finale, then the game-over card with the rewards.
 func _victory() -> void:
-	GameSession._emit_finished({"winner": GameSession.my_side(), "end_reason": "flag_captured", "pieces": [], "clashes": []})
+	_finish_win()
 	await _snap("victory_finale", 1.2)
 	await _snap("victory", 2.4)
 	_ui.close_dialog()
+
+
+## Ends the practice game as a win the way the arbiter does (the enemy Flag taken): the view turns
+## "finished", so the HUD shows the result line, the ranks are revealed, and the victory finale
+## and the rewards card follow.
+func _finish_win() -> void:
+	var arbiter: LocalArbiter = GameSession._arbiter
+	arbiter.winner = GameSession.my_side()
+	arbiter.end_reason = "flag_captured"
+	GameSession._practice_load("finished", GameSession.version + 1)
 
 
 # --- The board alone (key art, collages) -----------------------------------------------------------

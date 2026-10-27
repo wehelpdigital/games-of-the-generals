@@ -246,6 +246,7 @@ func _invite_reel() -> void:
 	if share:
 		share.call("_refresh")
 	hud.call("_refresh")
+	GameSession._announce_status()  # The waiting room's own line, not the last match's.
 	await _wait(0.8)
 	_mark("invite")
 	await _wait(3.2)
@@ -266,6 +267,6 @@ func _win() -> void:
 	GameSession._ai_arbiter = GameSession._arbiter
 	await _wait(0.5)
 	_mark("victory")
-	GameSession._emit_finished({"winner": GameSession.my_side(), "end_reason": "flag_captured", "pieces": [], "clashes": []})
+	_finish_win()
 	await _wait(8.0)
 	GameSession._ai_arbiter = null

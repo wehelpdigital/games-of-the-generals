@@ -2876,7 +2876,7 @@ static func _mate_gourd() -> Dictionary:
 		parts.append(_p(_c("e8c890", 0.3), ShapeKit.cylinder(0.022, 0.022, 0.008, 14), at + Vector3(0, 0.004, 0), Basis.IDENTITY, 0.004))
 		parts.append(_p(_c("a8642a", 0.3), ShapeKit.cylinder(0.021, 0.021, 0.006, 14), at + Vector3(0, 0.011, 0), Basis.IDENTITY, 0.0))
 		parts.append(_p(_c("fbf8f0", 0.2), ShapeKit.cylinder(0.022, 0.022, 0.008, 14), at + Vector3(0, 0.018, 0), Basis.IDENTITY, 0.004))
-	return {"parts": parts, "anims": DecorLibrary._steam(Vector3(-0.07, 0.14, 0.02))}
+	return {"parts": parts, "anims": DecorLibrary._steam(Vector3(-0.07, 0.14, 0.02), 0.55)}
 
 
 static func _asado_grill() -> Dictionary:
@@ -3426,18 +3426,22 @@ static func _kangaroo() -> Dictionary:
 
 static func _koala() -> Dictionary:
 	var bark := _c("e8e0d0", 0.25)
-	var grey := _c("9a9aa2", 0.2)
+	var grey := _c("85858f", 0.2)
 	var parts := [
 		_p(_c("c8643a", 0.2), ShapeKit.cylinder(0.15, 0.16, 0.03, 24), Vector3(0, 0.015, 0)),
-		_limb(bark, Vector3(0.0, 0.03, 0), Vector3(0.01, 0.5, 0), 0.04, 0.032, 10, 0.01),
-		_limb(bark, Vector3(0.01, 0.4, 0), Vector3(0.1, 0.52, 0.02), 0.016, 0.012, 8, 0.006),
+		_limb(bark, Vector3(0.0, 0.03, 0), Vector3(0.01, 0.5, 0), 0.046, 0.036, 10, 0.01),
+		_limb(bark, Vector3(0.01, 0.4, 0), Vector3(0.1, 0.52, 0.02), 0.018, 0.013, 8, 0.006),
 	]
-	# The koala hugging the trunk: a round grey body, fluffy ears and a big dark nose.
-	parts.append(_p(grey, ShapeKit.sphere(0.065, 0.11, 14), Vector3(0.045, 0.27, 0.02)))
-	parts.append(_p(_c("f4f0ea", 0.2), ShapeKit.sphere(0.04, 0.07, 10), Vector3(0.075, 0.26, 0.02), Basis.IDENTITY, 0.006))
+	# The koala hugging the trunk, big enough to read across the table: a round grey body, fluffy
+	# white ears and a big dark nose.
+	var hug := Vector3(0.03, 0.27, 0.02)
+	var grow := 1.45
+	var bear := [_p(grey, ShapeKit.sphere(0.065, 0.11, 14), Vector3(0.045, 0.27, 0.02)),
+		_p(_c("f4f0ea", 0.2), ShapeKit.sphere(0.04, 0.07, 10), Vector3(0.075, 0.26, 0.02), Basis.IDENTITY, 0.006)]
 	for side: float in [-1.0, 1.0]:
-		parts.append(_limb(grey, Vector3(0.05, 0.31, side * 0.04), Vector3(0.0, 0.33, side * 0.05), 0.016, 0.014, 8, 0.006))
-		parts.append(_limb(grey, Vector3(0.05, 0.22, side * 0.045), Vector3(0.0, 0.2, side * 0.05), 0.016, 0.014, 8, 0.006))
+		bear.append(_limb(grey, Vector3(0.05, 0.31, side * 0.04), Vector3(0.0, 0.33, side * 0.05), 0.016, 0.014, 8, 0.006))
+		bear.append(_limb(grey, Vector3(0.05, 0.22, side * 0.045), Vector3(0.0, 0.2, side * 0.05), 0.016, 0.014, 8, 0.006))
+	parts.append_array(_moved(bear, Transform3D(Basis.from_scale(Vector3.ONE * grow), hug * (1.0 - grow))))
 	var head := [
 		_p(grey, ShapeKit.sphere(0.05, 0.046, 14), Vector3.ZERO),
 		_p(_c("2a2428", 0.5), ShapeKit.sphere(0.016, 0.026, 8), Vector3(0.048, -0.004, 0), Basis.IDENTITY, 0.004),
@@ -3445,17 +3449,18 @@ static func _koala() -> Dictionary:
 		_p(_c("1d1736", 0.2), ShapeKit.sphere(0.006, -1.0, 6), Vector3(0.04, 0.014, -0.024), Basis.IDENTITY, 0.0),
 	]
 	for side: float in [-1.0, 1.0]:
-		head.append(_p(grey, ShapeKit.sphere(0.03, 0.03, 10), Vector3(-0.005, 0.03, side * 0.05), Basis.IDENTITY, 0.006))
-		head.append(_p(_c("f4f0ea", 0.2), ShapeKit.sphere(0.02, 0.02, 8), Vector3(0.006, 0.03, side * 0.05), Basis.IDENTITY, 0.0))
+		head.append(_p(grey, ShapeKit.sphere(0.032, 0.032, 10), Vector3(-0.005, 0.03, side * 0.052), Basis.IDENTITY, 0.006))
+		head.append(_p(_c("f4f0ea", 0.2), ShapeKit.sphere(0.022, 0.022, 8), Vector3(0.006, 0.03, side * 0.052), Basis.IDENTITY, 0.0))
 	# Gum leaves on the branch tips, swaying.
 	var crown: Array = []
 	for k in 9:
 		var ang := TAU * k / 9.0
-		crown.append(_p(_c(["7a9a7a", "8aa888", "6a8a6a"][k % 3], 0.2), ShapeKit.sphere(0.012, 0.06, 6), Vector3(cos(ang) * 0.05, 0.02 + (k % 3) * 0.02, sin(ang) * 0.05), _tilt(Vector3(-sin(ang), 0, cos(ang)), 1.0), 0.004))
-	crown.append(_p(_c("7a9a7a", 0.2), ShapeKit.sphere(0.07, 0.05, 10), Vector3(0, 0.04, 0), Basis.IDENTITY, 0.008))
+		crown.append(_p(_c(["5f9a5a", "79b06e", "4f8a52"][k % 3], 0.2), ShapeKit.sphere(0.014, 0.07, 6), Vector3(cos(ang) * 0.06, 0.02 + (k % 3) * 0.02, sin(ang) * 0.06), _tilt(Vector3(-sin(ang), 0, cos(ang)), 1.0), 0.004))
+	crown.append(_p(_c("5f9a5a", 0.2), ShapeKit.sphere(0.085, 0.06, 10), Vector3(0, 0.04, 0), Basis.IDENTITY, 0.008))
 	var face := Transform3D(Basis(Vector3.UP, -0.8), Vector3.ZERO)
+	var head_at := hug + (Vector3(0.05, 0.36, 0.02) - hug) * grow
 	return {"parts": _moved(parts, face), "anims": [
-		{"at": face * Vector3(0.05, 0.36, 0.02), "parts": _moved(head, Transform3D(face.basis, Vector3.ZERO)), "anim": {"kind": "turn", "amount": 0.2, "speed": 0.6}},
+		{"at": face * head_at, "parts": _moved(head, Transform3D(face.basis * Basis.from_scale(Vector3.ONE * grow), Vector3.ZERO)), "anim": {"kind": "turn", "amount": 0.2, "speed": 0.6}},
 		{"at": face * Vector3(0.01, 0.52, 0), "parts": _moved(crown, Transform3D(face.basis, Vector3.ZERO)), "anim": {"kind": "sway", "amount": 0.08, "speed": 1.0}},
 		{"at": face * Vector3(0.1, 0.53, 0.02), "parts": _moved(crown, Transform3D(face.basis * Basis.from_scale(Vector3.ONE * 0.8), Vector3.ZERO)), "anim": {"kind": "sway", "amount": 0.1, "speed": 1.2, "phase": 1.0}},
 	]}

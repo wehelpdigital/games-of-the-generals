@@ -3254,7 +3254,8 @@ func _tick_krathong(actor: Dictionary, t: float, _delta: float) -> void:
 	var length := _rim_length()
 	var along := fposmod(t * float(actor["speed"]) + float(actor["offset"]), length + 2.0) - 1.0
 	_place_on_rim(node, along, true, 0.0)
-	node.scale = node.scale * (1.5 / PEOPLE_SCALE)
+	if node.visible:  # Off the rim it keeps its last scale; don't keep growing it.
+		node.scale = node.scale * (1.5 / PEOPLE_SCALE)
 	node.position.y += 0.03 * sin(t * 1.5 + float(actor["offset"]))
 
 
@@ -3347,7 +3348,8 @@ func _tick_gondola(actor: Dictionary, t: float, _delta: float) -> void:
 	var length := _rim_length()
 	var along := fposmod(t * float(actor["speed"]) + float(actor["offset"]), length + 2.0) - 1.0
 	_place_on_rim(node, along, true, 0.0)
-	node.scale = node.scale * (2.6 / PEOPLE_SCALE)
+	if node.visible:  # Off the rim it keeps its last scale; don't keep growing it.
+		node.scale = node.scale * (2.6 / PEOPLE_SCALE)
 	node.position.y += 0.025 * sin(t * 1.4 + float(actor["offset"]))
 	node.rotation.z = 0.05 * sin(t * 1.1 + float(actor["offset"]))
 
@@ -3522,7 +3524,8 @@ func _tick_train(actor: Dictionary, t: float, _delta: float) -> void:
 	var length := _rim_length()
 	var along := fposmod(t * float(actor["speed"]) + float(actor["offset"]), length + 3.0) - 1.5
 	_place_on_rim(node, along, true, 0.0)
-	node.scale = node.scale * (1.7 / PEOPLE_SCALE)
+	if node.visible:  # Off the rim it keeps its last scale; don't keep growing it.
+		node.scale = node.scale * (1.7 / PEOPLE_SCALE)
 	node.position.y += 0.008 * sin(t * 18.0)
 	if actor.has("smoke"):
 		(actor["smoke"] as CPUParticles3D).emitting = node.visible
@@ -3583,7 +3586,8 @@ func _tick_sheep(actor: Dictionary, t: float, _delta: float) -> void:
 	var length := _rim_length()
 	var along := fposmod(walk + float(actor["offset"]), length + 2.0) - 1.0
 	_place_on_rim(node, along, true, t * 7.0)
-	node.scale = node.scale * (2.0 / PEOPLE_SCALE)
+	if node.visible:  # Off the rim it keeps its last scale; don't keep growing it.
+		node.scale = node.scale * (2.0 / PEOPLE_SCALE)
 
 
 ## Bazaar Lamps: mosaic glass lamps glowing in every colour, hung from brass posts at the corners of

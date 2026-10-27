@@ -612,13 +612,13 @@ static func _disc(color: Variant, r: float, h: float, at: Vector3) -> Dictionary
 
 
 ## Steam rising off something hot: a wisp of three small puffs above `at`, one after another, so it
-## never reads as a ball floating over the dish.
-static func _steam(at: Vector3) -> Array:
+## never reads as a ball floating over the dish. `size` shrinks it for small cups.
+static func _steam(at: Vector3, size := 1.0) -> Array:
 	var puff := _c("ffffff", 0.0, 0.0, 0.6)
 	var wisp := []
 	for k in 3:
-		wisp.append({"at": at + Vector3(0.012 * (k - 1), 0, 0.008 * (k % 2)), "parts": [_ball(puff, 0.03 - k * 0.004, Vector3.ZERO, -1.0, 0.0)],
-			"anim": {"kind": "steam", "speed": 0.5, "amount": 0.3, "phase": k / 3.0}})
+		wisp.append({"at": at + Vector3(0.012 * (k - 1), 0, 0.008 * (k % 2)) * size, "parts": [_ball(puff, (0.03 - k * 0.004) * size, Vector3.ZERO, -1.0, 0.0)],
+			"anim": {"kind": "steam", "speed": 0.5, "amount": 0.3 * size, "phase": k / 3.0}})
 	return wisp
 
 

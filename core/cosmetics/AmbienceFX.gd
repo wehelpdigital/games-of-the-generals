@@ -3286,10 +3286,19 @@ func _gondola_glide() -> void:
 		PropKit.pt("dfe4ee", ShapeKit.box(Vector3(0.006, 0.06, 0.03), 0.004, 0.001), Vector3(0, 0.1, -0.235), Vector3.ZERO, 0.006),
 		PropKit.pt("1d1a22", ShapeKit.cylinder(0.006, 0.01, 0.06, 6), Vector3(0, 0.045, 0.2), Vector3(0.5, 0, 0), 0.01),
 		PropKit.pt("b8182a", ShapeKit.box(Vector3(0.04, 0.02, 0.07), 0.006, 0.002), Vector3(0, 0.045, 0.03), Vector3.ZERO, 0.008),
+		# The gondolier at the stern in a striped shirt and straw hat, leaning on the long oar.
+		PropKit.pt("1d1a22", ShapeKit.capsule(0.012, 0.05, 8), Vector3(0, 0.07, 0.13), Vector3.ZERO, 0.006),
+		PropKit.pt("fbf6ea", ShapeKit.cylinder(0.015, 0.017, 0.042, 10), Vector3(0, 0.108, 0.13), Vector3.ZERO, 0.006),
+		PropKit.pt("2a4ab0", ShapeKit.cylinder(0.0175, 0.0175, 0.009, 10), Vector3(0, 0.108, 0.13), Vector3.ZERO, 0.0),
+		PropKit.pt("e8b48a", ShapeKit.sphere(0.013, -1.0, 10), Vector3(0, 0.142, 0.13), Vector3.ZERO, 0.005),
+		PropKit.pt("f0d890", ShapeKit.cylinder(0.023, 0.023, 0.004, 12), Vector3(0, 0.153, 0.13), Vector3.ZERO, 0.004),
+		PropKit.pt("f0d890", ShapeKit.cylinder(0.012, 0.013, 0.012, 10), Vector3(0, 0.161, 0.13), Vector3.ZERO, 0.004),
+		PropKit.pt("c8302a", ShapeKit.cylinder(0.0135, 0.0135, 0.004, 10), Vector3(0, 0.158, 0.13), Vector3.ZERO, 0.0),
+		ShapeKit.part("8a5a30", ShapeKit.cylinder(0.003, 0.003, 0.2, 5), Transform3D(Basis(Quaternion(Vector3.UP, Vector3(0.045, -0.12, 0.12).normalized())), Vector3(0.03, 0.06, 0.19)), 0.004),
 	]
 	for i in 2:
-		var gondola := PropKit.model("glide_gondola", boat)
-		_actor(gondola, _tick_gondola, {"speed": 0.3, "offset": -0.5 + i * 12.0})
+		var gondola := PropKit.model("glide_gondola_rowed", boat)
+		_actor(gondola, _tick_gondola, {"speed": 0.3, "offset": 1.3 + i * 12.0})
 	_glints()
 
 
@@ -3298,7 +3307,7 @@ func _tick_gondola(actor: Dictionary, t: float, _delta: float) -> void:
 	var length := _rim_length()
 	var along := fposmod(t * float(actor["speed"]) + float(actor["offset"]), length + 2.0) - 1.0
 	_place_on_rim(node, along, true, 0.0)
-	node.scale = node.scale * (2.2 / PEOPLE_SCALE)
+	node.scale = node.scale * (2.6 / PEOPLE_SCALE)
 	node.position.y += 0.025 * sin(t * 1.4 + float(actor["offset"]))
 	node.rotation.z = 0.05 * sin(t * 1.1 + float(actor["offset"]))
 

@@ -10,6 +10,9 @@ const LEFT_WIDTH := 372.0
 const WIDE_MIN := 1100.0  ## Below this width the dashboard is one scrolling column.
 const HEADER_BUTTON := 46.0  ## Header buttons' height, lip included (desktops).
 const HEADER_BUTTON_COMPACT := 40.0  ## On phones and in the one-column layout.
+const HEADER_ICON := 24.0  ## The icon on a header icon button (desktops); the rest of the face is padding.
+const HEADER_ICON_COMPACT := 20.0
+const GUILD_ICON_GAP := 5.0  ## Between the guild button's shield and its words.
 const COLUMN_MAX := 680.0
 const SIDE_WIDTH := 310.0
 ## Registry panels the home keeps as icons instead: the daily reward is the gift in the top bar,
@@ -27,6 +30,7 @@ var _has_side := false
 var _header: PanelContainer
 var _row1: HBoxContainer
 var _row2: HBoxContainer
+var _row3: HBoxContainer  # One column: the credits, gift, share and guild under the XP bar.
 var _avatar_button: Button
 var _avatar: AvatarView
 var _names: VBoxContainer
@@ -36,6 +40,7 @@ var _rank_label: Label
 var _xp_bar: XpBar
 var _xp_slot: MarginContainer  # Holds the XP bar level with the buttons' faces (above their lip).
 var _guild_button: Button
+var _guild_icon: TileIcon  # The shield before the guild's tag (or "Guilds").
 var _credits_button: Button
 var _reward_button: Button  # Daily login reward: a gift with a badge when today's is waiting.
 var _reward_badge: UnreadBadge
@@ -157,8 +162,10 @@ func _build_header() -> void:
 	_header.add_child(column)
 	_row1 = AppTheme.hbox(12)
 	_row2 = AppTheme.hbox(10)
+	_row3 = AppTheme.hbox(8)
 	column.add_child(_row1)
 	column.add_child(_row2)
+	column.add_child(_row3)
 
 	_avatar_button = _bare_button(func() -> void: ui.show_screen("profile"))
 	_avatar_button.custom_minimum_size = Vector2(60, 60)
@@ -201,6 +208,8 @@ func _build_header() -> void:
 			ui.show_screen("ranks"))
 
 	_guild_button = ProfileUi.small_button("Guild", "Success", _open_guild, 44)
+	_guild_icon = TileIcon.new("shield", Vector2(HEADER_ICON, HEADER_ICON))  # Like the Guild tile's.
+	_guild_button.add_child(_guild_icon)
 	_credits_button = ProfileUi.colored_button("0", AppTheme.GOLD, AppTheme.INK, func() -> void: ui.show_screen("powerups"), 44)
 	_credits_button.add_theme_font_size_override("font_size", 18)
 	EconomyUi.coin_button(_credits_button, 22)
@@ -551,7 +560,7 @@ func _layout() -> void:
 
 func _arrange_header() -> void:
 	_row1.remove_theme_constant_override("separation")  # _fit_header() may tighten it again.
-	for row: HBoxContainer in [_row1, _row2]:
+	for row: HBoxContainer in [_row1, _row2, _row3]:
 		for child in row.get_children():
 			row.remove_child(child)
 			if child.has_meta("spacer"):
@@ -561,7 +570,7 @@ func _arrange_header() -> void:
 	_names.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _portrait else Control.SIZE_FILL
 	_names.custom_minimum_size.x = 84.0 if _portrait else (100.0 if _phone_landscape else 190.0)
 	# SE-sized landscape phones: a shorter XP bar, so the coin credits button fits the row.
-	var landscape_xp := 96.0 if _frame.size.x < 800.0 else 120.0
+	var landscape_xp := 110.0 if _frame.size.x < 800.0 else 150.0
 	_xp_bar.custom_minimum_size.x = 72.0 if _portrait else (landscape_xp if _phone_landscape else 190.0)
 	# Phones: slimmer side padding on the credits and guild buttons, so the XP bar beside them
 	# keeps its room (wide theme fonts too).
@@ -569,30 +578,39 @@ func _arrange_header() -> void:
 		_slim(b, _portrait or _phone_landscape)
 	_shape_header_buttons()
 	if _portrait:
-		# Phones: name, bell, settings and log-out on the first row; XP, credits and guild on the second.
+		# One column: name, bell, settings and log-out on the first row; the XP bar across the
+		# second, roomy enough to read; credits, gift, share and guild on the third.
 		_put(_bell_button, _row1)
 		_put(_settings_button, _row1)
 		_put(_logout_button, _row1)
 		_xp_slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_xp_bar.custom_minimum_size.x = 120.0
 		_put(_xp_slot, _row2)
-		_put(_credits_button, _row2)
-		_put(_reward_button, _row2)
-		_put(_share_button, _row2)
-		# Narrow phones (360 px) drop the guild chip, so Share fits the row: the Guild tile is below.
-		if _frame.size.x >= 370.0:
-			_put(_guild_button, _row2)
+		_put(_credits_button, _row3)
+		_row3.add_child(_header_spacer())  # Credits on the left, the other buttons on the right.
+		_put(_reward_button, _row3)
+		_put(_share_button, _row3)
+		# The narrowest phones (320 px) drop the guild chip: the Guild tile is below.
+		if _frame.size.x >= 340.0:
+			_put(_guild_button, _row3)
 		elif _guild_button.get_parent():
 			_guild_button.get_parent().remove_child(_guild_button)
-		_row2.add_theme_constant_override("separation", 6)
 		_row2.visible = true
+		_row3.visible = true
 		_logo_holder.custom_minimum_size = Vector2(240, 150)
 		_logo_holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	else:
 		_xp_slot.size_flags_horizontal = Control.SIZE_FILL
-		_put(_xp_slot, _row1)
-		_row1.add_child(_header_spacer())
-		_put(_logo_holder, _row1)
-		_row1.add_child(_header_spacer())
+		if _phone_landscape:
+			# No logo on landscape phones: the bar sits midway between the name and the buttons.
+			_row1.add_child(_header_spacer())
+			_put(_xp_slot, _row1)
+			_row1.add_child(_header_spacer())
+		else:
+			_put(_xp_slot, _row1)
+			_row1.add_child(_header_spacer())
+			_put(_logo_holder, _row1)
+			_row1.add_child(_header_spacer())
 		# Small landscape phones (SE-sized) drop the guild chip: the Guild tile is a tap away.
 		if not (_phone_landscape and _frame.size.x < 800.0):
 			_put(_guild_button, _row1)
@@ -605,6 +623,7 @@ func _arrange_header() -> void:
 		_put(_settings_button, _row1)
 		_put(_logout_button, _row1)
 		_row2.visible = false
+		_row3.visible = false
 		_logo_holder.custom_minimum_size = Vector2(110, 64)
 
 
@@ -645,7 +664,9 @@ func _queue_fit_header() -> void:
 ## credits and guild buttons are as tall, all are centred on the row, and the XP bar sits level with
 ## the buttons' faces rather than with their lips.
 func _shape_header_buttons() -> void:
-	var height := HEADER_BUTTON_COMPACT if _portrait or _phone_landscape else HEADER_BUTTON
+	var compact := _portrait or _phone_landscape
+	var height := HEADER_BUTTON_COMPACT if compact else HEADER_BUTTON
+	var icon := HEADER_ICON_COMPACT if compact else HEADER_ICON
 	var lip := 0.0
 	for b: Button in [_share_button, _bell_button, _settings_button, _logout_button, _reward_button]:
 		lip = _lip(b)
@@ -654,12 +675,33 @@ func _shape_header_buttons() -> void:
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		for child: Node in b.get_children():
 			if child is TileIcon:
-				var pad := (width - (child as TileIcon).custom_minimum_size.x) / 2.0
+				(child as TileIcon).custom_minimum_size = Vector2(icon, icon)
+				var pad := (width - icon) / 2.0
 				ProfileUi.on_face(b, child, pad, pad, 0.0)
 	for b: Button in [_credits_button, _guild_button]:
 		b.custom_minimum_size.y = height
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_guild_icon.custom_minimum_size = Vector2(icon, icon)
+	_place_guild_icon()
 	_xp_slot.add_theme_constant_override("margin_bottom", roundi(lip))
+
+
+## The guild button's shield, in the room _slim() leaves before its words, centred on the face.
+func _place_guild_icon() -> void:
+	var style := _guild_button.get_theme_stylebox("normal")
+	if style == null:
+		return
+	var side := _guild_icon.custom_minimum_size.x
+	var left := style.content_margin_left - side - GUILD_ICON_GAP
+	var flat := style as StyleBoxFlat
+	_guild_icon.anchor_left = 0.0
+	_guild_icon.anchor_right = 0.0
+	_guild_icon.anchor_top = 0.0
+	_guild_icon.anchor_bottom = 1.0
+	_guild_icon.offset_left = left
+	_guild_icon.offset_right = left + side
+	_guild_icon.offset_top = float(flat.border_width_top) if flat else 0.0
+	_guild_icon.offset_bottom = -float(flat.border_width_bottom) if flat else 0.0
 
 
 ## How much thicker a button's bottom edge is than its top (the theme's lip under the face).
@@ -670,17 +712,24 @@ func _lip(b: Button) -> float:
 
 ## Narrows a button's padding (the sides, and a little above and below), or puts the normal
 ## padding back. Starts from the styles kept in its "wide_<state>" meta (buttons coloured in code) or else from its theme variation.
+## The guild button also keeps room before its words for its shield (_place_guild_icon).
 func _slim(b: Button, slim: bool) -> void:
+	var icon_room := 0.0
+	if b == _guild_button:
+		icon_room = (HEADER_ICON_COMPACT if slim else HEADER_ICON) + GUILD_ICON_GAP
 	for state: String in ["normal", "hover", "pressed", "disabled"]:
 		var key := "wide_" + state
 		var style: StyleBox = b.get_meta(key) if b.has_meta(key) else AppTheme.get_theme().get_stylebox(state, b.theme_type_variation)
+		style = style.duplicate()
 		if slim:
-			style = style.duplicate()
-			style.content_margin_left = 10
-			style.content_margin_right = 10
+			style.content_margin_left = 12
+			style.content_margin_right = 12
 			style.content_margin_top = maxf(2.0, style.content_margin_top - 4.0)  # The compact height (_shape_header_buttons).
 			style.content_margin_bottom = maxf(2.0, style.content_margin_bottom - 4.0)
+		style.content_margin_left += icon_room
 		b.add_theme_stylebox_override(state, style)
+	if b == _guild_button and _guild_icon:
+		_place_guild_icon()
 
 
 func _header_spacer() -> Control:
@@ -766,7 +815,7 @@ func _refresh_profile() -> void:
 	else:
 		_guild_button.text = "[%s]" % str(guild.get("tag", "?"))
 		_guild_button.theme_type_variation = "SuccessButton"
-	_slim(_guild_button, _portrait)
+	_slim(_guild_button, _portrait or _phone_landscape)
 	_guild_button.visible = ui.has_screen("guilds")
 
 

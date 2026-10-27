@@ -1,0 +1,12 @@
+# Alt text for each screenshot (Play Console > Store listing > the image's alt text, 140 characters at most).
+# The same text fits the phone, 7-inch and 10-inch sets: they show the same screens.
+01_battle: A Salpakan match on a 3D board: your pieces show their ranks, the enemy's stay hidden.
+02_clash: A clash: your Spy wins against a hidden enemy piece, shown as a VS card over the board.
+03_powerups: The powerup hand beside the board while a Freeze card picks an enemy piece to target.
+04_online: The home screen with Ranked Match, Quick Match, Rooms, Play vs AI, global chat and daily missions.
+05_play_a_friend: Your table waiting for a friend, with buttons to share the invite link.
+06_boot_camp: A Boot Camp drill: a coach card explains that the Captain outranks the Lieutenant in front of it.
+07_my_board: My Board: a lava arena and board, with the locker of chip sets to wear.
+08_rankings: The rankings for your hometown, with your place among the players near you.
+icon_512: The Salpakan Tactics! shield with a gold star on a night-purple tile.
+feature_graphic: The Salpakan Tactics! logo beside a 3D Salpakan board set for battle in a castle arena.

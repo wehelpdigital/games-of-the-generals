@@ -1,0 +1,4 @@
+Source: https://github.com/google/fonts/tree/main/ofl/spicyrice (Google Fonts)
+File: SpicyRice-Regular.ttf
+Licence: SIL Open Font License 1.1 (see OFL.txt)
+Shipped unmodified: the font has a Reserved Font Name, so it is not subset or renamed.

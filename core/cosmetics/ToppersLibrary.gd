@@ -288,6 +288,12 @@ const STYLES := {
 		"swatch": [Color("d0302a"), Color("3a7aa8"), Color("2a5a3a")]},
 	"topper_log_cabin": {"name": "Log Cabin", "rarity": "rare", "kind": "object", "collection": "world_canada", "desc": "A cabin of round logs with a red door, a warm lit window and a stone chimney puffing smoke, and firewood stacked by the wall.",
 		"swatch": [Color("a8703a"), Color("4a4a50"), Color("b8301e")]},
+	"topper_steel_pan": {"name": "Steel Pan", "rarity": "epic", "kind": "object", "collection": "world_caribbean", "desc": "A painted steel pan on its stand, its silver top hammered into notes, with two sticks tapping out a calypso.",
+		"swatch": [Color("f0604a"), Color("d8dce4"), Color("f8c830")]},
+	"topper_pastel_cottage": {"name": "Pastel Cottage", "rarity": "rare", "kind": "object", "collection": "world_caribbean", "desc": "A pink gingerbread cottage with a white fretwork porch, teal shutters and a tin roof, a palm swaying beside it.",
+		"swatch": [Color("f8b0c0"), Color("fbfaf6"), Color("18a8b0")]},
+	"topper_palm_hammock": {"name": "Palm Hammock", "rarity": "rare", "kind": "object", "collection": "world_caribbean", "desc": "A striped hammock swinging between two palms on a little island of sand in turquoise water.",
+		"swatch": [Color("3a9a4a"), Color("f0604a"), Color("4ad0d0")]},
 }
 
 const MAX_SLOTS := 9

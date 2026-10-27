@@ -711,6 +711,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("143a26")],
 		"sky_top": Color("5a98d8"), "sky_horizon": Color("fff0dc"), "ambient": Color("f6f0e6"),
 	},
+	"board_pastel_fretwork": {
+		"name": "Pastel Fretwork", "rarity": "epic", "collection": "world_caribbean", "desc": "Painted wooden squares in pink, mint, lemon and lilac, trimmed with white gingerbread fretwork and a fretwork flower in the middle.",
+		"swatch": [Color("f8b0c0"), Color("a8e0c8"), Color("f8e090"), Color("fbfaf6")],
+		"frame": Color("18a8b0"), "bed": Color("0f4a50"), "tile_a": Color("f8b0c0"), "tile_b": Color("a8e0c8"),
+		"divider": Color("f8c830"), "glow": 0.0, "tile_pattern": "fretwork", "tile_shine": 0.3,
+		"pattern_colors": [Color("f8b0c0"), Color("a8e0c8"), Color("f8e090"), Color("c8b0e8"), Color("4a5262")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("0f6e72")],
+		"sky_top": Color("3aa0e8"), "sky_horizon": Color("e8f8ff"), "ambient": Color("f4f6f2"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1205,6 +1214,12 @@ const TERRITORIES := {
 		"swatch": [Color("f4f0e6"), Color("2a2624"), Color("b8b4ac")],
 		"tile_a": Color("f2eee4"), "tile_b": Color("ece8de"), "pattern": "birch_bark",
 		"pattern_colors": [Color("2a2624"), Color("c4beb4"), Color("8a8680"), Color("e8a860"), Color("ffffff")],
+	},
+	"territory_palm_fronds": {
+		"name": "Palm Fronds", "rarity": "rare", "collection": "world_caribbean", "desc": "Feathery palm fronds in two greens over warm sand, with little pink shells.",
+		"swatch": [Color("3a9a4a"), Color("f4e0b0"), Color("ff9ab0")],
+		"tile_a": Color("f4e0b0"), "tile_b": Color("eed8a8"), "pattern": "palm_fronds",
+		"pattern_colors": [Color("3a9a4a"), Color("5ab858"), Color("2a6a3a"), Color("ff9ab0"), Color("c86a7a")],
 	},
 }
 
@@ -1883,6 +1898,14 @@ const PIECE_SKINS := {
 			"pattern": "buffalo_check", "pattern_colors": [Color("c8302a"), Color("2a2624")]},
 		"black": {"body": Color("b8282a"), "base": Color("f2b030"), "ink": Color("fff0d8"), "label": Color("ffffff"), "label_outline": Color("1d1a1a"), "shine": 0.05,
 			"pattern": "buffalo_check", "pattern_colors": [Color("1d1a1a"), Color("f2b030")]},
+	},
+	"pieces_pink_conch": {
+		"name": "Pink Conch", "rarity": "epic", "collection": "world_caribbean", "desc": "The glossy inside of a conch shell, pink fading to cream in whorls with a pearly sheen: shell pink, or deep coral.",
+		"swatch": [Color("f8c8c0"), Color("f08a8a"), Color("8a2a3a")],
+		"white": {"body": Color("f8d0c8"), "base": Color("18a8b0"), "ink": Color("1a2230"), "label": Color("1a2230"), "label_outline": Color("ffffff"), "shine": 0.95,
+			"pattern": "conch", "pattern_colors": [Color("e8908a"), Color("fbeee6")]},
+		"black": {"body": Color("9a3040"), "base": Color("f8c830"), "ink": Color("fff0e8"), "label": Color("ffffff"), "label_outline": Color("3a0a14"), "shine": 0.95,
+			"pattern": "conch", "pattern_colors": [Color("6a1a28"), Color("c8606a")]},
 	},
 }
 

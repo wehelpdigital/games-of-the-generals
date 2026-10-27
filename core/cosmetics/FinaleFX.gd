@@ -244,6 +244,9 @@ const STYLES := {
 	"finale_autumn_whirl": {"name": "Autumn Whirl", "rarity": "epic", "collection": "world_canada", "act": "autumn_whirl",
 		"desc": "A whirlwind of red, orange and gold maple leaves spins up round your army and swirls into the sky while your pieces twirl and hop.",
 		"swatch": [Color("d8342a"), Color("f0702a"), Color("f6b62a"), Color("6a9a4a")]},
+	"finale_steel_band": {"name": "Steel Band", "rarity": "epic", "collection": "world_caribbean", "act": "steel_band",
+		"desc": "A row of steel pans pops up behind your army and rings out a calypso tune, notes bouncing from pan to pan, while your pieces sway and bright confetti flies.",
+		"swatch": [Color("f0604a"), Color("d8dce4"), Color("f8c830"), Color("18a8b0")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -2933,3 +2936,42 @@ func _act_autumn_whirl() -> void:
 	_after(1.4, func() -> void:
 		_burst("leaf", _center + Vector3(0.0, 2.6, 0.0), 40, [Color("d8342a"), Color("f0702a"), Color("f6b62a")], 3.0, -1.0, 1.2, 0.24))
 	_rain("leaf", 30, [Color("d8342a"), Color("f0702a"), Color("f6b62a")], 2.2, 0.2, false, -0.8)
+
+
+func _act_steel_band() -> void:
+	# A row of steel pans on stands pops up behind the army and plays a calypso run, each pan bouncing
+	# as its notes fly; the pieces sway to the beat under bright confetti.
+	var b := _back
+	var colours := ["f0604a", "f8c830", "18a8b0", "a83ad8", "2a9a5a"]
+	var pans: Array[Node3D] = []
+	for k in 5:
+		var parts := []
+		for n in 3:
+			var ang := TAU * n / 3.0 + PI / 2.0
+			parts.append(PropKit.pt("2a2630", ShapeKit.cylinder(0.025, 0.025, 0.6, 5), Vector3(cos(ang) * 0.16, 0.3, sin(ang) * 0.16), Vector3(-sin(ang) * 0.15, 0, cos(ang) * 0.15), 0.008))
+		parts.append(PropKit.pt(colours[k], ShapeKit.cylinder(0.34, 0.34, 0.24, 20), Vector3(0, 0.72, 0), Vector3(0.45, 0, 0), 0.014))
+		parts.append(PropKit.pt("c8d0dc", ShapeKit.cylinder(0.32, 0.32, 0.03, 20), Vector3(0, 0.84, 0.055), Vector3(0.45, 0, 0), 0.0))
+		parts.append(PropKit.pt("eef2f8", ShapeKit.torus(0.31, 0.36, 20, 4), Vector3(0, 0.84, 0.055), Vector3(0.45, 0, 0), 0.008))
+		for n in 6:
+			var ang := TAU * n / 6.0
+			var dimple := Basis(Vector3.RIGHT, 0.45) * Vector3(cos(ang) * 0.2, 0.0, sin(ang) * 0.2)
+			parts.append(PropKit.pt("7a8698", ShapeKit.sphere(0.065, 0.024, 8), Vector3(0, 0.855, 0.055) + dimple, Vector3(0.45, 0, 0), 0.006))
+		var pan := _prop("finale_steel_pan_%d" % k, parts)
+		_face(pan)
+		pan.position = _center + Vector3(-3.2 + k * 1.6, 0.0, -1.6 * b)
+		_grow(pan, 0.05 + k * 0.08, 0.3, Vector3.ONE * 1.45)
+		pans.append(pan)
+	var beat := 0.24
+	for n in 8:
+		var k: int = [0, 1, 2, 3, 4, 3, 2, 4][n]
+		var pan: Node3D = pans[k]
+		var when := 0.45 + n * beat
+		_after(when, func() -> void:
+			_burst("note", pan.position + Vector3(0.0, 1.2, 0.0), 5, [Color("1d1a22"), Color(colours[k]), Color("ffffff")], 1.6, 0.6, 1.1, 0.26, 60.0))
+		var ring := _tween()
+		ring.tween_interval(when)
+		ring.tween_property(pan, "scale", Vector3(1.65, 1.25, 1.65), 0.06)
+		ring.tween_property(pan, "scale", Vector3.ONE * 1.45, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	for piece: Piece3D in _pieces:
+		_sway(piece, 0.4 + absf(piece.position.x) * 0.02, 6, 0.32, 0.2, 0.1)
+	_rain("square", 40, [Color("f0604a"), Color("f8c830"), Color("18a8b0"), Color("ff6aa0"), Color("2a9a5a")], 2.2, 0.15, false, -1.1)

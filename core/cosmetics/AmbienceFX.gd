@@ -251,6 +251,9 @@ const STYLES := {
 	"ambience_moose_wander": {"name": "Moose Wander", "rarity": "epic", "collection": "world_canada",
 		"desc": "A moose and her calf amble round the edge of your half, stopping to look about, while red, orange and gold maple leaves drift gently down.",
 		"swatch": [Color("4a3426"), Color("d8c8a8"), Color("d8342a"), Color("f6b62a")]},
+	"ambience_hummingbirds": {"name": "Hummingbirds", "rarity": "epic", "collection": "world_caribbean",
+		"desc": "Hibiscus bushes bloom at the corners of your half and tiny jewel-bright hummingbirds whirr from flower to flower, while red and pink petals drift by.",
+		"swatch": [Color("2ab07a"), Color("e82a3a"), Color("2a6ac8"), Color("ffd23f")]},
 }
 
 
@@ -519,6 +522,8 @@ func _ready() -> void:
 			_sheep_stroll()
 		"ambience_bazaar_lamps":
 			_bazaar_lamps()
+		"ambience_hummingbirds":
+			_hummingbirds()
 		"ambience_moose_wander":
 			_moose_wander()
 		"ambience_hayride":
@@ -3800,3 +3805,47 @@ func _tick_moose(actor: Dictionary, t: float, _delta: float) -> void:
 	var along := fposmod(walk + float(actor["offset"]), length + 2.0) - 1.0
 	_place_on_rim(node, along, true, t * 5.0)
 	node.scale = node.scale * (float(actor["size"]) / PEOPLE_SCALE)
+
+
+## Hummingbirds: hibiscus bushes at the corners of your half, and tiny bright hummingbirds whirring
+## from flower to flower while petals drift by.
+func _hummingbirds() -> void:
+	var spots := [Vector2(-RIM_X - 0.45, 0.5), Vector2(RIM_X + 0.45, 0.5), Vector2(-RIM_X - 0.45, RIM_Z + 0.2), Vector2(RIM_X + 0.45, RIM_Z + 0.2)]
+	var bushes: Array = []
+	for n in spots.size():
+		var at: Vector2 = spots[n]
+		var base := Vector3(at.x, Board3D.GROUND_Y, at.y)
+		for k in 4:
+			var ang := TAU * k / 4.0 + n
+			bushes.append(PropKit.pt("2a8a3a", ShapeKit.sphere(0.34, 0.5, 10), base + Vector3(cos(ang) * 0.22, 0.42 + (k % 2) * 0.2, sin(ang) * 0.22)))
+		for k in 6:
+			var ang := TAU * k / 6.0 + n * 0.7
+			var flower := base + Vector3(cos(ang) * 0.42, 0.6 + (k % 3) * 0.15, sin(ang) * 0.42)
+			var colour: String = ["e82a3a", "ff6aa0", "ffd23f"][(k + n) % 3]
+			for p in 5:
+				var pa := TAU * p / 5.0
+				bushes.append(PropKit.pt(colour, ShapeKit.sphere(0.06, 0.03, 8), flower + Vector3(cos(pa) * 0.06, 0.0, sin(pa) * 0.06), Vector3.ZERO, 0.008))
+			bushes.append(PropKit.pt("ffd23f", ShapeKit.cylinder(0.008, 0.008, 0.1, 4), flower + Vector3(0, 0.05, 0), Vector3.ZERO, 0.0))
+	add_child(PropKit.model("hibiscus_bushes", bushes))
+	var looks := [["2ab07a", "e82a3a"], ["2a6ac8", "a83ad8"], ["1aa890", "ff8a2a"]]
+	for i in 4:
+		var look: Array = looks[i % looks.size()]
+		# Built beak first along +z, the way _tick_bumblebee points it.
+		var bird := [
+			PropKit.pt(look[0], ShapeKit.capsule(0.03, 0.12, 10), Vector3(0, 0, 0.0), Vector3(-(PI / 2.0 - 0.4), 0.0, 0.0), 0.008),
+			PropKit.pt(look[0], ShapeKit.sphere(0.028, -1.0, 10), Vector3(0, 0.035, 0.055), Vector3.ZERO, 0.008),
+			PropKit.pt(look[1], ShapeKit.sphere(0.022, 0.03, 8), Vector3(0, 0.018, 0.06), Vector3.ZERO, 0.0),
+			PropKit.pt("2a2428", ShapeKit.cylinder(0.003, 0.005, 0.09, 5), Vector3(0, 0.03, 0.12), Vector3(-(PI / 2.0 - 0.1), 0, 0), 0.003),
+			PropKit.pt("2a2428", ShapeKit.box(Vector3(0.03, 0.006, 0.05), 0.003, 0.001), Vector3(0, -0.04, -0.06), Vector3(0.6, 0, 0), 0.004),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.006, -1.0, 6), Vector3(0.02, 0.045, 0.07), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.006, -1.0, 6), Vector3(-0.02, 0.045, 0.07), Vector3.ZERO, 0.0),
+			PropKit.pt("e8f4ff|a0.6", ShapeKit.sphere(0.06, 0.012, 8), Vector3(0.06, 0.03, 0.0), Vector3(0, 0, 0.5), 0.005),
+			PropKit.pt("e8f4ff|a0.6", ShapeKit.sphere(0.06, 0.012, 8), Vector3(-0.06, 0.03, 0.0), Vector3(0, 0, -0.5), 0.005),
+		]
+		var node := PropKit.model("hummingbird_%d" % (i % looks.size()), bird)
+		node.scale = Vector3.ONE * 4.0
+		var from: Vector2 = spots[i]
+		var to: Vector2 = spots[(i + 1) % spots.size()]
+		_actor(node, _tick_bumblebee, {"from": Vector3(from.x, 1.0, from.y), "to": Vector3(to.x, 1.0, to.y), "phase": i * 1.7})
+	var petals := _fall("petal", false, 18, 0.17, [Color("e82a3a"), Color("ff6aa0"), Color("ffd23f")], 0.45, Vector3(0.5, 0.0, 0.0), 220.0)
+	petals.position.y = 4.0

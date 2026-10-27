@@ -10,10 +10,10 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple"]
+	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
-	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check"]
+	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda", "palm_fronds"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch"]
 const HALF: Array = []
 
 
@@ -1558,3 +1558,66 @@ static func _px_buffalo_check(u: float, v: float, x: int, y: int) -> int:
 	if absf(fposmod(u * 4.0, 1.0) - 0.75) < 0.02 or absf(fposmod(v * 4.0, 1.0) - 0.75) < 0.02:
 		return L._px(2, fuzz)
 	return L._px(0, fuzz)
+
+
+# --- Caribbean ------------------------------------------------------------------------------------
+
+# Fretwork: painted wooden panels in pastel pink, mint, lemon or lilac, edged in white gingerbread
+# trim with scallops and little round holes, and a fretwork flower in the middle.
+static func _tile_fretwork(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var tones := [c[1], c[2], c[3], c[4]]
+	var tone: String = tones[(cx + cy * 2) % 4]
+	var s := F.rect(0, 0, 128, 128, 0, tone)
+	for k in 7:
+		var y := 22.0 + k * 14.0
+		s += F.line("M14 %s L114 %s" % [F.f(y), F.f(y)], c[5], 1.2, "stroke-opacity=\"0.3\"")
+	s += F.rect(9, 9, 110, 110, 6, "none", 0.0, "stroke=\"%s\" stroke-width=\"5\"" % c[7])
+	for k in 9:
+		var t := 16.0 + k * 12.0
+		for p: Vector2 in [Vector2(t, 15), Vector2(t, 113), Vector2(15, t), Vector2(113, t)]:
+			s += F.circle(p, 4.6, c[7])
+			s += F.circle(p, 1.6, tone)
+	var o := Vector2(64, 64)
+	for k in 8:
+		var p := L._polar(o, 15.0, k * 45.0)
+		s += F.ellipse(p, Vector2(10.0, 5.2), c[7], 1.2, k * 45.0)
+		s += F.circle(p, 1.8, tone)
+	s += F.circle(o, 7.5, c[6] if (cx + cy) % 2 == 0 else c[5], 1.2)
+	s += F.circle(o, 3.0, c[7])
+	return s
+
+
+# Palm fronds: feathery palm leaves in two greens over warm sand, with little pink shells.
+static func _svg_palm_fronds(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(6, 23, 0.95):
+		var shell := F.path("M-5 4 C -6 -2, -2 -6, 0 -6 C 2 -6, 6 -2, 5 4 Z", c[4], 1.0)
+		shell += F.line("M0 4 L0 -5 M-2.5 4 L-2 -3 M2.5 4 L2 -3", c[5], 0.8, "stroke-opacity=\"0.6\"")
+		s += L._place(shell, p[0], p[1], 8, float(p[2]) * 360.0)
+	for p: Array in L._scatter(3, 61, 0.85):
+		var green := c[1] if float(p[2]) < 0.5 else c[2]
+		var frond := F.line("M-46 0 C -20 -6, 20 -6, 46 0", c[3], 3.0)
+		for k in 13:
+			var x := -40.0 + k * 6.6
+			var curve := -4.0 * (1.0 - pow(x / 46.0, 2.0))
+			var size := 16.0 - absf(x) * 0.18
+			for side: float in [-1.0, 1.0]:
+				frond += F.ellipse(Vector2(x + 3.0, curve + side * size * 0.55), Vector2(size * 0.6, 2.6), green, 1.0, side * 55.0)
+		s += L._place(frond, p[0], p[1], 52, float(p[2]) * 360.0)
+	return s
+
+
+# Pink conch: the glossy inside of a conch shell, pink fading to cream in whorls with fine ridges
+# and a pearly sheen.
+static func _px_conch(u: float, v: float, x: int, y: int) -> int:
+	var cu := fposmod(u * 2.0, 1.0) - 0.35
+	var cv := fposmod(v * 2.0, 1.0) - 0.4
+	var d := sqrt(cu * cu + cv * cv * 1.6)
+	var a := atan2(cv, cu)
+	var whorl := fposmod(d * 8.0 - a / TAU, 1.0)
+	if whorl < 0.07:
+		return L._px(1, 0.92)
+	if L._h(x, y) > 0.993:
+		return L._px(7, 1.1)
+	var sheen := 0.96 + 0.1 * sin(d * 30.0 + a * 2.0)
+	return L._px(0 if whorl < 0.55 else 2, sheen)

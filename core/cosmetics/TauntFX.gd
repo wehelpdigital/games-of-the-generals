@@ -229,6 +229,8 @@ const STYLES := {
 		"swatch": [Color("fbf8f0"), Color("c8302a"), Color("a8642a")]},
 	"slapshot": {"name": "Slapshot", "rarity": "rare", "collection": "world_canada", "desc": "A hockey puck smacks down on their side and shoots across the squares, spinning, scraping a white streak of ice behind it in a spray of ice chips. SLAPSHOT!",
 		"swatch": [Color("1d1a22"), Color("eaf6ff"), Color("b8301e")]},
+	"coconut_crack": {"name": "Coconut Crack", "rarity": "rare", "collection": "world_caribbean", "desc": "A hairy brown coconut thumps down on their side and cracks clean in two, the white halves rocking apart in a splash of coconut water. CRACK!",
+		"swatch": [Color("6a4a2a"), Color("fbf8f0"), Color("bfe8ff")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -311,6 +313,7 @@ const WORDS := {
 	"empanada_toss": ["YUM!", Color("f2c070")],
 	"fastball": ["STRIKE!", Color("ffffff")],
 	"slapshot": ["SLAPSHOT!", Color("eaf6ff")],
+	"coconut_crack": ["CRACK!", Color("fbf0d8")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -507,6 +510,7 @@ func _land() -> void:
 		"hat_frisbee": _splat_hat()
 		"dragon_dance": _splat_dragon_dance()
 		"simit_toss": _splat_simit()
+		"coconut_crack": _splat_coconut()
 		"slapshot": _splat_slapshot()
 		"fastball": _splat_fastball()
 		"empanada_toss": _splat_empanada()
@@ -2268,6 +2272,14 @@ func _build_more(root: Node3D, slug: String) -> void:
 			# A hockey puck: a squat black disc with a ribbed edge.
 			_part(root, _cyl(0.17, 0.17, 0.1), Color("1d1a22"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.08, 0.6)
 			_part(root, _cyl(0.172, 0.172, 0.03), Color("3a3640"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 0.0, 0.4)
+		"coconut_crack":
+			# A coconut: a hairy brown ball with three dark eyes.
+			_part(root, _sphere(0.18), Color("6a4a2a"), Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 1.1, 1.0), 1.07, 0.3)
+			for k in 14:
+				var ang := TAU * k / 14.0
+				_part(root, _box(Vector3(0.03, 0.12, 0.012)), Color("4a3018"), Vector3(cos(ang) * 0.17, sin(k * 1.7) * 0.08, sin(ang) * 0.17), Vector3(0.0, -ang, 0.3 * sin(k)), Vector3.ONE, 0.0, 0.2)
+			for k in 3:
+				_part(root, _sphere(0.025), Color("2a1a10"), Vector3(cos(k * 2.1) * 0.05, 0.19, sin(k * 2.1) * 0.05), Vector3.ZERO, Vector3.ONE, 0.0, 0.2)
 		"dragon_dance":
 			_dragon_head(root)
 		"hat_frisbee":
@@ -3974,3 +3986,45 @@ func _splat_slapshot() -> void:
 	get_tree().create_timer(1.1).timeout.connect(func() -> void:
 		if is_inside_tree():
 			_particles(end + Vector3(0.0, 0.1, 0.0), 16, _box(Vector3(0.035, 0.035, 0.035)), [Color("eaf6ff"), Color("ffffff"), Color("bfe3ff")], Vector2(0.8, 1.6), {"spread": 70.0, "spin": 300.0, "lifetime": 0.7}))
+
+
+## Coconut: it cracks in two and the white-lined halves rock apart in a splash of coconut water.
+func _splat_coconut() -> void:
+	var at := target_local + Vector3(0.0, 0.2, 0.0)
+	_proj.position = at
+	_keep.append(_proj)
+	var squash := create_tween()
+	squash.tween_property(_proj, "scale", Vector3(1.6, 1.0, 1.6), 0.06)
+	squash.tween_property(_proj, "scale", Vector3.ONE * 1.4, 0.08)
+	squash.tween_callback(func() -> void:
+		if is_instance_valid(_proj):
+			_proj.visible = false)
+	var spin := _rng.randf() * TAU
+	for side: float in [-1.0, 1.0]:
+		var half := Node3D.new()
+		half.position = at
+		half.rotation.y = spin
+		add_child(half)
+		_keep.append(half)
+		var shell := SphereMesh.new()
+		shell.radius = 0.18
+		shell.height = 0.36
+		shell.radial_segments = 16
+		shell.rings = 8
+		shell.is_hemisphere = true
+		var cup := Node3D.new()
+		cup.rotation.z = side * PI * 0.5
+		half.add_child(cup)
+		_part(cup, shell, Color("6a4a2a"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.07, 0.3)
+		_part(cup, _cyl(0.17, 0.17, 0.02), Color("fbf8f0"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 0.0, 0.3)
+		_part(cup, _cyl(0.1, 0.1, 0.022), Color("e8f0d8"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 0.0, 0.5)
+		half.scale = Vector3.ONE * 0.01
+		var open := create_tween()
+		open.tween_interval(0.14)
+		open.tween_property(half, "scale", Vector3.ONE * 1.4, 0.06)
+		open.tween_property(half, "position", at + Basis(Vector3.UP, spin) * Vector3(side * 0.22, -0.02, 0.0), 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		open.parallel().tween_property(cup, "rotation:z", side * PI * 0.62, 0.25)
+		for k in 3:
+			open.tween_property(cup, "rotation:z", side * (PI * 0.5 + (0.18 if k % 2 == 0 else -0.08)), 0.18).set_trans(Tween.TRANS_SINE)
+	_decal(Color(0.85, 0.95, 1.0, 0.75), 0.36, 9, 6, 0.2, Vector3.ZERO, true, true)
+	_particles(target_local + Vector3(0.0, 0.25, 0.0), 22, _drop_mesh(), [Color("e8f8ff"), Color("bfe8ff"), Color("ffffff")], Vector2(1.0, 2.2), {"spread": 75.0})

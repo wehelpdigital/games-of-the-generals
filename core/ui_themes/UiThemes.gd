@@ -46,7 +46,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -54,7 +54,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -2019,6 +2019,42 @@ const THEMES := {
 			"tint_top": Color("b8401e"), "tint_top_a": 0.26, "tint_bottom": Color("fbf6ec"),
 			"tint_bottom_a": 0.72, "accent": Color("1f5a3a"), "accent2": Color("f2b030"),
 			"card": Color("fbf6ec"),
+		},
+	},
+	"calypso": {
+		"name": "Calypso",
+		"blurb": "Coral, turquoise and sunshine yellow.",
+		"desc": "Carnival-bright coral and turquoise with sunshine yellow and palm green on shell white, sunburst icons and a bouncy hand-lettered display face.",
+		"rarity": "legendary", "collection": "world_caribbean", "swatch": [Color("e04a3a"), Color("fff9ee"), Color("18a8b0")],
+		"colors": {
+			"ink": Color("1a2230"), "paper": Color("fff9ee"), "surface": Color("ffffff"), "muted": Color("4a5262"),
+			"line": Color("1a2230"), "outline": Color("1a2230"), "yellow": Color("f8c830"), "red": Color("c42838"),
+			"silver": Color("dde6e8"), "focus": Color("e04a3a"), "glow": Color("fff9ee"), "title": Color("fff9ee"),
+			"title_outline": Color("0f6e72"), "page": Color("eaf8f6"),
+		},
+		"buttons": {
+			"Primary": [Color("e04a3a"), Color("ffffff")], "Secondary": [Color("0f7e80"), Color("ffffff")],
+			"Accent": [Color("f8c830"), Color("1a2230")], "Success": [Color("1f7a3a"), Color("ffffff")],
+			"Danger": [Color("a01e2a"), Color("ffffff")], "Ghost": [Color("fff9ee"), Color("1a2230")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "spicyrice/SpicyRice-Regular.ttf", "scale": 0.94},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 16, "button_border": 3, "button_line": Color("1a2230"), "lip": 6,
+			"text_outline": 0, "card_radius": 20, "card_border": 3, "card_shadow": [0.35, Vector2(0, 7), 2],
+			"shadow_color": Color("0f6e72"), "row_radius": 12, "row_border": 2, "row_line": Color("cfece8"),
+			"bar_radius": 14, "bar_border": 3, "field_radius": 12, "field_border": 2, "pill_radius": 999,
+			"pill_border": 2, "tip_radius": 10, "title_outline": 12, "title_shadow": [0.6, 5], "title_shadow_color": Color("f8c830"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "burst", "plate_fill": Color("e04a3a"), "plate_line": Color("f8c830")},
+		"dashboard": {
+			"label": "Calypso", "deco": "sun",
+			"tint_top": Color("18a8b0"), "tint_top_a": 0.28, "tint_bottom": Color("fff9ee"),
+			"tint_bottom_a": 0.72, "accent": Color("e04a3a"), "accent2": Color("f8c830"),
+			"card": Color("fff9ee"),
 		},
 	},
 }

@@ -218,6 +218,9 @@ const BOARDS := {
 	"fb_world_canada": {"name": "Lakeside Lodge", "theme": "world_canada",
 		"arena": "maple_lake", "board": "board_autumn_maple", "territory": "territory_birch_bark", "chip": "pieces_lumber_check", "shape": "shape_classic", "icons": "safari", "aura": "aura_compass_rose", "glow": "glow_meadow", "trail": "trail_boot_prints", "kill": "kill_snowball_roll", "ambience": "ambience_moose_wander",
 		"toppers": ["topper_moose", "topper_canoe", "topper_log_cabin"]},
+	"fb_world_caribbean": {"name": "Island Breeze", "theme": "world_caribbean",
+		"arena": "pastel_bay", "board": "board_pastel_fretwork", "territory": "territory_palm_fronds", "chip": "pieces_pink_conch", "shape": "shape_seashell", "icons": "music", "aura": "aura_sea_spray", "glow": "glow_rolling_surf", "trail": "trail_bubbles", "kill": "kill_confetti", "ambience": "ambience_hummingbirds",
+		"toppers": ["topper_steel_pan", "topper_pastel_cottage", "topper_palm_hammock"]},
 }
 
 

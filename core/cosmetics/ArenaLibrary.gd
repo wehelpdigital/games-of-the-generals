@@ -721,6 +721,16 @@ const ARENAS := {
 		"ground": {"pattern": 2, "a": Color("7a9a4a"), "b": Color("6a8c42"), "c": Color("e8702a"), "scale": 0.6},
 		"particles": "",
 	},
+	"pastel_bay": {
+		"name": "Pastel Bay", "rarity": "legendary", "collection": "world_caribbean",
+		"desc": "A palm beach on a turquoise bay: pastel gingerbread houses with porches, fretwork and shutters, a bandstand of steel pans under a striped canopy, hibiscus in bloom, a fruit stall, bright fishing boats drawn up on the sand and a green volcanic island out in the bay.",
+		"swatch": [Color("f8b0c0"), Color("4ad0d0"), Color("f8c830")],
+		"sky": [Color("3aa0e8"), Color("e8f8ff"), Color("f0e0c0")], "ambient": Color("f6f6f0"), "ambient_energy": 0.66,
+		"light": Color("fff6e4"), "light_energy": 0.26,
+		"fog": Color("e8f4f4"), "fog_range": Vector2(80.0, 220.0),
+		"ground": {"pattern": 5, "a": Color("f4e0b0"), "b": Color("ecd6a2"), "scale": 0.5},
+		"particles": "",
+	},
 }
 
 

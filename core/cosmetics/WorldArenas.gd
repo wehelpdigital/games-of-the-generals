@@ -34,6 +34,7 @@ const RECIPES := {
 	"tango_harbour": "_tango_harbour",
 	"county_fair": "_county_fair",
 	"maple_lake": "_maple_lake",
+	"pastel_bay": "_pastel_bay",
 }
 
 
@@ -4094,3 +4095,138 @@ static func _maple_lake(a: Arena3D) -> void:
 		else:
 			a._put(crowns[k % crowns.size()], ball(), at + Vector3(0, GROUND_Y + 2.5, 0), 0.0, Vector3(3.0, 2.6, 2.4))
 	far_hills(a, [a._toon("ml_hill_a", Color("6a8aa8"), 0.0), a._toon("ml_hill_b", Color("7a98b4"), 0.0)], 9, 140.0, 155.0, 9.0, 14.0, true)
+
+
+## A pastel gingerbread house facing along `yaw`: a painted wooden house on a low footing with a
+## porch along the front, white fretwork trim on the eaves and porch, shutters and a tin roof.
+static func gingerbread_house(a: Arena3D, at: Vector3, yaw: float, w: float, keys: Dictionary, wall: String, shutter: String) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var d := 4.4
+	var front := d * 0.5
+	var h := 3.6
+	a._put(keys["footing"], a._box(Vector3(w + 0.2, 0.6, d + 0.2)), at + Vector3(0, GROUND_Y + 0.3, 0), yaw)
+	a._put(wall, a._box(Vector3(w, h, d)), at + Vector3(0, GROUND_Y + 0.6 + h * 0.5, 0), yaw)
+	a._put(keys["roof"], roof(w * 0.5 + 0.5, front + 2.3, [[0.6, 0.8], [front + 2.3, 2.2]]), at + hf * 0.9 + Vector3(0, GROUND_Y + 0.6 + h, 0), yaw)
+	# The porch: a deck, white posts and rail, fretwork brackets and a scalloped valance.
+	a._put(keys["deck"], a._box(Vector3(w, 0.18, 1.8)), a._at(at, hf, hs, Vector3(0, 0.6, front + 0.9)), yaw)
+	for k in 5:
+		var x := -w * 0.5 + 0.15 + k * (w - 0.3) / 4.0
+		a._put(keys["white"], a._box(Vector3(0.16, h, 0.16)), a._at(at, hf, hs, Vector3(x, 0.6 + h * 0.5, front + 1.7)), yaw)
+	a._put(keys["white"], a._box(Vector3(w, 0.12, 0.1)), a._at(at, hf, hs, Vector3(0, 1.55, front + 1.72)), yaw)
+	for k in 14:
+		var x := -w * 0.5 + 0.3 + k * (w - 0.6) / 13.0
+		a._put(keys["white"], a._box(Vector3(0.07, 0.8, 0.07)), a._at(at, hf, hs, Vector3(x, 1.15, front + 1.72)), yaw)
+	var scallops := int(w / 0.5)
+	for k in scallops:
+		var x := -w * 0.5 + (k + 0.5) * w / scallops
+		a._put(keys["white"], a._cyl(0.24, 0.24, 0.08, 8), a._at(at, hf, hs, Vector3(x, 0.6 + h - 0.15, front + 1.78)), yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	a._put(keys["white"], a._box(Vector3(w + 0.1, 0.24, 0.1)), a._at(at, hf, hs, Vector3(0, 0.6 + h - 0.02, front + 1.78)), yaw)
+	# Door and shuttered windows.
+	a._put(keys["door"], a._box(Vector3(1.0, 2.2, 0.12)), a._at(at, hf, hs, Vector3(0, 1.75, front + 0.04)), yaw)
+	for side: float in [-1.0, 1.0]:
+		var wx := side * w * 0.3
+		a._put(keys["glass"], a._box(Vector3(0.8, 1.2, 0.1)), a._at(at, hf, hs, Vector3(wx, 2.2, front + 0.03)), yaw)
+		for k in 2:
+			a._put(shutter, a._box(Vector3(0.42, 1.3, 0.1)), a._at(at, hf, hs, Vector3(wx + (k - 0.5) * 1.0, 2.2, front + 0.06)), yaw)
+			for n in 5:
+				a._put(keys["slat"], a._box(Vector3(0.36, 0.05, 0.12)), a._at(at, hf, hs, Vector3(wx + (k - 0.5) * 1.0, 1.75 + n * 0.22, front + 0.07)), yaw)
+
+
+## A steel band's stand: a little stage with a striped canopy and steel pans on their stands.
+static func pan_stage(a: Arena3D, at: Vector3, yaw: float, keys: Dictionary) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	a._put(keys["deck"], a._cyl(3.4, 3.5, 0.5, 16), at + Vector3(0, GROUND_Y + 0.25, 0))
+	for k in 6:
+		var ang := TAU * k / 6.0
+		a._put(keys["white"], a._cyl(0.12, 0.12, 3.4, 6), at + Vector3(cos(ang) * 3.1, GROUND_Y + 2.2, sin(ang) * 3.1))
+	for k in 12:
+		var ang := TAU * k / 12.0
+		var wedge := PackedVector2Array([Vector2(0.0, 0.0), Vector2(cos(-PI / 12.0) * 3.7, sin(-PI / 12.0) * 3.7), Vector2(cos(PI / 12.0) * 3.7, sin(PI / 12.0) * 3.7)])
+		a._append(keys["canopy_a"] if k % 2 == 0 else keys["canopy_b"], a._slab(wedge, 0.14, 0.02), Transform3D(Basis(Vector3.UP, ang) * Basis(Vector3(0, 0, 1), -0.3) * Basis(Vector3.RIGHT, PI / 2.0), at + Vector3(0, GROUND_Y + 4.95, 0)))
+	a._put(keys["white"], a._sphere(0.3), at + Vector3(0, GROUND_Y + 5.6, 0))
+	for k in 4:
+		var p := a._at(at, hf, hs, Vector3(-1.8 + k * 1.2, 0.5, 0.4 * (k % 2)))
+		for n in 3:
+			var ang := TAU * n / 3.0
+			a._put(keys["steel"], a._cyl(0.04, 0.04, 1.1, 4), p + Vector3(cos(ang) * 0.3, 0.55, sin(ang) * 0.3))
+		a._put(keys["pan"], a._cyl(0.55, 0.55, 0.45, 14), p + Vector3(0, 1.3, 0), yaw, Vector3.ONE, Vector3(-0.35, 0, 0))
+		a._put(keys["steel"], a._cyl(0.5, 0.5, 0.06, 14), p + Vector3(0, 1.56, 0) + hf * 0.08, yaw, Vector3.ONE, Vector3(-0.35, 0, 0))
+
+
+## A hibiscus bush: a round green shrub dotted with big red and pink flowers.
+static func hibiscus_bush(a: Arena3D, at: Vector3, s: float, leaf: String, blooms: Array) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	for k in 3:
+		var off := Vector3(cos(k * 2.1) * 0.6, 0.0, sin(k * 2.1) * 0.6) * s
+		a._put(leaf, ball(), base + off + Vector3(0, 0.9 * s, 0), 0.0, Vector3(1.1, 0.9, 1.1) * s)
+	for k in 8:
+		var ang := TAU * k / 8.0 + 0.3
+		a._put(blooms[k % blooms.size()], a._bead(0.26 * s), base + Vector3(cos(ang) * 1.05, 1.0 + (k % 3) * 0.3, sin(ang) * 1.05) * s, 0.0, Vector3(1.0, 0.55, 1.0))
+
+
+# --- Pastel Bay (Caribbean) -----------------------------------------------------------------------
+
+static func _pastel_bay(a: Arena3D) -> void:
+	# A palm beach on a turquoise bay: pastel gingerbread houses with porches, fretwork and shutters
+	# on the sides, a bandstand of steel pans under a striped canopy, hibiscus in bloom, a fruit stall,
+	# bright fishing boats drawn up on the sand, and a green volcanic island out in the bay.
+	var keys := {"footing": a._toon("pb_footing", Color("d8d0c0"), 0.05), "roof": a._toon("pb_roof", Color("d8503a"), 0.06),
+		"deck": a._toon("pb_deck", Color("c8a070"), 0.04), "white": a._toon("pb_white", Color("fbfaf6"), 0.03), "door": a._toon("pb_door", Color("2a8aa0"), 0.03),
+		"glass": a._toon("pb_glass", Color("2a3a48"), 0.0), "slat": a._toon("pb_slat", Color("1a4a40"), 0.0),
+		"steel": a._toon("pb_steel", Color("c8ccd6"), 0.04), "pan": a._toon("pb_pan", Color("f0604a"), 0.05),
+		"canopy_a": a._toon("pb_canopy_a", Color("f8c830"), 0.04), "canopy_b": a._toon("pb_canopy_b", Color("18a8b0"), 0.04)}
+	var walls := [a._toon("pb_pink", Color("f8b0c0"), 0.06), a._toon("pb_mint", Color("a8e0c8"), 0.06), a._toon("pb_lemon", Color("f8e090"), 0.06),
+		a._toon("pb_lilac", Color("c8b0e8"), 0.06), a._toon("pb_sky", Color("a8d4f0"), 0.06), a._toon("pb_peach", Color("f8c8a0"), 0.06)]
+	var shutters := [a._toon("pb_sh_teal", Color("18a8b0"), 0.03), a._toon("pb_sh_green", Color("2a9a5a"), 0.03), a._toon("pb_sh_blue", Color("2a6ac8"), 0.03),
+		a._toon("pb_sh_coral", Color("f0604a"), 0.03)]
+	var n := 0
+	for at in a._ring(11, 21.0, 24.0):
+		if a._in_front(at) or at.z < -12.0:
+			continue
+		gingerbread_house(a, at, atan2(at.x, at.z), a._rng.randf_range(5.6, 6.8), keys, walls[n % walls.size()], shutters[n % shutters.size()])
+		n += 1
+	# The bay: turquoise shallows, deeper blue beyond, a line of surf on the sand.
+	a._put(a._toon("pb_shallow", Color("4ad0d0"), 0.0), a._box(Vector3(240.0, 0.08, 14.0)), Vector3(0, GROUND_Y + 0.04, -26.0))
+	a._put(a._toon("pb_sea", Color("1a8ac0"), 0.0), a._box(Vector3(240.0, 0.07, 120.0)), Vector3(0, GROUND_Y + 0.025, -92.0))
+	var surf := a._toon("pb_surf", Color("f4fcff"), 0.0)
+	for k in 30:
+		var x := -60.0 + k * 4.0 + a._rng.randf_range(-1.0, 1.0)
+		a._put(surf, a._box(Vector3(3.4, 0.1, 0.5)), Vector3(x, GROUND_Y + 0.06, -19.2 + sin(x * 0.3) * 0.4), a._rng.randf_range(-0.15, 0.15))
+	# Palms along the beach and round the houses.
+	var trunk := a._toon("pb_trunk", Color("a8805a"), 0.04)
+	var frond := a._toon("pb_frond", Color("3a9a4a"), 0.04)
+	var nut := a._toon("pb_nut", Color("6a4a2a"), 0.03)
+	for at: Vector3 in [Vector3(-11.0, 0, -16.0), Vector3(-17.5, 0, -14.0), Vector3(11.5, 0, -16.5), Vector3(18.0, 0, -15.0), Vector3(-26.0, 0, -10.0), Vector3(27.0, 0, -11.0),
+			Vector3(-4.5, 0, -18.0), Vector3(30.0, 0, 6.0), Vector3(-31.0, 0, 8.0)]:
+		a._palm(at, a._rng.randf_range(6.0, 7.5), trunk, frond, nut)
+	# A bandstand of steel pans, hibiscus bushes and a fruit stall.
+	pan_stage(a, Vector3(17.0, 0, -7.0), atan2(17.0, -7.0), keys)
+	var leaf := a._toon("pb_leaf", Color("2a8a3a"), 0.05)
+	var blooms := [a._toon("pb_hibiscus_red", Color("e82a3a"), 0.03), a._toon("pb_hibiscus_pink", Color("ff6aa0"), 0.03), a._toon("pb_hibiscus_yellow", Color("ffd23f"), 0.03)]
+	for at: Vector3 in [Vector3(-14.5, 0, -2.0), Vector3(-15.5, 0, -9.5), Vector3(19.5, 0, 2.0), Vector3(5.5, 0, -13.5), Vector3(-10.0, 0, -13.0)]:
+		hibiscus_bush(a, at, 1.2, leaf, blooms)
+	var stall := Vector3(-16.0, 0, -6.0)
+	var syaw := atan2(stall.x, stall.z)
+	var hf := Vector3(-sin(syaw), 0, -cos(syaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	a._put(keys["deck"], a._box(Vector3(3.6, 1.0, 1.6)), a._at(stall, hf, hs, Vector3(0, 0.5, 0)), syaw)
+	for k in 6:
+		a._put(keys["canopy_a"] if k % 2 == 0 else keys["canopy_b"], a._box(Vector3(0.62, 0.08, 2.2)), a._at(stall, hf, hs, Vector3(-1.55 + k * 0.62, 2.7, 0.2)), syaw, Vector3.ONE, Vector3(-0.2, 0, 0))
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["deck"], a._cyl(0.08, 0.08, 2.6, 5), a._at(stall, hf, hs, Vector3(side * 1.7, 1.3, 0.9)))
+	var fruit := [a._toon("pb_banana", Color("f8d040"), 0.03), a._toon("pb_mango", Color("f8902a"), 0.03), a._toon("pb_lime", Color("8ac040"), 0.03), a._toon("pb_papaya", Color("f86a3a"), 0.03)]
+	for k in 8:
+		a._put(fruit[k % fruit.size()], a._bead(0.28), a._at(stall, hf, hs, Vector3(-1.4 + (k % 4) * 0.9, 1.2 + (k / 4) * 0.25, 0.3 - (k / 4) * 0.4)))
+	# Fishing boats drawn up on the sand.
+	var hulls := [a._toon("pb_hull_teal", Color("18a8b0"), 0.05), a._toon("pb_hull_yellow", Color("f8c830"), 0.05), a._toon("pb_hull_coral", Color("f0604a"), 0.05)]
+	var boats := [[Vector3(-6.5, 0, -16.8), 0.5], [Vector3(2.0, 0, -17.6), -0.3], [Vector3(8.0, 0, -16.6), 0.2]]
+	for k in boats.size():
+		port_boat(a, boats[k][0], boats[k][1], 0.8, hulls[k], keys["white"], hulls[(k + 1) % hulls.size()], keys["deck"])
+	# A green volcanic island out in the bay.
+	var isle := Vector3(-36.0, 0, -88.0)
+	a._put(a._toon("pb_isle", Color("3a8a4a"), 0.0), a._cyl(4.0, 26.0, 18.0, 12), isle + Vector3(0, GROUND_Y + 9.0, 0))
+	a._put(a._toon("pb_isle_top", Color("4a9a54"), 0.0), ball(), isle + Vector3(0, GROUND_Y + 17.0, 0), 0.0, Vector3(5.0, 2.6, 5.0))
+	a._put(a._toon("pb_isle_sand", Color("f4e0b0"), 0.0), a._cyl(27.0, 28.0, 0.3, 12), isle + Vector3(0, GROUND_Y + 0.15, 0))
+	far_hills(a, [a._toon("pb_far_a", Color("6aa8a0"), 0.0), a._toon("pb_far_b", Color("7ab4b0"), 0.0)], 6, 150.0, 165.0, 6.0, 10.0, true)

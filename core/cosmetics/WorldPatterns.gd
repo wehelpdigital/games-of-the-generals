@@ -10,10 +10,10 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll"]
+	"cloud_scroll", "majolica"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
-	"plum"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar"]
+	"plum", "olive_branch"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori"]
 const HALF: Array = []
 
 
@@ -666,3 +666,78 @@ static func _px_cinnabar(u: float, v: float, _x: int, _y: int) -> int:
 	if L._vd2 - L._vd1 < 0.03:
 		return L._px(1, 0.7)
 	return L._px(0, 0.95 + 0.1 * lit * (1.0 - ring))
+
+
+# --- Italy ----------------------------------------------------------------------------------------
+
+# Lemon majolica: a tin-glazed white tile in a cobalt frame with a scroll at each corner and a sprig
+# of lemons and leaves in the middle, turning from tile to tile.
+static func _tile_majolica(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	s += F.rect(10, 10, 108, 108, 12, "none", 0.0, "stroke=\"%s\" stroke-width=\"5\"" % c[1])
+	s += F.rect(17, 17, 94, 94, 9, "none", 0.0, "stroke=\"%s\" stroke-width=\"1.6\"" % c[1])
+	for corner: Vector2 in [Vector2(17, 17), Vector2(111, 17), Vector2(17, 111), Vector2(111, 111)]:
+		var inward := (Vector2(64, 64) - corner).normalized()
+		var ang := rad_to_deg(inward.angle())
+		s += F.line(L._arc(corner + inward * 9.0, 6.0, ang - 150.0, ang + 110.0), c[1], 2.4)
+		s += F.circle(corner + inward * 9.0, 2.0, c[4])
+	for k in 4:
+		var mid: Vector2 = [Vector2(64, 13.5), Vector2(114.5, 64), Vector2(64, 114.5), Vector2(13.5, 64)][k]
+		s += F.circle(mid, 2.2, c[7])
+	var sprig := F.line("M-30 26 C -14 12, 2 2, 26 -20", c[5], 3.2)
+	sprig += F.ellipse(Vector2(-14, -6), Vector2(15, 6), c[3], 1.6, -50.0) + F.line("M-24 4 L -4 -16", c[7], 1.0, "stroke-opacity=\"0.5\"")
+	sprig += F.ellipse(Vector2(18, 12), Vector2(14, 5.5), c[3], 1.6, 28.0) + F.line("M6 6 L 30 18", c[7], 1.0, "stroke-opacity=\"0.5\"")
+	sprig += F.ellipse(Vector2(-22, 16), Vector2(11, 4.5), c[3], 1.4, 70.0)
+	for lemon: Array in [[Vector2(-6, 16), -25.0], [Vector2(12, -8), 20.0]]:
+		var at: Vector2 = lemon[0]
+		var rot: float = lemon[1]
+		var tip := at + Vector2(cos(deg_to_rad(rot)), sin(deg_to_rad(rot))) * 16.0
+		sprig += F.circle(tip, 3.0, c[2], 1.6)
+		sprig += F.ellipse(at, Vector2(15, 11), c[2], 2.0, rot)
+		sprig += F.ellipse(at + Vector2(3, 4), Vector2(10, 5), c[4], 0.0, rot, "fill-opacity=\"0.35\"")
+		sprig += F.ellipse(at + Vector2(-5, -4), Vector2(5, 2.6), c[7], 0.0, rot, "fill-opacity=\"0.8\"")
+	s += "<g transform=\"translate(64 64) rotate(%s)\">%s</g>" % [F.f(90.0 * ((cx + cy * 2) % 4)), sprig]
+	return s
+
+
+# Olive grove: silvery olive sprigs hung with green and black olives on a pale sage ground.
+static func _svg_olive_branch(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(4, 23, 0.85):
+		var sprig := F.line("M-36 10 C -14 4, 8 -2, 36 -10", c[1], 3.0)
+		for k in 7:
+			var t := 0.1 + k * 0.13
+			var at := Vector2(lerpf(-36.0, 36.0, t), lerpf(10.0, -10.0, t))
+			var up := 1.0 if k % 2 == 0 else -1.0
+			sprig += F.ellipse(at + Vector2(3, -7 * up), Vector2(11, 3.4), c[2] if k % 3 != 1 else c[3], 1.4, -20.0 - 35.0 * up)
+		for k in 3:
+			var at := Vector2(-18.0 + k * 16.0, 13.0 - k * 5.0)
+			sprig += F.line("M%s %s l0 -6" % [F.f(at.x), F.f(at.y - 4.0)], c[1], 1.4)
+			sprig += F.ellipse(at, Vector2(4.6, 6.0), c[4] if (k + int(float(p[2]) * 10.0)) % 2 == 0 else c[5], 1.4, 15.0)
+			sprig += F.circle(at + Vector2(-1.5, -2.0), 1.3, c[7], 0.0, "fill-opacity=\"0.7\"")
+		s += L._place(sprig, p[0], p[1], 42, float(p[2]) * 360.0)
+	return s
+
+
+# Millefiori: glass canes cut across, each a little flower of petals and coloured rings set in the
+# glass, with a sheen from the top left.
+static func _px_millefiori(u: float, v: float, _x: int, _y: int) -> int:
+	L._voronoi(u, v, 4, 47, 0.45)
+	var d := L._vd1
+	var gap := L._vd2 - L._vd1
+	var lit := L._voff.normalized().dot(L.LIGHT)
+	var pick := int(L._h(L._vid, 11) * 6.0)
+	var petal := 2 + pick % 3
+	var ring := 1 if pick % 2 == 0 else 5
+	var ang := atan2(L._voff.y, L._voff.x)
+	if gap < 0.04:
+		return L._px(6, 0.9)
+	if d < 0.09:
+		return L._px(3 if petal != 3 else 1, 1.12)
+	if d < 0.27 + 0.08 * cos(ang * 6.0 + L._h(L._vid, 3) * TAU):
+		return L._px(petal, 1.0 + 0.1 * lit)
+	if d < 0.38:
+		return L._px(7, 1.0)
+	if d < 0.47:
+		return L._px(ring, 0.95 + 0.1 * lit)
+	return L._px(0, 0.95 + 0.1 * maxf(lit, 0.0))

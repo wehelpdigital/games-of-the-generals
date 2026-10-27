@@ -215,6 +215,9 @@ const STYLES := {
 	"ambience_paper_cranes": {"name": "Crane Flight", "rarity": "epic", "collection": "world_japan",
 		"desc": "Folded paper cranes in pink, red, white and gold circle over your half, flapping their wings through falling cherry petals.",
 		"swatch": [Color("ff8fb8"), Color("e0442e"), Color("fff4e6"), Color("e8b43a")]},
+	"ambience_gondola_glide": {"name": "Gondola Glide", "rarity": "epic", "collection": "world_italy",
+		"desc": "Little gondolas glide round the edge of your half past striped mooring poles with gold caps, while the sun glints on the water.",
+		"swatch": [Color("1d1a22"), Color("2a4ab0"), Color("fbf6ea")]},
 }
 
 
@@ -467,6 +470,8 @@ func _ready() -> void:
 			_higantes()
 		"ambience_turkey_stroll":
 			_turkey_stroll()
+		"ambience_gondola_glide":
+			_gondola_glide()
 		"ambience_plum_snow":
 			var plum := _fall("petal", false, 40, 0.24, [Color("ffd6e2"), Color("ff7a9a"), Color("e83a5a")], 0.5, Vector3(0.5, 0.0, 0.0), 220.0)
 			plum.tangential_accel_min = -0.5
@@ -3224,3 +3229,40 @@ func _lantern_town() -> void:
 		prev = at
 	add_child(PropKit.model("lantern_string", cord))
 	_fireflies()
+
+
+## Gondola Glide: striped mooring poles at the corners of your half and two little gondolas gliding
+## round its edges, with sun glints on the water.
+func _gondola_glide() -> void:
+	var spots := [Vector2(-RIM_X - 0.35, 0.5), Vector2(RIM_X + 0.35, 0.5), Vector2(-RIM_X - 0.35, RIM_Z + 0.2), Vector2(RIM_X + 0.35, RIM_Z + 0.2)]
+	var poles: Array = []
+	for n in spots.size():
+		var at: Vector2 = spots[n]
+		var stripe := "2a4ab0" if n % 2 == 0 else "c8302a"
+		poles.append(PropKit.pt("fbf6ea", ShapeKit.cylinder(0.05, 0.055, 2.2, 10), Vector3(at.x, Board3D.GROUND_Y + 1.1, at.y)))
+		for k in 4:
+			poles.append(PropKit.pt(stripe, ShapeKit.cylinder(0.058, 0.058, 0.22, 10), Vector3(at.x, Board3D.GROUND_Y + 0.45 + k * 0.45, at.y), Vector3.ZERO, 0.0))
+		poles.append(PropKit.pt("e8b43a", ShapeKit.sphere(0.09, -1.0, 10), Vector3(at.x, Board3D.GROUND_Y + 2.25, at.y)))
+	add_child(PropKit.model("gondola_poles", poles))
+	var boat := [
+		ShapeKit.part("1d1a22", ShapeKit.lathe(PackedVector2Array([Vector2(0.0, -0.2), Vector2(0.018, -0.17), Vector2(0.034, -0.08), Vector2(0.036, 0.03), Vector2(0.026, 0.13),
+			Vector2(0.012, 0.19), Vector2(0.0, 0.21)]), 12), Transform3D(Basis(Vector3.RIGHT, -PI / 2.0) * Basis.from_scale(Vector3(1.0, 1.0, 0.6)), Vector3(0, 0.02, 0)), 0.014),
+		PropKit.pt("1d1a22", ShapeKit.cylinder(0.008, 0.011, 0.07, 6), Vector3(0, 0.05, -0.21), Vector3(-0.6, 0, 0), 0.01),
+		PropKit.pt("dfe4ee", ShapeKit.box(Vector3(0.006, 0.06, 0.03), 0.004, 0.001), Vector3(0, 0.1, -0.235), Vector3.ZERO, 0.006),
+		PropKit.pt("1d1a22", ShapeKit.cylinder(0.006, 0.01, 0.06, 6), Vector3(0, 0.045, 0.2), Vector3(0.5, 0, 0), 0.01),
+		PropKit.pt("b8182a", ShapeKit.box(Vector3(0.04, 0.02, 0.07), 0.006, 0.002), Vector3(0, 0.045, 0.03), Vector3.ZERO, 0.008),
+	]
+	for i in 2:
+		var gondola := PropKit.model("glide_gondola", boat)
+		_actor(gondola, _tick_gondola, {"speed": 0.3, "offset": -0.5 + i * 12.0})
+	_glints()
+
+
+func _tick_gondola(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var length := _rim_length()
+	var along := fposmod(t * float(actor["speed"]) + float(actor["offset"]), length + 2.0) - 1.0
+	_place_on_rim(node, along, true, 0.0)
+	node.scale = node.scale * (2.2 / PEOPLE_SCALE)
+	node.position.y += 0.025 * sin(t * 1.4 + float(actor["offset"]))
+	node.rotation.z = 0.05 * sin(t * 1.1 + float(actor["offset"]))

@@ -208,6 +208,9 @@ const STYLES := {
 	"finale_shrine_gate": {"name": "Petal Gate", "rarity": "epic", "collection": "world_japan", "act": "shrine_gate",
 		"desc": "A great vermilion gate rises across the board, cherry petals pour through it and your army bows.",
 		"swatch": [Color("e0442e"), Color("2b2326"), Color("ffc2da")]},
+	"finale_bravo": {"name": "Bravissimo", "rarity": "epic", "collection": "world_italy", "act": "bravo",
+		"desc": "Red velvet curtains part behind your army, BRAVO! rises in gold and roses fly in from the crowd while your pieces take their bows.",
+		"swatch": [Color("a8182a"), Color("e8b43a"), Color("fbf6ea")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -2413,3 +2416,56 @@ func _act_dragon_kite() -> void:
 	for piece: Piece3D in _pieces:
 		var when := clampf((piece.position.x + 7.0) / 14.0, 0.0, 1.0) * 2.0
 		_hop(piece, 0.1 + when, 0.35)
+
+
+func _act_bravo() -> void:
+	# A curtain call: red velvet curtains part behind the army, BRAVO! rises between them, roses fly
+	# in from the crowd and land among the pieces as they bow, twice.
+	var b := _back
+	var behind := _center + Vector3(0.0, 0.0, -2.5 * b)
+	var rod := _prop("finale_curtain_rod", [PropKit.pt("e8b43a", ShapeKit.cylinder(0.06, 0.06, 8.4, 10), Vector3(0.0, 0.0, 0.0), Vector3(0.0, 0.0, PI / 2.0)),
+		PropKit.pt("e8b43a", ShapeKit.sphere(0.14, -1.0, 10), Vector3(-4.25, 0.0, 0.0)), PropKit.pt("e8b43a", ShapeKit.sphere(0.14, -1.0, 10), Vector3(4.25, 0.0, 0.0))])
+	rod.position = behind + Vector3(0.0, 2.95, 0.0)
+	_grow(rod, 0.0, 0.25)
+	var panel := [PropKit.pt("a8182a", ShapeKit.box(Vector3(2.6, 2.9, 0.08), 0.04, 0.01), Vector3(0.0, 1.45, 0.0)),
+		PropKit.pt("e8b43a", ShapeKit.box(Vector3(2.62, 0.14, 0.1), 0.03, 0.01), Vector3(0.0, 0.07, 0.0), Vector3.ZERO, 0.012)]
+	for k in 4:
+		panel.append(PropKit.pt("7a1020", ShapeKit.box(Vector3(0.06, 2.7, 0.1), 0.02, 0.005), Vector3(-0.98 + k * 0.65, 1.45, 0.0), Vector3.ZERO, 0.0))
+	for side: float in [-1.0, 1.0]:
+		var curtain := _prop("finale_curtain", panel)
+		_face(curtain)
+		curtain.position = behind + Vector3(side * 1.3, 0.0, 0.0)
+		_grow(curtain, 0.0, 0.25)
+		var t := _tween()
+		t.tween_interval(0.35)
+		t.tween_property(curtain, "position:x", behind.x + side * 3.9, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	var word := _label("BRAVO!", Color("ffd84a"), Color("7a1020"), 0.9)
+	add_child(word)
+	_face(word)
+	word.position = behind + Vector3(0.0, 1.3, 0.2 * b)
+	_grow(word, 0.75, 0.35)
+	var rise := _tween()
+	rise.tween_interval(0.75)
+	rise.tween_property(word, "position:y", 1.75, 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_after(0.85, func() -> void: _burst("sparkle", behind + Vector3(0.0, 1.6, 0.2 * b), 30, [Color.WHITE, Color("ffe58a")], 2.4, -0.8, 1.0, 0.2))
+	# Roses thrown from the crowd.
+	var rose := [PropKit.pt("c8102e", ShapeKit.sphere(0.09, 0.1, 12), Vector3(0.0, 0.0, 0.0)),
+		PropKit.pt("e8304a", ShapeKit.torus(0.045, 0.1, 12, 4), Vector3(0.0, -0.02, 0.0), Vector3.ZERO, 0.0),
+		PropKit.pt("3a8a3a", ShapeKit.cylinder(0.012, 0.012, 0.32, 6), Vector3(0.0, -0.2, 0.0)),
+		PropKit.pt("3a8a3a", ShapeKit.sphere(0.05, 0.02, 8), Vector3(0.05, -0.16, 0.0), Vector3(0.0, 0.0, 0.6), 0.01)]
+	for k in 10:
+		var flower := _prop("finale_rose", rose)
+		var from := _center + Vector3(randf_range(-3.5, 3.5), 2.2, 4.2 * b)
+		var to := _center + Vector3(randf_range(-4.0, 4.0), 0.12, randf_range(-1.6, 1.6))
+		flower.position = from
+		flower.scale = Vector3.ONE * 1.3
+		flower.rotation = Vector3(randf() * TAU, randf() * TAU, 0.0)
+		_fly(flower, func(u: float) -> Vector3: return from.lerp(to, u) + Vector3(0.0, sin(u * PI) * 1.4, 0.0), 0.5 + k * 0.12, 0.7)
+		var spin := _tween()
+		spin.tween_interval(0.5 + k * 0.12)
+		spin.tween_property(flower, "rotation:x", flower.rotation.x + TAU * 1.5, 0.7)
+		spin.parallel().tween_property(flower, "rotation:z", PI / 2.0, 0.7)
+	for pass_index in 2:
+		for piece: Piece3D in _pieces:
+			_bow(piece, 0.95 + pass_index * 0.8 + (piece.position.x + 4.0) * 0.03, 0.6, 0.1)
+	_rain("petal", 36, [Color("ff4f6b"), Color("c8102e"), Color("ffd1dc")], 2.2, 0.2, false, -1.0)

@@ -1,0 +1,4 @@
+Source: https://github.com/google/fonts/tree/main/ofl/bodonimoda (Google Fonts)
+File: BodoniModa-ExtraBold.ttf
+Licence: SIL Open Font License 1.1 (see OFL.txt)
+Instanced from the variable font at weight 800 (optical size 11), then subset to Latin characters with fontTools (hinting removed) to keep the game download small. The font has no Reserved Font Name.

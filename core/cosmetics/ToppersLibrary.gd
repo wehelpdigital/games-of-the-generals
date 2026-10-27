@@ -216,6 +216,12 @@ const STYLES := {
 		"swatch": [Color("f8f8ff"), Color("1f4aa8"), Color("8a4a2a")]},
 	"topper_octagon_pagoda": {"name": "Octagon Pagoda", "rarity": "epic", "kind": "object", "collection": "world_china", "desc": "Six white storeys with red doors under flared grey eaves, crowned with a golden spire.",
 		"swatch": [Color("f6f2ea"), Color("3a3e48"), Color("e8b43a")]},
+	"topper_gondola": {"name": "Gondola", "rarity": "epic", "kind": "object", "collection": "world_italy", "desc": "A black gondola with a silver prow comb and a red velvet seat, rocking between two striped mooring poles.",
+		"swatch": [Color("1d1a22"), Color("2a4ab0"), Color("e8b43a")]},
+	"topper_pizza_oven": {"name": "Pizza Oven", "rarity": "rare", "kind": "object", "collection": "world_italy", "desc": "A wood-fired dome oven glowing inside, logs stacked below and a fresh pizza on the peel.",
+		"swatch": [Color("f0e6d4"), Color("c8643a"), Color("ff9a3a")]},
+	"topper_tuscan_tower": {"name": "Tuscan Tower", "rarity": "rare", "kind": "object", "collection": "world_italy", "desc": "A tall stone tower on a green hill with a little ochre house and two dark cypress trees.",
+		"swatch": [Color("d8c49a"), Color("f0c070"), Color("2f5a32")]},
 }
 
 const MAX_SLOTS := 9

@@ -601,6 +601,16 @@ const ARENAS := {
 		"ground": {"pattern": 8, "a": Color("b8bca8"), "b": Color("a8ac98"), "c": Color("7a8a6a"), "scale": 0.5},
 		"particles": "petals",
 	},
+	"canal_piazza": {
+		"name": "Canal Piazza", "rarity": "legendary", "collection": "world_italy",
+		"desc": "A sunny piazza by a canal: houses in ochre, rose and sienna with green shutters and terracotta roofs, an old stone well, café tables and potted lemon trees; gondolas moored at striped poles by a humpbacked bridge, and beyond the water a hill town of stone towers among cypresses and olive groves.",
+		"swatch": [Color("f0c070"), Color("c4603a"), Color("3f8f9a")],
+		"sky": [Color("6ab0e8"), Color("fff0d0"), Color("e8c8a0")], "ambient": Color("f6ead8"), "ambient_energy": 0.64,
+		"light": Color("fff0d8"), "light_energy": 0.25,
+		"fog": Color("f4e4c8"), "fog_range": Vector2(55.0, 170.0),
+		"ground": {"pattern": 14, "a": Color("d89a6a"), "b": Color("c8805a"), "c": Color("8a5a3a"), "glow": Color("f0dcb8")},
+		"particles": "",
+	},
 }
 
 

@@ -22,6 +22,7 @@ const RECIPES := {
 	"golden_spires": "_golden_spires",
 	"lantern_river": "_lantern_river",
 	"moon_gate_garden": "_moon_gate_garden",
+	"canal_piazza": "_canal_piazza",
 }
 
 
@@ -1950,3 +1951,245 @@ static func _moon_gate_garden(a: Arena3D) -> void:
 			var at := Vector3(cos(ang), 0, sin(ang)) * (72.0 + layer * 20.0)
 			a._put(inks[layer], a._lathe(PackedVector2Array([Vector2(1.0, 0.0), Vector2(0.8, 0.4), Vector2(0.5, 0.8), Vector2(0.2, 1.0), Vector2(0.0, 1.02)]), 7),
 				at + Vector3(0, GROUND_Y, 0), a._rng.randf(), Vector3(12.0 + layer * 3.0, 26.0 + layer * 4.0, 10.0))
+
+
+## A round-topped arch outline `w` wide and `h` tall at its crown (windows, doors, bridges).
+static func round_arch(w: float, h: float, segs := 8) -> PackedVector2Array:
+	var r := w * 0.5
+	var out := PackedVector2Array([Vector2(-r, 0.0), Vector2(r, 0.0)])
+	for k in segs + 1:
+		var ang := PI * k / segs
+		out.append(Vector2(cos(ang) * r, h - r + sin(ang) * r))
+	return out
+
+
+## A plastered Italian house facing along its front (`yaw`): green-shuttered windows in white
+## frames (round-topped when `arched`, as on the canal), a door, geraniums in window boxes, a low
+## terracotta hip roof and a chimney (a funnel-topped one on the canal).
+static func italian_house(a: Arena3D, at: Vector3, yaw: float, w: float, h: float, wall: String, keys: Dictionary, arched := false) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var d := 5.0
+	var front := d * 0.5
+	a._put(wall, a._box(Vector3(w, h, d)), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw)
+	a._put(keys["stone"], a._box(Vector3(w + 0.2, 0.7, d + 0.2)), at + Vector3(0, GROUND_Y + 0.35, 0), yaw)
+	a._put(keys["white"], a._box(Vector3(w + 0.3, 0.3, d + 0.3)), at + Vector3(0, GROUND_Y + h - 0.15, 0), yaw)
+	var cols := maxi(2, int(w / 2.3))
+	var floors := clampi(int((h - 1.4) / 2.4), 2, 3)
+	for row in floors:
+		var y := 0.9 + row * 2.4
+		for k in cols:
+			var x := -w * 0.5 + (k + 0.5) * w / cols
+			if row == 0 and k == cols / 2:
+				a._put(keys["white"], a._slab(round_arch(1.6, 2.6), 0.14), a._at(at, hf, hs, Vector3(x, 0.0, front + 0.02)), yaw)
+				a._put(keys["door"], a._slab(round_arch(1.2, 2.4), 0.16), a._at(at, hf, hs, Vector3(x, 0.0, front + 0.03)), yaw)
+				continue
+			if arched:
+				a._put(keys["white"], a._slab(round_arch(1.3, 1.9), 0.12), a._at(at, hf, hs, Vector3(x, y - 0.1, front + 0.02)), yaw)
+				a._put(keys["glass"], a._slab(round_arch(0.9, 1.6), 0.14), a._at(at, hf, hs, Vector3(x, y, front + 0.03)), yaw)
+			else:
+				a._put(keys["white"], a._box(Vector3(1.2, 1.7, 0.12)), a._at(at, hf, hs, Vector3(x, y + 0.75, front + 0.02)), yaw)
+				a._put(keys["glass"], a._box(Vector3(0.85, 1.35, 0.14)), a._at(at, hf, hs, Vector3(x, y + 0.75, front + 0.03)), yaw)
+			for side: float in [-1.0, 1.0]:
+				a._put(keys["shutter"], a._box(Vector3(0.5, 1.45, 0.12)), a._at(at, hf, hs, Vector3(x + side * 0.88, y + 0.75, front + 0.06)), yaw)
+			if row == floors - 1:
+				a._put(keys["box"], a._box(Vector3(1.1, 0.25, 0.45)), a._at(at, hf, hs, Vector3(x, y - 0.25, front + 0.22)), yaw)
+				a._put(keys["geranium"], ball(), a._at(at, hf, hs, Vector3(x, y, front + 0.28)), yaw, Vector3(0.6, 0.28, 0.26))
+	a._put(keys["roof"], roof(w * 0.5 + 0.5, front + 0.5, [[front + 0.5, 1.6]]), at + Vector3(0, GROUND_Y + h, 0), yaw)
+	var chimney := at + hs * (w * 0.28) - hf * 0.6
+	a._put(keys["white"], a._box(Vector3(0.6, 1.8, 0.6)), chimney + Vector3(0, GROUND_Y + h + 1.0, 0), yaw)
+	if arched:
+		a._put(keys["roof"], a._cyl(0.75, 0.32, 0.9, 8), chimney + Vector3(0, GROUND_Y + h + 2.3, 0))
+	else:
+		a._put(keys["roof"], a._box(Vector3(0.85, 0.2, 0.85)), chimney + Vector3(0, GROUND_Y + h + 2.0, 0), yaw)
+
+
+## A gondola lying along `yaw` (bow toward the turned +z): a long black hull swept up at the bow and
+## stern, a silver comb at the bow and a red seat. At `s` 1 it is about 10 long.
+static func gondola(a: Arena3D, at: Vector3, yaw: float, s: float, keys: Dictionary) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var base := at + Vector3(0, GROUND_Y + 0.25 * s, 0)
+	var hull := PackedVector2Array([Vector2(0.0, -4.6), Vector2(0.35, -3.8), Vector2(0.7, -1.5), Vector2(0.75, 0.6), Vector2(0.55, 3.0), Vector2(0.25, 4.4), Vector2(0.0, 4.9)])
+	a._append(keys["black"], a._lathe(hull, 10), Transform3D(turn * Basis(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3(1.0, 1.0, 0.55) * s), base))
+	var to := func(p: Vector3) -> Vector3: return base + turn * (p * s)
+	a._put(keys["black"], a._tube([to.call(Vector3(0, 0.1, 4.2)), to.call(Vector3(0, 0.6, 4.9)), to.call(Vector3(0, 1.2, 5.2))], 0.2 * s, 5, 0.6), Vector3.ZERO)
+	a._put(keys["black"], a._tube([to.call(Vector3(0, 0.1, -4.0)), to.call(Vector3(0, 0.6, -4.6)), to.call(Vector3(0, 1.0, -4.7))], 0.2 * s, 5, 0.5), Vector3.ZERO)
+	var comb := PackedVector2Array([Vector2(-0.15, 0.0), Vector2(0.15, 0.0), Vector2(0.15, 0.15), Vector2(0.45, 0.22), Vector2(0.15, 0.32), Vector2(0.45, 0.4),
+		Vector2(0.15, 0.5), Vector2(0.45, 0.58), Vector2(0.15, 0.68), Vector2(0.3, 0.9), Vector2(0.0, 1.0), Vector2(-0.2, 0.85)])
+	a._put(keys["metal"], a._slab(comb, 0.12), to.call(Vector3(0, 1.1, 5.2)), yaw - PI / 2.0, Vector3.ONE * s)
+	a._put(keys["seat"], a._box(Vector3(1.0, 0.35, 1.0) * s), to.call(Vector3(0, 0.45, -1.0)), yaw)
+	a._put(keys["gold"], a._box(Vector3(1.05, 0.1, 1.05) * s), to.call(Vector3(0, 0.66, -1.0)), yaw)
+
+
+## A striped mooring pole `h` tall with a gold cap.
+static func mooring_pole(a: Arena3D, at: Vector3, h: float, pole: String, stripe: String, gold: String) -> void:
+	a._put(pole, a._cyl(0.16, 0.18, h, 8), at + Vector3(0, GROUND_Y + h * 0.5, 0))
+	for k in 4:
+		a._put(stripe, a._cyl(0.185, 0.19, h * 0.11, 8), at + Vector3(0, GROUND_Y + h * (0.18 + k * 0.2), 0))
+	a._put(gold, a._sphere(0.32), at + Vector3(0, GROUND_Y + h + 0.2, 0))
+
+
+## A humpbacked stone bridge `span` long and `width` wide, crossing along `yaw`'s x, with parapets.
+static func hump_bridge(a: Arena3D, at: Vector3, yaw: float, span: float, width: float, stone: String, trim: String) -> void:
+	var half := span * 0.5
+	var arch_r := half * 0.55
+	var rise := 2.1
+	var deck := [Vector2(-half, 0.0), Vector2(-half * 0.45, rise + 1.0), Vector2(0.0, rise + 1.25), Vector2(half * 0.45, rise + 1.0), Vector2(half, 0.0)]
+	var outline := PackedVector2Array([Vector2(-half, 0.0), Vector2(-arch_r, 0.0)])
+	for k in range(1, 12):
+		var ang := PI - PI * k / 12.0
+		outline.append(Vector2(cos(ang) * arch_r, sin(ang) * rise))
+	outline.append_array(PackedVector2Array([Vector2(arch_r, 0.0), Vector2(half, 0.0), deck[3], deck[2], deck[1]]))
+	a._put(stone, a._slab(outline, width), at + Vector3(0, GROUND_Y, 0), yaw)
+	var strip := PackedVector2Array()
+	for p: Vector2 in deck:
+		strip.append(p + Vector2(0, -0.1))
+	for k in range(deck.size() - 1, -1, -1):
+		strip.append((deck[k] as Vector2) + Vector2(0, 0.75))
+	var side_dir := Basis(Vector3.UP, yaw) * Vector3(0, 0, 1)
+	for side: float in [-1.0, 1.0]:
+		a._put(trim, a._slab(strip, 0.3), at + side_dir * side * (width * 0.5 - 0.15) + Vector3(0, GROUND_Y, 0), yaw)
+
+
+## A cypress: a dark green flame of a tree on a short trunk, `h` tall.
+static func cypress(a: Arena3D, at: Vector3, h: float, green: String, trunk: String) -> void:
+	a._put(trunk, a._cyl(0.15, 0.2, 1.0, 5), at + Vector3(0, GROUND_Y + 0.5, 0))
+	a._put(green, a._lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.8, 0.08), Vector2(1.0, 0.32), Vector2(0.78, 0.68), Vector2(0.32, 0.92), Vector2(0.0, 1.0)]), 7),
+		at + Vector3(0, GROUND_Y + 0.4, 0), a._rng.randf() * TAU, Vector3(h * 0.12, h, h * 0.12))
+
+
+## An olive tree: a gnarled trunk and a loose crown of grey-green leaves.
+static func olive_tree(a: Arena3D, at: Vector3, s: float, bark: String, leaves: Array) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var lean := a._rng.randf_range(-0.5, 0.5)
+	a._put(bark, a._tube([base, base + Vector3(0.4 + lean, 1.0, 0.1) * s, base + Vector3(-0.2, 1.8, 0.2 + lean) * s, base + Vector3(0.1, 2.5, 0.0) * s], 0.38 * s, 6, 0.6), Vector3.ZERO)
+	for k in 4:
+		var ang := TAU * k / 4.0 + a._rng.randf()
+		var off := Vector3(cos(ang) * 0.9, a._rng.randf_range(-0.1, 0.4), sin(ang) * 0.9) * s
+		a._put(leaves[k % leaves.size()], ball(), base + Vector3(0, 2.9 * s, 0) + off, a._rng.randf() * TAU, Vector3(1.3, 0.75, 1.2) * s)
+
+
+## A lemon tree in a terracotta pot.
+static func potted_lemon(a: Arena3D, at: Vector3, s: float, pot: String, trunk: String, leaf: String, fruit: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(pot, a._cyl(0.65 * s, 0.48 * s, 1.0 * s, 10), base + Vector3(0, 0.5 * s, 0))
+	a._put(pot, a._cyl(0.72 * s, 0.72 * s, 0.18 * s, 10), base + Vector3(0, 0.95 * s, 0))
+	a._put(trunk, a._cyl(0.08 * s, 0.11 * s, 1.1 * s, 5), base + Vector3(0, 1.55 * s, 0))
+	a._put(leaf, ball(), base + Vector3(0, 2.55 * s, 0), 0.0, Vector3(1.1, 1.0, 1.1) * s)
+	for k in 6:
+		var ang := TAU * k / 6.0 + 0.4
+		a._put(fruit, a._bead(0.17 * s), base + Vector3(cos(ang) * 0.95, 2.4 + 0.35 * sin(k * 2.1), sin(ang) * 0.95) * s)
+
+
+# --- Canal Piazza (Italy) -------------------------------------------------------------------------
+
+static func _canal_piazza(a: Arena3D) -> void:
+	# A sunny piazza by a canal: plastered houses in ochre, rose and sienna with green shutters and
+	# terracotta roofs round a brick square, an old stone well, potted lemon trees and café tables;
+	# behind the table a canal with gondolas at striped mooring poles, a humpbacked stone bridge and a
+	# row of canal houses with funnel chimneys; beyond the water a hill town of stone towers among
+	# cypresses and olive groves, and golden hills far away.
+	var keys := {"stone": a._toon("cp_stone", Color("d8ccb0"), 0.06), "white": a._toon("cp_white", Color("fbf3e2"), 0.05),
+		"glass": a._toon("cp_glass", Color("3a3444"), 0.0), "shutter": a._toon("cp_shutter", Color("3f6a3a"), 0.03),
+		"door": a._toon("cp_door", Color("6a3a24"), 0.0), "box": a._toon("cp_box", Color("8a5a3a"), 0.03),
+		"geranium": a._toon("cp_geranium", Color("e8343a"), 0.03), "roof": a._toon("cp_roof", Color("c4603a"), 0.06)}
+	var walls := [a._toon("cp_ochre", Color("f0c070"), 0.06), a._toon("cp_rose", Color("e8a08a"), 0.06), a._toon("cp_cream", Color("f4dca8"), 0.06),
+		a._toon("cp_sienna", Color("e88a5a"), 0.06), a._toon("cp_peach", Color("f2b898"), 0.06), a._toon("cp_brick", Color("c8644a"), 0.06)]
+	# Houses round the piazza.
+	var n := 0
+	for at in a._ring(11, 23.0, 26.0):
+		if a._in_front(at) or at.z < -13.0:
+			continue
+		italian_house(a, at, atan2(at.x, at.z), a._rng.randf_range(6.0, 8.0), a._rng.randf_range(6.2, 8.4), walls[n % walls.size()], keys)
+		n += 1
+	# The canal behind the table, with stone banks.
+	var water := a._toon("cp_water", Color("3f8f9a"), 0.0)
+	a._put(water, a._box(Vector3(220.0, 0.1, 6.4)), Vector3(0, GROUND_Y + 0.03, -19.0))
+	a._put(keys["stone"], a._box(Vector3(220.0, 0.4, 0.8)), Vector3(0, GROUND_Y + 0.2, -22.4))
+	# The near bank is broken on the left where a side canal runs in toward the piazza.
+	a._put(keys["stone"], a._box(Vector3(90.8, 0.4, 0.8)), Vector3(-64.6, GROUND_Y + 0.2, -15.6))
+	a._put(keys["stone"], a._box(Vector3(125.0, 0.4, 0.8)), Vector3(47.5, GROUND_Y + 0.2, -15.6))
+	a._put(water, a._box(Vector3(4.0, 0.1, 11.0)), Vector3(-17.0, GROUND_Y + 0.03, -10.5))
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["stone"], a._box(Vector3(0.4, 0.4, 10.6)), Vector3(-17.0 + side * 2.2, GROUND_Y + 0.2, -10.7))
+	a._put(keys["stone"], a._box(Vector3(4.8, 0.4, 0.6)), Vector3(-17.0, GROUND_Y + 0.2, -5.1))
+	# Canal houses on the far bank, facing the piazza.
+	var x := -48.0
+	var k := 0
+	while x < 48.0:
+		var w := a._rng.randf_range(5.6, 7.6)
+		var h := a._rng.randf_range(6.6, 8.8)
+		italian_house(a, Vector3(x + w * 0.5, 0, -28.6 - (k % 3) * 0.35), PI, w, h, walls[(k * 2 + 1) % walls.size()], keys, true)
+		x += w + 0.05
+		k += 1
+	# The bridge, gondolas and mooring poles.
+	hump_bridge(a, Vector3(-17.0, 0, -10.0), 0.0, 8.0, 3.0, a._toon("cp_bridge", Color("c8b088"), 0.06), keys["white"])
+	var boat := {"black": a._toon("cp_gondola", Color("1d1a22"), 0.05), "metal": a._toon("cp_metal", Color("dfe4ee"), 0.03),
+		"seat": a._toon("cp_seat", Color("b8182a"), 0.03), "gold": a._toon("cp_gold", Color("e8b43a"), 0.03)}
+	for spot: Array in [[Vector3(5.0, 0, -19.4), PI / 2.0], [Vector3(19.0, 0, -18.8), -PI / 2.0], [Vector3(-24.0, 0, -19.2), PI / 2.0]]:
+		gondola(a, spot[0], spot[1], 0.75, boat)
+	var stripes := [a._toon("cp_stripe_blue", Color("2a4ab0"), 0.0), a._toon("cp_stripe_red", Color("c8302a"), 0.0)]
+	for p: Array in [[Vector3(1.0, 0, -21.6), 0], [Vector3(2.6, 0, -21.6), 0], [Vector3(14.5, 0, -21.6), 1], [Vector3(16.1, 0, -21.6), 1], [Vector3(-8.0, 0, -21.6), 0],
+			[Vector3(-29.0, 0, -21.6), 1], [Vector3(-14.4, 0, -6.4), 1]]:
+		mooring_pole(a, p[0], 5.2, keys["white"], stripes[p[1]], boat["gold"])
+	# An old stone well, café tables and potted lemon trees on the piazza.
+	var well := Vector3(16.0, 0, -8.5)
+	var iron := a._toon("cp_iron", Color("2a2630"), 0.03)
+	a._put(keys["stone"], a._cyl(1.7, 1.8, 0.4, 8), well + Vector3(0, GROUND_Y + 0.2, 0), PI / 8.0)
+	a._put(a._toon("cp_well", Color("e8dcc0"), 0.06), a._cyl(1.15, 1.2, 1.5, 8), well + Vector3(0, GROUND_Y + 1.15, 0), PI / 8.0)
+	a._put(keys["stone"], a._cyl(1.32, 1.28, 0.25, 8), well + Vector3(0, GROUND_Y + 2.0, 0), PI / 8.0)
+	a._put(iron, a._tube([well + Vector3(-1.0, GROUND_Y + 2.1, 0), well + Vector3(-0.8, GROUND_Y + 3.4, 0), well + Vector3(0, GROUND_Y + 3.9, 0),
+		well + Vector3(0.8, GROUND_Y + 3.4, 0), well + Vector3(1.0, GROUND_Y + 2.1, 0)], 0.07, 4), Vector3.ZERO)
+	a._put(boat["metal"], a._cyl(0.3, 0.24, 0.45, 8), well + Vector3(0.0, GROUND_Y + 3.0, 0))
+	var canvas := [a._toon("cp_parasol", Color("fbf3e2"), 0.04), a._toon("cp_parasol_g", Color("3f6a3a"), 0.04)]
+	var wood := a._toon("cp_wood", Color("8a5a3a"), 0.03)
+	for cafe: Vector3 in [Vector3(-16.5, 0, 2.5), Vector3(-19.8, 0, -1.8), Vector3(17.5, 0, 3.0), Vector3(19.8, 0, -1.6)]:
+		a._put(iron, a._cyl(0.06, 0.12, 1.0, 6), cafe + Vector3(0, GROUND_Y + 0.5, 0))
+		a._put(keys["white"], a._cyl(0.7, 0.7, 0.1, 12), cafe + Vector3(0, GROUND_Y + 1.05, 0))
+		for side: float in [-1.0, 1.0]:
+			a._put(wood, a._box(Vector3(0.6, 0.12, 0.6)), cafe + Vector3(side * 1.05, GROUND_Y + 0.65, 0.2))
+			a._put(wood, a._box(Vector3(0.12, 0.8, 0.6)), cafe + Vector3(side * 1.35, GROUND_Y + 1.05, 0.2))
+		a._put(keys["white"], a._cyl(0.05, 0.05, 2.6, 5), cafe + Vector3(0, GROUND_Y + 2.1, 0))
+		a._put(canvas[int(cafe.x > 0.0)], a._cyl(0.08, 1.9, 0.7, 8), cafe + Vector3(0, GROUND_Y + 3.4, 0))
+	var pot := a._toon("cp_pot", Color("c8643a"), 0.05)
+	var lemon_leaf := a._toon("cp_lemon_leaf", Color("3f8a3a"), 0.05)
+	var lemon := a._toon("cp_lemon", Color("ffd83a"), 0.02)
+	for arc: Vector2 in [Vector2(PI * 1.2, PI * 1.36), Vector2(PI * 1.64, PI * 1.84)]:
+		for at in a._arc_ring(2, 12.6, 13.4, arc.x, arc.y):
+			potted_lemon(a, at, 1.0, pot, wood, lemon_leaf, lemon)
+	# Cypresses and olive groves round the town, and the hill town beyond the canal.
+	var cyp := a._toon("cp_cypress", Color("2f5a32"), 0.05)
+	var trunk := a._toon("cp_trunk", Color("5a4030"), 0.03)
+	for at in a._ring(14, 30.0, 34.0):
+		if not a._in_front(at) and at.z > -24.0:
+			cypress(a, at, a._rng.randf_range(7.0, 9.5), cyp, trunk)
+	var olive_leaves := [a._toon("cp_olive_a", Color("8aa070"), 0.05), a._toon("cp_olive_b", Color("a8b890"), 0.05)]
+	for at in a._ring(16, 36.0, 46.0):
+		if not a._in_front(at) and at.z > -30.0:
+			olive_tree(a, at, a._rng.randf_range(1.1, 1.5), trunk, olive_leaves)
+	var hill := a._toon("cp_hill", Color("94b060"), 0.0)
+	var town := Vector3(4.0, 0, -76.0)
+	a._put(hill, ball(), town + Vector3(0, GROUND_Y - 6.0, 0), 0.0, Vector3(42.0, 12.0, 20.0))
+	var tower := a._toon("cp_tower", Color("d8c49a"), 0.05)
+	var slit := a._toon("cp_slit", Color("3a3040"), 0.0)
+	for k2 in 14:
+		var dx := a._rng.randf_range(-16.0, 16.0)
+		var dz := a._rng.randf_range(-4.0, 6.0)
+		var top := -6.0 + 12.0 * sqrt(maxf(0.0, 1.0 - pow(dx / 42.0, 2.0) - pow(dz / 20.0, 2.0)))
+		var at := town + Vector3(dx, GROUND_Y + top - 0.6, dz)
+		var hw := a._rng.randf_range(2.4, 3.6)
+		a._put(walls[k2 % walls.size()], a._box(Vector3(hw, 2.4, 2.6)), at + Vector3(0, 1.2, 0))
+		a._put(keys["roof"], roof(hw * 0.5 + 0.3, 1.6, [[1.6, 0.9]]), at + Vector3(0, 2.4, 0))
+	for dx: float in [-11.0, -4.0, 2.5, 9.0]:
+		var top := -6.0 + 12.0 * sqrt(maxf(0.0, 1.0 - pow(dx / 42.0, 2.0)))
+		var th := a._rng.randf_range(7.0, 9.5)
+		var at := town + Vector3(dx, GROUND_Y + top - 0.6, a._rng.randf_range(-1.0, 1.0))
+		a._put(tower, a._box(Vector3(1.8, th, 1.8)), at + Vector3(0, th * 0.5, 0))
+		for row in 3:
+			a._put(slit, a._box(Vector3(0.35, 0.8, 0.1)), at + Vector3(0, th * (0.45 + row * 0.18), 0.92))
+	for k2 in 12:
+		var dx := lerpf(-26.0, 26.0, k2 / 11.0) + a._rng.randf_range(-1.5, 1.5)
+		var top := -6.0 + 12.0 * sqrt(maxf(0.0, 1.0 - pow(dx / 42.0, 2.0) - pow(9.0 / 20.0, 2.0)))
+		cypress(a, town + Vector3(dx, top - 0.5, 9.0), a._rng.randf_range(4.5, 6.0), cyp, trunk)
+	far_hills(a, [a._toon("cp_far_gold", Color("d8b868"), 0.0), a._toon("cp_far_green", Color("9aac68"), 0.0), a._toon("cp_far_sage", Color("b0b88a"), 0.0)],
+		12, 82.0, 100.0, 7.0, 13.0)

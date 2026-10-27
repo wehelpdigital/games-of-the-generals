@@ -205,6 +205,8 @@ const STYLES := {
 		"swatch": [Color("ffffff"), Color("1d1a22"), Color("12a05a"), Color("ffcf1f")]},
 	"taiko_drum": {"name": "Taiko Drum", "rarity": "rare", "collection": "world_japan", "desc": "A festival drum thumps down on their side. DON! DON! DON! Cherry petals fly with every beat.",
 		"swatch": [Color("b8402a"), Color("f4e8cc"), Color("ffc2da")]},
+	"gelato_drop": {"name": "Gelato Drop", "rarity": "rare", "collection": "world_italy", "desc": "A three-scoop gelato cone tumbles in and lands scoops-first on their side: pistachio, strawberry and lemon everywhere. SPLAT!",
+		"swatch": [Color("a8d878"), Color("ff8aa8"), Color("e0a860")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -275,6 +277,7 @@ const WORDS := {
 	"elephant_splash": ["SPLOOSH!", Color("6fd0ff")],
 	"hat_frisbee": ["WHOOSH!", Color("f0dca0")],
 	"dragon_dance": ["ROAR!", Color("f0c030")],
+	"gelato_drop": ["SPLAT!", Color("ff8aa8")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -470,6 +473,7 @@ func _land() -> void:
 		"elephant_splash": _splat_elephant()
 		"hat_frisbee": _splat_hat()
 		"dragon_dance": _splat_dragon_dance()
+		"gelato_drop": _splat_gelato()
 	var t := create_tween()
 	t.tween_interval(LINGER)
 	t.tween_callback(_fade_out)
@@ -2165,6 +2169,8 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_takraw(root)
 		"gamelan_gong":
 			_gong_frame(root)
+		"gelato_drop":
+			_gelato_cone(root)
 		"dragon_dance":
 			_dragon_head(root)
 		"hat_frisbee":
@@ -3518,3 +3524,27 @@ func _splat_dragon_dance() -> void:
 		wave.tween_property(node, "position:y", base_y, 0.2).set_trans(Tween.TRANS_SINE)
 	_particles(target_local + Vector3(0.0, 0.4, 0.0), 18, _confetti_mesh(), [Color("d82a2a"), Color("f0c030"), Color("ffffff")], Vector2(1.0, 2.2),
 		{"gravity": Vector3(0.0, -2.0, 0.0), "lifetime": 1.4, "spin": 540.0})
+
+
+## A waffle cone with three scoops on top: pistachio, strawberry and lemon.
+func _gelato_cone(root: Node3D) -> void:
+	_part(root, _cyl(0.11, 0.0, 0.3), Color("e0a860"), Vector3(0.0, -0.12, 0.0), Vector3.ZERO, Vector3.ONE, 1.08, 0.3)
+	_part(root, _cyl(0.115, 0.11, 0.04), Color("c8884a"), Vector3(0.0, 0.03, 0.0), Vector3.ZERO, Vector3.ONE, 1.1, 0.3)
+	var scoops := [[Color("a8d878"), Vector3(0.0, 0.1, 0.0)], [Color("ff8aa8"), Vector3(0.0, 0.2, 0.0)], [Color("fff08a"), Vector3(0.0, 0.3, 0.0)]]
+	for scoop: Array in scoops:
+		_part(root, _sphere(0.105), scoop[0], scoop[1], Vector3.ZERO, Vector3(1.0, 0.82, 1.0), 1.07, 0.4)
+
+
+func _splat_gelato() -> void:
+	_rest_projectile(Basis(Vector3.RIGHT, PI) * Basis(Vector3.UP, _rng.randf() * TAU), 0.5, 1.4)
+	var tones := [Color("a8d878"), Color("ff8aa8"), Color("fff08a")]
+	for k in 3:
+		var ang := TAU * k / 3.0 + _rng.randf()
+		_decal(Color(tones[k], 0.95), 0.2 + 0.04 * k, 7, 3, 0.18, Vector3(cos(ang), 0.0, sin(ang)) * 0.17, true, true)
+	_dots(Color("fbf6ea"), 14, 0.36, Vector2(0.012, 0.022))
+	_particles(target_local + Vector3(0.0, 0.2, 0.0), 20, _circle_mesh(0.045), [tones[0], tones[1], tones[2], Color("fbf6ea")], Vector2(1.0, 2.2), {"spread": 75.0})
+	var squash := create_tween()
+	squash.tween_interval(0.3)
+	for k in 3:
+		squash.tween_property(_proj, "scale", Vector3(1.55, 1.25, 1.55), 0.1)
+		squash.tween_property(_proj, "scale", Vector3.ONE * 1.4, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

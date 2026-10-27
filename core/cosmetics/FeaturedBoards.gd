@@ -182,6 +182,9 @@ const BOARDS := {
 	"fb_world_china": {"name": "Spring Garden", "theme": "world_china",
 		"arena": "moon_gate_garden", "board": "board_blue_white", "territory": "territory_plum_blossom", "chip": "pieces_cinnabar", "shape": "shape_lantern", "icons": "fantasy", "aura": "aura_wish_sparkles", "glow": "glow_bamboo", "trail": "trail_ink_stroke", "kill": "kill_star_shower", "ambience": "ambience_plum_snow",
 		"toppers": ["topper_octagon_pagoda", "topper_moon_gate", "topper_porcelain_vase"]},
+	"fb_world_italy": {"name": "Sunny Piazza", "theme": "world_italy",
+		"arena": "canal_piazza", "board": "board_majolica", "territory": "territory_olive_grove", "chip": "pieces_venetian_glass", "shape": "shape_seashell", "icons": "classic", "aura": "aura_enchanted", "glow": "glow_pastel_ribbon", "trail": "trail_feathers", "kill": "kill_whirlpool", "ambience": "ambience_gondola_glide",
+		"toppers": ["topper_gondola", "topper_pizza_oven", "topper_tuscan_tower"]},
 }
 
 

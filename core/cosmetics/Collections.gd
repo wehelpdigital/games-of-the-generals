@@ -82,6 +82,8 @@ const LIST := {
 		"blurb": "Vietnam: silk lanterns over an old river town, junks among limestone karsts, rice paddies and conical hats."},
 	"world_china": {"name": "Plum Blossom & Porcelain", "color": Color("2a4a9a"),
 		"blurb": "China: a garden behind a round moon gate, plum blossom in the snow, blue-and-white porcelain and a dancing dragon."},
+	"world_italy": {"name": "Gondolas & Lemons", "color": Color("c4502a"),
+		"blurb": "Italy: a sunny piazza by a canal with gondolas at striped poles, a hill town of stone towers and cypresses, lemon majolica and an espresso in the sun."},
 	# General looks.
 	"sakura_blossom": {"name": "Cherry Blossom", "color": Color("ff7ab0"),
 		"blurb": "Blossom gardens, paper lanterns and pink petals on the breeze."},

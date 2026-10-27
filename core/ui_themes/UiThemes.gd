@@ -46,7 +46,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink"]},
+		"plum_ink", "tuscan_sun"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -54,7 +54,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -1583,6 +1583,42 @@ const THEMES := {
 			"tint_top": Color("fbf6ea"), "tint_top_a": 0.3, "tint_bottom": Color("fbf6ea"),
 			"tint_bottom_a": 0.78, "accent": Color("b01c2e"), "accent2": Color("1c1a1a"),
 			"card": Color("fbf6ea"),
+		},
+	},
+	"tuscan_sun": {
+		"name": "Tuscan Sun",
+		"blurb": "Terracotta, lemon yellow and cypress green.",
+		"desc": "Sun-warmed terracotta and plaster cream with lemon yellow, cypress green and canal teal, and a crisp high-contrast Bodoni for headlines.",
+		"rarity": "legendary", "collection": "world_italy", "swatch": [Color("c4502a"), Color("fdf6e8"), Color("f2b42a")],
+		"colors": {
+			"ink": Color("2a1a12"), "paper": Color("fdf6e8"), "surface": Color("fffbf2"), "muted": Color("6a5040"),
+			"line": Color("2a1a12"), "outline": Color("2a1a12"), "yellow": Color("f2b42a"), "red": Color("b0341e"),
+			"silver": Color("e0d4c4"), "focus": Color("2a6a7a"), "glow": Color("fdf6e8"), "title": Color("fff6e0"),
+			"title_outline": Color("a83a1e"), "page": Color("f4e6cc"),
+		},
+		"buttons": {
+			"Primary": [Color("c4502a"), Color("ffffff")], "Secondary": [Color("3f5a2a"), Color("ffffff")],
+			"Accent": [Color("f2b42a"), Color("2a1a12")], "Success": [Color("2f7a4a"), Color("ffffff")],
+			"Danger": [Color("9e2a1a"), Color("ffffff")], "Ghost": [Color("fdf6e8"), Color("2a1a12")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "bodonimoda/BodoniModa-ExtraBold.ttf", "scale": 0.94},
+			"heading": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 700, "spacing": [-1, -1]},
+			"body": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 600, "spacing": [-1, -1]},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 12, "button_border": 3, "button_line": Color("2a1a12"), "lip": 6,
+			"text_outline": 0, "card_radius": 18, "card_border": 3, "card_shadow": [0.4, Vector2(0, 7), 2],
+			"shadow_color": Color("a83a1e"), "row_radius": 12, "row_border": 2, "row_line": Color("ecd4b0"),
+			"bar_radius": 14, "bar_border": 3, "field_radius": 10, "field_border": 2, "pill_radius": 999,
+			"pill_border": 2, "tip_radius": 10, "title_outline": 12, "title_shadow": [0.5, 5],
+		},
+		"icons": {"fill": Color("fff6e6"), "plate": "circle", "plate_fill": Color("c4502a"), "plate_line": Color("f2b42a")},
+		"dashboard": {
+			"label": "Tuscan Sun", "deco": "sun",
+			"tint_top": Color("f2b42a"), "tint_top_a": 0.3, "tint_bottom": Color("fdf6e8"),
+			"tint_bottom_a": 0.72, "accent": Color("c4502a"), "accent2": Color("3f5a2a"),
+			"card": Color("fdf6e8"),
 		},
 	},
 }

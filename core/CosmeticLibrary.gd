@@ -603,6 +603,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("0e1e4a")],
 		"sky_top": Color("8ab0d0"), "sky_horizon": Color("f4ece0"), "ambient": Color("eceae4"),
 	},
+	"board_majolica": {
+		"name": "Lemon Majolica", "rarity": "epic", "collection": "world_italy", "desc": "Tin-glazed white tiles in cobalt frames with corner scrolls, each painted with a sprig of lemons and leaves.",
+		"swatch": [Color("2a4ab0"), Color("fbf6e8"), Color("f8d030"), Color("3a8a3a")],
+		"frame": Color("2a4ab0"), "bed": Color("1a2e72"), "tile_a": Color("fbf6e8"), "tile_b": Color("f6efdc"),
+		"divider": Color("f8d030"), "glow": 0.0, "tile_pattern": "majolica", "tile_shine": 0.5,
+		"pattern_colors": [Color("2a4ab0"), Color("f8d030"), Color("3a8a3a"), Color("f08a20"), Color("6a5030")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("1a2e72")],
+		"sky_top": Color("6ab0e8"), "sky_horizon": Color("fff0d0"), "ambient": Color("f4ece0"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1025,6 +1034,12 @@ const TERRITORIES := {
 		"swatch": [Color("f6efe0"), Color("2a2222"), Color("e83a5a")],
 		"tile_a": Color("f6efe0"), "tile_b": Color("f0e8d6"), "pattern": "plum",
 		"pattern_colors": [Color("2a2222"), Color("e83a5a"), Color("ffd23f"), Color("ff9ab8")],
+	},
+	"territory_olive_grove": {
+		"name": "Olive Grove", "rarity": "rare", "collection": "world_italy", "desc": "Silvery olive sprigs hung with green and black olives on pale sage.",
+		"swatch": [Color("e8e6cc"), Color("6a8a4a"), Color("3a2a3a")],
+		"tile_a": Color("e8e6cc"), "tile_b": Color("e0dec0"), "pattern": "olive_branch",
+		"pattern_colors": [Color("6a5038"), Color("6a8a4a"), Color("a8b890"), Color("3a2a3a"), Color("8a9a3a")],
 	},
 }
 
@@ -1607,6 +1622,14 @@ const PIECE_SKINS := {
 			"pattern": "cinnabar", "pattern_colors": [Color("8a2018")]},
 		"black": {"body": Color("2e2828"), "base": Color("c83a2a"), "ink": Color("e0b040"), "label": Color("ffffff"), "label_outline": Color("000000"), "shine": 0.7,
 			"pattern": "cinnabar", "pattern_colors": [Color("141010")]},
+	},
+	"pieces_venetian_glass": {
+		"name": "Venetian Glass", "rarity": "epic", "collection": "world_italy", "desc": "Glass set with millefiori canes, little flowers of petals and coloured rings, in pale aqua or deep cobalt.",
+		"swatch": [Color("dcefee"), Color("1a2a6a"), Color("ff6a8a"), Color("ffd23f")],
+		"white": {"body": Color("dcefee"), "base": Color("e8b43a"), "ink": Color("1f3a8a"), "label": Color("14203a"), "label_outline": Color("ffffff"), "shine": 0.8,
+			"pattern": "millefiori", "pattern_colors": [Color("2a6ad8"), Color("ffffff"), Color("ffd23f"), Color("ff6a8a"), Color("27a86a")]},
+		"black": {"body": Color("1a2a6a"), "base": Color("e8b43a"), "ink": Color("ffd23f"), "label": Color("ffffff"), "label_outline": Color("0a1028"), "shine": 0.8,
+			"pattern": "millefiori", "pattern_colors": [Color("ff6a8a"), Color("ffffff"), Color("ffd23f"), Color("3ab8e8"), Color("f08a20")]},
 	},
 }
 

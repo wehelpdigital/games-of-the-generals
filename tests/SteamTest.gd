@@ -12,7 +12,8 @@ extends SmokeTestBase
 ##     sold and no ads ever show; Settings has only Restore purchases, which asks the server; the
 ##     browser names Steam once it sells;
 ##   - desktop builds start full screen; F11 and Alt+Enter switch to a window and back, kept in the
-##     settings, and Settings has the switch.
+##     settings, and Settings has the switch;
+##   - on a Steam Deck a text field gets Steam's on-screen keyboard beside it (only there).
 ##   godot --headless --path . --audio-driver Dummy res://tests/SteamTest.tscn
 
 const Fakes := preload("res://tests/StoreFakes.gd")
@@ -59,8 +60,19 @@ func _ready() -> void:
 	await _restore(ui)
 	_browser_names_steam()
 	await _desktop_window(ui)
+	_deck_keyboard()
 	_cleanup()
 	finish()
+
+
+func _deck_keyboard() -> void:
+	SteamApp.test_steam = steam  # The Steam build again (the browser check above took it away).
+	steam.deck = false
+	check(not SteamApp.show_keyboard(Rect2(100, 200, 300, 40)) and steam.keyboards.is_empty(), "off the Steam Deck, no Steam keyboard")
+	steam.deck = true
+	check(SteamApp.on_steam_deck() and SteamApp.show_keyboard(Rect2(100, 200, 300, 40)), "on a Steam Deck a text field gets Steam's keyboard")
+	check(steam.keyboards == [[0, 100, 200, 300, 40]], "single line, beside the field (%s)" % [steam.keyboards])
+	steam.deck = false
 
 
 func _cleanup() -> void:

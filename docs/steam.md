@@ -18,6 +18,22 @@ web repo's `docs/monetization.md` ("Real-money purchases (Steam)").
 | Refunds | Steam refunds and chargebacks take the item back (the server checks Steam's report every hour) |
 | Test | `tests/SteamTest.tscn` (headless, a fake Steam client): sign-in, linking, buying, declining, no ads, restore |
 
+## Steam Deck and other handhelds
+
+| | |
+|---|---|
+| Controller | The whole game plays with a controller (`ui/GamepadCursor.gd`): the left stick moves a pointer that works like the mouse, **A** taps (hold to drag the board), **B** goes back (closes a dialog, or the screen's Back), the right stick scrolls, **LB / RB** zoom the board. The pointer shows as soon as a controller is used and hides again for the mouse, trackpads or a finger. A one-line hint explains the buttons the first time |
+| Typing | A text field tapped with the controller on a Steam Deck opens Steam's on-screen keyboard (`SteamApp.show_keyboard`, Steam's floating gamepad text input) |
+| Touch | The Deck's touch screen works like a phone's: tap, drag lists, pinch and turn the board |
+| Screen | 1280x800 shows the full desktop layout; every dialog and page was checked at that size (`tests/ModalShots.tscn -- --device=handheld --audit`, no problems). Settings → Text size → Large makes everything bigger. Desktop builds start full screen (F11 or Alt+Enter toggles) |
+| Other handhelds | ROG Ally, Legion Go, MSI Claw and the like run the Windows build: the same controller pointer (XInput), touch screen and full-screen start |
+| Test | `tests/GamepadCursorTest.tscn` (windowed, `--resolution 1280x800 ... -- --device=handheld`): the stick shows and moves the pointer, A taps a button, B closes a dialog, the right stick scrolls, the mouse hides the pointer |
+
+The Windows build runs on the Deck through Proton, which Valve tests for Deck compatibility. A native
+Linux build is optional: add a **Linux** export preset (x86_64) with GodotSteam's Linux library and
+upload it as a second depot.
+
+
 ## Valve's rules that shape the Steam version
 
 - **No ads.** Since 2025, Steamworks' *Advertising on Steam* rules ban ads as a business model, ads
@@ -60,9 +76,11 @@ web repo's `docs/monetization.md` ("Real-money purchases (Steam)").
 - **Privacy policy page** on the website (the store page links to it; also needed for Google Play).
 - **Account deletion** in the game and on the website (needed for Google Play; good practice on
   Steam too).
-- **Steam Deck.** The game works with the Deck's touch screen and trackpads; "Deck Verified" also
-  wants full controller support and the Deck's on-screen keyboard for text fields. Optional: Valve
-  tests and labels it either way.
+- **Steam Deck review.** Valve tests every game on the Deck and labels it Verified, Playable or
+  Unsupported. Controller play, the on-screen keyboard, the 1280x800 layout and no launcher are in
+  place (above). Valve also looks for controller button pictures wherever the game names a button:
+  the game names them only in its one-line hint, so that is the place to add Steam Input's glyphs
+  (`getGlyphPNGForActionOrigin`) if the review asks.
 - **Steam features** that are nice but not needed for launch: achievements (the game has its own
   already), Steam Cloud (progress lives on the server, so not needed), rich presence.
 - Prices in each currency: the game charges in USD and Steam converts. Valve recommends setting

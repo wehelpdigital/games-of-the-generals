@@ -70,6 +70,24 @@ static func available() -> bool:
 	return running() and bool(ServerConfig.get_value("steam_login", false))
 
 
+## A Steam Deck: Steam sets SteamDeck=1 for games it starts there, and says so when it's running.
+static func on_steam_deck() -> bool:
+	if OS.get_environment("SteamDeck") == "1":
+		return true
+	return running() and bool(steam().call("isSteamRunningOnSteamDeck"))
+
+
+## Steam's on-screen keyboard beside a text field (`field` in window pixels), for players with only a
+## controller: on a Steam Deck, or in Big Picture. What they type arrives as key presses. Returns
+## whether Steam showed it (never outside the Steam build).
+static func show_keyboard(field: Rect2, multiline := false) -> bool:
+	if not running() or not on_steam_deck():
+		return false
+	var mode := 1 if multiline else 0  # EFloatingGamepadTextInputMode: single line, multiple lines.
+	return bool(steam().call("showFloatingGamepadTextInput", mode, int(field.position.x), int(field.position.y),
+		int(field.size.x), int(field.size.y)))
+
+
 static func persona() -> String:
 	return str(steam().call("getPersonaName")) if running() else ""
 

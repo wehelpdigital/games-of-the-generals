@@ -14,6 +14,7 @@ func _ready() -> void:
 	DesktopWindow.start(ui)
 	Analytics.start()  # The tracking codes DS AXIS set, once the server says which.
 	TouchScroll.install(get_tree())  # Drags that start on buttons and cards scroll their lists.
+	GamepadCursor.install(ui)  # A controller (Steam Deck, handhelds) drives a pointer.
 	game.simple_view = bool(ui.setting("simple_view", false))  # The player's Simple view choice.
 	if PerfProbe.requested():
 		var probe := PerfProbe.new()

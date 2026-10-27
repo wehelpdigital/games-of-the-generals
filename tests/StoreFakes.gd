@@ -125,6 +125,8 @@ class FakeSteam:
 	var cancelled: Array = []
 	var next_handle := 0
 	var ticket_result := 1  # k_EResultOK
+	var deck := false  # Running on a Steam Deck.
+	var keyboards: Array = []  # [mode, x, y, width, height] for each on-screen keyboard shown.
 
 	func steamInitEx(app_id: int, embed_callbacks: bool) -> Dictionary:
 		inits.append([app_id, embed_callbacks])
@@ -142,6 +144,13 @@ class FakeSteam:
 
 	func cancelAuthTicket(handle: int) -> void:
 		cancelled.append(handle)
+
+	func isSteamRunningOnSteamDeck() -> bool:
+		return deck
+
+	func showFloatingGamepadTextInput(mode: int, x: int, y: int, width: int, height: int) -> bool:
+		keyboards.append([mode, x, y, width, height])
+		return true
 
 	func approve(order_id: String, authorized := true) -> void:
 		microtransaction_auth_response.emit(480, int(order_id), authorized)

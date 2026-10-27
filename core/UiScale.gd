@@ -8,7 +8,9 @@ extends RefCounted
 ## (small / normal / large) multiplies the result.
 ##
 ## Device kinds: "phone" (short side < 600 CSS px and a touch screen), "tablet" (touch, larger) and
-## "desktop". Tests can pretend to be a touch device with the user arg --device=phone_portrait,
+## "desktop". A Steam Deck (1280x800, --device=handheld in tests) is a desktop: its 7-inch screen
+## shows the full desktop layout, and the Text size setting makes everything larger for those who
+## want it. Tests can pretend to be a touch device with the user arg --device=phone_portrait,
 ## phone_landscape, tablet_portrait, tablet_landscape or desktop (run them with a matching
 ## --resolution; TEST_DEVICES lists the usual sizes).
 
@@ -32,6 +34,7 @@ const TEST_DEVICES := {
 	"tablet_portrait": Vector2(820, 1180),
 	"tablet_landscape": Vector2(1180, 820),
 	"desktop": Vector2(1280, 720),
+	"handheld": Vector2(1280, 800),  # The Steam Deck.
 }
 
 static var kind := "desktop"

@@ -2074,7 +2074,7 @@ const THEMES := {
 			"Danger": [Color("8a1a14"), Color("ffffff")], "Ghost": [Color("fdf5e8"), Color("2a1a14")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "bowlbyonesc/BowlbyOneSC-Regular.ttf", "scale": 0.8},
+			"display": {"path": FONTS + "bowlbyonesc/BowlbyOneSC-Regular.ttf", "scale": 0.74},
 			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
 			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
 		},

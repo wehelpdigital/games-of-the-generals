@@ -300,6 +300,12 @@ const STYLES := {
 		"swatch": [Color("9a9aa2"), Color("e8e0d0"), Color("7a9a7a")]},
 	"topper_queenslander": {"name": "Queenslander", "rarity": "rare", "kind": "object", "collection": "world_australia", "desc": "A timber house up on stumps with a white-railed verandah and a corrugated iron roof, and a water tank on its stand.",
 		"swatch": [Color("f4ead8"), Color("a8b0b4"), Color("c8643a")]},
+	"topper_kiwi_bird": {"name": "Kiwi Bird", "rarity": "epic", "kind": "object", "collection": "world_nz", "desc": "A round brown kiwi on stout legs, poking about with its long thin beak among fern fronds and a fallen crimson blossom.",
+		"swatch": [Color("8a6a4a"), Color("e8d0a0"), Color("4a9a3a")]},
+	"topper_tree_fern": {"name": "Tree Fern", "rarity": "rare", "kind": "object", "collection": "world_nz", "desc": "A tree fern with a shaggy trunk and a crown of long arching fronds swaying gently, over little ferns at its foot.",
+		"swatch": [Color("4a3424"), Color("4a9a3a"), Color("5aaa44")]},
+	"topper_geyser": {"name": "Geyser", "rarity": "rare", "kind": "object", "collection": "world_nz", "desc": "A stepped mound of white and orange sinter with a jet of water surging up from it, and a hot pool at its foot.",
+		"swatch": [Color("eef8fc"), Color("f2ece0"), Color("e8a048")]},
 }
 
 const MAX_SLOTS := 9

@@ -10,10 +10,10 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork", "wattle_gum"]
+	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork", "wattle_gum", "hot_springs"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
-	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda", "palm_fronds"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch", "red_sand", "opal"]
+	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda", "palm_fronds", "fern_fronds"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch", "red_sand", "opal", "kiwifruit"]
 const HALF: Array = []
 
 
@@ -1688,3 +1688,73 @@ static func _px_opal(u: float, v: float, _x: int, _y: int) -> int:
 	if L._vd2 - L._vd1 < 0.025:
 		return L._px(L._code(slot, 0, 2), 1.0)
 	return L._px(slot, 0.9 + 0.35 * glow)
+
+
+# --- New Zealand ----------------------------------------------------------------------------------
+
+# Hot springs: each tile a little geothermal pool seen from above: milky turquoise water ringed with
+# white sinter and orange mineral stains, bubbles rising and a curl of steam.
+static func _tile_hot_springs(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	for k in 10:
+		var p := Vector2(14.0 + L._h(k, cx + cy * 5) * 100.0, 14.0 + L._h(k + 11, cy + cx * 3) * 100.0)
+		s += F.circle(p, 3.0 + L._h(k, 7) * 5.0, c[4], 0.0, "fill-opacity=\"0.5\"")
+	var o := Vector2(64, 64) + Vector2((cx - 0.5) * 6.0, (cy - 0.5) * 4.0)
+	var rim := PackedVector2Array()
+	for k in 14:
+		var ang := TAU * k / 14.0
+		rim.append(o + Vector2(cos(ang), sin(ang)) * (44.0 + 5.0 * sin(ang * 3.0 + cx)))
+	s += F.path(F.poly(Array(rim)), c[5], 2.2)
+	var pool := PackedVector2Array()
+	for k in 14:
+		var ang := TAU * k / 14.0
+		pool.append(o + Vector2(cos(ang), sin(ang)) * (35.0 + 4.0 * sin(ang * 3.0 + cx)))
+	s += F.path(F.poly(Array(pool)), c[1], 2.0)
+	s += F.circle(o + Vector2(-4, -3), 20.0, c[2], 0.0, "fill-opacity=\"0.85\"")
+	s += F.circle(o + Vector2(-6, -5), 9.0, c[3], 0.0, "fill-opacity=\"0.8\"")
+	for k in 6:
+		var p := o + L._polar(Vector2.ZERO, 8.0 + k * 3.5, k * 75.0 + cx * 30.0)
+		s += F.circle(p, 2.2 + (k % 3), "none", 0.0, "stroke=\"%s\" stroke-width=\"1.4\" stroke-opacity=\"0.85\"" % c[7])
+	s += F.line("M%s %s c -8 -10, 8 -14, 0 -24 c -6 -8, 6 -12, 2 -20" % [F.f(o.x + 12.0), F.f(o.y + 6.0)], c[7], 3.0, "stroke-opacity=\"0.8\"")
+	return s
+
+
+# Fern fronds: pinnate fern fronds in fresh and deep greens over the dark forest floor.
+static func _svg_fern_fronds(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(8, 19, 0.95):
+		s += L._place(F.circle(Vector2.ZERO, 2.4, c[4], 0.0, "fill-opacity=\"0.7\""), p[0], p[1], 4, 0.0)
+	for p: Array in L._scatter(3, 47, 0.85):
+		var green := c[1] if float(p[2]) < 0.5 else c[2]
+		var frond := F.line("M-50 6 C -20 -4, 20 -6, 50 2", c[3], 2.6)
+		for k in 15:
+			var x := -44.0 + k * 6.4
+			var spine := -1.0 - 3.0 * (1.0 - pow(x / 50.0, 2.0)) + 2.0
+			var size := 13.0 - absf(x + 6.0) * 0.17
+			for side: float in [-1.0, 1.0]:
+				var tip := Vector2(x + 4.0, spine + side * size)
+				frond += F.path("M%s %s Q %s %s %s %s Q %s %s %s %s Z" % [F.f(x), F.f(spine), F.f(x + 5.0), F.f(spine + side * size * 0.4), F.f(tip.x), F.f(tip.y),
+					F.f(x + 1.0), F.f(spine + side * size * 0.6), F.f(x), F.f(spine)], green, 0.9)
+		s += L._place(frond, p[0], p[1], 56, float(p[2]) * 360.0)
+	return s
+
+
+# Kiwifruit: slices of kiwifruit packed close: a pale core, a ring of tiny dark seeds, rays of flesh
+# fanning out and a thin fuzzy skin at the rim.
+static func _px_kiwifruit(u: float, v: float, x: int, y: int) -> int:
+	var lu := fposmod(u * 2.0, 1.0) - 0.5
+	var lv := fposmod(v * 2.0, 1.0) - 0.5
+	var d := sqrt(lu * lu + lv * lv)
+	var a := atan2(lv, lu)
+	if d > 0.47:
+		return L._px(0, 0.9 + 0.12 * L._h(x, y))
+	if d > 0.43:
+		return L._px(0, 0.75)
+	if d < 0.09:
+		return L._px(2, 1.0)
+	var rays := absf(sin(a * 22.0))
+	if d > 0.15 and d < 0.22 and rays > 0.8 and posmod(int(a * 30.0), 2) == 0:
+		return L._px(3, 1.0)
+	if d < 0.15:
+		return L._px(L._code(2, 1, 2), 1.0)
+	return L._px(1, 0.92 + 0.12 * rays * (d - 0.15) * 3.0)

@@ -250,6 +250,9 @@ const STYLES := {
 	"finale_kookaburra_call": {"name": "Kookaburra Call", "rarity": "epic", "collection": "world_australia", "act": "kookaburra_call",
 		"desc": "A gum branch swings up behind your army and three kookaburras perched on it throw back their heads and laugh, while your pieces hop along and gum leaves flutter down.",
 		"swatch": [Color("8a6a4a"), Color("f4ecdc"), Color("3a7ab8"), Color("7a9a7a")]},
+	"finale_geyser_burst": {"name": "Geyser Burst", "rarity": "epic", "collection": "world_nz", "act": "geyser_burst",
+		"desc": "Three geysers shoot up one after another from little sinter mounds beyond your army, showering spray, while your pieces hop with every burst.",
+		"swatch": [Color("eef8fc"), Color("4ac0c8"), Color("f2ece0"), Color("e8a048")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -3041,3 +3044,40 @@ func _act_kookaburra_call() -> void:
 		for piece: Piece3D in _pieces:
 			_hop(piece, 0.6 + n * 0.55 + absf(piece.position.x) * 0.02, 0.32, 0.36)
 	_rain("leaf", 34, [Color("7a9a7a"), Color("8aa888"), Color("c8a060")], 2.2, 0.18, false, -0.9)
+
+
+func _act_geyser_burst() -> void:
+	# Three geysers burst one after another from little sinter mounds just past the army: a jet of
+	# water shoots up and falls back as spray; the pieces hop with every burst.
+	var b := _back
+	for k in 3:
+		var at := _center + Vector3(-2.6 + k * 2.6, 0.0, -1.9 * b)
+		var mound := _prop("finale_sinter_mound", [
+			PropKit.pt("f2ece0", ShapeKit.cylinder(0.32, 0.5, 0.16, 14), Vector3(0.0, 0.08, 0.0), Vector3.ZERO, 0.012),
+			PropKit.pt("e8a048", ShapeKit.cylinder(0.22, 0.34, 0.12, 12), Vector3(0.0, 0.22, 0.0), Vector3.ZERO, 0.01),
+			PropKit.pt("4ac0c8", ShapeKit.cylinder(0.16, 0.16, 0.03, 12), Vector3(0.0, 0.285, 0.0), Vector3.ZERO, 0.0),
+		])
+		mound.position = at
+		_grow(mound, 0.05 + k * 0.1, 0.25, Vector3.ONE * 1.3)
+		var jet_parts := [
+			PropKit.pt("a8dcf0|a0.85", ShapeKit.cylinder(0.26, 0.15, 1.0, 14), Vector3(0.0, 0.5, 0.0), Vector3.ZERO, 0.012),
+			PropKit.pt("f4fbff|a0.9", ShapeKit.cylinder(0.15, 0.08, 0.95, 10), Vector3(0.03, 0.48, 0.04), Vector3.ZERO, 0.0),
+		]
+		for n in 8:
+			var ang := TAU * n / 8.0
+			jet_parts.append(PropKit.pt("f4fbff|a0.9" if n % 2 == 0 else "a8dcf0|a0.85", ShapeKit.sphere(0.13, 0.1, 8), Vector3(cos(ang) * 0.2, 1.0 - (n % 2) * 0.06, sin(ang) * 0.2), Vector3.ZERO, 0.008))
+		var jet := _prop("finale_geyser_jet", jet_parts)
+		jet.position = at + Vector3(0.0, 0.35, 0.0)
+		jet.scale = Vector3(1.0, 0.01, 1.0)
+		var when := 0.45 + k * 0.5
+		var burst := _tween()
+		burst.tween_interval(when)
+		burst.tween_property(jet, "scale", Vector3(1.0, 2.6, 1.0), 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		burst.tween_property(jet, "scale", Vector3(1.1, 2.3, 1.1), 0.25).set_trans(Tween.TRANS_SINE)
+		burst.tween_property(jet, "scale", Vector3(1.0, 0.01, 1.0), 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		_after(when + 0.2, func() -> void:
+			_burst("dot", at + Vector3(0.0, 2.9, 0.0), 40, [Color("ffffff"), Color("cfe8f4"), Color("8ad0e8")], 2.4, -4.0, 1.1, 0.16)
+			_burst("puff", at + Vector3(0.0, 0.6, 0.0), 8, [Color(1.0, 1.0, 1.0, 0.6), Color(0.9, 0.95, 1.0, 0.0)], 0.8, 0.6, 1.2, 0.35, 60.0))
+		for piece: Piece3D in _pieces:
+			_hop(piece, when + 0.15 + absf(piece.position.x - at.x) * 0.04, 0.32, 0.36)
+	_rain("dot", 30, [Color("ffffff"), Color("cfe8f4"), Color("8ad0e8")], 2.2, 0.1, false, -2.2)

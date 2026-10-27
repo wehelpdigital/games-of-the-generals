@@ -3552,3 +3552,184 @@ static func _pavlova() -> Dictionary:
 		parts.append(_p(_c("1d1a22", 0.3), ShapeKit.sphere(0.0025, -1.0, 4), Vector3((k % 3 - 1) * 0.02 + 0.003, 0.103, (k / 3 - 0.5) * 0.02), Basis.IDENTITY, 0.0))
 	parts.append(_p(_c("4a9a3a", 0.3), ShapeKit.sphere(0.01, 0.003, 6), Vector3(0.0, 0.104, 0.0), _tilt(Vector3.UP, 0.4) * Basis.from_scale(Vector3(1.6, 1.0, 1.0)), 0.0))
 	return {"parts": parts}
+
+
+# --- New Zealand: toppers -------------------------------------------------------------------------
+
+## A fern frond (outline along +x), a slim leaf with a toothed edge.
+static func _fern_frond_outline(l: float) -> PackedVector2Array:
+	var top: Array = []
+	var bottom: Array = []
+	for k in 17:
+		var t := k / 16.0
+		var w := l * 0.15 * sin(t * PI) * (1.0 - t * 0.35)
+		var cut := 1.0 if k % 2 == 0 else 0.35
+		top.append(Vector2(t * l + (0.02 * l if k % 2 == 0 else 0.0), w * cut))
+		bottom.append(Vector2(t * l + (0.02 * l if k % 2 == 0 else 0.0), -w * cut))
+	var out := PackedVector2Array(top)
+	bottom.reverse()
+	out.append_array(PackedVector2Array(bottom.slice(1, bottom.size() - 1)))
+	return out
+
+
+static func _kiwi_bird() -> Dictionary:
+	var feather := _c("8a6a4a", 0.2)
+	var parts := [
+		_p(_c("5a9a3a", 0.2), ShapeKit.lathe(PackedVector2Array([Vector2(0.18, 0.0), Vector2(0.175, 0.025), Vector2(0.0, 0.035)]), 24), Vector3.ZERO, Basis.IDENTITY, 0.012),
+		_p(_c("6a5a4a", 0.2), ShapeKit.capsule(0.03, 0.2, 10), Vector3(-0.07, 0.05, -0.1), _tilt(Vector3.BACK, PI / 2.0) * _tilt(Vector3.UP, 0.3), 0.008),
+	]
+	# Fern fronds arching up behind, and a fallen crimson blossom.
+	for k in 4:
+		var yaw := -0.9 + k * 0.6
+		parts.append(_p(_c("4a9a3a" if k % 2 == 0 else "5aaa44", 0.2), ShapeKit.prism(_fern_frond_outline(0.36), 0.006, 0.001), Vector3(-0.06, 0.035, -0.08),
+			Basis(Vector3.UP, PI / 2.0 + yaw) * _tilt(Vector3.BACK, 1.05 - (k % 2) * 0.2) * _tilt(Vector3.RIGHT, PI / 2.0), 0.004))
+	for k in 8:
+		var ang := TAU * k / 8.0
+		parts.append(_limb(_c("d81e2e", 0.3), Vector3(0.12, 0.036, 0.08), Vector3(0.12 + cos(ang) * 0.025, 0.04, 0.08 + sin(ang) * 0.025), 0.003, 0.003, 4, 0.0))
+	parts.append(_p(_c("f0c040", 0.3), ShapeKit.sphere(0.008, -1.0, 6), Vector3(0.12, 0.04, 0.08), Basis.IDENTITY, 0.0))
+	# The kiwi: a round brown body, stout legs and a long thin beak.
+	parts.append(_p(feather, ShapeKit.sphere(0.12, 0.17, 18), Vector3(0.0, 0.16, 0.0), Basis.from_scale(Vector3(1.25, 1.0, 1.0))))
+	for k in 10:
+		var ang := TAU * k / 10.0
+		parts.append(_p(_c("7a5a3a", 0.2), ShapeKit.sphere(0.03, 0.014, 6), Vector3(cos(ang) * 0.12, 0.17 + sin(k * 1.7) * 0.05, sin(ang) * 0.1), Basis(Quaternion(Vector3.UP, Vector3(cos(ang), 0.3, sin(ang)).normalized())), 0.0))
+	for side: float in [-1.0, 1.0]:
+		parts.append(_limb(_c("c8a070", 0.3), Vector3(0.02, 0.09, side * 0.04), Vector3(0.03, 0.04, side * 0.045), 0.012, 0.01, 6, 0.006))
+		for t in 3:
+			parts.append(_limb(_c("c8a070", 0.3), Vector3(0.03, 0.04, side * 0.045), Vector3(0.03 + 0.03 * cos((t - 1) * 0.6), 0.036, side * 0.045 + 0.03 * sin((t - 1) * 0.6)), 0.005, 0.004, 4, 0.004))
+	var head := [
+		_p(feather, ShapeKit.sphere(0.055, 0.06, 12), Vector3.ZERO),
+		_p(_c("1d1736", 0.2), ShapeKit.sphere(0.008, -1.0, 6), Vector3(0.03, 0.015, 0.035), Basis.IDENTITY, 0.0),
+		_p(_c("1d1736", 0.2), ShapeKit.sphere(0.008, -1.0, 6), Vector3(0.03, 0.015, -0.035), Basis.IDENTITY, 0.0),
+		_limb(_c("e8d0a0", 0.3), Vector3(0.045, -0.01, 0), Vector3(0.12, -0.045, 0), 0.01, 0.007, 6, 0.005),
+		_limb(_c("e8d0a0", 0.3), Vector3(0.12, -0.045, 0), Vector3(0.17, -0.09, 0), 0.007, 0.004, 6, 0.004),
+	]
+	var face := Transform3D(Basis(Vector3.UP, -0.6) * Basis.from_scale(Vector3.ONE * 1.25), Vector3.ZERO)
+	return {"parts": _moved(parts, face), "anims": [
+		{"at": face * Vector3(0.13, 0.22, 0), "parts": _moved(head, Transform3D(face.basis, Vector3.ZERO)), "anim": {"kind": "sway", "amount": -0.28, "speed": 1.6}},
+	]}
+
+
+## A feathery fern frond along +x: a curving midrib with pairs of leaflets, `n` pairs, drooping by
+## `droop` toward its tip.
+static func _pinnate_frond(l: float, n: int, droop: float, color: String) -> Array:
+	var parts: Array = []
+	var prev := Vector3.ZERO
+	for k in n:
+		var t := (k + 1.0) / n
+		var at := Vector3(t * l, -droop * t * t * l, 0.0)
+		parts.append(_limb(_c("3a6a2a", 0.2), prev, at, 0.004, 0.004, 4, 0.0))
+		var size := l * 0.16 * (1.0 - t * 0.55)
+		for side: float in [-1.0, 1.0]:
+			parts.append(_p(_c(color, 0.2), ShapeKit.sphere(size * 0.42, size * 0.1, 6), at + Vector3(-size * 0.15, -size * 0.12, side * size * 0.85),
+				Basis(Vector3.UP, side * 0.45) * Basis.from_scale(Vector3(1.0, 1.0, 2.2)), 0.0))
+		prev = at
+	return parts
+
+
+static func _tree_fern() -> Dictionary:
+	var parts := [
+		_p(_c("5a9a3a", 0.2), ShapeKit.lathe(PackedVector2Array([Vector2(0.16, 0.0), Vector2(0.155, 0.025), Vector2(0.0, 0.035)]), 24), Vector3.ZERO, Basis.IDENTITY, 0.012),
+		_limb(_c("4a3424", 0.2), Vector3(0, 0.03, 0), Vector3(0.01, 0.2, 0), 0.032, 0.036, 10, 0.01),
+		_limb(_c("4a3424", 0.2), Vector3(0.01, 0.2, 0), Vector3(0.0, 0.38, 0.01), 0.028, 0.032, 10, 0.01),
+	]
+	for k in 8:
+		var y := 0.06 + k * 0.042
+		parts.append(_p(_c("5a4030", 0.2), ShapeKit.torus(0.024, 0.04, 12, 4), Vector3(0.005, y, 0.004), _tilt(Vector3.RIGHT, 0.2 * (k % 2)), 0.0))
+	for k in 5:
+		var ang := TAU * k / 5.0
+		parts.append_array(_moved(_pinnate_frond(0.1, 5, 0.4, "4a9a3a"), Transform3D(Basis(Vector3.UP, -ang) * _tilt(Vector3.BACK, 0.7), Vector3(cos(ang) * 0.03, 0.035, sin(ang) * 0.03))))
+	var crown: Array = []
+	var inner := _fern_frond_outline(0.17)
+	var outer := _fern_frond_outline(0.14)
+	for k in 12:
+		var yaw := TAU * k / 12.0
+		var rise := 0.3 if k % 2 == 0 else 0.1
+		var green := "4a9a3a" if k % 2 == 0 else "5aaa44"
+		var turn := Basis(Vector3.UP, yaw)
+		crown.append(_p(_c(green, 0.2), ShapeKit.prism(inner, 0.005, 0.001), Vector3.ZERO, turn * _tilt(Vector3.BACK, rise) * _tilt(Vector3.RIGHT, PI / 2.0), 0.003))
+		var tip := turn * _tilt(Vector3.BACK, rise) * Vector3(0.16, 0.0, 0.0)
+		crown.append(_p(_c(green, 0.2), ShapeKit.prism(outer, 0.005, 0.001), tip, turn * _tilt(Vector3.BACK, rise - 0.75) * _tilt(Vector3.RIGHT, PI / 2.0), 0.003))
+		crown.append(_limb(_c("a8c870", 0.2), Vector3.ZERO, tip, 0.0025, 0.0025, 4, 0.0))
+	crown.append(_p(_c("4a3424", 0.2), ShapeKit.sphere(0.035, 0.03, 10), Vector3(0, 0.005, 0), Basis.IDENTITY, 0.006))
+	return {"parts": _moved(parts, Transform3D(Basis.from_scale(Vector3.ONE * 1.25), Vector3.ZERO)),
+		"anims": [{"at": Vector3(0.0, 0.39, 0.01) * 1.25, "parts": _moved(crown, Transform3D(Basis.from_scale(Vector3.ONE * 1.25), Vector3.ZERO)), "anim": {"kind": "sway", "amount": 0.06, "speed": 1.0}}]}
+
+
+static func _geyser() -> Dictionary:
+	var sinter := _c("f2ece0", 0.2)
+	var stain := _c("e8a048", 0.2)
+	var parts := [
+		_p(_c("8a7a6a", 0.2), ShapeKit.cylinder(0.2, 0.21, 0.03, 26), Vector3(0, 0.015, 0)),
+	]
+	for k in 4:
+		var r := 0.17 - k * 0.035
+		parts.append(_p(sinter if k % 2 == 0 else stain, ShapeKit.cylinder(r - 0.015, r, 0.035, 22), Vector3(0, 0.045 + k * 0.035, 0), Basis.IDENTITY, 0.006))
+	parts.append(_p(_c("4ac0c8", 0.6), ShapeKit.cylinder(0.05, 0.05, 0.01, 18), Vector3(0.12, 0.035, 0.1), Basis.IDENTITY, 0.0))
+	parts.append(_p(sinter, ShapeKit.torus(0.05, 0.062, 18, 4), Vector3(0.12, 0.036, 0.1), Basis.IDENTITY, 0.004))
+	for k in 5:
+		var ang := TAU * k / 5.0 + 0.4
+		parts.append(_p(_c("e8eef0", 0.1, 0.0, 0.75), ShapeKit.sphere(0.035 + (k % 2) * 0.01, 0.04, 10), Vector3(cos(ang) * 0.12, 0.2 + (k % 3) * 0.03, sin(ang) * 0.1), Basis.IDENTITY, 0.0))
+	# The jet: a column of blue-white water widening into a bushy plume, droplets arcing down.
+	var water := _c("bfe6f4", 0.4, 0.0, 0.9)
+	var white := _c("f4fbff", 0.3, 0.0, 0.95)
+	var jet: Array = [
+		_p(water, ShapeKit.cylinder(0.05, 0.03, 0.3, 14), Vector3(0, 0.15, 0), Basis.IDENTITY, 0.005),
+		_p(white, ShapeKit.cylinder(0.03, 0.016, 0.28, 10), Vector3(0.008, 0.14, 0.01), Basis.IDENTITY, 0.0),
+	]
+	for k in 10:
+		var ang := TAU * k / 10.0
+		var r := 0.035 + (k % 3) * 0.02
+		jet.append(_p(white if k % 2 == 0 else water, ShapeKit.sphere(0.03 - (k % 3) * 0.005, -1.0, 10), Vector3(cos(ang) * r, 0.31 - (k % 3) * 0.02, sin(ang) * r), Basis.IDENTITY, 0.004))
+	for k in 12:
+		var ang := TAU * k / 12.0 + 0.2
+		var fall := 0.04 + (k % 3) * 0.045
+		jet.append(_p(water, ShapeKit.sphere(0.009, -1.0, 6), Vector3(cos(ang) * (0.08 + fall * 0.5), 0.3 - fall, sin(ang) * (0.08 + fall * 0.5)), Basis.IDENTITY, 0.0))
+	return {"parts": parts, "anims": [{"at": Vector3(0, 0.16, 0), "parts": jet, "anim": {"kind": "bob", "amount": 0.02, "speed": 3.0}}]}
+
+
+# --- New Zealand: decors --------------------------------------------------------------------------
+
+static func _hokey_pokey() -> Dictionary:
+	var waffle := _c("d8a060", 0.3)
+	var cream := _c("fbf2dc", 0.2)
+	var parts := [DecorLibrary._box(_c("6a8a9a", 0.3), Vector3(0.36, 0.012, 0.22), Vector3.ZERO, Basis.IDENTITY, 0.006, 0.006)]
+	# A wire stand holding two cones of vanilla ice cream studded with honeycomb toffee.
+	parts.append(_p(_c("c8ccd6", 0.9), ShapeKit.box(Vector3(0.2, 0.008, 0.07), 0.004, 0.001), Vector3(-0.06, 0.09, 0.0), Basis.IDENTITY, 0.004))
+	for x: float in [-0.15, 0.03]:
+		parts.append(_post(_c("c8ccd6", 0.9), 0.004, 0.08, Vector3(x, 0.012, 0.0), 6, Basis.IDENTITY, 0.003))
+	for k in 2:
+		var at := Vector3(-0.11 + k * 0.1, 0.03, 0.0)
+		parts.append(_p(waffle, ShapeKit.cone(0.032, 0.13, 14), at + Vector3(0, 0.065, 0), _tilt(Vector3.RIGHT, PI), 0.006))
+		parts.append(_p(cream, ShapeKit.sphere(0.04, 0.07, 14), at + Vector3(0, 0.15, 0), Basis.IDENTITY, 0.006))
+		for n in 6:
+			var ang := TAU * n / 6.0 + k
+			parts.append(_p(_c("e8a030", 0.4), ShapeKit.box(Vector3(0.012, 0.01, 0.012), 0.002, 0.001), at + Vector3(cos(ang) * 0.033, 0.15 + (n % 2) * 0.018, sin(ang) * 0.033), _tilt(Vector3.UP, n), 0.0))
+	# A slab of honeycomb toffee, broken, golden and full of holes.
+	for k in 3:
+		var at := Vector3(0.1 + (k % 2) * 0.05, 0.012, -0.03 + k * 0.035)
+		parts.append(_block(_c("f0b03a", 0.4), Vector3(0.05, 0.032, 0.04), at, _tilt(Vector3.UP, k * 0.7), 0.006))
+		for n in 4:
+			parts.append(_p(_c("c8801e", 0.3), ShapeKit.sphere(0.006, 0.003, 6), at + _tilt(Vector3.UP, k * 0.7) * Vector3(-0.015 + (n % 2) * 0.03, 0.033, -0.01 + (n / 2) * 0.02), Basis.IDENTITY, 0.0))
+	return {"parts": parts}
+
+
+static func _green_mussels() -> Dictionary:
+	var parts := [
+		_p(_c("2a2630", 0.6), ShapeKit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.09, 0.004), Vector2(0.1, 0.06), Vector2(0.0, 0.06)]), 22), Vector3(-0.03, 0.0, 0.0), Basis.IDENTITY, 0.008),
+		_p(_c("e8d8b0", 0.2), ShapeKit.cylinder(0.088, 0.088, 0.006, 22), Vector3(-0.03, 0.062, 0.0), Basis.IDENTITY, 0.0),
+	]
+	for side: float in [-1.0, 1.0]:
+		parts.append(_p(_c("2a2630", 0.6), ShapeKit.torus(0.012, 0.02, 10, 3), Vector3(-0.03 + side * 0.105, 0.05, 0.0), _tilt(Vector3.RIGHT, PI / 2.0), 0.004))
+	# Green-lipped mussels piled in the pot, shells open on golden flesh.
+	for k in 9:
+		var ang := TAU * k / 9.0 + (k / 9) * 0.5
+		var r := 0.03 + (k % 3) * 0.022
+		var at := Vector3(-0.03 + cos(ang) * r, 0.072 + (k % 2) * 0.008, sin(ang) * r)
+		var turn := Basis(Vector3.UP, ang + 0.6)
+		parts.append(_p(_c("2a3a2a", 0.6), ShapeKit.sphere(0.024, 0.012, 10), at, turn * Basis.from_scale(Vector3(1.6, 1.0, 1.0)), 0.004))
+		parts.append(_p(_c("5ac04a", 0.5), ShapeKit.torus(0.02, 0.026, 12, 3), at + Vector3(0, 0.004, 0), turn * Basis.from_scale(Vector3(1.6, 0.6, 1.0)), 0.0))
+		parts.append(_p(_c("f0b860", 0.3), ShapeKit.sphere(0.014, 0.008, 8), at + Vector3(0, 0.007, 0), turn * Basis.from_scale(Vector3(1.5, 1.0, 1.0)), 0.0))
+	# Lemon wedges on the side.
+	for k in 2:
+		parts.append(_p(_c("f8e050", 0.4), ShapeKit.sphere(0.024, 0.02, 10), Vector3(0.11, 0.01, -0.04 + k * 0.05), _tilt(Vector3.UP, k * 0.8) * Basis.from_scale(Vector3(1.4, 1.0, 0.7)), 0.005))
+	return {"parts": parts}

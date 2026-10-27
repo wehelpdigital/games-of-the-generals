@@ -224,6 +224,9 @@ const BOARDS := {
 	"fb_world_australia": {"name": "Red Dust Days", "theme": "world_australia",
 		"arena": "outback_station", "board": "board_wattle_gum", "territory": "territory_red_sand", "chip": "pieces_opal", "shape": "shape_gem", "icons": "safari", "aura": "aura_sunset_haze", "glow": "glow_meadow", "trail": "trail_paw_prints", "kill": "kill_star_shower", "ambience": "ambience_kangaroo_hop",
 		"toppers": ["topper_kangaroo", "topper_koala", "topper_queenslander"]},
+	"fb_world_nz": {"name": "Fern Valley", "theme": "world_nz",
+		"arena": "geyser_valley", "board": "board_hot_springs", "territory": "territory_fern_fronds", "chip": "pieces_kiwifruit", "shape": "shape_cloud", "icons": "classic", "aura": "aura_soap_bubble", "glow": "glow_steam_vent", "trail": "trail_puddle_splash", "kill": "kill_volcano_pop", "ambience": "ambience_kiwi_trot",
+		"toppers": ["topper_kiwi_bird", "topper_tree_fern", "topper_geyser"]},
 }
 
 

@@ -257,6 +257,9 @@ const STYLES := {
 	"ambience_kangaroo_hop": {"name": "Kangaroo Hop", "rarity": "epic", "collection": "world_australia",
 		"desc": "Kangaroos bound round the edge of your half in big springy hops, tails out behind, while gum leaves and puffs of red dust drift by.",
 		"swatch": [Color("b87a52"), Color("f0dcc0"), Color("c8643a"), Color("7a9a7a")]},
+	"ambience_kiwi_trot": {"name": "Kiwi Trot", "rarity": "epic", "collection": "world_nz",
+		"desc": "Round brown kiwi birds trot round the edge of your half, stopping to poke their long beaks into the ground, while crimson blossom drifts down.",
+		"swatch": [Color("8a6a4a"), Color("e8d0a0"), Color("d81e2e"), Color("4a9a3a")]},
 }
 
 
@@ -525,6 +528,8 @@ func _ready() -> void:
 			_sheep_stroll()
 		"ambience_bazaar_lamps":
 			_bazaar_lamps()
+		"ambience_kiwi_trot":
+			_kiwi_trot()
 		"ambience_kangaroo_hop":
 			_kangaroo_hop()
 		"ambience_hummingbirds":
@@ -3889,3 +3894,37 @@ func _tick_roo(actor: Dictionary, t: float, _delta: float) -> void:
 	node.scale = node.scale * (2.3 / PEOPLE_SCALE)
 	node.position.y += 0.32 * sin(hop * PI)
 	node.rotation.x = 0.25 * cos(hop * PI)
+
+
+## Kiwi Trot: round brown kiwi birds trot round the rim of your half, now and then stopping to poke
+## their long beaks into the ground, while crimson blossom drifts down.
+func _kiwi_trot() -> void:
+	for i in 4:
+		var parts := [
+			PropKit.pt("8a6a4a", ShapeKit.sphere(0.11, 0.15, 14), Vector3(0, 0.15, 0.02), Vector3.ZERO, 0.01),
+			PropKit.pt("7a5a3a", ShapeKit.sphere(0.06, 0.05, 8), Vector3(0.05, 0.2, 0.08), Vector3.ZERO, 0.0),
+			PropKit.pt("7a5a3a", ShapeKit.sphere(0.06, 0.05, 8), Vector3(-0.05, 0.19, 0.06), Vector3.ZERO, 0.0),
+			PropKit.pt("8a6a4a", ShapeKit.sphere(0.05, 0.055, 10), Vector3(0, 0.2, -0.1), Vector3.ZERO, 0.008),
+			PropKit.pt("e8d0a0", ShapeKit.cylinder(0.004, 0.01, 0.16, 6), Vector3(0, 0.15, -0.19), Vector3(-1.15, 0, 0), 0.004),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.008, -1.0, 6), Vector3(0.03, 0.215, -0.13), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.008, -1.0, 6), Vector3(-0.03, 0.215, -0.13), Vector3.ZERO, 0.0),
+		]
+		for side: float in [-1.0, 1.0]:
+			parts.append(PropKit.pt("c8a070", ShapeKit.cylinder(0.012, 0.012, 0.09, 6), Vector3(side * 0.04, 0.045, 0.0), Vector3.ZERO, 0.005))
+			parts.append(PropKit.pt("c8a070", ShapeKit.box(Vector3(0.03, 0.01, 0.05), 0.004, 0.001), Vector3(side * 0.04, 0.005, -0.015), Vector3.ZERO, 0.004))
+		var node := PropKit.model("trot_kiwi_%d" % (i % 2), parts)
+		_actor(node, _tick_kiwi, {"speed": 0.24, "offset": 3.3 - i * 1.15, "phase": i * 1.3})
+	var blossom := _fall("dot", false, 22, 0.12, [Color("d81e2e"), Color("ff3a4a"), Color("b8101e")], 0.4, Vector3(0.4, 0.0, 0.0), 0.0)
+	blossom.position.y = 4.0
+
+
+func _tick_kiwi(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var ph: float = actor["phase"]
+	var peck := maxf(0.0, sin(t * 0.7 + ph))
+	var walk := t * float(actor["speed"]) - 0.5 * peck
+	var length := _rim_length()
+	var along := fposmod(walk + float(actor["offset"]), length + 2.0) - 1.0
+	_place_on_rim(node, along, true, t * 12.0)
+	node.scale = node.scale * (2.4 / PEOPLE_SCALE)
+	node.rotation.x = -0.5 * pow(peck, 3.0) * absf(sin(t * 9.0))

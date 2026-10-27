@@ -729,6 +729,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("6a2a10")],
 		"sky_top": Color("3a8ae0"), "sky_horizon": Color("ffe8c8"), "ambient": Color("f8eee2"),
 	},
+	"board_hot_springs": {
+		"name": "Hot Springs", "rarity": "epic", "collection": "world_nz", "desc": "Each square a little geothermal pool: milky turquoise water ringed with white sinter and orange stains, bubbles rising and a curl of steam.",
+		"swatch": [Color("4ac0c8"), Color("f2ece0"), Color("e8a048"), Color("8a7a6a")],
+		"frame": Color("1a7a6a"), "bed": Color("2a3a34"), "tile_a": Color("c8b8a4"), "tile_b": Color("c0b09c"),
+		"divider": Color("f0c040"), "glow": 0.0, "tile_pattern": "hot_springs", "tile_shine": 0.55,
+		"pattern_colors": [Color("4ac0c8"), Color("7ad8dc"), Color("c8f0ec"), Color("e8a048"), Color("f2ece0")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("0f4a40")],
+		"sky_top": Color("4a9ae0"), "sky_horizon": Color("e8f4f8"), "ambient": Color("f2f6f2"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1235,6 +1244,12 @@ const TERRITORIES := {
 		"swatch": [Color("d07a48"), Color("a8502e"), Color("c8b860")],
 		"tile_a": Color("d07a48"), "tile_b": Color("c87244"), "pattern": "red_sand",
 		"pattern_colors": [Color("a8502e"), Color("c8b860"), Color("8a9a4a"), Color("ffffff"), Color("ffffff")],
+	},
+	"territory_fern_fronds": {
+		"name": "Fern Fronds", "rarity": "rare", "collection": "world_nz", "desc": "Fern fronds in fresh and deep greens over the dark forest floor.",
+		"swatch": [Color("2a4a30"), Color("5aaa44"), Color("3a8a34")],
+		"tile_a": Color("2f5236"), "tile_b": Color("2d4e34"), "pattern": "fern_fronds",
+		"pattern_colors": [Color("6ab854"), Color("8ad064"), Color("4a7a3a"), Color("5a7a44"), Color("ffffff")],
 	},
 }
 
@@ -1929,6 +1944,14 @@ const PIECE_SKINS := {
 			"pattern": "opal", "pattern_colors": [Color("8ad8ff"), Color("9af0b8"), Color("ffb0d8"), Color("ffd890"), Color("b8a8ff")]},
 		"black": {"body": Color("1d1a26"), "base": Color("f4b82a"), "ink": Color("f0f4ff"), "label": Color("ffffff"), "label_outline": Color("0a0a12"), "shine": 0.95,
 			"pattern": "opal", "pattern_colors": [Color("2a7aff"), Color("2ad8a0"), Color("ff4a8a"), Color("ff9a2a"), Color("8a4aff")]},
+	},
+	"pieces_kiwifruit": {
+		"name": "Kiwifruit", "rarity": "epic", "collection": "world_nz", "desc": "Juicy slices of kiwifruit with a pale core and a ring of tiny seeds: golden, or bright green.",
+		"swatch": [Color("f6dc60"), Color("6ab83a"), Color("5a4028")],
+		"white": {"body": Color("c8a878"), "base": Color("1a7a6a"), "ink": Color("13221c"), "label": Color("13221c"), "label_outline": Color("ffffff"), "shine": 0.6,
+			"pattern": "kiwifruit", "pattern_colors": [Color("f6dc60"), Color("fff8d8"), Color("3a2a1a")]},
+		"black": {"body": Color("5a4028"), "base": Color("c8202e"), "ink": Color("f4fff0"), "label": Color("ffffff"), "label_outline": Color("102010"), "shine": 0.6,
+			"pattern": "kiwifruit", "pattern_colors": [Color("5ab030"), Color("e8f0c8"), Color("1d1a14")]},
 	},
 }
 

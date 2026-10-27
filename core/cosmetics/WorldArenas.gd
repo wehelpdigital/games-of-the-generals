@@ -36,6 +36,7 @@ const RECIPES := {
 	"maple_lake": "_maple_lake",
 	"pastel_bay": "_pastel_bay",
 	"outback_station": "_outback_station",
+	"geyser_valley": "_geyser_valley",
 }
 
 
@@ -4377,3 +4378,138 @@ static func _outback_station(a: Arena3D) -> void:
 		var w := a._rng.randf_range(18.0, 30.0)
 		a._put(rock[k % rock.size()], a._cyl(w * 0.42, w * 0.5, h, 9), Vector3(x, GROUND_Y + h * 0.5, -120.0 - a._rng.randf_range(0.0, 15.0)), a._rng.randf() * TAU, Vector3(1.0, 1.0, 0.45))
 	far_hills(a, [a._toon("os_far_a", Color("d89a6a"), 0.0), a._toon("os_far_b", Color("c88a60"), 0.0)], 8, 75.0, 90.0, 3.0, 5.0, true)
+
+
+## A tree fern: a shaggy dark trunk under a crown of long fronds arching out and down.
+static func tree_fern(a: Arena3D, at: Vector3, h: float, trunk: String, fronds: Array) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var top := base + Vector3(a._rng.randf_range(-0.3, 0.3), h, a._rng.randf_range(-0.3, 0.3))
+	a._put(trunk, a._tube([base, base + Vector3(0, h * 0.5, 0), top], 0.34, 6, 0.8), Vector3.ZERO)
+	var outline := PackedVector2Array()
+	for k in 7:
+		var t := k / 6.0
+		outline.append(Vector2(t * 3.2, (0.44 if k % 2 == 1 else 0.16) * sin(t * PI) + 0.06))
+	for k in 7:
+		var t := 1.0 - k / 6.0
+		outline.append(Vector2(t * 3.2, -(0.44 if k % 2 == 1 else 0.16) * sin(t * PI) - 0.06))
+	var frond := a._slab(outline, 0.06, 0.015)
+	for k in 11:
+		var yaw := TAU * k / 11.0 + a._rng.randf() * 0.2
+		var lift := 0.15 if k % 2 == 0 else -0.25
+		var outer := Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, lift) * Basis(Vector3.RIGHT, PI / 2.0)
+		a._append(fronds[k % fronds.size()], frond, Transform3D(outer * Basis.from_scale(Vector3(0.5, 1.0, 1.0)), top + Vector3(0, 0.15, 0)))
+		var mid := top + Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, lift) * Vector3(1.6, 0.0, 0.0) + Vector3(0, 0.15, 0)
+		a._append(fronds[(k + 1) % fronds.size()], frond, Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, lift - 0.7) * Basis(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3(0.55, 0.9, 1.0)), mid))
+	a._put(trunk, ball(), top + Vector3(0, 0.1, 0), 0.0, Vector3(0.5, 0.3, 0.5))
+
+
+## A pohutukawa: a broad, gnarled tree of dark leaves dotted with crimson blossom.
+static func pohutukawa(a: Arena3D, at: Vector3, s: float, bark: String, leaf: String, bloom: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	for k in 3:
+		var ang := TAU * k / 3.0 + a._rng.randf()
+		var tip := base + Vector3(cos(ang) * 1.6, 2.6, sin(ang) * 1.6) * s
+		a._put(bark, a._tube([base, base + Vector3(cos(ang) * 0.4, 1.0, sin(ang) * 0.4) * s, tip], 0.26 * s, 5, 0.6), Vector3.ZERO)
+		a._put(leaf, ball(), tip + Vector3(0, 0.5, 0) * s, 0.0, Vector3(1.9, 1.0, 1.7) * s)
+	a._put(leaf, ball(), base + Vector3(0, 3.5, 0) * s, 0.0, Vector3(2.2, 1.1, 2.0) * s)
+	for k in 16:
+		var ang := TAU * k / 16.0
+		a._put(bloom, a._bead(0.28 * s), base + Vector3(cos(ang) * 2.1, 3.0 + (k % 3) * 0.5, sin(ang) * 2.0) * s)
+
+
+## A hot pool: milky turquoise water ringed with white sinter and an orange stain.
+static func hot_pool(a: Arena3D, at: Vector3, r: float, keys: Dictionary) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(keys["stain"], a._cyl(r * 1.35, r * 1.45, 0.06, 18), base + Vector3(0.3, 0.03, 0.2))
+	a._put(keys["sinter"], a._cyl(r * 1.12, r * 1.2, 0.2, 18), base + Vector3(0, 0.1, 0))
+	a._put(keys["pool"], a._cyl(r, r, 0.08, 18), base + Vector3(0, 0.18, 0))
+	a._put(keys["pool_hi"], a._cyl(r * 0.45, r * 0.45, 0.02, 14), base + Vector3(-r * 0.2, 0.225, -r * 0.15))
+
+
+## A geyser: a stepped mound of sinter with a jet of water shooting up and spray at its top.
+static func geyser(a: Arena3D, at: Vector3, h: float, keys: Dictionary) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	for k in 4:
+		var r := 3.0 - k * 0.65
+		a._put(keys["sinter"] if k % 2 == 0 else keys["stain"], a._cyl(r - 0.25, r, 0.5, 14), base + Vector3(0, 0.25 + k * 0.5, 0))
+	a._put(keys["jet_hi"], a._cyl(0.9, 0.55, h, 12), base + Vector3(0, 2.0 + h * 0.5, 0))
+	a._put(keys["jet"], a._cyl(0.55, 0.3, h * 0.95, 10), base + Vector3(0.1, 2.0 + h * 0.48, 0.15))
+	# The plume: a bushy crown of spray, and droplets arcing down round it.
+	for k in 12:
+		var ang := TAU * k / 12.0
+		var r := 0.8 + (k % 3) * 0.45
+		a._put(keys["jet"] if k % 2 == 0 else keys["jet_hi"], a._bead(0.75 - (k % 3) * 0.12), base + Vector3(cos(ang) * r, 2.0 + h + 0.3 - (k % 3) * 0.7, sin(ang) * r))
+	for k in 16:
+		var ang := TAU * k / 16.0 + 0.2
+		var drop := 1.2 + (k % 4) * 0.9
+		a._put(keys["jet_hi"], a._bead(0.22), base + Vector3(cos(ang) * (1.6 + drop * 0.35), 2.0 + h - drop, sin(ang) * (1.6 + drop * 0.35)))
+	# Steam drifting round the mound.
+	for k in 7:
+		var ang := TAU * k / 7.0 + 0.5
+		a._put(keys["steam"], a._bead(0.9 + (k % 3) * 0.3), base + Vector3(cos(ang) * 2.6, 2.4 + (k % 3) * 0.8, sin(ang) * 2.2), 0.0, Vector3(1.4, 0.8, 1.4))
+
+
+# --- Geyser Valley (New Zealand) ------------------------------------------------------------------
+
+static func _geyser_valley(a: Arena3D) -> void:
+	# A geothermal valley: hot pools of milky turquoise ringed with white sinter and orange stains,
+	# bubbling mud, a geyser shooting up from its stepped mound, a boardwalk winding between them,
+	# tree ferns and crimson-flowering pohutukawa, green hills with a few sheep, and snowy peaks.
+	var keys := {"sinter": a._toon("gv_sinter", Color("f2ece0"), 0.05), "stain": a._toon("gv_stain", Color("e8a048"), 0.04),
+		"pool": a._toon("gv_pool", Color("4ac0c8"), 0.0), "pool_hi": a._toon("gv_pool_hi", Color("a8e8e4"), 0.0),
+		"mud": a._toon("gv_mud", Color("8a7a6a"), 0.03), "mud_hi": a._toon("gv_mud_hi", Color("a8988a"), 0.0),
+		"jet": a._toon("gv_jet", Color("f4fbff"), 0.04), "jet_hi": a._toon("gv_jet_hi", Color("a8dcf0"), 0.03), "steam": a._toon("gv_steam", Color("e8eef0"), 0.0),
+		"wood": a._toon("gv_wood", Color("8a6a4a"), 0.04)}
+	for spot: Array in [[Vector3(-14.0, 0, -16.0), 2.4], [Vector3(-7.5, 0, -20.0), 1.8], [Vector3(9.0, 0, -14.5), 2.4], [Vector3(16.0, 0, -12.5), 1.6],
+			[Vector3(-19.0, 0, -8.0), 1.7], [Vector3(3.0, 0, -24.0), 2.0], [Vector3(20.5, 0, -22.0), 2.2]]:
+		hot_pool(a, spot[0], spot[1], keys)
+	# Bubbling mud pots: grey mud with rings of bubbles.
+	for at: Vector3 in [Vector3(-2.0, 0, -18.0), Vector3(14.5, 0, -6.0), Vector3(-15.5, 0, 0.5)]:
+		a._put(keys["mud"], a._cyl(1.6, 1.7, 0.18, 14), at + Vector3(0, GROUND_Y + 0.09, 0))
+		for k in 6:
+			var ang := TAU * k / 6.0
+			a._put(keys["mud_hi"], a._torus(0.12, 0.24, 10), at + Vector3(cos(ang) * 0.8, GROUND_Y + 0.2, sin(ang) * 0.7))
+		a._put(keys["mud_hi"], a._bead(0.3), at + Vector3(0.2, GROUND_Y + 0.25, -0.1), 0.0, Vector3(1.0, 0.55, 1.0))
+	geyser(a, Vector3(0.0, 0, -32.0), 7.0, keys)
+	# A boardwalk winding between the pools, with rails.
+	var path := [Vector3(-26.0, 0, -4.0), Vector3(-18.0, 0, -12.0), Vector3(-10.5, 0, -14.5), Vector3(-4.0, 0, -22.0), Vector3(6.0, 0, -21.5), Vector3(14.0, 0, -15.5), Vector3(24.0, 0, -15.0)]
+	for k in path.size() - 1:
+		var p0: Vector3 = path[k]
+		var p1: Vector3 = path[k + 1]
+		var mid := (p0 + p1) * 0.5
+		var yaw := atan2(p1.x - p0.x, p1.z - p0.z)
+		var length := p0.distance_to(p1)
+		a._put(keys["wood"], a._box(Vector3(1.6, 0.18, length + 0.4)), mid + Vector3(0, GROUND_Y + 0.35, 0), yaw)
+		for side: float in [-1.0, 1.0]:
+			var off := Vector3(cos(yaw), 0, -sin(yaw)) * side * 0.75
+			a._put(keys["wood"], a._box(Vector3(0.08, 0.08, length + 0.3)), mid + off + Vector3(0, GROUND_Y + 1.15, 0), yaw)
+			for n in int(length / 1.6) + 1:
+				var t := float(n) / maxf(1.0, floorf(length / 1.6))
+				a._put(keys["wood"], a._box(Vector3(0.1, 0.9, 0.1)), p0.lerp(p1, t) + off + Vector3(0, GROUND_Y + 0.75, 0), yaw)
+	# Tree ferns and pohutukawa round the valley.
+	var trunk := a._toon("gv_fern_trunk", Color("4a3424"), 0.04)
+	var fronds := [a._toon("gv_frond_a", Color("4a9a3a"), 0.03), a._toon("gv_frond_b", Color("5aaa44"), 0.03), a._toon("gv_frond_c", Color("3a8a34"), 0.03)]
+	for at: Vector3 in [Vector3(-23.0, 0, -13.0), Vector3(-27.0, 0, 3.0), Vector3(24.0, 0, -6.0), Vector3(27.0, 0, 6.0), Vector3(-10.0, 0, -27.0), Vector3(12.0, 0, -27.0),
+			Vector3(31.0, 0, -16.0)]:
+		tree_fern(a, at, a._rng.randf_range(3.8, 5.0), trunk, fronds)
+	var bark := a._toon("gv_bark", Color("6a5a4a"), 0.04)
+	var leaf := a._toon("gv_pohutukawa", Color("2f6a3a"), 0.05)
+	var bloom := a._toon("gv_bloom", Color("d81e2e"), 0.02)
+	for at: Vector3 in [Vector3(-22.0, 0, 13.0), Vector3(23.0, 0, 14.0), Vector3(-34.0, 0, -6.0), Vector3(34.0, 0, -2.0)]:
+		pohutukawa(a, at, a._rng.randf_range(1.2, 1.4), bark, leaf, bloom)
+	# Green hills with a few sheep, and snowy peaks beyond.
+	var hills := [a._toon("gv_hill_a", Color("5aa848"), 0.0), a._toon("gv_hill_b", Color("6ab854"), 0.0), a._toon("gv_hill_c", Color("4a9a40"), 0.0)]
+	for k in 8:
+		var x := -80.0 + k * 22.0 + a._rng.randf_range(-5.0, 5.0)
+		a._put(hills[k % hills.size()], ball(), Vector3(x, GROUND_Y - 5.0, -58.0 - a._rng.randf_range(0.0, 12.0)), 0.0, Vector3(18.0, 11.0, 13.0))
+	var sheep := {"wool": a._toon("gv_wool", Color("f6f2e6"), 0.04), "face": a._toon("gv_face", Color("f0e6d6"), 0.03), "mark": a._toon("gv_mark", Color("f6f2e6"), 0.0)}
+	for k in 7:
+		var at := Vector3(a._rng.randf_range(-45.0, 45.0), 0, a._rng.randf_range(-48.0, -40.0))
+		if absf(at.x) < 8.0:
+			continue
+		field_sheep(a, at, a._rng.randf() * TAU, 1.3, sheep)
+	var rock := [a._toon("gv_rock_a", Color("7a7a88"), 0.0), a._toon("gv_rock_b", Color("8a8a96"), 0.0)]
+	var snow := a._toon("gv_snow", Color("fbfcff"), 0.0)
+	for k in 8:
+		var at := Vector3(-80.0 + k * 22.0 + a._rng.randf_range(-5.0, 5.0), 0, -100.0 - a._rng.randf_range(0.0, 12.0))
+		snowy_peak(a, at, a._rng.randf_range(22.0, 30.0), a._rng.randf_range(11.0, 15.0), rock[k % 2], snow)

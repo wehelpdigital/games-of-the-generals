@@ -110,6 +110,8 @@ const LIST := {
 		"blurb": "The Caribbean: pastel gingerbread houses along a palm beach, steel pans ringing out, hummingbirds at the hibiscus, pink conch, coconut water and a calypso band."},
 	"world_australia": {"name": "Outback & Opals", "color": Color("c8642a"),
 		"blurb": "Australia: a red-dust outback station with a timber homestead up on stumps, gum trees, kangaroos and a koala, wattle in bloom, opals, lamingtons, pavlova and a sausage sizzle."},
+	"world_nz": {"name": "Ferns & Geysers", "color": Color("1a7a6a"),
+		"blurb": "New Zealand: a geothermal valley of hot pools and a geyser under snowy peaks, tree ferns and crimson-flowering pōhutukawa, kiwi birds, kiwifruit, hokey pokey and green-lipped mussels."},
 	# General looks.
 	"sakura_blossom": {"name": "Cherry Blossom", "color": Color("ff7ab0"),
 		"blurb": "Blossom gardens, paper lanterns and pink petals on the breeze."},

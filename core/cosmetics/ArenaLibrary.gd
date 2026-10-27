@@ -741,6 +741,16 @@ const ARENAS := {
 		"ground": {"pattern": 5, "a": Color("d4844e"), "b": Color("c87848"), "scale": 0.5},
 		"particles": "dust",
 	},
+	"geyser_valley": {
+		"name": "Geyser Valley", "rarity": "legendary", "collection": "world_nz",
+		"desc": "A geothermal valley: hot pools of milky turquoise ringed with white sinter and orange stains, bubbling mud, a geyser shooting up from its stepped mound and a boardwalk winding between them, tree ferns and crimson-flowering trees, green hills with a few sheep and snowy peaks beyond.",
+		"swatch": [Color("4ac0c8"), Color("5aa848"), Color("d81e2e")],
+		"sky": [Color("4a9ae0"), Color("e8f4f8"), Color("c8d8c0")], "ambient": Color("f2f6f2"), "ambient_energy": 0.64,
+		"light": Color("fff6e8"), "light_energy": 0.26,
+		"fog": Color("e8f0f0"), "fog_range": Vector2(70.0, 210.0),
+		"ground": {"pattern": 2, "a": Color("6aa84a"), "b": Color("5e9a42"), "c": Color("d81e2e"), "scale": 0.6},
+		"particles": "mist",
+	},
 }
 
 

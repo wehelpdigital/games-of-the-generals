@@ -233,6 +233,8 @@ const STYLES := {
 		"swatch": [Color("6a4a2a"), Color("fbf8f0"), Color("bfe8ff")]},
 	"sausage_sizzle": {"name": "Sausage Sizzle", "rarity": "rare", "collection": "world_australia", "desc": "A sausage on a slice of bread with fried onions and a zigzag of red sauce slaps down on their side, sizzling, in little puffs of barbecue smoke. SIZZLE!",
 		"swatch": [Color("8a3a20"), Color("fbf4e0"), Color("d8202a")]},
+	"gumboot_toss": {"name": "Gumboot Toss", "rarity": "rare", "collection": "world_nz", "desc": "A muddy black gumboot comes tumbling over and lands on their side with a squelch, bouncing over in a splat of mud. GUMBOOT!",
+		"swatch": [Color("1d1a22"), Color("6a5040"), Color("4a9a3a")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -317,6 +319,7 @@ const WORDS := {
 	"slapshot": ["SLAPSHOT!", Color("eaf6ff")],
 	"coconut_crack": ["CRACK!", Color("fbf0d8")],
 	"sausage_sizzle": ["SIZZLE!", Color("ffb05a")],
+	"gumboot_toss": ["GUMBOOT!", Color("8ad870")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -513,6 +516,7 @@ func _land() -> void:
 		"hat_frisbee": _splat_hat()
 		"dragon_dance": _splat_dragon_dance()
 		"simit_toss": _splat_simit()
+		"gumboot_toss": _splat_gumboot()
 		"sausage_sizzle": _splat_sizzle()
 		"coconut_crack": _splat_coconut()
 		"slapshot": _splat_slapshot()
@@ -2293,6 +2297,13 @@ func _build_more(root: Node3D, slug: String) -> void:
 				_part(root, _torus(0.02, 0.034), Color("e8b860"), Vector3(-0.12 + k * 0.06, 0.03, 0.09 - (k % 2) * 0.18), Vector3(0.3, k, 0.2), Vector3.ONE, 0.0, 0.3)
 			for k in 6:
 				_part(root, _box(Vector3(0.09, 0.014, 0.022)), Color("d8202a"), Vector3(-0.15 + k * 0.06, 0.1, 0.03 * (1.0 if k % 2 == 0 else -1.0)), Vector3(0.0, 0.6 + (0.5 if k % 2 == 0 else -0.5), 0.0), Vector3.ONE, 0.0, 0.4)
+		"gumboot_toss":
+			# A black rubber gumboot: a tall shaft over a chunky foot with a ridged sole and a muddy toe.
+			_part(root, _cyl(0.1, 0.11, 0.4), Color("1d1a22"), Vector3(-0.06, 0.12, 0.0), Vector3.ZERO, Vector3(1.0, 1.0, 0.9), 1.06, 0.7)
+			_part(root, _capsule(0.1, 0.36), Color("1d1a22"), Vector3(0.04, -0.1, 0.0), Vector3(0.0, 0.0, PI * 0.5), Vector3(1.0, 1.0, 0.9), 1.06, 0.7)
+			_part(root, _box(Vector3(0.38, 0.04, 0.18)), Color("4a4448"), Vector3(0.04, -0.2, 0.0), Vector3.ZERO, Vector3.ONE, 1.08, 0.3)
+			_part(root, _torus(0.095, 0.115), Color("3a3640"), Vector3(-0.06, 0.32, 0.0), Vector3.ZERO, Vector3(1.0, 1.0, 0.9), 0.0, 0.6)
+			_part(root, _sphere(0.08), Color("6a5040"), Vector3(0.19, -0.13, 0.0), Vector3.ZERO, Vector3(0.8, 0.6, 1.1), 0.0, 0.2)
 		"dragon_dance":
 			_dragon_head(root)
 		"hat_frisbee":
@@ -4058,3 +4069,17 @@ func _splat_sizzle() -> void:
 				_particles(target_local + Vector3(_rng.randf_range(-0.1, 0.1), 0.2, _rng.randf_range(-0.1, 0.1)), 4, _circle_mesh(0.06), [Color(0.72, 0.7, 0.68, 0.7), Color(0.85, 0.84, 0.82, 0.6)], Vector2(0.3, 0.5),
 					{"gravity": Vector3(0.0, 0.6, 0.0), "spread": 20.0, "lifetime": 1.0, "explosiveness": 0.5}))
 	_particles(target_local + Vector3(0.0, 0.15, 0.0), 14, _circle_mesh(0.03), [Color("d8202a"), Color("e8b860"), Color("ffd890")], Vector2(0.8, 1.6), {"spread": 80.0, "lifetime": 0.7})
+
+
+## Gumboot: it lands with a squelch in a splat of mud and flops over onto its side.
+func _splat_gumboot() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU), 0.25, 1.4)
+	_decal(Color("6a5040"), 0.42, 9, 7, 0.22)
+	_dots(Color("4a3428"), 10, 0.45, Vector2(0.02, 0.04))
+	var flop := create_tween()
+	flop.tween_interval(0.3)
+	flop.tween_property(_proj, "position:y", 0.45, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	flop.parallel().tween_property(_proj, "rotation:x", 0.8, 0.12)
+	flop.tween_property(_proj, "position:y", 0.2, 0.16).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	flop.parallel().tween_property(_proj, "rotation:x", PI * 0.5, 0.16)
+	_particles(target_local + Vector3(0.0, 0.12, 0.0), 18, _circle_mesh(0.05), [Color("6a5040"), Color("4a3428"), Color("8a7060")], Vector2(1.0, 2.0), {"spread": 75.0})

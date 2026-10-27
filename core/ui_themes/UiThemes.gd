@@ -46,7 +46,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -54,7 +54,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -2091,6 +2091,43 @@ const THEMES := {
 			"tint_top": Color("c8642a"), "tint_top_a": 0.28, "tint_bottom": Color("fdf5e8"),
 			"tint_bottom_a": 0.72, "accent": Color("3e6e5e"), "accent2": Color("f4b82a"),
 			"card": Color("fdf5e8"),
+		},
+	},
+	"fern_fjord": {
+		"name": "Fern & Fjord",
+		"blurb": "Fern green, glacier blue and crimson.",
+		"desc": "Fern green and glacier blue with crimson blossom and sunny gold on cool white, soft shadows and a cheerful, chunky display face.",
+		"rarity": "legendary", "collection": "world_nz", "swatch": [Color("1a7a6a"), Color("f8faf4"), Color("c8202e")],
+		"colors": {
+			"ink": Color("13221c"), "paper": Color("f8faf4"), "surface": Color("ffffff"), "muted": Color("4a5a52"),
+			"line": Color("13221c"), "outline": Color("13221c"), "yellow": Color("f0c040"), "red": Color("b8202a"),
+			"silver": Color("d8e2dc"), "focus": Color("1a7a6a"), "glow": Color("f8faf4"), "title": Color("f8faf4"),
+			"title_outline": Color("0f4a40"), "page": Color("eaf2ec"),
+		},
+		"buttons": {
+			"Primary": [Color("1a7a6a"), Color("ffffff")], "Secondary": [Color("c8202e"), Color("ffffff")],
+			"Accent": [Color("f0c040"), Color("13221c")], "Success": [Color("2a7a3a"), Color("ffffff")],
+			"Danger": [Color("8a1a1a"), Color("ffffff")], "Ghost": [Color("f8faf4"), Color("13221c")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "grandstander/Grandstander-ExtraBold.ttf", "scale": 0.9},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "flat", "button_radius": 16, "button_border": 2, "button_line": Color("13221c"), "lip": 0,
+			"text_outline": 0, "button_shadow": [0.35, Vector2(0, 4), 4],
+			"card_radius": 22, "card_border": 3, "card_shadow": [0.3, Vector2(0, 8), 8], "shadow_color": Color("0f4a40"),
+			"row_radius": 14, "row_border": 2, "row_line": Color("d0e4d8"), "bar_radius": 16, "bar_border": 2,
+			"field_radius": 12, "field_border": 2, "pill_radius": 999, "pill_border": 2, "tip_radius": 12,
+			"title_outline": 12, "title_shadow": [0.5, 5], "title_shadow_color": Color("c8202e"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "circle", "plate_fill": Color("1a7a6a"), "plate_line": Color("c8202e")},
+		"dashboard": {
+			"label": "Fern & Fjord", "deco": "leaves",
+			"tint_top": Color("1a7a6a"), "tint_top_a": 0.28, "tint_bottom": Color("f8faf4"),
+			"tint_bottom_a": 0.72, "accent": Color("c8202e"), "accent2": Color("f0c040"),
+			"card": Color("f8faf4"),
 		},
 	},
 }

@@ -10,10 +10,10 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica", "toile", "star_azulejo"]
+	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
-	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid"]
+	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving"]
 const HALF: Array = []
 
 
@@ -980,3 +980,75 @@ static func _svg_china_sprig(c: PackedStringArray, _cols: Array) -> String:
 	for p: Array in L._scatter(6, 31, 0.9):
 		s += L._place(F.circle(Vector2.ZERO, 1.6, c[5]), p[0] + 21.0, p[1] + 21.0, 3)
 	return s
+
+
+# --- Germany --------------------------------------------------------------------------------------
+
+# Folk flowers: painted-furniture flowers on cream: a red tulip or a round rose between green leaves,
+# little blue flowers and white dots, in a painted frame with dotted corners.
+static func _tile_folk_flowers(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	s += F.rect(15, 15, 98, 98, 14, "none", 0.0, "stroke=\"%s\" stroke-width=\"3\"" % c[1])
+	for corner: Vector2 in [Vector2(22, 22), Vector2(106, 22), Vector2(22, 106), Vector2(106, 106)]:
+		s += F.circle(corner, 3.2, c[5], 1.0)
+	var o := Vector2(64, 66)
+	s += F.line("M64 104 C 62 90, 66 80, 64 70", c[3], 3.0)
+	for side: float in [-1.0, 1.0]:
+		s += F.path("M64 98 C %s 92, %s 78, %s 70 C %s 82, %s 92, 64 98 Z" % [F.f(64 + side * 14), F.f(64 + side * 30), F.f(64 + side * 28),
+			F.f(64 + side * 18), F.f(64 + side * 8)], c[3], 1.6)
+		for k in 3:
+			var at := Vector2(64 + side * (30 + k * 3), 46 + k * 18)
+			for n in 5:
+				s += F.circle(L._polar(at, 3.2, n * 72.0), 2.6, c[4], 0.8)
+			s += F.circle(at, 1.4, c[7])
+	if (cx + cy) % 2 == 0:
+		s += F.path("M50 46 C 50 62, 56 72, 64 72 C 72 72, 78 62, 78 46 L 71 54 L 64 40 L 57 54 Z", c[2], 2.0)
+		s += F.line("M58 60 C 60 66, 68 66, 70 60", c[7], 1.6, "stroke-opacity=\"0.7\"")
+	else:
+		s += F.circle(Vector2(64, 56), 15.0, c[2], 2.0)
+		for k in 3:
+			s += F.line(L._arc(Vector2(64, 57), 11.0 - k * 3.5, 150.0 + k * 40.0, 330.0 + k * 40.0), c[7], 1.6, "stroke-opacity=\"0.6\"")
+		s += F.circle(Vector2(64, 56), 3.5, c[5])
+	for p: Vector2 in [Vector2(40, 30), Vector2(88, 30), Vector2(64, 24), Vector2(38, 96), Vector2(90, 96)]:
+		s += F.circle(p, 1.8, c[7], 0.6)
+	return s
+
+
+# Fir forest: little fir trees of stacked green tiers with pine cones and moss dots on dark moss.
+static func _svg_firs(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(5, 93, 0.85):
+		var t := ""
+		t += F.rect(-2.5, 10, 5, 8, 1, c[4], 1.0)
+		for k in 3:
+			var w := 16.0 - k * 4.0
+			var y := 12.0 - k * 9.0
+			t += F.path("M%s %s L 0 %s L %s %s Z" % [F.f(-w), F.f(y), F.f(y - 14.0), F.f(w), F.f(y)], c[1] if k % 2 == 0 else c[2], 1.6)
+		s += L._place(t, p[0], p[1], 26, (float(p[2]) - 0.5) * 30.0, 0.9 + float(p[2]) * 0.3)
+	for p: Array in L._scatter(6, 37, 0.9):
+		var cone := F.ellipse(Vector2.ZERO, Vector2(3.4, 5.0), c[4], 1.0) + F.line("M-2 -2 L 2 0 M-2 1 L 2 3", c[5], 0.8)
+		s += L._place(cone, p[0] + 21.0, p[1] + 21.0, 7, float(p[2]) * 90.0)
+	for p: Array in L._scatter(9, 59, 0.9):
+		s += L._place(F.circle(Vector2.ZERO, 1.6, c[3]), p[0], p[1], 3)
+	return s
+
+
+# Chip carving: rosettes of little triangular facets cut into pale lime wood, each facet lit or in
+# shade by the way it faces, between plain wood with a fine grain.
+static func _px_chip_carving(u: float, v: float, _x: int, _y: int) -> int:
+	L._voronoi(u, v, 5, 61, 0.3)
+	var d := L._vd1
+	var grain := 0.95 + 0.06 * L._fbm(u, v, 6, 2, 13)
+	if d > 0.44:
+		return L._px(0, grain)
+	if d > 0.4:
+		return L._px(6, 0.6)
+	var ang := atan2(L._voff.y, L._voff.x)
+	var sector := floorf((ang + PI) / (TAU / 6.0))
+	var mid := -PI + (sector + 0.5) * TAU / 6.0
+	var lit := Vector2(cos(mid), sin(mid)).dot(L.LIGHT)
+	var border := TAU / 12.0 - absf(fposmod(ang + PI, TAU / 6.0) - TAU / 12.0)
+	if border * d < 0.012 or d < 0.03:
+		return L._px(1, 1.08)
+	var depth := 1.0 - d / 0.4
+	return L._px(0, 0.84 + 0.38 * lit * (0.35 + depth))

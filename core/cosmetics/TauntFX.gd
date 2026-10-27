@@ -213,6 +213,8 @@ const STYLES := {
 		"swatch": [Color("c8102e"), Color("1d1a22"), Color("e8c060")]},
 	"bowled_out": {"name": "Bowled Out", "rarity": "rare", "collection": "world_uk", "desc": "A red cricket ball bounces in and knocks their stumps flying, the bails spinning up into the air. HOWZAT!",
 		"swatch": [Color("b81c2a"), Color("f0d8a0"), Color("7ab84a")]},
+	"pretzel_bounce": {"name": "Pretzel Bounce", "rarity": "rare", "collection": "world_germany", "desc": "A giant salted pretzel flips in, lands flat on their side and bounces three times, scattering salt everywhere. BOING!",
+		"swatch": [Color("c8843a"), Color("fbfbf6"), Color("8a4a1e")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -287,6 +289,7 @@ const WORDS := {
 	"baguette_bonk": ["BONK!", Color("f2c070")],
 	"fan_snap": ["SNAP!", Color("ff4a5a")],
 	"bowled_out": ["HOWZAT!", Color("ffffff")],
+	"pretzel_bounce": ["BOING!", Color("f0c060")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -482,6 +485,7 @@ func _land() -> void:
 		"elephant_splash": _splat_elephant()
 		"hat_frisbee": _splat_hat()
 		"dragon_dance": _splat_dragon_dance()
+		"pretzel_bounce": _splat_pretzel()
 		"bowled_out": _splat_bowled()
 		"fan_snap": _splat_fan()
 		"baguette_bonk": _splat_baguette()
@@ -2192,6 +2196,8 @@ func _build_more(root: Node3D, slug: String) -> void:
 		"bowled_out":
 			_part(root, _sphere(0.12), Color("b81c2a"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.08, 0.8)
 			_part(root, _torus(0.115, 0.13), Color("fbf8f0"), Vector3.ZERO, Vector3(PI * 0.5, 0.0, 0.3), Vector3.ONE, 0.0, 0.4)
+		"pretzel_bounce":
+			_pretzel(root)
 		"dragon_dance":
 			_dragon_head(root)
 		"hat_frisbee":
@@ -3661,3 +3667,33 @@ func _splat_bowled() -> void:
 		fly.parallel().tween_property(bail, "rotation:x", TAU * 1.5, 0.6)
 		fly.tween_property(bail, "position:y", 0.06, 0.3).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	_particles(target_local + dir * 0.3 + Vector3(0.0, 0.1, 0.0), 14, _circle_mesh(0.03), [Color("7ab84a"), Color("a8d878"), Color("c8b070")], Vector2(0.8, 1.6), {"spread": 75.0})
+
+
+## A big salted pretzel lying flat: a thick round belly, two loops and arms crossed in the middle.
+func _pretzel(root: Node3D) -> void:
+	var dough := Color("c8843a")
+	_part(root, _torus(0.11, 0.17), dough, Vector3(0.0, 0.0, 0.06), Vector3.ZERO, Vector3(1.0, 1.0, 0.75), 1.06, 0.6)
+	for side: float in [-1.0, 1.0]:
+		_part(root, _torus(0.05, 0.1), dough, Vector3(side * 0.08, 0.0, -0.1), Vector3.ZERO, Vector3.ONE, 1.08, 0.6)
+		_part(root, _capsule(0.03, 0.26), dough, Vector3(side * 0.03, 0.0, -0.02), Vector3(PI * 0.5, side * 0.7, 0.0), Vector3.ONE, 1.08, 0.6)
+	for k in 10:
+		var ang := TAU * k / 10.0
+		_part(root, _box(Vector3(0.025, 0.025, 0.025)), Color("fbfbf6"), Vector3(cos(ang) * 0.14, 0.04, 0.06 + sin(ang) * 0.1), Vector3(k * 0.7, k * 0.3, 0.0), Vector3.ONE, 0.0, 0.3)
+
+
+func _splat_pretzel() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU), 0.06, 1.5)
+	var bounce := create_tween()
+	for k in 3:
+		var top := 0.5 - k * 0.15
+		bounce.tween_property(_proj, "position:y", top, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		bounce.parallel().tween_property(_proj, "rotation:y", _proj.rotation.y + 0.9 * (k + 1), 0.28)
+		bounce.tween_property(_proj, "position:y", 0.06, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		bounce.tween_property(_proj, "scale", Vector3(1.7, 1.2, 1.7), 0.05)
+		bounce.tween_property(_proj, "scale", Vector3.ONE * 1.5, 0.08)
+	for k in 3:
+		get_tree().create_timer(0.02 + k * 0.41).timeout.connect(func() -> void:
+			if is_inside_tree():
+				_particles(target_local + Vector3(0.0, 0.08, 0.0), 14, _box(Vector3(0.03, 0.03, 0.03)), [Color("fbfbf6"), Color("e8e8e0")], Vector2(0.8, 1.7),
+					{"spread": 80.0, "lifetime": 0.7, "spin": 300.0}))
+	_decal(Color(0.55, 0.3, 0.12, 0.25), 0.3, 8, 0, 0.12, Vector3.ZERO, false, false)

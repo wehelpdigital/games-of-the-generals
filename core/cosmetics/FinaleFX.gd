@@ -220,6 +220,9 @@ const STYLES := {
 	"finale_maypole": {"name": "Maypole Dance", "rarity": "epic", "collection": "world_uk", "act": "maypole",
 		"desc": "A maypole springs up behind your army and its ribbons whirl round as your pieces skip and hop, under a shower of petals and bunting colours.",
 		"swatch": [Color("e8344a"), Color("3a6ad8"), Color("f0c030"), Color("3aa85a")]},
+	"finale_cuckoo": {"name": "Cuckoo Chorus", "rarity": "epic", "collection": "world_germany", "act": "cuckoo",
+		"desc": "A big cuckoo clock rises behind your army and calls CUCKOO! three times, and your whole army hops on every call under falling fir needles.",
+		"swatch": [Color("6a3a20"), Color("3a6a2a"), Color("e8b43a")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -2581,3 +2584,29 @@ func _act_maypole() -> void:
 		_sway(piece, 0.3, 4, 0.5, 0.12, 0.0)
 	_rain("petal", 36, [Color("ffb0c8"), Color("ff7aa0"), Color("fbf8f0")], 2.2, 0.18, false, -0.8)
 	_rain("dot", 24, [Color("e8344a"), Color("3a6ad8"), Color("f0c030"), Color("3aa85a")], 2.0, 0.12, false, -1.0)
+
+
+func _act_cuckoo() -> void:
+	# A big cuckoo clock rises behind the army and calls three times; the whole army hops on every
+	# call while fir needles and golden sparks drift down.
+	var b := _back
+	var clock := ToppersLibrary.create("topper_cuckoo_clock")
+	add_child(clock)
+	_face(clock)
+	clock.position = _center + Vector3(0.0, 0.0, -1.4 * b)
+	_grow(clock, 0.0, 0.35, Vector3.ONE * 4.4)
+	for k in 3:
+		var when := 0.6 + k * 0.6
+		_after(when, func() -> void:
+			var word := _label("CUCKOO!", Color("ffd84a"), Color("4a2a18"), 0.55)
+			add_child(word)
+			_face(word)
+			word.position = _center + Vector3((1.7 if k % 2 == 0 else -1.7) * (1.0 if k < 2 else 0.0), 2.1, -1.0 * b)
+			_grow(word, 0.0, 0.16)
+			var rise := _tween()
+			rise.tween_property(word, "position:y", word.position.y + 0.45, 0.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			rise.tween_property(word, "scale", Vector3.ONE * 0.01, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+			_burst("sparkle", word.position, 12, [Color.WHITE, Color("ffd84a")], 1.6, -0.6, 0.8, 0.16))
+		for piece: Piece3D in _pieces:
+			_hop(piece, when + 0.05 + absf(piece.position.x) * 0.02, 0.36, 0.38)
+	_rain("leaf", 34, [Color("2a5a3a"), Color("3a7a4a"), Color("6a9a4a")], 2.2, 0.16, false, -0.9)

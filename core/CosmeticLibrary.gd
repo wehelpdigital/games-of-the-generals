@@ -639,6 +639,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("12261a")],
 		"sky_top": Color("7ab0e0"), "sky_horizon": Color("eef4e8"), "ambient": Color("eef0e8"),
 	},
+	"board_folk_flowers": {
+		"name": "Folk Flowers", "rarity": "epic", "collection": "world_germany", "desc": "Cream tiles painted like folk furniture: red tulips and roses between green leaves, little blue flowers and white dots in a teal frame.",
+		"swatch": [Color("2a7a7a"), Color("fbf2dc"), Color("d8302a"), Color("3a8a3a")],
+		"frame": Color("2a6a6a"), "bed": Color("1a4a4a"), "tile_a": Color("fbf2dc"), "tile_b": Color("f4e8cc"),
+		"divider": Color("e8b43a"), "glow": 0.0, "tile_pattern": "folk_flowers", "tile_shine": 0.25,
+		"pattern_colors": [Color("2a7a7a"), Color("d8302a"), Color("3a8a3a"), Color("3a6ad8"), Color("e8b43a")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("1a4a4a")],
+		"sky_top": Color("6aa8e0"), "sky_horizon": Color("f2f0e0"), "ambient": Color("eef0e6"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1085,6 +1094,12 @@ const TERRITORIES := {
 		"swatch": [Color("f8f0e0"), Color("ff8ab0"), Color("4a8a4a")],
 		"tile_a": Color("f8f0e0"), "tile_b": Color("f2e8d4"), "pattern": "chintz",
 		"pattern_colors": [Color("ff8ab0"), Color("d8406a"), Color("6a9ae8"), Color("4a8a4a"), Color("f0c040")],
+	},
+	"territory_fir_forest": {
+		"name": "Fir Forest", "rarity": "rare", "collection": "world_germany", "desc": "Little fir trees, pine cones and moss flowers on the dark forest floor.",
+		"swatch": [Color("4a6a3a"), Color("1f4a32"), Color("8a5a34")],
+		"tile_a": Color("5a7a44"), "tile_b": Color("527240"), "pattern": "firs",
+		"pattern_colors": [Color("1f4a32"), Color("2f6a3a"), Color("f6f0d8"), Color("6a4028"), Color("b88a5a")],
 	},
 }
 
@@ -1699,6 +1714,14 @@ const PIECE_SKINS := {
 			"pattern": "china_sprig", "pattern_colors": [Color("ff7aa0"), Color("4a8a4a"), Color("6a9ae8"), Color("c8406a"), Color("e8c060")]},
 		"black": {"body": Color("1e2a5a"), "base": Color("e8c060"), "ink": Color("e8c060"), "label": Color("ffffff"), "label_outline": Color("0a1028"), "shine": 0.9,
 			"pattern": "china_sprig", "pattern_colors": [Color("e8c060"), Color("c8d8a8"), Color("fbf8f2"), Color("8a6a2a"), Color("e8c060")]},
+	},
+	"pieces_chip_carving": {
+		"name": "Chip Carving", "rarity": "epic", "collection": "world_germany", "desc": "Pale lime wood or dark walnut cut with rosettes of little triangular facets, catching the light.",
+		"swatch": [Color("e8c890"), Color("4a2a18"), Color("fff0d0"), Color("8a5a34")],
+		"white": {"body": Color("e8c890"), "base": Color("2a5a3a"), "ink": Color("6a3a1a"), "label": Color("2a1608"), "label_outline": Color("fff6e0"), "shine": 0.3,
+			"pattern": "chip_carving", "pattern_colors": [Color("fff0d0")]},
+		"black": {"body": Color("5a321c"), "base": Color("e8b43a"), "ink": Color("f0c060"), "label": Color("ffffff"), "label_outline": Color("1a0c04"), "shine": 0.3,
+			"pattern": "chip_carving", "pattern_colors": [Color("8a5a34")]},
 	},
 }
 

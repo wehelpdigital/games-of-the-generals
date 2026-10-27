@@ -227,6 +227,9 @@ const STYLES := {
 	"ambience_cottage_garden": {"name": "Cottage Garden", "rarity": "epic", "collection": "world_uk",
 		"desc": "Rose bushes bloom at the corners of your half while plump bumblebees buzz from flower to flower and rose petals blow past.",
 		"swatch": [Color("ff7aa0"), Color("3a7a3a"), Color("f0c030")]},
+	"ambience_toy_railway": {"name": "Toy Railway", "rarity": "epic", "collection": "world_germany",
+		"desc": "A little wind-up steam train chugs round the rim of your half, puffing smoke, with a wagon of logs and a wagon of toy blocks in tow.",
+		"swatch": [Color("c8302a"), Color("2a6a3a"), Color("f0c030")]},
 }
 
 
@@ -487,6 +490,8 @@ func _ready() -> void:
 			_feria_lanterns()
 		"ambience_cottage_garden":
 			_cottage_garden()
+		"ambience_toy_railway":
+			_toy_railway()
 		"ambience_plum_snow":
 			var plum := _fall("petal", false, 40, 0.24, [Color("ffd6e2"), Color("ff7a9a"), Color("e83a5a")], 0.5, Vector3(0.5, 0.0, 0.0), 220.0)
 			plum.tangential_accel_min = -0.5
@@ -3396,3 +3401,64 @@ func _tick_bumblebee(actor: Dictionary, t: float, _delta: float) -> void:
 	var ahead := from.lerp(to, minf(u + 0.01, 1.0))
 	node.position = pos
 	node.rotation = Vector3(0.0, atan2(ahead.x - pos.x, ahead.z - pos.z), sin(t * 9.0 + ph) * 0.15)
+
+
+## Toy Railway: a wind-up steam engine runs round the rim of your half puffing smoke, with a wagon of
+## logs and a wagon of toy blocks behind it.
+func _toy_railway() -> void:
+	var wheels := func(parts: Array, length: float) -> void:
+		for z: float in [-length * 0.3, length * 0.3]:
+			for x: float in [-0.1, 0.1]:
+				parts.append(PropKit.pt("2a2630", ShapeKit.cylinder(0.055, 0.055, 0.03, 12), Vector3(x, 0.055, z), Vector3(0, 0, PI / 2.0), 0.01))
+				parts.append(PropKit.pt("e8b43a", ShapeKit.cylinder(0.02, 0.02, 0.035, 8), Vector3(x, 0.055, z), Vector3(0, 0, PI / 2.0), 0.0))
+	var engine := [
+		PropKit.pt("2a2630", ShapeKit.box(Vector3(0.2, 0.04, 0.42), 0.01, 0.004), Vector3(0, 0.08, 0)),
+		PropKit.pt("2a6a3a", ShapeKit.cylinder(0.075, 0.075, 0.24, 14), Vector3(0, 0.17, -0.06), Vector3(PI / 2.0, 0, 0)),
+		PropKit.pt("e8b43a", ShapeKit.torus(0.07, 0.082, 14, 4), Vector3(0, 0.17, -0.12), Vector3(PI / 2.0, 0, 0), 0.0),
+		PropKit.pt("e8b43a", ShapeKit.torus(0.07, 0.082, 14, 4), Vector3(0, 0.17, 0.0), Vector3(PI / 2.0, 0, 0), 0.0),
+		PropKit.pt("2a2630", ShapeKit.cylinder(0.045, 0.03, 0.1, 10), Vector3(0, 0.29, -0.14)),
+		PropKit.pt("c8302a", ShapeKit.box(Vector3(0.19, 0.17, 0.13), 0.01, 0.004), Vector3(0, 0.185, 0.12)),
+		PropKit.pt("2a2630", ShapeKit.box(Vector3(0.22, 0.025, 0.16), 0.008, 0.002), Vector3(0, 0.28, 0.12)),
+		PropKit.pt("fff0b0", ShapeKit.box(Vector3(0.06, 0.06, 0.135), 0.008, 0.002), Vector3(-0.07, 0.2, 0.12), Vector3.ZERO, 0.0),
+		PropKit.pt("fff0b0", ShapeKit.box(Vector3(0.06, 0.06, 0.135), 0.008, 0.002), Vector3(0.07, 0.2, 0.12), Vector3.ZERO, 0.0),
+		PropKit.pt("e8b43a", ShapeKit.sphere(0.035, -1.0, 10), Vector3(0, 0.25, -0.02)),
+		PropKit.pt("c8302a", ShapeKit.cylinder(0.0, 0.1, 0.08, 4), Vector3(0, 0.07, -0.23), Vector3(-PI / 2.0, 0, 0)),
+	]
+	wheels.call(engine, 0.42)
+	var logs := [PropKit.pt("2a5ab0", ShapeKit.box(Vector3(0.2, 0.09, 0.32), 0.01, 0.004), Vector3(0, 0.12, 0))]
+	for k in 3:
+		logs.append(PropKit.pt("8a5a34", ShapeKit.cylinder(0.035, 0.035, 0.3, 8), Vector3(-0.05 + k * 0.05, 0.19 + (k % 2) * 0.03, 0), Vector3(PI / 2.0, 0, 0)))
+	wheels.call(logs, 0.32)
+	var blocks := [PropKit.pt("f0c030", ShapeKit.box(Vector3(0.2, 0.09, 0.32), 0.01, 0.004), Vector3(0, 0.12, 0))]
+	var colours := ["c8302a", "2a5ab0", "2a8a4a", "ff8a2a"]
+	for k in 4:
+		blocks.append(PropKit.pt(colours[k], ShapeKit.box(Vector3(0.07, 0.07, 0.07), 0.01, 0.004), Vector3(-0.045 + (k % 2) * 0.09, 0.2, -0.07 + (k / 2) * 0.12), Vector3(0, k * 0.4, 0)))
+	wheels.call(blocks, 0.32)
+	var cars := [["toy_engine", engine, 0.0], ["toy_wagon_logs", logs, 0.78], ["toy_wagon_blocks", blocks, 1.46]]
+	for car: Array in cars:
+		var node := PropKit.model(car[0], car[1])
+		var actor := _actor(node, _tick_train, {"speed": 0.5, "offset": -1.6 - float(car[2])})
+		if car[0] == "toy_engine":
+			var smoke := FxTextures.particles("puff", false, _scaled(14), 1.4, 0.22)
+			smoke.local_coords = false
+			smoke.position = Vector3(0, 0.36, -0.14)
+			smoke.direction = Vector3.UP
+			smoke.spread = 20.0
+			smoke.initial_velocity_min = 0.4
+			smoke.initial_velocity_max = 0.7
+			smoke.gravity = Vector3(0, 0.3, 0)
+			smoke.color_ramp = FxTextures.gradient([Color(1, 1, 1, 0.85), Color("e8e4e0", 0.6), Color("d8d4d0", 0.0)])
+			smoke.emitting = true
+			node.add_child(smoke)
+			actor["smoke"] = smoke
+
+
+func _tick_train(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var length := _rim_length()
+	var along := fposmod(t * float(actor["speed"]) + float(actor["offset"]), length + 3.0) - 1.5
+	_place_on_rim(node, along, true, 0.0)
+	node.scale = node.scale * (1.7 / PEOPLE_SCALE)
+	node.position.y += 0.008 * sin(t * 18.0)
+	if actor.has("smoke"):
+		(actor["smoke"] as CPUParticles3D).emitting = node.visible

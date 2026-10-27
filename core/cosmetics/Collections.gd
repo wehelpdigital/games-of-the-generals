@@ -90,6 +90,8 @@ const LIST := {
 		"blurb": "Spain: an Andalusian patio of whitewash, tiles and blue pots of geraniums, orange trees round a star fountain, feria lanterns, a guitar and a fan."},
 	"world_uk": {"name": "Tea & Thatch", "color": Color("2f6a44"),
 		"blurb": "United Kingdom: a village green of thatched cottages with roses round the door, a maypole and a duck pond, plaid and chintz, afternoon tea and cricket."},
+	"world_germany": {"name": "Timber & Cuckoo Clocks", "color": Color("2a5a3a"),
+		"blurb": "Germany: a market square of half-timbered houses under steep red roofs, dark fir forests, folk-painted flowers, a cuckoo clock, pretzels and a toy train."},
 	# General looks.
 	"sakura_blossom": {"name": "Cherry Blossom", "color": Color("ff7ab0"),
 		"blurb": "Blossom gardens, paper lanterns and pink petals on the breeze."},

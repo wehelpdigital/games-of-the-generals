@@ -240,6 +240,12 @@ const STYLES := {
 		"swatch": [Color("fbf8f2"), Color("e8c060"), Color("ff9ac0")]},
 	"topper_cricket_set": {"name": "Cricket Set", "rarity": "rare", "kind": "object", "collection": "world_uk", "desc": "Three stumps and their bails on a patch of pitch, a willow bat leaning on them and a red ball in the grass.",
 		"swatch": [Color("f0d8a0"), Color("b81c2a"), Color("7ab84a")]},
+	"topper_cuckoo_clock": {"name": "Cuckoo Clock", "rarity": "epic", "kind": "object", "collection": "world_germany", "desc": "A carved wooden cuckoo clock on a plank wall: leaves and a bird on the roof, pine-cone weights and a swinging pendulum, and a cuckoo peeking from its door.",
+		"swatch": [Color("6a3a20"), Color("3a6a2a"), Color("f6eedc")]},
+	"topper_timber_house": {"name": "Timber House", "rarity": "rare", "kind": "object", "collection": "world_germany", "desc": "A little half-timbered house, each storey jutting over the last, red geraniums at every window under a steep red roof.",
+		"swatch": [Color("f6f0e2"), Color("4a2a18"), Color("b84a32")]},
+	"topper_pretzel_sign": {"name": "Pretzel Sign", "rarity": "rare", "kind": "object", "collection": "world_germany", "desc": "A wrought-iron bakery bracket with a big golden pretzel swinging from it.",
+		"swatch": [Color("2a2630"), Color("c8843a"), Color("e8b43a")]},
 }
 
 const MAX_SLOTS := 9

@@ -37,7 +37,7 @@ const SECTIONS := [
 		"Roboto Medium (the Continue with Google button), from Google Fonts under the SIL Open Font Licence 1.1.",
 		"Interface theme fonts: Abril Fatface, Alfa Slab One, Almendra, Amarante, Architects Daughter, Bangers, "
 			+ "Barlow, Berkshire Swash, Bitter, Black Ops One, Bodoni Moda, Bungee, Chonburi, Cinzel, Comfortaa, Creepster, "
-			+ "Exo 2, Gochi Hand, Gugi, Kaushan Script, Kavoon, Limelight, Lora, Ma Shan Zheng, Manrope, Orbitron, "
+			+ "Exo 2, Gochi Hand, Grenze, Gugi, Kaushan Script, Kavoon, Limelight, Lora, Ma Shan Zheng, Manrope, Orbitron, "
 			+ "Pacifico, Phudu, Pixelify Sans, Reggae One, Ruslan Display, Sansita Swashed, Share Tech Mono, Shrikhand, "
 			+ "Sniglet and Yatra One, from Google Fonts under the SIL Open Font Licence 1.1.",
 	]],

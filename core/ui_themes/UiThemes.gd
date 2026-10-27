@@ -46,7 +46,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -54,7 +54,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -1728,6 +1728,42 @@ const THEMES := {
 			"tint_top": Color("2f6a44"), "tint_top_a": 0.28, "tint_bottom": Color("fbf8f0"),
 			"tint_bottom_a": 0.72, "accent": Color("e86a8a"), "accent2": Color("2f6a44"),
 			"card": Color("fbf8f0"),
+		},
+	},
+	"fachwerk": {
+		"name": "Fachwerk",
+		"blurb": "Timber brown, geranium red and fir green.",
+		"desc": "Dark timber brown on white plaster with geranium red, fir green and a pretzel-gold accent, chunky wooden buttons and a storybook face with a hint of old lettering.",
+		"rarity": "legendary", "collection": "world_germany", "swatch": [Color("8a3a1e"), Color("fbf6ec"), Color("2a5a3a")],
+		"colors": {
+			"ink": Color("24180f"), "paper": Color("fbf6ec"), "surface": Color("fffdf6"), "muted": Color("5e4a3a"),
+			"line": Color("24180f"), "outline": Color("24180f"), "yellow": Color("f0b830"), "red": Color("b8202a"),
+			"silver": Color("ddd4c8"), "focus": Color("2a5a3a"), "glow": Color("fbf6ec"), "title": Color("fbf6ec"),
+			"title_outline": Color("5a2a14"), "page": Color("efe6d4"),
+		},
+		"buttons": {
+			"Primary": [Color("8a3a1e"), Color("ffffff")], "Secondary": [Color("2a5a3a"), Color("ffffff")],
+			"Accent": [Color("f0b830"), Color("24180f")], "Success": [Color("2f7a3a"), Color("ffffff")],
+			"Danger": [Color("a8182a"), Color("ffffff")], "Ghost": [Color("fbf6ec"), Color("24180f")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "grenze/Grenze-ExtraBold.ttf", "scale": 1.0},
+			"heading": {"path": FONTS + "bitter/Bitter-Variable.ttf", "wght": 800},
+			"body": {"path": FONTS + "bitter/Bitter-Variable.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 8, "button_border": 3, "button_line": Color("24180f"), "lip": 6,
+			"text_outline": 0, "card_radius": 12, "card_border": 3, "card_shadow": [0.45, Vector2(0, 7), 2],
+			"shadow_color": Color("5a2a14"), "row_radius": 10, "row_border": 2, "row_line": Color("e6d6bc"),
+			"bar_radius": 12, "bar_border": 3, "field_radius": 8, "field_border": 2, "pill_radius": 999,
+			"pill_border": 2, "tip_radius": 8, "title_outline": 12, "title_shadow": [0.5, 5],
+		},
+		"icons": {"fill": Color("fff6e6"), "plate": "circle", "plate_fill": Color("2a5a3a"), "plate_line": Color("f0b830")},
+		"dashboard": {
+			"label": "Fachwerk", "deco": "leaves",
+			"tint_top": Color("2a5a3a"), "tint_top_a": 0.3, "tint_bottom": Color("fbf6ec"),
+			"tint_bottom_a": 0.72, "accent": Color("8a3a1e"), "accent2": Color("2a5a3a"),
+			"card": Color("fbf6ec"),
 		},
 	},
 }

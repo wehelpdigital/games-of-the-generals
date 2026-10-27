@@ -26,6 +26,7 @@ const RECIPES := {
 	"cafe_lavender": "_cafe_lavender",
 	"azulejo_patio": "_azulejo_patio",
 	"village_green": "_village_green",
+	"timber_square": "_timber_square",
 }
 
 
@@ -2697,3 +2698,136 @@ static func _village_green(a: Arena3D) -> void:
 			a._round_tree(at, a._rng.randf_range(2.0, 2.6), bark, oak)
 	far_hills(a, [a._toon("vg_hill_a", Color("6aa04a"), 0.0), a._toon("vg_hill_b", Color("82b05a"), 0.0)], 10, 92.0, 108.0, 9.0, 14.0, true)
 	far_hills(a, [a._toon("vg_hill_c", Color("8aba62"), 0.0)], 8, 72.0, 86.0, 5.0, 8.0)
+
+
+## A half-timbered town house with its steep gable to the square (`yaw`): white plaster between dark
+## posts, rails and braces, each storey jutting a little over the one below, window boxes of red
+## geraniums, shutters, a tiled roof and a timbered gable with a little window.
+static func timber_house(a: Arena3D, at: Vector3, yaw: float, w: float, keys: Dictionary, plaster: String, shutter: String) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var d := 6.0
+	var storey := 2.2
+	var posts := [-w * 0.5 + 0.12, -w / 6.0, w / 6.0, w * 0.5 - 0.12]
+	for k in 3:
+		var jut := k * 0.3
+		var y0 := k * storey
+		var front := d * 0.5 + jut + 0.02
+		a._put(plaster if k > 0 else keys["stone"], a._box(Vector3(w, storey, d)), a._at(at, hf, hs, Vector3(0, y0 + storey * 0.5, jut)), yaw)
+		for x: float in posts:
+			a._put(keys["timber"], a._box(Vector3(0.22, storey, 0.12)), a._at(at, hf, hs, Vector3(x, y0 + storey * 0.5, front)), yaw)
+		a._put(keys["timber"], a._box(Vector3(w + 0.1, 0.24, 0.16)), a._at(at, hf, hs, Vector3(0, y0 + storey - 0.12, front + 0.01)), yaw)
+		for side: float in [-1.0, 1.0]:
+			var panel_mid := side * (w / 6.0 + w / 3.0) * 0.5 + side * 0.06
+			if k == 0:
+				a._put(keys["glass"], a._box(Vector3(w / 3.0 - 0.7, 1.2, 0.14)), a._at(at, hf, hs, Vector3(panel_mid, 1.1, front)), yaw)
+				continue
+			a._put(keys["white"], a._box(Vector3(1.0, 1.15, 0.13)), a._at(at, hf, hs, Vector3(panel_mid, y0 + 1.15, front)), yaw)
+			a._put(keys["glass"], a._box(Vector3(0.75, 0.9, 0.15)), a._at(at, hf, hs, Vector3(panel_mid, y0 + 1.15, front + 0.01)), yaw)
+			a._put(shutter, a._box(Vector3(0.36, 1.05, 0.1)), a._at(at, hf, hs, Vector3(panel_mid - side * 0.72, y0 + 1.15, front + 0.03)), yaw)
+			a._put(keys["box"], a._box(Vector3(1.0, 0.24, 0.36)), a._at(at, hf, hs, Vector3(panel_mid, y0 + 0.45, front + 0.18)), yaw)
+			a._put(keys["geranium"], ball(), a._at(at, hf, hs, Vector3(panel_mid, y0 + 0.66, front + 0.22)), yaw, Vector3(0.55, 0.25, 0.24))
+			var brace := Vector2(w / 3.0 - 0.3, storey - 0.3)
+			a._put(keys["timber"], a._box(Vector3(0.16, brace.length() * 0.42, 0.1)), a._at(at, hf, hs, Vector3(side * (w * 0.5 - 0.5), y0 + 0.5, front)), yaw, Vector3.ONE,
+				Vector3(0, 0, side * atan2(brace.x, brace.y)))
+		if k > 0:
+			a._put(keys["white"], a._box(Vector3(0.9, 1.15, 0.13)), a._at(at, hf, hs, Vector3(0, y0 + 1.15, front)), yaw)
+			a._put(keys["glass"], a._box(Vector3(0.66, 0.9, 0.15)), a._at(at, hf, hs, Vector3(0, y0 + 1.15, front + 0.01)), yaw)
+		else:
+			a._put(keys["door"], a._slab(round_arch(1.3, 1.9), 0.16), a._at(at, hf, hs, Vector3(0, 0.0, front)), yaw)
+	# The steep roof, and the timbered gable under it.
+	var top := 3.0 * storey
+	var gable_jut := 0.6
+	a._put(keys["roof"], a._slab(PackedVector2Array([Vector2(-w * 0.5 - 0.45, 0.0), Vector2(w * 0.5 + 0.45, 0.0), Vector2(0.0, 3.7)]), d + 0.9), a._at(at, hf, hs, Vector3(0, top, gable_jut)), yaw)
+	var face := (d + 0.9) * 0.5 + gable_jut + 0.02
+	a._put(plaster, a._slab(PackedVector2Array([Vector2(-w * 0.5 + 0.15, 0.0), Vector2(w * 0.5 - 0.15, 0.0), Vector2(0.0, 3.25)]), 0.1), a._at(at, hf, hs, Vector3(0, top, face)), yaw)
+	a._put(keys["timber"], a._box(Vector3(0.2, 3.0, 0.12)), a._at(at, hf, hs, Vector3(0, top + 1.5, face + 0.06)), yaw)
+	a._put(keys["timber"], a._box(Vector3(w * 0.62, 0.2, 0.12)), a._at(at, hf, hs, Vector3(0, top + 1.2, face + 0.06)), yaw)
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["timber"], a._box(Vector3(0.18, 1.5, 0.12)), a._at(at, hf, hs, Vector3(side * w * 0.2, top + 0.6, face + 0.06)), yaw, Vector3.ONE, Vector3(0, 0, -side * 0.6))
+	a._put(keys["glass"], a._box(Vector3(0.6, 0.5, 0.14)), a._at(at, hf, hs, Vector3(0, top + 2.1, face + 0.05)), yaw)
+
+
+## A little dark fir: a short trunk and three stacked tiers.
+static func fir(a: Arena3D, at: Vector3, h: float, greens: Array, trunk: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(trunk, a._cyl(0.12 * h * 0.12, 0.18 * h * 0.12, h * 0.2, 5), base + Vector3(0, h * 0.1, 0))
+	for k in 3:
+		var r := h * (0.3 - k * 0.07)
+		a._put(greens[k % greens.size()], a._cyl(0.0, r, h * 0.42, 7), base + Vector3(0, h * (0.32 + k * 0.22), 0), a._rng.randf() * TAU)
+
+
+# --- Timber Square (Germany) ----------------------------------------------------------------------
+
+static func _timber_square(a: Arena3D) -> void:
+	# A cobbled market square of half-timbered houses with steep red roofs, geranium boxes and painted
+	# shutters, an old town gate in a stone wall, a market fountain and flower and bread stalls; past
+	# the gate and over the roofs, the dark firs of the forest on rolling hills.
+	var keys := {"stone": a._toon("ts_stone", Color("c8bca8"), 0.06), "timber": a._toon("ts_timber", Color("4a2a18"), 0.03),
+		"glass": a._toon("ts_glass", Color("3a4050"), 0.0), "white": a._toon("ts_white", Color("fbf6ea"), 0.03),
+		"box": a._toon("ts_box", Color("6a4028"), 0.03), "geranium": a._toon("ts_geranium", Color("e02a30"), 0.03),
+		"door": a._toon("ts_door", Color("5a3020"), 0.0), "roof": a._toon("ts_roof", Color("b84a32"), 0.07)}
+	var plasters := [a._toon("ts_plaster", Color("f6f0e2"), 0.06), a._toon("ts_cream", Color("f2e2c0"), 0.06), a._toon("ts_peach", Color("f0d4b8"), 0.06),
+		a._toon("ts_sage", Color("dce6cc"), 0.06)]
+	var shutters := [a._toon("ts_shutter_green", Color("2f6a3a"), 0.03), a._toon("ts_shutter_red", Color("a8302a"), 0.03), a._toon("ts_shutter_blue", Color("3a5a8a"), 0.03)]
+	var n := 0
+	for at in a._ring(11, 23.0, 26.0):
+		if a._in_front(at) or at.z < -17.0:
+			continue
+		timber_house(a, at, atan2(at.x, at.z), a._rng.randf_range(6.2, 7.6), keys, plasters[n % plasters.size()], shutters[n % shutters.size()])
+		n += 1
+	# The town wall and its gate tower behind the table.
+	var wall := a._toon("ts_wall", Color("b8ac98"), 0.06)
+	for side: float in [-1.0, 1.0]:
+		a._put(wall, a._box(Vector3(26.0, 3.2, 1.6)), Vector3(side * 16.4, GROUND_Y + 1.6, -26.0))
+		a._put(keys["stone"], a._box(Vector3(26.4, 0.4, 2.0)), Vector3(side * 16.4, GROUND_Y + 3.4, -26.0))
+	var gate := Vector3(0, GROUND_Y, -26.0)
+	a._put(wall, a._box(Vector3(6.8, 5.2, 4.6)), gate + Vector3(0, 2.6, 0))
+	a._put(a._toon("ts_shade", Color("3a3438"), 0.0), a._slab(round_arch(3.0, 3.8), 0.2), gate + Vector3(0, 0, 2.32))
+	a._put(keys["stone"], a._slab(round_arch(3.6, 4.2), 0.16), gate + Vector3(0, 0, 2.3))
+	a._put(plasters[0], a._box(Vector3(7.2, 2.2, 5.0)), gate + Vector3(0, 6.3, 0))
+	for x: float in [-3.45, -1.15, 1.15, 3.45]:
+		a._put(keys["timber"], a._box(Vector3(0.22, 2.2, 0.12)), gate + Vector3(x, 6.3, 2.52))
+	a._put(keys["timber"], a._box(Vector3(7.3, 0.24, 0.16)), gate + Vector3(0, 5.3, 2.54))
+	for x: float in [-2.3, 0.0, 2.3]:
+		a._put(keys["glass"], a._box(Vector3(0.7, 0.8, 0.14)), gate + Vector3(x, 6.4, 2.53))
+	a._put(keys["roof"], a._cyl(0.0, 5.4, 3.4, 4), gate + Vector3(0, 9.1, 0), PI / 4.0)
+	a._put(a._toon("ts_gold", Color("e8b43a"), 0.03), a._sphere(0.3), gate + Vector3(0, 11.0, 0))
+	# The market fountain, and stalls of flowers and bread.
+	var fountain := Vector3(0, GROUND_Y, -14.0)
+	a._put(keys["stone"], a._cyl(2.5, 2.6, 0.8, 8), fountain + Vector3(0, 0.4, 0), PI / 8.0)
+	a._put(a._toon("ts_water", Color("6aa8c0"), 0.0), a._cyl(2.25, 2.25, 0.7, 8), fountain + Vector3(0, 0.42, 0), PI / 8.0)
+	a._put(keys["stone"], a._cyl(0.35, 0.45, 3.4, 8), fountain + Vector3(0, 2.0, 0))
+	a._put(keys["stone"], a._cyl(0.7, 0.45, 0.4, 8), fountain + Vector3(0, 3.9, 0))
+	a._put(a._toon("ts_gold", Color("e8b43a"), 0.03), a._sphere(0.45), fountain + Vector3(0, 4.5, 0))
+	for k in 4:
+		var ang := TAU * k / 4.0 + PI / 4.0
+		a._put(a._toon("ts_bronze", Color("6a8a6a"), 0.03), a._cyl(0.06, 0.1, 0.6, 5), fountain + Vector3(cos(ang) * 0.5, 2.6, sin(ang) * 0.5), 0.0, Vector3.ONE, Vector3(sin(ang) * 1.2, 0, -cos(ang) * 1.2))
+	var stall_wood := a._toon("ts_stall", Color("8a5a34"), 0.04)
+	var awnings := [a._toon("ts_awning_red", Color("c8302a"), 0.04), a._toon("ts_awning_white", Color("fbf6ea"), 0.04)]
+	var wares := [[a._toon("ts_flower_a", Color("ff6aa0"), 0.02), a._toon("ts_flower_b", Color("ffd23f"), 0.02), a._toon("ts_flower_c", Color("a06ae8"), 0.02)],
+		[a._toon("ts_bread_a", Color("c8843a"), 0.02), a._toon("ts_bread_b", Color("e0a860"), 0.02), a._toon("ts_bread_c", Color("8a5228"), 0.02)]]
+	for k in 2:
+		var at := Vector3(-16.5 if k == 0 else 16.5, 0, -7.0)
+		var yaw := atan2(at.x, at.z)
+		a._put(stall_wood, a._box(Vector3(3.6, 1.0, 1.6)), at + Vector3(0, GROUND_Y + 0.5, 0), yaw)
+		for x: float in [-1.7, 1.7]:
+			a._put(stall_wood, a._cyl(0.08, 0.08, 2.8, 5), at + Basis(Vector3.UP, yaw) * Vector3(x, 0, 0) + Vector3(0, GROUND_Y + 1.4, 0))
+		for s in 6:
+			a._put(awnings[s % 2], a._box(Vector3(0.62, 0.08, 2.0)), at + Basis(Vector3.UP, yaw) * Vector3(-1.55 + s * 0.62, 0, 0.2) + Vector3(0, GROUND_Y + 2.8, 0), yaw, Vector3.ONE, Vector3(-0.3, 0, 0))
+		for s in 9:
+			a._put(wares[k][s % 3], a._bead(0.26), at + Basis(Vector3.UP, yaw) * Vector3(-1.4 + (s % 5) * 0.7, 0, -0.3 + (s / 5) * 0.55) + Vector3(0, GROUND_Y + 1.2, 0))
+	# Firs round the town and on the hills beyond the wall.
+	var firs := [a._toon("ts_fir_a", Color("1f4a32"), 0.05), a._toon("ts_fir_b", Color("2a5a3a"), 0.05), a._toon("ts_fir_c", Color("356a44"), 0.05)]
+	var trunk := a._toon("ts_trunk", Color("5a3a24"), 0.03)
+	for at in a._ring(18, 30.0, 40.0):
+		if not a._in_front(at) and at.z > -24.0:
+			fir(a, at, a._rng.randf_range(7.0, 10.0), firs, trunk)
+	for k in 46:
+		var at := Vector3(a._rng.randf_range(-60.0, 60.0), 0, a._rng.randf_range(-32.0, -70.0))
+		if absf(at.x) < 4.0 and at.z > -36.0:
+			continue
+		fir(a, at, a._rng.randf_range(6.0, 10.0), firs, trunk)
+	var meadow := a._toon("ts_meadow", Color("7aa850"), 0.0)
+	a._put(meadow, a._box(Vector3(200.0, 0.05, 80.0)), Vector3(0, GROUND_Y + 0.02, -68.0))
+	far_hills(a, [a._toon("ts_hill_a", Color("2a5a3a"), 0.0), a._toon("ts_hill_b", Color("3a6a48"), 0.0)], 12, 80.0, 100.0, 9.0, 15.0)

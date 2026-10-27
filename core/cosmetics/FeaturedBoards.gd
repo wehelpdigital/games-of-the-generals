@@ -194,6 +194,9 @@ const BOARDS := {
 	"fb_world_uk": {"name": "Garden Party", "theme": "world_uk",
 		"arena": "village_green", "board": "board_highland_plaid", "territory": "territory_cottage_roses", "chip": "pieces_bone_china", "shape": "shape_pocket_watch", "icons": "chess", "aura": "aura_busy_bees", "glow": "glow_picket", "trail": "trail_flower_path", "kill": "kill_bowling", "ambience": "ambience_cottage_garden",
 		"toppers": ["topper_thatch_cottage", "topper_cake_stand", "topper_cricket_set"]},
+	"fb_world_germany": {"name": "Timber Town", "theme": "world_germany",
+		"arena": "timber_square", "board": "board_folk_flowers", "territory": "territory_fir_forest", "chip": "pieces_chip_carving", "shape": "shape_mushroom", "icons": "classic", "aura": "aura_clockwork", "glow": "glow_firefly_edge", "trail": "trail_cogs", "kill": "kill_jack_in_box", "ambience": "ambience_toy_railway",
+		"toppers": ["topper_cuckoo_clock", "topper_timber_house", "topper_pretzel_sign"]},
 }
 
 

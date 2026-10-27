@@ -641,6 +641,16 @@ const ARENAS := {
 		"ground": {"pattern": 2, "a": Color("7ab84a"), "b": Color("6aa840"), "c": Color("fffaf0"), "scale": 0.6},
 		"particles": "",
 	},
+	"timber_square": {
+		"name": "Timber Square", "rarity": "legendary", "collection": "world_germany",
+		"desc": "A cobbled market square of half-timbered houses with steep red roofs, geranium boxes and painted shutters, an old town gate in a stone wall, a market fountain and stalls of flowers and bread; past the gate and over the roofs, dark firs on rolling forest hills.",
+		"swatch": [Color("f6f0e2"), Color("4a2a18"), Color("b84a32")],
+		"sky": [Color("6aa8e0"), Color("f2f0e0"), Color("b8c8a0")], "ambient": Color("eef0e6"), "ambient_energy": 0.64,
+		"light": Color("fff6e8"), "light_energy": 0.24,
+		"fog": Color("e4ece0"), "fog_range": Vector2(50.0, 160.0),
+		"ground": {"pattern": 8, "a": Color("b8b0a0"), "b": Color("aca492"), "c": Color("6a645a"), "scale": 0.55},
+		"particles": "",
+	},
 }
 
 

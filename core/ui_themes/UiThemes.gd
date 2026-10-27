@@ -1188,7 +1188,7 @@ const THEMES := {
 	},
 	# --- World Cultures (WorldCultures): one theme per country ---
 	"shrine_vermilion": {
-		"name": "Vermilion Shrine",
+		"name": "Shrine Red",
 		"blurb": "Vermilion lacquer, washi cream and gold.",
 		"desc": "Vermilion lacquer and washi-paper cream with gold studs and brush-flared lettering, like a shrine gate in spring.",
 		"rarity": "legendary", "collection": "world_japan", "swatch": [Color("d8402e"), Color("fbf3e6"), Color("2b2326")],
@@ -1217,7 +1217,7 @@ const THEMES := {
 		},
 		"icons": {"fill": Color("fff6ea"), "plate": "circle", "plate_fill": Color("d8402e"), "plate_line": Color("2a1a18")},
 		"dashboard": {
-			"label": "Vermilion Shrine", "deco": "petals",
+			"label": "Shrine Red", "deco": "petals",
 			"tint_top": Color("ffd6e2"), "tint_top_a": 0.35, "tint_bottom": Color("fbf3e6"),
 			"tint_bottom_a": 0.72, "accent": Color("d8402e"), "accent2": Color("2b2326"),
 			"card": Color("fbf3e6"),
@@ -1297,7 +1297,7 @@ const THEMES := {
 		},
 	},
 	"kampung": {
-		"name": "Kampung Songket",
+		"name": "Kampung Gold",
 		"blurb": "Songket maroon, woven gold and hibiscus red.",
 		"desc": "Deep songket maroon woven with gold, river teal and hibiscus red, with round, friendly hand-painted lettering. Selamat datang!",
 		"rarity": "legendary", "collection": "world_malaysia", "swatch": [Color("8a1a2e"), Color("fdf6e8"), Color("d8a83a")],
@@ -1326,7 +1326,7 @@ const THEMES := {
 		},
 		"icons": {"fill": Color("ffe8a8"), "plate": "circle", "plate_fill": Color("8a1a2e"), "plate_line": Color("d8a83a")},
 		"dashboard": {
-			"label": "Kampung Songket", "deco": "leaves",
+			"label": "Kampung Gold", "deco": "leaves",
 			"tint_top": Color("1f7a74"), "tint_top_a": 0.3, "tint_bottom": Color("fdf6e8"),
 			"tint_bottom_a": 0.72, "accent": Color("8a1a2e"), "accent2": Color("d8a83a"),
 			"card": Color("fdf6e8"),

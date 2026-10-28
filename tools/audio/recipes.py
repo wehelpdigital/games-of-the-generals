@@ -646,6 +646,11 @@ def attribution(name):
     return f'"{title}" by {author}, {url} ({licence})'
 
 
+# The sound test's names for sounds whose file name still carries an item's old name (the file
+# names are ids and stay); every other sound is named after its file.
+LABELS = {"kill_rocket_punch": "Kill jet fist"}
+
+
 # --- Which shop item plays which sound -----------------------------------------------------------
 # Explicit entries for every item at the time of writing; KEYWORDS (matched against the slug and
 # the item name) and DEFAULTS cover items added later.
@@ -833,7 +838,7 @@ KEYWORDS = {
     "topper": [
         ["jack", "topper_spooky"], ["pumpkin", "topper_spooky"], ["treasure", "coins"], ["chest", "coins"],
         ["piggy", "coins"], ["wand", "equip_sweet"], ["boombox", "equip_digital"], ["arcade", "equip_digital"],
-        ["lava lamp", "trail_bubbles"], ["planet", "equip_space"], ["flag", "topper_flag"], ["banner", "topper_flag"], ["pennant", "topper_flag"], ["standard", "topper_flag"],
+        ["lava_lamp", "trail_bubbles"], ["planet", "equip_space"], ["flag", "topper_flag"], ["banner", "topper_flag"], ["pennant", "topper_flag"], ["standard", "topper_flag"],
         ["duck", "topper_squeak"], ["toy", "topper_squeak"], ["plush", "topper_squeak"], ["teddy", "topper_squeak"],
         ["cactus", "topper_rustle"], ["succulent", "topper_rustle"], ["bonsai", "topper_rustle"], ["sunflower", "topper_rustle"],
         ["tree", "topper_rustle"], ["flower", "topper_rustle"], ["bouquet", "topper_rustle"], ["plant", "topper_rustle"],

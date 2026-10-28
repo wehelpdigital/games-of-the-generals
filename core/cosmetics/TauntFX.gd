@@ -136,7 +136,7 @@ const STYLES := {
 		"swatch": [Color("8a5a3a"), Color("ff7a1a"), Color("ffd23f")]},
 	"meteor_shower": {"name": "Meteor Shower", "rarity": "epic", "collection": "space_opera", "desc": "A flaming rock, then two more: three smoking craters on their side.",
 		"swatch": [Color("5a4a4a"), Color("ff8a1f"), Color("fff36b")]},
-	"whack_a_mole": {"name": "Whack-a-Mole", "rarity": "epic", "collection": "toys_fun", "desc": "Three holes, cheeky moles popping in and out. Nyah nyah, can't catch us.",
+	"whack_a_mole": {"name": "Mole Bonk", "rarity": "epic", "collection": "toys_fun", "desc": "Three holes, cheeky moles popping in and out. Nyah nyah, can't catch us.",
 		"swatch": [Color("8a6440"), Color("ff8ec0"), Color("6b4a2b")]},
 	"crab_scuttle": {"name": "Crab Scuttle", "rarity": "common", "collection": "ocean_water", "desc": "A red crab scuttles back and forth across their side, snapping its claws.",
 		"swatch": [Color("e8443a"), Color("ff8a6a"), Color("8fc6ff")]},

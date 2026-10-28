@@ -43,7 +43,7 @@ const STYLES := {
 		"swatch": [Color("fffbd1"), Color("6fd3ff"), Color("3a5bff")],
 		"shape": "bolt", "colors": [Color("e8fbff"), Color("6fd3ff"), Color("3a5bff")], "additive": false,
 		"amount": 16, "lifetime": 0.3, "size": 0.46, "velocity": 0.1, "gravity": 0.0, "flicker": true},
-	"trail_rainbow": {"name": "Rainbow Road", "rarity": "legendary", "collection": "cute_candy", "desc": "A rainbow ribbon of glowing dots.",
+	"trail_rainbow": {"name": "Rainbow Trail", "rarity": "legendary", "collection": "cute_candy", "desc": "A rainbow ribbon of glowing dots.",
 		"swatch": [Color("ff4d6d"), Color("ffd23f"), Color("4dffb0"), Color("6f8bff")],
 		"shape": "dot", "colors": [Color("ffffff"), Color("ffffff"), Color("ffffff")], "additive": false,
 		"amount": 36, "lifetime": 0.8, "size": 0.26, "velocity": 0.05, "gravity": 0.0, "rainbow": true},

@@ -45,7 +45,7 @@ const ARENAS := {
 		"particles": "snow",
 	},
 	"candy_land": {
-		"name": "Candy Land", "rarity": "rare", "collection": "cute_candy", "desc": "Giant lollipops, gumdrops and a sprinkle storm.",
+		"name": "Gumdrop Kingdom", "rarity": "rare", "collection": "cute_candy", "desc": "Giant lollipops, gumdrops and a sprinkle storm.",
 		"swatch": [Color("ffd1e8"), Color("c9f5e3"), Color("ff5a8a")],
 		"sky": [Color("ff9ed2"), Color("fff0f7"), Color("ffd1e8")], "ambient": Color("ffe8f6"), "ambient_energy": 0.66,
 		"light": Color("fff4fa"), "light_energy": 0.22,
@@ -157,7 +157,7 @@ const ARENAS := {
 	},
 	"great_wave_coast": {
 		"name": "Great Wave of Kanagawa", "rarity": "legendary", "collection": "great_wave",
-		"desc": "In the style of the old woodblock print: a towering indigo wave clawing with foam, long boats in the trough and snowy Fuji far away. Your table stands on a little pier.",
+		"desc": "In the style of the old woodblock print: a towering indigo wave clawing with foam, long boats in the trough and a snowy volcano far away. Your table stands on a little pier.",
 		"swatch": [Color("1b2f6b"), Color("f3ead6"), Color("7aa6d6")],
 		"sky": [Color("b9cde0"), Color("f3ead6"), Color("e6dcc4")], "ambient": Color("f0e8d8"), "ambient_energy": 0.66,
 		"light": Color("fff4e0"), "light_energy": 0.24,
@@ -227,8 +227,8 @@ const ARENAS := {
 	},
 	"pixel_hills": {
 		"name": "Pixel Hills", "rarity": "epic", "collection": "arcade_8bit",
-		"desc": "Blocky hills, block trees, floating question blocks and coins.",
-		"swatch": [Color("4fc04a"), Color("ffb020"), Color("3a8aff")],
+		"desc": "Terraced block hills, block trees, floating gem crates and pink gem pickups.",
+		"swatch": [Color("4fc04a"), Color("27c4b4"), Color("3a8aff")],
 		"sky": [Color("3a8aff"), Color("bfe6ff"), Color("9fd8ff")], "ambient": Color("e8f4ff"), "ambient_energy": 0.66,
 		"light": Color("ffffff"), "light_energy": 0.24,
 		"ground": {"pattern": 2, "a": Color("6fd06a"), "b": Color("5fc05a"), "c": Color("ffd23f"), "scale": 0.8},

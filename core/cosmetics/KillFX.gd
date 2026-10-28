@@ -88,12 +88,12 @@ const STYLES := {
 		"swatch": [Color("c9d2de"), Color("2a2350"), Color("8b5cf6")]},
 	"kill_glitch_out": {"name": "Glitch Out", "rarity": "epic", "collection": "cyber_neon", "desc": "Scanlines, flicker, then the loser breaks into glowing pixels.",
 		"swatch": [Color("2ef6ff"), Color("ff2bd6"), Color("141a33")]},
-	"kill_rocket_punch": {"name": "Rocket Punch", "rarity": "legendary", "collection": "giant_robots", "desc": "A metal fist blasts off on jet flames. Direct hit!",
+	"kill_rocket_punch": {"name": "Jet Fist", "rarity": "legendary", "collection": "giant_robots", "desc": "A metal fist blasts off on jet flames. Direct hit!",
 		"swatch": [Color("e8eef8"), Color("2f6bd8"), Color("3a8aff")]},
 	"kill_giant_stomp": {"name": "Giant Stomp", "rarity": "legendary", "collection": "kaiju_attack", "desc": "A huge clawed foot comes down from the sky. STOMP.",
 		"swatch": [Color("5a8a3a"), Color("f4ead2"), Color("7a7a7a")]},
-	"kill_plasma_blade": {"name": "Plasma Blade", "rarity": "epic", "collection": "space_opera", "desc": "A humming blade of light swings once, bright as a star.",
-		"swatch": [Color("9cf6ff"), Color("c9d2de"), Color("2a2d40")]},
+	"kill_plasma_blade": {"name": "Plasma Blade", "rarity": "epic", "collection": "space_opera", "desc": "A curved crystal sabre in magenta and gold chops down once, bright as a star.",
+		"swatch": [Color("ff4fc8"), Color("ffc23d"), Color("5a2a7a")]},
 	"kill_laser_disc": {"name": "Laser Disc", "rarity": "rare", "collection": "synthwave", "desc": "A chrome disc with a pink neon rim spins across the board.",
 		"swatch": [Color("e8ecf5"), Color("ff4fa8"), Color("3ad6ff")]},
 	"kill_game_over": {"name": "Game Over", "rarity": "epic", "collection": "arcade_8bit", "desc": "The loser bursts into pixels under a big GAME OVER.",
@@ -102,7 +102,7 @@ const STYLES := {
 		"swatch": [Color("8a94a6"), Color("8a5a2a"), Color("ffcf3f")]},
 	"kill_steam_cannon": {"name": "Steam Cannon", "rarity": "epic", "collection": "steampunk", "desc": "A brass cannon hisses and fires a ball wrapped in steam.",
 		"swatch": [Color("c8743a"), Color("e8b850"), Color("f2ece2")]},
-	"kill_thunder_hammer": {"name": "Thunder Hammer", "rarity": "legendary", "collection": "norse_vikings", "desc": "A rune-marked hammer swings and calls lightning down.",
+	"kill_thunder_hammer": {"name": "Thunder Hammer", "rarity": "legendary", "collection": "norse_vikings", "desc": "A flared, rune-carved war hammer on a long haft swings and calls lightning down.",
 		"swatch": [Color("8a909a"), Color("7fd6ff"), Color("8a5a2a")]},
 	"kill_mummy_wrap": {"name": "Mummy Wrap", "rarity": "epic", "collection": "ancient_egypt", "desc": "Bandages spiral up and whisk the loser away in a puff of sand.",
 		"swatch": [Color("f4ead2"), Color("e8c078"), Color("ffcf3f")]},
@@ -123,7 +123,7 @@ const STYLES := {
 		"swatch": [Color("fff3b0"), Color("ff9f1c"), Color("e63946")]},
 	"kill_solar_orb": {"name": "Solar Orb", "rarity": "legendary", "collection": "anime_power", "desc": "A blazing orb swells over your chip, then slams down on the loser.",
 		"swatch": [Color("fff3b0"), Color("ff7a12"), Color("e8401c")]},
-	"kill_energy_disc": {"name": "Energy Disc", "rarity": "epic", "collection": "anime_power", "desc": "A humming saw of energy that slices clean through.",
+	"kill_energy_disc": {"name": "Energy Disc", "rarity": "epic", "collection": "anime_power", "desc": "A spinning saw of energy that slices clean through.",
 		"swatch": [Color("ffffff"), Color("ff4f8b"), Color("ffd1e3")]},
 	"kill_rapid_barrage": {"name": "Rapid Barrage", "rarity": "epic", "collection": "anime_power", "desc": "A blur of energy blasts, a hundred in a heartbeat. The last one counts.",
 		"swatch": [Color("ffffff"), Color("ffcf3f"), Color("e63946")]},
@@ -1604,19 +1604,30 @@ func _giant_stomp() -> void:
 	t.parallel().tween_property(shadow, "scale", Vector3(0.01, 1.0, 0.01), 0.35)
 
 
+## A curved, faceted crystal sabre in magenta with a winged gold crossguard, a wrapped grip and a
+## gem pommel: it chops down once and leaves a pink slash.
 func _plasma_blade() -> void:
+	# The blade's outline runs from the guard (y = 0) to the tip, curving towards +x; it stands on
+	# edge (thickness across the prop's x) and points at the loser (-z).
+	var outline := PackedVector2Array([Vector2(-0.04, 0.0), Vector2(-0.048, 0.2), Vector2(-0.046, 0.42), Vector2(-0.03, 0.6),
+		Vector2(0.0, 0.7), Vector2(0.04, 0.78), Vector2(0.032, 0.66), Vector2(0.05, 0.48), Vector2(0.054, 0.26), Vector2(0.044, 0.0)])
+	var on_edge := Basis(Vector3(0.0, 1.0, 0.0), Vector3(0.0, 0.0, -1.0), Vector3(-1.0, 0.0, 0.0))
+	var guard := PackedVector2Array([Vector2(-0.17, 0.02), Vector2(-0.12, 0.05), Vector2(0.0, 0.03), Vector2(0.12, 0.05), Vector2(0.17, 0.02),
+		Vector2(0.12, -0.035), Vector2(0.0, -0.025), Vector2(-0.12, -0.035)])
 	var blade := _prop_on_winner("plasma_blade", [
-		PropKit.pt("9cf6ff|g2.6", ShapeKit.cylinder(0.03, 0.035, 0.7, 12), Vector3(0.0, 0.0, -0.38), Vector3(PI / 2.0, 0.0, 0.0), 0.0),
-		PropKit.pt("c9d2de", ShapeKit.cylinder(0.045, 0.045, 0.2, 12), Vector3(0.0, 0.0, 0.08), Vector3(PI / 2.0, 0.0, 0.0)),
-		PropKit.pt("2a2d40", ShapeKit.torus(0.035, 0.055, 12, 5), Vector3(0.0, 0.0, -0.02), Vector3(PI / 2.0, 0.0, 0.0)),
+		ShapeKit.part("ff4fc8|g1.4", ShapeKit.prism(outline, 0.036, 0.014), Transform3D(on_edge, Vector3(0.0, 0.0, -0.03)), 0.018),
+		PropKit.pt("ffc23d", ShapeKit.prism(guard, 0.05, 0.012), Vector3(0.0, 0.0, -0.01)),
+		PropKit.pt("5a2a7a", ShapeKit.cylinder(0.026, 0.03, 0.17, 10), Vector3(0.0, 0.0, 0.1), Vector3(PI / 2.0, 0.0, 0.0)),
+		PropKit.pt("ffc23d", ShapeKit.torus(0.026, 0.038, 10, 4), Vector3(0.0, 0.0, 0.06), Vector3(PI / 2.0, 0.0, 0.0), 0.0),
+		PropKit.pt("ff4fc8|g1.2", ShapeKit.sphere(0.038, -1.0, 10), Vector3(0.0, 0.0, 0.2)),
 	], 0.34, 0.6)
 	_after(0.16, func() -> void:
 		create_tween().tween_property(blade, "rotation:x", blade.rotation.x - 1.4, 0.13).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT))
 	var across := _toward().cross(Vector3.UP).normalized()
 	_after(0.32, func() -> void:
-		_streak(-across * 0.6 + Vector3(0.0, 0.55, 0.0), across * 0.6 + Vector3(0.0, -0.05, 0.0), 0.14, Color("9cf6ff"), 0.35)
-		_flash(Color("9cf6ff"), 2.6)
-		_burst("sparkle", true, 18, 0.5, 0.2, [Color("ffffff"), Color("c8f6ff"), Color("3ad6ff")], 2.0, 3.5, Vector3(0, -3.0, 0), 0.05))
+		_streak(-across * 0.6 + Vector3(0.0, 0.55, 0.0), across * 0.6 + Vector3(0.0, -0.05, 0.0), 0.14, Color("ff8fd8"), 0.35)
+		_flash(Color("ff6fd0"), 2.4)
+		_burst("sparkle", true, 18, 0.5, 0.2, [Color("ffffff"), Color("ffd6f0"), Color("ffc23d")], 2.0, 3.5, Vector3(0, -3.0, 0), 0.05))
 
 
 func _laser_disc() -> void:
@@ -1694,11 +1705,18 @@ func _steam_cannon() -> void:
 
 
 func _thunder_hammer() -> void:
+	# A Norse war hammer: the iron head flares out to broad faces, with carved bronze bands and a
+	# glowing rune in the waist, on a long haft with a leather grip and a knob at the end.
+	var head := PackedVector2Array([Vector2(-0.17, -0.1), Vector2(-0.06, -0.055), Vector2(0.06, -0.055), Vector2(0.17, -0.1),
+		Vector2(0.17, 0.1), Vector2(0.06, 0.055), Vector2(-0.06, 0.055), Vector2(-0.17, 0.1)])
 	var hammer := _prop_on_winner("thunder_hammer", [
-		PropKit.pt("8a909a", ShapeKit.box(Vector3(0.3, 0.16, 0.16), 0.03, 0.012), Vector3(0.0, 0.32, 0.0)),
-		PropKit.pt("7fd6ff|g1.8", ShapeKit.box(Vector3(0.02, 0.1, 0.17), 0.005, 0.002), Vector3(0.0, 0.32, 0.0), Vector3.ZERO, 0.0),
-		PropKit.pt("8a5a2a", ShapeKit.cylinder(0.025, 0.03, 0.42, 10), Vector3(0.0, 0.08, 0.0)),
-		PropKit.pt("c8a070", ShapeKit.torus(0.02, 0.04, 10, 4), Vector3(0.0, -0.13, 0.0)),
+		PropKit.pt("8a909a", ShapeKit.prism(head, 0.13, 0.02), Vector3(0.0, 0.34, 0.0)),
+		PropKit.pt("c8893a", ShapeKit.box(Vector3(0.022, 0.17, 0.142), 0.006, 0.003), Vector3(0.11, 0.34, 0.0)),
+		PropKit.pt("c8893a", ShapeKit.box(Vector3(0.022, 0.17, 0.142), 0.006, 0.003), Vector3(-0.11, 0.34, 0.0)),
+		PropKit.pt("7fd6ff|g1.8", ShapeKit.box(Vector3(0.03, 0.08, 0.136), 0.005, 0.002), Vector3(0.0, 0.34, 0.0), Vector3.ZERO, 0.0),
+		PropKit.pt("8a5a2a", ShapeKit.cylinder(0.024, 0.028, 0.54, 10), Vector3(0.0, 0.05, 0.0)),
+		PropKit.pt("4a2e1a", ShapeKit.cylinder(0.032, 0.032, 0.16, 10), Vector3(0.0, -0.12, 0.0)),
+		PropKit.pt("c8893a", ShapeKit.sphere(0.036, -1.0, 10), Vector3(0.0, -0.23, 0.0)),
 	], 0.32, 0.8)
 	_after(0.2, func() -> void:
 		create_tween().tween_property(hammer, "rotation:x", hammer.rotation.x - 1.6, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN))

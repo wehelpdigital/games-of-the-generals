@@ -1478,9 +1478,7 @@ func _sleigh() -> void:
 			PropKit.pt("6a4020", ShapeKit.cylinder(0.012, 0.012, 0.12, 5), Vector3(0.08, -0.08, 0.03), Vector3(0, 0, 0.6), 0.0),
 			PropKit.pt("6a4020", ShapeKit.cylinder(0.012, 0.012, 0.12, 5), Vector3(-0.08, -0.08, -0.03), Vector3(0, 0, -0.6), 0.0),
 		]
-		if i == 0:
-			deer.append(PropKit.pt("ff3d3d|g2.0", ShapeKit.sphere(0.02, -1.0, 8), Vector3(0.2, 0.08, 0), Vector3.ZERO, 0.0))
-		var reindeer := PropKit.model("reindeer_lead" if i == 0 else "reindeer", deer)
+		var reindeer := PropKit.model("reindeer", deer)
 		reindeer.position = Vector3(0.62 + floori(i / 2.0) * 0.38, 0.22, 0.12 if i % 2 == 0 else -0.12)
 		team.add_child(reindeer)
 	var trail := FxTextures.particles("sparkle", false, _scaled(30), 0.9, 0.16)

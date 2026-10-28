@@ -128,7 +128,7 @@ const STYLES := {
 		"glow": Color("6a5acd"), "shape": "puff", "colors": [Color("3a2f6a", 0.0), Color("2a2350", 0.6), Color("1a1438", 0.0)],
 		"additive": false, "amount": 8, "lifetime": 1.6, "size": 0.36, "rise": Vector2(0.15, 0.3), "gravity": 0.0,
 		"radius": 0.42, "height": 0.05, "spin": 40.0},
-	"aura_power_core": {"name": "Power Core", "rarity": "epic", "collection": "giant_robots", "desc": "A humming cyan core ring with sparks.",
+	"aura_power_core": {"name": "Power Core", "rarity": "epic", "collection": "giant_robots", "desc": "A pulsing cyan core ring that throws sparks.",
 		"swatch": [Color("ffffff"), Color("aef9ff"), Color("3ad6ff")],
 		"glow": Color("3ad6ff"), "ring_shape": "ring", "ring_boost": 2.0, "shape": "sparkle", "colors": [Color("ffffff"), Color("aef9ff"), Color("3ad6ff")],
 		"additive": true, "amount": 6, "lifetime": 0.8, "size": 0.16, "rise": Vector2(0.2, 0.5), "gravity": 0.0,

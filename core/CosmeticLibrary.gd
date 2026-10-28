@@ -86,7 +86,7 @@ const BOARD_THEMES := {
 		"divider": Color("2ef6ff"), "glow": 1.6, "tile_pattern": "panel",
 	},
 	"board_candy": {
-		"name": "Candy Land", "rarity": "common", "collection": "cute_candy", "desc": "Bubblegum and mint squares, lemon centre stripe.",
+		"name": "Sweet Squares", "rarity": "common", "collection": "cute_candy", "desc": "Bubblegum and mint squares, lemon centre stripe.",
 		"swatch": [Color("ff7ab6"), Color("ffd1ea"), Color("c9f5e8"), Color("ffe14d")],
 		"frame": Color("ff7ab6"), "bed": Color("ffffff"), "tile_a": Color("ffd6ec"), "tile_b": Color("c9f5e8"),
 		"divider": Color("ffe14d"), "glow": 0.0,
@@ -1840,7 +1840,7 @@ const PIECE_SKINS := {
 			"pattern": "swirl", "pattern_colors": [Color("2a5ad6"), Color("e8344e"), Color("1d8a5a")]},
 	},
 	"pieces_lava_lamp": {
-		"name": "Lava Lamp", "rarity": "epic", "collection": "synthwave", "desc": "Glowing blobs drifting through coloured liquid on chrome stands.",
+		"name": "Groovy Lamp", "rarity": "epic", "collection": "synthwave", "desc": "Glowing blobs drifting through coloured liquid on chrome stands.",
 		"swatch": [Color("ffd23f"), Color("ff3d7f"), Color("3a1a6a"), Color("ff6ad6")],
 		"white": {"body": Color("ffd23f"), "base": Color("c8ccd8"), "ink": Color("ff3d7f"), "label": Color("5a1a3a"), "label_outline": Color("ffffff"), "shine": 0.8,
 			"pattern": "blobs", "pattern_colors": [Color("ff3d7f")], "glow_slots": [1], "glow_energy": 0.9},

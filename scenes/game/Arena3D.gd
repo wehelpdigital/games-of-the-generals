@@ -586,7 +586,7 @@ func _decor_deep_space() -> void:
 func _decor_great_wave_coast() -> void:
 	# In the style of Hokusai's woodblock print: a towering wave on the left curling over to the
 	# right in bands of indigo with pale printed lines, foam claws along its lip, smaller swells,
-	# long boats in the trough and snowy Fuji small in the distance. The table stands on a pier.
+	# long boats in the trough and a snowy volcano small in the distance. The table stands on a pier.
 	var deep := _toon("gw_deep", Color("1b2f6b"), 0.07)
 	var mid := _toon("gw_mid", Color("2f5a9e"), 0.07)
 	var light := _toon("gw_light", Color("7aa6d6"), 0.06)
@@ -614,7 +614,7 @@ func _decor_great_wave_coast() -> void:
 		for k in 8:
 			var off := Vector3(-3.5 + k * 1.0, 0.0, 0.0).rotated(Vector3.FORWARD, -tilt.z)
 			_put(rower, _sphere(0.34), at + off + Vector3(0, 0.5, 0), 0.0, Vector3(1.0, 0.8, 1.0))
-	# Fuji: small, snowy and far off, seen through the trough.
+	# The volcano: small, snowy and far off, seen through the trough.
 	_put(_toon("gw_peak", Color("3e5a8e"), 0.06), _cyl(0.0, 9.0, 6.6, 12), Vector3(6.0, GROUND_Y + 3.3, -78.0))
 	_put(_toon("gw_snow", Color("ffffff"), 0.05), _cyl(0.0, 3.4, 2.5, 12), Vector3(6.0, GROUND_Y + 5.4, -78.0))
 	# Pale printed clouds and a small vermilion seal of a sun.
@@ -941,14 +941,15 @@ func _decor_synthwave_sunset() -> void:
 
 
 func _decor_pixel_hills() -> void:
-	# Everything is made of blocks: stepped hills, block trees, block clouds and floating ? blocks.
-	var grass := _toon("px_grass", Color("4fc04a"), 0.05)
-	var dirt := _toon("px_dirt", Color("b8743a"), 0.05)
+	# Everything is made of blocks: two-tone terraced hills, block trees, block clouds, floating gem
+	# crates with a plus mark and pink gem pickups.
+	var grass := _toon("px_grass", Color("6fd06a"), 0.05)
+	var turf := _toon("px_turf", Color("2f9a5a"), 0.05)
 	for at in _ring(10, 22.0, 32.0):
 		var steps := 2 + _rng.randi() % 3
 		for k in steps:
 			var w := 8.0 - k * 2.0
-			_put(dirt, _box(Vector3(w, 1.6, w)), at + Vector3(0, GROUND_Y + 0.8 + k * 1.6, 0))
+			_put(turf, _box(Vector3(w, 1.6, w)), at + Vector3(0, GROUND_Y + 0.8 + k * 1.6, 0))
 			_put(grass, _box(Vector3(w + 0.1, 0.4, w + 0.1)), at + Vector3(0, GROUND_Y + 1.5 + k * 1.6, 0))
 	var trunk := _toon("px_trunk", Color("8a4a1e"), 0.04)
 	var leaves := _toon("px_leaves", Color("2f9a3a"), 0.05)
@@ -961,14 +962,26 @@ func _decor_pixel_hills() -> void:
 		var at := Vector3(-30.0 + i * 10.0, 14.0 + (i % 3) * 2.0, -30.0 - (i % 2) * 8.0)
 		_put(cloud, _box(Vector3(4.0, 1.2, 1.6)), at)
 		_put(cloud, _box(Vector3(2.0, 1.0, 1.6)), at + Vector3(0, 1.0, 0))
-	var block := _toon("px_block", Color("ffb020"), 0.05)
-	var mark := _toon("px_mark", Color("8a4a1e"), 0.0)
+	# Gem crates: teal blocks with violet corner studs and a glowing violet plus on every side.
+	var crate := _toon("px_crate", Color("27c4b4"), 0.05)
+	var stud := _toon("px_stud", Color("7b4fe0"), 0.03)
+	var plus := _glow("px_plus", Color("c9a8ff"), 1.3)
 	for at in _ring(6, 13.0, 15.0):
-		_put(block, _box(Vector3(1.0, 1.0, 1.0)), at + Vector3(0, GROUND_Y + 4.5, 0))
-		_put(mark, _box(Vector3(0.3, 0.45, 1.02)), at + Vector3(0, GROUND_Y + 4.55, 0))
-	var coin := _glow("px_coin", Color("ffd23f"), 1.4)
+		var c := at + Vector3(0, GROUND_Y + 4.5, 0)
+		_put(crate, _box(Vector3(1.0, 1.0, 1.0)), c)
+		for corner: Vector3 in [Vector3(1, 1, 1), Vector3(-1, 1, 1), Vector3(1, 1, -1), Vector3(-1, 1, -1),
+				Vector3(1, -1, 1), Vector3(-1, -1, 1), Vector3(1, -1, -1), Vector3(-1, -1, -1)]:
+			_put(stud, _box(Vector3(0.24, 0.24, 0.24)), c + corner * 0.45)
+		_put(plus, _box(Vector3(0.5, 0.14, 1.04)), c)
+		_put(plus, _box(Vector3(0.14, 0.5, 1.04)), c)
+		_put(plus, _box(Vector3(1.04, 0.14, 0.5)), c)
+		_put(plus, _box(Vector3(1.04, 0.5, 0.14)), c)
+	# Gem pickups: little pink octahedra (two four-sided pyramids), turned 45 degrees.
+	var gem := _glow("px_gem", Color("ff6fb8"), 1.3)
 	for at in _ring(12, 9.0, 12.0):
-		_put(coin, _cyl(0.35, 0.35, 0.12, 10), at + Vector3(0, GROUND_Y + 1.6, 0), 0.0, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+		var g := at + Vector3(0, GROUND_Y + 1.6, 0)
+		_put(gem, _cyl(0.0, 0.3, 0.36, 4), g + Vector3(0, 0.18, 0), PI / 4.0)
+		_put(gem, _cyl(0.3, 0.0, 0.36, 4), g - Vector3(0, 0.18, 0), PI / 4.0)
 
 
 func _decor_frontier_town() -> void:

@@ -62,7 +62,7 @@ const STYLES := {
 	"clip_dragon_breath": {"name": "Dragon Breath", "rarity": "legendary", "act": "dragon_breath", "sound": "kill_dragon_breath", "lead": 0.4,
 		"desc": "A little dragon pops out and toasts the loser.", "swatch": [Color("27c98f"), Color("ff7a12")], "collection": "fantasy_kingdom"},
 	"clip_shark_bite": {"name": "Shark Bite", "rarity": "epic", "act": "shark_bite", "sound": "kill_wave_crash", "lead": 0.3,
-		"desc": "Dun-dun... dun-dun... CHOMP!", "swatch": [Color("6c8ba8"), Color("2a63d8")], "collection": "ocean_water"},
+		"desc": "A fin circles closer... closer... CHOMP!", "swatch": [Color("6c8ba8"), Color("2a63d8")], "collection": "ocean_water"},
 	"clip_dino_stomp": {"name": "Dino Stomp", "rarity": "epic", "act": "dino_stomp", "sound": "kill_giant_stomp", "lead": 0.3,
 		"desc": "A giant claw foot comes down from the sky. STOMP!", "swatch": [Color("27c98f"), Color("8a5a2b")], "collection": "kaiju_attack"},
 	# Silly
@@ -127,7 +127,7 @@ const STYLES := {
 	"clip_cyclone_kick": {"name": "Cyclone Kick", "rarity": "rare", "act": "cyclone_kick", "sound": "kill_tornado", "lead": 0.5,
 		"desc": "A spinning whirlwind of hits. Round and round and OUT.", "swatch": [Color("2f6bd8"), Color("9fe3ff")], "collection": "anime_power"},
 	"clip_energy_disc": {"name": "Energy Disc", "rarity": "epic", "act": "energy_disc", "sound": "kill_laser_disc", "lead": 0.5,
-		"desc": "A humming saw of pure energy that slices clean through.", "swatch": [Color("ff4f8b"), Color("ffd1e3")], "collection": "anime_power"},
+		"desc": "A spinning saw of pure energy that slices clean through.", "swatch": [Color("ff4f8b"), Color("ffd1e3")], "collection": "anime_power"},
 	"clip_storm_strike": {"name": "Storm Strike", "rarity": "epic", "act": "storm_strike", "sound": "kill_plasma_blade", "lead": 0.5,
 		"charge": "trail_electric", "desc": "Crackling power gathered in one strike, straight through the loser.",
 		"swatch": [Color("8b5cf6"), Color("fff3b0")], "collection": "anime_power"},

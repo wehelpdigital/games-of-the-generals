@@ -79,7 +79,7 @@ const STYLES := {
 		"desc": "Yee-haw! Cowboy hats fly into the air as a tumbleweed rolls on by.",
 		"swatch": [Color("c0641e"), Color("8a5a2a"), Color("e8c98a")]},
 	"finale_high_score": {"name": "High Score", "rarity": "rare", "collection": "arcade_8bit", "act": "highscore",
-		"desc": "HIGH SCORE! Your pieces jump in chunky pixel steps as 1UPs and coins pop out.",
+		"desc": "HIGH SCORE! Your pieces jump in chunky pixel steps as BONUS! tags pop up in a shower of pixel confetti.",
 		"swatch": [Color("1fae6a"), Color("ffd23f"), Color("1d1736")]},
 	"finale_laurel": {"name": "Laurel Crown", "rarity": "rare", "collection": "greek_gods", "act": "laurel",
 		"desc": "A giant laurel wreath descends over your army as leaves drift down from on high.",
@@ -1039,7 +1039,7 @@ func _act_highscore() -> void:
 		blink.tween_interval(0.2)
 	for k in 5:
 		var piece: Piece3D = _pieces[(k * 3 + 1) % _pieces.size()]
-		var up := _label("1UP", Color("ffd23f"), Color("1d1736"), 0.3)
+		var up := _label("BONUS!", Color("ffd23f"), Color("1d1736"), 0.3)
 		up.position = Vector3(piece.position.x, 1.0, piece.position.z)
 		_face(up)
 		add_child(up)

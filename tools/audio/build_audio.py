@@ -327,6 +327,7 @@ def write_index():
     music = {n: f"res://assets/audio/music/{n}.ogg" for n in recipes.MUSIC}
     labels = {n: label_of(n) for n in list(recipes.SFX) + list(recipes.LOOPS)}
     labels.update({n: spec[2] for n, spec in recipes.MUSIC.items()})
+    labels.update(recipes.LABELS)
     groups = {g: names for g, names in recipes.GROUPS}
     themes = {n: {"title": t, "author": a, "licence": lic, "url": u, "credit": recipes.attribution(n)}
               for n, (t, a, lic, u) in recipes.THEME_SOURCES.items()}

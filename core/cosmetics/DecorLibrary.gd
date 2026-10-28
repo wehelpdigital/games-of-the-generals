@@ -244,7 +244,7 @@ const STYLES := {
 	"decor_ufo_lamp": {"name": "UFO Lamp", "rarity": "rare", "collection": "space_opera", "r": 0.34,
 		"desc": "A saucer with a glowing beam. Take me to your General.", "swatch": [Color("c7d0db"), Color("8fffd8"), Color("8b5cf6")]},
 	"decor_mecha_bust": {"name": "Mecha Bust", "rarity": "epic", "collection": "giant_robots", "r": 0.34,
-		"desc": "A hero robot's helmet on a plinth.", "swatch": [Color("e8eef8"), Color("2f6bd8"), Color("ffd23f")]},
+		"desc": "An orange robot helmet with a swept fin and a green visor, on a plinth.", "swatch": [Color("ff8a2a"), Color("4a505c"), Color("2fd25a")]},
 	# Lights
 	"decor_oil_lantern": {"name": "Oil Lantern", "rarity": "common", "collection": "classics", "r": 0.24,
 		"desc": "A warm flame in a glass chimney.", "swatch": [Color("b77a45"), Color("ffcf3f"), Color("1d1736")]},
@@ -1966,16 +1966,21 @@ static func _ufo_lamp() -> Dictionary:
 	], "anim": {"kind": "bob", "speed": 1.4, "amount": 0.03}}]}
 
 
+## Our own robot: an orange helmet with a green visor in a graphite band, round ear pods and one
+## swept-back fin on top, over a graphite collar.
 static func _mecha_bust() -> Dictionary:
-	var white := _c("e8eef8", 0.5)
-	var blue := _c("2f6bd8", 0.5)
+	var orange := _c("ff8a2a", 0.5)
+	var graphite := _c("4a505c", 0.4)
+	var fin := PackedVector2Array([Vector2(0.09, 0.0), Vector2(-0.07, 0.0), Vector2(-0.13, 0.14), Vector2(-0.02, 0.06)])
 	return {"parts": [
-		_box(_c("1d1736", 0.3), Vector3(0.3, 0.12, 0.3), Vector3.ZERO, Basis.IDENTITY, 0.02),
-		_box(blue, Vector3(0.36, 0.14, 0.24), Vector3(0, 0.12, 0), Basis.IDENTITY, 0.04),
-		_box(white, Vector3(0.22, 0.2, 0.22), Vector3(0, 0.26, 0), Basis.IDENTITY, 0.06),
-		_box(_glow("3ad6ff", 1.8), Vector3(0.16, 0.04, 0.01), Vector3(0, 0.36, 0.11), Basis.IDENTITY, 0.0, 0.0),
-		_box(_c("e8344e", 0.5), Vector3(0.06, 0.05, 0.03), Vector3(0, 0.27, 0.12), Basis.IDENTITY, 0.01),
-		_p(_c("ffd23f", 0.6), ShapeKit.prism(PackedVector2Array([Vector2(-0.16, 0), Vector2(0, 0.04), Vector2(0.16, 0), Vector2(0.18, 0.12), Vector2(0, 0.06), Vector2(-0.18, 0.12)]), 0.02, 0.005), Vector3(0, 0.44, 0.08)),
+		_box(_c("2a2d36", 0.3), Vector3(0.3, 0.12, 0.3), Vector3.ZERO, Basis.IDENTITY, 0.02),
+		_box(graphite, Vector3(0.36, 0.14, 0.24), Vector3(0, 0.12, 0), Basis.IDENTITY, 0.04),
+		_box(orange, Vector3(0.22, 0.2, 0.22), Vector3(0, 0.26, 0), Basis.IDENTITY, 0.07),
+		_box(graphite, Vector3(0.2, 0.08, 0.02), Vector3(0, 0.3, 0.105), Basis.IDENTITY, 0.02),
+		_box(_glow("2fd25a", 0.8), Vector3(0.16, 0.04, 0.01), Vector3(0, 0.32, 0.117), Basis.IDENTITY, 0.0, 0.0),
+		_p(graphite, ShapeKit.cylinder(0.045, 0.045, 0.04, 14), Vector3(0.125, 0.35, 0), _rot(Vector3.BACK, PI / 2.0)),
+		_p(graphite, ShapeKit.cylinder(0.045, 0.045, 0.04, 14), Vector3(-0.125, 0.35, 0), _rot(Vector3.BACK, PI / 2.0)),
+		_p(_c("d9541a", 0.6), ShapeKit.prism(fin, 0.02, 0.005), Vector3(0, 0.455, 0), _rot(Vector3.UP, -PI / 2.0)),
 	]}
 
 

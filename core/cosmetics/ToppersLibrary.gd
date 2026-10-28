@@ -57,7 +57,7 @@ const STYLES := {
 		"swatch": [Color("ffffff"), Color("e8344e"), Color("ffd54a")]},
 	"topper_snow_globe": {"name": "Snow Globe", "rarity": "epic", "collection": "ice_snow", "kind": "object", "desc": "A tiny winter forest with snow that never stops falling.",
 		"swatch": [Color("dff4ff"), Color("2f8f4a"), Color("c8342d")]},
-	"topper_lava_lamp": {"name": "Lava Lamp", "rarity": "epic", "collection": "synthwave", "kind": "object", "desc": "Groovy blobs drift up and down. Very chill. Very strategic.",
+	"topper_lava_lamp": {"name": "Groovy Lamp", "rarity": "epic", "collection": "synthwave", "kind": "object", "desc": "Glowing wax blobs drift up and down. Very chill. Very strategic.",
 		"swatch": [Color("ff6a1a"), Color("8b5cf6"), Color("c7d0db")]},
 	"topper_coffee_mug": {"name": "Coffee Mug", "rarity": "common", "collection": "classics", "kind": "object", "desc": "Steaming hot fuel for long matches.",
 		"swatch": [Color("27c98f"), Color("6b3e22"), Color("ffffff")]},
@@ -112,7 +112,7 @@ const STYLES := {
 	"topper_holo_cat": {"name": "Holo Cat", "rarity": "epic", "kind": "object", "collection": "cyber_neon", "desc": "A see-through hologram cat hovering over its projector.",
 		"swatch": [Color("6ff6ff"), Color("ff2bd6"), Color("1b2447")]},
 	"topper_mini_mecha": {"name": "Mini Mecha", "rarity": "epic", "kind": "object", "collection": "giant_robots", "desc": "A pocket-sized battle robot that scans the board, left and right.",
-		"swatch": [Color("e8eef8"), Color("2f6bd8"), Color("ff3d4a")]},
+		"swatch": [Color("ff8a2a"), Color("4a505c"), Color("2fd25a")]},
 	"topper_kaiju_plush": {"name": "Kaiju Plush", "rarity": "rare", "kind": "object", "collection": "kaiju_attack", "desc": "A soft purple monster with tiny horns. It rocks when it's happy.",
 		"swatch": [Color("8a5cff"), Color("ffd1ea"), Color("fff4dc")]},
 	"topper_ringed_planet": {"name": "Ringed Planet", "rarity": "rare", "kind": "object", "collection": "space_opera", "desc": "A desk model of a far-off world, turning on its stand.",
@@ -1737,23 +1737,25 @@ static func _holo_cat() -> Dictionary:
 	return {"parts": base, "anims": [{"at": Vector3(0, 0.12, 0), "parts": cat, "anim": {"kind": "float", "amount": 0.03, "speed": 2.0}}]}
 
 
+## Orange and graphite, with a green visor, a green chest light and a round-tipped antenna.
 static func _mini_mecha() -> Dictionary:
-	var white := _c("e8eef8", 0.6)
-	var blue := _c("2f6bd8", 0.5)
+	var orange := _c("ff8a2a", 0.5)
+	var graphite := _c("4a505c", 0.4)
 	var body := [
-		_p(blue, ShapeKit.box(Vector3(0.08, 0.18, 0.1), 0.02, 0.008), Vector3(0.06, 0.09, 0)),
-		_p(blue, ShapeKit.box(Vector3(0.08, 0.18, 0.1), 0.02, 0.008), Vector3(-0.06, 0.09, 0)),
-		_p(white, ShapeKit.box(Vector3(0.26, 0.2, 0.16), 0.03, 0.01), Vector3(0, 0.28, 0)),
-		_p(_c("ff3d4a", 0.4), ShapeKit.box(Vector3(0.1, 0.06, 0.02), 0.01, 0.004), Vector3(0, 0.28, 0.085), Basis.IDENTITY, 0.0),
-		_p(white, ShapeKit.box(Vector3(0.1, 0.1, 0.12), 0.02, 0.008), Vector3(0.18, 0.34, 0)),
-		_p(white, ShapeKit.box(Vector3(0.1, 0.1, 0.12), 0.02, 0.008), Vector3(-0.18, 0.34, 0)),
-		_p(blue, ShapeKit.box(Vector3(0.06, 0.16, 0.06), 0.02, 0.008), Vector3(0.18, 0.22, 0)),
-		_p(blue, ShapeKit.box(Vector3(0.06, 0.16, 0.06), 0.02, 0.008), Vector3(-0.18, 0.22, 0)),
+		_p(graphite, ShapeKit.box(Vector3(0.08, 0.18, 0.1), 0.02, 0.008), Vector3(0.06, 0.09, 0)),
+		_p(graphite, ShapeKit.box(Vector3(0.08, 0.18, 0.1), 0.02, 0.008), Vector3(-0.06, 0.09, 0)),
+		_p(orange, ShapeKit.box(Vector3(0.26, 0.2, 0.16), 0.03, 0.01), Vector3(0, 0.28, 0)),
+		_p(_c("2fd25a", 0.3, 0.7), ShapeKit.cylinder(0.032, 0.032, 0.02, 14), Vector3(0, 0.29, 0.085), _tilt(Vector3.RIGHT, PI / 2.0), 0.0),
+		_p(graphite, ShapeKit.box(Vector3(0.1, 0.1, 0.12), 0.02, 0.008), Vector3(0.18, 0.34, 0)),
+		_p(graphite, ShapeKit.box(Vector3(0.1, 0.1, 0.12), 0.02, 0.008), Vector3(-0.18, 0.34, 0)),
+		_p(orange, ShapeKit.box(Vector3(0.06, 0.16, 0.06), 0.02, 0.008), Vector3(0.18, 0.22, 0)),
+		_p(orange, ShapeKit.box(Vector3(0.06, 0.16, 0.06), 0.02, 0.008), Vector3(-0.18, 0.22, 0)),
 	]
 	var head := [
-		_p(white, ShapeKit.box(Vector3(0.12, 0.1, 0.12), 0.02, 0.008), Vector3(0, 0.05, 0)),
-		_p(_c("3ad6ff", 0.3, 2.0), ShapeKit.box(Vector3(0.09, 0.025, 0.02), 0.005, 0.002), Vector3(0, 0.06, 0.06), Basis.IDENTITY, 0.0),
-		_p(_c("ffb020", 0.4), ShapeKit.box(Vector3(0.02, 0.06, 0.02), 0.005, 0.002), Vector3(0, 0.12, 0.0)),
+		_p(orange, ShapeKit.box(Vector3(0.12, 0.1, 0.12), 0.03, 0.008), Vector3(0, 0.05, 0)),
+		_p(_c("2fd25a", 0.3, 0.8), ShapeKit.box(Vector3(0.09, 0.025, 0.02), 0.005, 0.002), Vector3(0, 0.06, 0.06), Basis.IDENTITY, 0.0),
+		_p(graphite, ShapeKit.cylinder(0.008, 0.008, 0.06, 6), Vector3(0, 0.13, 0.0)),
+		_p(_c("2fd25a", 0.3, 0.7), ShapeKit.sphere(0.02, -1.0, 10), Vector3(0, 0.17, 0.0)),
 	]
 	return {"parts": body, "anims": [{"at": Vector3(0, 0.38, 0), "parts": head, "anim": {"kind": "turn", "amount": 0.6, "speed": 0.8}}]}
 

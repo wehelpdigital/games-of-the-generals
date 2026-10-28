@@ -24,7 +24,7 @@ const LIST := {
 	"cyber_neon": {"name": "Neon Cyber City", "color": Color("d62bb8"),
 		"blurb": "Rain-soaked neon streets, holograms, data streams and glitches."},
 	"giant_robots": {"name": "Giant Robots", "color": Color("2f6bd8"),
-		"blurb": "Hangar bays, armour plating, thrusters and the rocket punch."},
+		"blurb": "Hangar bays, armour plating, thrusters and the jet fist."},
 	"kaiju_attack": {"name": "Kaiju Attack", "color": Color("e8541c"),
 		"blurb": "A giant shadow stomps across the city skyline. Hold the line!"},
 	"space_opera": {"name": "Space Opera", "color": Color("5a3cd6"),

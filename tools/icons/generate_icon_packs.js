@@ -6,7 +6,7 @@
 // Every pack keeps the game readable: the medallion colour/shape still tells the rank group, and
 // the number of marks still counts the rank (5–1 for generals, 3–1 for field and company officers,
 // 3 or 1 for enlisted). All shapes are drawn from scratch here; themes use generic motifs only
-// (sakura, fans, shuriken; planets and deltas; crowns and towers; neon glyphs; sweets; skulls and
+// (sakura, fans, shuriken; planets and rockets; crowns and towers; neon glyphs; sweets; skulls and
 // anchors), never anything from an existing franchise.
 
 const fs = require('fs');
@@ -109,7 +109,7 @@ function monMedal(c, e) {
     `<circle cx="128" cy="128" r="93" fill="none" stroke="${INK}" stroke-width="2.5" opacity="0.45"/>` + gloss(0.14);
 }
 
-// Space Fleet: hexagonal insignia plate with corner rivets.
+// Orbit Corps: hexagonal insignia plate with corner rivets.
 function hexMedal(c, e, ring) {
   const outer = [];
   const inner = [];
@@ -258,7 +258,7 @@ const samurai = {
   mystery: () => mysteryMark(GOLD),
 };
 
-// --- Pack: Space Fleet --------------------------------------------------------------------------
+// --- Pack: Orbit Corps --------------------------------------------------------------------------
 
 function sparkle(cx, cy, r) {
   return faceted(cx, cy, starPoints(cx, cy, r, 4, 0.3), GOLD, lw(r)) + circ(cx + r * 0.62, cy - r * 0.62, r * 0.13, '#ffffff', 0);
@@ -281,13 +281,21 @@ function planet(cx, cy, r) {
     ring(INK, r * 0.3, true) + ring(GOLD.mid, r * 0.15, true);
 }
 
-function delta(cx, cy, r) {
-  const tip = [cx, cy - r];
-  const right = [cx + r * 0.82, cy + r * 0.72];
-  const notch = [cx, cy + r * 0.32];
-  const left = [cx - r * 0.82, cy + r * 0.72];
-  return fill(P([tip, notch, left]), SILVER.light) + fill(P([tip, right, notch]), SILVER.dark) +
-    ink(P([tip, right, notch, left]), lw(r)) + circ(cx, cy, r * 0.12, '#3fe0ff', lw(r) * 0.4);
+// A little toy rocket: rounded nose, coral fins, a porthole and an orange flame.
+function rocketMark(cx, cy, r) {
+  const w = r * 0.36;
+  const top = cy - r * 0.95;
+  const tail = cy + r * 0.5;
+  const body = `M${fmt(cx)} ${fmt(top)} C${fmt(cx + w * 1.3)} ${fmt(cy - r * 0.55)} ${fmt(cx + w * 1.05)} ${fmt(cy + r * 0.15)} ${fmt(cx + w * 0.8)} ${fmt(tail)}` +
+    ` L${fmt(cx - w * 0.8)} ${fmt(tail)} C${fmt(cx - w * 1.05)} ${fmt(cy + r * 0.15)} ${fmt(cx - w * 1.3)} ${fmt(cy - r * 0.55)} ${fmt(cx)} ${fmt(top)} Z`;
+  const shade = `M${fmt(cx)} ${fmt(top)} C${fmt(cx + w * 1.3)} ${fmt(cy - r * 0.55)} ${fmt(cx + w * 1.05)} ${fmt(cy + r * 0.15)} ${fmt(cx + w * 0.8)} ${fmt(tail)}` +
+    ` L${fmt(cx)} ${fmt(tail)} Z`;
+  const fin = (s) => P([[cx + s * w * 0.8, cy - r * 0.02], [cx + s * w * 1.75, cy + r * 0.62], [cx + s * w * 0.7, tail]]);
+  const flame = P([[cx - w * 0.5, tail], [cx, cy + r * 0.95], [cx + w * 0.5, tail]]);
+  return shape(fin(-1), '#ff5a5f', lw(r) * 0.8) + shape(fin(1), '#ff5a5f', lw(r) * 0.8) +
+    shape(flame, '#ffb03a', lw(r) * 0.7) + fill(P([[cx - w * 0.24, tail], [cx, cy + r * 0.78], [cx + w * 0.24, tail]]), '#fff1b0') +
+    fill(body, SILVER.light) + fill(shade, SILVER.dark, 'opacity="0.55"') + ink(body, lw(r)) +
+    circ(cx, cy - r * 0.22, r * 0.17, '#3fe0ff', lw(r) * 0.45);
 }
 
 function energyBar(cx, cy, w, h) {
@@ -311,14 +319,14 @@ function moonFlag() {
 }
 
 const space = {
-  name: 'Space Fleet', rarity: 'epic',
+  name: 'Orbit Corps', rarity: 'epic',
   tiers: {
     general: ['#6c4ff0', '#1d1150'], field: ['#e0476a', '#5e0f24'], company: ['#2bb3c0', '#0b4a52'],
     enlisted: ['#7f8fae', '#262e42'], spy: ['#3a3f5c', '#0b0d17'], flag: ['#eef4ff', '#b6c6e6'], unknown: ['#8b84a8', '#3a3552'],
   },
   medal: (t) => hexMedal(t[0], t[1], t[0]),
   area: { s: 0.98, dx: 0, dy: 0 },
-  general: sparkle, field: planet, company: delta,
+  general: sparkle, field: planet, company: rocketMark,
   enlisted: (cx, cy, big) => energyBar(cx, cy, big ? 156 : 138, big ? 38 : 26),
   spy: astroHelmet,
   flag: moonFlag,
@@ -402,7 +410,7 @@ const neon = {
   mystery: () => neonPath(HOOK, NEON.unknown, 9) + circ(128, 190, 9, NEON.unknown, 0),
 };
 
-// --- Pack: Candy Land ---------------------------------------------------------------------------
+// --- Pack: Sweet Treats -------------------------------------------------------------------------
 
 function heart(cx, cy, r) {
   const d = `M${fmt(cx)} ${fmt(cy + r * 0.8)} C${fmt(cx - r * 1.3)} ${fmt(cy)} ${fmt(cx - r * 0.75)} ${fmt(cy - r * 1.05)} ${fmt(cx)} ${fmt(cy - r * 0.42)} ` +
@@ -468,7 +476,7 @@ function caneFlag() {
 }
 
 const candy = {
-  name: 'Candy Land', rarity: 'rare',
+  name: 'Sweet Treats', rarity: 'rare',
   tiers: {
     general: ['#ff8ec0', '#d13a7c'], field: ['#7de8c8', '#1d9a76'], company: ['#9dbcff', '#3d5fd6'],
     enlisted: ['#ffe68a', '#eba21e'], spy: ['#6a5680', '#221a2b'], flag: ['#fff6e4', '#f3d39f'], unknown: ['#c9c2dd', '#6f6890'],
@@ -974,7 +982,7 @@ const packsFromGlyphs = {
     medal: (t) => circleMedal(t[0], t[1], '#ffc93c'), area: { s: 0.96, dx: 0, dy: 0 },
     general: ankh, field: mark('lorc/scarab-beetle', PAINT.gold, 2.1), company: pyramid,
     enlisted: barSet(GOLD, '#2f6fd0'),
-    spy: () => glyph('delapouite/anubis', 128, 126, 172, PAINT.gold),
+    spy: () => glyph('delapouite/cobra', 128, 128, 172, PAINT.gold),
     flag: () => glyph('delapouite/egyptian-sphinx', 128, 130, 178, PAINT.gold),
     mystery: () => mysteryMark(GOLD),
   },

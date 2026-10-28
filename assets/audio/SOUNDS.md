@@ -411,15 +411,18 @@ Which sound each item plays and why (listed, keyword or category default).
 | ambience_bubbles | Bubble Breeze | amb_bubbles | listed |
 | ambience_butterflies | Butterflies | amb_butterflies | listed |
 | ambience_cafe_lights | Café Lights | amb_breeze | category default |
+| ambience_camel_caravan | Camel Caravan | amb_breeze | category default |
 | ambience_candy_rain | Candy Rain | amb_hearts | listed |
 | ambience_carnaval_plumes | Feather Rain | amb_rain | keyword 'rain' |
 | ambience_cherry_blossoms | Cherry Blossoms | amb_breeze | listed |
 | ambience_choppers | Chopper Patrol | amb_choppers | listed |
 | ambience_clouds | Drifting Clouds | amb_clouds | listed |
+| ambience_colectivos | Colectivos | amb_breeze | category default |
 | ambience_confetti | Confetti Rain | amb_party | listed |
 | ambience_constellations | Constellations | amb_space | listed |
 | ambience_cottage_garden | Cottage Garden | amb_breeze | category default |
 | ambience_dandelions | Dandelion Seeds | amb_breeze | listed |
+| ambience_danfo_dash | Danfo Dash | amb_breeze | category default |
 | ambience_diya_lights | Diya Lights | amb_breeze | category default |
 | ambience_dragon_dance | Dragon Dance | amb_parade | listed |
 | ambience_dragon_flyover | Dragon Flyover | amb_dragon | listed |
@@ -428,24 +431,35 @@ Which sound each item plays and why (listed, keyword or category default).
 | ambience_fireworks | Fireworks Night | amb_fireworks | listed |
 | ambience_fog | Rolling Fog | amb_fog | listed |
 | ambience_frangipani | Frangipani | amb_breeze | category default |
+| ambience_gelada_troop | Gelada Troop | amb_breeze | category default |
 | ambience_ghosts | Friendly Ghosts | amb_ghosts | listed |
 | ambience_gondola_glide | Gondola Glide | amb_breeze | category default |
+| ambience_guinea_fowl | Guinea Fowl Run | amb_breeze | category default |
 | ambience_harvest_breeze | Harvest Breeze | amb_breeze | listed |
 | ambience_haunted_night | Haunted Night | amb_haunted | listed |
+| ambience_hayride | Hayride | amb_breeze | category default |
 | ambience_heart_balloons | Heart Balloons | amb_hearts | listed |
 | ambience_heavenly_rays | Heavenly Rays | amb_heavenly | listed |
 | ambience_higantes | Higantes Parade | amb_parade | listed |
 | ambience_holo_billboards | Holo Billboards | amb_city | listed |
+| ambience_hummingbirds | Hummingbirds | amb_birds | keyword 'bird' |
 | ambience_jeepney_traffic | Jeepney Traffic | amb_city | listed |
 | ambience_jellyfish | Jellyfish Drift | amb_bubbles | listed |
 | ambience_kalayaan_fireworks | Kalayaan Sky | amb_fireworks | listed |
+| ambience_kangaroo_hop | Kangaroo Hop | amb_breeze | category default |
+| ambience_kiwi_trot | Kiwi Trot | amb_breeze | category default |
 | ambience_krathong_glow | Krathong Glow | amb_breeze | category default |
 | ambience_lantern_town | Pole Lanterns | amb_lanterns | keyword 'lantern' |
 | ambience_laser_horizon | Laser Horizon | amb_lasers | listed |
+| ambience_lemur_leap | Lemur Leap | amb_breeze | category default |
+| ambience_llama_trek | Llama Trek | amb_breeze | category default |
 | ambience_love_doves | Love Doves | amb_birds | listed |
 | ambience_maple_wind | Maple Wind | amb_gusts | listed |
+| ambience_market_donkeys | Market Donkeys | amb_breeze | category default |
+| ambience_meerkat_watch | Meerkat Watch | amb_breeze | category default |
 | ambience_meteors | Meteor Shower | amb_meteors | listed |
 | ambience_midnight_fireworks | Midnight Countdown | amb_fireworks | listed |
+| ambience_moose_wander | Moose Wander | amb_breeze | category default |
 | ambience_neon_drones | Drone Patrol | amb_drones | listed |
 | ambience_papel_picado | Papel Picado | amb_breeze | category default |
 | ambience_paper_cranes | Crane Flight | amb_breeze | category default |
@@ -464,6 +478,7 @@ Which sound each item plays and why (listed, keyword or category default).
 | ambience_santa_sleigh | Santa's Sleigh | amb_sleigh | listed |
 | ambience_santelmo | Santelmo | amb_night | listed |
 | ambience_saranggola | Saranggola Kites | amb_breeze | listed |
+| ambience_sea_turtles | Sea Turtles | amb_sea | keyword 'sea' |
 | ambience_searchlights | Hangar Searchlights | amb_hangar | listed |
 | ambience_seaside_gulls | Seaside Gulls | amb_sea | listed |
 | ambience_sheep_stroll | Sheep Stroll | amb_breeze | category default |
@@ -490,6 +505,7 @@ Which sound each item plays and why (listed, keyword or category default).
 | ambience_wave_spray | Wave Spray | amb_sea | listed |
 | ambience_windmill_breeze | Windmill Breeze | amb_breeze | category default |
 | ambience_witch_flyby | Witch Fly-by | amb_haunted | listed |
+| ambience_zebra_trot | Zebra Trot | amb_breeze | category default |
 | none | No ambience | (silent) | listed |
 
 ### arena
@@ -497,12 +513,15 @@ Which sound each item plays and why (listed, keyword or category default).
 | Item | Name | Sound | Rule |
 |---|---|---|---|
 | airship_dock | Airship Dock | equip_arena | category default |
+| andean_terraces | Andean Terraces | equip_arena | category default |
 | azulejo_patio | Azulejo Patio | equip_arena | category default |
 | balloon_valley | Balloon Valley | equip_arena | category default |
 | bamboo_grove | Bamboo Grove | equip_nature | keyword 'bamboo' |
+| baobab_avenue | Baobab Avenue | equip_arena | category default |
 | cafe_lavender | Café & Lavender | equip_arena | category default |
 | canal_piazza | Canal Piazza | equip_arena | category default |
-| candy_land | Candy Land | equip_sweet | keyword 'candy' |
+| candy_land | Gumdrop Kingdom | equip_sweet | keyword 'candy' |
+| canoe_beach | Canoe Beach | equip_water | keyword 'beach' |
 | carnaval_coast | Carnaval Coast | equip_arena | category default |
 | castle_kingdom | Castle Kingdom | equip_royal | keyword 'castle' |
 | chocolate_hills | Chocolate Hills | equip_arena | category default |
@@ -510,14 +529,17 @@ Which sound each item plays and why (listed, keyword or category default).
 | cloud_kingdom | Cloud Kingdom | equip_arena | category default |
 | command_camp | Command Camp | equip_arena | category default |
 | concert_arena | Concert Arena | equip_arena | category default |
+| county_fair | County Fair | equip_arena | category default |
 | deep_space | Deep Space | equip_space | keyword 'space' |
 | desert_canyon | Desert Canyon | equip_arena | category default |
+| dhow_creek | Dhow Creek | equip_arena | category default |
 | diwata_forest | Diwata Forest | equip_nature | keyword 'forest' |
 | emerald_hills | Emerald Hills | equip_arena | category default |
 | fiesta_plaza | Fiesta Plaza | equip_arena | category default |
 | fjord_longhouse | Fjord Longhouse | equip_arena | category default |
 | frontier_town | Frontier Town | equip_arena | category default |
 | frozen_tundra | Frozen Tundra | equip_arena | category default |
+| geyser_valley | Geyser Valley | equip_arena | category default |
 | golden_spires | Golden Spires | equip_royal | keyword 'gold' |
 | great_wave_coast | Great Wave of Kanagawa | equip_water | keyword 'wave' |
 | hacienda_fiesta | Hacienda | equip_arena | category default |
@@ -526,13 +548,17 @@ Which sound each item plays and why (listed, keyword or category default).
 | harvest_farm | Harvest Farm | equip_arena | category default |
 | haunted_grove | Haunted Grove | equip_spooky | keyword 'haunt' |
 | hidden_lagoon | Hidden Lagoon | equip_arena | category default |
+| highland_village | Highland Hamlet | equip_arena | category default |
 | island_gates | Island Gates | equip_arena | category default |
+| island_lagoon | Island Lagoon | equip_arena | category default |
 | jungle_temple | Jungle Temple | equip_nature | keyword 'jungle' |
 | kaiju_city | Kaiju City | equip_arena | category default |
 | kampung_river | Kampung River | equip_arena | category default |
 | lantern_river | Lantern River | equip_arena | category default |
 | lantern_street | Lantern Street | equip_arena | category default |
 | lava_pit | Lava Pit | equip_fire | keyword 'lava' |
+| maple_lake | Maple Lake | equip_arena | category default |
+| market_street | Market Street | equip_arena | category default |
 | midnight_rooftop | Midnight Rooftop | equip_arena | category default |
 | moon_base | Moon Base | equip_space | keyword 'moon' |
 | moon_gate_garden | Moon Garden | equip_space | keyword 'moon' |
@@ -541,16 +567,20 @@ Which sound each item plays and why (listed, keyword or category default).
 | neon_city | Neon City | equip_digital | keyword 'neon' |
 | ocean_reef | Ocean Reef | equip_water | keyword 'ocean' |
 | onion_dome_square | Onion Domes | equip_arena | category default |
+| outback_station | Outback Station | equip_arena | category default |
 | palace_courtyard | Palace Court | equip_arena | category default |
 | parol_festival | Parol Festival | equip_arena | category default |
+| pastel_bay | Pastel Bay | equip_sweet | keyword 'pastel' |
 | perya_night | Perya Night | equip_arena | category default |
 | pirate_ship_deck | Pirate Ship Deck | equip_water | keyword 'pirate' |
 | pixel_hills | Pixel Hills | equip_digital | keyword 'pixel' |
 | pyramid_desert | Pyramid Desert | equip_arena | category default |
+| riad_courtyard | Riad Courtyard | equip_arena | category default |
 | rice_terraces | Rice Terraces | equip_ice | keyword 'ice' |
 | robot_hangar | Robot Hangar | equip_digital | keyword 'robot' |
 | rose_garden | Rose Garden | equip_nature | keyword 'garden' |
 | ruined_town | Ruined Town | equip_arena | category default |
+| safari_camp | Safari Camp | equip_arena | category default |
 | sakura_garden | Sakura Garden | equip_sweet | keyword 'sakura' |
 | sari_sari_street | Sari-Sari Street | equip_arena | category default |
 | skate_park | Skate Park | equip_arena | category default |
@@ -559,12 +589,14 @@ Which sound each item plays and why (listed, keyword or category default).
 | starlight_garden | Starlight Garden | equip_space | keyword 'star' |
 | sunny_beach | Sunny Beach | equip_water | keyword 'beach' |
 | synthwave_sunset | Synthwave Sunset | equip_digital | keyword 'synth' |
+| tango_harbour | Tango Harbour | equip_arena | category default |
 | temple_hill | Temple Hill | equip_arena | category default |
 | timber_square | Timber Square | equip_arena | category default |
 | toy_room | Toy Room | equip_arena | category default |
 | treasure_vault | Treasure Vault | equip_arena | category default |
 | village_green | Village Green | equip_arena | category default |
 | windmill_canal | Windmill Canal | equip_arena | category default |
+| winelands_farm | Winelands Farm | equip_arena | category default |
 
 ### aura
 
@@ -641,20 +673,27 @@ Which sound each item plays and why (listed, keyword or category default).
 
 | Item | Name | Sound | Rule |
 |---|---|---|---|
+| board_adire_squares | Adire Squares | equip_board | category default |
 | board_aran_knit | Aran Knit | equip_board | category default |
 | board_arcade_carpet | Arcade Carpet | equip_digital | keyword 'arcade' |
+| board_atomic_formica | Atomic Formica | equip_board | category default |
 | board_aurora | Northern Lights | equip_board | category default |
+| board_autumn_maple | Autumn Maple | equip_board | category default |
 | board_baldosa | Baldosa Tiles | equip_board | category default |
 | board_balete_wood | Enchanted Grove | equip_board | category default |
 | board_banderitas | Banderitas | equip_board | category default |
+| board_baobab_tiles | Baobab Tiles | equip_board | category default |
+| board_basket_lids | Basket Lids | equip_board | category default |
 | board_block_print | Block Print | equip_board | category default |
 | board_blossom_path | Blossom Path | equip_board | category default |
 | board_blue_white | Blue & White | equip_board | category default |
 | board_brass_gears | Brass Workshop | equip_board | category default |
 | board_brick_wall | Brick Wall | equip_board | category default |
-| board_candy | Candy Land | equip_sweet | keyword 'candy' |
+| board_candy | Sweet Squares | equip_sweet | keyword 'candy' |
 | board_candy_cane | Candy Cane Lane | equip_sweet | keyword 'candy' |
+| board_canoe_paint | Canoe Paint | equip_board | category default |
 | board_capiz | Capiz Windows | equip_board | category default |
+| board_carved_screen | Carved Screen | equip_board | category default |
 | board_castle_stone | Castle Stone | equip_royal | keyword 'castle' |
 | board_chocolate_box | Chocolate Box | equip_board | category default |
 | board_chrome_sunset | Chrome Sunset | equip_board | category default |
@@ -667,6 +706,7 @@ Which sound each item plays and why (listed, keyword or category default).
 | board_dancheong | Painted Eaves | equip_board | category default |
 | board_delft_tiles | Delft Tiles | equip_board | category default |
 | board_fiesta | Fiesta | equip_board | category default |
+| board_filete_scroll | Filete Scroll | equip_board | category default |
 | board_fireworks | Fireworks Night | equip_fire | keyword 'fire' |
 | board_folk_flowers | Folk Flowers | equip_board | category default |
 | board_football_pitch | Football Pitch | equip_board | category default |
@@ -679,17 +719,21 @@ Which sound each item plays and why (listed, keyword or category default).
 | board_hazard_hangar | Hangar Plate | equip_board | category default |
 | board_highland_plaid | Highland Plaid | equip_board | category default |
 | board_honeycomb | Honeycomb | equip_board | category default |
+| board_hot_springs | Hot Springs | equip_board | category default |
 | board_ice | Glacier Ice | equip_ice | keyword 'ice' |
+| board_island_blooms | Island Blooms | equip_board | category default |
 | board_iznik | Iznik Tiles | equip_board | category default |
 | board_jade_dragon | Lucky Dragon | equip_board | category default |
 | board_jade_temple | Jade Temple | equip_board | category default |
 | board_jeepney | Jeepney Art | equip_board | category default |
 | board_kalayaan | Araw ng Kalayaan | equip_board | category default |
+| board_kanga_print | Kanga Print | equip_board | category default |
 | board_kapow | Kapow Burst | equip_board | category default |
 | board_kawung | Kawung Batik | equip_board | category default |
 | board_lacquer_pearl | Pearl Lacquer | equip_board | category default |
 | board_lai_thai | Gold Lacquer | equip_royal | keyword 'gold' |
 | board_lava_forge | Lava Forge | equip_fire | keyword 'lava' |
+| board_llama_weave | Llama Weave | equip_board | category default |
 | board_lucky_coins | Lucky Coins | equip_board | category default |
 | board_mahogany | Mahogany Wood | equip_board | category default |
 | board_majolica | Lemon Majolica | equip_board | category default |
@@ -702,8 +746,10 @@ Which sound each item plays and why (listed, keyword or category default).
 | board_ooze_lab | Ooze Lab | equip_board | category default |
 | board_parol | Parol Lights | equip_board | category default |
 | board_parquet | Chevron Parquet | equip_board | category default |
+| board_pastel_fretwork | Pastel Fretwork | equip_sweet | keyword 'pastel' |
 | board_pastel_ribbon | Pastel Sparkle | equip_sweet | keyword 'pastel' |
 | board_pixel_arcade | Pixel Field | equip_digital | keyword 'arcade' |
+| board_protea_tiles | Protea Tiles | equip_board | category default |
 | board_pumpkin_patch | Pumpkin Patch | equip_spooky | keyword 'pumpkin' |
 | board_quarantine | Quarantine Zone | equip_board | category default |
 | board_rattan | Rattan Cane | equip_board | category default |
@@ -728,20 +774,26 @@ Which sound each item plays and why (listed, keyword or category default).
 | board_toy_bricks | Toy Bricks | equip_board | category default |
 | board_treasure_map | Treasure Map | equip_board | category default |
 | board_war_table | War Table | equip_board | category default |
+| board_wattle_gum | Wattle & Gum | equip_board | category default |
 | board_woodblock_sea | Woodblock Sea | equip_water | keyword 'sea' |
 | board_wooden_dojo | Wooden Dojo | equip_board | category default |
+| board_zellige_star | Zellige Stars | equip_space | keyword 'star' |
 
 ### chip
 
 | Item | Name | Sound | Rule |
 |---|---|---|---|
+| pieces_aloe_spots | Aloe Leaf | equip_chip | category default |
+| pieces_alpaca_fleece | Alpaca Fleece | equip_chip | category default |
 | pieces_arcade | Arcade Pixels | equip_digital | keyword 'arcade' |
 | pieces_argyle | Argyle | equip_chip | category default |
 | pieces_armor_plate | Armour Plating | equip_chip | category default |
+| pieces_aso_oke | Aso Oke | equip_chip | category default |
 | pieces_barong | Barong Piña | equip_chip | category default |
 | pieces_batik_sogan | Batik Brown | equip_chip | category default |
 | pieces_ben_day | Ben-Day Dots | equip_chip | category default |
 | pieces_benjarong | Benjarong | equip_chip | category default |
+| pieces_blue_denim | Blue Denim | equip_chip | category default |
 | pieces_bone_china | Bone China | equip_chip | category default |
 | pieces_brass_gold | Polished Brass/Gold | equip_royal | keyword 'gold' |
 | pieces_brass_walnut | Brass & Walnut | equip_chip | category default |
@@ -753,12 +805,14 @@ Which sound each item plays and why (listed, keyword or category default).
 | pieces_carbon_fiber | Carbon Fiber | equip_chip | category default |
 | pieces_carnaval_plumes | Plumes | equip_chip | category default |
 | pieces_celadon | Celadon Cranes | equip_chip | category default |
+| pieces_chameleon_skin | Chameleon Skin | equip_chip | category default |
 | pieces_champagne | Champagne Toast | equip_chip | category default |
 | pieces_chip_carving | Chip Carving | equip_chip | category default |
 | pieces_chrome | Chrome '84 | equip_chip | category default |
 | pieces_cinnabar | Cinnabar | equip_chip | category default |
 | pieces_circuit | Circuit Chip | equip_digital | keyword 'circuit' |
 | pieces_classic_wood | Classic Wooden Tokens | equip_chip | category default |
+| pieces_coffee_beans | Coffee Beans | equip_chip | category default |
 | pieces_confetti | Confetti Pop | equip_chip | category default |
 | pieces_cow_print | Cow Print | equip_chip | category default |
 | pieces_cut_gems | Cut Gems | equip_chip | category default |
@@ -786,25 +840,32 @@ Which sound each item plays and why (listed, keyword or category default).
 | pieces_kalayaan | Sun & Stars | equip_space | keyword 'star' |
 | pieces_khokhloma | Khokhloma Gold | equip_royal | keyword 'gold' |
 | pieces_kintsugi | Kintsugi | equip_chip | category default |
+| pieces_kiwifruit | Kiwifruit | equip_chip | category default |
 | pieces_knights_steel | Knight's Steel | equip_chip | category default |
 | pieces_knotwork | Carved Knotwork | equip_chip | category default |
 | pieces_lacquer | Red Lacquer | equip_chip | category default |
-| pieces_lava_lamp | Lava Lamp | equip_fire | keyword 'lava' |
+| pieces_lava_lamp | Groovy Lamp | equip_fire | keyword 'lava' |
 | pieces_lava_rock | Lava Rock | equip_fire | keyword 'lava' |
+| pieces_lumber_check | Lumber Check | equip_chip | category default |
 | pieces_marble_laurel | Marble & Laurel | equip_chip | category default |
 | pieces_marigold | Cempasúchil | equip_royal | keyword 'gold' |
 | pieces_mirror_work | Mirror Work | equip_chip | category default |
 | pieces_modelling_clay | Modelling Clay | equip_chip | category default |
 | pieces_monster_scale | Monster Scales | equip_chip | category default |
 | pieces_moon_rock | Moon Rock | equip_space | keyword 'moon' |
+| pieces_mosaic_glaze | Mosaic Glaze | equip_chip | category default |
 | pieces_mossy_stone | Mossy Stone | equip_chip | category default |
 | pieces_neon_wireframe | Neon Wireframe | equip_digital | keyword 'neon' |
 | pieces_oak_walnut | Oak & Walnut | equip_chip | category default |
 | pieces_obsidian | Obsidian & Quartz | equip_chip | category default |
+| pieces_opal | Opal | equip_chip | category default |
+| pieces_painted_tin | Painted Tin | equip_chip | category default |
 | pieces_pastel_easter | Painted Eggs | equip_sweet | keyword 'pastel' |
 | pieces_pastel_gem | Pastel Charms | equip_sweet | keyword 'pastel' |
 | pieces_pearl | Pearl | equip_chip | category default |
+| pieces_pearl_nacre | Pearl Nacre | equip_chip | category default |
 | pieces_pharaoh | Pharaoh Gold | equip_royal | keyword 'gold' |
+| pieces_pink_conch | Pink Conch | equip_chip | category default |
 | pieces_provence_print | Provence Print | equip_chip | category default |
 | pieces_rainbow | Rainbow Swirl | equip_chip | category default |
 | pieces_red_gold | Red & Gold | equip_royal | keyword 'gold' |
@@ -819,13 +880,16 @@ Which sound each item plays and why (listed, keyword or category default).
 | pieces_stained_glass | Stained Glass | equip_chip | category default |
 | pieces_star_captain | Star Captain | equip_space | keyword 'star' |
 | pieces_street_art | Street Art | equip_chip | category default |
+| pieces_strip_weave | Strip Weave | equip_chip | category default |
 | pieces_stroopwafel | Stroopwafels | equip_chip | category default |
 | pieces_sweetheart | Sweethearts | equip_sweet | keyword 'sweet' |
 | pieces_tiger | Tiger Stripes | equip_chip | category default |
 | pieces_truffle | Chocolate Truffle | equip_chip | category default |
+| pieces_turtle_shell | Turtle Shell | equip_chip | category default |
 | pieces_undead | Undead | equip_chip | category default |
 | pieces_venetian_glass | Venetian Glass | equip_chip | category default |
 | pieces_woodblock | Woodblock Print | equip_chip | category default |
+| pieces_zebra_stripes | Zebra Stripes | equip_chip | category default |
 
 ### clip
 
@@ -921,9 +985,11 @@ Which sound each item plays and why (listed, keyword or category default).
 | decor_alarm_clock | Alarm Clock | topper_pop | category default |
 | decor_antique_globe | Antique Globe | topper_pop | category default |
 | decor_arcade_stick | Arcade Stick | topper_pop | category default |
+| decor_asado_grill | Asado Grill | topper_pop | category default |
 | decor_astronaut | Astronaut Figure | topper_pop | category default |
 | decor_bahay_kubo | Bahay Kubo | topper_pop | category default |
 | decor_balalaika | Balalaika | topper_pop | category default |
+| decor_banana_split | Banana Split | topper_pop | category default |
 | decor_banderitas_post | Banderitas Post | topper_pop | category default |
 | decor_banig_mat | Banig Mat | topper_pop | category default |
 | decor_bankers_lamp | Banker's Lamp | topper_pop | category default |
@@ -939,18 +1005,23 @@ Which sound each item plays and why (listed, keyword or category default).
 | decor_bubble_tea | Bubble Tea | topper_pop | category default |
 | decor_building_blocks | Building Blocks | topper_pop | category default |
 | decor_buko_juice | Buko Juice | topper_pop | category default |
+| decor_burger_fries | Burger & Fries | topper_pop | category default |
 | decor_cactus_trio | Cactus Trio | topper_pop | category default |
 | decor_candelabra | Candelabra | topper_pop | category default |
 | decor_candle_trio | Candle Trio | topper_pop | category default |
 | decor_candy_bucket | Trick-or-Treat Bucket | topper_pop | category default |
 | decor_capiz_lamp | Capiz Lamp | topper_pop | category default |
 | decor_castle_model | Castle Model | topper_pop | category default |
+| decor_chai_mandazi | Chai & Mandazi | topper_pop | category default |
 | decor_chai_set | Chai Set | topper_pop | category default |
 | decor_cheese_wheels | Cheese Wheels | topper_pop | category default |
 | decor_cherry_cake | Cherry Cake | topper_pop | category default |
 | decor_chess_clock | Chess Clock | topper_pop | category default |
+| decor_chicha_morada | Chicha Morada | topper_pop | category default |
 | decor_churros | Churros | topper_pop | category default |
 | decor_cocoa_mug | Cocoa with Marshmallows | topper_pop | category default |
+| decor_coconut_water | Coconut Water | topper_pop | category default |
+| decor_coffee_ceremony | Coffee Ceremony | topper_pop | category default |
 | decor_coffee_mug | Morning Coffee | topper_pop | category default |
 | decor_comic_stack | Comic Stack | topper_pop | category default |
 | decor_compass | Brass Compass | topper_pop | category default |
@@ -961,6 +1032,7 @@ Which sound each item plays and why (listed, keyword or category default).
 | decor_croissants | Croissants | topper_pop | category default |
 | decor_crystal_cluster | Crystal Cluster | topper_pop | category default |
 | decor_cupcake_stand | Cupcake Stand | topper_pop | category default |
+| decor_dallah_dates | Dallah & Dates | topper_pop | category default |
 | decor_delft_vase | Delft Vase | topper_pop | category default |
 | decor_desk_fan | Electric Fan | topper_pop | category default |
 | decor_desk_lamp | Desk Lamp | topper_pop | category default |
@@ -975,8 +1047,10 @@ Which sound each item plays and why (listed, keyword or category default).
 | decor_firefly_jar | Firefly Jar | topper_pop | category default |
 | decor_fish_chips | Fish & Chips | topper_pop | category default |
 | decor_flag_cup | Kalayaan Flag Cup | topper_pop | category default |
+| decor_flower_lei | Flower Lei | topper_pop | category default |
 | decor_fresh_pasta | Fresh Pasta | topper_pop | category default |
 | decor_fruit_bowl | Fruit Bowl | topper_pop | category default |
+| decor_fufu_soup | Fufu & Soup | topper_pop | category default |
 | decor_gaiwan_tea | Gaiwan Tea Set | topper_pop | category default |
 | decor_game_console | Retro Console | topper_pop | category default |
 | decor_garden_gnome | Garden Gnome | topper_pop | category default |
@@ -985,6 +1059,7 @@ Which sound each item plays and why (listed, keyword or category default).
 | decor_gingerbread_house | Gingerbread House | topper_pop | category default |
 | decor_globe | Desk Globe | topper_pop | category default |
 | decor_goldfish_bowl | Goldfish Bowl | topper_pop | category default |
+| decor_green_mussels | Green Mussels | topper_pop | category default |
 | decor_halo_halo | Halo-Halo | topper_pop | category default |
 | decor_hamster_wheel | Hamster Wheel | topper_pop | category default |
 | decor_hand_fan | Silk Fan | topper_pop | category default |
@@ -992,29 +1067,40 @@ Which sound each item plays and why (listed, keyword or category default).
 | decor_headphones | Headphones | topper_pop | category default |
 | decor_heart_box | Heart Box of Chocolates | topper_pop | category default |
 | decor_helmet_crate | Helmet on a Crate | topper_pop | category default |
+| decor_hokey_pokey | Hokey Pokey | topper_pop | category default |
 | decor_hourglass | Hourglass | topper_pop | category default |
+| decor_injera_platter | Injera Platter | topper_pop | category default |
 | decor_inkwell | Inkwell & Quill | topper_pop | category default |
 | decor_jeepney_diecast | Jeepney Diecast | topper_pop | category default |
 | decor_jerrycan | Jerrycan | topper_pop | category default |
+| decor_jollof_pot | Jollof Pot | topper_pop | category default |
 | decor_kabuto_stand | Helmet Stand | topper_pop | category default |
 | decor_kalesa_toy | Kalesa | topper_pop | category default |
+| decor_kelewele | Kelewele | topper_pop | category default |
+| decor_koeksisters | Koeksisters | topper_pop | category default |
 | decor_lacquer_box | Lacquer Box | topper_pop | category default |
+| decor_lamingtons | Lamingtons | topper_pop | category default |
 | decor_lantern_pair | Red Lantern Pair | topper_pop | category default |
 | decor_laptop | Laptop | topper_pop | category default |
 | decor_love_letters | Love Letters | topper_pop | category default |
 | decor_lucky_bamboo | Lucky Bamboo | topper_pop | category default |
+| decor_lychee_bowl | Lychee Bowl | topper_pop | category default |
 | decor_magnifier | Magnifying Glass | topper_pop | category default |
 | decor_mango_sticky_rice | Mango Rice | topper_pop | category default |
+| decor_maple_syrup | Maple Syrup | topper_pop | category default |
 | decor_marching_drum | Marching Drum | topper_pop | category default |
 | decor_matcha_set | Matcha Set | topper_pop | category default |
+| decor_mate_gourd | Mate Gourd | topper_pop | category default |
 | decor_mecha_bust | Mecha Bust | topper_pop | category default |
 | decor_medal_case | Medal Case | topper_pop | category default |
 | decor_microphone | Stage Microphone | topper_pop | category default |
 | decor_milkshake | Milkshake | topper_pop | category default |
 | decor_mini_sphinx | Mini Sphinx | topper_pop | category default |
+| decor_mint_tea_tray | Mint Tea Tray | topper_pop | category default |
 | decor_mithai_box | Box of Sweets | topper_pop | category default |
 | decor_molcajete | Molcajete | topper_pop | category default |
 | decor_mushroom_log | Mushroom Log | topper_pop | category default |
+| decor_nanaimo_bars | Nanaimo Bars | topper_pop | category default |
 | decor_napping_cat | Napping Cat | topper_pop | category default |
 | decor_napping_dog | Napping Dog | topper_pop | category default |
 | decor_neon_sign | Neon Sign | topper_pop | category default |
@@ -1028,13 +1114,16 @@ Which sound each item plays and why (listed, keyword or category default).
 | decor_pandesal_basket | Pandesal Basket | topper_pop | category default |
 | decor_paper_boat | Paper Boat | topper_pop | category default |
 | decor_party_hats | Party Hats | topper_pop | category default |
+| decor_pavlova | Pavlova | topper_pop | category default |
 | decor_pencil_cup | Pencil Cup | topper_pop | category default |
 | decor_periscope | Periscope | topper_pop | category default |
 | decor_phin_coffee | Phin Coffee | topper_pop | category default |
+| decor_picarones | Picarones | topper_pop | category default |
 | decor_pin_map | Map with Pins | topper_pop | category default |
 | decor_pine_bonsai | Pine Bonsai | topper_pop | category default |
 | decor_pinwheel | Pinwheel | topper_pop | category default |
 | decor_pizza_box | Pizza Night | topper_pop | category default |
+| decor_poke_bowl | Poke Bowl | topper_pop | category default |
 | decor_popcorn | Popcorn Bucket | topper_pop | category default |
 | decor_potted_fern | Potted Fern | topper_pop | category default |
 | decor_pumpkin_candles | Pumpkin & Candles | topper_pop | category default |
@@ -1045,6 +1134,7 @@ Which sound each item plays and why (listed, keyword or category default).
 | decor_retro_radio | Retro Radio | topper_pop | category default |
 | decor_retro_tv | Old TV | topper_pop | category default |
 | decor_robot_kit | Robot Kit | topper_pop | category default |
+| decor_rooibos_rusks | Rooibos & Rusks | topper_pop | category default |
 | decor_salakot | Salakot on a Stand | topper_pop | category default |
 | decor_sand_bucket | Sand Bucket | topper_pop | category default |
 | decor_sandbags | Sandbag Wall | topper_pop | category default |
@@ -1054,11 +1144,13 @@ Which sound each item plays and why (listed, keyword or category default).
 | decor_shuriken_board | Shuriken Board | topper_pop | category default |
 | decor_shuttle_model | Space Shuttle Model | topper_pop | category default |
 | decor_signal_lamp | Signal Lantern | topper_pop | category default |
+| decor_sisal_basket | Sisal Basket | topper_pop | category default |
 | decor_skull_candle | Skull Candle | topper_pop | category default |
 | decor_soda_can | Fizzy Soda | topper_pop | category default |
 | decor_sorbetes_cart | Sorbetes Cart | topper_pop | category default |
 | decor_specimen_jar | Specimen Jar | topper_pop | category default |
 | decor_spellbook | Spellbook | topper_pop | category default |
+| decor_spice_sacks | Spice Sacks | topper_pop | category default |
 | decor_spinning_top | Spinning Top | topper_pop | category default |
 | decor_stilt_house | Stilt House | topper_pop | category default |
 | decor_succulent_tray | Succulent Tray | topper_pop | category default |
@@ -1066,8 +1158,10 @@ Which sound each item plays and why (listed, keyword or category default).
 | decor_sungka | Sungka Board | topper_pop | category default |
 | decor_supply_crate | Supply Crate | topper_pop | category default |
 | decor_sushi_board | Sushi Board | topper_pop | category default |
+| decor_suya_skewers | Suya Skewers | topper_pop | category default |
 | decor_synth | Little Synth | topper_pop | category default |
 | decor_tabletop_tree | Tabletop Christmas Tree | topper_pop | category default |
+| decor_tagine | Tagine | topper_pop | category default |
 | decor_taho_cup | Taho Cup | topper_pop | category default |
 | decor_tangerines | Lucky Tangerines | topper_pop | category default |
 | decor_tapas_plates | Tapas Plates | topper_pop | category default |
@@ -1081,6 +1175,7 @@ Which sound each item plays and why (listed, keyword or category default).
 | decor_treasure_scroll | Treasure Map Scroll | topper_pop | category default |
 | decor_tricycle_toy | Tricycle Toy | topper_pop | category default |
 | decor_trophy_shelf | Trophy Shelf | topper_pop | category default |
+| decor_tropical_fruit | Tropical Fruit | topper_pop | category default |
 | decor_tulip_tea | Tulip Tea | topper_pop | category default |
 | decor_tulips | Tulips | topper_pop | category default |
 | decor_tumpeng | Tumpeng | topper_pop | category default |
@@ -1090,6 +1185,7 @@ Which sound each item plays and why (listed, keyword or category default).
 | decor_turtle_tank | Turtle Tank | topper_pop | category default |
 | decor_typewriter | Typewriter | topper_pop | category default |
 | decor_ufo_lamp | UFO Lamp | topper_pop | category default |
+| decor_vanilla_pods | Vanilla Pods | topper_pop | category default |
 | decor_wind_chime | Wind Chime | topper_pop | category default |
 
 ### entrance
@@ -1150,25 +1246,30 @@ Which sound each item plays and why (listed, keyword or category default).
 |---|---|---|---|
 | finale_airship | Airship Flyby | finale_cheer | category default |
 | finale_aurora | Northern Lights | finale_cheer | category default |
+| finale_autumn_whirl | Autumn Whirl | finale_cheer | category default |
 | finale_autumn_wind | Autumn Wind | finale_cheer | category default |
 | finale_balloons | Balloon Release | finale_balloons | listed |
 | finale_banderitas | Banderitas | finale_fiesta | listed |
 | finale_banners | Royal Banners | finale_cheer | category default |
 | finale_beach_balls | Beach Balls | finale_cheer | category default |
 | finale_blossom_storm | Blossom Storm | finale_cheer | category default |
+| finale_blue_ribbon | Blue Ribbon | finale_cheer | category default |
 | finale_bravo | Bravissimo | finale_cheer | category default |
 | finale_breakdance | Breakdance Battle | finale_cheer | category default |
 | finale_bubble_party | Bubble Party | finale_cheer | category default |
 | finale_ceili | Céilí Dance | finale_cheer | category default |
 | finale_comic_pow | POW! WOW! | finale_cheer | category default |
+| finale_condor_flight | Condor Flight | finale_cheer | category default |
 | finale_confetti | Confetti Cannons | finale_confetti | listed |
 | finale_conga | Conga Line | finale_conga | listed |
 | finale_coronation | Coronation | finale_cheer | category default |
 | finale_cuckoo | Cuckoo Chorus | finale_cheer | category default |
 | finale_dawn_balloons | Dawn Balloons | finale_cheer | category default |
+| finale_dhow_regatta | Dhow Regatta | finale_cheer | category default |
 | finale_disco | Disco Ball | finale_cheer | category default |
 | finale_dragon_dance | Dragon Dance | finale_dragon | listed |
 | finale_dragon_kite | Dragon Kite | finale_cheer | category default |
+| finale_drum_call | Drum Call | finale_cheer | category default |
 | finale_fan_dance | Fan Dance | finale_cheer | category default |
 | finale_firebird | Firebird | finale_cheer | category default |
 | finale_fireflies | Firefly Lights | finale_cheer | category default |
@@ -1177,16 +1278,24 @@ Which sound each item plays and why (listed, keyword or category default).
 | finale_flamenco | Flamenco | finale_cheer | category default |
 | finale_full_moon | Full Moon | finale_cheer | category default |
 | finale_garden | Garden Bloom | finale_cheer | category default |
+| finale_geyser_burst | Geyser Burst | finale_cheer | category default |
 | finale_ghost_parade | Ghost Parade | finale_ghosts | listed |
 | finale_gift_pop | Gift Pop | finale_gifts | listed |
+| finale_great_migration | Great Migration | finale_cheer | category default |
 | finale_hat_toss | Hat Toss | finale_cheer | category default |
 | finale_high_score | High Score | finale_cheer | category default |
+| finale_highlife_jam | Highlife Jam | finale_cheer | category default |
+| finale_jebena_pour | Jebena Pour | finale_cheer | category default |
 | finale_jump | Victory Hop | finale_cheer | listed |
 | finale_kaiju_stomp | Giant Footsteps | finale_cheer | category default |
 | finale_kite_festival | Kite Festival | finale_cheer | category default |
+| finale_kookaburra_call | Kookaburra Call | finale_cheer | category default |
 | finale_lantern_glow | Lantern Glow | finale_cheer | category default |
 | finale_lantern_release | Lantern Flight | finale_cheer | category default |
+| finale_lanterns_aglow | Lanterns Aglow | finale_cheer | category default |
 | finale_laurel | Laurel Crown | finale_cheer | category default |
+| finale_lei_shower | Lei Shower | finale_cheer | category default |
+| finale_lemur_sunbathe | Lemur Sunbathe | finale_cheer | category default |
 | finale_love_rain | Love Rain | finale_hearts | listed |
 | finale_marigold_fiesta | Piñata Burst | finale_cheer | category default |
 | finale_maypole | Maypole Dance | finale_cheer | category default |
@@ -1196,6 +1305,7 @@ Which sound each item plays and why (listed, keyword or category default).
 | finale_neon_sign | Neon Victory | finale_cheer | category default |
 | finale_paper_planes | Paper Planes | finale_cheer | category default |
 | finale_parade | Victory Parade | finale_parade | listed |
+| finale_penguin_march | Penguin March | finale_cheer | category default |
 | finale_pinata | Piñata Smash | finale_cheer | category default |
 | finale_power_aura | Power Aura | finale_cheer | category default |
 | finale_pumpkin_patch | Pumpkin Patch | finale_cheer | category default |
@@ -1207,9 +1317,11 @@ Which sound each item plays and why (listed, keyword or category default).
 | finale_shadow_play | Shadow Play | finale_cheer | category default |
 | finale_shrine_gate | Petal Gate | finale_cheer | category default |
 | finale_snowman | Snowman Build | finale_cheer | category default |
+| finale_steel_band | Steel Band | finale_cheer | category default |
 | finale_sun_and_stars | Sun and Stars | finale_cheer | category default |
 | finale_supernova | Supernova | finale_supernova | listed |
 | finale_take_a_bow | Take a Bow | finale_cheer | category default |
+| finale_tango_dip | Tango Dip | finale_cheer | category default |
 | finale_thunder | Thunder Strike | finale_cheer | category default |
 | finale_tinikling | Tinikling | finale_cheer | category default |
 | finale_treasure | Treasure Chest | finale_cheer | category default |
@@ -1290,7 +1402,7 @@ Which sound each item plays and why (listed, keyword or category default).
 | Item | Name | Sound | Rule |
 |---|---|---|---|
 | bugs | Garden Bugs | equip_nature | keyword 'garden' |
-| candy | Candy Land | equip_sweet | keyword 'candy' |
+| candy | Sweet Treats | equip_sweet | keyword 'candy' |
 | cards | Card Sharp | equip_icons | category default |
 | chess | Grandmaster | equip_icons | category default |
 | classic | Classic Enamel | equip_icons | category default |
@@ -1320,7 +1432,7 @@ Which sound each item plays and why (listed, keyword or category default).
 | retro | Retro Sunset | equip_icons | category default |
 | safari | Wild Safari | equip_icons | category default |
 | samurai | Samurai & Ninja | equip_icons | category default |
-| space | Space Fleet | equip_space | keyword 'space' |
+| space | Orbit Corps | equip_space | keyword 'space' |
 | sports | Sports Day | equip_icons | category default |
 | steam | Clockwork | equip_icons | category default |
 | street | Street Art | equip_icons | category default |
@@ -1394,7 +1506,7 @@ Which sound each item plays and why (listed, keyword or category default).
 | kill_quick_draw | Quick Draw | kill_quick_draw | listed |
 | kill_rainbow_beam | Rainbow Beam | kill_wand_twinkle | listed |
 | kill_rapid_barrage | Rapid Barrage | kill_boxing_glove | listed |
-| kill_rocket_punch | Rocket Punch | kill_rocket_punch | listed |
+| kill_rocket_punch | Jet Fist | kill_rocket_punch | listed |
 | kill_sakura_burst | Sakura Storm | kill_sakura_burst | listed |
 | kill_scarab_swarm | Scarab Swarm | kill_mummy_wrap | listed |
 | kill_shuriken | Shuriken Volley | kill_shuriken | listed |
@@ -1458,7 +1570,7 @@ Which sound each item plays and why (listed, keyword or category default).
 | move_loop | Loop-the-Loop | piece_move | category default |
 | move_march | Quick March | move_march | listed |
 | move_mole | Mole Burrow | piece_move | category default |
-| move_moonwalk | Moonwalk Spin | piece_move | category default |
+| move_moonwalk | Backslide Spin | piece_move | category default |
 | move_neon_drift | Neon Drift | piece_move | category default |
 | move_ninja | Ninja Dash | move_ninja | listed |
 | move_ollie | Skate Ollie | piece_move | category default |
@@ -1567,6 +1679,9 @@ Which sound each item plays and why (listed, keyword or category default).
 | cannonball | Cannonball | taunt_cannonball | listed |
 | chocolate_box | Box of Chocolates | taunt_love_letter | listed |
 | clog_clomp | Clog Clomp | taunt_generic | category default |
+| cocoa_crack | Cocoa Crack | taunt_generic | category default |
+| coconut_crack | Coconut Crack | taunt_generic | category default |
+| color_shift | Color Shift | taunt_generic | category default |
 | confetti_cannon | Confetti Popper | taunt_confetti_cannon | listed |
 | crab_scuttle | Crab Scuttle | taunt_spitball | listed |
 | cream_pie | Cream Pie | taunt_cream_pie | listed |
@@ -1579,7 +1694,10 @@ Which sound each item plays and why (listed, keyword or category default).
 | egg | Egg Toss | taunt_egg | listed |
 | egg_dozen | Dozen Eggs | taunt_egg_dozen | listed |
 | elephant_splash | Trunk Spray | taunt_generic | category default |
+| empanada_toss | Empanada Toss | taunt_generic | category default |
+| falcon_swoop | Falcon Swoop | taunt_generic | category default |
 | fan_snap | Fan Snap | taunt_generic | category default |
+| fastball | Fastball | taunt_beach_ball | keyword 'ball' |
 | firecracker_string | Firecracker String | taunt_popcorn_pop | listed |
 | fish_slap | Fish Slap | taunt_fish_slap | listed |
 | flash_flood | Flash Flood | taunt_flash_flood | listed |
@@ -1590,6 +1708,7 @@ Which sound each item plays and why (listed, keyword or category default).
 | gelato_drop | Gelato Drop | taunt_generic | category default |
 | glitter_bomb | Glitter Bomb | taunt_glitter_bomb | listed |
 | gum_splat | Bubble Gum | taunt_gum_splat | listed |
+| gumboot_toss | Gumboot Toss | taunt_generic | category default |
 | hailstorm | Hailstorm | taunt_candy_corn | listed |
 | halo_halo | Halo-Halo Spill | taunt_cream_pie | listed |
 | hat_frisbee | Hat Frisbee | taunt_generic | category default |
@@ -1598,9 +1717,11 @@ Which sound each item plays and why (listed, keyword or category default).
 | honk | Clown Horn | taunt_honk | listed |
 | hot_chili | Hot Chili | taunt_generic | category default |
 | hurley_whack | Hurley Whack | taunt_generic | category default |
+| injera_flop | Injera Flop | taunt_generic | category default |
 | ink_pot | Ink Pot | taunt_ink_pot | listed |
 | jeepney_joyride | Jeepney Joyride | taunt_honk | listed |
 | jelly_wobble | Jelly Cube | taunt_jelly_wobble | listed |
+| jollof_splat | Jollof Splat | taunt_generic | category default |
 | kaiju_stomp | Kaiju Stomp | taunt_fruitcake | listed |
 | kiss | Blown Kiss | taunt_kiss | listed |
 | lightning_zap | Lightning Zap | taunt_lightning_zap | listed |
@@ -1611,11 +1732,13 @@ Which sound each item plays and why (listed, keyword or category default).
 | meteor_shower | Meteor Shower | taunt_mega_missile | listed |
 | mud_ball | Mud Ball | taunt_mud_ball | listed |
 | mushroom_ring | Mushroom Potion | taunt_smoke_bomb | listed |
+| ostrich_egg | Ostrich Egg | taunt_egg | keyword 'egg' |
 | paint_bomb | Paint Bomb | taunt_paint_bomb | listed |
 | palayok | Palayok | taunt_palayok | listed |
 | paper_airplane | Paper Airplane | taunt_paper_airplane | listed |
 | paratrooper | Paratrooper | taunt_paper_airplane | listed |
 | piano_drop | Piano Drop | taunt_piano_drop | listed |
+| pineapple_plop | Pineapple Plop | taunt_generic | category default |
 | pixel_bomb | 8-Bit Bomb | taunt_cannonball | listed |
 | pocket_volcano | Pocket Volcano | taunt_cannonball | listed |
 | poop | Cartoon Poo | taunt_poop | listed |
@@ -1628,7 +1751,9 @@ Which sound each item plays and why (listed, keyword or category default).
 | rubber_chicken | Rubber Chicken | taunt_rubber_chicken | listed |
 | rubber_stamp | Rubber Stamp | taunt_ink_pot | listed |
 | sandcastle | Sandcastle | taunt_snowball | listed |
+| sausage_sizzle | Sausage Sizzle | taunt_generic | category default |
 | simit_toss | Simit Toss | taunt_generic | category default |
+| slapshot | Slapshot | taunt_generic | category default |
 | slime | Slime Blob | taunt_slime | listed |
 | slime_bucket | Slime Bucket | taunt_slime_bucket | listed |
 | smoke_bomb | Smoke Bomb | taunt_smoke_bomb | listed |
@@ -1637,8 +1762,10 @@ Which sound each item plays and why (listed, keyword or category default).
 | spaghetti | Spaghetti Splat | taunt_mud_ball | listed |
 | spitball | Spitball | taunt_spitball | listed |
 | spray_tag | Spray Tag | taunt_paint_bomb | listed |
+| stadium_horn | Stadium Horn | taunt_torotot | keyword 'horn' |
 | stink_cloud | Stink Cloud | taunt_stink_cloud | listed |
 | tabo_splash | Tabo Splash | taunt_water_balloon | listed |
+| tagine_pop | Tagine Pop | taunt_generic | category default |
 | taiko_drum | Taiko Drum | taunt_generic | category default |
 | takraw_kick | Sepak Takraw | taunt_generic | category default |
 | tiny_tornado | Tiny Tornado | taunt_tiny_tornado | listed |
@@ -1650,9 +1777,10 @@ Which sound each item plays and why (listed, keyword or category default).
 | ufo_beam | UFO Beam | taunt_ufo_beam | listed |
 | water_balloon | Water Balloon | taunt_water_balloon | listed |
 | wave_splash | Wave Splash | taunt_wave_splash | listed |
-| whack_a_mole | Whack-a-Mole | taunt_jelly_wobble | listed |
+| whack_a_mole | Mole Bonk | taunt_jelly_wobble | listed |
 | whoopee_cushion | Whoopee Cushion | taunt_whoopee_cushion | listed |
 | windup_robot | Wind-Up Robot | taunt_ufo_beam | listed |
+| yarn_bomb | Yarn Bomb | taunt_generic | category default |
 | zombie_wave | Zombie Wave | taunt_slime | listed |
 
 ### territory
@@ -1660,25 +1788,32 @@ Which sound each item plays and why (listed, keyword or category default).
 | Item | Name | Sound | Rule |
 |---|---|---|---|
 | default | Board default | equip_territory | category default |
+| territory_acacia_dusk | Acacia Dusk | equip_territory | category default |
 | territory_banig | Banig Mat | equip_territory | category default |
 | territory_banig_diamonds | Banig Diamonds | equip_territory | category default |
 | territory_beach_sand | Beach Sand | equip_water | keyword 'beach' |
+| territory_birch_bark | Birch Bark | equip_territory | category default |
 | territory_bunga_raya | Hibiscus Batik | equip_territory | category default |
 | territory_calavera | Sugar Skulls | equip_territory | category default |
 | territory_calcadao | Wave Promenade | equip_water | keyword 'wave' |
 | territory_candy | Cotton Candy | equip_sweet | keyword 'candy' |
 | territory_chainmail | Chain Mail | equip_territory | category default |
+| territory_cherry_lattice | Cherry Lattice | equip_ice | keyword 'ice' |
 | territory_cloud_marble | Cloud Marble | equip_territory | category default |
 | territory_cobblestone | Cobblestone | equip_territory | category default |
+| territory_cocoa_grove | Cocoa Grove | equip_territory | category default |
+| territory_coffee_cherry | Coffee Cherry | equip_territory | category default |
 | territory_comic_panels | Comic Panels | equip_territory | category default |
 | territory_copper_plates | Copper Plates | equip_territory | category default |
 | territory_cottage_roses | Cottage Roses | equip_territory | category default |
 | territory_desert | Desert Dunes | equip_territory | category default |
 | territory_dry_riverbed | Dry Riverbed | equip_territory | category default |
+| territory_dune_ripples | Dune Ripples | equip_territory | category default |
 | territory_dusty_planks | Dusty Boardwalk | equip_territory | category default |
 | territory_eight_rays | Eight Rays | equip_territory | category default |
 | territory_ember | Ember Ground | equip_fire | keyword 'ember' |
 | territory_fallen_leaves | Fallen Leaves | equip_territory | category default |
+| territory_fern_fronds | Fern Fronds | equip_territory | category default |
 | territory_fir_forest | Fir Forest | equip_nature | keyword 'forest' |
 | territory_fresh_snow | Fresh Snow | equip_ice | keyword 'snow' |
 | territory_frost | Frostbite | equip_ice | keyword 'frost' |
@@ -1692,6 +1827,8 @@ Which sound each item plays and why (listed, keyword or category default).
 | territory_hex_grid | Hex Grid | equip_territory | category default |
 | territory_hull_plating | Hull Plating | equip_territory | category default |
 | territory_indigo_waves | Indigo Waves | equip_water | keyword 'wave' |
+| territory_island_print | Island Print | equip_territory | category default |
+| territory_jacaranda | Jacaranda Bloom | equip_territory | category default |
 | territory_karst_bay | Karst Bay | equip_territory | category default |
 | territory_khokhloma | Khokhloma | equip_territory | category default |
 | territory_kilim | Kilim Weave | equip_territory | category default |
@@ -1702,14 +1839,18 @@ Which sound each item plays and why (listed, keyword or category default).
 | territory_lily_pond | Lily Pond | equip_territory | category default |
 | territory_lotus_pond | Lotus Pond | equip_territory | category default |
 | territory_malong | Malong Plaid | equip_territory | category default |
+| territory_manta_stripes | Manta Stripes | equip_territory | category default |
 | territory_meadow | Spring Meadow | equip_nature | keyword 'meadow' |
 | territory_midnight | Countdown Night | equip_territory | category default |
+| territory_mint_roses | Mint & Roses | equip_territory | category default |
 | territory_moss_fireflies | Firefly Moss | equip_fire | keyword 'fire' |
 | territory_neon_grid | Neon Grid | equip_digital | keyword 'neon' |
 | territory_night_tiles | Night Tiles | equip_territory | category default |
 | territory_ocean | Ocean Tide | equip_water | keyword 'ocean' |
 | territory_olive_grove | Olive Grove | equip_territory | category default |
 | territory_orange_grove | Orange Grove | equip_territory | category default |
+| territory_painted_houses | Painted Houses | equip_territory | category default |
+| territory_palm_fronds | Palm Fronds | equip_territory | category default |
 | territory_parang | Parang Batik | equip_territory | category default |
 | territory_patchwork | Patchwork Quilt | equip_territory | category default |
 | territory_pink_grid | Sunset Grid | equip_territory | category default |
@@ -1717,6 +1858,7 @@ Which sound each item plays and why (listed, keyword or category default).
 | territory_plum_blossom | Plum Blossom | equip_territory | category default |
 | territory_raked_gravel | Raked Gravel | equip_spooky | keyword 'grave' |
 | territory_rangoli | Rangoli Tiles | equip_territory | category default |
+| territory_red_sand | Red Sand | equip_territory | category default |
 | territory_red_scales | Dragon Scales | equip_territory | category default |
 | territory_rice_paddies | Rice Paddies | equip_ice | keyword 'ice' |
 | territory_rose_petals | Love Letters | equip_sweet | keyword 'love' |
@@ -1740,7 +1882,9 @@ Which sound each item plays and why (listed, keyword or category default).
 | territory_treasure_hoard | Treasure Hoard | equip_territory | category default |
 | territory_tulip_fields | Tulip Fields | equip_territory | category default |
 | territory_valentine_lace | Valentine Lace | equip_territory | category default |
+| territory_vanilla_vine | Vanilla Vine | equip_territory | category default |
 | territory_watermelon | Watermelon | equip_water | keyword 'water' |
+| territory_wax_print | Wax Print | equip_territory | category default |
 | territory_wheat_field | Wheat Field | equip_territory | category default |
 | territory_witch_brew | Witch's Brew | equip_territory | category default |
 
@@ -1748,24 +1892,32 @@ Which sound each item plays and why (listed, keyword or category default).
 
 | Item | Name | Sound | Rule |
 |---|---|---|---|
+| topper_alpaca | Alpaca | topper_pop | category default |
 | topper_amphora | Amphora | topper_pop | category default |
 | topper_arcade_cabinet | Arcade Cabinet | equip_digital | keyword 'arcade' |
+| topper_argan_goats | Argan Goats | topper_pop | category default |
 | topper_auto_rickshaw | Auto Rickshaw | topper_pop | category default |
+| topper_bandoneon | Bandoneón | topper_pop | category default |
 | topper_banner_hall | Hall Banner | topper_flag | keyword 'banner' |
+| topper_baobab_tree | Baobab Tree | topper_rustle | keyword 'tree' |
 | topper_bonsai | Bonsai | topper_rustle | keyword 'bonsai' |
 | topper_boombox | Boombox | equip_digital | keyword 'boombox' |
 | topper_boulevard_lamp | Boulevard Lamp | topper_pop | category default |
+| topper_brass_lantern | Brass Lantern | topper_chime | keyword 'lantern' |
 | topper_bunny | Egg Bunny | topper_animal | keyword 'bunny' |
 | topper_cactus | Potted Cactus | topper_rustle | keyword 'cactus' |
 | topper_cafe_table | Café Table | topper_pop | category default |
 | topper_cake_stand | Cake Stand | topper_pop | category default |
 | topper_canal_house | Canal House | topper_pop | category default |
+| topper_canoe | Canoe | topper_pop | category default |
 | topper_carnival_mask | Carnival Mask | topper_pop | category default |
 | topper_carousel | Carousel | topper_pop | category default |
 | topper_castle_tower | Castle Tower | topper_pop | category default |
 | topper_cat_statue | Cat Statue | topper_clink | keyword 'statue' |
 | topper_cauldron | Witch's Cauldron | topper_spooky | keyword 'cauldron' |
+| topper_chameleon | Chameleon | topper_pop | category default |
 | topper_christmas_tree | Christmas Tree | topper_rustle | keyword 'tree' |
+| topper_cocoa_tree | Cocoa Tree | topper_rustle | keyword 'tree' |
 | topper_coffee_mug | Coffee Mug | topper_clink | keyword 'mug' |
 | topper_comic_burst | Comic Burst | topper_pop | category default |
 | topper_conical_hat | Conical Hat | topper_pop | category default |
@@ -2027,87 +2179,123 @@ Which sound each item plays and why (listed, keyword or category default).
 | topper_cricket_set | Cricket Set | topper_pop | category default |
 | topper_crystal_ball | Crystal Ball | topper_chime | keyword 'crystal' |
 | topper_cuckoo_clock | Cuckoo Clock | topper_pop | category default |
+| topper_danfo_bus | Danfo Bus | topper_pop | category default |
+| topper_desert_camel | Desert Camel | topper_pop | category default |
+| topper_dhow | Dhow | topper_pop | category default |
 | topper_dino | Dino Buddy | topper_animal | keyword 'dino' |
 | topper_diya_stand | Diya Stand | topper_pop | category default |
 | topper_elephant | Elephant | topper_pop | category default |
 | topper_fairy_chimney | Fairy Chimney | topper_pop | category default |
+| topper_falcon_perch | Falcon Perch | topper_pop | category default |
 | topper_feather_flag | Feather Flag | topper_flag | keyword 'flag' |
+| topper_ferris_wheel | Ferris Wheel | topper_pop | category default |
 | topper_flag_gold | Golden Banner | topper_flag | keyword 'flag' |
 | topper_flag_philippines | Philippine Flag | topper_flag | keyword 'flag' |
 | topper_flag_steel | Steel Standard | topper_flag | keyword 'flag' |
 | topper_flag_wood | Field Flag | topper_flag | keyword 'flag' |
 | topper_flag_world | World Flags | topper_flag | keyword 'flag' |
+| topper_gable_farmhouse | Gable Farmhouse | topper_pop | category default |
 | topper_gamelan_gong | Gamelan Gong | topper_pop | category default |
+| topper_gelada | Gelada | topper_pop | category default |
+| topper_geyser | Geyser | topper_pop | category default |
+| topper_giraffe | Giraffe | topper_pop | category default |
 | topper_gondola | Gondola | topper_pop | category default |
+| topper_gourd_xylophone | Gourd Xylophone | topper_pop | category default |
 | topper_gunungan | Gunungan | topper_pop | category default |
 | topper_hibiscus | Hibiscus Pot | topper_pop | category default |
+| topper_highland_hut | Highland Hut | topper_pop | category default |
 | topper_hoi_an_lantern | Lantern Post | topper_chime | keyword 'lantern' |
 | topper_holo_cat | Holo Cat | topper_animal | keyword 'cat' |
+| topper_jacaranda | Jacaranda Tree | topper_rustle | keyword 'tree' |
 | topper_jack_o_lantern | Jack-o'-Lantern | topper_spooky | keyword 'jack' |
 | topper_janggu | Janggu Drum | topper_pop | category default |
 | topper_jeepney | Jeepney | topper_pop | category default |
 | topper_jeongja | Pond Pavilion | topper_pop | category default |
+| topper_jukebox | Jukebox | topper_pop | category default |
 | topper_junk | Junk Boat | topper_pop | category default |
 | topper_kaiju_plush | Kaiju Plush | topper_squeak | keyword 'plush' |
+| topper_kangaroo | Kangaroo | topper_pop | category default |
 | topper_kapre_tree | Kapre Tree | topper_rustle | keyword 'tree' |
+| topper_king_protea | King Protea | topper_pop | category default |
+| topper_kiwi_bird | Kiwi Bird | topper_pop | category default |
+| topper_koala | Koala | topper_pop | category default |
 | topper_koi_bowl | Koi Bowl | topper_animal | keyword 'koi' |
 | topper_koinobori | Carp Streamers | topper_animal | keyword 'koi' |
 | topper_komodo | Komodo Dragon | topper_pop | category default |
 | topper_krathong | Krathong | topper_pop | category default |
-| topper_lava_lamp | Lava Lamp | trail_bubbles | keyword 'lava lamp' |
+| topper_lava_lamp | Groovy Lamp | trail_bubbles | keyword 'lava_lamp' |
 | topper_lechon | Lechon | topper_pop | category default |
 | topper_light_stick | Light Stick | topper_chime | keyword 'light' |
 | topper_lighthouse | Lighthouse | topper_chime | keyword 'light' |
+| topper_log_cabin | Log Cabin | topper_pop | category default |
 | topper_longtail_boat | Long-tail Boat | topper_pop | category default |
 | topper_lotus_bowl | Lotus Bowl | topper_pop | category default |
 | topper_lucky_cat | Lucky Cat | topper_animal | keyword 'cat' |
 | topper_magic_wand | Magic Wand | equip_sweet | keyword 'wand' |
 | topper_matryoshka | Matryoshka | topper_pop | category default |
+| topper_mesob_basket | Mesob Basket | topper_pop | category default |
 | topper_mini_airship | Mini Airship | topper_clink | keyword 'airship' |
 | topper_mini_fan | Mini Fan | topper_clink | keyword 'fan' |
 | topper_mini_mecha | Mini Mecha | topper_clink | keyword 'mecha' |
 | topper_moon_gate | Moon Gate | topper_pop | category default |
+| topper_moose | Moose | topper_pop | category default |
 | topper_mosaic_lamp | Mosaic Lamp | topper_pop | category default |
 | topper_octagon_pagoda | Octagon Pagoda | topper_pop | category default |
 | topper_onion_tower | Dome Tower | topper_pop | category default |
 | topper_orange_tree | Orange Tree | topper_rustle | keyword 'tree' |
+| topper_outrigger | Outrigger | topper_pop | category default |
+| topper_overwater_hut | Overwater Hut | topper_pop | category default |
 | topper_pagoda | Pagoda | topper_pop | category default |
+| topper_painted_canoe | Painted Canoe | topper_pop | category default |
+| topper_palm_hammock | Palm Hammock | topper_pop | category default |
+| topper_panpipes | Panpipes | topper_pop | category default |
 | topper_papel_banner | Paper Banner | topper_flag | keyword 'banner' |
 | topper_paper_lantern | Paper Lantern | topper_chime | keyword 'lantern' |
 | topper_parol | Parol | topper_chime | keyword 'parol' |
 | topper_parrot | Ship's Parrot | topper_animal | keyword 'parrot' |
+| topper_pastel_cottage | Pastel Cottage | topper_pop | category default |
 | topper_patio_fountain | Patio Fountain | topper_pop | category default |
+| topper_penguin_rock | Penguin Rock | topper_pop | category default |
 | topper_piggy_bank | Piggy Bank | coins | keyword 'piggy' |
 | topper_pinata | Star Piñata | topper_pop | category default |
 | topper_pizza_oven | Pizza Oven | topper_pop | category default |
 | topper_polder_mill | Polder Mill | topper_pop | category default |
 | topper_porcelain_vase | Porcelain Vase | topper_pop | category default |
 | topper_pretzel_sign | Pretzel Sign | topper_pop | category default |
+| topper_queenslander | Queenslander | topper_pop | category default |
+| topper_red_barn | Red Barn | topper_pop | category default |
 | topper_red_lantern | Red Lantern | topper_chime | keyword 'lantern' |
+| topper_reed_boat | Reed Boat | topper_pop | category default |
 | topper_ringed_planet | Ringed Planet | equip_space | keyword 'planet' |
+| topper_ringtail_lemur | Ringtail Lemur | topper_pop | category default |
 | topper_rocket | Toy Rocket | topper_squeak | keyword 'toy' |
 | topper_rose_bouquet | Rose Bouquet | topper_rustle | keyword 'bouquet' |
 | topper_rubber_duck | Rubber Duck | topper_squeak | keyword 'duck' |
 | topper_rune_stone | Rune Stone | topper_pop | category default |
+| topper_safari_tent | Safari Tent | topper_pop | category default |
 | topper_samba_drum | Samba Drum | topper_pop | category default |
 | topper_samovar | Samovar | topper_pop | category default |
 | topper_sandcastle | Sandcastle | topper_pop | category default |
 | topper_silk_lantern | Silk Lantern | topper_chime | keyword 'lantern' |
 | topper_skateboard | Skateboard | topper_pop | category default |
 | topper_snow_globe | Snow Globe | topper_chime | keyword 'globe' |
+| topper_souk_stall | Souk Stall | topper_pop | category default |
 | topper_spanish_guitar | Spanish Guitar | topper_pop | category default |
 | topper_spice_cones | Spice Cones | topper_pop | category default |
 | topper_spray_can | Spray Can | topper_pop | category default |
+| topper_steel_pan | Steel Pan | topper_pop | category default |
 | topper_stone_lantern | Stone Lantern | topper_chime | keyword 'lantern' |
 | topper_succulent | Succulent | topper_rustle | keyword 'succulent' |
 | topper_sun_standard | Sun & Stars Standard | topper_flag | keyword 'standard' |
 | topper_sunflower | Sunflower | topper_rustle | keyword 'sunflower' |
 | topper_takraw_ball | Takraw Ball | topper_pop | category default |
 | topper_talavera_vase | Talavera Vase | topper_pop | category default |
+| topper_talking_drum | Talking Drum | topper_pop | category default |
 | topper_teddy | Teddy Bear | topper_squeak | keyword 'teddy' |
 | topper_thatch_cottage | Thatch Cottage | topper_pop | category default |
 | topper_tikbalang | Tikbalang | topper_pop | category default |
 | topper_timber_house | Timber House | topper_pop | category default |
+| topper_tin_house | Tin House | topper_pop | category default |
 | topper_tombstone | Tombstone | topper_spooky | keyword 'tomb' |
 | topper_torii | Torii Gate | topper_pop | category default |
 | topper_toucan | Toucan | topper_pop | category default |
@@ -2115,14 +2303,18 @@ Which sound each item plays and why (listed, keyword or category default).
 | topper_toy_tank | Toy Tank | topper_squeak | keyword 'toy' |
 | topper_training_dummy | Training Dummy | topper_pop | category default |
 | topper_treasure_chest | Treasure Chest | coins | keyword 'treasure' |
+| topper_tree_fern | Tree Fern | topper_rustle | keyword 'tree' |
 | topper_trophy | Champion Trophy | topper_clink | keyword 'trophy' |
 | topper_turkey | Proud Turkey | topper_animal | keyword 'turkey' |
 | topper_tuscan_tower | Tuscan Tower | topper_pop | category default |
 | topper_twelve_fruits | Twelve Round Fruits | topper_pop | category default |
+| topper_ukulele | Ukulele | topper_pop | category default |
 | topper_wau_kite | Wau Kite | topper_pop | category default |
+| topper_weaver_tree | Weaver Tree | topper_rustle | keyword 'tree' |
 | topper_white_cottage | White Cottage | topper_pop | category default |
 | topper_wooden_clogs | Wooden Clogs | topper_pop | category default |
 | topper_woolly_sheep | Woolly Sheep | topper_pop | category default |
+| topper_yam_mortar | Yam Mortar | topper_pop | category default |
 | topper_zombie_hand | Grave Hand | topper_spooky | keyword 'grave' |
 
 ### trail
@@ -2172,7 +2364,7 @@ Which sound each item plays and why (listed, keyword or category default).
 | trail_petals | Petal Drift | trail_leaves | listed |
 | trail_pixels | 8-Bit Dash | trail_pixels | listed |
 | trail_puddle_splash | Puddle Splash | trail_whoosh | category default |
-| trail_rainbow | Rainbow Road | trail_sparkle | listed |
+| trail_rainbow | Rainbow Trail | trail_sparkle | listed |
 | trail_ribbon | Gymnast Ribbon | trail_whoosh | category default |
 | trail_ribbon_stars | Twinkle Path | trail_stars | listed |
 | trail_rose_petals | Rose Petals | trail_leaves | listed |
@@ -2198,11 +2390,14 @@ Which sound each item plays and why (listed, keyword or category default).
 
 | Item | Name | Sound | Rule |
 |---|---|---|---|
+| andean_loom | Andean Loom | equip_icons | category default |
 | bahay_kubo | Bahay Kubo | equip_icons | category default |
+| baobab_dusk | Baobab Dusk | equip_icons | category default |
 | batik | Batik Sogan | equip_icons | category default |
 | belle_epoque | Belle Époque | equip_icons | category default |
 | blueprint | Blueprint | equip_icons | category default |
 | bubblegum | Bubblegum Pink | equip_icons | category default |
+| calypso | Calypso | equip_icons | category default |
 | candy | Cartoon Candy | equip_icons | category default |
 | capiz_narra | Capiz & Narra | equip_icons | category default |
 | carnaval | Carnaval | equip_icons | category default |
@@ -2211,36 +2406,48 @@ Which sound each item plays and why (listed, keyword or category default).
 | dancheong | Dancheong | equip_icons | category default |
 | deep_space | Deep Space | equip_icons | category default |
 | delft_blue | Delft Blue | equip_icons | category default |
+| desert_rose | Desert Rose | equip_icons | category default |
+| diner_days | Diner Days | equip_icons | category default |
 | emerald_isle | Emerald Isle | equip_icons | category default |
 | fachwerk | Fachwerk | equip_icons | category default |
+| fern_fjord | Fern & Fjord | equip_icons | category default |
 | fiesta | Fiesta | equip_icons | category default |
+| filete | Filete | equip_icons | category default |
 | frost | Frost | equip_icons | category default |
 | gold_leaf | Gold Leaf | equip_icons | category default |
 | gzhel_winter | Gzhel & Gold | equip_icons | category default |
 | harvest_table | Harvest Table | equip_icons | category default |
+| highland_brew | Highland Brew | equip_icons | category default |
+| highlife | Highlife | equip_icons | category default |
 | hoi_an | Lantern Town | equip_icons | category default |
 | holly_jolly | Holly Jolly | equip_icons | category default |
+| indigo_dye | Indigo Dye | equip_icons | category default |
 | ink | Ink & Paper | equip_icons | category default |
 | iznik | Iznik | equip_icons | category default |
 | jeepney | Jeepney | equip_icons | category default |
 | kampung | Kampung Gold | equip_icons | category default |
 | kawaii | Kawaii Pastel | equip_icons | category default |
+| maple_lodge | Maple Lodge | equip_icons | category default |
 | minimal | Sleek Minimal | equip_icons | category default |
 | neon | Neon Cyber | equip_icons | category default |
 | ocean_breeze | Ocean Breeze | equip_icons | category default |
 | orange_blossom | Orange Blossom | equip_icons | category default |
+| outback_sun | Outback Sun | equip_icons | category default |
 | pinoy_pop | Pinoy Pop | equip_icons | category default |
 | pixel | Retro Pixel | equip_icons | category default |
 | plum_ink | Plum & Ink | equip_icons | category default |
+| plumeria | Plumeria | equip_icons | category default |
+| protea_pink | Protea Pink | equip_icons | category default |
 | rangoli | Rangoli | equip_icons | category default |
 | red_lantern | Red Lantern | equip_icons | category default |
 | royal | Midnight Royal | equip_icons | category default |
 | sampaguita | Sampaguita | equip_icons | category default |
+| savanna_gold | Savanna Gold | equip_icons | category default |
 | shrine_vermilion | Shrine Red | equip_icons | category default |
 | spooky_night | Spooky Night | equip_icons | category default |
 | spring_bloom | Spring Bloom | equip_icons | category default |
 | starfighter | Starfighter Ace | equip_icons | category default |
-| starship | Starship Console | equip_icons | category default |
+| starship | Star Cruiser | equip_icons | category default |
 | strawberry | Strawberry Milk | equip_icons | category default |
 | sweetheart | Sweetheart | equip_icons | category default |
 | tactical | Tactical Ops | equip_icons | category default |
@@ -2248,4 +2455,5 @@ Which sound each item plays and why (listed, keyword or category default).
 | teatime | Teatime | equip_icons | category default |
 | tuscan_sun | Tuscan Sun | equip_icons | category default |
 | wood | Wood & Brass | equip_icons | category default |
+| zellige | Zellige | equip_icons | category default |
 

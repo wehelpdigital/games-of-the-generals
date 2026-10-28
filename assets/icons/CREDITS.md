@@ -13,11 +13,11 @@ Icons made by Delapouite (https://delapouite.com) and Lorc (http://lorcblog.blog
 
 | Glyph | Author | Source | Used in packs |
 |---|---|---|---|
-| anubis | Delapouite | https://game-icons.net/1x1/delapouite/anubis.html | egypt |
 | bat | Delapouite | https://game-icons.net/1x1/delapouite/bat.html | halloween |
 | cactus | Delapouite | https://game-icons.net/1x1/delapouite/cactus.html | wildwest |
 | cape | Delapouite | https://game-icons.net/1x1/delapouite/cape.html | heroes |
 | checkered-flag | Delapouite | https://game-icons.net/1x1/delapouite/checkered-flag.html | sports |
+| cobra | Delapouite | https://game-icons.net/1x1/delapouite/cobra.html | egypt |
 | drakkar | Delapouite | https://game-icons.net/1x1/delapouite/drakkar.html | vikings |
 | drum | Delapouite | https://game-icons.net/1x1/delapouite/drum.html | music |
 | egyptian-sphinx | Delapouite | https://game-icons.net/1x1/delapouite/egyptian-sphinx.html | egypt |

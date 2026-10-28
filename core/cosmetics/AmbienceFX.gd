@@ -284,6 +284,9 @@ const STYLES := {
 	"ambience_lemur_leap": {"name": "Lemur Leap", "rarity": "epic", "collection": "world_madagascar",
 		"desc": "Ring-tailed lemurs bound round the edge of your half in springy leaps, their long black-and-white tails held high, while golden fireflies drift in the sunset.",
 		"swatch": [Color("9a948e"), Color("1e1c20"), Color("fbfaf6"), Color("f6a020")]},
+	"ambience_camel_caravan": {"name": "Camel Caravan", "rarity": "epic", "collection": "world_arabia",
+		"desc": "A caravan of camels in tasselled saddle cloths sways slowly round the edge of your half, one behind the other, while golden sand drifts on the breeze.",
+		"swatch": [Color("d0a068"), Color("b0302a"), Color("f0c040"), Color("e8c080")]},
 }
 
 
@@ -568,6 +571,8 @@ func _ready() -> void:
 			_gelada_troop()
 		"ambience_lemur_leap":
 			_lemur_leap()
+		"ambience_camel_caravan":
+			_camel_caravan()
 		"ambience_kiwi_trot":
 			_kiwi_trot()
 		"ambience_kangaroo_hop":
@@ -4341,3 +4346,43 @@ func _tick_lemur(actor: Dictionary, t: float, _delta: float) -> void:
 		node.scale = node.scale * (2.4 / PEOPLE_SCALE)
 	node.position.y += 0.28 * sin(hop * PI)
 	node.rotation.x = 0.2 * cos(hop * PI)
+
+
+## Camel Caravan: camels in tasselled saddle cloths sway slowly round the rim of your half in a line,
+## while golden sand drifts by.
+func _camel_caravan() -> void:
+	for i in 3:
+		var parts := [
+			PropKit.pt("d0a068", ShapeKit.capsule(0.08, 0.32, 12), Vector3(0, 0.36, 0.02), Vector3(PI / 2.0, 0, 0), 0.01),
+			PropKit.pt("d0a068", ShapeKit.sphere(0.09, 0.12, 12), Vector3(0, 0.44, 0.03), Vector3.ZERO, 0.01),
+			PropKit.pt("b0302a", ShapeKit.sphere(0.1, 0.06, 12), Vector3(0, 0.48, 0.03), Vector3.ZERO, 0.006),
+			PropKit.pt("d0a068", ShapeKit.capsule(0.04, 0.24, 10), Vector3(0, 0.44, -0.2), Vector3(-0.5, 0, 0), 0.01),
+			PropKit.pt("d0a068", ShapeKit.capsule(0.04, 0.13, 10), Vector3(0, 0.55, -0.28), Vector3(-1.6, 0, 0), 0.01),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.009, -1.0, 6), Vector3(0.032, 0.575, -0.27), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.009, -1.0, 6), Vector3(-0.032, 0.575, -0.27), Vector3.ZERO, 0.0),
+			PropKit.pt("f0c040", ShapeKit.torus(0.035, 0.045, 10, 3), Vector3(0, 0.54, -0.31), Vector3(-1.6, 0, 0), 0.0),
+			PropKit.pt("d0a068", ShapeKit.cylinder(0.01, 0.01, 0.16, 5), Vector3(0, 0.33, 0.21), Vector3(0.4, 0, 0), 0.004),
+		]
+		for side: float in [-1.0, 1.0]:
+			parts.append(PropKit.pt("b0302a", ShapeKit.box(Vector3(0.012, 0.09, 0.18), 0.006, 0.002), Vector3(side * 0.085, 0.4, 0.03), Vector3.ZERO, 0.004))
+			for k in 4:
+				parts.append(PropKit.pt("f0c040", ShapeKit.sphere(0.01, 0.022, 6), Vector3(side * 0.088, 0.35, -0.03 + k * 0.04), Vector3.ZERO, 0.0))
+			parts.append(PropKit.pt("d0a068", ShapeKit.cone(0.012, 0.03, 4), Vector3(side * 0.025, 0.6, -0.25), Vector3.ZERO, 0.004))
+		for k in 4:
+			var at := Vector3((k % 2 - 0.5) * 0.1, 0.15, (k / 2 - 0.5) * 0.26 + 0.02)
+			parts.append(PropKit.pt("d0a068", ShapeKit.cylinder(0.016, 0.014, 0.3, 6), at, Vector3.ZERO, 0.006))
+			parts.append(PropKit.pt("8a6a4a", ShapeKit.sphere(0.02, 0.014, 6), at + Vector3(0, -0.15, -0.005), Vector3.ZERO, 0.0))
+		var node := PropKit.model("caravan_camel", parts)
+		_actor(node, _tick_camel, {"speed": 0.2, "offset": 3.0 - i * 0.8, "phase": i * 0.7})
+	var sand := _fall("dot", false, 22, 0.08, [Color("e8c080"), Color("f6dca0"), Color("dcb070")], 0.25, Vector3(1.2, 0.0, 0.0), 0.0)
+	sand.position.y = 4.0
+
+
+func _tick_camel(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var length := _rim_length()
+	var along := fposmod(t * float(actor["speed"]) + float(actor["offset"]), length + 2.0) - 1.0
+	_place_on_rim(node, along, true, t * 4.0 + float(actor["phase"]))
+	if node.visible:  # Off the rim it keeps its last scale; don't keep growing it.
+		node.scale = node.scale * (2.2 / PEOPLE_SCALE)
+	node.rotation.z = 0.06 * sin(t * 2.0 + float(actor["phase"]))

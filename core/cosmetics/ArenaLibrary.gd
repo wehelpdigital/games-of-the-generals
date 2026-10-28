@@ -831,6 +831,16 @@ const ARENAS := {
 		"ground": {"pattern": 5, "a": Color("c8683e"), "b": Color("b85a34"), "scale": 0.5},
 		"particles": "",
 	},
+	"dhow_creek": {
+		"name": "Dhow Creek", "rarity": "legendary", "collection": "world_arabia",
+		"desc": "A creek-side quay: wooden dhows moored along green-blue water, coral-stone houses with wind towers and wooden lattice screens, a spice stall and brass lanterns, and across the sand golden dunes round an oasis of date palms, camels resting, a falcon on its perch and a low desert tent over rugs and cushions.",
+		"swatch": [Color("e8c890"), Color("2a9aa0"), Color("8a5a34")],
+		"sky": [Color("3a8ad8"), Color("fbf0dc"), Color("f4e0c4")], "ambient": Color("f8f2e8"), "ambient_energy": 0.66,
+		"light": Color("fff2dc"), "light_energy": 0.26,
+		"fog": Color("f4e8d8"), "fog_range": Vector2(80.0, 230.0),
+		"ground": {"pattern": 5, "a": Color("ecd09a"), "b": Color("e0c088"), "scale": 0.5},
+		"particles": "",
+	},
 }
 
 

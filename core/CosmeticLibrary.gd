@@ -810,6 +810,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("5a2414")],
 		"sky_top": Color("6a6ab8"), "sky_horizon": Color("ffc890"), "ambient": Color("f8eee6"),
 	},
+	"board_carved_screen": {
+		"name": "Carved Screen", "rarity": "epic", "collection": "world_arabia", "desc": "A lattice of turned wooden beads and spindles of our own over warm light, diamond openings between them and a rosette of petals in every square.",
+		"swatch": [Color("7a4e2e"), Color("f6dca0"), Color("2a9aa0")],
+		"frame": Color("7a4e2e"), "bed": Color("22180f"), "tile_a": Color("f6dca0"), "tile_b": Color("9ad8d4"),
+		"divider": Color("e8b840"), "glow": 0.0, "tile_pattern": "carved_screen", "tile_shine": 0.2,
+		"pattern_colors": [Color("8a5a34"), Color("e8b840"), Color("b0584e"), Color("2a9aa0"), Color("f2e6c8")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("4a2e1a")],
+		"sky_top": Color("3a8ad8"), "sky_horizon": Color("fbf0dc"), "ambient": Color("f8f2e8"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1370,6 +1379,12 @@ const TERRITORIES := {
 		"swatch": [Color("f6eed8"), Color("e8ecb0"), Color("3a2418")],
 		"tile_a": Color("f6eed8"), "tile_b": Color("f2e8d0"), "pattern": "vanilla_vine",
 		"pattern_colors": [Color("e8ecb0"), Color("4a2e1e"), Color("4a9a3a"), Color("3a7a34"), Color("f6d860")],
+	},
+	"territory_dune_ripples": {
+		"name": "Dune Ripples", "rarity": "rare", "collection": "world_arabia", "desc": "Wind-rippled golden sand over long dune ridges, lit on one side and shaded on the other.",
+		"swatch": [Color("e8c080"), Color("c89858"), Color("fbe8b8")],
+		"tile_a": Color("e8c080"), "tile_b": Color("e4bc7c"), "pattern": "dune_ripples",
+		"pattern_colors": [Color("c89858"), Color("fbe8b8")],
 	},
 }
 
@@ -2136,6 +2151,14 @@ const PIECE_SKINS := {
 			"pattern": "chameleon_skin", "pattern_colors": [Color("2ab8b0"), Color("f6f0b0")]},
 		"black": {"body": Color("d8642a"), "base": Color("1e7a50"), "ink": Color("fdf3e8"), "label": Color("ffffff"), "label_outline": Color("3a1408"), "shine": 0.8,
 			"pattern": "chameleon_skin", "pattern_colors": [Color("8a2a5a"), Color("f6d060")]},
+	},
+	"pieces_pearl_nacre": {
+		"name": "Pearl Nacre", "rarity": "epic", "collection": "world_arabia", "desc": "The shimmer inside a pearl shell, soft swirling bands of pink, sea-green and gold: milky white, or a deep dark pearl.",
+		"swatch": [Color("f6f0ea"), Color("f0c8d0"), Color("2a3a40")],
+		"white": {"body": Color("f6f0ea"), "base": Color("0e7480"), "ink": Color("22180f"), "label": Color("22180f"), "label_outline": Color("ffffff"), "shine": 1.0,
+			"pattern": "pearl_nacre", "pattern_colors": [Color("f0c8d0"), Color("c8e8e0")]},
+		"black": {"body": Color("34424a"), "base": Color("e8b840"), "ink": Color("f6f0ea"), "label": Color("ffffff"), "label_outline": Color("101820"), "shine": 1.0,
+			"pattern": "pearl_nacre", "pattern_colors": [Color("6a5a7a"), Color("3a6a6a")]},
 	},
 }
 

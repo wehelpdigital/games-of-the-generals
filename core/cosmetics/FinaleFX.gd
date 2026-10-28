@@ -277,6 +277,9 @@ const STYLES := {
 	"finale_lemur_sunbathe": {"name": "Lemur Sunbathe", "rarity": "epic", "collection": "world_madagascar", "act": "lemur_sunbathe",
 		"desc": "A row of ring-tailed lemurs pops up just past your pieces and sits back with arms spread wide to soak up the golden sun, tails curling, while the pieces sway in the warm glow.",
 		"swatch": [Color("9a948e"), Color("fbfaf6"), Color("1e1c20"), Color("ffb850")]},
+	"finale_dhow_regatta": {"name": "Dhow Regatta", "rarity": "epic", "collection": "world_arabia", "act": "dhow_regatta",
+		"desc": "Wooden dhows with big billowing sails race across the water in front of your pieces, bobbing over the waves in a spray of foam, while the pieces cheer and hop.",
+		"swatch": [Color("8a5a34"), Color("f2ead6"), Color("2a9aa0"), Color("e0b040")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -3483,3 +3486,36 @@ func _act_lemur_sunbathe() -> void:
 	for piece: Piece3D in _pieces:
 		_sway(piece, 0.9 + absf(piece.position.x) * 0.03, 3, 0.55, 0.16, 0.06)
 	_rain("sparkle", 30, [Color("ffd870"), Color("ffb850"), Color("fff0b0")], 2.2, 0.14, false, -0.4)
+
+
+func _act_dhow_regatta() -> void:
+	# Dhows under full lateen sails race across in front of the army on a strip of sea, bobbing over
+	# the waves with foam at their bows; the pieces hop as each one passes.
+	var b := _back
+	var dir := 1.0 if b > 0.0 else -1.0
+	var sails := ["f2ead6", "e8d8b8", "f6e8c8"]
+	for k in 3:
+		var parts := [
+			PropKit.pt("8a5a34", ShapeKit.prism(PackedVector2Array([Vector2(-0.55, 0.0), Vector2(0.45, 0.0), Vector2(0.72, 0.12), Vector2(0.78, 0.26), Vector2(0.6, 0.2), Vector2(-0.55, 0.2), Vector2(-0.62, 0.32), Vector2(-0.7, 0.32), Vector2(-0.66, 0.08)]), 0.3, 0.02), Vector3.ZERO, Vector3(0, -PI / 2.0, 0), 0.012),
+			PropKit.pt("f2e6c8", ShapeKit.box(Vector3(0.31, 0.03, 1.2), 0.01, 0.004), Vector3(0, 0.17, 0.02), Vector3.ZERO, 0.0),
+			PropKit.pt("6a4428", ShapeKit.cylinder(0.025, 0.03, 1.1, 6), Vector3(0, 0.75, 0.08), Vector3.ZERO, 0.008),
+			PropKit.pt("6a4428", ShapeKit.cylinder(0.018, 0.018, 1.3, 6), Vector3(0, 1.0, 0.08), Vector3(-0.9, 0, 0), 0.006),
+			PropKit.pt(sails[k], ShapeKit.prism(PackedVector2Array([Vector2(-0.5, 0.45), Vector2(0.5, 1.35), Vector2(0.4, 0.25)]), 0.02, 0.006), Vector3(0.03, 0.0, 0.0), Vector3(0, -PI / 2.0, 0), 0.01),
+		]
+		var boat := _prop("finale_dhow", parts)
+		var lane := _center.z - (1.6 + k * 0.45) * b
+		var from := Vector3(-7.0 * dir - k * 1.6 * dir, 0.0, lane)
+		var to := Vector3(7.5 * dir - k * 0.6 * dir, 0.0, lane)
+		boat.position = from
+		boat.scale = Vector3.ONE * 1.1
+		var when := 0.1 + k * 0.35
+		var bob := randf() * TAU
+		_fly(boat, func(u: float) -> Vector3: return from.lerp(to, u) + Vector3(0.0, 0.06 * sin(u * 30.0 + bob), 0.0), when, 2.0, true)
+		for n in 4:
+			_after(when + 0.3 + n * 0.4, func() -> void:
+				_burst("dot", boat.position + Vector3(0.0, 0.08, 0.0), 8, [Color("ffffff"), Color("bfe8f0"), Color("2a9aa0")], 1.0, -3.0, 0.7, 0.12, 60.0))
+	for piece: Piece3D in _pieces:
+		var pass_at := 0.3 + (piece.position.x * dir + 7.0) / 14.5 * 2.0
+		_hop(piece, pass_at, 0.4)
+		_hop(piece, pass_at + 0.7, 0.3)
+	_rain("sparkle", 24, [Color("f0d080"), Color("ffffff"), Color("2a9aa0")], 2.2, 0.12, false, -0.6)

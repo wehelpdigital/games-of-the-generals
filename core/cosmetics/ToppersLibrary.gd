@@ -354,6 +354,12 @@ const STYLES := {
 		"swatch": [Color("9a7a68"), Color("5a8a3a"), Color("c8603a")]},
 	"topper_chameleon": {"name": "Chameleon", "rarity": "rare", "kind": "object", "collection": "world_madagascar", "desc": "A crested chameleon in bands of green, turquoise and orange gripping a curving branch, its tail coiled and one turret eye rolling about.",
 		"swatch": [Color("3aa860"), Color("2ab8b0"), Color("f08a2a")]},
+	"topper_falcon_perch": {"name": "Falcon Perch", "rarity": "epic", "kind": "object", "collection": "world_arabia", "desc": "A falcon standing on its padded perch, brown speckled wings folded and a cream streaked chest, turning its head to keep watch.",
+		"swatch": [Color("8a6a4a"), Color("f2e6d0"), Color("2a7a6a")]},
+	"topper_dhow": {"name": "Dhow", "rarity": "rare", "kind": "object", "collection": "world_arabia", "desc": "A wooden dhow with a high stern and a great lateen sail on its long sloping yard, rocking on green-blue water with sacks on deck.",
+		"swatch": [Color("8a5a34"), Color("f2ead6"), Color("2a9aa0")]},
+	"topper_desert_camel": {"name": "Desert Camel", "rarity": "rare", "kind": "object", "collection": "world_arabia", "desc": "A dromedary standing on a golden dune in a red saddle cloth with a fringe of tassels and a bright bridle, swaying its head.",
+		"swatch": [Color("d0a068"), Color("b0302a"), Color("f0c040")]},
 }
 
 const MAX_SLOTS := 9

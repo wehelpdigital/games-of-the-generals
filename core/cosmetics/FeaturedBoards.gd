@@ -251,6 +251,9 @@ const BOARDS := {
 	"fb_world_madagascar": {"name": "Avenue Sunset", "theme": "world_madagascar",
 		"arena": "baobab_avenue", "board": "board_baobab_tiles", "territory": "territory_vanilla_vine", "chip": "pieces_chameleon_skin", "shape": "shape_mushroom", "icons": "safari", "aura": "aura_sunset_haze", "glow": "glow_firefly_edge", "trail": "trail_paw_prints", "kill": "kill_confetti", "ambience": "ambience_lemur_leap",
 		"toppers": ["topper_ringtail_lemur", "topper_baobab_tree", "topper_chameleon"]},
+	"fb_world_arabia": {"name": "Golden Dunes", "theme": "world_arabia",
+		"arena": "dhow_creek", "board": "board_carved_screen", "territory": "territory_dune_ripples", "chip": "pieces_pearl_nacre", "shape": "shape_seashell", "icons": "ocean", "aura": "aura_sunset_haze", "glow": "glow_treasure_gold", "trail": "trail_feathers", "kill": "kill_star_shower", "ambience": "ambience_camel_caravan",
+		"toppers": ["topper_falcon_perch", "topper_dhow", "topper_desert_camel"]},
 }
 
 

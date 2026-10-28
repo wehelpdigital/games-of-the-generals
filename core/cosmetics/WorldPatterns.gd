@@ -10,10 +10,10 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork", "wattle_gum", "hot_springs", "island_blooms", "zellige_star", "kanga_print", "adire_squares", "protea_tiles", "canoe_paint", "basket_lids", "baobab_tiles"]
+	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork", "wattle_gum", "hot_springs", "island_blooms", "zellige_star", "kanga_print", "adire_squares", "protea_tiles", "canoe_paint", "basket_lids", "baobab_tiles", "carved_screen"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
 	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda", "palm_fronds", "fern_fronds", "island_print", "mint_roses", "acacia_dusk", "wax_print", "painted_houses", "cocoa_grove", "coffee_cherry", "vanilla_vine"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch", "red_sand", "opal", "kiwifruit", "turtle_shell", "mosaic_glaze", "zebra", "aso_oke", "aloe_spots", "strip_weave", "coffee_beans", "chameleon_skin"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch", "red_sand", "opal", "kiwifruit", "turtle_shell", "mosaic_glaze", "zebra", "aso_oke", "aloe_spots", "strip_weave", "coffee_beans", "chameleon_skin", "dune_ripples", "pearl_nacre"]
 const HALF: Array = []
 
 
@@ -2366,3 +2366,61 @@ static func _px_chameleon_skin(u: float, v: float, _x: int, _y: int) -> int:
 	if rim < 0.006:
 		return L._px(L._code(slot, 6, 1), 0.85)
 	return L._px(slot, shade)
+
+
+# --- Arabian Peninsula ----------------------------------------------------------------------------
+
+# Carved screen: a lattice of turned wooden beads and spindles of our own, diamond openings between
+# them showing the light behind, a round rosette of petals in the middle of every tile.
+static func _tile_carved_screen(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var n := cx + cy * 2
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	var wood := c[1]
+	var step := 21.333
+	for k in 7:
+		var t := k * step
+		s += F.line("M%s 0 V128" % F.f(t), c[6], 7.0) + F.line("M0 %s H128" % F.f(t), c[6], 7.0)
+		s += F.line("M%s 0 V128" % F.f(t), wood, 4.4) + F.line("M0 %s H128" % F.f(t), wood, 4.4)
+	for j in 7:
+		for i in 7:
+			var at := Vector2(i * step, j * step)
+			if (i + j) % 2 == 0:
+				s += F.circle(at, 5.2, c[2], 1.4)
+			else:
+				s += F.path(F.poly([at + Vector2(0, -5.5), at + Vector2(5.5, 0), at + Vector2(0, 5.5), at + Vector2(-5.5, 0)]), wood, 1.4)
+	var o := Vector2(64, 64)
+	s += F.circle(o, 24.0, wood, 2.0)
+	for k in 8:
+		var ang := k * 45.0 + (22.5 if n % 2 == 1 else 0.0)
+		s += F.ellipse(L._polar(o, 13.0, ang), Vector2(9, 4.5), c[3] if k % 2 == 0 else c[4], 1.4, ang)
+	s += F.circle(o, 5.0, c[2], 1.4)
+	return s
+
+
+# Dune ripples: wind-rippled sand over long dune ridges, lit on one side and shaded on the other.
+static func _px_dune_ripples(u: float, v: float, _x: int, _y: int) -> int:
+	var ridge := sin((u + 0.35 * sin(v * TAU) + 0.08 * sin(v * TAU * 3.0)) * TAU * 2.0)
+	var ripple := sin((v + 0.05 * sin(u * TAU * 2.0)) * TAU * 14.0 + (L._fbm(u, v, 4, 2, 37) - 0.5) * 3.0)
+	if ridge > 0.92:
+		return L._px(2, 1.15)
+	var slot := 0 if ridge > -0.1 else 1
+	var shade := 1.0 + 0.06 * ripple + (0.08 if ridge > 0.5 else 0.0)
+	if ripple > 0.8:
+		return L._px(L._code(slot, 2, 1), shade)
+	return L._px(slot, shade)
+
+
+# Pearl nacre: the inside of a pearl shell, soft swirling bands that shimmer pink, sea-green and gold
+# over a milky ground.
+static func _px_pearl_nacre(u: float, v: float, _x: int, _y: int) -> int:
+	var swirl := L._fbm(u, v, 3, 3, 59)
+	var t := fposmod((swirl * 3.0 + u * 0.5 + v * 0.25) * 2.0, 1.0)
+	var slot := 0
+	if t < 0.18:
+		slot = 1
+	elif t > 0.5 and t < 0.62:
+		slot = 2
+	var glow := 0.95 + 0.25 * pow(clampf(1.0 - absf(t - 0.35) * 4.0, 0.0, 1.0), 2.0)
+	if slot != 0:
+		return L._px(L._code(0, slot, 2), glow)
+	return L._px(0, glow)

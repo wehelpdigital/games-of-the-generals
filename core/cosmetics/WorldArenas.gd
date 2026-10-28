@@ -45,6 +45,7 @@ const RECIPES := {
 	"canoe_beach": "_canoe_beach",
 	"highland_village": "_highland_village",
 	"baobab_avenue": "_baobab_avenue",
+	"dhow_creek": "_dhow_creek",
 }
 
 
@@ -5840,3 +5841,182 @@ static func _baobab_avenue(a: Arena3D) -> void:
 		var h := a._rng.randf_range(8.0, 13.0)
 		a._put(ridge[k % 2], a._cyl(18.0, 30.0, h, 9), Vector3(x, GROUND_Y + h * 0.5, -132.0 - a._rng.randf_range(0.0, 10.0)), a._rng.randf() * TAU, Vector3(1.4, 1.0, 0.5))
 	far_hills(a, [a._toon("ba_far_a", Color("c88a6a"), 0.0), a._toon("ba_far_b", Color("b87a62"), 0.0)], 8, 75.0, 88.0, 3.0, 6.0, true)
+
+
+## A wooden dhow facing along `yaw`: a long hull rising to a high square stern and a raked bow, two
+## masts with their long sloping yards and furled sails, ropes to the quay and sacks on deck.
+static func dhow(a: Arena3D, at: Vector3, yaw: float, s: float, keys: Dictionary) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var l := 12.0 * s
+	var outline := PackedVector2Array([Vector2(-l * 0.4, 0.0), Vector2(l * 0.32, 0.0), Vector2(l * 0.5, 1.1 * s), Vector2(l * 0.56, 2.3 * s), Vector2(l * 0.44, 1.7 * s),
+		Vector2(-l * 0.4, 1.7 * s), Vector2(-l * 0.46, 2.6 * s), Vector2(-l * 0.5, 2.6 * s), Vector2(-l * 0.48, 0.8 * s)])
+	a._put(keys["hull"], a._slab(outline, 2.6 * s, 0.08), base, yaw)
+	a._put(keys["trim"], a._box(Vector3(l * 0.86, 0.22 * s, 2.66 * s)), base + turn * Vector3(-l * 0.02, 1.45 * s, 0), yaw)
+	a._put(keys["deck"], a._box(Vector3(l * 0.82, 0.1, 2.3 * s)), base + turn * Vector3(-l * 0.02, 1.72 * s, 0), yaw)
+	a._put(keys["hull"], a._box(Vector3(1.6 * s, 0.9 * s, 2.5 * s)), base + turn * Vector3(-l * 0.4, 2.1 * s, 0), yaw)
+	for m: Array in [[l * 0.12, 6.0], [-l * 0.18, 4.5]]:
+		var mx: float = m[0]
+		var mh: float = m[1] * s
+		a._put(keys["mast"], a._cyl(0.1 * s, 0.14 * s, mh, 6), base + turn * Vector3(mx, 1.7 * s + mh * 0.5, 0))
+		a._put(keys["mast"], a._cyl(0.06 * s, 0.08 * s, mh * 1.2, 5), base + turn * Vector3(mx + 0.4 * s, 1.7 * s + mh * 0.82, 0), yaw, Vector3.ONE, Vector3(0, 0, -1.0))
+		a._put(keys["sail"], a._capsule(0.22 * s, mh * 0.95), base + turn * Vector3(mx + 0.4 * s, 1.7 * s + mh * 0.76, 0.12 * s), yaw, Vector3.ONE, Vector3(0, 0, -1.0))
+	for k in 3:
+		a._put(keys["sack"], a._bead(0.4 * s), base + turn * Vector3(-l * 0.1 + k * 0.9 * s, 2.0 * s, (k % 2 - 0.5) * 0.7 * s), yaw, Vector3(1.0, 0.7, 0.8))
+
+
+## A coral-stone house facing along `yaw`: pale plastered walls, wooden lattice screens over the
+## windows, a carved door and a square wind tower with slatted openings on the roof.
+static func wind_tower_house(a: Arena3D, at: Vector3, yaw: float, w: float, keys: Dictionary) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var d := 5.0
+	var h := 4.2
+	var front := d * 0.5
+	a._put(keys["coral"], a._box(Vector3(w, h, d)), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw)
+	a._put(keys["coral"], a._box(Vector3(w + 0.2, 0.3, d + 0.2)), at + Vector3(0, GROUND_Y + h + 0.15, 0), yaw)
+	for k in int(w / 1.0):
+		a._put(keys["coral"], a._box(Vector3(0.4, 0.4, 0.3)), a._at(at, hf, hs, Vector3(-w * 0.5 + 0.5 + k * 1.0, h + 0.45, front - 0.05)), yaw)
+	a._put(keys["door"], a._slab(round_arch(1.3, 2.4, 8), 0.14), a._at(at, hf, hs, Vector3(-w * 0.22, 0.0, front + 0.02)), yaw)
+	for k in 3:
+		a._put(keys["stud"], a._bead(0.06), a._at(at, hf, hs, Vector3(-w * 0.22 - 0.35 + k * 0.35, 1.3, front + 0.12)))
+	var sx := w * 0.2
+	a._put(keys["shade"], a._box(Vector3(1.6, 1.6, 0.1)), a._at(at, hf, hs, Vector3(sx, 2.3, front + 0.02)), yaw)
+	for k in 5:
+		a._put(keys["teak"], a._box(Vector3(0.08, 1.7, 0.12)), a._at(at, hf, hs, Vector3(sx - 0.7 + k * 0.35, 2.3, front + 0.08)), yaw)
+		a._put(keys["teak"], a._box(Vector3(1.7, 0.08, 0.12)), a._at(at, hf, hs, Vector3(sx, 1.6 + k * 0.35, front + 0.08)), yaw)
+	# The wind tower: a square shaft rising from the roof with tall slatted openings near the top.
+	var tw := 1.8
+	var tower := a._at(at, hf, hs, Vector3(w * 0.25, h, -0.6))
+	a._put(keys["coral"], a._box(Vector3(tw, 3.2, tw)), tower + Vector3(0, 1.6, 0), yaw)
+	for side: Vector3 in [hf, -hf, hs, -hs]:
+		a._put(keys["shade"], a._box(Vector3(1.1, 1.6, 0.1)), tower + side * (tw * 0.5 + 0.02) + Vector3(0, 2.1, 0), atan2(side.x, side.z))
+		for k in 3:
+			a._put(keys["teak"], a._box(Vector3(0.1, 1.6, 0.14)), tower + side * (tw * 0.5 + 0.05) + Vector3(0, 2.1, 0) + Vector3(side.z, 0, -side.x) * (-0.35 + k * 0.35), atan2(side.x, side.z))
+	a._put(keys["coral"], a._box(Vector3(tw + 0.3, 0.25, tw + 0.3)), tower + Vector3(0, 3.3, 0), yaw)
+
+
+## A dromedary at `at` facing `yaw`, standing on long legs or kneeling to rest, with a woven saddle
+## cloth over its hump.
+static func field_camel(a: Arena3D, at: Vector3, yaw: float, s: float, keys: Dictionary, kneel: bool) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var lift := 0.3 if kneel else 1.3
+	if not kneel:
+		for k in 4:
+			a._put(keys["coat"], a._cyl(0.08 * s, 0.07 * s, 1.5 * s, 5), base + turn * Vector3((k % 2 - 0.5) * 0.5, 0.75, (k / 2 - 0.5) * 1.2) * s)
+	else:
+		for side: float in [-1.0, 1.0]:
+			a._put(keys["coat"], a._capsule(0.14 * s, 1.4 * s), base + turn * Vector3(side * 0.35, 0.14, 0.1) * s, yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	a._put(keys["coat"], a._bead(0.55 * s), base + turn * Vector3(0, lift + 0.55, 0) * s, yaw, Vector3(0.8, 0.75, 1.45))
+	a._put(keys["coat"], a._bead(0.42 * s), base + turn * Vector3(0, lift + 1.0, -0.05) * s, yaw, Vector3(0.85, 0.85, 1.0))
+	a._put(keys["cloth"], a._box(Vector3(1.0, 0.1, 0.8) * s), base + turn * Vector3(0, lift + 1.3, -0.05) * s, yaw, Vector3.ONE, Vector3(0, 0, 0))
+	a._put(keys["tassel"], a._box(Vector3(1.04, 0.3, 0.12) * s), base + turn * Vector3(0, lift + 1.1, 0.25) * s, yaw)
+	a._put(keys["tassel"], a._box(Vector3(1.04, 0.3, 0.12) * s), base + turn * Vector3(0, lift + 1.1, -0.35) * s, yaw)
+	a._put(keys["coat"], a._tube([base + turn * Vector3(0, lift + 0.7, 0.75) * s, base + turn * Vector3(0, lift + 1.0, 1.2) * s, base + turn * Vector3(0, lift + 1.6, 1.35) * s], 0.18 * s, 6, 0.8), Vector3.ZERO)
+	a._put(keys["coat"], a._bead(0.22 * s), base + turn * Vector3(0, lift + 1.7, 1.5) * s, yaw, Vector3(0.8, 0.8, 1.5))
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["coat"], a._cyl(0.0, 0.06 * s, 0.14 * s, 4), base + turn * Vector3(side * 0.12, lift + 1.88, 1.4) * s)
+	a._put(keys["coat"], a._cyl(0.03 * s, 0.04 * s, 0.6 * s, 4), base + turn * Vector3(0, lift + 0.6, -0.85) * s, yaw, Vector3.ONE, Vector3(-0.3, 0, 0))
+
+
+## A low desert tent of dark woven wool, open along the front over rugs and cushions, a brass lantern
+## glowing at its pole.
+static func desert_tent(a: Arena3D, at: Vector3, yaw: float, keys: Dictionary, rugs: Array) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var w := 8.0
+	var d := 5.0
+	for k in 3:
+		for z: float in [-d * 0.5, 0.0, d * 0.5]:
+			a._put(keys["pole"], a._cyl(0.08, 0.1, 2.6 - (0.5 if z > 0.0 else 0.0), 5), a._at(at, hf, hs, Vector3(-w * 0.4 + k * w * 0.4, 1.3 - (0.25 if z > 0.0 else 0.0), z)))
+	a._put(keys["tent"], roof(w * 0.5 + 0.3, d * 0.5 + 0.6, [[0.6, 0.4], [d * 0.5 + 0.6, 0.6]]), a._at(at, hf, hs, Vector3(0, 2.1, 0)), yaw)
+	a._put(keys["tent"], a._box(Vector3(w, 1.9, 0.12)), a._at(at, hf, hs, Vector3(0, 1.1, -d * 0.5)), yaw)
+	for k in 3:
+		a._put(keys["stripe"], a._box(Vector3(w + 0.1, 0.12, 0.14)), a._at(at, hf, hs, Vector3(0, 0.6 + k * 0.5, -d * 0.5)), yaw)
+	for k in 3:
+		var rug: Array = rugs[k % rugs.size()]
+		a._put(rug[0], a._box(Vector3(2.4, 0.05, 3.6)), a._at(at, hf, hs, Vector3(-2.6 + k * 2.6, 0.025, 0.4)), yaw)
+		a._put(rug[1], a._box(Vector3(2.0, 0.06, 3.2)), a._at(at, hf, hs, Vector3(-2.6 + k * 2.6, 0.03, 0.4)), yaw)
+		a._put(rug[2], a._capsule(0.3, 1.6), a._at(at, hf, hs, Vector3(-2.6 + k * 2.6, 0.3, -1.6)), yaw, Vector3.ONE, Vector3(0, 0, PI / 2.0))
+	a._put(keys["brass"], a._cyl(0.2, 0.25, 0.5, 6), a._at(at, hf, hs, Vector3(0, 1.4, d * 0.5 + 0.2)))
+	a._put(keys["lamp"], a._cyl(0.18, 0.16, 0.4, 6), a._at(at, hf, hs, Vector3(0, 1.0, d * 0.5 + 0.2)))
+
+
+# --- Dhow Creek (Arabian Peninsula) ---------------------------------------------------------------
+
+static func _dhow_creek(a: Arena3D) -> void:
+	# A creek-side quay: wooden dhows moored along a green-blue creek with sacks on deck, coral-stone
+	# houses with wind towers and wooden lattice screens, a spice stall, brass lanterns on posts, and
+	# on the other side golden dunes round an oasis of date palms, camels resting, a falcon on its
+	# perch and a low desert tent open over rugs and cushions.
+	var keys := {"hull": a._toon("dc_hull", Color("8a5a34"), 0.05), "trim": a._toon("dc_trim", Color("f2e6c8"), 0.0),
+		"deck": a._toon("dc_deck", Color("b88a58"), 0.0), "mast": a._toon("dc_mast", Color("6a4428"), 0.03),
+		"sail": a._toon("dc_sail", Color("f2ead6"), 0.04), "sack": a._toon("dc_sack", Color("c8a878"), 0.03),
+		"coral": a._toon("dc_coral", Color("eedcc0"), 0.06), "door": a._toon("dc_door", Color("6a4428"), 0.03),
+		"stud": a._toon("dc_stud", Color("e0b040"), 0.0), "shade": a._toon("dc_shade", Color("2a2024"), 0.0),
+		"teak": a._toon("dc_teak", Color("7a4e2e"), 0.0)}
+	# The creek across the back, a stone quay along it and dhows moored.
+	a._put(a._toon("dc_water", Color("2a9aa0"), 0.0), a._box(Vector3(260.0, 0.08, 16.0)), Vector3(0, GROUND_Y + 0.04, -31.0))
+	a._put(a._toon("dc_quay", Color("d8c8a8"), 0.04), a._box(Vector3(80.0, 0.5, 1.4)), Vector3(0, GROUND_Y + 0.25, -22.6))
+	for k in 6:
+		a._put(keys["mast"], a._cyl(0.22, 0.26, 1.1, 6), Vector3(-25.0 + k * 10.0, GROUND_Y + 0.55, -22.2))
+	dhow(a, Vector3(-12.0, 0, -27.5), PI / 2.0 + 0.06, 1.0, keys)
+	dhow(a, Vector3(7.0, 0, -28.5), -PI / 2.0 - 0.05, 0.95, keys)
+	dhow(a, Vector3(26.0, 0, -29.0), PI / 2.0, 0.9, keys)
+	# Coral-stone houses with wind towers along the left, and more across the creek.
+	for at: Vector3 in [Vector3(-26.0, 0, -12.0), Vector3(-27.0, 0, -2.0), Vector3(-20.0, 0, -18.0)]:
+		wind_tower_house(a, at, atan2(at.x, at.z), 8.0, keys)
+	for k in 7:
+		var at := Vector3(-36.0 + k * 12.0, 0, -44.0 - (k % 2) * 3.0)
+		wind_tower_house(a, at, PI, a._rng.randf_range(8.0, 10.0), keys)
+	# A spice stall of open sacks under a cloth awning, and brass lanterns on posts.
+	var spices := [a._toon("dc_saffron", Color("e0402a"), 0.03), a._toon("dc_turmeric", Color("f0c020"), 0.03), a._toon("dc_cardamom", Color("7aa040"), 0.03),
+		a._toon("dc_cinnamon", Color("a8582a"), 0.03), a._toon("dc_pepper", Color("3a2a24"), 0.03)]
+	var stall := Vector3(-17.0, 0, 12.0)
+	var post: String = keys["mast"]
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			a._put(post, a._cyl(0.08, 0.1, 3.0, 5), stall + Vector3(sx * 2.4, GROUND_Y + 1.5, sz * 1.4))
+	a._put(a._toon("dc_awning", Color("b0584e"), 0.04), a._box(Vector3(5.6, 0.1, 3.6)), stall + Vector3(0, GROUND_Y + 3.0, 0), 0.0, Vector3.ONE, Vector3(-0.12, 0, 0))
+	for k in 5:
+		var at := stall + Vector3(-1.9 + k * 0.95, 0, 0.3 * (k % 2))
+		a._put(keys["sack"], a._cyl(0.42, 0.36, 0.7, 8), at + Vector3(0, GROUND_Y + 0.35, 0))
+		a._put(keys["sack"], a._torus(0.3, 0.5), at + Vector3(0, GROUND_Y + 0.72, 0))
+		a._put(spices[k], a._bead(0.36), at + Vector3(0, GROUND_Y + 0.76, 0), 0.0, Vector3(1.0, 0.55, 1.0))
+	var lantern := {"iron": a._toon("dc_iron", Color("2a2428"), 0.04), "brass": a._toon("dc_brass", Color("e0b040"), 0.04), "lamp": a._glow("dc_lamp", Color("ffc860"), 1.6)}
+	for at: Vector3 in [Vector3(-12.5, 0, -15.0), Vector3(12.5, 0, -15.5), Vector3(-15.0, 0, 7.5)]:
+		lantern_post(a, at, lantern)
+	# Golden dunes round an oasis of date palms on the right, camels, a falcon perch and a tent.
+	var sand := [a._toon("dc_dune_a", Color("e8c080"), 0.0), a._toon("dc_dune_b", Color("dcb070"), 0.0)]
+	for d: Array in [[Vector3(30.0, 0, 8.0), Vector3(14.0, 3.5, 10.0)], [Vector3(36.0, 0, -10.0), Vector3(16.0, 4.5, 12.0)], [Vector3(52.0, 0, 6.0), Vector3(18.0, 6.0, 14.0)],
+			[Vector3(70.0, 0, -30.0), Vector3(26.0, 9.0, 16.0)], [Vector3(-70.0, 0, -70.0), Vector3(40.0, 10.0, 18.0)], [Vector3(40.0, 0, -80.0), Vector3(50.0, 12.0, 20.0)]]:
+		var at: Vector3 = d[0]
+		a._put(sand[int(absf(at.x)) % 2], ball(), at + Vector3(0, GROUND_Y - 0.5, 0), a._rng.randf() * TAU, d[1])
+	var pool := Vector3(20.0, 0, -12.0)
+	a._put(a._toon("dc_oasis_edge", Color("8ab060"), 0.0), a._cyl(5.6, 5.6, 0.06, 20), pool + Vector3(0, GROUND_Y + 0.03, 0), 0.0, Vector3(1.0, 1.0, 0.6))
+	a._put(a._toon("dc_oasis", Color("3ab0a8"), 0.0), a._cyl(4.4, 4.4, 0.08, 20), pool + Vector3(0, GROUND_Y + 0.05, 0), 0.0, Vector3(1.0, 1.0, 0.55))
+	var trunk := a._toon("dc_trunk", Color("9a7050"), 0.04)
+	var stub := a._toon("dc_stub", Color("7a5638"), 0.03)
+	var frond := a._toon("dc_frond", Color("4a8a4a"), 0.04)
+	var dates := a._toon("dc_dates", Color("c8642a"), 0.03)
+	for at: Vector3 in [Vector3(15.0, 0, -15.0), Vector3(24.0, 0, -15.5), Vector3(26.0, 0, -9.0), Vector3(16.0, 0, -8.5), Vector3(-30.0, 0, 9.0)]:
+		date_palm(a, at, a._rng.randf_range(6.5, 8.5), trunk, stub, frond, dates)
+	var camel := {"coat": a._toon("dc_camel", Color("d0a068"), 0.04), "cloth": a._toon("dc_camel_cloth", Color("b0302a"), 0.03),
+		"tassel": a._toon("dc_camel_tassel", Color("f0c040"), 0.0)}
+	field_camel(a, Vector3(17.0, 0, -2.0), -1.9, 1.25, camel, true)
+	field_camel(a, Vector3(21.0, 0, 1.5), -2.3, 1.2, camel, false)
+	field_camel(a, Vector3(31.0, 0, -18.0), 2.6, 1.15, camel, false)
+	# The falcon on its perch by the tent.
+	var perch := Vector3(16.0, 0, 9.0)
+	a._put(keys["mast"], a._cyl(0.08, 0.1, 1.2, 5), perch + Vector3(0, GROUND_Y + 0.6, 0))
+	a._put(a._toon("dc_perch", Color("2a7a6a"), 0.03), a._cyl(0.35, 0.3, 0.25, 8), perch + Vector3(0, GROUND_Y + 1.3, 0))
+	a._put(a._toon("dc_falcon", Color("8a6a4a"), 0.04), a._bead(0.3), perch + Vector3(0, GROUND_Y + 1.75, 0), 0.0, Vector3(0.8, 1.3, 0.8))
+	a._put(a._toon("dc_falcon_chest", Color("f2e6d0"), 0.0), a._bead(0.2), perch + Vector3(0, GROUND_Y + 1.7, 0.14), 0.0, Vector3(0.9, 1.4, 0.6))
+	a._put(a._toon("dc_falcon", Color("8a6a4a"), 0.04), a._bead(0.17), perch + Vector3(0, GROUND_Y + 2.2, 0.04))
+	var rugs := [[a._toon("dc_rug_red", Color("a82a2a"), 0.03), a._toon("dc_rug_navy", Color("22306a"), 0.0), a._toon("dc_cushion_a", Color("e0a030"), 0.03)],
+		[a._toon("dc_rug_rose", Color("b0584e"), 0.03), a._toon("dc_rug_cream", Color("f2e6c8"), 0.0), a._toon("dc_cushion_b", Color("2a7a6a"), 0.03)]]
+	var tent := {"pole": keys["mast"], "tent": a._toon("dc_tent", Color("4a3a30"), 0.06), "stripe": a._toon("dc_tent_stripe", Color("e8dcc0"), 0.0),
+		"brass": lantern["brass"], "lamp": lantern["lamp"]}
+	desert_tent(a, Vector3(22.0, 0, 13.0), atan2(22.0, 13.0), tent, rugs)
+	far_hills(a, [a._toon("dc_far_a", Color("e0b878"), 0.0), a._toon("dc_far_b", Color("d4a868"), 0.0)], 9, 80.0, 92.0, 5.0, 9.0, true)

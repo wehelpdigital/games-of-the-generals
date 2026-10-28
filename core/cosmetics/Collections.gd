@@ -128,6 +128,8 @@ const LIST := {
 		"blurb": "Ethiopia: a highland village of round thatched houses above terraces of teff and steep flat-topped mountains, a coffee ceremony, woven baskets, geladas on the rocks and injera."},
 	"world_madagascar": {"name": "Baobabs & Lemurs", "color": Color("c0522a"),
 		"blurb": "Madagascar: a red-earth road through an avenue of giant baobabs at sunset, zebu carts, rice terraces and tall brick houses, ring-tailed lemurs, chameleons, vanilla and lychees."},
+	"world_arabia": {"name": "Dunes & Dhows", "color": Color("0e7480"),
+		"blurb": "The Arabian Peninsula: a creek-side quay of wooden dhows and coral-stone houses with wind towers and carved screens, golden dunes round an oasis of date palms, camels, a falcon on its perch, a brass coffee pot and spices."},
 	# General looks.
 	"sakura_blossom": {"name": "Cherry Blossom", "color": Color("ff7ab0"),
 		"blurb": "Blossom gardens, paper lanterns and pink petals on the breeze."},

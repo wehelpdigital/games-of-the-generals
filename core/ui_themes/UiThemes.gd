@@ -47,7 +47,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye", "protea_pink", "highlife", "highland_brew", "baobab_dusk"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye", "protea_pink", "highlife", "highland_brew", "baobab_dusk", "desert_rose"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -55,7 +55,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye", "protea_pink", "highlife", "highland_brew", "baobab_dusk"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye", "protea_pink", "highlife", "highland_brew", "baobab_dusk", "desert_rose"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -2417,6 +2417,42 @@ const THEMES := {
 			"tint_top": Color("d8642a"), "tint_top_a": 0.3, "tint_bottom": Color("fdf3e8"),
 			"tint_bottom_a": 0.72, "accent": Color("1e7a50"), "accent2": Color("f6c040"),
 			"card": Color("fdf3e8"),
+		},
+	},
+	"desert_rose": {
+		"name": "Desert Rose",
+		"blurb": "Sea turquoise, dune gold and rose.",
+		"desc": "Creek turquoise and dune gold with desert rose, brass and date brown on warm cream, crisp rounded buttons and a sharp, elegant serif display face.",
+		"rarity": "legendary", "collection": "world_arabia", "swatch": [Color("0e7480"), Color("fbf6ec"), Color("e8b840")],
+		"colors": {
+			"ink": Color("22180f"), "paper": Color("fbf6ec"), "surface": Color("ffffff"), "muted": Color("56483a"),
+			"line": Color("22180f"), "outline": Color("22180f"), "yellow": Color("e8b840"), "red": Color("b03a2a"),
+			"silver": Color("e2dace"), "focus": Color("0e7480"), "glow": Color("fbf6ec"), "title": Color("fbf6ec"),
+			"title_outline": Color("0a5058"), "page": Color("f4ecde"),
+		},
+		"buttons": {
+			"Primary": [Color("0e7480"), Color("ffffff")], "Secondary": [Color("a8504a"), Color("ffffff")],
+			"Accent": [Color("e8b840"), Color("22180f")], "Success": [Color("2a7a3a"), Color("ffffff")],
+			"Danger": [Color("8a1e16"), Color("ffffff")], "Ghost": [Color("fbf6ec"), Color("22180f")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "gloock/Gloock-Regular.ttf", "scale": 0.92},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 10, "button_border": 2, "button_line": Color("22180f"), "lip": 5,
+			"text_outline": 0, "card_radius": 14, "card_border": 3, "card_shadow": [0.35, Vector2(0, 6), 2],
+			"shadow_color": Color("0a5058"), "row_radius": 10, "row_border": 2, "row_line": Color("ecdfca"),
+			"bar_radius": 10, "bar_border": 2, "field_radius": 10, "field_border": 2, "pill_radius": 999, "pill_border": 2,
+			"tip_radius": 10, "title_outline": 12, "title_shadow": [0.5, 5], "title_shadow_color": Color("e8b840"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "crest", "plate_fill": Color("0e7480"), "plate_line": Color("e8b840")},
+		"dashboard": {
+			"label": "Desert Rose", "deco": "stars",
+			"tint_top": Color("0e7480"), "tint_top_a": 0.26, "tint_bottom": Color("fbf6ec"),
+			"tint_bottom_a": 0.72, "accent": Color("a8504a"), "accent2": Color("e8b840"),
+			"card": Color("fbf6ec"),
 		},
 	},
 }

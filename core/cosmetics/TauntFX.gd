@@ -247,6 +247,8 @@ const STYLES := {
 		"swatch": [Color("f6d020"), Color("2aa860"), Color("ffffff")]},
 	"cocoa_crack": {"name": "Cocoa Crack", "rarity": "rare", "collection": "world_ghana", "desc": "A big golden cocoa pod thumps down on their side and cracks open, the two halves rocking apart to show white pulp, and beans bounce everywhere. CRACK!",
 		"swatch": [Color("f2b420"), Color("fbf6ea"), Color("6a3a22")]},
+	"injera_flop": {"name": "Injera Flop", "rarity": "rare", "collection": "world_ethiopia", "desc": "A huge round injera sails over and flops down on their side like a blanket, wobbling, while dollops of red stew splash out. FLOP!",
+		"swatch": [Color("d8b888"), Color("a8301e"), Color("e8a830")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -338,6 +340,7 @@ const WORDS := {
 	"jollof_splat": ["SPLAT!", Color("ffb050")],
 	"stadium_horn": ["BWAAA!", Color("f6d020")],
 	"cocoa_crack": ["CRACK!", Color("f2b420")],
+	"injera_flop": ["FLOP!", Color("f6d090")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -540,6 +543,7 @@ func _land() -> void:
 		"jollof_splat": _splat_jollof()
 		"stadium_horn": _splat_stadium_horn()
 		"cocoa_crack": _splat_cocoa()
+		"injera_flop": _splat_injera()
 		"gumboot_toss": _splat_gumboot()
 		"sausage_sizzle": _splat_sizzle()
 		"coconut_crack": _splat_coconut()
@@ -2328,6 +2332,14 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_part(root, _box(Vector3(0.38, 0.04, 0.18)), Color("4a4448"), Vector3(0.04, -0.2, 0.0), Vector3.ZERO, Vector3.ONE, 1.08, 0.3)
 			_part(root, _torus(0.095, 0.115), Color("3a3640"), Vector3(-0.06, 0.32, 0.0), Vector3.ZERO, Vector3(1.0, 1.0, 0.9), 0.0, 0.6)
 			_part(root, _sphere(0.08), Color("6a5040"), Vector3(0.19, -0.13, 0.0), Vector3.ZERO, Vector3(0.8, 0.6, 1.1), 0.0, 0.2)
+		"injera_flop":
+			# A big round spongy injera, folded a little, its top dotted with tiny holes.
+			_part(root, _cyl(0.32, 0.32, 0.03), Color("d8b888"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.05, 0.2)
+			for k in 18:
+				var ang := k * 2.4
+				var r := 0.04 + fposmod(k * 0.37, 1.0) * 0.26
+				_part(root, _cyl(0.014, 0.014, 0.034), Color("b8945e"), Vector3(cos(ang) * r, 0.0, sin(ang) * r), Vector3.ZERO, Vector3.ONE, 0.0, 0.1)
+			_part(root, _sphere(0.08), Color("a8301e"), Vector3(0.0, 0.04, 0.0), Vector3.ZERO, Vector3(1.0, 0.45, 1.0), 1.1, 0.5)
 		"cocoa_crack":
 			# A big ridged cocoa pod.
 			_part(root, _sphere(0.15), Color("f2b420"), Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 1.0, 1.9), 1.06, 0.5)
@@ -4317,3 +4329,19 @@ func _splat_cocoa() -> void:
 			open.tween_property(cup, "rotation:z", side * (PI * 0.5 + (0.18 if k % 2 == 0 else -0.08)), 0.18).set_trans(Tween.TRANS_SINE)
 	_particles(target_local + Vector3(0.0, 0.25, 0.0), 16, _sphere(0.03), [Color("6a3a22"), Color("8a4a2a"), Color("4a2a18")], Vector2(1.0, 2.2), {"spread": 75.0, "lifetime": 1.0})
 	_dots(Color("fbf6ea"), 10, 0.34, Vector2(0.014, 0.024))
+
+
+## Injera: it flops down over their side like a blanket and wobbles while stew splashes out.
+func _splat_injera() -> void:
+	_rest_projectile(Basis(Vector3.UP, _rng.randf() * TAU), 0.06, 1.6)
+	var flop := create_tween()
+	flop.tween_property(_proj, "scale", Vector3(1.9, 1.0, 1.9), 0.08)
+	flop.tween_property(_proj, "scale", Vector3.ONE * 1.6, 0.12)
+	for k in 4:
+		flop.tween_property(_proj, "rotation:x", 0.12 * (1.0 if k % 2 == 0 else -1.0) * (1.0 - k * 0.2), 0.14).set_trans(Tween.TRANS_SINE)
+		flop.parallel().tween_property(_proj, "rotation:z", 0.1 * (1.0 if k % 2 == 1 else -1.0) * (1.0 - k * 0.2), 0.14).set_trans(Tween.TRANS_SINE)
+	flop.tween_property(_proj, "rotation", Vector3(0.0, _proj.rotation.y, 0.0), 0.1)
+	_decal(Color(0.66, 0.2, 0.12, 0.85), 0.26, 8, 8, 0.24, Vector3(0.28, 0.0, 0.1), true, true)
+	_decal(Color(0.9, 0.66, 0.2, 0.85), 0.2, 7, 6, 0.24, Vector3(-0.3, 0.0, -0.12), true, true)
+	_particles(target_local + Vector3(0.0, 0.2, 0.0), 16, _sphere(0.03), [Color("a8301e"), Color("e8a830"), Color("4a8a3a")], Vector2(1.0, 2.0), {"spread": 70.0, "lifetime": 0.9})
+	_particles(target_local + Vector3(0.0, 0.1, 0.0), 10, _circle_mesh(0.06), [Color(0.95, 0.9, 0.82, 0.8)], Vector2(0.5, 1.0), {"spread": 85.0, "lifetime": 0.6, "gravity": Vector3(0.0, -1.0, 0.0)})

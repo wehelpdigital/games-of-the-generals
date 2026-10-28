@@ -245,6 +245,9 @@ const BOARDS := {
 	"fb_world_ghana": {"name": "Beach Highlife", "theme": "world_ghana",
 		"arena": "canoe_beach", "board": "board_canoe_paint", "territory": "territory_cocoa_grove", "chip": "pieces_strip_weave", "shape": "shape_seashell", "icons": "music", "aura": "aura_music", "glow": "glow_rolling_surf", "trail": "trail_puddle_splash", "kill": "kill_confetti", "ambience": "ambience_guinea_fowl",
 		"toppers": ["topper_painted_canoe", "topper_cocoa_tree", "topper_gourd_xylophone"]},
+	"fb_world_ethiopia": {"name": "Coffee Morning", "theme": "world_ethiopia",
+		"arena": "highland_village", "board": "board_basket_lids", "territory": "territory_coffee_cherry", "chip": "pieces_coffee_beans", "shape": "shape_drum", "icons": "safari", "aura": "aura_sunset_haze", "glow": "glow_meadow", "trail": "trail_flower_path", "kill": "kill_confetti", "ambience": "ambience_gelada_troop",
+		"toppers": ["topper_gelada", "topper_mesob_basket", "topper_highland_hut"]},
 }
 
 

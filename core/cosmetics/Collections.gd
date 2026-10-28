@@ -124,6 +124,8 @@ const LIST := {
 		"blurb": "South Africa: a winelands farm with a curving white gable under thatch, vineyards and jagged blue mountains, proteas and aloes, penguins on a boulder beach, meerkats on watch, rooibos and koeksisters."},
 	"world_ghana": {"name": "Cocoa & Highlife", "color": Color("1a7a7a"),
 		"blurb": "Ghana: a fishing beach lined with boldly painted canoes, cocoa pods and beans drying in the sun, strip-woven cloth, a gourd xylophone, a highlife band, kelewele and fufu."},
+	"world_ethiopia": {"name": "Coffee & Highlands", "color": Color("5a3420"),
+		"blurb": "Ethiopia: a highland village of round thatched houses above terraces of teff and steep flat-topped mountains, a coffee ceremony, woven baskets, geladas on the rocks and injera."},
 	# General looks.
 	"sakura_blossom": {"name": "Cherry Blossom", "color": Color("ff7ab0"),
 		"blurb": "Blossom gardens, paper lanterns and pink petals on the breeze."},

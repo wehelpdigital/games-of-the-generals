@@ -271,6 +271,9 @@ const STYLES := {
 	"finale_highlife_jam": {"name": "Highlife Jam", "rarity": "epic", "collection": "world_ghana", "act": "highlife_jam",
 		"desc": "A guitar, a trumpet, a pair of conga drums and a beaded gourd shaker pop up just past your pieces and play a bouncy highlife tune, notes flying, while the pieces dance.",
 		"swatch": [Color("c8843a"), Color("f2c040"), Color("1a7a7a"), Color("d8342a")]},
+	"finale_jebena_pour": {"name": "Jebena Pour", "rarity": "epic", "collection": "world_ethiopia", "act": "jebena_pour",
+		"desc": "A big clay coffee pot rises just past your pieces, tips and pours a long stream of coffee into a row of little cups that pop up one by one, while sweet steam curls up and the pieces hop.",
+		"swatch": [Color("2a2220"), Color("6a3a1e"), Color("fbfaf4"), Color("a82a6a")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -3372,3 +3375,64 @@ func _act_highlife_jam() -> void:
 		_sway(piece, 0.5 + absf(piece.position.x) * 0.03, 3, 0.5, 0.2, 0.08)
 		_hop(piece, 2.0 + absf(piece.position.x) * 0.02, 0.35)
 	_rain("square", 30, [Color("f2c040"), Color("1a7a7a"), Color("d8342a"), Color("fbfaf4")], 2.2, 0.12, false, -0.9)
+
+
+func _act_jebena_pour() -> void:
+	# A big clay coffee pot rises past the army, swings along a row of little cups that pop up one by
+	# one and pours a stream of coffee into each; sweet steam curls up and the pieces hop as their
+	# cup fills.
+	var b := _back
+	var pot := _prop("finale_jebena", [
+		PropKit.pt("2a2220", ShapeKit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.28, 0.02), Vector2(0.38, 0.22), Vector2(0.3, 0.46), Vector2(0.1, 0.58), Vector2(0.09, 0.92), Vector2(0.13, 1.0), Vector2(0.0, 1.0)]), 18), Vector3.ZERO, Vector3.ZERO, 0.014),
+		PropKit.pt("2a2220", ShapeKit.cylinder(0.035, 0.06, 0.4, 8), Vector3(0.38, 0.5, 0.0), Vector3(0, 0, -0.85), 0.01),
+		PropKit.pt("2a2220", ShapeKit.torus(0.1, 0.15, 12, 6), Vector3(-0.3, 0.55, 0.0), Vector3(PI / 2.0, 0, 0), 0.01),
+		PropKit.pt("c8a868", ShapeKit.cylinder(0.07, 0.09, 0.18, 10), Vector3(0, 1.08, 0), Vector3.ZERO, 0.01),
+		PropKit.pt("a82a6a", ShapeKit.torus(0.3, 0.36, 18, 4), Vector3(0, 0.22, 0), Vector3.ZERO, 0.0),
+	])
+	var lane := _center.z - 1.8 * b
+	var cups: Array[Vector3] = []
+	for k in 6:
+		var at := Vector3(-3.0 + k * 1.2, 0.0, lane)
+		cups.append(at)
+		var cup := _prop("finale_coffee_cup", [
+			PropKit.pt("fbfaf4", ShapeKit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.07, 0.0), Vector2(0.11, 0.18), Vector2(0.0, 0.18)]), 14), Vector3.ZERO, Vector3.ZERO, 0.01),
+			PropKit.pt("2a6aa8" if k % 2 == 0 else "a82a6a", ShapeKit.torus(0.09, 0.105, 14, 4), Vector3(0, 0.1, 0), Vector3.ZERO, 0.0),
+			PropKit.pt("4a2a18", ShapeKit.cylinder(0.098, 0.098, 0.01, 12), Vector3(0, 0.17, 0), Vector3.ZERO, 0.0),
+		])
+		cup.position = at
+		_grow(cup, 0.2 + k * 0.08, 0.25, Vector3.ONE * 1.6)
+	pot.position = cups[0] + Vector3(-1.2, 0.6, 0.0)
+	_grow(pot, 0.05, 0.3, Vector3.ONE * 1.15)
+	var stream := MeshInstance3D.new()
+	var tube := CylinderMesh.new()
+	tube.top_radius = 0.035
+	tube.bottom_radius = 0.035
+	tube.height = 1.0
+	stream.mesh = tube
+	var brew := StandardMaterial3D.new()
+	brew.albedo_color = Color("4a2a18")
+	brew.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	stream.material_override = brew
+	stream.visible = false
+	add_child(stream)
+	for k in cups.size():
+		var cup_at: Vector3 = cups[k]
+		var when := 0.6 + k * 0.32
+		var spout := cup_at + Vector3(0.06, 0.57, 0.0)
+		var move := _tween()
+		move.tween_interval(when - 0.25)
+		move.tween_property(pot, "position", cup_at + Vector3(-0.85, 0.6, 0.0), 0.22)
+		move.parallel().tween_property(pot, "rotation:z", -0.9, 0.22)
+		_after(when, func() -> void:
+			stream.visible = true
+			stream.position = cup_at + Vector3(0.06, 0.43, 0.0)
+			stream.scale = Vector3(1.0, 0.28, 1.0)
+			_burst("puff", cup_at + Vector3(0, 0.4, 0), 4, [Color(1.0, 1.0, 1.0, 0.6), Color(0.95, 0.92, 0.9, 0.0)], 0.5, 0.6, 1.2, 0.3, 30.0))
+		_after(when + 0.24, func() -> void: stream.visible = false)
+	_after(0.6 + cups.size() * 0.32, func() -> void:
+		var back := _tween()
+		back.tween_property(pot, "rotation:z", 0.0, 0.25))
+	for piece: Piece3D in _pieces:
+		var nearest := clampi(roundi((piece.position.x + 3.0) / 1.2), 0, 5)
+		_hop(piece, 0.7 + nearest * 0.32, 0.4)
+	_rain("dot", 22, [Color("fbf6e0"), Color("f6d040"), Color("fbfaf4")], 2.2, 0.12, false, -0.8)

@@ -47,7 +47,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye", "protea_pink", "highlife"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye", "protea_pink", "highlife", "highland_brew"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -55,7 +55,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye", "protea_pink", "highlife"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye", "protea_pink", "highlife", "highland_brew"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -2345,6 +2345,42 @@ const THEMES := {
 			"tint_top": Color("1a7a7a"), "tint_top_a": 0.26, "tint_bottom": Color("fcf6e8"),
 			"tint_bottom_a": 0.72, "accent": Color("7a4a24"), "accent2": Color("f2b420"),
 			"card": Color("fcf6e8"),
+		},
+	},
+	"highland_brew": {
+		"name": "Highland Brew",
+		"blurb": "Coffee brown, basket magenta and saffron.",
+		"desc": "Roasted coffee brown with woven-basket magenta, saffron and highland green on cream, round pill buttons and a warm, rounded serif display face.",
+		"rarity": "legendary", "collection": "world_ethiopia", "swatch": [Color("5a3420"), Color("fbf4ea"), Color("a82a6a")],
+		"colors": {
+			"ink": Color("22140e"), "paper": Color("fbf4ea"), "surface": Color("ffffff"), "muted": Color("54443a"),
+			"line": Color("22140e"), "outline": Color("22140e"), "yellow": Color("f0b030"), "red": Color("b0302a"),
+			"silver": Color("e2d8cc"), "focus": Color("a82a6a"), "glow": Color("fbf4ea"), "title": Color("fbf4ea"),
+			"title_outline": Color("4a2a18"), "page": Color("f4eadc"),
+		},
+		"buttons": {
+			"Primary": [Color("5a3420"), Color("ffffff")], "Secondary": [Color("a82a6a"), Color("ffffff")],
+			"Accent": [Color("f0b030"), Color("22140e")], "Success": [Color("2a7a3a"), Color("ffffff")],
+			"Danger": [Color("8a1e1a"), Color("ffffff")], "Ghost": [Color("fbf4ea"), Color("22140e")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "corben/Corben-Bold.ttf", "scale": 0.84},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 999, "button_border": 3, "button_line": Color("22140e"), "lip": 5,
+			"text_outline": 0, "card_radius": 22, "card_border": 3, "card_shadow": [0.35, Vector2(0, 7), 5],
+			"shadow_color": Color("4a2a18"), "row_radius": 16, "row_border": 2, "row_line": Color("ecdccc"),
+			"bar_radius": 999, "bar_border": 3, "field_radius": 16, "field_border": 2, "pill_radius": 999,
+			"pill_border": 2, "tip_radius": 14, "title_outline": 12, "title_shadow": [0.5, 5], "title_shadow_color": Color("a82a6a"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "ring", "plate_fill": Color("5a3420"), "plate_line": Color("f0b030")},
+		"dashboard": {
+			"label": "Highland Brew", "deco": "leaves",
+			"tint_top": Color("5a3420"), "tint_top_a": 0.26, "tint_bottom": Color("fbf4ea"),
+			"tint_bottom_a": 0.72, "accent": Color("a82a6a"), "accent2": Color("f0b030"),
+			"card": Color("fbf4ea"),
 		},
 	},
 }

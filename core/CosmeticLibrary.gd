@@ -792,6 +792,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("5a3a22")],
 		"sky_top": Color("3a98d8"), "sky_horizon": Color("eef6ff"), "ambient": Color("f6f4f0"),
 	},
+	"board_basket_lids": {
+		"name": "Basket Lids", "rarity": "epic", "collection": "world_ethiopia", "desc": "The lid of a coiled woven basket on every square, rings of straw banded with zigzags, bars and stripes in magenta, saffron, purple and green.",
+		"swatch": [Color("e0c080"), Color("a82a6a"), Color("f0b030"), Color("5a2a7a")],
+		"frame": Color("5a3420"), "bed": Color("22140e"), "tile_a": Color("f6ead0"), "tile_b": Color("e8d4a8"),
+		"divider": Color("f0b030"), "glow": 0.0, "tile_pattern": "basket_lids", "tile_shine": 0.15,
+		"pattern_colors": [Color("a82a6a"), Color("f0b030"), Color("5a2a7a"), Color("2a8a4a"), Color("e0c080")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("3a2214")],
+		"sky_top": Color("3a8ad8"), "sky_horizon": Color("eef4ff"), "ambient": Color("f6f4f0"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1340,6 +1349,12 @@ const TERRITORIES := {
 		"swatch": [Color("1e5a34"), Color("f2b420"), Color("8a2a3a")],
 		"tile_a": Color("1e5a34"), "tile_b": Color("1c5632"), "pattern": "cocoa_grove",
 		"pattern_colors": [Color("f2b420"), Color("f07a1a"), Color("8a2a3a"), Color("3a8a42"), Color("6a4a2a")],
+	},
+	"territory_coffee_cherry": {
+		"name": "Coffee Cherry", "rarity": "rare", "collection": "world_ethiopia", "desc": "Sprigs of glossy coffee leaves with clusters of red and golden cherries and little white starry flowers, on deep green.",
+		"swatch": [Color("1e4a2e"), Color("d8302a"), Color("f0b030")],
+		"tile_a": Color("1e4a2e"), "tile_b": Color("1c462c"), "pattern": "coffee_cherry",
+		"pattern_colors": [Color("d8302a"), Color("f0b030"), Color("3a8a42"), Color("2a6a34"), Color("6a4a2a")],
 	},
 }
 
@@ -2090,6 +2105,14 @@ const PIECE_SKINS := {
 			"pattern": "strip_weave", "pattern_colors": [Color("1e6a3a"), Color("241810")]},
 		"black": {"body": Color("1a6a6a"), "base": Color("f2b420"), "ink": Color("fcf6e8"), "label": Color("ffffff"), "label_outline": Color("102a2a"), "shine": 0.6,
 			"pattern": "strip_weave", "pattern_colors": [Color("f2b420"), Color("e8604a")]},
+	},
+	"pieces_coffee_beans": {
+		"name": "Coffee Beans", "rarity": "epic", "collection": "world_ethiopia", "desc": "A heap of glossy roasted coffee beans, each with its crease: light caramel roast, or deep dark roast.",
+		"swatch": [Color("b8783a"), Color("4a2a18"), Color("2a1810")],
+		"white": {"body": Color("c08848"), "base": Color("a82a6a"), "ink": Color("2a1810"), "label": Color("ffffff"), "label_outline": Color("2a1810"), "shine": 0.9,
+			"pattern": "coffee_beans", "pattern_colors": [Color("a87038"), Color("5a3420")]},
+		"black": {"body": Color("4a2a18"), "base": Color("f0b030"), "ink": Color("fbf4ea"), "label": Color("ffffff"), "label_outline": Color("1a0e08"), "shine": 0.9,
+			"pattern": "coffee_beans", "pattern_colors": [Color("3a2014"), Color("1a0e08")]},
 	},
 }
 

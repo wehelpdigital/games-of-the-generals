@@ -43,6 +43,7 @@ const RECIPES := {
 	"market_street": "_market_street",
 	"winelands_farm": "_winelands_farm",
 	"canoe_beach": "_canoe_beach",
+	"highland_village": "_highland_village",
 }
 
 
@@ -5573,3 +5574,129 @@ static func _canoe_beach(a: Arena3D) -> void:
 	var far := [a._toon("cb_head_a", Color("4a8a4a"), 0.0), a._toon("cb_head_b", Color("5a9a52"), 0.0)]
 	a._put(far[0], ball(), Vector3(90.0, GROUND_Y - 2.0, -120.0), 0.4, Vector3(50.0, 12.0, 20.0))
 	a._put(far[1], ball(), Vector3(-110.0, GROUND_Y - 2.0, -130.0), 1.2, Vector3(40.0, 9.0, 16.0))
+
+
+## A round highland house: an earth wall with a painted band and a door, under a tall cone of
+## thatch with a little clay pot on its tip, a stick fence round its yard.
+static func round_house(a: Arena3D, at: Vector3, s: float, keys: Dictionary, wall: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var r := 2.4 * s
+	var h := 2.4 * s
+	a._put(wall, a._cyl(r, r * 1.04, h, 14), base + Vector3(0, h * 0.5, 0))
+	a._put(keys["band"], a._cyl(r * 1.045, r * 1.06, 0.4 * s, 14), base + Vector3(0, 0.3 * s, 0))
+	a._put(keys["thatch"], a._cyl(0.15 * s, r * 1.38, 3.6 * s, 14), base + Vector3(0, h + 1.7 * s, 0))
+	a._put(keys["thatch_dark"], a._cyl(r * 1.38, r * 1.42, 0.25 * s, 14), base + Vector3(0, h - 0.05 * s, 0))
+	a._put(keys["clay"], a._bead(0.28 * s), base + Vector3(0, h + 3.6 * s, 0), 0.0, Vector3(1.0, 0.8, 1.0))
+	var dir := Vector3(-at.x, 0, -at.z).normalized()
+	var yaw := atan2(dir.x, dir.z)
+	a._put(keys["shade"], a._slab(round_arch(1.1, 1.9, 8), 0.2), base + dir * (r - 0.04), yaw)
+	a._put(keys["door"], a._box(Vector3(1.4, 0.2, 0.3)), base + dir * (r + 0.05) + Vector3(0, 2.0, 0), yaw)
+	for k in 16:
+		var ang := TAU * k / 16.0
+		if Vector3(cos(ang), 0, sin(ang)).dot(dir) > 0.86:
+			continue
+		a._put(keys["stick"], a._cyl(0.05, 0.06, 1.0, 4), base + Vector3(cos(ang), 0, sin(ang)) * r * 1.65 + Vector3(0, 0.5, 0))
+
+
+## A eucalyptus: a tall pale trunk with a slender, tall crown of blue-green leaves.
+static func eucalyptus(a: Arena3D, at: Vector3, h: float, bark: String, leaves: Array) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var top := base + Vector3(a._rng.randf_range(-0.3, 0.3), h, a._rng.randf_range(-0.3, 0.3))
+	a._put(bark, a._tube([base, base.lerp(top, 0.5), top], 0.2, 6, 0.6), Vector3.ZERO)
+	for k in 3:
+		a._put(leaves[k % leaves.size()], ball(), base.lerp(top, 0.62 + k * 0.14) + Vector3(a._rng.randf_range(-0.4, 0.4), 0, a._rng.randf_range(-0.4, 0.4)), a._rng.randf() * TAU, Vector3(1.3 - k * 0.25, 1.8, 1.2 - k * 0.2))
+
+
+## A flat-topped highland mountain: steep sides of rock in tiers with a green cap.
+static func amba(a: Arena3D, at: Vector3, r: float, h: float, rock: String, cap: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var yaw := a._rng.randf() * TAU
+	a._put(rock, a._cyl(r * 0.82, r, h * 0.55, 9), base + Vector3(0, h * 0.275, 0), yaw, Vector3(1.3, 1.0, 0.8))
+	a._put(rock, a._cyl(r * 0.6, r * 0.78, h * 0.45, 9), base + Vector3(0, h * 0.775, 0), yaw + 0.3, Vector3(1.3, 1.0, 0.8))
+	a._put(cap, a._cyl(r * 0.62, r * 0.62, h * 0.06, 9), base + Vector3(0, h + h * 0.02, 0), yaw + 0.3, Vector3(1.3, 1.0, 0.8))
+
+
+## A gelada sitting at `at` facing `yaw`: a long golden-brown mane over its shoulders, a dark face
+## and the bright red patch on its chest.
+static func field_gelada(a: Arena3D, at: Vector3, yaw: float, s: float, keys: Dictionary) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(keys["fur"], a._bead(0.5 * s), base + turn * Vector3(0, 0.55, 0) * s, yaw, Vector3(1.0, 1.15, 0.9))
+	a._put(keys["mane"], a._bead(0.56 * s), base + turn * Vector3(0, 0.95, -0.1) * s, yaw, Vector3(1.15, 0.9, 1.0))
+	a._put(keys["red"], a._bead(0.2 * s), base + turn * Vector3(0, 0.75, 0.38) * s, yaw, Vector3(1.0, 1.3, 0.4))
+	a._put(keys["fur"], a._bead(0.26 * s), base + turn * Vector3(0, 1.35, 0.12) * s)
+	a._put(keys["face"], a._bead(0.15 * s), base + turn * Vector3(0, 1.3, 0.34) * s, yaw, Vector3(1.0, 1.1, 1.0))
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["fur"], a._cyl(0.08 * s, 0.1 * s, 0.6 * s, 5), base + turn * Vector3(side * 0.35, 0.35, 0.2) * s, yaw, Vector3.ONE, Vector3(0.3, 0, 0))
+		a._put(keys["fur"], a._bead(0.16 * s), base + turn * Vector3(side * 0.28, 0.12, 0.38) * s, yaw, Vector3(1.0, 0.6, 1.4))
+	a._put(keys["fur"], a._tube([base + turn * Vector3(0, 0.2, -0.4) * s, base + turn * Vector3(0, 0.05, -0.9) * s, base + turn * Vector3(0.2, 0.05, -1.3) * s], 0.07 * s, 4), Vector3.ZERO)
+
+
+# --- Highland Village (Ethiopia) ------------------------------------------------------------------
+
+static func _highland_village(a: Arena3D) -> void:
+	# A highland village: round earth houses under tall cones of thatch with stick fences, a coffee
+	# ceremony laid out on fresh grass with a clay pot on glowing coals, woven baskets, eucalyptus
+	# trees, geladas sitting on the rocks, terraces of golden teff, and steep flat-topped mountains
+	# beyond.
+	var keys := {"band": a._toon("hv_band", Color("a82a6a"), 0.03), "thatch": a._toon("hv_thatch", Color("c8a060"), 0.06),
+		"thatch_dark": a._toon("hv_thatch_dark", Color("9a7840"), 0.03), "clay": a._toon("hv_clay", Color("6a3a24"), 0.03),
+		"shade": a._toon("hv_shade", Color("2a1c16"), 0.0), "door": a._toon("hv_lintel", Color("6a4a2a"), 0.03),
+		"stick": a._toon("hv_stick", Color("8a6a44"), 0.0)}
+	var walls := [a._toon("hv_wall_earth", Color("c8885a"), 0.06), a._toon("hv_wall_white", Color("f2ead8"), 0.06), a._toon("hv_wall_ochre", Color("d8a868"), 0.06)]
+	var n := 0
+	for at: Vector3 in [Vector3(-20.0, 0, -14.0), Vector3(-9.0, 0, -22.0), Vector3(8.0, 0, -23.0), Vector3(20.0, 0, -15.0), Vector3(-27.0, 0, 4.0), Vector3(27.0, 0, 2.0), Vector3(0.0, 0, -32.0)]:
+		round_house(a, at, a._rng.randf_range(1.0, 1.15), keys, walls[n % walls.size()])
+		n += 1
+	# The coffee ceremony out front on the right: grass strewn on the ground, a low stool, a tray of
+	# little cups, the clay pot on a brazier of glowing coals and a basket of popcorn.
+	var spot := Vector3(17.5, 0, 11.0)
+	var grass := a._toon("hv_grass", Color("5aa040"), 0.0)
+	for k in 14:
+		a._put(grass, a._box(Vector3(0.12, 0.04, 1.6)), spot + Vector3(-2.4 + k * 0.35, GROUND_Y + 0.02, a._rng.randf_range(-0.8, 0.8)), a._rng.randf_range(-0.8, 0.8))
+	var wood := a._toon("hv_wood", Color("6a4a2a"), 0.03)
+	a._put(wood, a._cyl(1.2, 1.1, 0.5, 12), spot + Vector3(0, GROUND_Y + 0.25, 0))
+	var cup := a._toon("hv_cup", Color("fbfaf4"), 0.02)
+	for k in 6:
+		a._put(cup, a._cyl(0.17, 0.12, 0.22, 8), spot + Vector3(-0.6 + (k % 3) * 0.6, GROUND_Y + 0.61, -0.3 + (k / 3) * 0.6))
+	var brazier := spot + Vector3(-2.0, 0, 1.2)
+	a._put(keys["clay"], a._cyl(0.6, 0.45, 0.6, 10), brazier + Vector3(0, GROUND_Y + 0.3, 0))
+	a._put(a._glow("hv_coals", Color("ff7a2a"), 1.8), a._cyl(0.5, 0.5, 0.1, 10), brazier + Vector3(0, GROUND_Y + 0.62, 0))
+	var pot := brazier + Vector3(0, GROUND_Y + 0.65, 0)
+	a._put(a._toon("hv_jebena", Color("2a2220"), 0.04), a._lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.4, 0.05), Vector2(0.5, 0.35), Vector2(0.38, 0.65), Vector2(0.14, 0.82), Vector2(0.12, 1.3), Vector2(0.18, 1.42), Vector2(0.0, 1.42)]), 12), pot)
+	a._put(a._toon("hv_jebena", Color("2a2220"), 0.04), a._cyl(0.06, 0.1, 0.6, 5), pot + Vector3(0.4, 0.6, 0), 0.0, Vector3.ONE, Vector3(0, 0, -0.8))
+	a._put(keys["band"], a._cyl(0.55, 0.42, 0.5, 10), spot + Vector3(1.9, GROUND_Y + 0.25, 1.2))
+	a._put(a._toon("hv_popcorn", Color("fbf6e0"), 0.0), a._bead(0.48), spot + Vector3(1.9, GROUND_Y + 0.5, 1.2), 0.0, Vector3(1.0, 0.5, 1.0))
+	# Tall woven baskets by the houses.
+	var straw := a._toon("hv_straw", Color("e0c080"), 0.04)
+	var dyes := [keys["band"], a._toon("hv_dye_saffron", Color("f0b030"), 0.0), a._toon("hv_dye_purple", Color("5a2a7a"), 0.0), a._toon("hv_dye_green", Color("2a8a4a"), 0.0)]
+	for bp: Vector3 in [Vector3(-15.5, 0, -10.0), Vector3(15.0, 0, -11.0), Vector3(-22.0, 0, 9.5)]:
+		a._put(straw, a._cyl(0.45, 0.7, 0.5, 10), bp + Vector3(0, GROUND_Y + 0.25, 0))
+		a._put(straw, a._cyl(1.0, 0.45, 0.6, 12), bp + Vector3(0, GROUND_Y + 0.8, 0))
+		a._put(straw, a._cyl(0.0, 1.05, 1.6, 12), bp + Vector3(0, GROUND_Y + 1.9, 0))
+		for k in 3:
+			a._put(dyes[k % dyes.size()], a._cyl(1.04 - k * 0.3, 1.06 - k * 0.3, 0.2, 12), bp + Vector3(0, GROUND_Y + 1.25 + k * 0.45, 0))
+	# Eucalyptus trees about the village.
+	var bark := a._toon("hv_bark", Color("d8d0c0"), 0.04)
+	var leaves := [a._toon("hv_euc_a", Color("6a9a8a"), 0.05), a._toon("hv_euc_b", Color("7aa898"), 0.05)]
+	for at: Vector3 in [Vector3(-14.0, 0, -26.0), Vector3(14.5, 0, -27.0), Vector3(-30.0, 0, -8.0), Vector3(31.0, 0, -9.0), Vector3(-25.0, 0, 16.0), Vector3(26.0, 0, 18.0)]:
+		eucalyptus(a, at, a._rng.randf_range(8.0, 9.5), bark, leaves)
+	# Geladas sitting on the rocks.
+	var rock := [a._toon("hv_rock_a", Color("8a7a6a"), 0.06), a._toon("hv_rock_b", Color("9a8a78"), 0.06)]
+	var gelada := {"fur": a._toon("hv_gelada", Color("a87a48"), 0.04), "mane": a._toon("hv_gelada_mane", Color("c8985a"), 0.04),
+		"red": a._toon("hv_gelada_red", Color("e83a3a"), 0.0), "face": a._toon("hv_gelada_face", Color("3a2a24"), 0.0)}
+	for spot2: Array in [[Vector3(-17.0, 0, -4.0), 1.2], [Vector3(-18.5, 0, 0.5), 1.7], [Vector3(16.5, 0, -3.5), -1.3], [Vector3(-12.0, 0, -15.0), 0.6], [Vector3(11.0, 0, -16.0), -0.6]]:
+		var at: Vector3 = spot2[0]
+		a._put(rock[int(absf(at.x)) % 2], a._bead(1.1), at + Vector3(0, GROUND_Y + 0.35, 0), a._rng.randf() * TAU, Vector3(1.3, 0.6, 1.1))
+		field_gelada(a, at + Vector3(0, 0.62, 0), spot2[1], 1.05, gelada)
+	# Terraces of golden teff on the slopes, and steep flat-topped mountains beyond.
+	var tw := a._toon("hv_terrace", Color("8a7050"), 0.04)
+	var fields := [a._toon("hv_teff_gold", Color("e0c060"), 0.0), a._toon("hv_teff_green", Color("8ab850"), 0.0), a._toon("hv_teff_pale", Color("d8c880"), 0.0)]
+	terraces(a, Vector3(-24.0, 0, -50.0), 22.0, 7, 1.1, tw, fields, 0.7)
+	terraces(a, Vector3(24.0, 0, -52.0), 22.0, 7, 1.1, tw, fields, 0.7)
+	var cliff := [a._toon("hv_cliff_a", Color("8a6a5a"), 0.0), a._toon("hv_cliff_b", Color("7a6a5e"), 0.0)]
+	var cap := a._toon("hv_cliff_cap", Color("6a9a5a"), 0.0)
+	for k in 7:
+		var at := Vector3(-90.0 + k * 30.0 + a._rng.randf_range(-6.0, 6.0), 0, -105.0 - a._rng.randf_range(0.0, 18.0))
+		amba(a, at, a._rng.randf_range(12.0, 18.0), a._rng.randf_range(16.0, 24.0), cliff[k % 2], cap)
+	far_hills(a, [a._toon("hv_far_a", Color("8aa880"), 0.0), a._toon("hv_far_b", Color("7a9a78"), 0.0)], 9, 72.0, 85.0, 4.0, 7.0, true)

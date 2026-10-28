@@ -4740,3 +4740,156 @@ static func _fufu_soup() -> Dictionary:
 		parts.append(_p(_c("4a8a3a", 0.3), ShapeKit.cone(0.008, 0.008, 5), Vector3(0.1 + k * 0.03, 0.04, 0.07), Basis.IDENTITY, 0.0))
 	parts.append(_p(_c("d8302a", 0.5), ShapeKit.sphere(0.012, 0.03, 8), Vector3(0.11, 0.018, -0.07), _tilt(Vector3.BACK, PI / 2.0), 0.003))
 	return {"parts": parts, "anims": DecorLibrary._steam(at + Vector3(0, 0.11, 0), 0.6)}
+
+
+# --- Ethiopia: toppers ----------------------------------------------------------------------------
+
+## A gelada sitting up facing +z: a long golden mane over its shoulders, a dark face with a pale
+## muzzle and the red patch on its chest.
+static func _gelada_parts() -> Dictionary:
+	var fur := _c("8a6440", 0.2)
+	var mane := _c("c8985a", 0.15)
+	var body := [
+		_p(fur, ShapeKit.sphere(0.075, 0.13, 14), Vector3(0, 0.07, 0), Basis.IDENTITY, 0.008),
+		_p(mane, ShapeKit.sphere(0.088, 0.1, 14), Vector3(0, 0.135, -0.012), Basis.IDENTITY, 0.008),
+		_p(mane, ShapeKit.sphere(0.07, 0.13, 12), Vector3(0, 0.1, -0.04), Basis.IDENTITY, 0.006),
+		_p(_c("e83a3a", 0.3), ShapeKit.sphere(0.02, 0.026, 10), Vector3(0, 0.116, 0.07), Basis.from_scale(Vector3(1.0, 1.0, 0.4)), 0.003),
+		_p(_c("e83a3a", 0.3), ShapeKit.sphere(0.024, 0.03, 10), Vector3(0, 0.088, 0.07), Basis.from_scale(Vector3(1.0, 1.0, 0.4)), 0.003),
+		_p(_c("f6c0b0", 0.2), ShapeKit.sphere(0.008, 0.016, 6), Vector3(0, 0.1, 0.078), Basis.from_scale(Vector3(1.0, 1.0, 0.4)), 0.0),
+	]
+	for side: float in [-1.0, 1.0]:
+		body.append(_limb(fur, Vector3(side * 0.06, 0.1, 0.02), Vector3(side * 0.045, 0.02, 0.06), 0.016, 0.013, 7, 0.005))
+		body.append(_p(_c("3a2a24", 0.3), ShapeKit.sphere(0.014, 0.012, 6), Vector3(side * 0.045, 0.016, 0.066), Basis.IDENTITY, 0.003))
+		body.append(_p(fur, ShapeKit.sphere(0.03, 0.022, 8), Vector3(side * 0.04, 0.012, 0.045), Basis.from_scale(Vector3(1.0, 1.0, 1.5)), 0.004))
+	body.append(_limb(fur, Vector3(0.0, 0.02, -0.06), Vector3(0.05, 0.005, -0.14), 0.012, 0.008, 6, 0.004))
+	body.append(_limb(fur, Vector3(0.05, 0.005, -0.14), Vector3(0.09, 0.005, -0.18), 0.008, 0.006, 6, 0.003))
+	body.append(_p(_c("6a4a2a", 0.3), ShapeKit.sphere(0.014, 0.03, 6), Vector3(0.095, 0.008, -0.19), Basis.IDENTITY, 0.003))
+	var head := [
+		_p(mane, ShapeKit.sphere(0.05, 0.05, 12), Vector3(0, 0.0, -0.008), Basis.IDENTITY, 0.006),
+		_p(_c("3a2a24", 0.3), ShapeKit.sphere(0.034, 0.04, 10), Vector3(0, -0.004, 0.028), Basis.IDENTITY, 0.004),
+		_p(_c("5a4034", 0.3), ShapeKit.sphere(0.02, 0.018, 8), Vector3(0, -0.018, 0.055), Basis.IDENTITY, 0.003),
+		_p(_c("fbfaf4", 0.2), ShapeKit.sphere(0.008, -1.0, 6), Vector3(0.014, 0.008, 0.055), Basis.IDENTITY, 0.0),
+		_p(_c("fbfaf4", 0.2), ShapeKit.sphere(0.008, -1.0, 6), Vector3(-0.014, 0.008, 0.055), Basis.IDENTITY, 0.0),
+		_p(_c("1d1736", 0.2), ShapeKit.sphere(0.004, -1.0, 4), Vector3(0.014, 0.008, 0.062), Basis.IDENTITY, 0.0),
+		_p(_c("1d1736", 0.2), ShapeKit.sphere(0.004, -1.0, 4), Vector3(-0.014, 0.008, 0.062), Basis.IDENTITY, 0.0),
+	]
+	return {"body": body, "head": head, "neck": Vector3(0, 0.205, 0.012)}
+
+
+static func _gelada() -> Dictionary:
+	var parts := [_p(_c("7ab050", 0.2), ShapeKit.lathe(PackedVector2Array([Vector2(0.18, 0.0), Vector2(0.175, 0.025), Vector2(0.0, 0.035)]), 26), Vector3.ZERO, Basis.IDENTITY, 0.012),
+		_p(_c("9a8a78", 0.25), ShapeKit.sphere(0.14, 0.13, 14), Vector3(-0.01, 0.06, -0.01), Basis.from_scale(Vector3(1.15, 1.0, 1.0)), 0.01),
+		_p(_c("8a7a6a", 0.25), ShapeKit.sphere(0.06, 0.06, 10), Vector3(0.12, 0.03, 0.06), Basis.IDENTITY, 0.007)]
+	for k in 7:
+		var ang := TAU * k / 7.0 + 0.3
+		parts.append(_p(_c("6aa044" if k % 2 == 0 else "8ab850", 0.2), ShapeKit.cone(0.008, 0.07, 4), Vector3(cos(ang) * 0.15, 0.06, sin(ang) * 0.14), _tilt(Vector3(sin(ang), 0, -cos(ang)), 0.35), 0.003))
+	parts.append(_p(_c("f6d040", 0.3), ShapeKit.sphere(0.01, -1.0, 6), Vector3(-0.13, 0.05, 0.08), Basis.IDENTITY, 0.002))
+	parts.append(_p(_c("f6d040", 0.3), ShapeKit.sphere(0.01, -1.0, 6), Vector3(0.14, 0.05, -0.07), Basis.IDENTITY, 0.002))
+	var g := _gelada_parts()
+	var seat := Transform3D(Basis.from_scale(Vector3.ONE * 1.6), Vector3(-0.01, 0.12, -0.01))
+	parts.append_array(_moved(g["body"], seat))
+	# A stalk of grass in its hand.
+	parts.append_array(_moved([_limb(_c("8ab850", 0.2), Vector3(0.045, 0.02, 0.07), Vector3(0.07, 0.12, 0.1), 0.003, 0.002, 4, 0.0)], seat))
+	var face := Transform3D(Basis(Vector3.UP, -0.35) * Basis.from_scale(Vector3.ONE * 1.2), Vector3.ZERO)
+	return {"parts": _moved(parts, face), "anims": _moved_anims([{"at": seat * (g["neck"] as Vector3), "parts": _moved(g["head"], Transform3D(seat.basis, Vector3.ZERO)), "anim": {"kind": "turn", "amount": 0.35, "speed": 0.8}}], face)}
+
+
+static func _mesob_basket() -> Dictionary:
+	var straw := _c("e0c080", 0.2)
+	var dyes := ["a82a6a", "f0b030", "5a2a7a", "2a8a4a"]
+	var parts := [_p(_c("f2ead8", 0.2), ShapeKit.cylinder(0.16, 0.17, 0.02, 24), Vector3(0, 0.01, 0))]
+	# The foot, the round bowl and the tall cone of a lid, woven in bands with zigzags of colour.
+	parts.append(_p(straw, ShapeKit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.09, 0.0), Vector2(0.06, 0.06), Vector2(0.06, 0.1), Vector2(0.14, 0.17), Vector2(0.15, 0.2), Vector2(0.0, 0.2)]), 24), Vector3(0, 0.02, 0), Basis.IDENTITY, 0.008))
+	parts.append(_p(straw, ShapeKit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.152, 0.0), Vector2(0.14, 0.06), Vector2(0.1, 0.16), Vector2(0.05, 0.27), Vector2(0.03, 0.31), Vector2(0.0, 0.32)]), 24), Vector3(0, 0.22, 0), Basis.IDENTITY, 0.008))
+	parts.append(_p(_c(dyes[0], 0.3), ShapeKit.sphere(0.03, 0.04, 10), Vector3(0, 0.55, 0), Basis.IDENTITY, 0.004))
+	var bands := [[0.06, 0.06, 18], [0.17, 0.142, 22], [0.24, 0.146, 22], [0.3, 0.13, 20], [0.38, 0.095, 16], [0.46, 0.064, 12]]
+	for k in bands.size():
+		var y: float = bands[k][0]
+		var r: float = bands[k][1]
+		var count: int = bands[k][2]
+		var col: String = dyes[k % dyes.size()]
+		parts.append(_p(_c(col, 0.3), ShapeKit.cylinder(r + 0.004, r + 0.004, 0.016, 24), Vector3(0, 0.02 + y, 0), Basis.IDENTITY, 0.0))
+		for n in count:
+			var ang := TAU * (n + 0.5 * (k % 2)) / count
+			parts.append(_p(_c(dyes[(k + 1) % dyes.size()], 0.3), ShapeKit.prism(PackedVector2Array([Vector2(-0.008, 0.0), Vector2(0.008, 0.0), Vector2(0.0, 0.016)]), 0.004, 0.0), Vector3(cos(ang) * (r + 0.006), 0.03 + y, sin(ang) * (r + 0.006)), Basis(Vector3.UP, -ang + PI / 2.0), 0.0))
+	return {"parts": _moved(parts, Transform3D(Basis(Vector3.UP, 0.2) * Basis.from_scale(Vector3.ONE * 1.2), Vector3.ZERO))}
+
+
+static func _highland_hut() -> Dictionary:
+	var parts := [_p(_c("7ab050", 0.2), ShapeKit.lathe(PackedVector2Array([Vector2(0.21, 0.0), Vector2(0.205, 0.025), Vector2(0.0, 0.035)]), 26), Vector3.ZERO, Basis.IDENTITY, 0.012)]
+	parts.append(_post(_c("c8885a", 0.2), 0.1, 0.13, Vector3(0, 0.035, 0), 22))
+	parts.append(_p(_c("a82a6a", 0.3), ShapeKit.cylinder(0.102, 0.104, 0.022, 22), Vector3(0, 0.055, 0), Basis.IDENTITY, 0.0))
+	parts.append(_p(_c("c8a060", 0.2), ShapeKit.cylinder(0.006, 0.145, 0.2, 22), Vector3(0, 0.27, 0), Basis.IDENTITY, 0.01))
+	parts.append(_p(_c("9a7840", 0.2), ShapeKit.torus(0.13, 0.15, 22, 3), Vector3(0, 0.172, 0), Basis.IDENTITY, 0.004))
+	parts.append(_p(_c("6a3a24", 0.3), ShapeKit.sphere(0.018, 0.022, 10), Vector3(0, 0.38, 0), Basis.IDENTITY, 0.004))
+	parts.append(_p(_c("2a1c16", 0.2), ShapeKit.box(Vector3(0.05, 0.08, 0.01), 0.02, 0.002), Vector3(0, 0.075, 0.097), Basis.IDENTITY, 0.0))
+	parts.append(_p(_c("6a4a2a", 0.3), ShapeKit.box(Vector3(0.07, 0.012, 0.016), 0.003, 0.001), Vector3(0, 0.122, 0.1), Basis.IDENTITY, 0.003))
+	for k in 18:
+		var ang := TAU * k / 18.0
+		if absf(ang - PI / 2.0) < 0.35:
+			continue
+		parts.append(_post(_c("8a6a44", 0.3), 0.004, 0.05, Vector3(cos(ang) * 0.17, 0.03, sin(ang) * 0.17), 4, Basis.IDENTITY, 0.0))
+	# A eucalyptus beside it and a little coffee pot by the door.
+	parts.append(_limb(_c("d8d0c0", 0.3), Vector3(-0.15, 0.03, -0.08), Vector3(-0.15, 0.42, -0.09), 0.012, 0.008, 6, 0.005))
+	for k in 3:
+		parts.append(_p(_c(["6a9a8a", "7aa898", "6a9a8a"][k], 0.2), ShapeKit.sphere(0.045 - k * 0.008, 0.09, 10), Vector3(-0.15, 0.36 + k * 0.07, -0.09), Basis.IDENTITY, 0.006))
+	parts.append(_p(_c("2a2220", 0.4), ShapeKit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.018, 0.002), Vector2(0.022, 0.016), Vector2(0.008, 0.03), Vector2(0.006, 0.048), Vector2(0.0, 0.05)]), 12), Vector3(0.07, 0.035, 0.13), Basis.IDENTITY, 0.004))
+	return {"parts": _moved(parts, Transform3D(Basis(Vector3.UP, -0.3) * Basis.from_scale(Vector3.ONE * 1.45), Vector3.ZERO))}
+
+
+# --- Ethiopia: decors -----------------------------------------------------------------------------
+
+## A clay coffee pot with a round belly, a tall neck, a spout and a handle, its base at `at`.
+static func _jebena_parts(at: Vector3, s: float) -> Array:
+	var clay := _c("2a2220", 0.5)
+	return [
+		_p(clay, ShapeKit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.03, 0.002), Vector2(0.042, 0.025), Vector2(0.034, 0.052), Vector2(0.012, 0.066), Vector2(0.01, 0.1), Vector2(0.014, 0.11), Vector2(0.0, 0.11)]), 16), at, Basis.from_scale(Vector3.ONE * s), 0.005),
+		_limb(clay, at + Vector3(0.03, 0.04, 0) * s, at + Vector3(0.06, 0.07, 0) * s, 0.007 * s, 0.004 * s, 6, 0.003),
+		_p(clay, ShapeKit.torus(0.014, 0.019, 10, 4), at + Vector3(-0.03, 0.065, 0) * s, _tilt(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3.ONE * s), 0.003),
+		_p(_c("c8a868", 0.2), ShapeKit.cylinder(0.008, 0.01, 0.025, 8), at + Vector3(0, 0.12, 0) * s, Basis.from_scale(Vector3.ONE * s), 0.003),
+	]
+
+
+static func _coffee_ceremony() -> Dictionary:
+	var parts := [_p(_c("5aa040", 0.2), ShapeKit.cylinder(0.15, 0.15, 0.006, 26), Vector3(0, 0.003, 0), Basis.IDENTITY, 0.005)]
+	for k in 10:
+		parts.append(_p(_c("6ab048", 0.2), ShapeKit.box(Vector3(0.006, 0.003, 0.07), 0.001, 0.0), Vector3(-0.12 + _bit_hash(k, 1) * 0.24, 0.0075, -0.1 + _bit_hash(k, 2) * 0.2), Basis(Vector3.UP, k * 0.8), 0.0))
+	# A low wooden table with six little cups.
+	var table := Vector3(0.04, 0.006, -0.02)
+	parts.append(_p(_c("6a4a2a", 0.3), ShapeKit.cylinder(0.075, 0.065, 0.035, 12), table + Vector3(0, 0.0175, 0), Basis.IDENTITY, 0.006))
+	parts.append(_p(_c("8a6a3a", 0.3), ShapeKit.torus(0.068, 0.078, 12, 3), table + Vector3(0, 0.035, 0), Basis.IDENTITY, 0.0))
+	for k in 6:
+		var at := table + Vector3(-0.036 + (k % 3) * 0.036, 0.036, -0.018 + (k / 3) * 0.036)
+		parts.append(_p(_c("fbfaf4", 0.5), ShapeKit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.009, 0.0), Vector2(0.014, 0.022), Vector2(0.0, 0.022)]), 12), at, Basis.IDENTITY, 0.003))
+		parts.append(_p(_c("2a6aa8" if k % 2 == 0 else "a82a6a", 0.4), ShapeKit.torus(0.011, 0.0135, 12, 3), at + Vector3(0, 0.012, 0), Basis.IDENTITY, 0.0))
+		parts.append(_p(_c("4a2a18", 0.4), ShapeKit.cylinder(0.012, 0.012, 0.003, 10), at + Vector3(0, 0.02, 0), Basis.IDENTITY, 0.0))
+	# The clay coffee pot on a little brazier of glowing coals, and a basket of popcorn.
+	var brazier := Vector3(-0.09, 0.006, 0.04)
+	parts.append(_p(_c("8a4a2a", 0.3), ShapeKit.cylinder(0.035, 0.028, 0.03, 10), brazier + Vector3(0, 0.015, 0), Basis.IDENTITY, 0.005))
+	parts.append(_p(_c("ff7a2a", 0.0, 1.8), ShapeKit.cylinder(0.03, 0.03, 0.004, 10), brazier + Vector3(0, 0.031, 0), Basis.IDENTITY, 0.0))
+	parts.append_array(_jebena_parts(brazier + Vector3(0, 0.033, 0), 1.0))
+	parts.append(_p(_c("e0c080", 0.2), ShapeKit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.025, 0.0), Vector2(0.04, 0.03), Vector2(0.0, 0.03)]), 16), Vector3(0.06, 0.006, 0.08), Basis.IDENTITY, 0.004))
+	parts.append(_p(_c("a82a6a", 0.3), ShapeKit.torus(0.034, 0.041, 16, 3), Vector3(0.06, 0.025, 0.08), Basis.IDENTITY, 0.0))
+	for k in 9:
+		var ang := k * 2.2
+		var r := _bit_hash(k, 4) * 0.028
+		parts.append(_p(_c("fbf6e0", 0.2), ShapeKit.sphere(0.008, -1.0, 5), Vector3(0.06 + cos(ang) * r, 0.04 + (k % 3) * 0.004, 0.08 + sin(ang) * r), Basis.IDENTITY, 0.002))
+	return {"parts": parts, "anims": DecorLibrary._steam(brazier + Vector3(0.062, 0.11, 0), 0.5)}
+
+
+static func _injera_platter() -> Dictionary:
+	var parts := [_p(_c("c8c4bc", 0.7), ShapeKit.cylinder(0.14, 0.13, 0.01, 30), Vector3(0, 0.005, 0), Basis.IDENTITY, 0.006),
+		_p(_c("d8b888", 0.2), ShapeKit.cylinder(0.125, 0.125, 0.008, 30), Vector3(0, 0.014, 0), Basis.IDENTITY, 0.004)]
+	for k in 30:
+		parts.append(_p(_c("b8945e", 0.1), ShapeKit.cylinder(0.004, 0.004, 0.002, 6), Vector3(-0.11 + _bit_hash(k, 3) * 0.22, 0.0185, -0.11 + _bit_hash(k, 8) * 0.22), Basis.IDENTITY, 0.0))
+	# Dollops of stews in red, gold, green and brown round a heap in the middle.
+	var stews := [["a8301e", Vector3(0.0, 0.018, 0.0), 0.034], ["e8a830", Vector3(0.06, 0.018, 0.03), 0.026], ["4a8a3a", Vector3(-0.055, 0.018, 0.04), 0.026],
+		["6a3a1e", Vector3(0.03, 0.018, -0.065), 0.026], ["e05a2a", Vector3(-0.06, 0.018, -0.04), 0.024], ["f6e8c8", Vector3(0.075, 0.018, -0.03), 0.02]]
+	for st: Array in stews:
+		var r: float = st[2]
+		parts.append(_p(_c(st[0], 0.5), ShapeKit.sphere(r, r * 0.7, 12), st[1] + Vector3(0, r * 0.25, 0), Basis.IDENTITY, 0.004))
+	parts.append(_p(_c("f6e8c8", 0.4), ShapeKit.sphere(0.008, -1.0, 6), Vector3(0.0, 0.034, 0.0), Basis.IDENTITY, 0.0))
+	# Rolls of injera at the side.
+	for k in 3:
+		parts.append(_p(_c("d8b888", 0.2), ShapeKit.capsule(0.014, 0.09, 10), Vector3(0.12 + k * 0.01, 0.02 + k * 0.022, 0.07 - k * 0.012), _tilt(Vector3.BACK, PI / 2.0) * Basis(Vector3.UP, 0.4), 0.004))
+	return {"parts": parts}

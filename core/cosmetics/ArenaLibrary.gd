@@ -811,6 +811,16 @@ const ARENAS := {
 		"ground": {"pattern": 5, "a": Color("f0dcb0"), "b": Color("e6d0a2"), "scale": 0.5},
 		"particles": "",
 	},
+	"highland_village": {
+		"name": "Highland Hamlet", "rarity": "legendary", "collection": "world_ethiopia",
+		"desc": "A highland village: round earth houses under tall cones of thatch with stick fences, a coffee ceremony laid out on fresh grass with a clay pot on glowing coals, tall woven baskets, eucalyptus trees, geladas on the rocks, terraces of golden teff and steep flat-topped mountains beyond.",
+		"swatch": [Color("7ab050"), Color("c8a060"), Color("a82a6a")],
+		"sky": [Color("3a8ad8"), Color("eef4ff"), Color("e8eee0")], "ambient": Color("f6f6f0"), "ambient_energy": 0.66,
+		"light": Color("fff6e4"), "light_energy": 0.26,
+		"fog": Color("e8f0ee"), "fog_range": Vector2(80.0, 230.0),
+		"ground": {"pattern": 2, "a": Color("7ab050"), "b": Color("6aa044"), "c": Color("f6d040"), "scale": 0.6},
+		"particles": "",
+	},
 }
 
 

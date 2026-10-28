@@ -278,6 +278,9 @@ const STYLES := {
 	"ambience_guinea_fowl": {"name": "Guinea Fowl Run", "rarity": "epic", "collection": "world_ghana",
 		"desc": "Speckled guinea fowl scurry round the edge of your half in quick little runs, their blue heads bobbing, while cocoa blossom drifts by.",
 		"swatch": [Color("3a3a44"), Color("fbfaf4"), Color("a8c8e8"), Color("d83a2a")]},
+	"ambience_gelada_troop": {"name": "Gelada Troop", "rarity": "epic", "collection": "world_ethiopia",
+		"desc": "A troop of geladas lopes round the edge of your half on all fours, long golden manes swaying and red chest patches flashing, while grass seeds drift on the highland breeze.",
+		"swatch": [Color("a87a48"), Color("c8985a"), Color("e83a3a"), Color("8ab850")]},
 }
 
 
@@ -558,6 +561,8 @@ func _ready() -> void:
 			_meerkat_watch()
 		"ambience_guinea_fowl":
 			_guinea_fowl()
+		"ambience_gelada_troop":
+			_gelada_troop()
 		"ambience_kiwi_trot":
 			_kiwi_trot()
 		"ambience_kangaroo_hop":
@@ -4246,3 +4251,41 @@ func _tick_fowl(actor: Dictionary, t: float, _delta: float) -> void:
 	if node.visible:  # Off the rim it keeps its last scale; don't keep growing it.
 		node.scale = node.scale * (3.0 / PEOPLE_SCALE)
 	node.rotation.x = -0.15 * absf(sin(t * 8.0 + ph))
+
+
+## Gelada Troop: geladas lope round the rim of your half on all fours, manes swaying, while grass
+## seeds drift by.
+func _gelada_troop() -> void:
+	for i in 3:
+		var parts := [
+			PropKit.pt("a87a48", ShapeKit.capsule(0.07, 0.24, 12), Vector3(0, 0.2, 0.04), Vector3(PI / 2.0 - 0.25, 0, 0), 0.01),
+			PropKit.pt("c8985a", ShapeKit.sphere(0.1, 0.13, 12), Vector3(0, 0.25, -0.06), Vector3(0.3, 0, 0), 0.01),
+			PropKit.pt("e83a3a", ShapeKit.sphere(0.036, 0.05, 8), Vector3(0, 0.2, -0.12), Vector3(0.4, 0, 0), 0.0),
+			PropKit.pt("c8985a", ShapeKit.sphere(0.06, -1.0, 10), Vector3(0, 0.3, -0.14), Vector3.ZERO, 0.008),
+			PropKit.pt("3a2a24", ShapeKit.sphere(0.04, 0.05, 10), Vector3(0, 0.29, -0.185), Vector3.ZERO, 0.006),
+			PropKit.pt("5a4034", ShapeKit.sphere(0.022, 0.02, 8), Vector3(0, 0.275, -0.215), Vector3.ZERO, 0.0),
+			PropKit.pt("fbfaf4", ShapeKit.sphere(0.009, -1.0, 6), Vector3(0.016, 0.305, -0.215), Vector3.ZERO, 0.0),
+			PropKit.pt("fbfaf4", ShapeKit.sphere(0.009, -1.0, 6), Vector3(-0.016, 0.305, -0.215), Vector3.ZERO, 0.0),
+			PropKit.pt("a87a48", ShapeKit.capsule(0.014, 0.22, 6), Vector3(0, 0.16, 0.24), Vector3(1.0, 0, 0), 0.005),
+			PropKit.pt("6a4a2a", ShapeKit.sphere(0.02, 0.05, 6), Vector3(0, 0.07, 0.31), Vector3.ZERO, 0.004),
+		]
+		for k in 4:
+			var at := Vector3((k % 2 - 0.5) * 0.1, 0.08, (k / 2 - 0.5) * 0.22 + 0.01)
+			parts.append(PropKit.pt("a87a48", ShapeKit.cylinder(0.018, 0.016, 0.17, 6), at, Vector3.ZERO, 0.006))
+			parts.append(PropKit.pt("3a2a24", ShapeKit.sphere(0.02, 0.016, 6), at + Vector3(0, -0.08, -0.008), Vector3.ZERO, 0.0))
+		var node := PropKit.model("lope_gelada", parts)
+		_actor(node, _tick_gelada, {"speed": 0.32, "offset": 1.6 - i * 0.9, "phase": i * 1.4})
+	var seeds := _fall("dot", false, 20, 0.09, [Color("e0c060"), Color("f6d040"), Color("8ab850")], 0.3, Vector3(0.6, 0.0, 0.0), 0.0)
+	seeds.position.y = 4.0
+
+
+func _tick_gelada(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var ph: float = actor["phase"]
+	var walk := t * float(actor["speed"]) - 0.4 * maxf(0.0, sin(t * 0.6 + ph))
+	var length := _rim_length()
+	var along := fposmod(walk + float(actor["offset"]), length + 2.0) - 1.0
+	_place_on_rim(node, along, true, t * 7.0)
+	if node.visible:  # Off the rim it keeps its last scale; don't keep growing it.
+		node.scale = node.scale * (2.4 / PEOPLE_SCALE)
+	node.rotation.x = 0.06 * sin(t * 7.0 + ph)

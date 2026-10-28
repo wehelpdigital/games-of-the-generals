@@ -342,6 +342,12 @@ const STYLES := {
 		"swatch": [Color("2f7a3a"), Color("f2b420"), Color("8a2a3a")]},
 	"topper_gourd_xylophone": {"name": "Gourd Xylophone", "rarity": "rare", "kind": "object", "collection": "world_ghana", "desc": "A wooden xylophone with a gourd hanging under every key, its two mallets bouncing up and down the keys.",
 		"swatch": [Color("c8843a"), Color("d8a848"), Color("8a5a2a")]},
+	"topper_gelada": {"name": "Gelada", "rarity": "epic", "kind": "object", "collection": "world_ethiopia", "desc": "A gelada sitting on a mossy rock with a stalk of grass, its long golden mane over its shoulders and the bright red patch on its chest, looking about.",
+		"swatch": [Color("a87a48"), Color("c8985a"), Color("e83a3a")]},
+	"topper_mesob_basket": {"name": "Mesob Basket", "rarity": "rare", "kind": "object", "collection": "world_ethiopia", "desc": "A tall woven basket with a pointed lid, coiled in straw and banded with zigzags in magenta, saffron, purple and green.",
+		"swatch": [Color("e0c080"), Color("a82a6a"), Color("f0b030")]},
+	"topper_highland_hut": {"name": "Highland Hut", "rarity": "rare", "kind": "object", "collection": "world_ethiopia", "desc": "A round earth house with a painted band under a tall cone of thatch, a stick fence round its yard, a eucalyptus beside it and a clay coffee pot by the door.",
+		"swatch": [Color("c8885a"), Color("c8a060"), Color("a82a6a")]},
 }
 
 const MAX_SLOTS := 9

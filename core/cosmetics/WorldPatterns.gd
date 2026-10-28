@@ -10,10 +10,10 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork", "wattle_gum", "hot_springs", "island_blooms", "zellige_star", "kanga_print", "adire_squares", "protea_tiles", "canoe_paint"]
+	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork", "wattle_gum", "hot_springs", "island_blooms", "zellige_star", "kanga_print", "adire_squares", "protea_tiles", "canoe_paint", "basket_lids"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
-	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda", "palm_fronds", "fern_fronds", "island_print", "mint_roses", "acacia_dusk", "wax_print", "painted_houses", "cocoa_grove"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch", "red_sand", "opal", "kiwifruit", "turtle_shell", "mosaic_glaze", "zebra", "aso_oke", "aloe_spots", "strip_weave"]
+	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda", "palm_fronds", "fern_fronds", "island_print", "mint_roses", "acacia_dusk", "wax_print", "painted_houses", "cocoa_grove", "coffee_cherry"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch", "red_sand", "opal", "kiwifruit", "turtle_shell", "mosaic_glaze", "zebra", "aso_oke", "aloe_spots", "strip_weave", "coffee_beans"]
 const HALF: Array = []
 
 
@@ -2222,3 +2222,77 @@ static func _px_strip_weave(u: float, v: float, _x: int, _y: int) -> int:
 		_:
 			var check := (int(su * 4.0) + int(bv * 4.0)) % 2 == 0
 			return L._px(0 if check else 1, 1.02)
+
+
+# --- Ethiopia -------------------------------------------------------------------------------------
+
+# Basket lids: the top of a coiled woven basket on every tile, rings of straw banded with zigzags,
+# triangles and checks in magenta, saffron, purple and green round a little knob, the colours
+# turning from tile to tile.
+static func _tile_basket_lids(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var n := cx + cy * 2
+	var o := Vector2(64, 64)
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	s += F.circle(o, 56.0, c[5], 2.0)
+	var bands := [c[1], c[2], c[3], c[4]]
+	for ring in 4:
+		var r1 := 54.0 - ring * 12.0
+		var r0 := r1 - 10.0
+		var col: String = bands[(ring + n) % 4]
+		var count := 18 - ring * 3
+		match (ring + n) % 3:
+			0:
+				for k in count:
+					var a0 := k * 360.0 / count
+					var a1 := (k + 0.5) * 360.0 / count
+					var a2 := (k + 1) * 360.0 / count
+					s += F.path(F.poly([L._polar(o, r0, a0), L._polar(o, r1, a1), L._polar(o, r0, a2)]), col, 0.0)
+			1:
+				for k in count:
+					var a := (k + 0.5) * 360.0 / count
+					s += F.path(F.poly([L._polar(o, r0, a - 6.0), L._polar(o, r1, a - 6.0), L._polar(o, r1, a + 6.0), L._polar(o, r0, a + 6.0)]), col, 0.0)
+			_:
+				s += F.line(L._arc(o, (r0 + r1) * 0.5, 0.0, 359.9), col, 6.0)
+		s += F.line(L._arc(o, r0, 0.0, 359.9), c[6], 1.0, "stroke-opacity=\"0.35\"")
+	s += F.circle(o, 9.0, bands[n % 4], 1.6) + F.circle(o, 3.0, c[5])
+	return s
+
+
+# Coffee cherry: sprigs of glossy coffee leaves with clusters of red and golden cherries and little
+# white starry flowers, on deep green.
+static func _svg_coffee_cherry(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(3, 61, 0.85):
+		var g := F.line("M-34 0 L34 0", c[5], 3.0)
+		for k in 4:
+			var x := -26.0 + k * 17.0
+			g += F.path("M%s 0 C %s -10, %s -22, %s -26 C %s -18, %s -8, %s 0 Z" % [F.f(x), F.f(x - 2.0), F.f(x + 6.0), F.f(x + 14.0), F.f(x + 14.0), F.f(x + 8.0), F.f(x)], c[3], 1.5)
+			g += F.path("M%s 0 C %s 10, %s 22, %s 26 C %s 18, %s 8, %s 0 Z" % [F.f(x), F.f(x - 2.0), F.f(x + 6.0), F.f(x + 14.0), F.f(x + 14.0), F.f(x + 8.0), F.f(x)], c[4], 1.5)
+		for k in 3:
+			var at := Vector2(-20.0 + k * 17.0, 0.0)
+			for m in 3:
+				g += F.circle(at + Vector2(-4.0 + m * 4.0, (m % 2) * 5.0 - 2.0), 4.6, c[1] if (k + m) % 3 != 0 else c[2], 1.3)
+		s += L._place(g, p[0], p[1], 40, float(p[2]) * 360.0)
+	for p: Array in L._scatter(5, 9, 0.95):
+		s += L._place(F.path(F.poly(F.star_points(Vector2.ZERO, 5.0, 0.45, 5)), c[7], 0.0, "fill-opacity=\"0.85\""), p[0], p[1], 6, float(p[2]) * 72.0)
+	return s
+
+
+# Coffee beans: a heap of roasted beans, each a glossy oval with a dark crease down its middle,
+# turned every which way.
+static func _px_coffee_beans(u: float, v: float, _x: int, _y: int) -> int:
+	L._voronoi(u, v, 7, 71, 0.6)
+	var rim := L._vd2 - L._vd1
+	if rim < 0.028:
+		return L._px(2, 0.7)
+	var ang := L._h(L._vid, 5) * PI
+	var axis := Vector2(cos(ang), sin(ang))
+	var across := L._voff.dot(Vector2(-axis.y, axis.x))
+	if absf(across) < 0.006 and L._vd1 < 0.045:
+		return L._px(2, 0.8)
+	var along := L._voff.dot(axis)
+	var lit := clampf(1.0 - L._vd1 * 14.0, 0.0, 1.0)
+	var shade := 0.88 + 0.16 * L._h(L._vid, 9) + 0.12 * lit * (1.0 if across < 0.0 else 0.3)
+	if across < -0.01 and across > -0.022 and absf(along) < 0.03:
+		return L._px(L._code(0, 7, 1), 1.12)
+	return L._px(0 if L._h(L._vid, 13) < 0.7 else 1, shade)

@@ -6,6 +6,7 @@ var _page: Dictionary
 var _body: VBoxContainer
 var _avatar: AvatarView
 var _busy := false
+var _narrow := false  # A phone-width screen: the battle record in two columns, not three.
 
 
 func _ready() -> void:
@@ -26,6 +27,10 @@ func open(_args: Dictionary) -> void:
 
 func _layout() -> void:
 	ProfileUi.fit_page(_page, SafeArea.size(self))
+	if UiScale.narrow(self) != _narrow:
+		_narrow = UiScale.narrow(self)
+		if visible and _body.get_child_count() > 0:  # Turned or resized while open (open() renders itself).
+			_render()
 
 
 func _render() -> void:
@@ -85,7 +90,7 @@ func _render() -> void:
 	# Stats.
 	_body.add_child(ProfileUi.eyebrow("Battle record"))
 	var stats := GridContainer.new()
-	stats.columns = 3
+	stats.columns = 2 if _narrow else 3  # Three across ran 16 px past a 360 px phone's edge.
 	stats.add_theme_constant_override("h_separation", 10)
 	stats.add_theme_constant_override("v_separation", 10)
 	var wins := Profile.stat("wins")

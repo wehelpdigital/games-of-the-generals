@@ -446,18 +446,18 @@ static func opens_player_card(control: Control, user: Dictionary, from_match := 
 
 
 ## A labelled stat tile: big number over a caption.
-static func stat_tile(value: String, caption: String, color := AppTheme.INK, coin := false) -> PanelContainer:
+static func stat_tile(value: String, caption: String, color := AppTheme.INK, coin := false, size := 30) -> PanelContainer:
 	var tile_panel := AppTheme.card("Row")
 	tile_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var column := AppTheme.vbox(0)
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	var number := AppTheme.label(value, "", 30, color)
+	var number := AppTheme.label(value, "", size, color)
 	number.add_theme_font_override("font", AppTheme.heading_font())
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if coin:  # Credits: the coin before the number.
 		var row := AppTheme.hbox(6)
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
-		var icon := CoinIcon.new(30)
+		var icon := CoinIcon.new(size)
 		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(icon)
 		row.add_child(number)

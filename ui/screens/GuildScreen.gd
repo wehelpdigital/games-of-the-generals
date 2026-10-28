@@ -78,7 +78,7 @@ func _render() -> void:
 	var stats := AppTheme.hbox(10)
 	for spec: Array in [[AppTheme.num(_guild.get("members_count", _members.size())), "Members"],
 			[ProfileUi.grouped(_guild.get("xp_total", 0)), "Total XP"], [ProfileUi.grouped(_guild.get("wins_total", 0)), "Wins"]]:
-		stats.add_child(ProfileUi.stat_tile(spec[0], spec[1]))
+		stats.add_child(ProfileUi.stat_tile(spec[0], spec[1], AppTheme.INK, false, 24 if UiScale.narrow(self) else 30))  # Three fit a 360 px phone.
 	words.add_child(stats)
 	var actions := HFlowContainer.new()
 	actions.add_theme_constant_override("h_separation", 8)

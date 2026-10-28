@@ -1271,7 +1271,7 @@ func _show_item_actions(category: String, slug: String) -> void:
 		action = AppTheme.button("Back %s" % Loadout.returns_text(category, slug), "Ghost", Callable(), 42)
 		action.disabled = true
 	else:
-		action = AppTheme.button(Store.buy_label("Buy", Store.item_price_text(category, slug)), "Primary" if Store.native() else "Secondary", _buy_tried, 42)
+		action = AppTheme.button(Store.buy_label("Buy", Store.item_price_text(category, slug)), "Primary" if Store.sells_here() else "Secondary", _buy_tried, 42)
 		action.add_theme_font_size_override("font_size", 16)
 		action.disabled = _buying
 	if action != null:
@@ -1289,7 +1289,7 @@ func _show_look_actions(slug: String) -> void:
 	if FeaturedBoards.owns_all(slug):
 		buttons.append(AppTheme.button("Wear the set", "Success", _wear_tried, 42))
 	else:
-		var buy := AppTheme.button(Store.buy_label("Buy the set", Store.item_price_text("bundle", slug)), "Primary" if Store.native() else "Secondary", _buy_tried, 42)
+		var buy := AppTheme.button(Store.buy_label("Buy the set", Store.item_price_text("bundle", slug)), "Primary" if Store.sells_here() else "Secondary", _buy_tried, 42)
 		buy.add_theme_font_size_override("font_size", 16)
 		buy.disabled = _buying or not FeaturedBoards.available(slug)
 		buttons.append(buy)

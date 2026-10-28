@@ -3,7 +3,8 @@ extends Node
 ## title screen with the board orbiting behind it, and refreshes a saved login in the background
 ## (or finishes a Continue with Google sign-in the browser just came back from). The Steam build signs
 ## in Steam's player quietly (SteamApp). Desktop builds start full screen (DesktopWindow). In the
-## browser, a login the browser forgot comes back from the server's login cookie.
+## browser, a login the browser forgot comes back from the server's login cookie, and a player back
+## from the studio website's checkout is thanked (the item is theirs by then).
 
 @onready var game: Game3D = $Game3D
 @onready var ui: UIRoot = $UI
@@ -33,6 +34,14 @@ func _ready() -> void:
 	elif OS.has_feature("web"):
 		_restore_login()
 	SteamApp.sign_in_quietly(ui)  # The Steam build: Steam's player signed in (or their account linked).
+	if Store.returned_from_checkout() != "":  # Web: back from the studio website's checkout (?paid=...).
+		_welcome_back_from_checkout()
+
+
+## The website granted the item before sending the player back: the shop reloads what they own.
+func _welcome_back_from_checkout() -> void:
+	Loadout.refresh_shop()
+	ui.toast("Thank you! Your purchase is in your locker.", AppTheme.MINT)
 
 
 func _restore_login() -> void:

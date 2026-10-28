@@ -63,11 +63,11 @@ func _refresh() -> void:
 	if Loadout.owns("ui_theme", _id):
 		_main.theme_type_variation = "SuccessButton"
 		EconomyUi.coin_button_text(_main, "Keep it")
-	elif Store.native() and not ApiManager.is_logged_in():
+	elif Store.sells_here() and not ApiManager.is_logged_in():
 		_main.theme_type_variation = "SecondaryButton"
 		EconomyUi.coin_button_text(_main, "Log in to buy")
 	else:
-		_main.theme_type_variation = "PrimaryButton" if Store.native() else "SecondaryButton"
+		_main.theme_type_variation = "PrimaryButton" if Store.sells_here() else "SecondaryButton"
 		EconomyUi.coin_button_text(_main, Store.buy_label("Buy", Store.item_price_text("ui_theme", _id)))
 	_main.disabled = _buying
 
@@ -75,7 +75,7 @@ func _refresh() -> void:
 func _on_main() -> void:
 	if Loadout.owns("ui_theme", _id):
 		_ui.end_ui_theme_trial(true)
-	elif Store.native() and not ApiManager.is_logged_in():
+	elif Store.sells_here() and not ApiManager.is_logged_in():
 		_ui.require_login("shop")
 	elif not _buying:
 		_buying = true

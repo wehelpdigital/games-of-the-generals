@@ -24,12 +24,19 @@ extends RefCounted
 ##      has the server take the money through Steam and grant the item.
 ##   restore() asks POST /api/store/steam/restore to finish orders a closed game left open.
 ##
+## In the web game, once the server sells there (/api/config store.web: the studio website is set):
+##
+##   1. POST /api/store/orders {category, slug, store: "web"} opens an order and answers its
+##      checkout_url, a page on the studio website. Prices show in pesos (php_per_usd).
+##   2. The game leaves for that page, where the player pays (GCash for now). DS AXIS checks the
+##      receipt and has the server grant the item, then the website sends the player back to
+##      /play/?paid=<order id>; the game reloads the inventory as it starts (returned_from_checkout).
+##
 ## The Google Play Billing plugin (godot-sdk-integrations/godot-google-play-billing, Godot 4) is
 ## added at Android-port time: this talks straight to its engine singleton ("GodotGooglePlayBilling",
 ## the camelCase methods and signals its BillingClient.gd wraps), so it builds and runs without it.
-## Without either (web, desktop, the editor) nothing is sold here: the shop shows the USD price and
-## says where it's sold (open_android_only). A web payment provider (PayMongo, say) slots in through
-## `web_checkout`.
+## Without either, and outside the web game (desktop, the editor), nothing is sold here: the shop
+## shows the USD price and says where it's sold (open_android_only).
 ##
 ##     var res: Dictionary = await Store.buy_item(ui, "arena", "lava_pit")   # {ok, status, data, error}
 
@@ -53,10 +60,8 @@ static var test_billing: Object = null
 static var test_web := false
 ## The quiet restore after logging in and at start (Loadout); tests switch it off.
 static var auto_restore := true
-## A web payment provider slots in here: func(order: Dictionary, ui: UIRoot) -> Dictionary, given the
-## order from POST /api/store/orders and resolving to a result like verify's. Unset: the web shows
-## prices and points to the Android app.
-static var web_checkout := Callable()
+## Tests: where the web checkout sent the browser (tests never leave the page).
+static var last_checkout_url := ""
 
 static var _billing: Object = null
 static var _bridge: Bridge = null
@@ -128,7 +133,18 @@ static func server_ready() -> bool:
 	return store_live(storefront())
 
 
-## Whether a store sells on the server now ("google_play", "steam").
+## Whether purchases happen here: the Android app, the Steam build, or the web game once the server
+## sells there (the studio website's checkout).
+static func sells_here() -> bool:
+	return native() or web_sells()
+
+
+## The web game sells through the studio website's checkout (GCash, in pesos).
+static func web_sells() -> bool:
+	return storefront() == "web" and store_live("web")
+
+
+## Whether a store sells on the server now ("google_play", "steam", "web").
 static func store_live(store: String) -> bool:
 	var info: Variant = ServerConfig.get_value("store", {})
 	return info is Dictionary and bool((info as Dictionary).get(store, false))
@@ -137,6 +153,7 @@ static func store_live(store: String) -> bool:
 static func reset_for_tests() -> void:
 	test_billing = null
 	test_web = false
+	last_checkout_url = ""
 	_billing = null
 	_bridge = null
 	_connected = false
@@ -153,9 +170,11 @@ static func tier_for(cents: int) -> String:
 	return TIERS[cents / 100 - 1]
 
 
-## A price to show: Play's localized one for the product in the Android app ("₱279.00"), else US
-## dollars ("$5.00").
+## A price to show: Play's localized one for the product in the Android app ("₱279.00"), pesos in
+## the web game ("₱290"), else US dollars ("$5.00").
 static func price_text(cents: int, product := "") -> String:
+	if web_sells() and product != REMOVE_ADS:
+		return peso_text(cents)
 	if product == "":
 		product = tier_for(cents)
 	var details: Dictionary = _details.get(product, {})
@@ -173,6 +192,18 @@ static func item_cents(category: String, slug: String) -> int:
 	if category == "bundle":
 		return FeaturedBoards.set_cents(slug)
 	return Loadout.price_cents(category, slug)
+
+
+## A US price in pesos, as the server charges it on the web: whole pesos, rounded up, at its rate.
+static func peso_text(cents: int) -> String:
+	var rate := maxf(1.0, float(ServerConfig.get_value("php_per_usd", 58.0)))
+	var pesos := int(ceil(snappedf(cents / 100.0 * rate, 0.0001)))
+	var digits := str(pesos)
+	var grouped := ""
+	while digits.length() > 3:
+		grouped = "," + digits.right(3) + grouped
+		digits = digits.left(digits.length() - 3)
+	return "₱" + digits + grouped
 
 
 static func item_price_text(category: String, slug: String) -> String:
@@ -196,7 +227,7 @@ static func buy_item(ui: UIRoot, category: String, slug: String) -> Dictionary:
 		_announce(ui, free, "")
 		return free
 	var name := _item_name(category, slug)
-	if not native() and not (web_checkout.is_valid() and storefront() == "web"):
+	if not sells_here():
 		if ui:
 			open_android_only(ui, name, item_price_text(category, slug))  # Logged in or not.
 		return _fail(0, "android_only")
@@ -204,9 +235,8 @@ static func buy_item(ui: UIRoot, category: String, slug: String) -> Dictionary:
 		if ui:
 			ui.require_login("shop")
 		return _fail(401, "Log in to buy.")
-	if not native():  # The web provider's checkout (none yet).
-		var web_order: Dictionary = await ApiManager.store_order({"category": category, "slug": slug})
-		return await web_checkout.call(web_order.get("data", {}), ui) if web_order.ok else web_order
+	if web_sells():
+		return await _web_checkout(ui, category, slug, name)
 	var cents := item_cents(category, slug)  # Before: once owned it's free.
 	var res := await _checkout({"category": category, "slug": slug})
 	if res.ok:
@@ -280,6 +310,48 @@ static func restore(ui: UIRoot, quiet := false) -> Dictionary:
 	if ui and not quiet:
 		ui.toast("Restored %d purchase%s." % [restored, "" if restored == 1 else "s"] if restored > 0 else "Nothing to restore for this account.", AppTheme.MINT if restored > 0 else AppTheme.BLUE)
 	return res
+
+
+## The web game: opens the order and, once the player says yes, leaves for the studio website's
+## checkout. Resolves to {ok: false, status: 202, error: "web_checkout"} (the item comes with the
+## player's return), or the order's failure.
+static func _web_checkout(ui: UIRoot, category: String, slug: String, name: String) -> Dictionary:
+	if _busy:
+		return _fail(409, "A purchase is already open.")
+	_busy = true
+	var price := item_price_text(category, slug)
+	var res: Dictionary = await ApiManager.store_order({"store": "web", "category": category, "slug": slug})
+	_busy = false
+	var url := str(res.data.get("checkout_url", "")) if res.ok else ""
+	if url == "":
+		if ui:
+			ui.toast(res.error if not res.ok and res.error != "" else "The checkout couldn't open just now. Please try again.", AppTheme.RED)
+		return res if not res.ok else _fail(0, "no_checkout")
+	var go := func() -> void:
+		last_checkout_url = url
+		if OS.has_feature("web"):
+			JavaScriptBridge.eval("window.location.assign(%s)" % JSON.stringify(url), true)
+	if ui:
+		ui.confirm("Get %s for %s? You'll pay with GCash on our website (a small fee covers checking your receipt), then come straight back: it unlocks as soon as your payment is confirmed." % [name, price], "Go to checkout", go, false)
+	else:
+		go.call()
+	return {"ok": false, "status": 202, "data": res.data, "error": "web_checkout"}
+
+
+## The web game came back from the studio website's checkout (/play/?paid=<order id>): the order id,
+## or "" (and the address is tidied, so a reload doesn't say it again).
+static func returned_from_checkout() -> String:
+	if not OS.has_feature("web"):
+		return ""
+	var search: Variant = JavaScriptBridge.eval("window.location.search", true)
+	if not search is String or not (search as String).contains("paid="):
+		return ""
+	var order := ""
+	for pair in (search as String).trim_prefix("?").split("&", false):
+		if pair.begins_with("paid="):
+			order = pair.trim_prefix("paid=").uri_decode()
+	JavaScriptBridge.eval("history.replaceState(null, '', window.location.pathname + window.location.hash)", true)
+	return order if order != "" else "paid"
 
 
 ## The order, the store's checkout (Play's purchase sheet, or Steam's approval), then the server's check.
@@ -511,7 +583,7 @@ static func elsewhere_label(price: String) -> String:
 	return "%s · Android app" % price
 
 
-## A Buy button's words: "Buy  ·  $3.00" in the Android app and the Steam build; elsewhere the price
-## and where it's sold ("$3.00 · Android app").
+## A Buy button's words: "Buy  ·  $3.00" where it sells (the Android app, the Steam build, "Buy  ·
+## ₱290" in the web game); elsewhere the price and where it's sold ("$3.00 · Android app").
 static func buy_label(verb: String, price: String) -> String:
-	return "%s  ·  %s" % [verb, price] if native() else elsewhere_label(price)
+	return "%s  ·  %s" % [verb, price] if sells_here() else elsewhere_label(price)

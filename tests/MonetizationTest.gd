@@ -50,6 +50,7 @@ func _ready() -> void:
 	await _ads(ui)
 	await _game_over_card(ui)
 	await _store_on_the_web(ui)
+	await _web_checkout(ui)
 	await _store_on_android(ui)
 	await _test_mode_is_free(ui)
 	await _powerups(ui)
@@ -92,6 +93,9 @@ func _api(method: int, path: String, body: Variant) -> Dictionary:
 		"/api/shop/purchase":
 			return _ok({"credits": 5000, "test_mode": true, "equipped": {}})
 		"/api/store/orders":
+			if data.get("store") == "web":
+				return _ok({"order_id": ORDER_ID, "product_id": "item_tier_5", "price_cents": 500, "kind": "item", "store": "web",
+					"price_php": 290, "checkout_url": "https://games.example.com/pay/Ab3dEf6hIj9kLm2nOp5qRs8tUv1wXy4z"}, 201)
 			if data.get("product") == "remove_ads":
 				return _ok({"order_id": ORDER_ID, "product_id": "remove_ads", "price_cents": 100, "kind": "remove_ads"}, 201)
 			var cents := 500 if str(data.get("slug")) == "lava_pit" else 300
@@ -358,6 +362,45 @@ func _store_on_the_web(ui: UIRoot) -> void:
 	ui.show_screen("shop")
 	await frames(2)
 	Store.test_web = false
+
+
+## The web game, once the server sells there: prices in pesos, and Buy opens the studio website's
+## checkout (GCash), after saying where the player is going.
+func _web_checkout(ui: UIRoot) -> void:
+	Store.reset_for_tests()
+	Store.test_web = true
+	ServerConfig.values["store"] = {"google_play": false, "steam": false, "web": true}
+	ServerConfig.values["php_per_usd"] = 58.0
+	check(Store.web_sells() and Store.sells_here() and not Store.native(), "the web game sells once the server's website is set")
+	check(Store.item_price_text("arena", "lava_pit") == "₱290", "web prices are in pesos at the server's rate (%s)" % Store.item_price_text("arena", "lava_pit"))
+	check(Store.peso_text(12345 * 100) == "₱716,010", "pesos are grouped by thousands (%s)" % Store.peso_text(12345 * 100))
+	check(Store.buy_label("Buy", "₱290") == "Buy  ·  ₱290", "the Buy button is a purchase, not a pointer to the app")
+	calls.clear()
+	var res: Dictionary = await Store.buy_item(ui, "arena", "lava_pit")
+	var orders := _calls_to("/api/store/orders")
+	check(orders.size() == 1 and (orders[0][2] as Dictionary).get("store") == "web", "Buy opens a web order")
+	check(res.status == 202 and res.error == "web_checkout", "the item comes once the website has checked the payment")
+	check(_texts(ui).contains("₱290") and _texts(ui).contains("GCash") and _texts(ui).contains("Go to checkout"), "the game says where the player is going, and the price")
+	check(Store.last_checkout_url == "", "nothing opens until the player says yes")
+	for b: Node in ui.find_children("*", "Button", true, false):
+		if b is Button and (b as Button).text == "Go to checkout":
+			(b as Button).pressed.emit()
+	check(Store.last_checkout_url == "https://games.example.com/pay/Ab3dEf6hIj9kLm2nOp5qRs8tUv1wXy4z", "yes: off to the website's checkout")
+	ui.close_dialog()
+
+	ui.show_screen("shop")
+	await frames(4)
+	var shop: Screen = ui.screen("shop")
+	shop.call("_switch", "arena")
+	await frames(4)
+	var words := _texts(shop)
+	check(words.contains("₱290") and not words.contains("Android app"), "the shop's cards show pesos and sell here")
+	ui.show_screen("title")
+	await frames(2)
+	ServerConfig.values["store"] = {}
+	ServerConfig.values.erase("php_per_usd")
+	Store.test_web = false
+	Store.reset_for_tests()
 
 
 func _store_on_android(ui: UIRoot) -> void:

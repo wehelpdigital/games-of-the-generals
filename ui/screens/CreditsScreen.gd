@@ -8,8 +8,9 @@ const SECTIONS := [
 		"Copyright (c) 2014-present Godot Engine contributors. Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.",
 	]],
 	["Icons", [
-		"Some rank icons, flag emblems and powerup glyphs are by Lorc and Delapouite, from game-icons.net, "
-			+ "licensed under Creative Commons Attribution 3.0 (CC BY 3.0). They were recoloured and outlined.",
+		"Some rank icons, flag emblems and powerup glyphs are by Lorc, Delapouite, Skoll, DarkZaitzev, Faithtoken, "
+			+ "Quoting, Caro Asercion, Sbed and SeregaCthtuf, from game-icons.net, licensed under Creative Commons "
+			+ "Attribution 3.0 (CC BY 3.0). They were recoloured and outlined.",
 	]],
 	["Emoji", [
 		"Emoji graphics by Twemoji, copyright Twitter, Inc and other contributors, licensed under "
@@ -35,7 +36,8 @@ const SECTIONS := [
 	]],
 	["Fonts", [
 		"Lilita One and Fredoka, from Google Fonts under the SIL Open Font Licence 1.1.",
-		"Roboto Medium (the Continue with Google button), from Google Fonts under the SIL Open Font Licence 1.1.",
+		"Google Sans Medium (the Continue with Google button, cut down to its letters by Google Fonts), "
+			+ "copyright 2025 The Google Sans Project Authors, under the SIL Open Font Licence 1.1.",
 		"Interface theme fonts: Abril Fatface, Agbalumo, Alfa Slab One, Almendra, Amarante, Architects Daughter, "
 			+ "Bagel Fat One, Bangers, Barlow, Berkshire Swash, Bevan, Bitter, Black Ops One, Bodoni Moda, Bowlby One SC, "
 			+ "Bungee, Caprasimo, Chonburi, Cinzel, Comfortaa, Corben, Creepster, Exo 2, Fraunces, Galindo, Gloock, Gochi "
@@ -97,6 +99,38 @@ func _render() -> void:
 	_body.add_child(ProfileUi.eyebrow("Engine licence", AppTheme.PINK))
 	var licence := ProfileUi.wrap(Engine.get_license_text(), 12, AppTheme.MUTED)
 	_body.add_child(licence)
+	_third_party()
+
+
+## The engine's third-party parts (Engine.get_copyright_info): FreeType's acknowledgement, every
+## part with its copyright holders and licences, and a button that adds the full licence texts
+## (Engine.get_license_info, about 80 KB, so they are only laid out on request).
+func _third_party() -> void:
+	_body.add_child(ProfileUi.eyebrow("Third-party notices", AppTheme.PINK))
+	_body.add_child(ProfileUi.wrap("Portions of this software are copyright © The FreeType Project (www.freetype.org). "
+		+ "All rights reserved.", 15))
+	var lines := PackedStringArray()
+	for component: Dictionary in Engine.get_copyright_info():
+		var holders := PackedStringArray()
+		var licences := PackedStringArray()
+		for part: Dictionary in component["parts"]:
+			for holder: String in part["copyright"]:
+				if not holders.has(holder):
+					holders.append(holder)
+			if not licences.has(str(part["license"])):
+				licences.append(str(part["license"]))
+		var who := (" © " + "; ".join(holders)) if not holders.is_empty() else ""
+		lines.append("%s:%s (%s)" % [component["name"], who, ", ".join(licences)])
+	_body.add_child(ProfileUi.wrap("\n".join(lines), 12, AppTheme.MUTED))
+	var more := ProfileUi.small_button("Show the full licence texts", "Ghost", Callable())
+	more.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	more.pressed.connect(func() -> void:
+		more.queue_free()
+		var texts: Dictionary = Engine.get_license_info()
+		for licence_name: String in texts:
+			_body.add_child(ProfileUi.eyebrow(licence_name, AppTheme.MUTED))
+			_body.add_child(ProfileUi.wrap(str(texts[licence_name]), 11, AppTheme.MUTED)))
+	_body.add_child(more)
 
 
 ## The music themes' tracks (Settings > Music), each theme on its own line with the credit its

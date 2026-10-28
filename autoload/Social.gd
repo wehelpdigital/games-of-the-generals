@@ -54,7 +54,7 @@ const LINK_GONE := {
 const REPORT_REASONS := [
 	["cheating", "Cheating"], ["harassment", "Harassment or bullying"],
 	["inappropriate_name", "Inappropriate name"], ["inappropriate_photo", "Inappropriate photo"],
-	["other", "Something else"],
+	["copyright", "Copyright (someone else's work)"], ["other", "Something else"],
 ]
 
 var global_messages: Array[Dictionary] = []

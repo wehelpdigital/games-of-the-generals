@@ -3,7 +3,8 @@ extends SmokeTestBase
 ## public/play/music) and match the manifest; downloaded bytes are checked, cached and load as a
 ## stream; picking a theme in Settings saves it and puts it on at once (from a little local server,
 ## with Classic playing until the track arrives, then the rest of the theme fetched for later); a
-## download that fails keeps Classic playing; the preview plays and stops; the Credits list every track.
+## download that fails keeps Classic playing; the preview plays and stops; the Credits list every track
+## (and the engine's third-party notices, Google Sans and every game-icons.net author).
 ##   godot --headless --path . res://tests/MusicThemesTest.tscn
 ## Needs the web repo beside this one (../games-of-the-generals-web) with the tracks published
 ## (tools/publish_music.py).
@@ -131,6 +132,10 @@ func _credits(ui: UIRoot) -> void:
 	var shown := ui.screen("credits").find_children("*", "Label", true, false).any(
 		func(l: Label) -> bool: return l.text.contains("Study And Relax") and l.text.contains("By Attribution 4.0"))
 	check(shown, "the Credits screen shows them")
+	var credits := "\n".join(ui.screen("credits").find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text))
+	check(credits.contains("The FreeType Project (www.freetype.org)") and credits.contains("HarfBuzz") and credits.contains("Google Sans Medium")
+		and credits.contains("SeregaCthtuf") and not credits.contains("Roboto"),
+		"and the engine's third-party notices (FreeType), Google Sans and every game-icons.net author")
 
 
 ## No website: the theme is saved and Classic keeps playing.

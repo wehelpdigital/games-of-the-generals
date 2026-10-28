@@ -1,6 +1,6 @@
 extends SmokeTestBase
 ## Settings > Music at any screen size: the theme rows with Classic in use, a theme picked and one
-## previewing, and the Credits' music themes. Needs a real renderer:
+## previewing, and the Credits' music themes and third-party notices. Needs a real renderer:
 ##   godot --path . --rendering-driver opengl3 --resolution 1280x720 res://tests/MusicShots.tscn -- --out=<dir> [--audit]
 ## Phones: --resolution 390x844 -- --device=phone_portrait; 844x390 -- --device=phone_landscape.
 
@@ -48,6 +48,8 @@ func _ready() -> void:
 	await frames(4)
 	await _scroll_to(ui.screen("credits"), "MUSIC THEMES")
 	await _shot("03_credits_music", 0.8)
+	await _scroll_to(ui.screen("credits"), "THIRD-PARTY NOTICES")
+	await _shot("04_credits_notices", 0.5)
 
 	ui.set_setting("music_theme", saved)
 	Audio.set_music_theme(saved)

@@ -560,6 +560,7 @@ func _layout() -> void:
 
 func _arrange_header() -> void:
 	_row1.remove_theme_constant_override("separation")  # _fit_header() may tighten it again.
+	_row3.add_theme_constant_override("separation", 8)  # And this (_fit_tall_header).
 	for row: HBoxContainer in [_row1, _row2, _row3]:
 		for child in row.get_children():
 			row.remove_child(child)
@@ -633,7 +634,10 @@ func _arrange_header() -> void:
 ## (the daily reward button appears, the credits grow); it only ever tightens, so it settles.
 func _fit_header() -> void:
 	_fit_header_queued = false
-	if _portrait or not is_inside_tree() or _frame.size.x <= 0.0:
+	if not is_inside_tree() or _frame.size.x <= 0.0:
+		return
+	if _portrait:
+		_fit_tall_header()
 		return
 	var room := _frame.size.x - 20.0  # _wide's margins.
 	var gap := _row1.get_theme_constant("separation")
@@ -651,6 +655,19 @@ func _fit_header() -> void:
 				_row1.add_theme_constant_override("separation", mini(gap, 4))
 			4:
 				_names.custom_minimum_size.x = minf(_names.custom_minimum_size.x, 48.0)
+
+
+## Portrait: the credits, gift, share and guild row on a 360 px phone (3 px too wide with "Guilds"),
+## or with a wide theme font: the buttons close up, then the guild chip goes (the Guild tile is below).
+func _fit_tall_header() -> void:
+	var room := _frame.size.x - 2.0 * float(_tall.get_theme_constant("margin_left"))
+	for step in 2:
+		if _header.get_combined_minimum_size().x <= room:
+			return
+		if step == 0:
+			_row3.add_theme_constant_override("separation", 4)
+		elif _guild_button.get_parent() == _row3:
+			_row3.remove_child(_guild_button)
 
 
 func _queue_fit_header() -> void:

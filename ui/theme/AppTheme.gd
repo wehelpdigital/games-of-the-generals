@@ -130,16 +130,20 @@ static func button(text: String, kind := "Primary", action := Callable(), height
 
 ## A text size a screen gives a button (add_theme_font_size_override) is in Cartoon Candy's terms,
 ## like the theme's own button size: in a theme whose display face is set smaller (wide faces) or
-## larger, it follows that scale too. Runs as the button joins the tree and on each new size.
+## larger, it follows that scale too. Runs as the button joins the tree, on each new size and on
+## each theme change, always from the screen's own size ("base_size"): a button made in Cartoon
+## Candy kept its full size after a switch to a wide face and ran out of room ("Random...").
 static func _scale_size(b: Button) -> void:
 	if not b.has_theme_font_size_override("font_size"):
 		return
 	var size := b.get_theme_font_size("font_size")
+	var base := size
 	if size == int(b.get_meta("scaled_size", -1)):
-		return  # The size set here.
-	var scaled := size
+		base = int(b.get_meta("base_size", size))  # The size set here: scale the screen's own again.
+	var scaled := base
 	if b.get_theme_font("font") == display_font():  # Not a button given a font of its own.
-		scaled = roundi(size * display_scale())
+		scaled = roundi(base * display_scale())
+	b.set_meta("base_size", base)
 	b.set_meta("scaled_size", scaled)
 	if scaled != size:
 		b.add_theme_font_size_override("font_size", scaled)

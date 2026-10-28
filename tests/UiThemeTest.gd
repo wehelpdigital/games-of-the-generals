@@ -68,6 +68,22 @@ func _ready() -> void:
 	pill.free()
 	check(ui.setting("ui_theme", "") == saved, "trying themes without saving leaves the setting alone")
 
+	# A screen's own button text size follows each theme's display scale, there and back again.
+	var sized := AppTheme.button("Randomize", "Primary")
+	sized.add_theme_font_size_override("font_size", 16)
+	(ui.get("_root") as Control).add_child(sized)
+	await frames(2)
+	var sizes: Array[int] = [sized.get_theme_font_size("font_size")]
+	ui.apply_ui_theme("protea_pink", false)
+	await frames(2)
+	sizes.append(sized.get_theme_font_size("font_size"))
+	var wide_scale := AppTheme.display_scale()
+	ui.apply_ui_theme("candy", false)
+	await frames(2)
+	sizes.append(sized.get_theme_font_size("font_size"))
+	check(sizes == [16, roundi(16 * wide_scale), 16], "a button's size follows the theme's display scale both ways (%s)" % [sizes])
+	sized.queue_free()
+
 	# Mid-match: the HUD isn't rebuilt under the player; the next match gets the new look.
 	GameSession.start_practice()
 	await frames(5)

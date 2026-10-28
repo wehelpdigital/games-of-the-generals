@@ -46,6 +46,7 @@ var _trial_bar: Control
 var _still: TextureRect  # The screen as it was, standing in for the board while a dialog covers it.
 var _thaw_queued := false
 var _game_was_visible := true  # The board's visibility before a still hid it (the shop hides it too).
+var _offered_update := false  # The update prompt shows once a session (_offer_update).
 
 
 func _ready() -> void:
@@ -95,6 +96,20 @@ func _ready() -> void:
 	Loadout.changed.connect(_on_loadout_changed)
 	if WebTextInput.wanted():
 		add_child(WebTextInput.new())  # Reliable phone keyboards for text fields in the browser.
+	ServerConfig.changed.connect(_offer_update)
+
+
+## An installed app older than the server allows (ServerConfig.needs_update) asks to be updated, once
+## a session: on Android it opens the game's Play Store page; Steam updates the game itself.
+func _offer_update() -> void:
+	if not ServerConfig.needs_update() or _offered_update:
+		return
+	_offered_update = true
+	var steam := SteamApp.running()
+	var message := "A new version of Salpakan Tactics! is out. %s to keep playing online." % ("Restart Steam to update the game" if steam else "Update the app")
+	confirm(message, "OK" if steam else "Update", func() -> void:
+		if not steam:
+			OS.shell_open("https://play.google.com/store/apps/details?id=com.salpakan.tactics"), false)
 
 
 func show_screen(screen_name: String, args := {}) -> void:

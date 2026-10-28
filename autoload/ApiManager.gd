@@ -135,6 +135,19 @@ func logout() -> void:
 	_clear_session()
 
 
+## A new password (POST /api/user/password). `current` is the account's own; accounts made with
+## Google or Steam (user.has_password false) set their first without one, and can then sign in with
+## it on any device.
+func change_password(current: String, new_password: String, confirm: String) -> Dictionary:
+	var body := {"password": new_password, "password_confirmation": confirm}
+	if current != "":
+		body["current_password"] = current
+	var res := await request(HTTPClient.METHOD_POST, "/api/user/password", body)
+	if res.ok and res.data.get("user") is Dictionary:
+		_update_user(res.data["user"])
+	return res
+
+
 ## Deletes the signed-in account and everything in it, for good (DELETE /api/user). `confirm` is the
 ## username typed out; `password` is the account's own, which accounts made with Google or Steam
 ## don't have (user.delete_needs_password says which). Signs out here once it's gone.
@@ -379,9 +392,14 @@ func _error_message(status: int, data: Dictionary) -> String:
 		var first: Variant = errors.values()[0]
 		if first is Array and not first.is_empty():
 			return str(first[0])
-	if data.has("message"):
-		return str(data["message"])
-	return "Request failed (HTTP %d)." % status
+	var message := str(data.get("message", ""))
+	if status == 429:
+		return "Too many tries. Wait a minute, then try again."
+	if status >= 500 and message in ["", "Server Error", "Service Unavailable", "Bad Gateway", "Gateway Timeout"]:
+		return "The game's server is busy or being updated. Please try again in a moment."
+	if message != "":
+		return message
+	return "Something went wrong (error %d). Please try again." % status
 
 
 func _device_name() -> String:

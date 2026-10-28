@@ -12,7 +12,11 @@ func _ready() -> void:
 		if arg.begins_with("--out="):
 			_out = arg.trim_prefix("--out=")
 	DirAccess.make_dir_recursive_absolute(_out)
+	ApiManager.base_url = "http://127.0.0.1:9"  # Offline: requests fail fast.
 	await boot()
+	# Signed in (a guest gets On / Off without picking), whoever this machine was last signed in as.
+	ApiManager.token = "offline-test"
+	ApiManager.user = {"id": 9, "username": "tester", "credits": 1200}
 	var ui: UIRoot = main.get_node("UI")
 	ui.set_setting(GameOptions.SETTING, PowerupLibrary.MODE_SELECT)
 	ui.show_screen("ai_setup")
@@ -49,6 +53,8 @@ func _ready() -> void:
 	if phone:
 		phone._set_mode(PowerupLibrary.MODE_SELECT)
 	await _shot("06_phone_select", 1.0)
+	ApiManager.token = ""
+	ApiManager.user = {}
 	finish()
 
 

@@ -28,7 +28,27 @@ func _ready() -> void:
 	await frames(3)
 	await _back_button(ui)
 	await _keyboard(ui)
+	await _update_prompt(ui)
 	finish()
+
+
+## An installed app older than the server's min_client_build asks to be updated, once.
+func _update_prompt(ui: UIRoot) -> void:
+	ui.close_dialog()
+	await frames(2)
+	ServerConfig.values["min_client_build"] = ServerConfig.CLIENT_BUILD
+	ServerConfig.changed.emit()
+	await frames(2)
+	check(ui.top_dialog() == null, "an app as new as the server allows isn't asked to update")
+	ServerConfig.values["min_client_build"] = ServerConfig.CLIENT_BUILD + 1
+	ServerConfig.changed.emit()
+	await frames(2)
+	check(_text_in(ui.top_dialog()).contains("A new version"), "an older app is asked to update")
+	ui.close_dialog()
+	ServerConfig.changed.emit()
+	await frames(2)
+	check(ui.top_dialog() == null, "only once a session")
+	ServerConfig.values["min_client_build"] = 0
 
 
 func _safe_area(ui: UIRoot) -> void:

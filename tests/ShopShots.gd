@@ -167,7 +167,8 @@ func _check_country_flags(shop: Screen) -> void:
 	var text := _texts(content)
 	check(text.contains("Country Flags") and text.contains("Asia  ·  ") and text.contains("Show all"), "Toppers end with Country Flags by region")
 	var cards := content.find_children("*", "ThumbView", true, false).size()
-	check(cards < 140, "the country flags aren't all built at once (%d cards)" % cards)
+	var flags := CosmeticCatalog.items("topper").keys().filter(func(slug: String) -> bool: return slug.begins_with("topper_country_")).size()
+	check(cards < CosmeticCatalog.items("topper").size() - flags / 2, "the country flags aren't all built at once (%d cards)" % cards)
 	var title: Control = null
 	for label in content.find_children("*", "Label", true, false):
 		if (label as Label).text == "Country Flags":

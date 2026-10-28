@@ -165,7 +165,7 @@ const BOARDS := {
 		"arena": "island_gates", "board": "board_kawung", "territory": "territory_parang", "chip": "pieces_batik_sogan", "shape": "shape_lantern", "icons": "volcano", "aura": "aura_enchanted", "glow": "glow_bamboo", "trail": "trail_flower_path", "kill": "kill_volcano_pop", "ambience": "ambience_frangipani",
 		"toppers": ["topper_gunungan", "topper_komodo", "topper_gamelan_gong"]},
 	"fb_world_india": {"name": "Festival of Lights", "theme": "world_india",
-		"arena": "palace_courtyard", "board": "board_block_print", "territory": "territory_rangoli", "chip": "pieces_mirror_work", "shape": "shape_lantern", "icons": "fruit", "aura": "aura_wish_sparkles", "glow": "glow_marquee", "trail": "trail_flower_path", "kill": "kill_confetti", "ambience": "ambience_diya_lights",
+		"arena": "palace_courtyard", "board": "board_block_print", "territory": "territory_rangoli", "chip": "pieces_mirror_work", "shape": "shape_lantern", "icons": "safari", "aura": "aura_wish_sparkles", "glow": "glow_marquee", "trail": "trail_flower_path", "kill": "kill_confetti", "ambience": "ambience_diya_lights",
 		"toppers": ["topper_elephant", "topper_diya_stand", "topper_auto_rickshaw"]},
 	"fb_world_mexico": {"name": "Fiesta de Colores", "theme": "world_mexico",
 		"arena": "hacienda_fiesta", "board": "board_talavera", "territory": "territory_calavera", "chip": "pieces_marigold", "shape": "shape_star_charm", "icons": "music", "aura": "aura_music", "glow": "glow_marquee", "trail": "trail_flower_path", "move": "move_bounce", "kill": "kill_confetti", "ambience": "ambience_papel_picado",

@@ -48,6 +48,7 @@ var _channel := ""
 var _realtime_ok := false
 var _poll_timer: Timer
 var _rules_timer: Timer  # Coalesces rule refreshes after realtime moves.
+var _resumed_at := -10.0  # When coming back to the app last fetched the match (_notification).
 var _busy := false
 var _finished_emitted := false
 ## Games that reached their game-over card since start (Boot Camp's lessons don't count): Ads shows
@@ -492,6 +493,17 @@ func resign() -> void:
 		_announce_status()
 	else:
 		status_message.emit(res.error)
+
+
+## Back in the game after the phone slept, the app was in the background or the tab was hidden: an
+## online match may have moved on while the connection was asleep, so it's fetched now rather than
+## at the next poll (at most every 2 s, as desktop windows gain focus often).
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_RESUMED] and kind == Kind.ONLINE and match_id() != 0:
+		var now := Time.get_ticks_msec() / 1000.0
+		if now - _resumed_at >= 2.0:
+			_resumed_at = now
+			refresh()
 
 
 func refresh() -> void:

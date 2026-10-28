@@ -12,7 +12,8 @@ extends RefCounted
 ##   AppTheme.heading_font()), "body" and optionally "display", a wider showpiece face for buttons,
 ##   headings and titles (the heading font when missing). The display font also has scale (theme
 ##   text sizes are multiplied by it, as wide faces run long) and nudge (px at 24 px that button
-##   text moves down to look centred on the face; measured by tests/UiThemeShots). Spacing trims
+##   text moves up, or down when negative, to sit centred on the face; measured by
+##   tests/UiThemeShots --centring and set by tools/ui/calibrate_nudges.py). Spacing trims
 ##   (or adds) px above and below each line; it must leave the letters inside their line box at
 ##   small sizes too (script faces' swashes and tails), or one line runs into the next and labels
 ##   that clip cut letters: UiThemeTest checks every face at 16 and 24 px.
@@ -282,7 +283,7 @@ const THEMES := {
 			"Danger": [Color("8c1c13"), Color("faf6ec")], "Ghost": [Color("f3ecdc"), Color("1e1a17")],
 		},
 		"fonts": {
-			"heading": {"path": FONTS + "kaushanscript/KaushanScript-Regular.ttf", "spacing": [-3, -1]},
+			"heading": {"path": FONTS + "kaushanscript/KaushanScript-Regular.ttf", "spacing": [-3, -1], "nudge": -1.0},
 			"body": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 600, "spacing": [-1, -1]},
 		},
 		"shape": {
@@ -724,7 +725,7 @@ const THEMES := {
 			"Danger": [Color("8a0f0f"), Color("ffffff")], "Ghost": [Color("fdf3e3"), Color("2a0a0a")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "kaushanscript/KaushanScript-Regular.ttf", "spacing": [-3, -1]},
+			"display": {"path": FONTS + "kaushanscript/KaushanScript-Regular.ttf", "spacing": [-3, -1], "nudge": -1.0},
 			"heading": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 700, "spacing": [-1, -1]},
 			"body": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 600, "spacing": [-1, -1]},
 		},
@@ -1241,7 +1242,7 @@ const THEMES := {
 			"Danger": [Color("b0102c"), Color("ffffff")], "Ghost": [Color("fffaf0"), Color("1d1236")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "shrikhand/Shrikhand-Regular.ttf", "scale": 0.82, "spacing": [-4, -2]},
+			"display": {"path": FONTS + "shrikhand/Shrikhand-Regular.ttf", "scale": 0.82, "spacing": [-4, -2], "nudge": -2.3},
 			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
 			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
 		},
@@ -1277,7 +1278,7 @@ const THEMES := {
 			"Danger": [Color("9e1a2a"), Color("ffffff")], "Ghost": [Color("f8fafe"), Color("14214a")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "ruslandisplay/RuslanDisplay-Regular.ttf", "scale": 0.92},
+			"display": {"path": FONTS + "ruslandisplay/RuslanDisplay-Regular.ttf", "scale": 0.92, "nudge": 2.2},
 			"heading": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 700, "spacing": [-1, -1]},
 			"body": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 600, "spacing": [-1, -1]},
 		},
@@ -1314,7 +1315,7 @@ const THEMES := {
 			"Danger": [Color("c8182e"), Color("ffffff")], "Ghost": [Color("fdf6e8"), Color("2a1018")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "kavoon/Kavoon-Regular.ttf", "scale": 0.84, "spacing": [-3, -2]},
+			"display": {"path": FONTS + "kavoon/Kavoon-Regular.ttf", "scale": 0.84, "spacing": [-3, -2], "nudge": -1.6},
 			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
 			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
 		},
@@ -1386,7 +1387,7 @@ const THEMES := {
 			"Danger": [Color("b0102a"), Color("ffffff")], "Ghost": [Color("fff6e6"), Color("2a1028")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "yatraone/YatraOne-Regular.ttf", "scale": 0.86, "spacing": [-3, -2]},
+			"display": {"path": FONTS + "yatraone/YatraOne-Regular.ttf", "scale": 0.86, "spacing": [-3, -2], "nudge": -2.6},
 			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
 			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
 		},
@@ -1422,7 +1423,7 @@ const THEMES := {
 			"Danger": [Color("b0102a"), Color("ffffff")], "Ghost": [Color("fffaf0"), Color("1a1a3a")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "sansitaswashed/SansitaSwashed-ExtraBold.ttf", "scale": 0.86, "spacing": [-3, -2]},
+			"display": {"path": FONTS + "sansitaswashed/SansitaSwashed-ExtraBold.ttf", "scale": 0.86, "spacing": [-3, -2], "nudge": 2.3},
 			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
 			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
 		},
@@ -1530,7 +1531,7 @@ const THEMES := {
 			"Danger": [Color("8a1a18"), Color("ffffff")], "Ghost": [Color("fff8e6"), Color("221a14")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "phudu/Phudu-ExtraBold.ttf", "scale": 0.96},
+			"display": {"path": FONTS + "phudu/Phudu-ExtraBold.ttf", "scale": 0.96, "nudge": 1.5},
 			"heading": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
 			"body": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
 		},
@@ -1566,7 +1567,7 @@ const THEMES := {
 			"Danger": [Color("8a1020"), Color("ffffff")], "Ghost": [Color("fbf6ea"), Color("1c1a1a")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "mashanzheng/MaShanZheng-Regular.ttf", "scale": 1.03, "spacing": [-2, 5]},
+			"display": {"path": FONTS + "mashanzheng/MaShanZheng-Regular.ttf", "scale": 1.03, "spacing": [-2, 5], "nudge": -2.8},
 			"heading": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 660, "spacing": [-1, -1]},
 			"body": {"path": FONTS + "lora/Lora-Variable.ttf", "wght": 600, "spacing": [-1, -1]},
 		},
@@ -1638,7 +1639,7 @@ const THEMES := {
 			"Danger": [Color("a82030"), Color("ffffff")], "Ghost": [Color("fbf7f0"), Color("1e1a2e")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "limelight/Limelight-Regular.ttf", "scale": 0.86},
+			"display": {"path": FONTS + "limelight/Limelight-Regular.ttf", "scale": 0.86, "nudge": -1.0},
 			"heading": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
 			"body": {"path": FONTS + "manrope/Manrope-Variable.ttf", "wght": 600, "spacing": [-2, -2]},
 		},
@@ -1674,7 +1675,7 @@ const THEMES := {
 			"Danger": [Color("b0182a"), Color("ffffff")], "Ghost": [Color("fdfaf2"), Color("1c2230")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "almendra/Almendra-Bold.ttf", "scale": 0.98},
+			"display": {"path": FONTS + "almendra/Almendra-Bold.ttf", "scale": 0.98, "nudge": -1.1},
 			"heading": {"path": FONTS + "bitter/Bitter-Variable.ttf", "wght": 800},
 			"body": {"path": FONTS + "bitter/Bitter-Variable.ttf", "wght": 600},
 		},
@@ -1819,7 +1820,7 @@ const THEMES := {
 			"Danger": [Color("a8202a"), Color("ffffff")], "Ghost": [Color("fbf9ef"), Color("13261c")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "uncialantiqua/UncialAntiqua-Regular.ttf", "scale": 0.86},
+			"display": {"path": FONTS + "uncialantiqua/UncialAntiqua-Regular.ttf", "scale": 0.86, "nudge": -1.2},
 			"heading": {"path": FONTS + "barlow/Barlow-SemiBold.ttf"},
 			"body": {"path": FONTS + "manrope/Manrope-Variable.ttf", "wght": 600, "spacing": [-2, -2]},
 		},
@@ -1856,7 +1857,7 @@ const THEMES := {
 			"Danger": [Color("a81e24"), Color("ffffff")], "Ghost": [Color("fdfaf2"), Color("16203a")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "marhey/Marhey-Bold.ttf", "scale": 0.86},
+			"display": {"path": FONTS + "marhey/Marhey-Bold.ttf", "scale": 0.86, "nudge": -3.7},
 			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
 			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
 		},
@@ -1892,7 +1893,7 @@ const THEMES := {
 			"Danger": [Color("a81e2a"), Color("ffffff")], "Ghost": [Color("fdf6ea"), Color("2a1420")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "galindo/Galindo-Regular.ttf", "scale": 0.86},
+			"display": {"path": FONTS + "galindo/Galindo-Regular.ttf", "scale": 0.86, "nudge": -2.7},
 			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
 			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
 		},
@@ -1928,7 +1929,7 @@ const THEMES := {
 			"Danger": [Color("8a1420"), Color("ffffff")], "Ghost": [Color("fbf4e6"), Color("1d1a1a")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "oleoscript/OleoScript-Bold.ttf", "scale": 0.96},
+			"display": {"path": FONTS + "oleoscript/OleoScript-Bold.ttf", "scale": 0.96, "nudge": 2.1},
 			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
 			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
 		},
@@ -2038,7 +2039,7 @@ const THEMES := {
 			"Danger": [Color("a01e2a"), Color("ffffff")], "Ghost": [Color("fff9ee"), Color("1a2230")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "spicyrice/SpicyRice-Regular.ttf", "scale": 0.94},
+			"display": {"path": FONTS + "spicyrice/SpicyRice-Regular.ttf", "scale": 0.94, "nudge": -1.1},
 			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
 			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
 		},
@@ -2074,7 +2075,7 @@ const THEMES := {
 			"Danger": [Color("8a1a14"), Color("ffffff")], "Ghost": [Color("fdf5e8"), Color("2a1a14")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "bowlbyonesc/BowlbyOneSC-Regular.ttf", "scale": 0.74},
+			"display": {"path": FONTS + "bowlbyonesc/BowlbyOneSC-Regular.ttf", "scale": 0.74, "nudge": -1.1},
 			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
 			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
 		},
@@ -2110,7 +2111,7 @@ const THEMES := {
 			"Danger": [Color("8a1a1a"), Color("ffffff")], "Ghost": [Color("f8faf4"), Color("13221c")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "grandstander/Grandstander-ExtraBold.ttf", "scale": 0.9},
+			"display": {"path": FONTS + "grandstander/Grandstander-ExtraBold.ttf", "scale": 0.9, "nudge": -2.2},
 			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
 			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
 		},

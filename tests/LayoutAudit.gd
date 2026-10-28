@@ -39,8 +39,41 @@ static func _wide(node: Node, limit: float, found: Array[String]) -> bool:
 				elif child is Button:
 					label = "'%s'" % (child as Button).text.left(18)
 				parts.append("%s%s=%d" % [child.get_class().left(10), label, (child as Control).get_combined_minimum_size().x])
-		found.append("%s min=%d children: %s  (%s)" % [c.get_class(), w, ", ".join(parts), _path(c)])
+		found.append("%s min=%d children: %s  (%s)%s" % [c.get_class(), w, ", ".join(parts), _path(c), _widest_chain(c)])
 	return w > limit or child_wide
+
+
+## Down from a too-wide container, the widest child at each level while it's nearly as wide (each
+## nested box only adds a margin): where the chain stops is the row that needs to wrap, stack or
+## shrink, listed with its children.
+static func _widest_chain(c: Control) -> String:
+	var chain: Array[String] = []
+	var node := c
+	for depth in 16:
+		var widest: Control = null
+		for child in node.get_children():
+			if child is Control and (child as Control).visible 					and (widest == null or (child as Control).get_combined_minimum_size().x > widest.get_combined_minimum_size().x):
+				widest = child
+		if widest == null or widest.get_combined_minimum_size().x < node.get_combined_minimum_size().x * 0.8:
+			break
+		node = widest
+		chain.append("%s%s=%d" % [node.get_class().left(12), _text_of(node), node.get_combined_minimum_size().x])
+	if chain.is_empty():
+		return ""
+	var parts: Array[String] = []
+	for child in node.get_children():
+		if child is Control and (child as Control).visible:
+			parts.append("%s%s=%d" % [child.get_class().left(10), _text_of(child), (child as Control).get_combined_minimum_size().x])
+	return "
+    widest: %s  [%s]" % [" > ".join(chain), ", ".join(parts)]
+
+
+static func _text_of(node: Node) -> String:
+	if node is Label:
+		return "'%s'" % (node as Label).text.left(18)
+	if node is Button:
+		return "'%s'" % (node as Button).text.left(18)
+	return ""
 
 
 static func _walk(node: Node, view: Vector2, found: Array[String]) -> bool:

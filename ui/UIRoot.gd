@@ -114,6 +114,7 @@ func _offer_update() -> void:
 
 func show_screen(screen_name: String, args := {}) -> void:
 	close_dialog()
+	_drop_still()  # Now, not deferred: the screens below decide whether the board shows.
 	if current_name != "" and _screens.has(current_name):
 		var old: Screen = _screens[current_name]
 		old.close()
@@ -363,6 +364,12 @@ func _thaw() -> void:
 	if _overlay.get_children().any(func(child: Node) -> bool:
 			return not child.is_queued_for_deletion() and child.get_meta("stills_board", false)):
 		return  # Another dialog that stills the board is up.
+	_drop_still()
+
+
+## The board comes back as it was before the still. Going to another screen does this at once
+## (an item sheet's Try on My Board): a deferred thaw after My Board showed the board hid it again.
+func _drop_still() -> void:
 	if game != null and _still != null:
 		game.visible = _game_was_visible
 	if _still != null:

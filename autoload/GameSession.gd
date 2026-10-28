@@ -23,6 +23,7 @@ signal powerup_used(event: Dictionary)         ## Either side used one: PowerupU
 ## side, cell?, from?, piece_ids?, chaos?, timeout?}.
 signal rule_event(event: Dictionary)
 signal tutorial_changed  ## A Boot Camp lesson started or ended: see `tutorial`.
+signal connection_changed(online: bool)  ## An online match stopped (false) or started again (true) reaching the server.
 
 enum Kind { NONE, ONLINE, PRACTICE }
 
@@ -49,6 +50,8 @@ var _realtime_ok := false
 var _poll_timer: Timer
 var _rules_timer: Timer  # Coalesces rule refreshes after realtime moves.
 var _resumed_at := -10.0  # When coming back to the app last fetched the match (_notification).
+var connected := true  ## False while an online match can't reach the server (the phone lost its signal).
+var _misses := 0  # Match fetches in a row that couldn't reach the server.
 var _busy := false
 var _finished_emitted := false
 ## Games that reached their game-over card since start (Boot Camp's lessons don't count): Ads shows
@@ -402,6 +405,8 @@ func _online_request(request_fn: Callable) -> Dictionary:
 	if res.ok:
 		leave()
 		kind = Kind.ONLINE
+		_misses = 0
+		connected = true
 		_load_view(res.data.get("match", {}))
 		_start_realtime()
 	return res
@@ -510,8 +515,24 @@ func refresh() -> void:
 	if kind != Kind.ONLINE or match_id() == 0:
 		return
 	var res := await ApiManager.get_match(match_id())
+	_note_connection(res)
 	if res.ok:
 		_adopt_view(res.data.get("match", {}))
+
+
+## Two fetches in a row that can't reach the server (no signal, the Wi-Fi dropped) and the HUD says
+## it's reconnecting; the polls go on, and the first that gets through says it's back.
+func _note_connection(res: Dictionary) -> void:
+	if not res.ok and int(res.status) == 0:
+		_misses += 1
+		if _misses >= 2 and connected:
+			connected = false
+			connection_changed.emit(false)
+	else:
+		_misses = 0
+		if not connected:
+			connected = true
+			connection_changed.emit(true)
 
 
 ## Refetch and rebuild the board even if nothing new happened (fog lifted, a hidden move, a mine).

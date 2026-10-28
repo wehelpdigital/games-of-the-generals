@@ -426,13 +426,14 @@ static func fit_dialog(holder: Control, card: Control) -> void:
 		var height := want if whole else maxf(minf(want, room - _height_around(body, card)), minf(want, DIALOG_BODY_MIN))
 		if absf(body.custom_minimum_size.y - height) > 0.5:
 			body.custom_minimum_size.y = height
-	_fit_scale(card, room)
+	_fit_scale(card, room, holder.size.x - DIALOG_MARGIN * 2.0)
 
 
 ## Shrinks a card that is only a little taller than `room` (by at most FIT_MIN_SCALE) so it shows
 ## whole, and sizes its slot to match, so centered() shows it with its margin. Taller cards keep
-## their size and scroll.
-static func _fit_scale(card: Control, room: float) -> void:
+## their size and scroll. A card whose rows are wider than `room_x` (a row of buttons on a 360 px
+## phone) shrinks to fit that too, as far as FIT_MIN_SCALE.
+static func _fit_scale(card: Control, room: float, room_x := INF) -> void:
 	var scaler := card.get_parent() as Control
 	if scaler == null or not scaler.has_meta("fit_scaler"):
 		return
@@ -441,6 +442,8 @@ static func _fit_scale(card: Control, room: float) -> void:
 	var fit := 1.0
 	if natural.y > room and natural.y > 0.0 and room / natural.y >= FIT_MIN_SCALE:
 		fit = room / natural.y
+	if natural.x > room_x and natural.x > 0.0:
+		fit = minf(fit, maxf(room_x / natural.x, FIT_MIN_SCALE))
 	scaler.scale = Vector2.ONE * fit
 	(scaler.get_parent() as Control).custom_minimum_size = natural * fit
 

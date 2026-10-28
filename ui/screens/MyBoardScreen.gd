@@ -50,6 +50,8 @@ var _footer: HBoxContainer
 var _try_bar: PanelContainer
 var _try_label: Label
 var _try_actions: HBoxContainer
+var _try_more: BoxContainer  # The try bar's buttons but Stop, under the name when one line is too narrow.
+var _board_room := Rect2()  # Where the board shows (frame pixels), beside the top bar and the locker.
 var _category := "arena"
 var _portrait := false
 var _folded := false
@@ -84,8 +86,10 @@ func _ready() -> void:
 
 	_try_bar = AppTheme.card("Row")
 	_try_bar.visible = false
+	var try_lines := AppTheme.vbox(8)
+	_try_bar.add_child(try_lines)
 	var try_row := AppTheme.hbox(10)
-	_try_bar.add_child(try_row)
+	try_lines.add_child(try_row)
 	_try_label = AppTheme.label("", "", 17)
 	_try_label.add_theme_font_override("font", AppTheme.heading_font())
 	_try_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -94,6 +98,10 @@ func _ready() -> void:
 	try_row.add_child(_try_label)
 	_try_actions = AppTheme.hbox(8)
 	try_row.add_child(_try_actions)
+	_try_more = BoxContainer.new()
+	_try_more.add_theme_constant_override("separation", 8)
+	_try_more.visible = false
+	try_lines.add_child(_try_more)
 	_frame.add_child(_try_bar)
 
 	_panel = AppTheme.card()
@@ -204,7 +212,7 @@ func open(args: Dictionary) -> void:
 
 func close() -> void:
 	_close_editor()
-	_end_try()
+	_end_try(false)
 	ui.game.rig.screen_shift = Vector2.ZERO
 	ui.game.rig.showcase = false
 	ui.game.rig.fit_room = Rect2()
@@ -332,12 +340,8 @@ func _layout() -> void:
 	_items_scroll.visible = not (_portrait and _folded)
 	_footer.visible = not (_portrait and _folded)
 	ui.game.rig.screen_shift = shift
-	var fit_room := Rect2(board_room.position / view, board_room.size / view)
-	if not ui.game.rig.fit_room.is_equal_approx(fit_room):
-		ui.game.rig.fit_room = fit_room
-		if _trying.is_empty() and _category != "":
-			_frame_shot(_shot())  # The room changed: fit the board in again.
-	_place_try_bar()
+	_board_room = board_room
+	_place_try_bar()  # And the camera's room for the board (_apply_room).
 
 
 ## Cards fill the locker's width: two across in the side panel and a phone's sheet, more when wide.
@@ -359,10 +363,56 @@ func _place_try_bar() -> void:
 	if not _portrait:
 		width = minf(width, view.x - _panel_width - 60.0)
 	_try_bar.custom_minimum_size.x = width
-	_try_label.custom_minimum_size.x = 70.0 if _portrait else 120.0  # Phones: room for two buttons.
+	_fold_try_bar(width)
 	_try_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE)
 	var left := 14.0 if _portrait else maxf(14.0, (view.x - _panel_width - 28.0 - width) / 2.0)
 	_try_bar.position = Vector2(roundf(left if not _portrait else (view.x - width) / 2.0), TOP_BAR + 4.0)
+	_apply_room()
+
+
+## The camera fits the board in the room the top bar and the locker leave it, and while something is
+## tried on, under the try bar too (on a phone it covered the board's far rows).
+func _apply_room() -> void:
+	var view := _frame.size
+	if view.x <= 0.0 or view.y <= 0.0:
+		return
+	var room := _board_room
+	if _try_bar.visible:
+		var below := _try_bar.position.y + _try_bar.get_combined_minimum_size().y + 6.0
+		room = Rect2(room.position.x, below, room.size.x, maxf(room.end.y - below, 60.0))
+	var fit_room := Rect2(room.position / view, room.size / view)
+	if not ui.game.rig.fit_room.is_equal_approx(fit_room):
+		ui.game.rig.fit_room = fit_room
+		if _trying.is_empty() and _category != "":
+			_frame_shot(_shot())  # The room changed: fit the board in again.
+
+
+## When the buttons leave too little of the name to read on one line (a phone; a landscape phone,
+## beside the locker), the buttons but Stop go on a line of their own under the name, and under one
+## another when even that's too narrow ("Move again" and "$3.00 · Android app" on a small phone).
+func _fold_try_bar(width: float) -> void:
+	var buttons: Array[Node] = _try_more.get_children() + _try_actions.get_children()  # Stop is last.
+	for b: Node in buttons:
+		b.get_parent().remove_child(b)
+		_try_actions.add_child(b)
+		(b as Control).size_flags_horizontal = Control.SIZE_FILL
+	_try_more.visible = false
+	var font := _try_label.get_theme_font("font")
+	var text := font.get_string_size(_try_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _try_label.get_theme_font_size("font_size")).x + 2.0
+	_try_label.custom_minimum_size.x = minf(text, 150.0 if _portrait else 200.0)  # Enough of the name to read.
+	if _try_bar.get_combined_minimum_size().x <= width:
+		return
+	_try_label.custom_minimum_size.x = 70.0 if _portrait else 120.0
+	if buttons.size() < 2:
+		return
+	for b: Node in buttons.slice(0, -1):
+		_try_actions.remove_child(b)
+		_try_more.add_child(b)
+		(b as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_try_more.vertical = false
+	_try_more.visible = true
+	if _try_bar.get_combined_minimum_size().x > width:
+		_try_more.vertical = true
 
 
 ## A camera shot for the category. Portrait shots come closer than the shop preview's: the board
@@ -1136,12 +1186,11 @@ func _try_on(category: String, slug: String) -> void:
 	if category in ORDER and category != _category:
 		_switch(category)
 	ui.game.preview_item(category, slug)
-	_zoom_for(Game3D.PREVIEW_SHOTS.get(category, "half"))
-	ui.game.rig.fit_shot()  # As _frame_shot: whatever the zoom, the board shows whole beside the locker.
 	_try_label.text = "Trying on: %s" % str(CosmeticCatalog.info(category, slug).get("name", slug))
 	_try_bar.visible = true
-	_show_try_actions()
-	_place_try_bar()
+	_show_try_actions()  # First: the board's room ends at the try bar.
+	_zoom_for(Game3D.PREVIEW_SHOTS.get(category, "half"))
+	ui.game.rig.fit_shot()  # As _frame_shot: whatever the zoom, the board shows whole beside the locker.
 	AppTheme.pop_in(_try_bar)
 	if category in ["aura", "glow", "topper"]:
 		Audio.play_item(category, slug)
@@ -1183,12 +1232,11 @@ func _throw_tried() -> void:
 func _try_look(slug: String) -> void:
 	_trying = ["look", slug]
 	ui.game.preview_look(FeaturedBoards.look(slug))
-	ui.game.rig.zoom_by(0.8 if _portrait else 1.15)
-	ui.game.rig.fit_shot()
 	_try_label.text = "Trying on: %s (the whole set)" % FeaturedBoards.name_of(slug)
 	_try_bar.visible = true
-	_show_try_actions()
-	_place_try_bar()
+	_show_try_actions()  # First: the board's room ends at the try bar.
+	ui.game.rig.zoom_by(0.8 if _portrait else 1.15)
+	ui.game.rig.fit_shot()
 	AppTheme.pop_in(_try_bar)
 
 
@@ -1196,11 +1244,15 @@ func _show_try_actions() -> void:
 	if _trying.is_empty():
 		return
 	ProfileUi.clear(_try_actions)
+	ProfileUi.clear(_try_more)
 	if _trying[0] == "look":
 		_show_look_actions(_trying[1])
-		return
-	var category: String = _trying[0]
-	var slug: String = _trying[1]
+	else:
+		_show_item_actions(_trying[0], _trying[1])
+	_place_try_bar()
+
+
+func _show_item_actions(category: String, slug: String) -> void:
 	if category in ["move", "trail", "finale", "entrance"]:
 		var again := {"finale": "Celebrate again", "entrance": "Deploy again"}.get(category, "Move again") as String
 		var replay := AppTheme.button(again, "Secondary", _replay_tried, 42)
@@ -1280,12 +1332,15 @@ func _buy_tried() -> void:
 		_show_try_actions()
 
 
-func _end_try() -> void:
+## `refit`: the board gets the try bar's room back (not when leaving My Board).
+func _end_try(refit := true) -> void:
 	if _trying.is_empty():
 		return
 	_trying = []
 	_try_bar.visible = false
 	ui.game.set_showcase({})
+	if refit:
+		_apply_room()
 
 
 # --- Footer --------------------------------------------------------------------------------------

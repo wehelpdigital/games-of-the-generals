@@ -268,7 +268,7 @@ func _ready() -> void:
 	# A taunt tried on from the shop is thrown on the board, and can be thrown again.
 	ui.show_screen("my_board", {"try_category": "taunt", "try_slug": "tomato_volley"})
 	await _shot("board_try_taunt", 1.0)
-	var labels := (board.get("_try_actions") as Control).get_children().map(func(b: Button) -> String: return b.text)
+	var labels := (board.get("_try_bar") as Control).find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text)
 	check("Throw again" in labels, "a tried-on taunt offers Throw again")
 	board.call("_end_try")
 

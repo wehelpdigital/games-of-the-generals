@@ -223,9 +223,10 @@ func _layout() -> void:
 
 
 ## Steps a header wider than `room` down until it fits: the wallet's short text, My Board as an
-## icon, a narrower search box, then the search on its own line under the header.
+## icon, a narrower search box, the search on its own line under the header, then (a wide theme
+## font on a small phone) a smaller title.
 func _fit_header(room: float) -> void:
-	for step in 4:
+	for step in 5:
 		if _header.get_combined_minimum_size().x <= room:
 			return
 		match step:
@@ -243,6 +244,11 @@ func _fit_header(room: float) -> void:
 					_shop_search.reparent(_search_slot, false)
 					_shop_search.custom_minimum_size.x = 0.0
 					_search_slot.visible = true
+			4:
+				var font_size := _title.get_theme_font_size("font_size")
+				var over := _header.get_combined_minimum_size().x - room
+				var width := _title.get_combined_minimum_size().x
+				_title.add_theme_font_size_override("font_size", maxi(16, floori(font_size * maxf(width - over, 1.0) / width)))
 
 
 func _rail_width() -> float:

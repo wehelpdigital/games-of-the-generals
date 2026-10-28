@@ -90,6 +90,16 @@ func _safe_area(ui: UIRoot) -> void:
 	var on_display := menu.get_global_rect().get_center() + Vector2(SafeArea.insets.x, SafeArea.insets.y)
 	check(TouchScroll.control_at(on_display) == menu, "a press where the Menu button shows on the display finds it")
 
+	# A phone losing its signal in an online match: two fetches in a row that can't reach the server
+	# and the HUD says it's reconnecting; the next one that gets through, that it's back.
+	var offline := hud.get("_offline") as Control
+	GameSession.call("_note_connection", {"ok": false, "status": 0})
+	check(GameSession.connected and not offline.visible, "one failed fetch isn't a lost connection yet")
+	GameSession.call("_note_connection", {"ok": false, "status": 0})
+	check(not GameSession.connected and offline.visible, "two in a row: the match HUD says it's reconnecting")
+	GameSession.call("_note_connection", {"ok": true, "status": 200})
+	check(GameSession.connected and not offline.visible, "the next fetch that gets through: back online")
+
 	SafeArea.simulate(Vector4(8, 0, 40, 0), get_tree())  # Turned over: the cutout is on the right now.
 	await frames(3)
 	check(is_equal_approx(ui.offset.x, ceilf(8.0 * k.x)) and root.size.is_equal_approx(SafeArea.size(ui)),

@@ -35,8 +35,10 @@ var _last_status := ""  # The match status at the last refresh (to tell how a ma
 var _cancel_card_for := -1  # The match whose "cancelled" card was shown.
 var _slots: Dictionary = {}  # HudRegistry slot name -> container
 var _refit_queued := false
+var _offline: PanelContainer  # "No connection: reconnecting..." under the status line.
 
 const TAUNT_TILE_WIDTH := 270.0  ## Taunt tiles in the menu: wide enough for whole names.
+const CHIP_MIN_TEXT := 56.0  ## The You and Opponent chips' narrowest text (a few letters and "...").
 
 
 func _ready() -> void:
@@ -74,6 +76,10 @@ func _ready() -> void:
 	_status.add_theme_constant_override("outline_size", 8)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center.add_child(_status)
+	_offline = AppTheme.pill("No connection: reconnecting...", AppTheme.RED, Color.WHITE, 16)
+	_offline.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_offline.visible = false
+	center.add_child(_offline)
 
 	var corner := AppTheme.vbox(10)
 	_actions = corner
@@ -130,6 +136,7 @@ func _ready() -> void:
 	GameSession.move_rejected.connect(func(_id: String, message: String) -> void: ui.toast(message, AppTheme.RED))
 	GameSession.game_over.connect(_on_game_over)
 	GameSession.taunt_received.connect(_on_taunt)
+	GameSession.connection_changed.connect(_on_connection)
 
 
 ## Containers where feature modules' widgets (HudRegistry) live, then the widgets themselves.
@@ -176,6 +183,7 @@ func open(_args: Dictionary) -> void:
 	ui.game.board.clash_presenter = _present_clash
 	_clips_button.text = "Clips: ON" if ui.setting("clash_clips", true) else "Clips: OFF"
 	_last_info = {}
+	_offline.visible = GameSession.kind == GameSession.Kind.ONLINE and not GameSession.connected
 	_refresh()
 
 
@@ -238,7 +246,7 @@ func _layout() -> void:
 	for pill: PanelContainer in [_you, _them]:
 		var label := pill.get_child(0) as Label
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		label.custom_minimum_size.x = 56.0  # Landscape: _fit_top() widens them up to the turn banner.
+		label.custom_minimum_size.x = CHIP_MIN_TEXT  # _fit_top() / _share_bar_chips() widen them to the room there is.
 		label.add_theme_font_size_override("font_size", 15 if _portrait else 18)
 		pill.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _portrait else Control.SIZE_SHRINK_BEGIN
 	(_turn.get_child(0) as Label).add_theme_font_size_override("font_size", 21 if short else 26)
@@ -313,6 +321,8 @@ func _place_center() -> void:
 	var bar_bottom := _top.offset_top + _top.get_combined_minimum_size().y
 	var top := 74.0 if _portrait else 12.0
 	_place_chips(_portrait and _chips_need_row())
+	if _portrait and _you.get_parent() == _top:
+		_share_bar_chips()
 	if _chip_row.get_child_count() > 0:
 		_chip_row.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE, Control.PRESET_MODE_MINSIZE, 12)
 		_chip_row.offset_top = bar_bottom + 6.0
@@ -343,6 +353,12 @@ func _wrap_status() -> void:
 
 ## Whether the top bar's buttons and widgets leave less than a readable width for the two chips.
 func _chips_need_row() -> bool:
+	# The chips may use the bar's right margin (as they always have on phones).
+	return _chip_room() - _top.offset_right < _chip_padding(_you) + _chip_padding(_them) + 2.0 * CHIP_MIN_TEXT
+
+
+## The width the top bar leaves the two chips (with their padding), beside its buttons and widgets.
+func _chip_room() -> float:
 	var sep := float(_top.get_theme_constant("separation"))
 	var used := 0.0
 	var count := 0
@@ -350,9 +366,38 @@ func _chips_need_row() -> bool:
 		if child is Control and (child as Control).visible and child != _you and child != _them:
 			used += (child as Control).get_combined_minimum_size().x
 			count += 1
-	# The chips may use the bar's right margin (as they always have on phones).
-	var room := SafeArea.size(self).x - _top.offset_left - used - sep * (count + 1)
-	return room < _you.get_combined_minimum_size().x + _them.get_combined_minimum_size().x
+	return SafeArea.size(self).x - _top.offset_left + _top.offset_right - used - sep * (count + 1)
+
+
+## A chip's width around its text (the pill's margins).
+func _chip_padding(pill: PanelContainer) -> float:
+	return pill.get_combined_minimum_size().x - (pill.get_child(0) as Label).get_combined_minimum_size().x
+
+
+## A chip's text at its full width.
+func _chip_text_width(pill: PanelContainer) -> float:
+	var label := pill.get_child(0) as Label
+	return label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x + 2.0
+
+
+## Portrait, chips in the top bar: they share its leftover width by what they say, so a short "You"
+## keeps just its own width and a long name ("Rookie AI", a username with its rank) gets the rest,
+## instead of both getting half and the name ending in "...".
+func _share_bar_chips() -> void:
+	var room := _chip_room() - _chip_padding(_you) - _chip_padding(_them)
+	var natural := {_you: _chip_text_width(_you), _them: _chip_text_width(_them)}
+	var want := natural.duplicate()
+	if want[_you] + want[_them] > room:
+		var half := room / 2.0
+		if want[_you] <= half:
+			want[_them] = room - want[_you]
+		elif want[_them] <= half:
+			want[_you] = room - want[_them]
+		else:
+			want = {_you: half, _them: half}
+	for pill: PanelContainer in [_you, _them]:
+		# Never narrower than a few letters and "...", or than all of a shorter text.
+		(pill.get_child(0) as Label).custom_minimum_size.x = maxf(floorf(want[pill]), minf(natural[pill], CHIP_MIN_TEXT))
 
 
 ## Moves the chips into the top bar (after the top_left widgets) or into their own row.
@@ -652,6 +697,14 @@ func _set_pill(pill: PanelContainer, text: String, color: Color) -> void:
 	var style := pill.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
 	style.bg_color = color
 	pill.add_theme_stylebox_override("panel", style)
+
+
+## An online match lost its connection (the polls go on) or got it back.
+func _on_connection(online: bool) -> void:
+	_offline.visible = not online
+	_refit_soon()
+	if online and visible:
+		ui.toast("Back online.", AppTheme.MINT)
 
 
 func _set_turn(text: String, bg: Color, fg: Color, pulse: bool) -> void:

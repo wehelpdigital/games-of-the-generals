@@ -61,7 +61,7 @@ func is_graduation() -> bool:
 
 ## Name shown for the drill opponent in the match bar.
 func opponent_name() -> String:
-	return "Rookie AI" if is_graduation() else "Drill Sergeant"
+	return "Rookie AI" if is_graduation() else "Sarge"  # Short: it fits a phone's top bar beside "You".
 
 
 ## Everything the coach needs: lesson, text, progress, buttons and board marks.

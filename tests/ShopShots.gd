@@ -114,7 +114,11 @@ func _ready() -> void:
 	await _shot("shop_sheet_paid", 0.8)
 	shop.call("_try_on_board", "shape", "shape_wish_orb")
 	await _shot("tryon_paid", 1.2)
-	check(_texts(ui.screen("my_board").get("_try_actions") as Control).contains("$3.00 · Android app"), "paid: the try bar shows the price and that it's sold in the Android app")
+	check(ui.game.visible, "paid: trying on from the item's sheet shows the board in My Board")
+	var try_bar := ui.screen("my_board").get("_try_bar") as Control
+	check(_texts(try_bar).contains("$3.00 · Android app"), "paid: the try bar shows the price and that it's sold in the Android app")
+	check(Rect2(Vector2.ZERO, SafeArea.size(ui)).grow(0.5).encloses(try_bar.get_global_rect()),
+		"paid: the try bar fits on the screen, its buttons under the name if need be (%s)" % try_bar.get_global_rect())
 	ui.show_screen("shop")
 	await frames(5)
 	shop.call("_switch", FEATURED_KEY)

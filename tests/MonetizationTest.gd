@@ -354,7 +354,7 @@ func _store_on_the_web(ui: UIRoot) -> void:
 	ui.close_dialog()
 	shop.call("_try_on_board", "arena", "lava_pit")
 	await frames(6)
-	check(_texts(ui.screen("my_board").get("_try_actions") as Control).contains("$5.00 · Android app"), "My Board's try bar: the price and the Android app")
+	check(_texts(ui.screen("my_board").get("_try_bar") as Control).contains("$5.00 · Android app"), "My Board's try bar: the price and the Android app")
 	ui.show_screen("shop")
 	await frames(2)
 	Store.test_web = false

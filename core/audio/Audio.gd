@@ -13,13 +13,21 @@ extends Node
 ##
 ## Music themes (MusicThemes, picked in Settings) replace the menu, lobby, shop and match music with
 ## tracks the website serves: a track downloads when it is first needed while Classic keeps playing,
-## then crossfades in; offline, Classic just carries on.
+## then crossfades in; offline, Classic just carries on. "Surprise me" (the default) plays a random
+## theme's track each time the music role changes and in each new match.
+##
+## Sound packs and voice packs (SoundPacks, free, picked in Settings) swap the sounds of a match's core
+## moments (event()) and the general's reactions (voice()). "Surprise me" draws them per match.
 
 ## A theme track finished downloading (ok) or couldn't be had (offline, a bad file).
 signal theme_track_loaded(track: String, ok: bool)
 signal music_theme_changed(theme: String)
 ## The Settings preview started ("" when it stopped).
 signal theme_preview_changed(theme: String)
+## A sound or voice pack was picked in Settings.
+signal packs_changed
+## Settings started previewing a sound pack (`kind` "sfx") or voice pack ("voice"); "" when it stopped.
+signal pack_preview_changed(kind: String, id: String)
 
 const BUS_BASE_DB := {"Music": -5.0, "SFX": 0.0, "UI": -3.0, "Ambience": -2.0}
 const VOLUME_KEYS := {"Music": "vol_music", "SFX": "vol_sfx", "Ambience": "vol_ambience"}
@@ -33,18 +41,6 @@ const FADE := 1.2
 const PLAYERS := 12
 const SETTINGS_FILE := "user://settings.cfg"
 const VOICE_SETTING := "voice_reactions"  ## Settings > Sound: your general's voice in matches (on by default).
-## Your general's voice lines (CC0, Sadiquecat's U67 Voice Acting pack) for what just happened in a
-## match: your piece won a clash, lost one, both fell, and the game won or lost.
-const VOICE_LINES := {
-	"good": ["voice_nice_1", "voice_nice_2", "voice_sweet_1", "voice_sweet_2", "voice_sweet_3", "voice_yes_1", "voice_yes_2",
-		"voice_yes_3", "voice_yes_4", "voice_easy_1", "voice_easy_2", "voice_told_ya", "voice_thats_right", "voice_oh_yeah",
-		"voice_too_slow", "voice_nice_try"],
-	"bad": ["voice_oh_no", "voice_ohh_noo", "voice_dang", "voice_oof_1", "voice_oof_2", "voice_ow", "voice_uh_oh",
-		"voice_seriously", "voice_come_on", "voice_kidding_me"],
-	"wow": ["voice_woow", "voice_wow_2", "voice_whoa", "voice_what_happened", "voice_wait_what"],
-	"win": ["voice_yay", "voice_woohoo", "voice_awesome", "voice_was_easy"],
-	"lose": ["voice_oh_well", "voice_oh_well_2", "voice_why_me", "voice_man", "voice_dang"],
-}
 ## How often a clash gets a line (the game's end always does), and the least gap between two.
 const VOICE_CHANCE := {"good": 0.6, "bad": 0.6, "wow": 0.85}
 const VOICE_GAP := 2.5
@@ -85,13 +81,29 @@ var _game: Node  # Game3D, found lazily.
 var _board_hooked: Node
 var _ui: UIRoot
 var _equip_quiet_until := 0.0
+var _rng := RandomNumberGenerator.new()
+var _sfx_choice := SoundPacks.SURPRISE  # What Settings picked (a pack id, or Surprise me).
+var _voice_choice := SoundPacks.SURPRISE
+var _sfx_pack := "classic"  # The packs playing now (Surprise me draws them per match).
+var _voice_pack := "general"
+var _last_variant := {}  # event -> the sound it played last (an event with others doesn't repeat it).
+var _surprise_key := ""  # The role (and match) Surprise me last drew a track for.
+var _surprise_track := ""
+var _preview_pick := ""  # The theme a music preview plays (a random one for Surprise me).
+var _pack_preview := {"sfx": "", "voice": ""}  # What Settings is previewing.
+var _pack_preview_token := 0
+var _pack_preview_players: Array[AudioStreamPlayer] = []
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_unlocked = not OS.has_feature("web")
 	_apply_saved_volumes()
+	_rng.randomize()
 	_music_theme = MusicThemes.saved()
+	_sfx_choice = SoundPacks.saved_sfx()
+	_voice_choice = SoundPacks.saved_voice()
+	_draw_packs()
 	for i in PLAYERS:
 		_players.append(_player("SFX"))
 	for i in 2:
@@ -105,7 +117,7 @@ func _ready() -> void:
 	GameSession.turn_changed.connect(_on_turn_changed)
 	GameSession.game_over.connect(_on_game_over)
 	GameSession.powerup_used.connect(_on_powerup_used)
-	GameSession.powerup_result.connect(func(_result: Dictionary) -> void: play("powerup_good"))
+	GameSession.powerup_result.connect(func(_result: Dictionary) -> void: event("power_good"))
 	Loadout.changed.connect(_on_loadout_changed)
 	Loadout.toppers_changed.connect(_on_toppers_changed)
 	Social.match_message.connect(_on_match_message)
@@ -117,12 +129,13 @@ func _ready() -> void:
 # --- Public API -------------------------------------------------------------------------------
 
 ## A one-shot sound by name (see SoundIndex.SFX). UI sounds go to the UI bus, the rest to SFX.
-func play(sound: String, volume_db := 0.0, pitch := 1.0) -> void:
+## Returns the player it plays on (null when nothing plays).
+func play(sound: String, volume_db := 0.0, pitch := 1.0) -> AudioStreamPlayer:
 	if sound == "" or not _unlocked or not SoundIndex.SFX.has(sound):
-		return
+		return null
 	var stream := _stream(SoundIndex.SFX[sound])
 	if stream == null:
-		return
+		return null
 	var player := _players[_next]
 	_next = (_next + 1) % _players.size()
 	player.stop()
@@ -131,6 +144,114 @@ func play(sound: String, volume_db := 0.0, pitch := 1.0) -> void:
 	player.volume_db = volume_db + _prefix_db(sound)
 	player.pitch_scale = pitch
 	player.play()
+	return player
+
+
+## A core moment of a match (SoundPacks.EVENTS: "move", "turn", "clash_win", "victory"...) in the
+## sound pack playing now.
+func event(name: String, volume_db := 0.0, pitch := 1.0) -> AudioStreamPlayer:
+	return play(event_sound(name), volume_db, pitch)
+
+
+## The sound an event plays in the pack playing now: one of its sounds, not the one it played last
+## time when it has others ("" when the pack is silent there).
+func event_sound(name: String) -> String:
+	return _variant(SoundPacks.sounds(_sfx_pack, name), name)
+
+
+## The sound pack and voice pack picked in Settings (a pack id, or SoundPacks.SURPRISE).
+func sound_pack() -> String:
+	return _sfx_choice
+
+
+func voice_pack() -> String:
+	return _voice_choice
+
+
+## The packs playing now: the picked ones, or what Surprise me drew for this match.
+func sound_pack_in_play() -> String:
+	return _sfx_pack
+
+
+func voice_pack_in_play() -> String:
+	return _voice_pack
+
+
+## Puts a sound pack on at once (Settings saves the choice). Surprise me draws one now and again for
+## each match.
+func set_sound_pack(id: String) -> void:
+	_sfx_choice = id if SoundIndex.SOUND_PACKS.has(id) else SoundPacks.SURPRISE
+	_sfx_pack = SoundPacks.draw(_sfx_choice, SoundPacks.sfx_ids(), _sfx_pack, _rng)
+	packs_changed.emit()
+
+
+func set_voice_pack(id: String) -> void:
+	_voice_choice = id if SoundIndex.VOICE_PACKS.has(id) else SoundPacks.SURPRISE
+	_voice_pack = SoundPacks.draw(_voice_choice, SoundPacks.voice_ids(), _voice_pack, _rng)
+	packs_changed.emit()
+
+
+## Settings' preview of a sound pack (`kind` "sfx": SoundPacks.DEMO, a few of its moments) or a voice
+## pack ("voice": a reaction, then a win). Surprise me previews a random one. It ends by itself, or
+## with stop_pack_preview() (leaving Settings does that).
+func preview_pack(kind: String, id: String) -> void:
+	stop_pack_preview()
+	var ids := SoundPacks.sfx_ids() if kind == "sfx" else SoundPacks.voice_ids()
+	var pack := SoundPacks.draw(SoundPacks.SURPRISE, ids, sound_pack_in_play() if kind == "sfx" else voice_pack_in_play(), _rng) \
+		if id == SoundPacks.SURPRISE else id
+	_pack_preview[kind] = id
+	var token := _pack_preview_token
+	var steps: Array = SoundPacks.DEMO if kind == "sfx" else SoundPacks.VOICE_DEMO
+	for i in steps.size():
+		var step: Array = steps[i]
+		var sound := _variant(SoundPacks.sounds(pack, step[0]) if kind == "sfx" else SoundPacks.lines(pack, step[0]), "preview")
+		get_tree().create_timer(float(step[1])).timeout.connect(_preview_step.bind(token, sound, i == steps.size() - 1))
+	pack_preview_changed.emit(kind, id)
+
+
+## What Settings is previewing for "sfx" or "voice" ("" for nothing).
+func pack_previewing(kind: String) -> String:
+	return str(_pack_preview.get(kind, ""))
+
+
+func stop_pack_preview() -> void:
+	_pack_preview_token += 1
+	for player: AudioStreamPlayer in _pack_preview_players:
+		if is_instance_valid(player):
+			player.stop()
+	_pack_preview_players.clear()
+	if _pack_preview["sfx"] != "" or _pack_preview["voice"] != "":
+		_pack_preview = {"sfx": "", "voice": ""}
+		pack_preview_changed.emit("", "")
+
+
+func _preview_step(token: int, sound: String, last: bool) -> void:
+	if token != _pack_preview_token:
+		return  # Stopped, or another preview started.
+	var player := play(sound)
+	if player != null:
+		_pack_preview_players.append(player)
+	if last:
+		var length := player.stream.get_length() if player != null else 0.0
+		get_tree().create_timer(length + 0.1).timeout.connect(func() -> void:
+			if token == _pack_preview_token:
+				stop_pack_preview())
+
+
+## One of `names` at random, not the one `key` played last (when there are others).
+func _variant(names: Array, key: String) -> String:
+	if names.is_empty():
+		return ""
+	var pool := names.filter(func(n: String) -> bool: return n != _last_variant.get(key, "")) if names.size() > 1 else names
+	var pick := str(pool[_rng.randi_range(0, pool.size() - 1)])
+	_last_variant[key] = pick
+	return pick
+
+
+## The packs for a new match: the ones picked in Settings, or a fresh Surprise me draw (not last match's).
+func _draw_packs() -> void:
+	_sfx_pack = SoundPacks.draw(_sfx_choice, SoundPacks.sfx_ids(), _sfx_pack, _rng)
+	_voice_pack = SoundPacks.draw(_voice_choice, SoundPacks.voice_ids(), _voice_pack, _rng)
 
 
 ## Loads a sound ahead of time, so its first play doesn't stall a frame (Battle Clips warm the
@@ -181,15 +302,16 @@ func music_track() -> String:
 	return _music_track
 
 
-## The music theme in use (MusicThemes id).
+## The music theme in use (MusicThemes id, or MusicThemes.SURPRISE).
 func music_theme() -> String:
 	return _music_theme
 
 
 ## Puts a music theme on at once: its track crossfades in (after downloading, Classic meanwhile).
-## Settings saves the choice; this is what the game plays from then on.
+## Settings saves the choice; this is what the game plays from then on. Surprise me draws a track now.
 func set_music_theme(id: String) -> void:
-	_music_theme = str(MusicThemes.get_theme(id)["id"])
+	_music_theme = id if id == MusicThemes.SURPRISE else str(MusicThemes.get_theme(id)["id"])
+	_surprise_key = ""
 	_fetch_failed.clear()  # Picking again is a fresh try.
 	_drop_fetches(MusicThemes.tracks(_music_theme))
 	_preview_theme = ""
@@ -199,10 +321,15 @@ func set_music_theme(id: String) -> void:
 
 
 ## Plays a theme's calm track for a listen (Settings), until stop_theme_preview() or the screen changes.
+## Surprise me plays a random theme's.
 func preview_theme(id: String) -> void:
-	_preview_theme = str(MusicThemes.get_theme(id)["id"])
+	_preview_theme = id if id == MusicThemes.SURPRISE else str(MusicThemes.get_theme(id)["id"])
+	_preview_pick = _preview_theme
+	if id == MusicThemes.SURPRISE:
+		var others := MusicThemes.ids().filter(func(t: String) -> bool: return t != MusicThemes.theme_of(_music_track))
+		_preview_pick = str(others[_rng.randi_range(0, others.size() - 1)])
 	theme_preview_changed.emit(_preview_theme)
-	var track := MusicThemes.preview_track(_preview_theme)
+	var track := preview_track()
 	if track == "":
 		_play_music(_menu_track())
 		return
@@ -226,6 +353,11 @@ func previewing() -> String:
 	return _preview_theme
 
 
+## The track the music preview plays ("" for none, or Classic's menu music).
+func preview_track() -> String:
+	return MusicThemes.preview_track(_preview_pick) if _preview_theme != "" else ""
+
+
 ## Whether a theme track is on its way (or waiting its turn).
 func is_fetching(track: String) -> bool:
 	return track == _fetching or _fetch_queue.has(track)
@@ -237,20 +369,44 @@ func _apply_music() -> void:
 	var role := _music_role
 	if role == "":
 		return
-	var themed := MusicThemes.track_for(_music_theme, role, _match_count)
-	if themed != "":
-		var stream := MusicThemes.cached_stream(themed)
+	var track := _track_for(role)
+	if not SoundIndex.MUSIC.has(track) and track != "":
+		var stream := MusicThemes.cached_stream(track)
 		if stream != null:
-			_play_music(themed, stream)
+			_play_music(track, stream)
 			_prefetch_theme()
 			return
-		_fetch(themed)
-	var track := role
-	if role == "match":
-		track = MATCH_TRACKS[_match_count % MATCH_TRACKS.size()]
-	elif role == "menu":
-		track = _menu_track()
+		_fetch(track)
+		track = _classic_track(role)
 	_play_music(track)
+
+
+## What a screen's music role plays: the theme's track for it (Surprise me: the one drawn for this
+## role, and match), else Classic's own.
+func _track_for(role: String) -> String:
+	var themed := ""
+	if _music_theme == MusicThemes.SURPRISE:
+		themed = _surprise_for(role)
+	else:
+		themed = MusicThemes.track_for(_music_theme, role, _match_count)
+	return themed if themed != "" else _classic_track(role)
+
+
+## Surprise me draws a new track when the role changes and for each match, never the one before.
+func _surprise_for(role: String) -> String:
+	var key := "match %d" % _match_count if role == "match" else role
+	if key != _surprise_key:
+		_surprise_key = key
+		var classic: Array = MATCH_TRACKS.duplicate() if role == "match" else [_classic_track(role)]
+		var before := _surprise_track if _surprise_track != "" else _music_track
+		_surprise_track = MusicThemes.surprise_track(role, classic, before, _fetch_failed, _rng)
+	return _surprise_track if role == "match" or role in MusicThemes.CALM_ROLES else ""
+
+
+func _classic_track(role: String) -> String:
+	if role == "match":
+		return MATCH_TRACKS[_match_count % MATCH_TRACKS.size()]
+	return _menu_track() if role == "menu" else role
 
 
 ## Crossfades to a track: a Classic one by name (SoundIndex.MUSIC), or a theme's with its stream.
@@ -352,9 +508,9 @@ func _on_track_ready(track: String, ok: bool) -> void:
 	theme_track_loaded.emit(track, ok)
 	if ok:
 		if _preview_theme != "":
-			if MusicThemes.preview_track(_preview_theme) == track:
+			if preview_track() == track:
 				_play_music(track, MusicThemes.cached_stream(track))
-		elif MusicThemes.track_for(_music_theme, _music_role, _match_count) == track:
+		elif _music_role != "" and _track_for(_music_role) == track:
 			_apply_music()
 		if _fetch_queue.is_empty() and _fetching == "":
 			_prefetch_theme()
@@ -386,10 +542,10 @@ func volume(bus: String) -> float:
 
 # --- Listening --------------------------------------------------------------------------------
 
-func _input(event: InputEvent) -> void:
+func _input(input: InputEvent) -> void:
 	if _unlocked:
 		return
-	if (event is InputEventMouseButton or event is InputEventScreenTouch or event is InputEventKey) and event.is_pressed():
+	if (input is InputEventMouseButton or input is InputEventScreenTouch or input is InputEventKey) and input.is_pressed():
 		_unlocked = true
 		if _pending_music != "":
 			_pending_music = ""
@@ -443,6 +599,7 @@ func _on_button_pressed(button: BaseButton) -> void:
 
 func _on_screen_changed(screen_name: String) -> void:
 	_screen = screen_name
+	stop_pack_preview()
 	if screen_name == "sound_test":
 		return  # The Sound test plays its own music choices.
 	music(MUSIC_FOR.get(screen_name, "menu"))
@@ -455,6 +612,7 @@ func _on_match_loaded(view: Dictionary) -> void:
 	if id != _match_id or GameSession.kind == GameSession.Kind.PRACTICE and _status == "finished":
 		_match_id = id
 		_match_count += 1
+		_draw_packs()
 		if _screen == "hud":
 			_music_track = ""  # Pick the next match track.
 			music("match")
@@ -466,14 +624,14 @@ func _on_turn_changed() -> void:
 	var was := _status
 	_check_status()
 	if was == "active" and _status == "active" and GameSession.is_my_turn():
-		play("your_turn", -4.0)
+		event("turn", -4.0)
 		Haptics.buzz("turn")  # The phone or controller buzzes at the moments with a sound of their own.
 
 
 func _check_status() -> void:
 	var now := GameSession.status()
 	if _status == "setup" and now == "active":
-		play("match_start")
+		event("start")
 	_status = now
 
 
@@ -494,7 +652,7 @@ func _on_move_result(result: Dictionary) -> void:
 		# A move style brings its own sound (quieter for the opponent's).
 		play(item_sound("move", str(board.move_styles[side])), -2.0 if side == board.my_side else -5.0)
 	else:
-		play("piece_move", -2.0)
+		event("move", -2.0)
 	if side != "":
 		var trail := str(board.trails.get(side, "none"))
 		play(item_sound("trail", trail), -2.0 if side == board.my_side else -6.0)
@@ -518,6 +676,8 @@ func _on_kill_effect(node: Node) -> void:
 		return  # A burst inside another effect, not the classic kill.
 	_kill_quiet_until = now + 0.9
 	var sound := item_sound("kill", style)
+	if style == "classic":  # The free Comic Burst: the sound pack's win or loss.
+		sound = event_sound("clash_win" if side == board.my_side else "clash_lose")
 	play(sound)
 	if sound == SoundIndex.DEFAULTS["kill"] and KillFX.is_action(style):
 		# An action kill without its own sound yet: wind up now, hit at its impact time.
@@ -532,7 +692,7 @@ func _on_taunt(node: Node) -> void:
 
 func _on_clash_impact(_strength: float) -> void:
 	if _clash_outcome == "both":
-		play("clash_tie")
+		event("clash_tie")
 	if _in_match():
 		Haptics.buzz("clash")
 	var board := _board()
@@ -544,14 +704,17 @@ func _on_clash_impact(_strength: float) -> void:
 	_clash_winner = ""
 
 
-## A voice line from VOICE_LINES[kind] after `delay` seconds: never one on top of another, never
-## the same line twice running, and not at all when Settings turned voices off.
+## A line for `kind` (good, bad, wow, win, lose) from the voice pack playing now, after `delay`
+## seconds: never one on top of another, never the same line twice running, and not at all when
+## Settings turned voices off.
 func voice(kind: String, delay := 0.0) -> void:
 	var now := Time.get_ticks_msec() / 1000.0
-	if not voices_on() or now - _voice_at < VOICE_GAP or not VOICE_LINES.has(kind):
+	if not voices_on() or now - _voice_at < VOICE_GAP or not SoundPacks.VOICE_KINDS.has(kind):
 		return
-	var lines: Array = (VOICE_LINES[kind] as Array).filter(func(line: String) -> bool: return line != _last_voice)
-	var line: String = lines.pick_random()
+	var lines: Array = SoundPacks.lines(_voice_pack, kind).filter(func(line: String) -> bool: return line != _last_voice)
+	if lines.is_empty():
+		return
+	var line: String = lines[_rng.randi_range(0, lines.size() - 1)]
 	_voice_at = now + delay
 	_last_voice = line
 	if delay <= 0.0:
@@ -575,19 +738,19 @@ func _on_game_over(info: Dictionary) -> void:
 	_last_tick = -1
 	_status = "finished"
 	var won := bool(info.get("you_won", false))
-	play("victory" if won else "defeat")
+	event("victory" if won else "defeat")
 	Haptics.buzz("win" if won else "lose")
 	_duck_music(4.0)
 	_voice_at = -10.0  # The game's end always gets its line, after the jingle starts.
 	voice("win" if won else "lose", 0.9)
 
 
-func _on_powerup_used(event: Dictionary) -> void:
-	if bool(event.get("mine", false)):
-		play("card_slam")
+func _on_powerup_used(used: Dictionary) -> void:
+	if bool(used.get("mine", false)):
+		event("card")
 	else:
-		play("card_reveal")
-		get_tree().create_timer(0.35).timeout.connect(play.bind("powerup_bad", -6.0))
+		event("card_foe")
+		get_tree().create_timer(0.35).timeout.connect(event.bind("power_bad", -6.0))
 
 
 ## Equipping only makes a sound where the player is choosing (shop, My Board), and once for a
@@ -629,8 +792,8 @@ func _on_global_message(message: Dictionary) -> void:
 		play("chat_message", -8.0)
 
 
-func _on_realtime_event(_channel: String, event: String, _data: Dictionary) -> void:
-	if event.ends_with("Shoutout"):
+func _on_realtime_event(_channel: String, kind: String, _data: Dictionary) -> void:
+	if kind.ends_with("Shoutout"):
 		play("shoutout")
 
 
@@ -650,7 +813,7 @@ func _tick_clock() -> void:
 	if secs > 10 or secs == _last_tick or secs < 0:
 		return
 	_last_tick = secs
-	play("timeout" if secs == 0 else ("timer_urgent" if secs <= 3 else "timer_tick"), -2.0)
+	event("timeout" if secs == 0 else ("urgent" if secs <= 3 else "tick"), -2.0)
 	if secs <= 3:
 		Haptics.buzz("tick")
 
@@ -742,7 +905,8 @@ func _hook_board() -> void:
 		return
 	_board_hooked = board
 	board.clash_impact.connect(_on_clash_impact)
-	board.setup_changed.connect(func() -> void: play("piece_place", -3.0))
+	board.setup_changed.connect(func() -> void: event("place", -3.0))
+	board.piece_selected.connect(func(_piece: Piece3D) -> void: event("select", -6.0))
 
 
 func _stream(path: String, looping := false) -> AudioStream:

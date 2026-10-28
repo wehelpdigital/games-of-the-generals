@@ -1,7 +1,8 @@
 extends Screen
 ## Settings: interface theme, graphics quality (and Full screen in desktop builds), text size, battle
 ## clips, opponent taunts, ambience, sound and volume (plus a Sound test page with every sound), the
-## music theme, purchases (No Ads and Restore purchases, in the Android app; Restore purchases on
+## music theme, sound effect pack and voice pack (free: Surprise me until the player picks one),
+## purchases (No Ads and Restore purchases, in the Android app; Restore purchases on
 ## Steam), the Credits, the privacy policy, terms and Contact support and, while signed in, the password (change it, or set one on an account made
 ## with Google or Steam) and Delete account. Every choice is saved
 ## in user://settings.cfg and applies right away. Opened from the gear button on the title screen
@@ -17,7 +18,8 @@ var _theme_grid: GridContainer
 var _group := ""  # The UiThemes group whose themes the picker shows.
 var _group_buttons := {}
 var _choices: Array[Button] = []  # Graphics and text size buttons, slimmed on phones.
-var _music_rows := {}  # Music theme id -> {"panel", "check", "play", "glyph"}
+var _pickers := {}  # "music" / "sfx" / "voice" -> its tiles, grid, summary row and whether it's open.
+var _music_rows := {}  # Music theme id -> {"panel", "check", "play", "glyph"} (the music picker's tiles).
 var _purchases: VBoxContainer  # No Ads and Restore purchases (the Android app only).
 var _account: VBoxContainer  # Change or set a password and Delete account, while signed in.
 var _password_button: Button  # "Change password", or "Set a password" on accounts made with Google or Steam.
@@ -77,17 +79,13 @@ func _ready() -> void:
 
 	body.add_child(ProfileUi.eyebrow("Sound"))
 	body.add_child(_toggle("Sound on", "sound_off", false, true, _on_sound))
-	body.add_child(_toggle("Voice reactions in matches (\"Nice!\", \"Oh no!\")", Audio.VOICE_SETTING, true, false,
-		func(on: bool) -> void:
-			if on:
-				Audio.voice("good")))
 	for bus: Array in [["Music", "Music"], ["SFX", "Effects"], ["Ambience", "Ambience"]]:
 		body.add_child(_volume_row(bus[0], bus[1]))
+
+	_build_sound_choices(body)
 	var test := AppTheme.button("Sound test: hear every sound", "Ghost", func() -> void: ui.show_screen("sound_test", {"back": "settings"}), 48)
 	test.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Wide theme fonts wrap instead of widening the page.
 	body.add_child(test)
-
-	_build_music(body)
 
 	_purchases = AppTheme.vbox(10)
 	body.add_child(_purchases)
@@ -194,6 +192,16 @@ func _layout() -> void:
 			b.add_theme_font_size_override("font_size", 18)
 		else:
 			b.remove_theme_font_size_override("font_size")
+	for picker: Dictionary in _pickers.values():
+		(picker["grid"] as GridContainer).columns = 2 if ProfileUi.narrow else 3
+		var change: Button = picker["toggle"]  # Slimmer on phones, so the choice's name keeps its room.
+		for state: String in ["normal", "hover", "pressed", "disabled"]:
+			change.remove_theme_stylebox_override(state)
+		if ProfileUi.narrow:
+			change.add_theme_font_size_override("font_size", 17)
+			ProfileUi.slim_sides(change, 10)
+		else:
+			change.remove_theme_font_size_override("font_size")
 
 
 func _go_back() -> void:
@@ -406,32 +414,100 @@ func _on_sound(off: bool) -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), off)
 
 
-# --- Music ------------------------------------------------------------------------------------
+# --- Music, sound effects and voices -----------------------------------------------------------
 
-## A row per music theme (MusicThemes): its icon, name and mood, a preview button, and the one in
-## use ringed and ticked. Tapping a row puts that theme on at once; the preview plays its calm track
-## until it's stopped or Settings closes.
-func _build_music(body: VBoxContainer) -> void:
-	body.add_child(ProfileUi.eyebrow("Music"))
-	var list := AppTheme.vbox(8)
+## Three free pickers (nothing here is sold or locked): the music theme (MusicThemes), the sound
+## effect pack and the voice pack (SoundPacks). Each shows its choice in a row that opens a grid of
+## tiles: Surprise me first (the default until a player picks), then every option with a preview
+## button. Tapping a tile puts it on at once and saves it (a pack plays its preview too); a preview
+## plays until it ends, it's stopped, or Settings closes.
+func _build_sound_choices(body: VBoxContainer) -> void:
+	var music: Array = [_option(MusicThemes.SURPRISE_INFO, MusicThemes.SURPRISE)]
 	for theme: Dictionary in MusicThemes.THEMES:
-		list.add_child(_music_row(theme))
-	body.add_child(_hover_room(list))
-	body.add_child(ProfileUi.wrap("New themes stream from the game's website the first time they play "
-		+ "(about 2 MB each). Until then, and offline, Classic plays.", 15, AppTheme.MUTED))
-	Audio.music_theme_changed.connect(_on_music_theme)
-	Audio.theme_preview_changed.connect(_on_music_theme)
+		music.append({"id": theme["id"], "name": theme["name"], "icon": theme["icon"], "blurb": theme["mood"]})
+	_picker(body, "music", "Music", music, "Themes stream from the game's website the first time they play "
+		+ "(about 1 MB a track). Until then, and offline, Classic plays.")
+	var packs: Array = [_option(SoundPacks.SURPRISE_INFO, SoundPacks.SURPRISE)]
+	for id: String in SoundPacks.sfx_ids():
+		packs.append(_option(SoundPacks.sfx_pack(id), id))
+	_picker(body, "sfx", "Sound effects", packs, "Swaps the sounds of moves, clashes, cards and the clock in matches. "
+		+ "Shop items keep their own sounds.")
+	var voices: Array = [_option(SoundPacks.SURPRISE_INFO, SoundPacks.SURPRISE)]
+	for id: String in SoundPacks.voice_ids():
+		voices.append(_option(SoundPacks.voice_pack(id), id))
+	var toggle := _toggle("Voice reactions in matches", Audio.VOICE_SETTING, true, false,
+		func(on: bool) -> void:
+			if on:
+				Audio.voice("good"))
+	_picker(body, "voice", "Voices", voices, "Your general's reactions when a clash is won or lost, and at the end of a match.", toggle)
+	_music_rows = _pickers["music"]["tiles"]
+	Audio.music_theme_changed.connect(_on_sound_choice)
+	Audio.theme_preview_changed.connect(_on_sound_choice)
 	Audio.theme_track_loaded.connect(_on_theme_track)
-	_show_music_state.call_deferred()  # Once the buttons are in the tree and know their colours.
+	Audio.packs_changed.connect(_show_choices)
+	Audio.pack_preview_changed.connect(func(_kind: String, _id: String) -> void: _show_choices())
+	_show_choices.call_deferred()  # Once the buttons are in the tree and know their colours.
 
 
-func _music_row(theme: Dictionary) -> PanelContainer:
-	var id: String = theme["id"]
-	var panel := AppTheme.card("Row")
-	panel.mouse_filter = Control.MOUSE_FILTER_PASS
-	var pick := Button.new()  # The whole row picks the theme; it sits behind the content.
+func _option(info: Dictionary, id: String) -> Dictionary:
+	return {"id": id, "name": info["name"], "icon": info["icon"], "blurb": info.get("blurb", info.get("mood", ""))}
+
+
+## A picker: its heading, `extra` (the voices' on/off switch), the summary row (the choice in use,
+## tap to see them all) and the grid of tiles with its note, closed at first.
+func _picker(body: VBoxContainer, key: String, title: String, options: Array, note: String, extra: Control = null) -> void:
+	body.add_child(ProfileUi.eyebrow(title))
+	if extra:
+		body.add_child(extra)
+	var summary := AppTheme.card("Row")
+	summary.mouse_filter = Control.MOUSE_FILTER_PASS
+	var open := _ghost_button("Show all %d" % options.size(), _open_picker.bind(key))
+	summary.add_child(open)
+	var row := AppTheme.hbox(12)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	summary.add_child(row)
+	var icon := TileIcon.new("gift", Vector2(40, 40))
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(icon)
+	var text := AppTheme.vbox(2)
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	var name_label := AppTheme.label("", "", 18, AppTheme.INK)
+	name_label.add_theme_font_override("font", AppTheme.heading_font())
+	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.add_child(name_label)
+	var blurb := ProfileUi.wrap("", 15, AppTheme.MUTED)
+	text.add_child(blurb)
+	row.add_child(text)
+	var toggle := AppTheme.button("Change", "Ghost", _open_picker.bind(key), 44)
+	toggle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(toggle)
+	body.add_child(_hover_room(summary))
+
+	var grid := GridContainer.new()
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	var room := _hover_room(grid)
+	room.visible = false
+	body.add_child(room)
+	var note_label := ProfileUi.wrap(note, 15, AppTheme.MUTED)
+	note_label.visible = false
+	body.add_child(note_label)
+	var tiles := {}
+	var names := {}
+	for option: Dictionary in options:
+		grid.add_child(_choice_tile(key, option, tiles))
+		names[option["id"]] = option
+	_pickers[key] = {"tiles": tiles, "options": names, "grid": grid, "room": room, "note": note_label, "open": false,
+		"icon": icon, "name": name_label, "blurb": blurb, "toggle": toggle, "summary": open}
+
+
+## A see-through button filling a row or tile (it sits behind the content) with a hover shade.
+func _ghost_button(tooltip: String, action: Callable) -> Button:
+	var pick := Button.new()
 	pick.focus_mode = Control.FOCUS_NONE
-	pick.tooltip_text = "Use %s" % theme["name"]
+	pick.tooltip_text = tooltip
 	for state: String in ["normal", "focus", "disabled"]:
 		pick.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	for state: String in ["hover", "pressed", "hover_pressed"]:
@@ -440,99 +516,135 @@ func _music_row(theme: Dictionary) -> PanelContainer:
 		shade.set_corner_radius_all(10)
 		shade.set_expand_margin_all(8)
 		pick.add_theme_stylebox_override(state, shade)
-	pick.pressed.connect(_pick_music.bind(id))
-	panel.add_child(pick)
+	pick.pressed.connect(action)
+	return pick
 
-	var row := AppTheme.hbox(12)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(row)
-	var icon := TileIcon.new(str(theme["icon"]), Vector2(40, 40))
+
+## A tile: the option's icon, the tick when it's in use, its preview button and its name. Tapping the
+## tile picks it.
+func _choice_tile(key: String, option: Dictionary, tiles: Dictionary) -> PanelContainer:
+	var id := str(option["id"])
+	var panel := AppTheme.card("Row")
+	panel.mouse_filter = Control.MOUSE_FILTER_PASS
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.add_child(_ghost_button("%s: %s" % [option["name"], option["blurb"]], _pick_choice.bind(key, id)))
+	var column := AppTheme.vbox(6)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(column)
+	var top := AppTheme.hbox(6)
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var icon := TileIcon.new(str(option["icon"]), Vector2(34, 34))
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(icon)
-	var text := AppTheme.vbox(2)
-	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text.alignment = BoxContainer.ALIGNMENT_CENTER
-	var title_row := AppTheme.hbox(6)
-	title_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var title := AppTheme.label(str(theme["name"]), "", 18, AppTheme.INK)
-	title.add_theme_font_override("font", AppTheme.heading_font())
-	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.custom_minimum_size.x = 60
-	title_row.add_child(title)
+	top.add_child(icon)
+	var gap := Control.new()
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(gap)
 	var check := TileIcon.new("check", Vector2(22, 22))
 	check.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	title_row.add_child(check)
-	text.add_child(title_row)
-	text.add_child(ProfileUi.wrap(str(theme["mood"]), 15, AppTheme.MUTED))
-	row.add_child(text)
-
-	var play := AppTheme.button("", "Secondary", _toggle_preview.bind(id), 44)
-	play.custom_minimum_size.x = 52
+	top.add_child(check)
+	var play := AppTheme.button("", "Secondary", _toggle_choice_preview.bind(key, id), 40)
+	play.custom_minimum_size.x = 46
 	play.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	play.set_meta("no_click", true)  # The music answers instead.
+	play.set_meta("no_click", true)  # The preview answers instead.
 	var glyph := PlayGlyph.new()
 	glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	play.add_child(glyph)
 	play.ready.connect(func() -> void: ProfileUi.on_face(play, glyph, 0.0, 0.0, 0.0))
-	row.add_child(play)
-	_music_rows[id] = {"panel": panel, "check": check, "play": play, "glyph": glyph}
+	top.add_child(play)
+	column.add_child(top)
+	var title := AppTheme.label(str(option["name"]), "", 16, AppTheme.INK)
+	title.add_theme_font_override("font", AppTheme.heading_font())
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(title)
+	tiles[id] = {"panel": panel, "check": check, "play": play, "glyph": glyph}
 	return panel
 
 
-func _pick_music(id: String) -> void:
-	ui.set_setting("music_theme", id)
-	Audio.set_music_theme(id)
+## Opens or closes a picker's grid (`open` -1 toggles).
+func _open_picker(key: String, open := -1) -> void:
+	var picker: Dictionary = _pickers[key]
+	picker["open"] = not picker["open"] if open < 0 else open == 1
+	(picker["room"] as Control).visible = picker["open"]
+	(picker["note"] as Control).visible = picker["open"]
+	(picker["toggle"] as Button).text = "Close" if picker["open"] else "Change"
 
 
-func _toggle_preview(id: String) -> void:
-	if Audio.previewing() == id:
-		Audio.stop_theme_preview()
+func _pick_choice(key: String, id: String) -> void:
+	match key:
+		"music":
+			ui.set_setting("music_theme", id)
+			Audio.set_music_theme(id)
+		"sfx":
+			ui.set_setting(SoundPacks.SFX_SETTING, id)
+			Audio.set_sound_pack(id)
+			Audio.preview_pack("sfx", id)
+		"voice":
+			ui.set_setting(SoundPacks.VOICE_SETTING, id)
+			Audio.set_voice_pack(id)
+			Audio.preview_pack("voice", id)
+
+
+func _toggle_choice_preview(key: String, id: String) -> void:
+	if key == "music":
+		if Audio.previewing() == id:
+			Audio.stop_theme_preview()
+		else:
+			Audio.preview_theme(id)
+	elif Audio.pack_previewing(key) == id:
+		Audio.stop_pack_preview()
 	else:
-		Audio.preview_theme(id)
+		Audio.preview_pack(key, id)
 
 
-func _on_music_theme(_id: String) -> void:
-	_show_music_state()
+func _on_sound_choice(_id: String) -> void:
+	_show_choices()
 
 
-## A preview that couldn't download stops (Classic plays on); other rows just refresh.
+## A preview that couldn't download stops (Classic plays on); other tiles just refresh.
 func _on_theme_track(track: String, ok: bool) -> void:
-	var previewing := Audio.previewing()
-	if not ok and previewing != "" and MusicThemes.preview_track(previewing) == track:
+	if not ok and Audio.previewing() != "" and Audio.preview_track() == track:
 		Audio.stop_theme_preview()
-	_show_music_state()
+	_show_choices()
 
 
-func _show_music_state() -> void:
-	var current := Audio.music_theme()
-	var previewing := Audio.previewing()
-	for id: String in _music_rows:
-		var parts: Dictionary = _music_rows[id]
-		var panel: PanelContainer = parts["panel"]
-		var on := id == current
-		if panel.is_inside_tree():
-			if not panel.has_meta("plain_style"):
-				panel.set_meta("plain_style", panel.get_theme_stylebox("panel"))
-			var ring := (panel.get_meta("plain_style") as StyleBox).duplicate() as StyleBox
-			if ring is StyleBoxFlat and on:
-				(ring as StyleBoxFlat).border_color = AppTheme.FOCUS
-				(ring as StyleBoxFlat).set_border_width_all(3)
-			panel.add_theme_stylebox_override("panel", ring)
-		(parts["check"] as Control).modulate.a = 1.0 if on else 0.0
-		var track := MusicThemes.preview_track(id)
-		var mode := "play"
-		if previewing == id:
-			mode = "loading" if track != "" and Audio.is_fetching(track) else "stop"
-		var glyph: PlayGlyph = parts["glyph"]
-		var play: Button = parts["play"]
-		if play.is_inside_tree():
-			glyph.color = play.get_theme_color("font_color")
-			var outlined := play.get_theme_constant("outline_size") > 0
-			glyph.outline = play.get_theme_color("font_outline_color") if outlined else Color(0, 0, 0, 0)
-		glyph.set_mode(mode)
-		play.tooltip_text = "Stop" if mode == "stop" else "Hear %s" % MusicThemes.get_theme(id)["name"]
+## Rings and ticks the option in use in each picker, shows it in the summary row, and turns the
+## preview buttons to Stop (or three dots while a theme downloads).
+func _show_choices() -> void:
+	for key: String in _pickers:
+		var picker: Dictionary = _pickers[key]
+		var current := Audio.music_theme() if key == "music" else (Audio.sound_pack() if key == "sfx" else Audio.voice_pack())
+		var previewing := Audio.previewing() if key == "music" else Audio.pack_previewing(key)
+		var chosen: Dictionary = (picker["options"] as Dictionary).get(current, {})
+		if not chosen.is_empty():
+			(picker["icon"] as TileIcon).set_icon(str(chosen["icon"]))
+			(picker["name"] as Label).text = str(chosen["name"])
+			(picker["blurb"] as Label).text = str(chosen["blurb"])
+		for id: String in picker["tiles"]:
+			var parts: Dictionary = picker["tiles"][id]
+			var panel: PanelContainer = parts["panel"]
+			var on := id == current
+			if panel.is_inside_tree():
+				if not panel.has_meta("plain_style"):
+					panel.set_meta("plain_style", panel.get_theme_stylebox("panel"))
+				var ring := (panel.get_meta("plain_style") as StyleBox).duplicate() as StyleBox
+				if ring is StyleBoxFlat and on:
+					(ring as StyleBoxFlat).border_color = AppTheme.FOCUS
+					(ring as StyleBoxFlat).set_border_width_all(3)
+				panel.add_theme_stylebox_override("panel", ring)
+			(parts["check"] as Control).modulate.a = 1.0 if on else 0.0
+			var mode := "play"
+			if previewing == id:
+				var track := Audio.preview_track() if key == "music" else ""
+				mode = "loading" if track != "" and Audio.is_fetching(track) else "stop"
+			var glyph: PlayGlyph = parts["glyph"]
+			var play: Button = parts["play"]
+			if play.is_inside_tree():
+				glyph.color = play.get_theme_color("font_color")
+				var outlined := play.get_theme_constant("outline_size") > 0
+				glyph.outline = play.get_theme_color("font_outline_color") if outlined else Color(0, 0, 0, 0)
+			glyph.set_mode(mode)
+			play.tooltip_text = "Stop" if mode == "stop" else "Hear %s" % (picker["options"][id] as Dictionary)["name"]
 
 
 ## The preview button's face: a play triangle, a stop square, or three dots while the track downloads.

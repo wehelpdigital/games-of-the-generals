@@ -725,7 +725,7 @@ SOUND_PACKS = {
         "toys",
         select=lambda: FS("squeaky_toy_5"),
         move=[lambda: FS("squeaky_toy_4", 0), lambda: FS("squeaky_toy_4", 1), lambda: FS("squeeze_toy", 0)],
-        place=lambda: FS("toy_drum"),
+        place=lambda: fade(FS("toy_drum", length=0.45), 0, 0.15),
         start=lambda: mix(FS("wind_up"), (FS("toy_piano"), 0.7)),
         turn=lambda: FS("bike_bell"),
         hit=lambda: FS("squeaky_toy_1"),
@@ -768,7 +768,7 @@ SOUND_PACKS = {
                 "credit": "Kitchen recordings from Freesound and Kenney's Impact Sounds and RPG Audio (CC0).", "events": _pack(
         "kitchen",
         select=lambda: K("impact/impactPlate_light_000"),
-        move=[lambda: K("impact/impactPlate_light_002"), lambda: K("rpg/metalPot2"), lambda: FS("plop")],
+        move=[lambda: K("impact/impactPlate_light_002"), lambda: fade(K("rpg/metalPot2", length=0.5), 0, 0.2), lambda: FS("plop")],
         place=lambda: K("impact/impactPlate_medium_001"),
         start=lambda: FS("pots_clatter", 2),
         turn=lambda: FS("microwave_bell"),

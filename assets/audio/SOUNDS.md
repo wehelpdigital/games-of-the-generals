@@ -474,7 +474,6 @@ difference between the first and last 50 ms).
 | pack_toys_move_1 | sfx | game | 0.13 | -6.4 | -16.0 | 4.4 |  |
 | pack_toys_move_2 | sfx | game | 0.14 | -7.2 | -16.0 | 4.5 |  |
 | pack_toys_move_3 | sfx | game | 0.38 | -5.9 | -16.0 | 6.1 |  |
-| pack_toys_place | sfx | game | 0.86 | -3.8 | -16.0 | 8.2 |  |
 | pack_toys_start | sfx | game | 1.48 | -1.0 | -17.2 | 13.4 |  |
 | pack_toys_turn | sfx | game | 0.53 | -3.5 | -16.0 | 6.6 |  |
 | pack_toys_hit | sfx | game | 0.45 | -6.8 | -16.0 | 6.4 |  |
@@ -517,7 +516,6 @@ difference between the first and last 50 ms).
 | pack_musical_defeat | sfx | game | 1.76 | -9.7 | -16.0 | 8.4 |  |
 | pack_kitchen_select | sfx | game | 0.52 | -1.7 | -16.0 | 6.5 |  |
 | pack_kitchen_move_1 | sfx | game | 0.49 | -1.5 | -16.0 | 6.1 |  |
-| pack_kitchen_move_2 | sfx | game | 0.88 | -10.5 | -16.0 | 9.0 |  |
 | pack_kitchen_move_3 | sfx | game | 0.16 | -5.4 | -16.0 | 4.6 |  |
 | pack_kitchen_place | sfx | game | 0.62 | -3.2 | -16.0 | 7.4 |  |
 | pack_kitchen_start | sfx | game | 1.46 | -3.6 | -16.0 | 13.1 |  |
@@ -743,6 +741,8 @@ difference between the first and last 50 ms).
 | rock_sock_hop | theme | music theme | 61.93 | -1.0 | -16.1 | 450.0 | jump 0.0038, level +2.1 dB, seam match 0.71 |
 | rock_retrofuture_clean | theme | music theme | 84.40 | -3.9 | -16.2 | 653.4 | jump 0.0044, level +7.2 dB, seam match 0.37 |
 | rock_exhilarate | theme | music theme | 62.12 | -6.8 | -16.0 | 467.3 | jump 0.0051, level +3.2 dB, seam match 0.26 |
+| pack_toys_place | sfx | game | 0.45 | -3.8 | -16.0 | 5.7 |  |
+| pack_kitchen_move_2 | sfx | game | 0.44 | -7.9 | -16.0 | 6.9 |  |
 
 Total: 681 files, 10.91 MB in the game; 54 music theme tracks, 30.33 MB, served by the website.
 

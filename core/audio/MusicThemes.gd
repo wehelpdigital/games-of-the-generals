@@ -10,8 +10,13 @@ extends RefCounted
 ## and lists them in MANIFEST with a short hash. Audio downloads a track when it is needed, checks it
 ## against the hash, keeps it in user://music, and plays Classic until it has arrived (or for good,
 ## when offline). Where the built files are on disk (the editor, tests) they are read from there.
+##
+## "Surprise me" (SURPRISE, the default until a player picks a theme) isn't a theme: each time the
+## screens' music role changes, and each new match, Audio plays a random theme's track for it
+## (surprise_track()), never the one it just played.
 
-const DEFAULT := "classic"
+const SURPRISE := "surprise"
+const DEFAULT := SURPRISE  ## What a player who never picked hears.
 const MANIFEST := "res://assets/audio/music_manifest.json"
 const SETTINGS_FILE := "user://settings.cfg"
 ## Screens' music roles that play a theme's calm track (matches play its "match" tracks).
@@ -41,7 +46,43 @@ const THEMES := [
 	{"id": "cartoon", "name": "Silly Cartoon", "icon": "taunt",
 		"mood": "Bouncy, goofy tunes for playful matches.",
 		"calm": ["cartoon_sneaky_snitch"], "match": ["cartoon_quirky_dog", "cartoon_jaunty_gumption"]},
+	{"id": "funk", "name": "Retro Funk", "icon": "finale",
+		"mood": "Slap bass, wah guitar and a groove to strut to.",
+		"calm": ["funk_sleep"], "match": ["funk_make_funk", "funk_eat"]},
+	{"id": "synthwave", "name": "Neon Synthwave", "icon": "glow",
+		"mood": "Eighties synths and drum machines under neon lights.",
+		"calm": ["synthwave_day_dreams"], "match": ["synthwave_night_life", "synthwave_retro_synths"]},
+	{"id": "gamer", "name": "Gamer Beats", "icon": "kill",
+		"mood": "Punchy electronic beats for the final level.",
+		"calm": ["gamer_coins"], "match": ["gamer_final_level", "gamer_hard_mode"]},
+	{"id": "chill", "name": "Night Drive", "icon": "lantern",
+		"mood": "Soft, dreamy instrumentals for late-night games.",
+		"calm": ["chill_deja_vu"], "match": ["chill_night_driving", "chill_childhood"]},
+	{"id": "celtic", "name": "Celtic Tavern", "icon": "shield",
+		"mood": "Fiddles, pipes and dulcimer: a jig by the fire.",
+		"calm": ["celtic_errigal"], "match": ["celtic_fiddles_mcginty", "celtic_galway"]},
+	{"id": "zen", "name": "Zen Garden", "icon": "flower",
+		"mood": "Koto, flutes and taiko drums.",
+		"calm": ["zen_ishikari_lore"], "match": ["zen_shenyang", "zen_mountain_emperor"]},
+	{"id": "western", "name": "Wild West", "icon": "territory",
+		"mood": "Banjo, fiddle and harmonica out on the range.",
+		"calm": ["western_fireflies_and_stardust"], "match": ["western_still_pickin", "western_hillbilly_swing"]},
+	{"id": "latin", "name": "Latin Fiesta", "icon": "banderitas",
+		"mood": "Bossa nova, samba and a salsa beat.",
+		"calm": ["latin_bossa_antigua"], "match": ["latin_samba_isobel", "latin_peppy_pepe"]},
+	{"id": "kids", "name": "Playground", "icon": "cute_star",
+		"mood": "Ukulele, kazoo and silly polkas.",
+		"calm": ["kids_daily_beetle"], "match": ["kids_pixel_peeker_polka", "kids_fluffing_a_duck"]},
+	{"id": "swing", "name": "Swing Time", "icon": "bell",
+		"mood": "Big band brass and a toe-tapping beat.",
+		"calm": ["swing_in_your_arms"], "match": ["swing_hot_swing", "swing_malt_shop_bop"]},
+	{"id": "rock", "name": "Arcade Rock", "icon": "bolt",
+		"mood": "Crunchy guitars and pounding drums.",
+		"calm": ["rock_sock_hop"], "match": ["rock_retrofuture_clean", "rock_exhilarate"]},
 ]
+## The Surprise me row in Settings.
+const SURPRISE_INFO := {"id": SURPRISE, "name": "Surprise me", "icon": "shape",
+	"mood": "A random theme for every screen and match."}
 
 ## Where downloaded tracks are kept, and where the build leaves them (read straight from disk in the
 ## editor and tests). Tests point these elsewhere, and set url_override to their own server.
@@ -60,7 +101,7 @@ static func ids() -> Array[String]:
 	return out
 
 
-## The theme with this id, or Classic.
+## The theme with this id, or Classic (Surprise me included: it has no tracks of its own).
 static func get_theme(id: String) -> Dictionary:
 	for theme: Dictionary in THEMES:
 		if theme["id"] == id:
@@ -90,11 +131,40 @@ static func preview_track(id: String) -> String:
 	return track_for(id, "menu")
 
 
-## The saved choice (Settings writes it with ui.set_setting("music_theme", id)).
+## The theme a track belongs to ("" for none: Classic's own tracks).
+static func theme_of(track: String) -> String:
+	for theme: Dictionary in THEMES:
+		if (theme["calm"] as Array).has(track) or (theme["match"] as Array).has(track):
+			return str(theme["id"])
+	return ""
+
+
+## Surprise me: a track for a screen's music role from a random theme, Classic among them (its own
+## `classic` tracks for that role). Never `avoid` (the one just played), nor a track that couldn't be
+## downloaded (`skip`) or isn't published. "" for a role the themes don't cover.
+static func surprise_track(role: String, classic: Array, avoid: String, skip: Dictionary, rng: RandomNumberGenerator) -> String:
+	if role != "match" and not role in CALM_ROLES:
+		return ""
+	var choices: Array[Array] = []  # Per theme, the tracks it could play.
+	for theme: Dictionary in THEMES:
+		var own: Array = classic if theme["id"] == "classic" else (theme["match"] if role == "match" else theme["calm"])
+		var usable := own.filter(func(track: String) -> bool:
+			return track != avoid and not skip.has(track) and (theme["id"] == "classic" or version(track) != ""))
+		if not usable.is_empty():
+			choices.append(usable)
+	if choices.is_empty():
+		return str(classic[0]) if not classic.is_empty() else ""
+	var tracks: Array = choices[rng.randi_range(0, choices.size() - 1)]
+	return str(tracks[rng.randi_range(0, tracks.size() - 1)])
+
+
+## The saved choice (Settings writes it with ui.set_setting("music_theme", id)): Surprise me until the
+## player picks one. A player who picked Classic keeps it.
 static func saved() -> String:
 	var cfg := ConfigFile.new()
 	cfg.load(SETTINGS_FILE)
-	return str(get_theme(str(cfg.get_value("ui", "music_theme", DEFAULT)))["id"])
+	var id := str(cfg.get_value("ui", "music_theme", DEFAULT))
+	return SURPRISE if id == SURPRISE else str(get_theme(id)["id"])
 
 
 # --- Files ------------------------------------------------------------------------------------------

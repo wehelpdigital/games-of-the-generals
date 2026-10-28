@@ -30,9 +30,9 @@ const SECTIONS := [
 			+ "game music loops by qubodup and Happy Adventure by TinyWorlds, from OpenGameArt.org (CC0).",
 	]],
 	["Sound effects", [
-		"Sound packs by Kenney (kenney.nl) and The Essential Retro Video Game Sound Effects Collection by "
-			+ "Juhani Junkala (SubspaceAudio), and voice lines from U67 Voice Acting by Sadiquecat (freesound.org), "
-			+ "all CC0. Other sounds were made for the game.",
+		"Sound packs by Kenney (kenney.nl), its Voiceover Pack and Voiceover Pack: Fighter among them, and The "
+			+ "Essential Retro Video Game Sound Effects Collection by Juhani Junkala (SubspaceAudio), and voice lines "
+			+ "from U67 Voice Acting by Sadiquecat (freesound.org), all CC0. Other sounds were made for the game.",
 	]],
 	["Fonts", [
 		"Lilita One and Fredoka, from Google Fonts under the SIL Open Font Licence 1.1.",
@@ -96,6 +96,9 @@ func _render() -> void:
 			_body.add_child(ProfileUi.wrap(line, 16))
 		if section[0] == "Music":
 			_music_themes()
+		elif section[0] == "Sound effects":
+			_body.add_child(ProfileUi.wrap("The animal, toy, kitchen, cartoon and battle recordings in the sound and voice packs "
+				+ "(Settings > Sound) are from freesound.org, all CC0, by %s." % _listed(SoundIndex.FREESOUND_AUTHORS), 16))
 	_body.add_child(ProfileUi.eyebrow("Engine licence", AppTheme.PINK))
 	var licence := ProfileUi.wrap(Engine.get_license_text(), 12, AppTheme.MUTED)
 	_body.add_child(licence)
@@ -131,6 +134,11 @@ func _third_party() -> void:
 			_body.add_child(ProfileUi.eyebrow(licence_name, AppTheme.MUTED))
 			_body.add_child(ProfileUi.wrap(str(texts[licence_name]), 11, AppTheme.MUTED)))
 	_body.add_child(more)
+
+
+## "a, b and c".
+static func _listed(names: Array) -> String:
+	return names[0] if names.size() == 1 else ", ".join(names.slice(0, -1)) + " and " + str(names.back())
 
 
 ## The music themes' tracks (Settings > Music), each theme on its own line with the credit its

@@ -13,6 +13,7 @@ extends Node3D
 signal move_requested(piece_id: String, from: Vector2i, to: Vector2i)
 signal setup_changed
 signal hover_changed(piece: Piece3D)
+signal piece_selected(piece: Piece3D)  ## The player picked up one of their pieces (Audio: the sound pack's "select").
 signal clash_impact(strength: float)
 signal desync_detected
 signal animations_idle
@@ -695,6 +696,7 @@ func _select(piece: Piece3D) -> void:
 	piece.lift()
 	_targets = _targets_for(piece)
 	_refresh_markers()
+	piece_selected.emit(piece)
 
 
 func _clear_selection() -> void:

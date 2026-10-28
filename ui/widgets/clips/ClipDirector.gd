@@ -47,6 +47,9 @@ func _init(cut_in: ClashCutIn, style_slug: String, winner_box: Control, loser_bo
 func run() -> void:
 	var act := ClipStyles.act_of(style)
 	var sound := ClipStyles.sound_of(style)
+	var audio := ci.get_node_or_null("/root/Audio")
+	if style == ClipStyles.CLASSIC and audio and audio.has_method("event_sound"):
+		sound = str(audio.call("event_sound", "hit"))  # The free clip's hit follows the player's sound pack.
 	at(maxf(0.0, HIT - ClipStyles.lead_of(style)), _play_sound.bind(sound))
 	if ClipStyles.charge_of(style) != "":
 		_play_sound(ClipStyles.charge_of(style), -4.0)

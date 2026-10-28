@@ -2,8 +2,9 @@ extends "res://tests/ModalShots.gd"
 ## Every interface theme (UiThemes) on the screens players see most, with fake data and no server,
 ## for checking that each theme's fonts fit (landscape phones above all): the title, login with
 ## Continue with Google, home, the daily reward, Play vs AI and its options, the shop's grid and an
-## item sheet, My Board, Settings, the match HUD in setup and in play (powerup hand), the taunt
-## menu, a confirm dialog and game over. Needs a real renderer:
+## item sheet, My Board, Settings, the match HUD in setup (online with its clock: arranging, the last
+## seconds, ready and waiting) and in play (powerup hand), the taunt menu, a confirm dialog and game
+## over. Needs a real renderer:
 ##   godot --path . --rendering-driver opengl3 --resolution 844x390 res://tests/ThemeSweepShots.tscn -- --out=<dir> --device=phone_landscape
 ## Shots go to <out>/<theme>/<NN_screen>.png. --themes=a,b picks themes; --only=<shot prefix>
 ## renders a subset; --size=WxH resizes the window first (for headless audits at other phone sizes).
@@ -129,11 +130,17 @@ func _sweep(ui: UIRoot) -> void:
 		await _match(ui)
 
 
-## A practice match with the player's powerup hand: setup, play, the taunt menu, leaving and the end.
+## An online setup with its clock (arranging, the last seconds, ready and waiting), then a practice
+## match with the player's powerup hand: setup, play, the taunt menu, leaving and the end.
 func _match(ui: UIRoot) -> void:
 	ui.show_screen("dashboard")
 	await frames(3)
 	ui.close_dialog()
+	for shot: Array in [["11a_setup_clock", 55.0, false], ["11b_setup_clock_urgent", 8.0, false], ["11c_setup_waiting", 23.0, true]]:
+		if _wanted(shot[0]):
+			await _online_setup(shot[1], shot[2])
+			await _snap(shot[0], 1.0)
+	GameSession.leave()
 	GameSession.start_practice(SalpakanAI.Difficulty.EASY, PowerupLibrary.MODE_SELECT)
 	await frames(12)
 	ui.close_dialog()  # Anything the match opens with.
@@ -158,6 +165,28 @@ func _match(ui: UIRoot) -> void:
 	ui.close_dialog()
 	GameSession.leave()
 	ui.back_to_menu()
+	await frames(3)
+
+
+## An online match in setup as the server's view leaves it, its clock `left` seconds from running out;
+## `ready`: the player's army is in and they wait for the opponent.
+func _online_setup(left: float, ready: bool) -> void:
+	var now_ms := int(Time.get_unix_time_from_system() * 1000.0)
+	var pieces: Array = []
+	if ready:
+		var formation := Ranks.random_formation(Ranks.WHITE)
+		for i in formation.size():
+			pieces.append({"id": "mine_%d" % i, "side": "white", "rank": formation[i]["rank"], "x": formation[i]["x"], "y": formation[i]["y"]})
+	GameSession.leave()
+	GameSession.kind = GameSession.Kind.ONLINE
+	GameSession.call("_load_view", {
+		"id": 900 + int(left), "status": "setup", "your_side": "white", "turn": null, "move_number": 0, "version": 3,
+		"players": {"white": {"id": ME, "username": "kapitan", "rank_tier": 5},
+			"black": {"id": 99, "username": "maria_clara", "rank_tier": 6}},
+		"pieces": pieces, "setup_ready": {"white": ready, "black": false}, "powerup_mode": "select",
+		"timer": {"turn": null, "deadline_ms": null, "seconds": null, "paused": false, "setup_deadline_ms": now_ms + int(left * 1000.0),
+			"setup_seconds": 90, "server_time_ms": now_ms},
+	})
 	await frames(3)
 
 

@@ -258,8 +258,11 @@ func season_of(category: String, slug: String) -> String:
 
 
 ## Whether an item can be bought today. Seasonal items sell only during their occasion; the server
-## decides (`available` in /api/shop/items), and offline the yearly window in Seasons does.
+## decides (`available` in /api/shop/items), and offline the yearly window in Seasons does. Retired
+## items (CosmeticCatalog.is_retired) are never sold again.
 func available(category: String, slug: String) -> bool:
+	if CosmeticCatalog.is_retired(category, slug):
+		return false
 	var server: Dictionary = shop_info(category, slug)
 	if server.has("available") and server["available"] != null:
 		return bool(server["available"])

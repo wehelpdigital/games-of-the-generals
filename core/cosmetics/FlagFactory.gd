@@ -145,7 +145,7 @@ static func random_design(form := "flag") -> Dictionary:
 	while d["color2"] == d["color"]:
 		d["color2"] = PALETTE.pick_random()
 	if form == "country":
-		d["country"] = CountryFlags.codes().pick_random()
+		d["country"] = CountryFlags.codes().filter(CountryFlags.is_sold).pick_random()
 	return d
 
 

@@ -64,8 +64,9 @@ const PREMIUM_CATEGORIES := ["arena", "board", "chip", "ambience", "finale", "en
 const MIN_CENTS := 100
 const MAX_CENTS := 500
 ## Free starter items every player owns besides the defaults (Loadout.DEFAULTS); the server's
-## config('admin.default_items') lists the same.
-const STARTER := {"taunt": ["cream_pie", "egg", "banana_peel"]}
+## config('admin.default_items') lists the same. The Philippine Flag is free for everyone: the
+## Philippine flag may not be sold on merchandise (RA 8491).
+const STARTER := {"taunt": ["cream_pie", "egg", "banana_peel"], "topper": ["topper_flag_philippines"]}
 
 static var _cache: Dictionary = {}
 
@@ -130,6 +131,12 @@ static func collection_of(category: String, slug: String) -> String:
 ## The basic items: each category's default and the starter items. Free and owned by everyone.
 static func is_free(category: String, slug: String) -> bool:
 	return slug == Loadout.DEFAULTS.get(category) or (STARTER.get(category, []) as Array).has(slug)
+
+
+## Items no longer sold ("retired": true, e.g. the country flags with religious writing): the shop
+## hides them and the server refuses orders, but players who own one keep it and can still use it.
+static func is_retired(category: String, slug: String) -> bool:
+	return bool(info(category, slug).get("retired", false))
 
 
 ## The catalogue price in US cents (0 for the basic items). See RARITY_CENTS.

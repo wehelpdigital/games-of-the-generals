@@ -96,6 +96,8 @@ def main():
     items = []
     for category, block in sorted(catalog.items()):
         for slug, info in sorted(block["items"].items()):
+            if info.get("retired"):
+                continue  # No longer sold (owners keep it): no store product.
             cents = int(info.get("price_cents", 0))
             server = slug if category in GLOBAL_SLUG_CATEGORIES or category == "bundle" else f"{category}.{slug}"
             items.append({"category": category, "category_label": block.get("label", category), "slug": slug,

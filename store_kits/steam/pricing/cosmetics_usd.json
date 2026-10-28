@@ -98,6 +98,15 @@
   },
   {
    "category": "ambience",
+   "slug": "ambience_bazaar_lamps",
+   "server_slug": "ambience.ambience_bazaar_lamps",
+   "name": "Bazaar Lamps",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
    "slug": "ambience_birds",
    "server_slug": "ambience.ambience_birds",
    "name": "Bird Flock",
@@ -143,12 +152,39 @@
   },
   {
    "category": "ambience",
+   "slug": "ambience_cafe_lights",
+   "server_slug": "ambience.ambience_cafe_lights",
+   "name": "Café Lights",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_camel_caravan",
+   "server_slug": "ambience.ambience_camel_caravan",
+   "name": "Camel Caravan",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
    "slug": "ambience_candy_rain",
    "server_slug": "ambience.ambience_candy_rain",
    "name": "Candy Rain",
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_carnaval_plumes",
+   "server_slug": "ambience.ambience_carnaval_plumes",
+   "name": "Feather Rain",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "ambience",
@@ -179,6 +215,15 @@
   },
   {
    "category": "ambience",
+   "slug": "ambience_colectivos",
+   "server_slug": "ambience.ambience_colectivos",
+   "name": "Colectivos",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
    "slug": "ambience_confetti",
    "server_slug": "ambience.ambience_confetti",
    "name": "Confetti Rain",
@@ -197,12 +242,39 @@
   },
   {
    "category": "ambience",
+   "slug": "ambience_cottage_garden",
+   "server_slug": "ambience.ambience_cottage_garden",
+   "name": "Cottage Garden",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
    "slug": "ambience_dandelions",
    "server_slug": "ambience.ambience_dandelions",
    "name": "Dandelion Seeds",
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_danfo_dash",
+   "server_slug": "ambience.ambience_danfo_dash",
+   "name": "Danfo Dash",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_diya_lights",
+   "server_slug": "ambience.ambience_diya_lights",
+   "name": "Diya Lights",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "ambience",
@@ -221,6 +293,15 @@
    "rarity": "legendary",
    "price_cents": 500,
    "steam_item": 5
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_feria_lanterns",
+   "server_slug": "ambience.ambience_feria_lanterns",
+   "name": "Feria Lanterns",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "ambience",
@@ -251,9 +332,45 @@
   },
   {
    "category": "ambience",
+   "slug": "ambience_frangipani",
+   "server_slug": "ambience.ambience_frangipani",
+   "name": "Frangipani",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_gelada_troop",
+   "server_slug": "ambience.ambience_gelada_troop",
+   "name": "Gelada Troop",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
    "slug": "ambience_ghosts",
    "server_slug": "ambience.ambience_ghosts",
    "name": "Friendly Ghosts",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_gondola_glide",
+   "server_slug": "ambience.ambience_gondola_glide",
+   "name": "Gondola Glide",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_guinea_fowl",
+   "server_slug": "ambience.ambience_guinea_fowl",
+   "name": "Guinea Fowl Run",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -272,6 +389,15 @@
    "slug": "ambience_haunted_night",
    "server_slug": "ambience.ambience_haunted_night",
    "name": "Haunted Night",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_hayride",
+   "server_slug": "ambience.ambience_hayride",
+   "name": "Hayride",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -314,6 +440,15 @@
   },
   {
    "category": "ambience",
+   "slug": "ambience_hummingbirds",
+   "server_slug": "ambience.ambience_hummingbirds",
+   "name": "Hummingbirds",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
    "slug": "ambience_jeepney_traffic",
    "server_slug": "ambience.ambience_jeepney_traffic",
    "name": "Jeepney Traffic",
@@ -341,9 +476,63 @@
   },
   {
    "category": "ambience",
+   "slug": "ambience_kangaroo_hop",
+   "server_slug": "ambience.ambience_kangaroo_hop",
+   "name": "Kangaroo Hop",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_kiwi_trot",
+   "server_slug": "ambience.ambience_kiwi_trot",
+   "name": "Kiwi Trot",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_krathong_glow",
+   "server_slug": "ambience.ambience_krathong_glow",
+   "name": "Krathong Glow",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_lantern_town",
+   "server_slug": "ambience.ambience_lantern_town",
+   "name": "Pole Lanterns",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
    "slug": "ambience_laser_horizon",
    "server_slug": "ambience.ambience_laser_horizon",
    "name": "Laser Horizon",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_lemur_leap",
+   "server_slug": "ambience.ambience_lemur_leap",
+   "name": "Lemur Leap",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_llama_trek",
+   "server_slug": "ambience.ambience_llama_trek",
+   "name": "Llama Trek",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -368,6 +557,24 @@
   },
   {
    "category": "ambience",
+   "slug": "ambience_market_donkeys",
+   "server_slug": "ambience.ambience_market_donkeys",
+   "name": "Market Donkeys",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_meerkat_watch",
+   "server_slug": "ambience.ambience_meerkat_watch",
+   "name": "Meerkat Watch",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
    "slug": "ambience_meteors",
    "server_slug": "ambience.ambience_meteors",
    "name": "Meteor Shower",
@@ -386,9 +593,36 @@
   },
   {
    "category": "ambience",
+   "slug": "ambience_moose_wander",
+   "server_slug": "ambience.ambience_moose_wander",
+   "name": "Moose Wander",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
    "slug": "ambience_neon_drones",
    "server_slug": "ambience.ambience_neon_drones",
    "name": "Drone Patrol",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_papel_picado",
+   "server_slug": "ambience.ambience_papel_picado",
+   "name": "Papel Picado",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_paper_cranes",
+   "server_slug": "ambience.ambience_paper_cranes",
+   "name": "Crane Flight",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -446,6 +680,15 @@
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_plum_snow",
+   "server_slug": "ambience.ambience_plum_snow",
+   "name": "Plum Snow",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "ambience",
@@ -521,6 +764,15 @@
   },
   {
    "category": "ambience",
+   "slug": "ambience_sea_turtles",
+   "server_slug": "ambience.ambience_sea_turtles",
+   "name": "Sea Turtles",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
    "slug": "ambience_searchlights",
    "server_slug": "ambience.ambience_searchlights",
    "name": "Hangar Searchlights",
@@ -536,6 +788,24 @@
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_sheep_stroll",
+   "server_slug": "ambience.ambience_sheep_stroll",
+   "name": "Sheep Stroll",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_silk_lanterns",
+   "server_slug": "ambience.ambience_silk_lanterns",
+   "name": "Silk Lights",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "ambience",
@@ -638,6 +908,24 @@
   },
   {
    "category": "ambience",
+   "slug": "ambience_toy_railway",
+   "server_slug": "ambience.ambience_toy_railway",
+   "name": "Toy Railway",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_troika_bells",
+   "server_slug": "ambience.ambience_troika_bells",
+   "name": "Troika Bells",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
    "slug": "ambience_tumbleweeds",
    "server_slug": "ambience.ambience_tumbleweeds",
    "name": "Tumbleweed Breeze",
@@ -683,6 +971,15 @@
   },
   {
    "category": "ambience",
+   "slug": "ambience_wau_kites",
+   "server_slug": "ambience.ambience_wau_kites",
+   "name": "Wau Kites",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
    "slug": "ambience_wave_spray",
    "server_slug": "ambience.ambience_wave_spray",
    "name": "Wave Spray",
@@ -692,9 +989,27 @@
   },
   {
    "category": "ambience",
+   "slug": "ambience_windmill_breeze",
+   "server_slug": "ambience.ambience_windmill_breeze",
+   "name": "Windmill Breeze",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
    "slug": "ambience_witch_flyby",
    "server_slug": "ambience.ambience_witch_flyby",
    "name": "Witch Fly-by",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "ambience",
+   "slug": "ambience_zebra_trot",
+   "server_slug": "ambience.ambience_zebra_trot",
+   "name": "Zebra Trot",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -710,6 +1025,33 @@
   },
   {
    "category": "arena",
+   "slug": "andean_terraces",
+   "server_slug": "arena.andean_terraces",
+   "name": "Andean Terraces",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
+   "slug": "azulejo_patio",
+   "server_slug": "arena.azulejo_patio",
+   "name": "Azulejo Patio",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
+   "slug": "balloon_valley",
+   "server_slug": "arena.balloon_valley",
+   "name": "Balloon Valley",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
    "slug": "bamboo_grove",
    "server_slug": "arena.bamboo_grove",
    "name": "Bamboo Grove",
@@ -719,12 +1061,57 @@
   },
   {
    "category": "arena",
+   "slug": "baobab_avenue",
+   "server_slug": "arena.baobab_avenue",
+   "name": "Baobab Avenue",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
+   "slug": "cafe_lavender",
+   "server_slug": "arena.cafe_lavender",
+   "name": "Café & Lavender",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
+   "slug": "canal_piazza",
+   "server_slug": "arena.canal_piazza",
+   "name": "Canal Piazza",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
    "slug": "candy_land",
    "server_slug": "arena.candy_land",
-   "name": "Candy Land",
+   "name": "Gumdrop Kingdom",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "arena",
+   "slug": "canoe_beach",
+   "server_slug": "arena.canoe_beach",
+   "name": "Canoe Beach",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
+   "slug": "carnaval_coast",
+   "server_slug": "arena.carnaval_coast",
+   "name": "Carnaval Coast",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
   },
   {
    "category": "arena",
@@ -773,6 +1160,15 @@
   },
   {
    "category": "arena",
+   "slug": "county_fair",
+   "server_slug": "arena.county_fair",
+   "name": "County Fair",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
    "slug": "deep_space",
    "server_slug": "arena.deep_space",
    "name": "Deep Space",
@@ -791,9 +1187,27 @@
   },
   {
    "category": "arena",
+   "slug": "dhow_creek",
+   "server_slug": "arena.dhow_creek",
+   "name": "Dhow Creek",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
    "slug": "diwata_forest",
    "server_slug": "arena.diwata_forest",
    "name": "Diwata Forest",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
+   "slug": "emerald_hills",
+   "server_slug": "arena.emerald_hills",
+   "name": "Emerald Hills",
    "rarity": "legendary",
    "price_cents": 500,
    "steam_item": 5
@@ -836,9 +1250,36 @@
   },
   {
    "category": "arena",
+   "slug": "geyser_valley",
+   "server_slug": "arena.geyser_valley",
+   "name": "Geyser Valley",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
+   "slug": "golden_spires",
+   "server_slug": "arena.golden_spires",
+   "name": "Golden Spires",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
    "slug": "great_wave_coast",
    "server_slug": "arena.great_wave_coast",
    "name": "Great Wave of Kanagawa",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
+   "slug": "hacienda_fiesta",
+   "server_slug": "arena.hacienda_fiesta",
+   "name": "Hacienda",
    "rarity": "legendary",
    "price_cents": 500,
    "steam_item": 5
@@ -851,6 +1292,15 @@
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
+  },
+  {
+   "category": "arena",
+   "slug": "hanok_palace",
+   "server_slug": "arena.hanok_palace",
+   "name": "Hanok Palace",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
   },
   {
    "category": "arena",
@@ -881,6 +1331,33 @@
   },
   {
    "category": "arena",
+   "slug": "highland_village",
+   "server_slug": "arena.highland_village",
+   "name": "Highland Hamlet",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
+   "slug": "island_gates",
+   "server_slug": "arena.island_gates",
+   "name": "Island Gates",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
+   "slug": "island_lagoon",
+   "server_slug": "arena.island_lagoon",
+   "name": "Island Lagoon",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
    "slug": "jungle_temple",
    "server_slug": "arena.jungle_temple",
    "name": "Jungle Temple",
@@ -893,6 +1370,24 @@
    "slug": "kaiju_city",
    "server_slug": "arena.kaiju_city",
    "name": "Kaiju City",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
+   "slug": "kampung_river",
+   "server_slug": "arena.kampung_river",
+   "name": "Kampung River",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
+   "slug": "lantern_river",
+   "server_slug": "arena.lantern_river",
+   "name": "Lantern River",
    "rarity": "legendary",
    "price_cents": 500,
    "steam_item": 5
@@ -917,6 +1412,24 @@
   },
   {
    "category": "arena",
+   "slug": "maple_lake",
+   "server_slug": "arena.maple_lake",
+   "name": "Maple Lake",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
+   "slug": "market_street",
+   "server_slug": "arena.market_street",
+   "name": "Market Street",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
    "slug": "midnight_rooftop",
    "server_slug": "arena.midnight_rooftop",
    "name": "Midnight Rooftop",
@@ -932,6 +1445,15 @@
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
+  },
+  {
+   "category": "arena",
+   "slug": "moon_gate_garden",
+   "server_slug": "arena.moon_gate_garden",
+   "name": "Moon Garden",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
   },
   {
    "category": "arena",
@@ -971,9 +1493,45 @@
   },
   {
    "category": "arena",
+   "slug": "onion_dome_square",
+   "server_slug": "arena.onion_dome_square",
+   "name": "Onion Domes",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
+   "slug": "outback_station",
+   "server_slug": "arena.outback_station",
+   "name": "Outback Station",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
+   "slug": "palace_courtyard",
+   "server_slug": "arena.palace_courtyard",
+   "name": "Palace Court",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
    "slug": "parol_festival",
    "server_slug": "arena.parol_festival",
    "name": "Parol Festival",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
+   "slug": "pastel_bay",
+   "server_slug": "arena.pastel_bay",
+   "name": "Pastel Bay",
    "rarity": "legendary",
    "price_cents": 500,
    "steam_item": 5
@@ -1016,6 +1574,15 @@
   },
   {
    "category": "arena",
+   "slug": "riad_courtyard",
+   "server_slug": "arena.riad_courtyard",
+   "name": "Riad Courtyard",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
    "slug": "rice_terraces",
    "server_slug": "arena.rice_terraces",
    "name": "Rice Terraces",
@@ -1049,6 +1616,15 @@
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
+  },
+  {
+   "category": "arena",
+   "slug": "safari_camp",
+   "server_slug": "arena.safari_camp",
+   "name": "Safari Camp",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
   },
   {
    "category": "arena",
@@ -1124,6 +1700,33 @@
   },
   {
    "category": "arena",
+   "slug": "tango_harbour",
+   "server_slug": "arena.tango_harbour",
+   "name": "Tango Harbour",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
+   "slug": "temple_hill",
+   "server_slug": "arena.temple_hill",
+   "name": "Temple Hill",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
+   "slug": "timber_square",
+   "server_slug": "arena.timber_square",
+   "name": "Timber Square",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
    "slug": "toy_room",
    "server_slug": "arena.toy_room",
    "name": "Toy Room",
@@ -1136,6 +1739,33 @@
    "slug": "treasure_vault",
    "server_slug": "arena.treasure_vault",
    "name": "Treasure Vault",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
+   "slug": "village_green",
+   "server_slug": "arena.village_green",
+   "name": "Village Green",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
+   "slug": "windmill_canal",
+   "server_slug": "arena.windmill_canal",
+   "name": "Windmill Canal",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "arena",
+   "slug": "winelands_farm",
+   "server_slug": "arena.winelands_farm",
+   "name": "Winelands Farm",
    "rarity": "legendary",
    "price_cents": 500,
    "steam_item": 5
@@ -1727,6 +2357,24 @@
   },
   {
    "category": "board",
+   "slug": "board_adire_squares",
+   "server_slug": "board_adire_squares",
+   "name": "Adire Squares",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
+   "slug": "board_aran_knit",
+   "server_slug": "board_aran_knit",
+   "name": "Aran Knit",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
    "slug": "board_arcade_carpet",
    "server_slug": "board_arcade_carpet",
    "name": "Arcade Carpet",
@@ -1736,9 +2384,27 @@
   },
   {
    "category": "board",
+   "slug": "board_atomic_formica",
+   "server_slug": "board_atomic_formica",
+   "name": "Atomic Formica",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
    "slug": "board_aurora",
    "server_slug": "board_aurora",
    "name": "Northern Lights",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
+   "slug": "board_autumn_maple",
+   "server_slug": "board_autumn_maple",
+   "name": "Autumn Maple",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -1772,12 +2438,48 @@
   },
   {
    "category": "board",
+   "slug": "board_baobab_tiles",
+   "server_slug": "board_baobab_tiles",
+   "name": "Baobab Tiles",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
+   "slug": "board_basket_lids",
+   "server_slug": "board_basket_lids",
+   "name": "Basket Lids",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
+   "slug": "board_block_print",
+   "server_slug": "board_block_print",
+   "name": "Block Print",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
    "slug": "board_blossom_path",
    "server_slug": "board_blossom_path",
    "name": "Blossom Path",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "board",
+   "slug": "board_blue_white",
+   "server_slug": "board_blue_white",
+   "name": "Blue & White",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "board",
@@ -1801,7 +2503,7 @@
    "category": "board",
    "slug": "board_candy",
    "server_slug": "board_candy",
-   "name": "Candy Land",
+   "name": "Sweet Squares",
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
@@ -1817,9 +2519,27 @@
   },
   {
    "category": "board",
+   "slug": "board_canoe_paint",
+   "server_slug": "board_canoe_paint",
+   "name": "Canoe Paint",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
    "slug": "board_capiz",
    "server_slug": "board_capiz",
    "name": "Capiz Windows",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
+   "slug": "board_carved_screen",
+   "server_slug": "board_carved_screen",
+   "name": "Carved Screen",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -1907,6 +2627,24 @@
   },
   {
    "category": "board",
+   "slug": "board_dancheong",
+   "server_slug": "board_dancheong",
+   "name": "Painted Eaves",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
+   "slug": "board_delft_tiles",
+   "server_slug": "board_delft_tiles",
+   "name": "Delft Tiles",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
    "slug": "board_fiesta",
    "server_slug": "board_fiesta",
    "name": "Fiesta",
@@ -1916,9 +2654,36 @@
   },
   {
    "category": "board",
+   "slug": "board_filete_scroll",
+   "server_slug": "board_filete_scroll",
+   "name": "Filete Scroll",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
    "slug": "board_fireworks",
    "server_slug": "board_fireworks",
    "name": "Fireworks Night",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
+   "slug": "board_folk_flowers",
+   "server_slug": "board_folk_flowers",
+   "name": "Folk Flowers",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
+   "slug": "board_football_pitch",
+   "server_slug": "board_football_pitch",
+   "name": "Football Pitch",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -1937,6 +2702,15 @@
    "slug": "board_grand_piano",
    "server_slug": "board_grand_piano",
    "name": "Grand Piano",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
+   "slug": "board_gzhel",
+   "server_slug": "board_gzhel",
+   "name": "Gzhel Porcelain",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -1979,6 +2753,15 @@
   },
   {
    "category": "board",
+   "slug": "board_highland_plaid",
+   "server_slug": "board_highland_plaid",
+   "name": "Highland Plaid",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
    "slug": "board_honeycomb",
    "server_slug": "board_honeycomb",
    "name": "Honeycomb",
@@ -1988,12 +2771,39 @@
   },
   {
    "category": "board",
+   "slug": "board_hot_springs",
+   "server_slug": "board_hot_springs",
+   "name": "Hot Springs",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
    "slug": "board_ice",
    "server_slug": "board_ice",
    "name": "Glacier Ice",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "board",
+   "slug": "board_island_blooms",
+   "server_slug": "board_island_blooms",
+   "name": "Island Blooms",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
+   "slug": "board_iznik",
+   "server_slug": "board_iznik",
+   "name": "Iznik Tiles",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "board",
@@ -2033,12 +2843,48 @@
   },
   {
    "category": "board",
+   "slug": "board_kanga_print",
+   "server_slug": "board_kanga_print",
+   "name": "Kanga Print",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
    "slug": "board_kapow",
    "server_slug": "board_kapow",
    "name": "Kapow Burst",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "board",
+   "slug": "board_kawung",
+   "server_slug": "board_kawung",
+   "name": "Kawung Batik",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
+   "slug": "board_lacquer_pearl",
+   "server_slug": "board_lacquer_pearl",
+   "name": "Pearl Lacquer",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
+   "slug": "board_lai_thai",
+   "server_slug": "board_lai_thai",
+   "name": "Gold Lacquer",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "board",
@@ -2051,12 +2897,30 @@
   },
   {
    "category": "board",
+   "slug": "board_llama_weave",
+   "server_slug": "board_llama_weave",
+   "name": "Llama Weave",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
    "slug": "board_lucky_coins",
    "server_slug": "board_lucky_coins",
    "name": "Lucky Coins",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "board",
+   "slug": "board_majolica",
+   "server_slug": "board_majolica",
+   "name": "Lemon Majolica",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "board",
@@ -2141,6 +3005,15 @@
   },
   {
    "category": "board",
+   "slug": "board_pastel_fretwork",
+   "server_slug": "board_pastel_fretwork",
+   "name": "Pastel Fretwork",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
    "slug": "board_pastel_ribbon",
    "server_slug": "board_pastel_ribbon",
    "name": "Pastel Sparkle",
@@ -2156,6 +3029,15 @@
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "board",
+   "slug": "board_protea_tiles",
+   "server_slug": "board_protea_tiles",
+   "name": "Protea Tiles",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "board",
@@ -2249,12 +3131,30 @@
   },
   {
    "category": "board",
+   "slug": "board_shrine_gate",
+   "server_slug": "board_shrine_gate",
+   "name": "Shrine Gate",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
    "slug": "board_snowflake",
    "server_slug": "board_snowflake",
    "name": "Snowflake Lace",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "board",
+   "slug": "board_songket",
+   "server_slug": "board_songket",
+   "name": "Songket",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "board",
@@ -2270,6 +3170,15 @@
    "slug": "board_stage_lights",
    "server_slug": "board_stage_lights",
    "name": "Stage Lights",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
+   "slug": "board_star_azulejo",
+   "server_slug": "board_star_azulejo",
+   "name": "Star Azulejos",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -2294,12 +3203,30 @@
   },
   {
    "category": "board",
+   "slug": "board_talavera",
+   "server_slug": "board_talavera",
+   "name": "Talavera Tiles",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
    "slug": "board_tatami_dojo",
    "server_slug": "board_tatami_dojo",
    "name": "Tatami Dojo",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "board",
+   "slug": "board_toile",
+   "server_slug": "board_toile",
+   "name": "Rose Toile",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "board",
@@ -2330,6 +3257,15 @@
   },
   {
    "category": "board",
+   "slug": "board_wattle_gum",
+   "server_slug": "board_wattle_gum",
+   "name": "Wattle & Gum",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "board",
    "slug": "board_woodblock_sea",
    "server_slug": "board_woodblock_sea",
    "name": "Woodblock Sea",
@@ -2345,6 +3281,15 @@
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
+  },
+  {
+   "category": "board",
+   "slug": "board_zellige_star",
+   "server_slug": "board_zellige_star",
+   "name": "Zellige Stars",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "bundle",
@@ -2735,12 +3680,345 @@
   },
   {
    "category": "bundle",
+   "slug": "fb_world_arabia",
+   "server_slug": "fb_world_arabia",
+   "name": "Golden Dunes",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_argentina",
+   "server_slug": "fb_world_argentina",
+   "name": "Port Tango",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_australia",
+   "server_slug": "fb_world_australia",
+   "name": "Red Dust Days",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_brazil",
+   "server_slug": "fb_world_brazil",
+   "name": "Beach Carnaval",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_canada",
+   "server_slug": "fb_world_canada",
+   "name": "Lakeside Lodge",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_caribbean",
+   "server_slug": "fb_world_caribbean",
+   "name": "Island Breeze",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_china",
+   "server_slug": "fb_world_china",
+   "name": "Spring Garden",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_ethiopia",
+   "server_slug": "fb_world_ethiopia",
+   "name": "Coffee Morning",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_france",
+   "server_slug": "fb_world_france",
+   "name": "Café Terrace",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_germany",
+   "server_slug": "fb_world_germany",
+   "name": "Timber Town",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_ghana",
+   "server_slug": "fb_world_ghana",
+   "name": "Beach Highlife",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_india",
+   "server_slug": "fb_world_india",
+   "name": "Festival of Lights",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_indonesia",
+   "server_slug": "fb_world_indonesia",
+   "name": "Island of Gates",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_ireland",
+   "server_slug": "fb_world_ireland",
+   "name": "Green Hills",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_italy",
+   "server_slug": "fb_world_italy",
+   "name": "Sunny Piazza",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_japan",
+   "server_slug": "fb_world_japan",
+   "name": "Shrine Path",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_kenya",
+   "server_slug": "fb_world_kenya",
+   "name": "Sunset Safari",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_korea",
+   "server_slug": "fb_world_korea",
+   "name": "Palace Autumn",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_madagascar",
+   "server_slug": "fb_world_madagascar",
+   "name": "Avenue Sunset",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_malaysia",
+   "server_slug": "fb_world_malaysia",
+   "name": "Kampung Breeze",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_mexico",
+   "server_slug": "fb_world_mexico",
+   "name": "Fiesta de Colores",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_morocco",
+   "server_slug": "fb_world_morocco",
+   "name": "Mint & Mosaic",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_netherlands",
+   "server_slug": "fb_world_netherlands",
+   "name": "Canal Spring",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_nigeria",
+   "server_slug": "fb_world_nigeria",
+   "name": "Market Day",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_nz",
+   "server_slug": "fb_world_nz",
+   "name": "Fern Valley",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_peru",
+   "server_slug": "fb_world_peru",
+   "name": "Highland Market",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_polynesia",
+   "server_slug": "fb_world_polynesia",
+   "name": "Lagoon Isle",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_russia",
+   "server_slug": "fb_world_russia",
+   "name": "Winter Fairytale",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_south_africa",
+   "server_slug": "fb_world_south_africa",
+   "name": "Cape Sunshine",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_spain",
+   "server_slug": "fb_world_spain",
+   "name": "Orange Patio",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_thailand",
+   "server_slug": "fb_world_thailand",
+   "name": "Lantern Night",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_turkey",
+   "server_slug": "fb_world_turkey",
+   "name": "Bazaar Dawn",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_uk",
+   "server_slug": "fb_world_uk",
+   "name": "Garden Party",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_usa",
+   "server_slug": "fb_world_usa",
+   "name": "Summer Fair",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
+   "slug": "fb_world_vietnam",
+   "server_slug": "fb_world_vietnam",
+   "name": "River Lights",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "bundle",
    "slug": "fb_zombie_outbreak",
    "server_slug": "fb_zombie_outbreak",
    "name": "Last Town Standing",
    "rarity": "legendary",
    "price_cents": 500,
    "steam_item": 5
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_aloe_spots",
+   "server_slug": "pieces_aloe_spots",
+   "name": "Aloe Leaf",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_alpaca_fleece",
+   "server_slug": "pieces_alpaca_fleece",
+   "name": "Alpaca Fleece",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "chip",
@@ -2771,9 +4049,27 @@
   },
   {
    "category": "chip",
+   "slug": "pieces_aso_oke",
+   "server_slug": "pieces_aso_oke",
+   "name": "Aso Oke",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
    "slug": "pieces_barong",
    "server_slug": "pieces_barong",
    "name": "Barong Piña",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_batik_sogan",
+   "server_slug": "pieces_batik_sogan",
+   "name": "Batik Brown",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -2789,6 +4085,33 @@
   },
   {
    "category": "chip",
+   "slug": "pieces_benjarong",
+   "server_slug": "pieces_benjarong",
+   "name": "Benjarong",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_blue_denim",
+   "server_slug": "pieces_blue_denim",
+   "name": "Blue Denim",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_bone_china",
+   "server_slug": "pieces_bone_china",
+   "name": "Bone China",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
    "slug": "pieces_brass_gold",
    "server_slug": "pieces_brass_gold",
    "name": "Polished Brass/Gold",
@@ -2801,6 +4124,15 @@
    "slug": "pieces_brass_walnut",
    "server_slug": "pieces_brass_walnut",
    "name": "Brass & Walnut",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_bunga_raya",
+   "server_slug": "pieces_bunga_raya",
+   "name": "Bunga Raya",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -2852,9 +4184,45 @@
   },
   {
    "category": "chip",
+   "slug": "pieces_carnaval_plumes",
+   "server_slug": "pieces_carnaval_plumes",
+   "name": "Plumes",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_celadon",
+   "server_slug": "pieces_celadon",
+   "name": "Celadon Cranes",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_chameleon_skin",
+   "server_slug": "pieces_chameleon_skin",
+   "name": "Chameleon Skin",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
    "slug": "pieces_champagne",
    "server_slug": "pieces_champagne",
    "name": "Champagne Toast",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_chip_carving",
+   "server_slug": "pieces_chip_carving",
+   "name": "Chip Carving",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -2870,12 +4238,30 @@
   },
   {
    "category": "chip",
+   "slug": "pieces_cinnabar",
+   "server_slug": "pieces_cinnabar",
+   "name": "Cinnabar",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
    "slug": "pieces_circuit",
    "server_slug": "pieces_circuit",
    "name": "Circuit Chip",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_coffee_beans",
+   "server_slug": "pieces_coffee_beans",
+   "name": "Coffee Beans",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "chip",
@@ -2966,6 +4352,24 @@
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_green_marble",
+   "server_slug": "pieces_green_marble",
+   "name": "Green Marble",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_hammered_copper",
+   "server_slug": "pieces_hammered_copper",
+   "name": "Beaten Copper",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "chip",
@@ -3086,6 +4490,33 @@
   },
   {
    "category": "chip",
+   "slug": "pieces_khokhloma",
+   "server_slug": "pieces_khokhloma",
+   "name": "Khokhloma Gold",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_kintsugi",
+   "server_slug": "pieces_kintsugi",
+   "name": "Kintsugi",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_kiwifruit",
+   "server_slug": "pieces_kiwifruit",
+   "name": "Kiwifruit",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
    "slug": "pieces_knights_steel",
    "server_slug": "pieces_knights_steel",
    "name": "Knight's Steel",
@@ -3115,7 +4546,7 @@
    "category": "chip",
    "slug": "pieces_lava_lamp",
    "server_slug": "pieces_lava_lamp",
-   "name": "Lava Lamp",
+   "name": "Groovy Lamp",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -3131,12 +4562,39 @@
   },
   {
    "category": "chip",
+   "slug": "pieces_lumber_check",
+   "server_slug": "pieces_lumber_check",
+   "name": "Lumber Check",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
    "slug": "pieces_marble_laurel",
    "server_slug": "pieces_marble_laurel",
    "name": "Marble & Laurel",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_marigold",
+   "server_slug": "pieces_marigold",
+   "name": "Cempasúchil",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_mirror_work",
+   "server_slug": "pieces_mirror_work",
+   "name": "Mirror Work",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "chip",
@@ -3164,6 +4622,15 @@
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_mosaic_glaze",
+   "server_slug": "pieces_mosaic_glaze",
+   "name": "Mosaic Glaze",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "chip",
@@ -3203,6 +4670,24 @@
   },
   {
    "category": "chip",
+   "slug": "pieces_opal",
+   "server_slug": "pieces_opal",
+   "name": "Opal",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_painted_tin",
+   "server_slug": "pieces_painted_tin",
+   "name": "Painted Tin",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
    "slug": "pieces_pastel_easter",
    "server_slug": "pieces_pastel_easter",
    "name": "Painted Eggs",
@@ -3230,9 +4715,36 @@
   },
   {
    "category": "chip",
+   "slug": "pieces_pearl_nacre",
+   "server_slug": "pieces_pearl_nacre",
+   "name": "Pearl Nacre",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
    "slug": "pieces_pharaoh",
    "server_slug": "pieces_pharaoh",
    "name": "Pharaoh Gold",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_pink_conch",
+   "server_slug": "pieces_pink_conch",
+   "name": "Pink Conch",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_provence_print",
+   "server_slug": "pieces_provence_print",
+   "name": "Provence Print",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -3302,6 +4814,24 @@
   },
   {
    "category": "chip",
+   "slug": "pieces_silk_lantern",
+   "server_slug": "pieces_silk_lantern",
+   "name": "Silk Glow",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_silk_shawl",
+   "server_slug": "pieces_silk_shawl",
+   "name": "Silk Shawl",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
    "slug": "pieces_sprinkles",
    "server_slug": "pieces_sprinkles",
    "name": "Sprinkle Donut",
@@ -3338,6 +4868,24 @@
   },
   {
    "category": "chip",
+   "slug": "pieces_strip_weave",
+   "server_slug": "pieces_strip_weave",
+   "name": "Strip Weave",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_stroopwafel",
+   "server_slug": "pieces_stroopwafel",
+   "name": "Stroopwafels",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
    "slug": "pieces_sweetheart",
    "server_slug": "pieces_sweetheart",
    "name": "Sweethearts",
@@ -3365,6 +4913,15 @@
   },
   {
    "category": "chip",
+   "slug": "pieces_turtle_shell",
+   "server_slug": "pieces_turtle_shell",
+   "name": "Turtle Shell",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
    "slug": "pieces_undead",
    "server_slug": "pieces_undead",
    "name": "Undead",
@@ -3374,12 +4931,30 @@
   },
   {
    "category": "chip",
+   "slug": "pieces_venetian_glass",
+   "server_slug": "pieces_venetian_glass",
+   "name": "Venetian Glass",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "chip",
    "slug": "pieces_woodblock",
    "server_slug": "pieces_woodblock",
    "name": "Woodblock Print",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "chip",
+   "slug": "pieces_zebra_stripes",
+   "server_slug": "pieces_zebra_stripes",
+   "name": "Zebra Stripes",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "clip",
@@ -4094,6 +5669,24 @@
   },
   {
    "category": "decor",
+   "slug": "decor_acai_bowl",
+   "server_slug": "decor.decor_acai_bowl",
+   "name": "Açaí Bowl",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_accordion",
+   "server_slug": "decor.decor_accordion",
+   "name": "Accordion",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
    "slug": "decor_alarm_clock",
    "server_slug": "decor.decor_alarm_clock",
    "name": "Alarm Clock",
@@ -4121,6 +5714,15 @@
   },
   {
    "category": "decor",
+   "slug": "decor_asado_grill",
+   "server_slug": "decor.decor_asado_grill",
+   "name": "Asado Grill",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
    "slug": "decor_astronaut",
    "server_slug": "decor.decor_astronaut",
    "name": "Astronaut Figure",
@@ -4136,6 +5738,24 @@
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
+  },
+  {
+   "category": "decor",
+   "slug": "decor_balalaika",
+   "server_slug": "decor.decor_balalaika",
+   "name": "Balalaika",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_banana_split",
+   "server_slug": "decor.decor_banana_split",
+   "name": "Banana Split",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
   },
   {
    "category": "decor",
@@ -4166,6 +5786,15 @@
   },
   {
    "category": "decor",
+   "slug": "decor_benjarong_bowl",
+   "server_slug": "decor.decor_benjarong_bowl",
+   "name": "Benjarong Bowl",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
    "slug": "decor_bilao_kakanin",
    "server_slug": "decor.decor_bilao_kakanin",
    "name": "Bilao of Kakanin",
@@ -4190,6 +5819,24 @@
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
+  },
+  {
+   "category": "decor",
+   "slug": "decor_bodhran",
+   "server_slug": "decor.decor_bodhran",
+   "name": "Bodhrán",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_bonang",
+   "server_slug": "decor.decor_bonang",
+   "name": "Bonang",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
   },
   {
    "category": "decor",
@@ -4241,6 +5888,15 @@
    "slug": "decor_buko_juice",
    "server_slug": "decor.decor_buko_juice",
    "name": "Buko Juice",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_burger_fries",
+   "server_slug": "decor.decor_burger_fries",
+   "name": "Burger & Fries",
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
@@ -4301,6 +5957,42 @@
   },
   {
    "category": "decor",
+   "slug": "decor_chai_mandazi",
+   "server_slug": "decor.decor_chai_mandazi",
+   "name": "Chai & Mandazi",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_chai_set",
+   "server_slug": "decor.decor_chai_set",
+   "name": "Chai Set",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_cheese_wheels",
+   "server_slug": "decor.decor_cheese_wheels",
+   "name": "Cheese Wheels",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_cherry_cake",
+   "server_slug": "decor.decor_cherry_cake",
+   "name": "Cherry Cake",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
    "slug": "decor_chess_clock",
    "server_slug": "decor.decor_chess_clock",
    "name": "Chess Clock",
@@ -4310,12 +6002,48 @@
   },
   {
    "category": "decor",
+   "slug": "decor_chicha_morada",
+   "server_slug": "decor.decor_chicha_morada",
+   "name": "Chicha Morada",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_churros",
+   "server_slug": "decor.decor_churros",
+   "name": "Churros",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
    "slug": "decor_cocoa_mug",
    "server_slug": "decor.decor_cocoa_mug",
    "name": "Cocoa with Marshmallows",
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_coconut_water",
+   "server_slug": "decor.decor_coconut_water",
+   "name": "Coconut Water",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_coffee_ceremony",
+   "server_slug": "decor.decor_coffee_ceremony",
+   "name": "Coffee Ceremony",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
   },
   {
    "category": "decor",
@@ -4382,6 +6110,15 @@
   },
   {
    "category": "decor",
+   "slug": "decor_croissants",
+   "server_slug": "decor.decor_croissants",
+   "name": "Croissants",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
    "slug": "decor_crystal_cluster",
    "server_slug": "decor.decor_crystal_cluster",
    "name": "Crystal Cluster",
@@ -4394,6 +6131,24 @@
    "slug": "decor_cupcake_stand",
    "server_slug": "decor.decor_cupcake_stand",
    "name": "Cupcake Stand",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_dallah_dates",
+   "server_slug": "decor.decor_dallah_dates",
+   "name": "Dallah & Dates",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_delft_vase",
+   "server_slug": "decor.decor_delft_vase",
+   "name": "Delft Vase",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -4427,6 +6182,24 @@
   },
   {
    "category": "decor",
+   "slug": "decor_dim_sum",
+   "server_slug": "decor.decor_dim_sum",
+   "name": "Dim Sum Basket",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_dolsot_bowl",
+   "server_slug": "decor.decor_dolsot_bowl",
+   "name": "Bibimbap",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
    "slug": "decor_donut_box",
    "server_slug": "decor.decor_donut_box",
    "name": "Box of Donuts",
@@ -4442,6 +6215,15 @@
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_espresso_set",
+   "server_slug": "decor.decor_espresso_set",
+   "name": "Espresso Set",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
   },
   {
    "category": "decor",
@@ -4472,12 +6254,39 @@
   },
   {
    "category": "decor",
+   "slug": "decor_fish_chips",
+   "server_slug": "decor.decor_fish_chips",
+   "name": "Fish & Chips",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
    "slug": "decor_flag_cup",
    "server_slug": "decor.decor_flag_cup",
    "name": "Kalayaan Flag Cup",
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_flower_lei",
+   "server_slug": "decor.decor_flower_lei",
+   "name": "Flower Lei",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_fresh_pasta",
+   "server_slug": "decor.decor_fresh_pasta",
+   "name": "Fresh Pasta",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
   },
   {
    "category": "decor",
@@ -4490,9 +6299,36 @@
   },
   {
    "category": "decor",
+   "slug": "decor_fufu_soup",
+   "server_slug": "decor.decor_fufu_soup",
+   "name": "Fufu & Soup",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_gaiwan_tea",
+   "server_slug": "decor.decor_gaiwan_tea",
+   "name": "Gaiwan Tea Set",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
    "slug": "decor_game_console",
    "server_slug": "decor.decor_game_console",
    "name": "Retro Console",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_garden_gnome",
+   "server_slug": "decor.decor_garden_gnome",
+   "name": "Garden Gnome",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -4544,6 +6380,15 @@
   },
   {
    "category": "decor",
+   "slug": "decor_green_mussels",
+   "server_slug": "decor.decor_green_mussels",
+   "name": "Green Mussels",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
    "slug": "decor_halo_halo",
    "server_slug": "decor.decor_halo_halo",
    "name": "Halo-Halo",
@@ -4556,6 +6401,15 @@
    "slug": "decor_hamster_wheel",
    "server_slug": "decor.decor_hamster_wheel",
    "name": "Hamster Wheel",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_hand_fan",
+   "server_slug": "decor.decor_hand_fan",
+   "name": "Silk Fan",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -4598,12 +6452,30 @@
   },
   {
    "category": "decor",
+   "slug": "decor_hokey_pokey",
+   "server_slug": "decor.decor_hokey_pokey",
+   "name": "Hokey Pokey",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
    "slug": "decor_hourglass",
    "server_slug": "decor.decor_hourglass",
    "name": "Hourglass",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_injera_platter",
+   "server_slug": "decor.decor_injera_platter",
+   "name": "Injera Platter",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
   },
   {
    "category": "decor",
@@ -4634,6 +6506,15 @@
   },
   {
    "category": "decor",
+   "slug": "decor_jollof_pot",
+   "server_slug": "decor.decor_jollof_pot",
+   "name": "Jollof Pot",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
    "slug": "decor_kabuto_stand",
    "server_slug": "decor.decor_kabuto_stand",
    "name": "Helmet Stand",
@@ -4649,6 +6530,42 @@
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
+  },
+  {
+   "category": "decor",
+   "slug": "decor_kelewele",
+   "server_slug": "decor.decor_kelewele",
+   "name": "Kelewele",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_koeksisters",
+   "server_slug": "decor.decor_koeksisters",
+   "name": "Koeksisters",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_lacquer_box",
+   "server_slug": "decor.decor_lacquer_box",
+   "name": "Lacquer Box",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_lamingtons",
+   "server_slug": "decor.decor_lamingtons",
+   "name": "Lamingtons",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
   },
   {
    "category": "decor",
@@ -4688,9 +6605,36 @@
   },
   {
    "category": "decor",
+   "slug": "decor_lychee_bowl",
+   "server_slug": "decor.decor_lychee_bowl",
+   "name": "Lychee Bowl",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
    "slug": "decor_magnifier",
    "server_slug": "decor.decor_magnifier",
    "name": "Magnifying Glass",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_mango_sticky_rice",
+   "server_slug": "decor.decor_mango_sticky_rice",
+   "name": "Mango Rice",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_maple_syrup",
+   "server_slug": "decor.decor_maple_syrup",
+   "name": "Maple Syrup",
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
@@ -4703,6 +6647,24 @@
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_matcha_set",
+   "server_slug": "decor.decor_matcha_set",
+   "name": "Matcha Set",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_mate_gourd",
+   "server_slug": "decor.decor_mate_gourd",
+   "name": "Mate Gourd",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
   },
   {
    "category": "decor",
@@ -4751,9 +6713,45 @@
   },
   {
    "category": "decor",
+   "slug": "decor_mint_tea_tray",
+   "server_slug": "decor.decor_mint_tea_tray",
+   "name": "Mint Tea Tray",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_mithai_box",
+   "server_slug": "decor.decor_mithai_box",
+   "name": "Box of Sweets",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_molcajete",
+   "server_slug": "decor.decor_molcajete",
+   "name": "Molcajete",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
    "slug": "decor_mushroom_log",
    "server_slug": "decor.decor_mushroom_log",
    "name": "Mushroom Log",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_nanaimo_bars",
+   "server_slug": "decor.decor_nanaimo_bars",
+   "name": "Nanaimo Bars",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -4832,6 +6830,24 @@
   },
   {
    "category": "decor",
+   "slug": "decor_paella_pan",
+   "server_slug": "decor.decor_paella_pan",
+   "name": "Paella Pan",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_pandeiro",
+   "server_slug": "decor.decor_pandeiro",
+   "name": "Pandeiro",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
    "slug": "decor_pandesal_basket",
    "server_slug": "decor.decor_pandesal_basket",
    "name": "Pandesal Basket",
@@ -4859,6 +6875,15 @@
   },
   {
    "category": "decor",
+   "slug": "decor_pavlova",
+   "server_slug": "decor.decor_pavlova",
+   "name": "Pavlova",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
    "slug": "decor_pencil_cup",
    "server_slug": "decor.decor_pencil_cup",
    "name": "Pencil Cup",
@@ -4871,6 +6896,24 @@
    "slug": "decor_periscope",
    "server_slug": "decor.decor_periscope",
    "name": "Periscope",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_phin_coffee",
+   "server_slug": "decor.decor_phin_coffee",
+   "name": "Phin Coffee",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_picarones",
+   "server_slug": "decor.decor_picarones",
+   "name": "Picarones",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -4907,6 +6950,15 @@
    "slug": "decor_pizza_box",
    "server_slug": "decor.decor_pizza_box",
    "name": "Pizza Night",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_poke_bowl",
+   "server_slug": "decor.decor_poke_bowl",
+   "name": "Poke Bowl",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -5003,6 +7055,15 @@
   },
   {
    "category": "decor",
+   "slug": "decor_rooibos_rusks",
+   "server_slug": "decor.decor_rooibos_rusks",
+   "name": "Rooibos & Rusks",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
    "slug": "decor_salakot",
    "server_slug": "decor.decor_salakot",
    "name": "Salakot on a Stand",
@@ -5084,6 +7145,15 @@
   },
   {
    "category": "decor",
+   "slug": "decor_sisal_basket",
+   "server_slug": "decor.decor_sisal_basket",
+   "name": "Sisal Basket",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
    "slug": "decor_skull_candle",
    "server_slug": "decor.decor_skull_candle",
    "name": "Skull Candle",
@@ -5129,12 +7199,30 @@
   },
   {
    "category": "decor",
+   "slug": "decor_spice_sacks",
+   "server_slug": "decor.decor_spice_sacks",
+   "name": "Spice Sacks",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
    "slug": "decor_spinning_top",
    "server_slug": "decor.decor_spinning_top",
    "name": "Spinning Top",
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_stilt_house",
+   "server_slug": "decor.decor_stilt_house",
+   "name": "Stilt House",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "decor",
@@ -5183,6 +7271,15 @@
   },
   {
    "category": "decor",
+   "slug": "decor_suya_skewers",
+   "server_slug": "decor.decor_suya_skewers",
+   "name": "Suya Skewers",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
    "slug": "decor_synth",
    "server_slug": "decor.decor_synth",
    "name": "Little Synth",
@@ -5198,6 +7295,15 @@
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_tagine",
+   "server_slug": "decor.decor_tagine",
+   "name": "Tagine",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
   },
   {
    "category": "decor",
@@ -5219,9 +7325,45 @@
   },
   {
    "category": "decor",
+   "slug": "decor_tapas_plates",
+   "server_slug": "decor.decor_tapas_plates",
+   "name": "Tapas Plates",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_tea_for_two",
+   "server_slug": "decor.decor_tea_for_two",
+   "name": "Tea for Two",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_tea_glass",
+   "server_slug": "decor.decor_tea_glass",
+   "name": "Glass of Tea",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
    "slug": "decor_tea_set",
    "server_slug": "decor.decor_tea_set",
    "name": "Tea Cup & Saucer",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_teh_tarik",
+   "server_slug": "decor.decor_teh_tarik",
+   "name": "Teh Tarik",
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
@@ -5282,12 +7424,57 @@
   },
   {
    "category": "decor",
+   "slug": "decor_tropical_fruit",
+   "server_slug": "decor.decor_tropical_fruit",
+   "name": "Tropical Fruit",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_tulip_tea",
+   "server_slug": "decor.decor_tulip_tea",
+   "name": "Tulip Tea",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
    "slug": "decor_tulips",
    "server_slug": "decor.decor_tulips",
    "name": "Tulips",
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_tumpeng",
+   "server_slug": "decor.decor_tumpeng",
+   "name": "Tumpeng",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_turf_fire",
+   "server_slug": "decor.decor_turf_fire",
+   "name": "Turf Fire",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "decor",
+   "slug": "decor_turkish_delight",
+   "server_slug": "decor.decor_turkish_delight",
+   "name": "Turkish Delight",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
   },
   {
    "category": "decor",
@@ -5321,6 +7508,24 @@
    "slug": "decor_ufo_lamp",
    "server_slug": "decor.decor_ufo_lamp",
    "name": "UFO Lamp",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_vanilla_pods",
+   "server_slug": "decor.decor_vanilla_pods",
+   "name": "Vanilla Pods",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "decor",
+   "slug": "decor_wind_chime",
+   "server_slug": "decor.decor_wind_chime",
+   "name": "Wind Chime",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -5759,6 +7964,15 @@
   },
   {
    "category": "finale",
+   "slug": "finale_autumn_whirl",
+   "server_slug": "finale.finale_autumn_whirl",
+   "name": "Autumn Whirl",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
    "slug": "finale_autumn_wind",
    "server_slug": "finale.finale_autumn_wind",
    "name": "Autumn Wind",
@@ -5813,6 +8027,24 @@
   },
   {
    "category": "finale",
+   "slug": "finale_blue_ribbon",
+   "server_slug": "finale.finale_blue_ribbon",
+   "name": "Blue Ribbon",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
+   "slug": "finale_bravo",
+   "server_slug": "finale.finale_bravo",
+   "name": "Bravissimo",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
    "slug": "finale_breakdance",
    "server_slug": "finale.finale_breakdance",
    "name": "Breakdance Battle",
@@ -5831,12 +8063,30 @@
   },
   {
    "category": "finale",
+   "slug": "finale_ceili",
+   "server_slug": "finale.finale_ceili",
+   "name": "Céilí Dance",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
    "slug": "finale_comic_pow",
    "server_slug": "finale.finale_comic_pow",
    "name": "POW! WOW!",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "finale",
+   "slug": "finale_condor_flight",
+   "server_slug": "finale.finale_condor_flight",
+   "name": "Condor Flight",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "finale",
@@ -5867,6 +8117,33 @@
   },
   {
    "category": "finale",
+   "slug": "finale_cuckoo",
+   "server_slug": "finale.finale_cuckoo",
+   "name": "Cuckoo Chorus",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
+   "slug": "finale_dawn_balloons",
+   "server_slug": "finale.finale_dawn_balloons",
+   "name": "Dawn Balloons",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
+   "slug": "finale_dhow_regatta",
+   "server_slug": "finale.finale_dhow_regatta",
+   "name": "Dhow Regatta",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
    "slug": "finale_disco",
    "server_slug": "finale.finale_disco",
    "name": "Disco Ball",
@@ -5879,6 +8156,42 @@
    "slug": "finale_dragon_dance",
    "server_slug": "finale.finale_dragon_dance",
    "name": "Dragon Dance",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
+   "slug": "finale_dragon_kite",
+   "server_slug": "finale.finale_dragon_kite",
+   "name": "Dragon Kite",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
+   "slug": "finale_drum_call",
+   "server_slug": "finale.finale_drum_call",
+   "name": "Drum Call",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
+   "slug": "finale_fan_dance",
+   "server_slug": "finale.finale_fan_dance",
+   "name": "Fan Dance",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
+   "slug": "finale_firebird",
+   "server_slug": "finale.finale_firebird",
+   "name": "Firebird",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -5912,6 +8225,15 @@
   },
   {
    "category": "finale",
+   "slug": "finale_flamenco",
+   "server_slug": "finale.finale_flamenco",
+   "name": "Flamenco",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
    "slug": "finale_full_moon",
    "server_slug": "finale.finale_full_moon",
    "name": "Full Moon",
@@ -5927,6 +8249,15 @@
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "finale",
+   "slug": "finale_geyser_burst",
+   "server_slug": "finale.finale_geyser_burst",
+   "name": "Geyser Burst",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "finale",
@@ -5948,6 +8279,15 @@
   },
   {
    "category": "finale",
+   "slug": "finale_great_migration",
+   "server_slug": "finale.finale_great_migration",
+   "name": "Great Migration",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
    "slug": "finale_hat_toss",
    "server_slug": "finale.finale_hat_toss",
    "name": "Hat Toss",
@@ -5966,9 +8306,72 @@
   },
   {
    "category": "finale",
+   "slug": "finale_highlife_jam",
+   "server_slug": "finale.finale_highlife_jam",
+   "name": "Highlife Jam",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
+   "slug": "finale_jebena_pour",
+   "server_slug": "finale.finale_jebena_pour",
+   "name": "Jebena Pour",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
    "slug": "finale_kaiju_stomp",
    "server_slug": "finale.finale_kaiju_stomp",
    "name": "Giant Footsteps",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
+   "slug": "finale_kite_festival",
+   "server_slug": "finale.finale_kite_festival",
+   "name": "Kite Festival",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
+   "slug": "finale_kookaburra_call",
+   "server_slug": "finale.finale_kookaburra_call",
+   "name": "Kookaburra Call",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
+   "slug": "finale_lantern_glow",
+   "server_slug": "finale.finale_lantern_glow",
+   "name": "Lantern Glow",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
+   "slug": "finale_lantern_release",
+   "server_slug": "finale.finale_lantern_release",
+   "name": "Lantern Flight",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
+   "slug": "finale_lanterns_aglow",
+   "server_slug": "finale.finale_lanterns_aglow",
+   "name": "Lanterns Aglow",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -5984,12 +8387,48 @@
   },
   {
    "category": "finale",
+   "slug": "finale_lei_shower",
+   "server_slug": "finale.finale_lei_shower",
+   "name": "Lei Shower",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
+   "slug": "finale_lemur_sunbathe",
+   "server_slug": "finale.finale_lemur_sunbathe",
+   "name": "Lemur Sunbathe",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
    "slug": "finale_love_rain",
    "server_slug": "finale.finale_love_rain",
    "name": "Love Rain",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "finale",
+   "slug": "finale_marigold_fiesta",
+   "server_slug": "finale.finale_marigold_fiesta",
+   "name": "Piñata Burst",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
+   "slug": "finale_maypole",
+   "server_slug": "finale.finale_maypole",
+   "name": "Maypole Dance",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "finale",
@@ -6008,6 +8447,15 @@
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "finale",
+   "slug": "finale_musette",
+   "server_slug": "finale.finale_musette",
+   "name": "Musette Waltz",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "finale",
@@ -6035,6 +8483,15 @@
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "finale",
+   "slug": "finale_penguin_march",
+   "server_slug": "finale.finale_penguin_march",
+   "name": "Penguin March",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "finale",
@@ -6083,6 +8540,15 @@
   },
   {
    "category": "finale",
+   "slug": "finale_rangoli_bloom",
+   "server_slug": "finale.finale_rangoli_bloom",
+   "name": "Rangoli Bloom",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
    "slug": "finale_red_envelopes",
    "server_slug": "finale.finale_red_envelopes",
    "name": "Red Envelopes",
@@ -6092,9 +8558,45 @@
   },
   {
    "category": "finale",
+   "slug": "finale_samba_parade",
+   "server_slug": "finale.finale_samba_parade",
+   "name": "Samba Parade",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
+   "slug": "finale_shadow_play",
+   "server_slug": "finale.finale_shadow_play",
+   "name": "Shadow Play",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
+   "slug": "finale_shrine_gate",
+   "server_slug": "finale.finale_shrine_gate",
+   "name": "Petal Gate",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
    "slug": "finale_snowman",
    "server_slug": "finale.finale_snowman",
    "name": "Snowman Build",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
+   "slug": "finale_steel_band",
+   "server_slug": "finale.finale_steel_band",
+   "name": "Steel Band",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -6128,6 +8630,15 @@
   },
   {
    "category": "finale",
+   "slug": "finale_tango_dip",
+   "server_slug": "finale.finale_tango_dip",
+   "name": "Tango Dip",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
    "slug": "finale_thunder",
    "server_slug": "finale.finale_thunder",
    "name": "Thunder Strike",
@@ -6158,6 +8669,15 @@
    "slug": "finale_trophy",
    "server_slug": "finale.finale_trophy",
    "name": "Trophy Rise",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "finale",
+   "slug": "finale_tulip_bloom",
+   "server_slug": "finale.finale_tulip_bloom",
+   "name": "Tulip Bloom",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -6742,7 +9262,7 @@
    "category": "icons",
    "slug": "candy",
    "server_slug": "icons.candy",
-   "name": "Candy Land",
+   "name": "Sweet Treats",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -7003,7 +9523,7 @@
    "category": "icons",
    "slug": "space",
    "server_slug": "icons.space",
-   "name": "Space Fleet",
+   "name": "Orbit Corps",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -7615,7 +10135,7 @@
    "category": "kill",
    "slug": "kill_rocket_punch",
    "server_slug": "kill.kill_rocket_punch",
-   "name": "Rocket Punch",
+   "name": "Jet Fist",
    "rarity": "legendary",
    "price_cents": 400,
    "steam_item": 4
@@ -8137,7 +10657,7 @@
    "category": "move",
    "slug": "move_moonwalk",
    "server_slug": "move.move_moonwalk",
-   "name": "Moonwalk Spin",
+   "name": "Backslide Spin",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -8927,6 +11447,15 @@
   },
   {
    "category": "taunt",
+   "slug": "baguette_bonk",
+   "server_slug": "taunt.baguette_bonk",
+   "name": "Baguette Bonk",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
    "slug": "beach_ball",
    "server_slug": "taunt.beach_ball",
    "name": "Beach Ball",
@@ -8954,6 +11483,15 @@
   },
   {
    "category": "taunt",
+   "slug": "bowled_out",
+   "server_slug": "taunt.bowled_out",
+   "name": "Bowled Out",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
    "slug": "candy_corn",
    "server_slug": "taunt.candy_corn",
    "name": "Candy Corn",
@@ -8975,6 +11513,42 @@
    "slug": "chocolate_box",
    "server_slug": "taunt.chocolate_box",
    "name": "Box of Chocolates",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
+   "slug": "clog_clomp",
+   "server_slug": "taunt.clog_clomp",
+   "name": "Clog Clomp",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
+   "slug": "cocoa_crack",
+   "server_slug": "taunt.cocoa_crack",
+   "name": "Cocoa Crack",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
+   "slug": "coconut_crack",
+   "server_slug": "taunt.coconut_crack",
+   "name": "Coconut Crack",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
+   "slug": "color_shift",
+   "server_slug": "taunt.color_shift",
+   "name": "Color Shift",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -9008,12 +11582,30 @@
   },
   {
    "category": "taunt",
+   "slug": "ddakji_flip",
+   "server_slug": "taunt.ddakji_flip",
+   "name": "Ddakji Flip",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
    "slug": "disco_ball",
    "server_slug": "taunt.disco_ball",
    "name": "Disco Ball",
    "rarity": "legendary",
    "price_cents": 400,
    "steam_item": 4
+  },
+  {
+   "category": "taunt",
+   "slug": "dragon_dance",
+   "server_slug": "taunt.dragon_dance",
+   "name": "Dancing Dragon",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "taunt",
@@ -9038,6 +11630,51 @@
    "slug": "egg_dozen",
    "server_slug": "taunt.egg_dozen",
    "name": "Dozen Eggs",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
+   "slug": "elephant_splash",
+   "server_slug": "taunt.elephant_splash",
+   "name": "Trunk Spray",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "taunt",
+   "slug": "empanada_toss",
+   "server_slug": "taunt.empanada_toss",
+   "name": "Empanada Toss",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
+   "slug": "falcon_swoop",
+   "server_slug": "taunt.falcon_swoop",
+   "name": "Falcon Swoop",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
+   "slug": "fan_snap",
+   "server_slug": "taunt.fan_snap",
+   "name": "Fan Snap",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
+   "slug": "fastball",
+   "server_slug": "taunt.fastball",
+   "name": "Fastball",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -9080,9 +11717,36 @@
   },
   {
    "category": "taunt",
+   "slug": "football_volley",
+   "server_slug": "taunt.football_volley",
+   "name": "Football Volley",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "taunt",
    "slug": "fruitcake",
    "server_slug": "taunt.fruitcake",
    "name": "Fruitcake",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
+   "slug": "gamelan_gong",
+   "server_slug": "taunt.gamelan_gong",
+   "name": "Gong Strike",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "taunt",
+   "slug": "gelato_drop",
+   "server_slug": "taunt.gelato_drop",
+   "name": "Gelato Drop",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -9107,6 +11771,15 @@
   },
   {
    "category": "taunt",
+   "slug": "gumboot_toss",
+   "server_slug": "taunt.gumboot_toss",
+   "name": "Gumboot Toss",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
    "slug": "hailstorm",
    "server_slug": "taunt.hailstorm",
    "name": "Hailstorm",
@@ -9125,6 +11798,15 @@
   },
   {
    "category": "taunt",
+   "slug": "hat_frisbee",
+   "server_slug": "taunt.hat_frisbee",
+   "name": "Hat Frisbee",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
    "slug": "haunted_pumpkin",
    "server_slug": "taunt.haunted_pumpkin",
    "name": "Haunted Pumpkin",
@@ -9134,12 +11816,48 @@
   },
   {
    "category": "taunt",
+   "slug": "holi_colours",
+   "server_slug": "taunt.holi_colours",
+   "name": "Colour Splash",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "taunt",
    "slug": "honk",
    "server_slug": "taunt.honk",
    "name": "Clown Horn",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
+  },
+  {
+   "category": "taunt",
+   "slug": "hot_chili",
+   "server_slug": "taunt.hot_chili",
+   "name": "Hot Chili",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
+   "slug": "hurley_whack",
+   "server_slug": "taunt.hurley_whack",
+   "name": "Hurley Whack",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
+   "slug": "injera_flop",
+   "server_slug": "taunt.injera_flop",
+   "name": "Injera Flop",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
   },
   {
    "category": "taunt",
@@ -9164,6 +11882,15 @@
    "slug": "jelly_wobble",
    "server_slug": "taunt.jelly_wobble",
    "name": "Jelly Cube",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
+   "slug": "jollof_splat",
+   "server_slug": "taunt.jollof_splat",
+   "name": "Jollof Splat",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -9206,6 +11933,15 @@
   },
   {
    "category": "taunt",
+   "slug": "matryoshka_pop",
+   "server_slug": "taunt.matryoshka_pop",
+   "name": "Matryoshka Pop",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "taunt",
    "slug": "mega_missile",
    "server_slug": "taunt.mega_missile",
    "name": "Mega Missile",
@@ -9245,6 +11981,15 @@
    "slug": "mushroom_ring",
    "server_slug": "taunt.mushroom_ring",
    "name": "Mushroom Potion",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
+   "slug": "ostrich_egg",
+   "server_slug": "taunt.ostrich_egg",
+   "name": "Ostrich Egg",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -9296,6 +12041,15 @@
   },
   {
    "category": "taunt",
+   "slug": "pineapple_plop",
+   "server_slug": "taunt.pineapple_plop",
+   "name": "Pineapple Plop",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
    "slug": "pixel_bomb",
    "server_slug": "taunt.pixel_bomb",
    "name": "8-Bit Bomb",
@@ -9338,6 +12092,15 @@
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
+  },
+  {
+   "category": "taunt",
+   "slug": "pretzel_bounce",
+   "server_slug": "taunt.pretzel_bounce",
+   "name": "Pretzel Bounce",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
   },
   {
    "category": "taunt",
@@ -9392,6 +12155,33 @@
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
+  },
+  {
+   "category": "taunt",
+   "slug": "sausage_sizzle",
+   "server_slug": "taunt.sausage_sizzle",
+   "name": "Sausage Sizzle",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
+   "slug": "simit_toss",
+   "server_slug": "taunt.simit_toss",
+   "name": "Simit Toss",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
+   "slug": "slapshot",
+   "server_slug": "taunt.slapshot",
+   "name": "Slapshot",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
   },
   {
    "category": "taunt",
@@ -9467,6 +12257,15 @@
   },
   {
    "category": "taunt",
+   "slug": "stadium_horn",
+   "server_slug": "taunt.stadium_horn",
+   "name": "Stadium Horn",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
    "slug": "stink_cloud",
    "server_slug": "taunt.stink_cloud",
    "name": "Stink Cloud",
@@ -9482,6 +12281,33 @@
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
+  },
+  {
+   "category": "taunt",
+   "slug": "tagine_pop",
+   "server_slug": "taunt.tagine_pop",
+   "name": "Tagine Pop",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
+   "slug": "taiko_drum",
+   "server_slug": "taunt.taiko_drum",
+   "name": "Taiko Drum",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
+   "slug": "takraw_kick",
+   "server_slug": "taunt.takraw_kick",
+   "name": "Sepak Takraw",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
   },
   {
    "category": "taunt",
@@ -9568,7 +12394,7 @@
    "category": "taunt",
    "slug": "whack_a_mole",
    "server_slug": "taunt.whack_a_mole",
-   "name": "Whack-a-Mole",
+   "name": "Mole Bonk",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -9593,9 +12419,27 @@
   },
   {
    "category": "taunt",
+   "slug": "yarn_bomb",
+   "server_slug": "taunt.yarn_bomb",
+   "name": "Yarn Bomb",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "taunt",
    "slug": "zombie_wave",
    "server_slug": "taunt.zombie_wave",
    "name": "Zombie Wave",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
+   "slug": "territory_acacia_dusk",
+   "server_slug": "territory.territory_acacia_dusk",
+   "name": "Acacia Dusk",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -9629,6 +12473,42 @@
   },
   {
    "category": "territory",
+   "slug": "territory_birch_bark",
+   "server_slug": "territory.territory_birch_bark",
+   "name": "Birch Bark",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
+   "slug": "territory_bunga_raya",
+   "server_slug": "territory.territory_bunga_raya",
+   "name": "Hibiscus Batik",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
+   "slug": "territory_calavera",
+   "server_slug": "territory.territory_calavera",
+   "name": "Sugar Skulls",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
+   "slug": "territory_calcadao",
+   "server_slug": "territory.territory_calcadao",
+   "name": "Wave Promenade",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
    "slug": "territory_candy",
    "server_slug": "territory.territory_candy",
    "name": "Cotton Candy",
@@ -9641,6 +12521,15 @@
    "slug": "territory_chainmail",
    "server_slug": "territory.territory_chainmail",
    "name": "Chain Mail",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
+   "slug": "territory_cherry_lattice",
+   "server_slug": "territory.territory_cherry_lattice",
+   "name": "Cherry Lattice",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -9665,6 +12554,24 @@
   },
   {
    "category": "territory",
+   "slug": "territory_cocoa_grove",
+   "server_slug": "territory.territory_cocoa_grove",
+   "name": "Cocoa Grove",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
+   "slug": "territory_coffee_cherry",
+   "server_slug": "territory.territory_coffee_cherry",
+   "name": "Coffee Cherry",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
    "slug": "territory_comic_panels",
    "server_slug": "territory.territory_comic_panels",
    "name": "Comic Panels",
@@ -9677,6 +12584,15 @@
    "slug": "territory_copper_plates",
    "server_slug": "territory.territory_copper_plates",
    "name": "Copper Plates",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
+   "slug": "territory_cottage_roses",
+   "server_slug": "territory.territory_cottage_roses",
+   "name": "Cottage Roses",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -9698,6 +12614,15 @@
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
+  },
+  {
+   "category": "territory",
+   "slug": "territory_dune_ripples",
+   "server_slug": "territory.territory_dune_ripples",
+   "name": "Dune Ripples",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
   },
   {
    "category": "territory",
@@ -9734,6 +12659,24 @@
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
+  },
+  {
+   "category": "territory",
+   "slug": "territory_fern_fronds",
+   "server_slug": "territory.territory_fern_fronds",
+   "name": "Fern Fronds",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
+   "slug": "territory_fir_forest",
+   "server_slug": "territory.territory_fir_forest",
+   "name": "Fir Forest",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
   },
   {
    "category": "territory",
@@ -9791,12 +12734,30 @@
   },
   {
    "category": "territory",
+   "slug": "territory_green_patchwork",
+   "server_slug": "territory.territory_green_patchwork",
+   "name": "Stone Fields",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
    "slug": "territory_hangar_deck",
    "server_slug": "territory.territory_hangar_deck",
    "name": "Hangar Deck",
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
+  },
+  {
+   "category": "territory",
+   "slug": "territory_hanji_window",
+   "server_slug": "territory.territory_hanji_window",
+   "name": "Hanji Window",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
   },
   {
    "category": "territory",
@@ -9827,12 +12788,75 @@
   },
   {
    "category": "territory",
+   "slug": "territory_island_print",
+   "server_slug": "territory.territory_island_print",
+   "name": "Island Print",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
+   "slug": "territory_jacaranda",
+   "server_slug": "territory.territory_jacaranda",
+   "name": "Jacaranda Bloom",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
+   "slug": "territory_karst_bay",
+   "server_slug": "territory.territory_karst_bay",
+   "name": "Karst Bay",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
+   "slug": "territory_khokhloma",
+   "server_slug": "territory.territory_khokhloma",
+   "name": "Khokhloma",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
+   "slug": "territory_kilim",
+   "server_slug": "territory.territory_kilim",
+   "name": "Kilim Weave",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
+   "slug": "territory_koi_pond",
+   "server_slug": "territory.territory_koi_pond",
+   "name": "Koi Waters",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
    "slug": "territory_lapis_gold",
    "server_slug": "territory.territory_lapis_gold",
    "name": "Lapis & Gold",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
+  },
+  {
+   "category": "territory",
+   "slug": "territory_lavender_linen",
+   "server_slug": "territory.territory_lavender_linen",
+   "name": "Lavender Linen",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
   },
   {
    "category": "territory",
@@ -9854,9 +12878,27 @@
   },
   {
    "category": "territory",
+   "slug": "territory_lotus_pond",
+   "server_slug": "territory.territory_lotus_pond",
+   "name": "Lotus Pond",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
    "slug": "territory_malong",
    "server_slug": "territory.territory_malong",
    "name": "Malong Plaid",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
+   "slug": "territory_manta_stripes",
+   "server_slug": "territory.territory_manta_stripes",
+   "name": "Manta Stripes",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -9875,6 +12917,15 @@
    "slug": "territory_midnight",
    "server_slug": "territory.territory_midnight",
    "name": "Countdown Night",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
+   "slug": "territory_mint_roses",
+   "server_slug": "territory.territory_mint_roses",
+   "name": "Mint & Roses",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -9917,6 +12968,51 @@
   },
   {
    "category": "territory",
+   "slug": "territory_olive_grove",
+   "server_slug": "territory.territory_olive_grove",
+   "name": "Olive Grove",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
+   "slug": "territory_orange_grove",
+   "server_slug": "territory.territory_orange_grove",
+   "name": "Orange Grove",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
+   "slug": "territory_painted_houses",
+   "server_slug": "territory.territory_painted_houses",
+   "name": "Painted Houses",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
+   "slug": "territory_palm_fronds",
+   "server_slug": "territory.territory_palm_fronds",
+   "name": "Palm Fronds",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
+   "slug": "territory_parang",
+   "server_slug": "territory.territory_parang",
+   "name": "Parang Batik",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
    "slug": "territory_patchwork",
    "server_slug": "territory.territory_patchwork",
    "name": "Patchwork Quilt",
@@ -9944,12 +13040,39 @@
   },
   {
    "category": "territory",
+   "slug": "territory_plum_blossom",
+   "server_slug": "territory.territory_plum_blossom",
+   "name": "Plum Blossom",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
    "slug": "territory_raked_gravel",
    "server_slug": "territory.territory_raked_gravel",
    "name": "Raked Gravel",
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
+  },
+  {
+   "category": "territory",
+   "slug": "territory_rangoli",
+   "server_slug": "territory.territory_rangoli",
+   "name": "Rangoli Tiles",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
+   "slug": "territory_red_sand",
+   "server_slug": "territory.territory_red_sand",
+   "name": "Red Sand",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
   },
   {
    "category": "territory",
@@ -10142,9 +13265,27 @@
   },
   {
    "category": "territory",
+   "slug": "territory_tulip_fields",
+   "server_slug": "territory.territory_tulip_fields",
+   "name": "Tulip Fields",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
    "slug": "territory_valentine_lace",
    "server_slug": "territory.territory_valentine_lace",
    "name": "Valentine Lace",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "territory",
+   "slug": "territory_vanilla_vine",
+   "server_slug": "territory.territory_vanilla_vine",
+   "name": "Vanilla Vine",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -10157,6 +13298,15 @@
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
+  },
+  {
+   "category": "territory",
+   "slug": "territory_wax_print",
+   "server_slug": "territory.territory_wax_print",
+   "name": "Wax Print",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
   },
   {
    "category": "territory",
@@ -10178,6 +13328,15 @@
   },
   {
    "category": "topper",
+   "slug": "topper_alpaca",
+   "server_slug": "topper.topper_alpaca",
+   "name": "Alpaca",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
    "slug": "topper_amphora",
    "server_slug": "topper.topper_amphora",
    "name": "Amphora",
@@ -10196,9 +13355,45 @@
   },
   {
    "category": "topper",
+   "slug": "topper_argan_goats",
+   "server_slug": "topper.topper_argan_goats",
+   "name": "Argan Goats",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_auto_rickshaw",
+   "server_slug": "topper.topper_auto_rickshaw",
+   "name": "Auto Rickshaw",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_bandoneon",
+   "server_slug": "topper.topper_bandoneon",
+   "name": "Bandoneón",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
    "slug": "topper_banner_hall",
    "server_slug": "topper.topper_banner_hall",
    "name": "Hall Banner",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_baobab_tree",
+   "server_slug": "topper.topper_baobab_tree",
+   "name": "Baobab Tree",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -10223,6 +13418,24 @@
   },
   {
    "category": "topper",
+   "slug": "topper_boulevard_lamp",
+   "server_slug": "topper.topper_boulevard_lamp",
+   "name": "Boulevard Lamp",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_brass_lantern",
+   "server_slug": "topper.topper_brass_lantern",
+   "name": "Brass Lantern",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
    "slug": "topper_bunny",
    "server_slug": "topper.topper_bunny",
    "name": "Egg Bunny",
@@ -10238,6 +13451,60 @@
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
+  },
+  {
+   "category": "topper",
+   "slug": "topper_cafe_table",
+   "server_slug": "topper.topper_cafe_table",
+   "name": "Café Table",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_cake_stand",
+   "server_slug": "topper.topper_cake_stand",
+   "name": "Cake Stand",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_canal_house",
+   "server_slug": "topper.topper_canal_house",
+   "name": "Canal House",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_canoe",
+   "server_slug": "topper.topper_canoe",
+   "name": "Canoe",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_carnival_mask",
+   "server_slug": "topper.topper_carnival_mask",
+   "name": "Carnival Mask",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_carousel",
+   "server_slug": "topper.topper_carousel",
+   "name": "Carousel",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "topper",
@@ -10268,9 +13535,27 @@
   },
   {
    "category": "topper",
+   "slug": "topper_chameleon",
+   "server_slug": "topper.topper_chameleon",
+   "name": "Chameleon",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
    "slug": "topper_christmas_tree",
    "server_slug": "topper.topper_christmas_tree",
    "name": "Christmas Tree",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_cocoa_tree",
+   "server_slug": "topper.topper_cocoa_tree",
+   "name": "Cocoa Tree",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -10295,6 +13580,15 @@
   },
   {
    "category": "topper",
+   "slug": "topper_conical_hat",
+   "server_slug": "topper.topper_conical_hat",
+   "name": "Conical Hat",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "topper",
    "slug": "topper_cornucopia",
    "server_slug": "topper.topper_cornucopia",
    "name": "Cornucopia",
@@ -10316,15 +13610,6 @@
    "slug": "topper_country_ae",
    "server_slug": "topper.topper_country_ae",
    "name": "United Arab Emirates Flag",
-   "rarity": "common",
-   "price_cents": 100,
-   "steam_item": 1
-  },
-  {
-   "category": "topper",
-   "slug": "topper_country_af",
-   "server_slug": "topper.topper_country_af",
-   "name": "Afghanistan Flag",
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
@@ -11294,24 +14579,6 @@
   },
   {
    "category": "topper",
-   "slug": "topper_country_iq",
-   "server_slug": "topper.topper_country_iq",
-   "name": "Iraq Flag",
-   "rarity": "common",
-   "price_cents": 100,
-   "steam_item": 1
-  },
-  {
-   "category": "topper",
-   "slug": "topper_country_ir",
-   "server_slug": "topper.topper_country_ir",
-   "name": "Iran Flag",
-   "rarity": "common",
-   "price_cents": 100,
-   "steam_item": 1
-  },
-  {
-   "category": "topper",
    "slug": "topper_country_is",
    "server_slug": "topper.topper_country_is",
    "name": "Iceland Flag",
@@ -12059,15 +15326,6 @@
   },
   {
    "category": "topper",
-   "slug": "topper_country_sa",
-   "server_slug": "topper.topper_country_sa",
-   "name": "Saudi Arabia Flag",
-   "rarity": "common",
-   "price_cents": 100,
-   "steam_item": 1
-  },
-  {
-   "category": "topper",
    "slug": "topper_country_sb",
    "server_slug": "topper.topper_country_sb",
    "name": "Solomon Islands Flag",
@@ -12590,6 +15848,15 @@
   },
   {
    "category": "topper",
+   "slug": "topper_cricket_set",
+   "server_slug": "topper.topper_cricket_set",
+   "name": "Cricket Set",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
    "slug": "topper_crystal_ball",
    "server_slug": "topper.topper_crystal_ball",
    "name": "Crystal Ball",
@@ -12599,9 +15866,81 @@
   },
   {
    "category": "topper",
+   "slug": "topper_cuckoo_clock",
+   "server_slug": "topper.topper_cuckoo_clock",
+   "name": "Cuckoo Clock",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_danfo_bus",
+   "server_slug": "topper.topper_danfo_bus",
+   "name": "Danfo Bus",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_desert_camel",
+   "server_slug": "topper.topper_desert_camel",
+   "name": "Desert Camel",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_dhow",
+   "server_slug": "topper.topper_dhow",
+   "name": "Dhow",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
    "slug": "topper_dino",
    "server_slug": "topper.topper_dino",
    "name": "Dino Buddy",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_diya_stand",
+   "server_slug": "topper.topper_diya_stand",
+   "name": "Diya Stand",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_elephant",
+   "server_slug": "topper.topper_elephant",
+   "name": "Elephant",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_fairy_chimney",
+   "server_slug": "topper.topper_fairy_chimney",
+   "name": "Fairy Chimney",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_falcon_perch",
+   "server_slug": "topper.topper_falcon_perch",
+   "name": "Falcon Perch",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -12617,21 +15956,21 @@
   },
   {
    "category": "topper",
+   "slug": "topper_ferris_wheel",
+   "server_slug": "topper.topper_ferris_wheel",
+   "name": "Ferris Wheel",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
    "slug": "topper_flag_gold",
    "server_slug": "topper.topper_flag_gold",
    "name": "Golden Banner",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
-  },
-  {
-   "category": "topper",
-   "slug": "topper_flag_philippines",
-   "server_slug": "topper.topper_flag_philippines",
-   "name": "Philippine Flag",
-   "rarity": "common",
-   "price_cents": 100,
-   "steam_item": 1
   },
   {
    "category": "topper",
@@ -12662,12 +16001,120 @@
   },
   {
    "category": "topper",
+   "slug": "topper_gable_farmhouse",
+   "server_slug": "topper.topper_gable_farmhouse",
+   "name": "Gable Farmhouse",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_gamelan_gong",
+   "server_slug": "topper.topper_gamelan_gong",
+   "name": "Gamelan Gong",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_gelada",
+   "server_slug": "topper.topper_gelada",
+   "name": "Gelada",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_geyser",
+   "server_slug": "topper.topper_geyser",
+   "name": "Geyser",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_giraffe",
+   "server_slug": "topper.topper_giraffe",
+   "name": "Giraffe",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_gondola",
+   "server_slug": "topper.topper_gondola",
+   "name": "Gondola",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_gourd_xylophone",
+   "server_slug": "topper.topper_gourd_xylophone",
+   "name": "Gourd Xylophone",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_gunungan",
+   "server_slug": "topper.topper_gunungan",
+   "name": "Gunungan",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_hibiscus",
+   "server_slug": "topper.topper_hibiscus",
+   "name": "Hibiscus Pot",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_highland_hut",
+   "server_slug": "topper.topper_highland_hut",
+   "name": "Highland Hut",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_hoi_an_lantern",
+   "server_slug": "topper.topper_hoi_an_lantern",
+   "name": "Lantern Post",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
    "slug": "topper_holo_cat",
    "server_slug": "topper.topper_holo_cat",
    "name": "Holo Cat",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_jacaranda",
+   "server_slug": "topper.topper_jacaranda",
+   "name": "Jacaranda Tree",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
   },
   {
    "category": "topper",
@@ -12680,12 +16127,48 @@
   },
   {
    "category": "topper",
+   "slug": "topper_janggu",
+   "server_slug": "topper.topper_janggu",
+   "name": "Janggu Drum",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
    "slug": "topper_jeepney",
    "server_slug": "topper.topper_jeepney",
    "name": "Jeepney",
    "rarity": "legendary",
    "price_cents": 400,
    "steam_item": 4
+  },
+  {
+   "category": "topper",
+   "slug": "topper_jeongja",
+   "server_slug": "topper.topper_jeongja",
+   "name": "Pond Pavilion",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_jukebox",
+   "server_slug": "topper.topper_jukebox",
+   "name": "Jukebox",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_junk",
+   "server_slug": "topper.topper_junk",
+   "name": "Junk Boat",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "topper",
@@ -12698,12 +16181,48 @@
   },
   {
    "category": "topper",
+   "slug": "topper_kangaroo",
+   "server_slug": "topper.topper_kangaroo",
+   "name": "Kangaroo",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
    "slug": "topper_kapre_tree",
    "server_slug": "topper.topper_kapre_tree",
    "name": "Kapre Tree",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_king_protea",
+   "server_slug": "topper.topper_king_protea",
+   "name": "King Protea",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_kiwi_bird",
+   "server_slug": "topper.topper_kiwi_bird",
+   "name": "Kiwi Bird",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_koala",
+   "server_slug": "topper.topper_koala",
+   "name": "Koala",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
   },
   {
    "category": "topper",
@@ -12716,9 +16235,36 @@
   },
   {
    "category": "topper",
+   "slug": "topper_koinobori",
+   "server_slug": "topper.topper_koinobori",
+   "name": "Carp Streamers",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_komodo",
+   "server_slug": "topper.topper_komodo",
+   "name": "Komodo Dragon",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_krathong",
+   "server_slug": "topper.topper_krathong",
+   "name": "Krathong",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
    "slug": "topper_lava_lamp",
    "server_slug": "topper.topper_lava_lamp",
-   "name": "Lava Lamp",
+   "name": "Groovy Lamp",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -12743,6 +16289,42 @@
   },
   {
    "category": "topper",
+   "slug": "topper_lighthouse",
+   "server_slug": "topper.topper_lighthouse",
+   "name": "Lighthouse",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_log_cabin",
+   "server_slug": "topper.topper_log_cabin",
+   "name": "Log Cabin",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_longtail_boat",
+   "server_slug": "topper.topper_longtail_boat",
+   "name": "Long-tail Boat",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_lotus_bowl",
+   "server_slug": "topper.topper_lotus_bowl",
+   "name": "Lotus Bowl",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "topper",
    "slug": "topper_lucky_cat",
    "server_slug": "topper.topper_lucky_cat",
    "name": "Lucky Cat",
@@ -12755,6 +16337,24 @@
    "slug": "topper_magic_wand",
    "server_slug": "topper.topper_magic_wand",
    "name": "Magic Wand",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_matryoshka",
+   "server_slug": "topper.topper_matryoshka",
+   "name": "Matryoshka",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_mesob_basket",
+   "server_slug": "topper.topper_mesob_basket",
+   "name": "Mesob Basket",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -12788,6 +16388,123 @@
   },
   {
    "category": "topper",
+   "slug": "topper_moon_gate",
+   "server_slug": "topper.topper_moon_gate",
+   "name": "Moon Gate",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_moose",
+   "server_slug": "topper.topper_moose",
+   "name": "Moose",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_mosaic_lamp",
+   "server_slug": "topper.topper_mosaic_lamp",
+   "name": "Mosaic Lamp",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_octagon_pagoda",
+   "server_slug": "topper.topper_octagon_pagoda",
+   "name": "Octagon Pagoda",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_onion_tower",
+   "server_slug": "topper.topper_onion_tower",
+   "name": "Dome Tower",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_orange_tree",
+   "server_slug": "topper.topper_orange_tree",
+   "name": "Orange Tree",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_outrigger",
+   "server_slug": "topper.topper_outrigger",
+   "name": "Outrigger",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_overwater_hut",
+   "server_slug": "topper.topper_overwater_hut",
+   "name": "Overwater Hut",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_pagoda",
+   "server_slug": "topper.topper_pagoda",
+   "name": "Pagoda",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_painted_canoe",
+   "server_slug": "topper.topper_painted_canoe",
+   "name": "Painted Canoe",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_palm_hammock",
+   "server_slug": "topper.topper_palm_hammock",
+   "name": "Palm Hammock",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_panpipes",
+   "server_slug": "topper.topper_panpipes",
+   "name": "Panpipes",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_papel_banner",
+   "server_slug": "topper.topper_papel_banner",
+   "name": "Paper Banner",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
    "slug": "topper_paper_lantern",
    "server_slug": "topper.topper_paper_lantern",
    "name": "Paper Lantern",
@@ -12815,12 +16532,102 @@
   },
   {
    "category": "topper",
+   "slug": "topper_pastel_cottage",
+   "server_slug": "topper.topper_pastel_cottage",
+   "name": "Pastel Cottage",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_patio_fountain",
+   "server_slug": "topper.topper_patio_fountain",
+   "name": "Patio Fountain",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_penguin_rock",
+   "server_slug": "topper.topper_penguin_rock",
+   "name": "Penguin Rock",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
    "slug": "topper_piggy_bank",
    "server_slug": "topper.topper_piggy_bank",
    "name": "Piggy Bank",
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
+  },
+  {
+   "category": "topper",
+   "slug": "topper_pinata",
+   "server_slug": "topper.topper_pinata",
+   "name": "Star Piñata",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_pizza_oven",
+   "server_slug": "topper.topper_pizza_oven",
+   "name": "Pizza Oven",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_polder_mill",
+   "server_slug": "topper.topper_polder_mill",
+   "name": "Polder Mill",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_porcelain_vase",
+   "server_slug": "topper.topper_porcelain_vase",
+   "name": "Porcelain Vase",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_pretzel_sign",
+   "server_slug": "topper.topper_pretzel_sign",
+   "name": "Pretzel Sign",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_queenslander",
+   "server_slug": "topper.topper_queenslander",
+   "name": "Queenslander",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_red_barn",
+   "server_slug": "topper.topper_red_barn",
+   "name": "Red Barn",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "topper",
@@ -12833,12 +16640,30 @@
   },
   {
    "category": "topper",
+   "slug": "topper_reed_boat",
+   "server_slug": "topper.topper_reed_boat",
+   "name": "Reed Boat",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
    "slug": "topper_ringed_planet",
    "server_slug": "topper.topper_ringed_planet",
    "name": "Ringed Planet",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_ringtail_lemur",
+   "server_slug": "topper.topper_ringtail_lemur",
+   "name": "Ringtail Lemur",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "topper",
@@ -12878,12 +16703,48 @@
   },
   {
    "category": "topper",
+   "slug": "topper_safari_tent",
+   "server_slug": "topper.topper_safari_tent",
+   "name": "Safari Tent",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_samba_drum",
+   "server_slug": "topper.topper_samba_drum",
+   "name": "Samba Drum",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_samovar",
+   "server_slug": "topper.topper_samovar",
+   "name": "Samovar",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
    "slug": "topper_sandcastle",
    "server_slug": "topper.topper_sandcastle",
    "name": "Sandcastle",
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
+  },
+  {
+   "category": "topper",
+   "slug": "topper_silk_lantern",
+   "server_slug": "topper.topper_silk_lantern",
+   "name": "Silk Lantern",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
   },
   {
    "category": "topper",
@@ -12905,12 +16766,48 @@
   },
   {
    "category": "topper",
+   "slug": "topper_souk_stall",
+   "server_slug": "topper.topper_souk_stall",
+   "name": "Souk Stall",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_spanish_guitar",
+   "server_slug": "topper.topper_spanish_guitar",
+   "name": "Spanish Guitar",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_spice_cones",
+   "server_slug": "topper.topper_spice_cones",
+   "name": "Spice Cones",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
    "slug": "topper_spray_can",
    "server_slug": "topper.topper_spray_can",
    "name": "Spray Can",
    "rarity": "common",
    "price_cents": 100,
    "steam_item": 1
+  },
+  {
+   "category": "topper",
+   "slug": "topper_steel_pan",
+   "server_slug": "topper.topper_steel_pan",
+   "name": "Steel Pan",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "topper",
@@ -12950,12 +16847,48 @@
   },
   {
    "category": "topper",
+   "slug": "topper_takraw_ball",
+   "server_slug": "topper.topper_takraw_ball",
+   "name": "Takraw Ball",
+   "rarity": "common",
+   "price_cents": 100,
+   "steam_item": 1
+  },
+  {
+   "category": "topper",
+   "slug": "topper_talavera_vase",
+   "server_slug": "topper.topper_talavera_vase",
+   "name": "Talavera Vase",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_talking_drum",
+   "server_slug": "topper.topper_talking_drum",
+   "name": "Talking Drum",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
    "slug": "topper_teddy",
    "server_slug": "topper.topper_teddy",
    "name": "Teddy Bear",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_thatch_cottage",
+   "server_slug": "topper.topper_thatch_cottage",
+   "name": "Thatch Cottage",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
   },
   {
    "category": "topper",
@@ -12968,9 +16901,45 @@
   },
   {
    "category": "topper",
+   "slug": "topper_timber_house",
+   "server_slug": "topper.topper_timber_house",
+   "name": "Timber House",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_tin_house",
+   "server_slug": "topper.topper_tin_house",
+   "name": "Tin House",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
    "slug": "topper_tombstone",
    "server_slug": "topper.topper_tombstone",
    "name": "Tombstone",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_torii",
+   "server_slug": "topper.topper_torii",
+   "name": "Torii Gate",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_toucan",
+   "server_slug": "topper.topper_toucan",
+   "name": "Toucan",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -13013,6 +16982,15 @@
   },
   {
    "category": "topper",
+   "slug": "topper_tree_fern",
+   "server_slug": "topper.topper_tree_fern",
+   "name": "Tree Fern",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
    "slug": "topper_trophy",
    "server_slug": "topper.topper_trophy",
    "name": "Champion Trophy",
@@ -13031,9 +17009,81 @@
   },
   {
    "category": "topper",
+   "slug": "topper_tuscan_tower",
+   "server_slug": "topper.topper_tuscan_tower",
+   "name": "Tuscan Tower",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
    "slug": "topper_twelve_fruits",
    "server_slug": "topper.topper_twelve_fruits",
    "name": "Twelve Round Fruits",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_ukulele",
+   "server_slug": "topper.topper_ukulele",
+   "name": "Ukulele",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_wau_kite",
+   "server_slug": "topper.topper_wau_kite",
+   "name": "Wau Kite",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_weaver_tree",
+   "server_slug": "topper.topper_weaver_tree",
+   "name": "Weaver Tree",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_white_cottage",
+   "server_slug": "topper.topper_white_cottage",
+   "name": "White Cottage",
+   "rarity": "epic",
+   "price_cents": 300,
+   "steam_item": 3
+  },
+  {
+   "category": "topper",
+   "slug": "topper_wooden_clogs",
+   "server_slug": "topper.topper_wooden_clogs",
+   "name": "Wooden Clogs",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_woolly_sheep",
+   "server_slug": "topper.topper_woolly_sheep",
+   "name": "Woolly Sheep",
+   "rarity": "rare",
+   "price_cents": 200,
+   "steam_item": 2
+  },
+  {
+   "category": "topper",
+   "slug": "topper_yam_mortar",
+   "server_slug": "topper.topper_yam_mortar",
+   "name": "Yam Mortar",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
@@ -13429,7 +17479,7 @@
    "category": "trail",
    "slug": "trail_rainbow",
    "server_slug": "trail.trail_rainbow",
-   "name": "Rainbow Road",
+   "name": "Rainbow Trail",
    "rarity": "legendary",
    "price_cents": 400,
    "steam_item": 4
@@ -13616,12 +17666,48 @@
   },
   {
    "category": "ui_theme",
+   "slug": "andean_loom",
+   "server_slug": "ui_theme.andean_loom",
+   "name": "Andean Loom",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
    "slug": "bahay_kubo",
    "server_slug": "ui_theme.bahay_kubo",
    "name": "Bahay Kubo",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "ui_theme",
+   "slug": "baobab_dusk",
+   "server_slug": "ui_theme.baobab_dusk",
+   "name": "Baobab Dusk",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
+   "slug": "batik",
+   "server_slug": "ui_theme.batik",
+   "name": "Batik Sogan",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
+   "slug": "belle_epoque",
+   "server_slug": "ui_theme.belle_epoque",
+   "name": "Belle Époque",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
   },
   {
    "category": "ui_theme",
@@ -13643,9 +17729,27 @@
   },
   {
    "category": "ui_theme",
+   "slug": "calypso",
+   "server_slug": "ui_theme.calypso",
+   "name": "Calypso",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
    "slug": "capiz_narra",
    "server_slug": "ui_theme.capiz_narra",
    "name": "Capiz & Narra",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
+   "slug": "carnaval",
+   "server_slug": "ui_theme.carnaval",
+   "name": "Carnaval",
    "rarity": "legendary",
    "price_cents": 500,
    "steam_item": 5
@@ -13670,9 +17774,72 @@
   },
   {
    "category": "ui_theme",
+   "slug": "dancheong",
+   "server_slug": "ui_theme.dancheong",
+   "name": "Dancheong",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
    "slug": "deep_space",
    "server_slug": "ui_theme.deep_space",
    "name": "Deep Space",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
+   "slug": "delft_blue",
+   "server_slug": "ui_theme.delft_blue",
+   "name": "Delft Blue",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
+   "slug": "desert_rose",
+   "server_slug": "ui_theme.desert_rose",
+   "name": "Desert Rose",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
+   "slug": "diner_days",
+   "server_slug": "ui_theme.diner_days",
+   "name": "Diner Days",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
+   "slug": "emerald_isle",
+   "server_slug": "ui_theme.emerald_isle",
+   "name": "Emerald Isle",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
+   "slug": "fachwerk",
+   "server_slug": "ui_theme.fachwerk",
+   "name": "Fachwerk",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
+   "slug": "fern_fjord",
+   "server_slug": "ui_theme.fern_fjord",
+   "name": "Fern & Fjord",
    "rarity": "legendary",
    "price_cents": 500,
    "steam_item": 5
@@ -13688,12 +17855,39 @@
   },
   {
    "category": "ui_theme",
+   "slug": "filete",
+   "server_slug": "ui_theme.filete",
+   "name": "Filete",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
    "slug": "frost",
    "server_slug": "ui_theme.frost",
    "name": "Frost",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "ui_theme",
+   "slug": "gold_leaf",
+   "server_slug": "ui_theme.gold_leaf",
+   "name": "Gold Leaf",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
+   "slug": "gzhel_winter",
+   "server_slug": "ui_theme.gzhel_winter",
+   "name": "Gzhel & Gold",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
   },
   {
    "category": "ui_theme",
@@ -13706,12 +17900,48 @@
   },
   {
    "category": "ui_theme",
+   "slug": "highland_brew",
+   "server_slug": "ui_theme.highland_brew",
+   "name": "Highland Brew",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
+   "slug": "highlife",
+   "server_slug": "ui_theme.highlife",
+   "name": "Highlife",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
+   "slug": "hoi_an",
+   "server_slug": "ui_theme.hoi_an",
+   "name": "Lantern Town",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
    "slug": "holly_jolly",
    "server_slug": "ui_theme.holly_jolly",
    "name": "Holly Jolly",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
+  },
+  {
+   "category": "ui_theme",
+   "slug": "indigo_dye",
+   "server_slug": "ui_theme.indigo_dye",
+   "name": "Indigo Dye",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
   },
   {
    "category": "ui_theme",
@@ -13724,6 +17954,15 @@
   },
   {
    "category": "ui_theme",
+   "slug": "iznik",
+   "server_slug": "ui_theme.iznik",
+   "name": "Iznik",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
    "slug": "jeepney",
    "server_slug": "ui_theme.jeepney",
    "name": "Jeepney",
@@ -13733,12 +17972,30 @@
   },
   {
    "category": "ui_theme",
+   "slug": "kampung",
+   "server_slug": "ui_theme.kampung",
+   "name": "Kampung Gold",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
    "slug": "kawaii",
    "server_slug": "ui_theme.kawaii",
    "name": "Kawaii Pastel",
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "ui_theme",
+   "slug": "maple_lodge",
+   "server_slug": "ui_theme.maple_lodge",
+   "name": "Maple Lodge",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
   },
   {
    "category": "ui_theme",
@@ -13769,6 +18026,24 @@
   },
   {
    "category": "ui_theme",
+   "slug": "orange_blossom",
+   "server_slug": "ui_theme.orange_blossom",
+   "name": "Orange Blossom",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
+   "slug": "outback_sun",
+   "server_slug": "ui_theme.outback_sun",
+   "name": "Outback Sun",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
    "slug": "pinoy_pop",
    "server_slug": "ui_theme.pinoy_pop",
    "name": "Pinoy Pop",
@@ -13784,6 +18059,42 @@
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "ui_theme",
+   "slug": "plum_ink",
+   "server_slug": "ui_theme.plum_ink",
+   "name": "Plum & Ink",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
+   "slug": "plumeria",
+   "server_slug": "ui_theme.plumeria",
+   "name": "Plumeria",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
+   "slug": "protea_pink",
+   "server_slug": "ui_theme.protea_pink",
+   "name": "Protea Pink",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
+   "slug": "rangoli",
+   "server_slug": "ui_theme.rangoli",
+   "name": "Rangoli",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
   },
   {
    "category": "ui_theme",
@@ -13811,6 +18122,24 @@
    "rarity": "rare",
    "price_cents": 200,
    "steam_item": 2
+  },
+  {
+   "category": "ui_theme",
+   "slug": "savanna_gold",
+   "server_slug": "ui_theme.savanna_gold",
+   "name": "Savanna Gold",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
+   "slug": "shrine_vermilion",
+   "server_slug": "ui_theme.shrine_vermilion",
+   "name": "Shrine Red",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
   },
   {
    "category": "ui_theme",
@@ -13843,7 +18172,7 @@
    "category": "ui_theme",
    "slug": "starship",
    "server_slug": "ui_theme.starship",
-   "name": "Starship Console",
+   "name": "Star Cruiser",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
@@ -13877,12 +18206,48 @@
   },
   {
    "category": "ui_theme",
+   "slug": "talavera",
+   "server_slug": "ui_theme.talavera",
+   "name": "Talavera",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
+   "slug": "teatime",
+   "server_slug": "ui_theme.teatime",
+   "name": "Teatime",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
+   "slug": "tuscan_sun",
+   "server_slug": "ui_theme.tuscan_sun",
+   "name": "Tuscan Sun",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
+  },
+  {
+   "category": "ui_theme",
    "slug": "wood",
    "server_slug": "ui_theme.wood",
    "name": "Wood & Brass",
    "rarity": "epic",
    "price_cents": 300,
    "steam_item": 3
+  },
+  {
+   "category": "ui_theme",
+   "slug": "zellige",
+   "server_slug": "ui_theme.zellige",
+   "name": "Zellige",
+   "rarity": "legendary",
+   "price_cents": 500,
+   "steam_item": 5
   }
  ]
 }

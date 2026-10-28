@@ -128,6 +128,7 @@ func _ready() -> void:
 
 
 ## World Flags: a search box over every country's flag (the Philippines first). Tap one to fly it.
+## Flags no longer offered (CountryFlags.NOT_SOLD) are left out, unless this design already flies one.
 func _build_country_picker() -> void:
 	_country_search = LineEdit.new()
 	_country_search.placeholder_text = "Search countries"
@@ -140,6 +141,8 @@ func _build_country_picker() -> void:
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 6)
 	for code: String in CountryFlags.codes():
+		if not CountryFlags.is_sold(code) and code != str(design.get("country", "")):
+			continue
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(0, 84)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL

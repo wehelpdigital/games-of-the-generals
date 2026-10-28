@@ -392,6 +392,8 @@ func _search_query() -> String:
 ## (or an admin puts it on sale; the server marks the rest unavailable). Test mode too. My Board
 ## still shows what you own.
 func _shown(category: String, slug: String) -> bool:
+	if CosmeticCatalog.is_retired(category, slug):
+		return Loadout.owns(category, slug)  # No longer sold: only its owners still see it.
 	return Loadout.season_of(category, slug) == "" or Loadout.available(category, slug)
 
 
@@ -1014,17 +1016,23 @@ func _dot(color: Color) -> Control:
 	return dot
 
 
-## "$3.00" (the local price in the Android app), "Free", "Owned", "In use" or "Back Oct 15" (back on
-## sale), to the right of the rarity.
+## "$3.00" (the local price in the Android app), "Free" (the basic items everyone has), "Owned",
+## "In use", "Not sold" (retired) or "Back Oct 15" (back on sale), to the right of the rarity.
 func _price_label(category: String, slug: String) -> Control:
 	var text := ""
 	var color := AppTheme.INK
 	if category == "ui_theme" and slug == AppTheme.theme_id:
 		text = "In use"
 		color = AppTheme.readable_text(AppTheme.MINT.darkened(0.25))
+	elif CosmeticCatalog.is_free(category, slug):
+		text = "Free"
+		color = AppTheme.readable_text(AppTheme.MINT.darkened(0.25))
 	elif Loadout.owns(category, slug):
 		text = "Owned"
 		color = AppTheme.readable_text(AppTheme.MINT.darkened(0.25))
+	elif CosmeticCatalog.is_retired(category, slug):
+		text = "Not sold"
+		color = AppTheme.MUTED
 	elif not Loadout.available(category, slug):
 		text = "Back %s" % Loadout.returns_text(category, slug)
 		color = AppTheme.MUTED
@@ -1053,6 +1061,9 @@ func _action(category: String, slug: String, height: float) -> Button:
 			verb = "In your mix"
 		b = AppTheme.button(verb, "Ghost", _use_on_board.bind(category, slug), height)
 		b.disabled = category == "taunt"
+	elif CosmeticCatalog.is_retired(category, slug):
+		b = AppTheme.button("No longer sold", "Ghost", Callable(), height)
+		b.disabled = true
 	elif not Loadout.available(category, slug):
 		b = AppTheme.button("Returns %s" % Loadout.returns_text(category, slug), "Ghost", Callable(), height)
 		b.disabled = true

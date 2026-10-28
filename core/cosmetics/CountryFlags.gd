@@ -11,6 +11,9 @@ const DIR := "res://assets/flags/countries/"
 const DEFAULT := "ph"
 ## The country pickers list these first.
 const FEATURED := ["ph"]
+## Flags that carry religious writing: no longer sold as country flag items or offered in the World
+## Flags picker. Players who already own one keep it (ToppersLibrary marks them "retired").
+const NOT_SOLD := ["af", "iq", "ir", "sa"]
 
 ## [code, name, region, search aliases, three main colours], sorted by name.
 const LIST := [
@@ -298,6 +301,11 @@ static func colors_of(code: String) -> Array:
 		for hex: String in row[4]:
 			colors.append(Color(hex))
 	return colors
+
+
+## Whether a country's flag is still offered (see NOT_SOLD).
+static func is_sold(code: String) -> bool:
+	return not NOT_SOLD.has(code)
 
 
 ## Codes in picker order: the featured ones, then everyone by name.

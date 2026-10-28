@@ -270,7 +270,7 @@ func _texts(node: Node) -> String:
 
 
 ## docs/cosmetics_catalog.json for the server: {category: {label, items: {slug: {name, rarity, desc,
-## price_cents, season?, collection?}}}}. price_cents is the real-money price (CosmeticCatalog,
+## price_cents, season?, collection?, retired?}}}}. price_cents is the real-money price (CosmeticCatalog,
 ## 0 for the free basic items); Featured Boards also list their items' server slugs.
 ## Headless export only: godot --headless --path . res://tests/ShopShots.tscn -- --catalog=<file> --catalog-only
 ## Every item has a known theme, every theme a Featured Board, and every set only real items.
@@ -306,6 +306,8 @@ func _export_catalog() -> void:
 			if str(all[slug].get("season", "")) != "":
 				items[slug]["season"] = str(all[slug]["season"])  # The server sells it during that occasion.
 			items[slug]["collection"] = CosmeticCatalog.collection_of(key, slug)  # Its shelf on the Themes tab.
+			if CosmeticCatalog.is_retired(key, slug):
+				items[slug]["retired"] = true  # No longer sold: the server takes it off sale, owners keep it.
 		out[key] = {"label": entry["label"], "items": items}
 	# Featured Boards sell as bundles: the items' server slugs and a price about 20% off ($1 to $5).
 	var bundles: Dictionary = {}

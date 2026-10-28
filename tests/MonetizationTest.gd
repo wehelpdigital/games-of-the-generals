@@ -11,7 +11,10 @@ extends SmokeTestBase
 ##     bought and acknowledged; restore sends what Play holds; local prices come from Play; test mode
 ##     still claims for free; in the browser the price shows with "Android app" and nothing is bought;
 ##   - powerups: owned and locked cards in the binder and the pre-game picker, prices in credits,
-##     buying unlocks at once, practice Random deals from owned cards (guests: from every card).
+##     buying unlocks at once, practice Random deals from owned cards (guests: from every card);
+##   - country flags: the Philippine Flag is free and owned by everyone; the flags with religious
+##     writing (Afghanistan, Iraq, Iran, Saudi Arabia) are no longer sold (not in the shop or the
+##     World Flags picker), yet a player who bought one still has it, sees it and can place it.
 ##   godot --headless --path . --audio-driver Dummy res://tests/MonetizationTest.tscn
 
 const REMOVED_CLASSES := ["PlayPass", "BattleBattery", "PlayPassBadge", "UpgradeDialog", "CommanderPassSheet"]
@@ -53,6 +56,7 @@ func _ready() -> void:
 	await _web_checkout(ui)
 	await _store_on_android(ui)
 	await _test_mode_is_free(ui)
+	await _country_flags(ui)
 	await _powerups(ui)
 	_cleanup()
 	finish()
@@ -477,6 +481,60 @@ func _test_mode_is_free(ui: UIRoot) -> void:
 	ServerConfig.values["shop_test_mode"] = false
 	await Loadout.refresh_shop()
 	Store.reset_for_tests()
+
+
+# --- Country flags ------------------------------------------------------------------------------
+
+func _country_flags(ui: UIRoot) -> void:
+	ServerConfig.values["shop_test_mode"] = false
+	await Loadout.refresh_shop()
+	var ph := "topper_flag_philippines"
+	check(not Loadout.test_mode() and not server_owned.has("topper"), "a paid shop, and the server lists no toppers for this player")
+	check(CosmeticCatalog.is_free("topper", ph) and CosmeticCatalog.price_cents("topper", ph) == 0 and Loadout.price_cents("topper", ph) == 0,
+		"the Philippine Flag costs nothing")
+	check(Loadout.owns("topper", ph), "every player has the Philippine Flag")
+	var retired: Array = CountryFlags.NOT_SOLD.map(ToppersLibrary.country_slug)
+	check(retired.size() == 4 and retired.all(func(slug: String) -> bool:
+		return CosmeticCatalog.is_retired("topper", slug) and not Loadout.available("topper", slug) and not Loadout.owns("topper", slug)),
+		"the Afghanistan, Iraq, Iran and Saudi Arabia flags are no longer sold %s" % [retired])
+	check(not CosmeticCatalog.is_retired("topper", "topper_country_jp") and Loadout.available("topper", "topper_country_jp"), "other country flags still are")
+	ui.show_screen("shop")
+	await frames(3)
+	var shop: Screen = ui.screen("shop")
+	var shown: Array = shop.call("_shown_slugs", "topper")
+	check(shown.has(ph) and shown.has("topper_country_jp") and not retired.any(func(slug: String) -> bool: return shown.has(slug)),
+		"the shop lists the Philippine Flag and Japan, not the retired flags")
+	shop.call("_switch", "topper")
+	await frames(4)
+	var words := _texts(shop)
+	check(words.contains("Philippine Flag") and words.contains("Free") and not words.contains("Saudi Arabia Flag"),
+		"the Toppers page shows the Philippine Flag as free, and no Saudi Arabia flag")
+	var picker := FlagEditor.new({}, "topper_flag_world")
+	add_child(picker)
+	await frames(2)
+	var codes: Dictionary = picker.get("_country_buttons")
+	check(codes.has("ph") and codes.has("jp") and not CountryFlags.NOT_SOLD.any(func(code: String) -> bool: return codes.has(code)),
+		"the World Flags picker leaves out the retired flags")
+	picker.queue_free()
+	var flying := FlagEditor.new({"country": "sa"}, "topper_flag_world")
+	add_child(flying)
+	await frames(2)
+	check((flying.get("_country_buttons") as Dictionary).has("sa"), "a World Flags design already flying one keeps it in the picker")
+	flying.queue_free()
+
+	# A player who bought the Saudi Arabia flag before keeps it.
+	server_owned["topper"] = ["topper_country_sa"]
+	await Loadout.refresh_shop()
+	check(Loadout.owns("topper", "topper_country_sa") and not Loadout.available("topper", "topper_country_sa"), "an owner still has a retired flag")
+	check((shop.call("_shown_slugs", "topper") as Array).has("topper_country_sa"), "and still sees it in the shop, as owned")
+	var kept := Loadout.get_toppers()
+	Loadout.set_toppers({"slots": [{"kind": "flag", "slug": "topper_country_sa"}, {"kind": "flag", "slug": ph}]})
+	var slugs: Array = (Loadout.get_toppers()["slots"] as Array).map(func(s: Dictionary) -> String: return str(s["slug"]))
+	check(slugs == ["topper_country_sa", ph], "an owner can place it, and anyone the Philippine Flag %s" % [slugs])
+	check(ToppersLibrary.styles().has("topper_country_sa") and CountryFlags.texture("sa") != null, "retired flags still render")
+	Loadout.set_toppers(kept)
+	server_owned.erase("topper")
+	await Loadout.refresh_shop()
 
 
 # --- Powerups ----------------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 product_id,kind,title,description,price_usd,sells
-item_tier_1,consumable (the app consumes it after the server grants the item),"Shop item, tier 1",Unlocks the cosmetic you picked in the shop (a $1 item). Looks only: it never changes a match.,1.00,491 cosmetics
-item_tier_2,consumable (the app consumes it after the server grants the item),"Shop item, tier 2",Unlocks the cosmetic you picked in the shop (a $2 item). Looks only: it never changes a match.,2.00,523 cosmetics
-item_tier_3,consumable (the app consumes it after the server grants the item),"Shop item, tier 3",Unlocks the cosmetic you picked in the shop (a $3 item). Looks only: it never changes a match.,3.00,365 cosmetics
+item_tier_1,consumable (the app consumes it after the server grants the item),"Shop item, tier 1",Unlocks the cosmetic you picked in the shop (a $1 item). Looks only: it never changes a match.,1.00,524 cosmetics
+item_tier_2,consumable (the app consumes it after the server grants the item),"Shop item, tier 2",Unlocks the cosmetic you picked in the shop (a $2 item). Looks only: it never changes a match.,2.00,686 cosmetics
+item_tier_3,consumable (the app consumes it after the server grants the item),"Shop item, tier 3",Unlocks the cosmetic you picked in the shop (a $3 item). Looks only: it never changes a match.,3.00,549 cosmetics
 item_tier_4,consumable (the app consumes it after the server grants the item),"Shop item, tier 4",Unlocks the cosmetic you picked in the shop (a $4 item). Looks only: it never changes a match.,4.00,62 cosmetics
-item_tier_5,consumable (the app consumes it after the server grants the item),"Shop item, tier 5",Unlocks the cosmetic or Featured Board you picked in the shop (a $5 item). Looks only: it never changes a match.,5.00,99 cosmetics
+item_tier_5,consumable (the app consumes it after the server grants the item),"Shop item, tier 5",Unlocks the cosmetic or Featured Board you picked in the shop (a $5 item). Looks only: it never changes a match.,5.00,204 cosmetics
 remove_ads,non-consumable (the app acknowledges it; restorable),No Ads,"Removes the ad shown after games, for good, on this account.",1.00,No Ads (Android only)

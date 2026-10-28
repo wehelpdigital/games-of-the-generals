@@ -14,7 +14,9 @@ extends RefCounted
 ##
 ## Besides STYLES there is a flag for every country (styles() builds them from CountryFlags):
 ## "topper_country_<code>" ("gb-sct" as "gb_sct"), each always flying its own country. The
-## Philippines keeps its own item, the Philippine Flag.
+## Philippines keeps its own item, the Philippine Flag, free for every player (CosmeticCatalog's
+## STARTER): the Philippine flag may not be sold on merchandise. Flags with religious writing
+## (CountryFlags.NOT_SOLD) are "retired": no longer sold, kept by those who own them.
 
 const STYLES := {
 	"topper_flag_wood": {"name": "Field Flag", "rarity": "common", "collection": "military_classic", "kind": "flag", "desc": "A wooden pole for a flag you design yourself: shape, colours, emblem or your own picture.",
@@ -23,7 +25,7 @@ const STYLES := {
 		"swatch": [Color("c7d0db"), Color("3d8bff"), Color("1d1736")]},
 	"topper_flag_gold": {"name": "Golden Banner", "rarity": "epic", "collection": "royal_gold", "kind": "flag", "desc": "A gold pole crowned with a star, for a flag worth saluting.",
 		"swatch": [Color("ffd54a"), Color("e0a520"), Color("8b5cf6")]},
-	"topper_flag_philippines": {"name": "Philippine Flag", "rarity": "common", "collection": "country_flags", "kind": "flag", "cloth": "country", "country": "ph", "region": "Asia", "tags": "Philippines Pilipinas Pinas ph", "desc": "The sun and three stars, flying proud on a white pole crowned with a golden sun.",
+	"topper_flag_philippines": {"name": "Philippine Flag", "rarity": "common", "collection": "country_flags", "kind": "flag", "cloth": "country", "country": "ph", "region": "Asia", "tags": "Philippines Pilipinas Pinas ph", "desc": "The sun and three stars, flying proud on a white pole crowned with a golden sun. Free for every player.",
 		"swatch": [Color("0038a8"), Color("ce1126"), Color("fcd116"), Color("ffffff")]},
 	"topper_flag_world": {"name": "World Flags", "rarity": "rare", "collection": "country_flags", "kind": "flag", "cloth": "country", "tags": "country countries nation world", "desc": "Fly any country's flag: pick from 254 nations and territories, and switch whenever you like.",
 		"swatch": [Color("3d8bff"), Color("e8344e"), Color("ffd23f"), Color("27c98f")]},
@@ -412,6 +414,8 @@ static func styles() -> Dictionary:
 				"tags": "%s %s %s" % [CountryFlags.aliases_of(code), region, code],
 				"desc": "The flag of %s, flying on a white pole with a golden ball on top." % name,
 				"swatch": CountryFlags.colors_of(code)}
+			if not CountryFlags.is_sold(code):
+				_all[country_slug(code)]["retired"] = true
 	return _all
 
 

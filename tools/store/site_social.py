@@ -24,7 +24,7 @@ import compose as C  # noqa: E402
 ROOT = C.ROOT
 W, H = 1200, 630
 SAFE = 600  # The middle square's width less a margin.
-CARD_VERSION = 5
+CARD_VERSION = 6
 INK = (29, 22, 64)
 MUTED = (70, 61, 107)
 PINK = (255, 79, 134)
@@ -121,13 +121,13 @@ def home_card() -> Image.Image:
     # The wordmark: one word, each part in its own colour (as on the website).
     name_f = font(50)
     d = ImageDraw.Draw(card)
-    parts = [("Dragon", (255, 194, 26)), ("Scale", PINK), ("Games", (22, 196, 168))]
+    parts = [("Dragon", (242, 166, 0)), ("Scale", (240, 64, 122)), ("Games", (16, 173, 148))]
     name_w = sum(d.textlength(word, font=name_f) for word, _ in parts)
     x = (W - (mark.width + 14 + name_w)) / 2
     card.alpha_composite(mark, (round(x), 44))
     x += mark.width + 14
     for word, colour in parts:
-        d.text((x, 68), word, font=name_f, fill=colour, stroke_width=3, stroke_fill=INK)
+        d.text((x, 68), word, font=name_f, fill=colour)
         x += d.textlength(word, font=name_f)
     head = font(70)
     centred(card, 190, [("Games made to be", INK)], head)

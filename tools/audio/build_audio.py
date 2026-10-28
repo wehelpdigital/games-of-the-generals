@@ -1,12 +1,16 @@
 """Builds every game sound from recipes.py into assets/audio, plus the generated index and docs.
 
-    python tools/audio/build_audio.py --src <unpacked sources> [--catalog <catalog.json>] [--only name,...]
+    python tools/audio/build_audio.py --src <unpacked sources> [--catalog <catalog.json>] [--only name,prefix*,...]
 
 --src is a folder holding the downloaded CC0 packs, unpacked as x/k_interface, x/k_impact,
 x/k_rpg, x/k_scifi, x/k_casino, x/k_digital, x/k_jingles, x/junkala and x/musicbox, plus the
-loose music files (see assets/audio/CREDITS.md for every URL), and x/voice_u67: the voice lines,
-fetched from Freesound with their titles in its SOURCES.tsv. Treat it as untrusted data: this
+loose music files (see assets/audio/CREDITS.md for every URL), x/voice_u67: the voice lines,
+fetched from Freesound with their titles in its SOURCES.tsv, x/k_voiceover and x/k_fighter (Kenney's
+Voiceover Pack and Voiceover Pack: Fighter) and x/freesound: the CC0 recordings the sound and voice
+packs use (recipes.FREESOUND; also listed in its SOURCES.tsv). Treat it as untrusted data: this
 script only decodes audio from it with ffmpeg.
+
+--only builds just the named sounds (a name ending in * stands for every name it begins: pack_*).
 
 --catalog is a JSON dump of CosmeticCatalog (category -> slug -> {name}) used to document which
 sound every shop item plays (assets/audio/SOUNDS.md); make it with tools/audio/dump_catalog.gd.
@@ -179,6 +183,17 @@ def build_music(name, spec):
 
 THEMES_OUT = OUT / "themes"
 LOOP_FADE = 1.0  # Seconds of crossfade where a theme loop's end joins its start.
+LIMIT_DB = 6.0  # The most a theme track's peaks are held down to reach MUSIC_LUFS (beyond that it plays quieter).
+
+
+def limit_loop(frames, ceiling=0.89, window=0.02):
+    """Holds a looping track's peaks under `ceiling` with a smooth gain (about 20 ms to duck and recover,
+    wrapping round the seam so the loop still joins) instead of turning the whole track down."""
+    from scipy.ndimage import minimum_filter1d, uniform_filter1d
+    need = np.minimum(1.0, ceiling / np.maximum(np.abs(frames).max(axis=1), 1e-9))
+    w = int(window * S.SR)
+    gain = uniform_filter1d(minimum_filter1d(need, 4 * w + 1, mode="wrap"), 2 * w + 1, mode="wrap")
+    return frames * gain[:, None]
 
 
 def decode(path, channels=2, rate=S.SR):
@@ -230,7 +245,12 @@ def build_theme(name, spec, themes_src):
     with tempfile.TemporaryDirectory() as tmp:
         wav = Path(tmp) / "t.wav"
         write_wav(wav, frames.reshape(-1), 2)
-        x = frames.reshape(-1) * 10 ** ((MUSIC_LUFS - loudness(wav)) / 20)
+        gain = 10 ** ((MUSIC_LUFS - loudness(wav)) / 20)
+        most = 0.89 * 10 ** (LIMIT_DB / 20)
+        peak = np.max(np.abs(frames)) * gain
+        if peak > most:
+            gain *= most / peak  # Peaks that would need more than LIMIT_DB held down: quieter instead.
+        x = limit_loop(frames * gain).reshape(-1)
         peak = np.max(np.abs(x))
         if peak > 0.89:
             x = x * (0.89 / peak)
@@ -331,6 +351,10 @@ def write_index():
     groups = {g: names for g, names in recipes.GROUPS}
     themes = {n: {"title": t, "author": a, "licence": lic, "url": u, "credit": recipes.attribution(n)}
               for n, (t, a, lic, u) in recipes.THEME_SOURCES.items()}
+    sound_packs = {k: {"name": v["name"], "icon": v["icon"], "blurb": v["blurb"], "credit": v["credit"], "events": v["events"]}
+                   for k, v in recipes.SOUND_PACKS.items()}
+    voice_packs = {k: {"name": v["name"], "icon": v["icon"], "blurb": v["blurb"], "credit": v["credit"], "lines": v["lines"]}
+                   for k, v in recipes.VOICE_PACKS.items()}
     src = f'''class_name SoundIndex
 extends RefCounted
 ## Every sound file in the game and which shop item plays which sound.
@@ -358,6 +382,16 @@ const LABELS := {gd(labels)}
 ## The music themes' tracks (MusicThemes), served by the website: name -> title, author, licence,
 ## source page and the credit line the Credits screen shows.
 const THEME_TRACKS := {gd(themes)}
+
+## The free sound effect packs (SoundPacks, Settings > Sound): id -> name, icon, blurb, credit and
+## event -> the sounds it plays (one at random; [] is silent).
+const SOUND_PACKS := {gd(sound_packs)}
+
+## The free voice packs: id -> name, icon, blurb, credit and reaction -> its lines.
+const VOICE_PACKS := {gd(voice_packs)}
+
+## Who recorded the Freesound sounds the packs use (all CC0), for the Credits screen.
+const FREESOUND_AUTHORS := {gd(sorted({a for _, a, _ in recipes.FREESOUND.values()}, key=str.lower))}
 '''
     (ROOT / "core" / "audio").mkdir(parents=True, exist_ok=True)
     (ROOT / "core" / "audio" / "SoundIndex.gd").write_text(src, encoding="utf-8", newline="\n")
@@ -388,6 +422,15 @@ def write_docs(rows, catalog):
     themed = sum(1 for r in rows if r["kind"] == "theme")
     lines += ["", f"Total: {len(rows) - themed} files, {total / 1024:.2f} MB in the game; {themed} music theme tracks, "
               f"{web / 1024:.2f} MB, served by the website.", ""]
+    lines += ["## Sound and voice packs", "", "The sounds each free pack plays (Settings > Sound; one at random where several are listed).", "",
+              "| Pack | Event | Sounds |", "|---|---|---|"]
+    for pack in recipes.SOUND_PACKS.values():
+        for event, names in pack["events"].items():
+            lines.append(f"| {pack['name']} | {event} | {', '.join(names) or '(silent)'} |")
+    for pack in recipes.VOICE_PACKS.values():
+        for kind, names in pack["lines"].items():
+            lines.append(f"| {pack['name']} (voice) | {kind} | {', '.join(names)} |")
+    lines.append("")
     if catalog:
         lines += ["## Shop items", "", "Which sound each item plays and why (listed, keyword or category default).", ""]
         for category, items in catalog.items():
@@ -407,6 +450,10 @@ def write_credits(rows):
     music_rows = [f"| music/{n}.ogg | {t} | {a} | CC0 1.0 | {u} |" for n, (t, a, u) in recipes.MUSIC_SOURCES.items()]
     theme_rows = [f"| themes/{n}.ogg | {t} | {a} | {lic} | {u} |" for n, (t, a, lic, u) in recipes.THEME_SOURCES.items()]
     by_licence = [f"- {recipes.attribution(n)}" for n, src in recipes.THEME_SOURCES.items() if src[2] != "CC0 1.0"]
+    freesound_rows = [f"| freesound/{n} | {t.replace('|', '/')} | {a} | CC0 1.0 | https://freesound.org/people/{a}/sounds/{i}/ |"
+                      for n, (t, a, i) in recipes.FREESOUND.items()]
+    pack_lines = [f"- {v['name']}: {v['credit']}" for v in recipes.SOUND_PACKS.values()]
+    voice_lines = [f"- {v['name']}: {v['credit']}" for v in recipes.VOICE_PACKS.values()]
     used = {}
     for name, builder in list(recipes.SFX.items()) + list(recipes.LOOPS.items()):
         files = recipes.source_files_of(builder)
@@ -419,6 +466,13 @@ def write_credits(rows):
              "CC0 1.0 and CC BY 4.0 (credit required: the lines below, also shown on the game's Credits screen).", "",
              "Licence texts: https://creativecommons.org/publicdomain/zero/1.0/ and https://creativecommons.org/licenses/by/4.0/", "",
              "## Sound effect packs", "", "| Pack | Author | Licence | Source |", "|---|---|---|---|", *pack_rows, "",
+             "## Freesound recordings", "",
+             "The animal, toy, kitchen, cartoon and battle recordings the sound and voice packs use, each CC0 1.0 on its",
+             "own page (checked when downloaded).", "",
+             "| Source file | Title | Author | Licence | Source |", "|---|---|---|---|---|", *freesound_rows, "",
+             "## Sound and voice packs", "",
+             "The free packs players pick in Settings > Sound (`recipes.SOUND_PACKS`, `recipes.VOICE_PACKS`):", "",
+             "Sound effects:", "", *pack_lines, "", "Voices:", "", *voice_lines, "",
              "## Music", "", "| File | Track | Author | Licence | Source |", "|---|---|---|---|---|", *music_rows, "",
              "## Music themes", "",
              "Served by the website next to the web build (play/music/<name>.ogg, published by `tools/publish_music.py`),",
@@ -444,6 +498,11 @@ def main():
     args = ap.parse_args()
     recipes.SOURCES = Path(args.src)
     only = {n for n in args.only.split(",") if n}
+    prefixes = tuple(n[:-1] for n in only if n.endswith("*"))
+    only = {n for n in only if not n.endswith("*")} | {n for n in list(recipes.SFX) + list(recipes.LOOPS) + list(recipes.MUSIC)
+                                                         + list(recipes.THEME_MUSIC) if prefixes and n.startswith(prefixes)}
+    if prefixes and not only:
+        raise SystemExit(f"nothing matches {args.only}")
     if args.find_loops:
         shortest, longest = (float(v) for v in args.loop_range.split(","))
         for name in args.find_loops.split(","):

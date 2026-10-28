@@ -4,6 +4,9 @@
 `MUSIC` lists the tracks. `ITEMS` maps each shop item (category -> slug) to a sound name;
 `KEYWORDS` and `DEFAULTS` give later items a fitting sound without editing this file.
 `THEME_MUSIC` lists the music themes' tracks, which the website serves (core/audio/MusicThemes.gd).
+`SOUND_PACKS` and `VOICE_PACKS` are the free sound effect and voice packs players pick in Settings
+(core/audio/SoundPacks.gd): each names the sounds it plays for the match's core moments, or for your
+general's reactions, and registers their builders in `SFX`.
 
 Kill effects start when the effect starts: action kills wind up and hit at the impact time the
 effect reports (KillFX.ACTIONS[...].impact), which is the delay used for the hit layer here.
@@ -28,11 +31,13 @@ def _build_index():
         if p.suffix.lower() not in (".ogg", ".wav", ".mp3"):
             continue
         parts = p.relative_to(SOURCES).parts
-        packs = [q for q in parts if q.startswith("k_") or q in ("junkala", "voice_u67")]
+        packs = [q for q in parts if q.startswith("k_") or q in ("junkala", "voice_u67", "freesound")]
         if not packs:
             continue
-        pack = {"voice_u67": "voice"}.get(packs[0], packs[0].replace("k_", ""))
+        pack = {"voice_u67": "voice", "freesound": "fs"}.get(packs[0], packs[0].replace("k_", ""))
         key = f"j/{p.stem}" if pack == "junkala" else f"{pack}/{p.stem}"
+        if pack == "voiceover":  # Kenney's Voiceover Pack says every line twice: Male/ and Female/.
+            key = f"voiceover/{p.parent.name.lower()}_{p.stem}"
         _index.setdefault(key, p)
 
 
@@ -54,19 +59,73 @@ def V(name, gain=0.0):
     """A line from Sadiquecat's U67 Voice Acting pack (CC0), by the name it is saved under in
     x/voice_u67 (its SOURCES.tsv lists each clip's title and page), trimmed to the words."""
     _build_index()
-    x = S.load(_index[f"voice/{name}"])
-    loud = np.flatnonzero(np.abs(x) > 0.02 * np.max(np.abs(x)))
+    return _words(S.load(_index[f"voice/{name}"])) * (10 ** (gain / 20))
+
+
+def KV(line, voice="male", gain=0.0):
+    """A line from Kenney's Voiceover Pack (CC0), said by its male or female voice, trimmed to the words."""
+    _build_index()
+    return _words(S.load(_index[f"voiceover/{voice}_{line}"])) * (10 ** (gain / 20))
+
+
+def KF(line, gain=0.0):
+    """A line from Kenney's Voiceover Pack: Fighter (CC0), trimmed to the words."""
+    _build_index()
+    return _words(S.load(_index[f"fighter/{line}"])) * (10 ** (gain / 20))
+
+
+def FS(name, part=None, gain=0.0, start=0.0, length=None):
+    """A CC0 sound from Freesound by the name it is saved under in x/freesound (FREESOUND below names
+    each one's title, author and page). `part` picks the n-th loud event in it (parts()), else it is
+    trimmed to where it is loud."""
+    _build_index()
+    x = S.load(_index[f"fs/{name}"], start, length)
+    if part is not None:
+        a, b = parts(x)[part]
+        x = x[max(0, a - int(0.02 * S.SR)):b + int(0.06 * S.SR)]
+        x = S.fade(x, 0.004, 0.04)
+    else:
+        x = _words(x, 0.01)
+    return x * (10 ** (gain / 20))
+
+
+def _words(x, floor=0.02):
+    """A recording trimmed to where it is louder than `floor` of its peak (a little room either side)."""
+    loud = np.flatnonzero(np.abs(x) > floor * np.max(np.abs(x)))
     if loud.size:
         pad = int(0.03 * S.SR)
         x = x[max(0, loud[0] - pad):loud[-1] + pad]
-    return S.fade(x, 0.005, 0.04) * (10 ** (gain / 20))
+    return S.fade(x, 0.005, 0.04)
+
+
+def parts(x, floor_db=-28.0):
+    """The loud events in a recording (each quack, bark or clang): 10 ms windows above `floor_db` of the
+    loudest, gaps under 80 ms joined, events under 40 ms dropped. [(start, end)] in samples."""
+    hop = int(0.01 * S.SR)
+    n = len(x) // hop
+    rms = np.sqrt((x[:n * hop].reshape(n, hop) ** 2).mean(axis=1)) + 1e-9
+    on = 20 * np.log10(rms / rms.max()) > floor_db
+    found, i = [], 0
+    while i < n:
+        if not on[i]:
+            i += 1
+            continue
+        j = i
+        while j < n and on[j]:
+            j += 1
+        if found and i - found[-1][1] < 8:
+            found[-1][1] = j
+        else:
+            found.append([i, j])
+        i = j
+    return [(a * hop, b * hop) for a, b in found if b - a >= 4]
 
 
 def source_files_of(builder):
     """Which source files a builder reads (for CREDITS.md)."""
     _build_index()
     used = []
-    real_k, real_j, real_v = K, J, V
+    real_k, real_j, real_v, real_kv, real_kf, real_fs = K, J, V, KV, KF, FS
 
     def k(key, *a, **kw):
         used.append(str(_index.get(key, key)))
@@ -80,11 +139,23 @@ def source_files_of(builder):
         used.append(str(_index.get(f"voice/{name}", name)))
         return real_v(name, *a, **kw)
 
-    globals()["K"], globals()["J"], globals()["V"] = k, j, v
+    def kv(line, voice="male", *a, **kw):
+        used.append(str(_index.get(f"voiceover/{voice}_{line}", line)))
+        return real_kv(line, voice, *a, **kw)
+
+    def kf(line, *a, **kw):
+        used.append(str(_index.get(f"fighter/{line}", line)))
+        return real_kf(line, *a, **kw)
+
+    def fs(name, *a, **kw):
+        used.append(str(_index.get(f"fs/{name}", name)))
+        return real_fs(name, *a, **kw)
+
+    globals().update(K=k, J=j, V=v, KV=kv, KF=kf, FS=fs)
     try:
         builder()
     finally:
-        globals()["K"], globals()["J"], globals()["V"] = real_k, real_j, real_v
+        globals().update(K=real_k, J=real_j, V=real_v, KV=real_kv, KF=real_kf, FS=real_fs)
     return used
 
 
@@ -433,6 +504,535 @@ SFX = {
 }
 
 
+# --- Sound packs and voice packs -------------------------------------------------------------------
+# Free, picked in Settings > Sound (core/audio/SoundPacks.gd; never sold). A sound pack swaps the
+# sounds of a match's core moments: SOUND_EVENTS below, played by Audio where the free default would
+# play (shop items keep their own: move styles, kill effects, Battle Clips, trails...). A voice pack
+# swaps your general's reactions. Every event or reaction may list several sounds: one is picked at
+# random each time. Classic and The General are the game's own sounds; the rest register their
+# builders in SFX as pack_<pack>_<event>[_n] and voice_<pack>_<reaction>_<n>.
+
+SOUND_EVENTS = {
+    "select": "you pick up a piece",
+    "move": "a piece moves (without a move style)",
+    "place": "a piece is placed or swapped in setup",
+    "start": "the match starts",
+    "turn": "your turn",
+    "hit": "the Classic Clash battle clip lands",
+    "clash_win": "your piece wins a clash (Comic Burst kill effect)",
+    "clash_lose": "your piece loses one (the opponent's Comic Burst)",
+    "clash_tie": "both pieces fall",
+    "card": "you play a powerup card",
+    "card_foe": "your opponent plays one",
+    "power_good": "your powerup's result",
+    "power_bad": "your opponent's powerup lands",
+    "tick": "the clock's last ten seconds",
+    "urgent": "its last three",
+    "timeout": "time is up",
+    "victory": "you win",
+    "defeat": "you lose",
+}
+VOICE_KINDS = {"good": "your piece won a clash", "bad": "it lost one", "wow": "both fell",
+               "win": "you won the match", "lose": "you lost it"}
+
+
+def _pack(pack, **events):
+    """Registers a sound pack's builders (event -> builder or [builders]) in SFX; returns its events
+    as event -> [sound names]."""
+    out = {}
+    for event, builders in events.items():
+        assert event in SOUND_EVENTS, event
+        builders = builders if isinstance(builders, list) else [builders]
+        out[event] = []
+        for i, builder in enumerate(builders):
+            name = f"pack_{pack}_{event}" + (f"_{i + 1}" if len(builders) > 1 else "")
+            SFX[name] = builder
+            out[event].append(name)
+    return out
+
+
+def _voices(pack, **kinds):
+    """Registers a voice pack's lines (reaction -> [builders]) in SFX; returns reaction -> [names]."""
+    out = {}
+    for kind, builders in kinds.items():
+        assert kind in VOICE_KINDS, kind
+        out[kind] = []
+        for i, builder in enumerate(builders):
+            name = f"voice_{pack}_{kind}_{i + 1}"
+            SFX[name] = builder
+            out[kind].append(name)
+    return out
+
+
+def calls(x, steps, gap=0.06, gains=None):
+    """A call said again at each pitch in `steps`, one after another: rising for a win, falling (and
+    slowing) for a loss."""
+    layers, t = [], 0.0
+    for i, f in enumerate(steps):
+        y = pitch(x, f)
+        layers.append((y, t, gains[i] if gains else 0.0))
+        t += len(y) / S.SR + gap
+    return mix(*layers)
+
+
+def chipmunk(x):
+    return pitch(x, 1.5)
+
+
+def giant(x):
+    return lowpass(pitch(x, 0.7), 5000)
+
+
+def robot(x):
+    """Ring-modulated at 55 Hz with a short metallic comb and a little grit."""
+    tt = np.arange(len(x)) / S.SR
+    y = x * (0.25 + 0.75 * np.sin(2 * np.pi * 55 * tt))
+    d = int(0.004 * S.SR)
+    y = y + 0.55 * np.concatenate([np.zeros(d), y[:-d]])
+    y = np.tanh(2.5 * y) / np.tanh(2.5)
+    return bandpass(np.round(y * 40) / 40, 180, 6000).astype(np.float32)
+
+
+def marimba(f, d=0.45):
+    e = env_exp(d, d / 4, 0.002)
+    return ((tone(f, d) + tone(f * 3.93, d) * 0.25 * env_exp(d, d / 12, 0.001) + tone(f * 2, d) * 0.1) * e).astype(np.float32)
+
+
+def woodblock(f=1200, d=0.09):
+    return mix(tone((f * 1.1, f), d) * env_exp(d, d / 6, 0.001), (bandpass(noise(0.02), f, f * 4) * env_exp(0.02, 0.004), 0, -10))
+
+
+def notes(fs, step=0.11, d=0.5, voice=None, gains=None):
+    voice = voice or marimba
+    return mix(*[(voice(f, d), i * step, gains[i] if gains else 0.0) for i, f in enumerate(fs)])
+
+
+def bongos(pattern, step=0.14):
+    """A bongo phrase: 'h' high, 'l' low, '.' a rest."""
+    hits = [(drum(330 if c == "h" else 220, 0.18, 0.15), i * step, 0 if c == "h" else -1) for i, c in enumerate(pattern) if c != "."]
+    return mix(*hits)
+
+
+def beep(f, d=0.06):
+    return lowpass(tone(f, d, "square") * env_exp(d, d / 2, 0.001), 5000)
+
+
+SEMI = 2 ** (1 / 12)
+C4, D4, E4, F4, G4, A4 = 261.63, 293.66, 329.63, 349.23, 392.0, 440.0
+C5, D5, E5, F5, G5, A5, C6 = 523.25, 587.33, 659.26, 698.46, 783.99, 880.0, 1046.5
+
+_CLASSIC_EVENTS = {
+    "select": [], "move": ["piece_move"], "place": ["piece_place"], "start": ["match_start"], "turn": ["your_turn"],
+    "hit": ["clash_hit"], "clash_win": ["kill_classic"], "clash_lose": ["kill_classic"], "clash_tie": ["clash_tie"],
+    "card": ["card_slam"], "card_foe": ["card_reveal"], "power_good": ["powerup_good"], "power_bad": ["powerup_bad"],
+    "tick": ["timer_tick"], "urgent": ["timer_urgent"], "timeout": ["timeout"], "victory": ["victory"], "defeat": ["defeat"],
+}
+
+# id -> name, TileIcon glyph, blurb, credit (its sources, for Credits), events.
+SOUND_PACKS = {
+    "classic": {"name": "Classic", "icon": "star", "blurb": "The game's own clicks, pops and fanfares.",
+                "credit": "Kenney and Juhani Junkala (CC0), and sounds made for the game.", "events": _CLASSIC_EVENTS},
+    "farm": {"name": "Farmyard", "icon": "egg", "blurb": "Quacks, moos and oinks, and a rooster to start each match.",
+             "credit": "Animal recordings from Freesound (CC0).", "events": _pack(
+        "farm",
+        select=lambda: FS("chicken", 1),
+        move=[lambda: FS("pig_grunt"), lambda: FS("quack_short"), lambda: FS("chicken", 3)],
+        place=lambda: mix(FS("chicken", 1), (K("impact/impactWood_light_002"), 0, -10)),
+        start=lambda: FS("rooster_crow"),
+        turn=lambda: mix(FS("cowbell"), (pitch(FS("cowbell"), 0.84), 0.16, -2)),
+        hit=lambda: FS("goat"),
+        clash_win=[lambda: FS("quack_single"), lambda: pitch(FS("pig_oink"), 1.1)],
+        clash_lose=[lambda: FS("moo"), lambda: pitch(FS("baa"), 0.92)],
+        clash_tie=lambda: fade(FS("donkey", start=0.25, length=1.35), 0, 0.15),
+        card=lambda: FS("horse_neigh"),
+        card_foe=lambda: FS("pig_squeak"),
+        power_good=lambda: pitch(FS("ewe_baa"), 1.15),
+        power_bad=lambda: pitch(FS("pig_grunt"), 0.8),
+        tick=lambda: pitch(FS("cowbell"), 1.6),
+        urgent=lambda: pitch(FS("cowbell"), 2.1),
+        timeout=lambda: FS("chicken_alarm", 1),
+        victory=lambda: mix(FS("rooster_crow"), (FS("cowbell"), 1.55, -4), (pitch(FS("cowbell"), 1.26), 1.75, -4), (FS("quack_single"), 2.0, -2)),
+        defeat=lambda: mix(pitch(FS("moo"), 0.85), (pitch(FS("ewe_baa"), 0.85), 1.1, -4)),
+    )},
+    "cartoon": {"name": "Cartoon", "icon": "taunt", "blurb": "Boings, honks, bonks and slide whistles.",
+                "credit": "Cartoon sounds from Freesound (CC0) and sounds made for the game.", "events": _pack(
+        "cartoon",
+        select=lambda: FS("pop_drip"),
+        move=[lambda: FS("boink"), lambda: slide_whistle(600, 1300, 0.28)],
+        place=lambda: FS("pop"),
+        start=lambda: mix(FS("swanee_up"), (FS("clown_horn"), 1.05)),
+        turn=lambda: FS("bike_horn"),
+        hit=lambda: FS("bonk"),
+        clash_win=[lambda: FS("boing_2"), lambda: FS("cork_pop")],
+        clash_lose=[lambda: FS("cartoon_fall"), lambda: FS("swanee_down")],
+        clash_tie=lambda: mix(FS("bonk_2"), (pitch(FS("bonk_2"), 0.8), 0.18, -2)),
+        card=lambda: mix((whoosh(0.25, 800, 3000), 0, -6), (FS("pop"), 0.2)),
+        card_foe=lambda: FS("clown_horn"),
+        power_good=lambda: pitch(FS("boing_2"), 1.25),
+        power_bad=lambda: slide_whistle(900, 380, 0.55),
+        tick=lambda: woodblock(1400),
+        urgent=lambda: mix(woodblock(1900), (woodblock(1900), 0.09, -3)),
+        timeout=lambda: FS("vintage_horn"),
+        victory=lambda: mix(FS("tada"), (FS("cork_pop"), 1.1, -4), (applause(1.2), 0.5, -12)),
+        defeat=lambda: FS("failfare"),
+    )},
+    "arcade": {"name": "Retro Arcade", "icon": "bolt", "blurb": "Bleeps and bloops from an 8-bit console.",
+               "credit": "The Essential Retro Video Game Sound Effects Collection by Juhani Junkala (CC0).", "events": _pack(
+        "arcade",
+        select=lambda: J("sfx_menu_move1"),
+        move=[lambda: J("sfx_movement_jump1"), lambda: J("sfx_movement_jump8")],
+        place=lambda: J("sfx_menu_select2"),
+        start=lambda: J("sfx_sound_poweron"),
+        turn=lambda: J("sfx_sounds_Blip7"),
+        hit=lambda: J("sfx_damage_hit3"),
+        clash_win=[lambda: J("sfx_exp_shortest_soft2"), lambda: J("sfx_sounds_impact4")],
+        clash_lose=[lambda: J("sfx_sounds_falling3"), lambda: J("sfx_sounds_damage2")],
+        clash_tie=lambda: J("sfx_exp_double1"),
+        card=lambda: J("sfx_sounds_interaction10"),
+        card_foe=lambda: J("sfx_sounds_interaction20"),
+        power_good=lambda: J("sfx_sounds_powerup10"),
+        power_bad=lambda: J("sfx_sounds_negative2"),
+        tick=lambda: J("sfx_sounds_Blip1"),
+        urgent=lambda: pitch(J("sfx_sounds_Blip3"), 1.3),
+        timeout=lambda: J("sfx_sounds_error10"),
+        victory=lambda: mix(J("sfx_sounds_fanfare1"), (chip8([C6, C6 * SEMI ** 4, C6 * SEMI ** 7, C6 * 2], 0.08), 0.9, -6)),
+        defeat=lambda: chip8([G5, G5 / SEMI, F5 / SEMI, E5, E5 / SEMI, D5, C5], 0.16),
+    )},
+    "scifi": {"name": "Sci-fi", "icon": "rocket", "blurb": "Lasers, warp jumps and spaceship beeps.",
+              "credit": "Kenney's Sci-fi Sounds and Digital Audio (CC0).", "events": _pack(
+        "scifi",
+        select=lambda: K("digital/pepSound1"),
+        move=[lambda: K("digital/phaseJump1"), lambda: K("digital/phaseJump3")],
+        place=lambda: K("digital/tone1"),
+        start=lambda: mix(K("digital/phaserUp6"), (K("scifi/forceField_002"), 0.25, -6)),
+        turn=lambda: K("digital/twoTone1"),
+        hit=lambda: K("scifi/laserLarge_001"),
+        clash_win=[lambda: K("scifi/laserSmall_001"), lambda: K("digital/laser6")],
+        clash_lose=[lambda: K("scifi/explosionCrunch_000"), lambda: K("digital/phaserDown1")],
+        clash_tie=lambda: K("scifi/lowFrequency_explosion_001"),
+        card=lambda: K("digital/powerUp1"),
+        card_foe=lambda: K("digital/spaceTrash1"),
+        power_good=lambda: K("digital/powerUp9"),
+        power_bad=lambda: K("digital/phaserDown3"),
+        tick=lambda: beep(1760),
+        urgent=lambda: mix(beep(2349), (beep(2349), 0.08, -2)),
+        timeout=lambda: K("digital/lowDown"),
+        victory=lambda: mix(K("digital/threeTone1"), (K("digital/powerUp12"), 0.45), (shimmer(1.2), 0.5, -10)),
+        defeat=lambda: mix(K("digital/zapThreeToneDown"), (K("digital/lowDown"), 0.5)),
+    )},
+    "toys": {"name": "Toy Box", "icon": "gift", "blurb": "Squeaky toys, rattles, bike bells and a kazoo.",
+             "credit": "Toy recordings from Freesound (CC0).", "events": _pack(
+        "toys",
+        select=lambda: FS("squeaky_toy_5"),
+        move=[lambda: FS("squeaky_toy_4", 0), lambda: FS("squeaky_toy_4", 1), lambda: FS("squeeze_toy", 0)],
+        place=lambda: FS("toy_drum"),
+        start=lambda: mix(FS("wind_up"), (FS("toy_piano"), 0.7)),
+        turn=lambda: FS("bike_bell"),
+        hit=lambda: FS("squeaky_toy_1"),
+        clash_win=[lambda: FS("xylophone_1"), lambda: FS("toy_piano")],
+        clash_lose=[lambda: pitch(FS("squeeze_toy", 1), 0.75), lambda: FS("rubber_duck")],
+        clash_tie=lambda: FS("rattle"),
+        card=lambda: FS("bike_horn"),
+        card_foe=lambda: FS("squeaky_toy_4", 2),
+        power_good=lambda: fade(FS("xylophone_2", length=1.1), 0, 0.3),
+        power_bad=lambda: pitch(FS("squeaky_toy_1"), 0.7),
+        tick=lambda: FS("wind_up", 1),
+        urgent=lambda: pitch(FS("wind_up", 1), 1.4),
+        timeout=lambda: mix(pitch(FS("bike_bell"), 0.7), (pitch(FS("bike_bell"), 0.7), 0.3)),
+        victory=lambda: FS("kazoo_fanfare"),
+        defeat=lambda: calls(FS("squeaky_toy_1"), [1.0, 0.85, 0.7, 0.55]),
+    )},
+    "musical": {"name": "Musical", "icon": "bell", "blurb": "Marimba and bells: every move is a note.",
+                "credit": "Made for the game, with a glockenspiel from Freesound (CC0).", "events": _pack(
+        "musical",
+        select=lambda: marimba(G5, 0.25),
+        move=[lambda: marimba(C5, 0.35), lambda: marimba(D5, 0.35), lambda: marimba(E5, 0.35), lambda: marimba(G5, 0.35)],
+        place=lambda: marimba(G4, 0.35),
+        start=lambda: notes([C5, E5, G5, C6], 0.1, 0.6),
+        turn=lambda: notes([E5 * 2, G5 * 2], 0.12, 0.6, bell),
+        hit=lambda: mix(woodblock(900), (marimba(C4, 0.4), 0, -4)),
+        clash_win=[lambda: notes([C5, E5, G5], 0.08, 0.45), lambda: notes([D5, F5 * SEMI, A5], 0.08, 0.45)],
+        clash_lose=[lambda: notes([E5, E5 / SEMI ** 3], 0.18, 0.5), lambda: notes([G4, E4], 0.2, 0.55)],
+        clash_tie=lambda: mix(marimba(C5, 0.6), marimba(C5 * SEMI, 0.6), (marimba(C4, 0.6), 0, -4)),
+        card=lambda: notes([C5, D5, E5, G5, A5, C6], 0.04, 0.35),
+        card_foe=lambda: notes([C6, A5, G5, E5, D5, C5], 0.04, 0.35),
+        power_good=lambda: FS("glock_success"),
+        power_bad=lambda: notes([A4, F4, D4], 0.12, 0.5),
+        tick=lambda: woodblock(1600, 0.07),
+        urgent=lambda: woodblock(2200, 0.07),
+        timeout=lambda: mix(marimba(C4, 0.8), marimba(C4 * SEMI, 0.8), (marimba(G4 * SEMI, 0.8), 0, -4)),
+        victory=lambda: mix(notes([C5, E5, G5, C6, G5, C6], 0.12, 0.6), (notes([C5, E5, G5, C6], 0.0, 1.4, bell), 0.72, -6)),
+        defeat=lambda: notes([G4, E4, C4, A4 / 2], 0.32, 0.8),
+    )},
+    "kitchen": {"name": "Pots & Pans", "icon": "pie", "blurb": "Clanging pans, popping corks and the egg timer.",
+                "credit": "Kitchen recordings from Freesound and Kenney's Impact Sounds and RPG Audio (CC0).", "events": _pack(
+        "kitchen",
+        select=lambda: K("impact/impactPlate_light_000"),
+        move=[lambda: K("impact/impactPlate_light_002"), lambda: K("rpg/metalPot2"), lambda: FS("plop")],
+        place=lambda: K("impact/impactPlate_medium_001"),
+        start=lambda: FS("pots_clatter", 2),
+        turn=lambda: FS("microwave_bell"),
+        hit=lambda: FS("pan_hit"),
+        clash_win=[lambda: FS("champagne_cork"), lambda: FS("pot_hit")],
+        clash_lose=[lambda: FS("pan_bonk"), lambda: K("rpg/metalPot3")],
+        clash_tie=lambda: FS("pan_ring"),
+        card=lambda: FS("pot_lid"),
+        card_foe=lambda: K("impact/impactTin_medium_002"),
+        power_good=lambda: FS("ding"),
+        power_bad=lambda: fade(FS("sizzle", length=0.9), 0.02, 0.3),
+        tick=lambda: FS("egg_timer_tick", 0),
+        urgent=lambda: pitch(FS("egg_timer_tick", 2), 1.2),
+        timeout=lambda: FS("egg_timer_bell"),
+        victory=lambda: mix(FS("champagne_cork"), (FS("ding"), 0.3), (pitch(FS("ding"), 1.26), 0.55), (pitch(FS("ding"), 1.5), 0.8),
+                            (applause(1.2), 0.6, -12)),
+        defeat=lambda: mix(FS("pots_clatter", 2), (pitch(FS("pan_ring"), 0.8), 0.6, -4)),
+    )},
+    "jungle": {"name": "Jungle", "icon": "flower", "blurb": "Frogs, parrots, monkeys and bongo drums.",
+               "credit": "Animal recordings from Freesound (CC0) and bongos made for the game.", "events": _pack(
+        "jungle",
+        select=lambda: FS("frog_2"),
+        move=[lambda: FS("frog"), lambda: FS("frog_quak", 0), lambda: FS("frog_quak", 1)],
+        place=lambda: bongos("h"),
+        start=lambda: mix(bongos("hlhhl.h"), (FS("parrot", 2), 0.5, -4)),
+        turn=lambda: FS("galah"),
+        hit=lambda: FS("monkey_imitation", 2),
+        clash_win=[lambda: FS("parrot_coo"), lambda: pitch(FS("galah"), 1.1)],
+        clash_lose=[lambda: FS("elephant_2"), lambda: pitch(FS("frog_quak", 2), 0.8)],
+        clash_tie=lambda: fade(FS("monkey_scream", start=0.15, length=1.1), 0, 0.2),
+        card=lambda: bongos("hhl"),
+        card_foe=lambda: FS("parrot", 2),
+        power_good=lambda: FS("elephant"),
+        power_bad=lambda: fade(FS("lion", length=0.9), 0, 0.25),
+        tick=lambda: woodblock(800, 0.06),
+        urgent=lambda: woodblock(1100, 0.06),
+        timeout=lambda: FS("lion"),
+        victory=lambda: mix(bongos("hlhlhhl.hhl"), (FS("elephant"), 0.3, -2), (FS("parrot_coo"), 1.2, -4)),
+        defeat=lambda: mix(pitch(FS("elephant_2"), 0.8), (calls(FS("frog_2"), [0.9, 0.75]), 1.2, -4)),
+    )},
+    "knights": {"name": "Knights", "icon": "shield", "blurb": "Clashing swords, war horns and clanking armour.",
+                "credit": "Recordings from Freesound and Kenney's RPG Audio and Impact Sounds (CC0).", "events": _pack(
+        "knights",
+        select=lambda: K("rpg/metalClick"),
+        move=[lambda: FS("armor_clank"), lambda: K("rpg/metalLatch")],
+        place=lambda: K("rpg/dropLeather"),
+        start=lambda: fade(FS("war_horn", length=2.0), 0, 0.4),
+        turn=lambda: fade(K("impact/impactBell_heavy_000"), 0, 0.3),
+        hit=lambda: FS("sword_clash"),
+        clash_win=[lambda: FS("sword_clash_2"), lambda: FS("sword_clash_3", 0)],
+        clash_lose=[lambda: mix(K("impact/impactMetal_heavy_002"), (K("rpg/dropLeather"), 0.1, -4)), lambda: K("impact/impactMetal_heavy_004")],
+        clash_tie=lambda: mix(FS("sword_clash"), (FS("sword_clash_2"), 0.12)),
+        card=lambda: K("rpg/bookOpen"),
+        card_foe=lambda: K("rpg/bookFlip3"),
+        power_good=lambda: FS("rpg_fanfare", 0),
+        power_bad=lambda: K("rpg/doorClose_2"),
+        tick=lambda: drum(180, 0.12, 0.2),
+        urgent=lambda: drum(240, 0.1, 0.4),
+        timeout=lambda: K("impact/impactBell_heavy_002"),
+        victory=lambda: mix(FS("rpg_fanfare"), (fade(FS("gallop", start=0.2, length=1.6), 0.2, 0.4), 0.6, -10)),
+        defeat=lambda: mix(fade(pitch(FS("war_horn", length=1.4), 0.8), 0, 0.4), (K("impact/impactMetal_heavy_000"), 0.0, -6)),
+    )},
+}
+
+# The General's lines (Sadiquecat's U67 pack) that the Chipmunk, Giant and Robot voices remake.
+_GENERAL_SET = {"good": ["nice_1", "sweet_1", "yes_2", "oh_yeah"], "bad": ["oh_no", "dang", "uh_oh"],
+                "wow": ["woow", "whoa"], "win": ["yay", "woohoo"], "lose": ["oh_well", "why_me"]}
+
+
+def _remade(effect):
+    return {kind: [(lambda line=line: effect(V(line))) for line in lines] for kind, lines in _GENERAL_SET.items()}
+
+
+def _kenney_voice(voice):
+    def say(line):
+        return lambda: KV(line, voice)
+    return dict(
+        good=[say("correct"), say("objective_achieved"), say("war_target_destroyed"), say("power_up")],
+        bad=[say("wrong"), say("war_medic"), say("war_look_out"), say("war_get_down"), say("war_call_for_backup")],
+        wow=[say("its_a_tie"), say("war_fire_in_the_hole")],
+        win=[say("you_win"), say("mission_completed"), say("congratulations"), say("new_highscore")],
+        lose=[say("you_lose"), say("mission_failed"), say("game_over")],
+    )
+
+
+# id -> name, TileIcon glyph, blurb, credit, lines (reaction -> [sound names]).
+VOICE_PACKS = {
+    "general": {"name": "The General", "icon": "megaphone", "blurb": "Your general's own cheers and groans.",
+                "credit": "U67 Voice Acting by Sadiquecat (Freesound, CC0).", "lines": {
+        "good": ["voice_nice_1", "voice_nice_2", "voice_sweet_1", "voice_sweet_2", "voice_sweet_3", "voice_yes_1", "voice_yes_2",
+                 "voice_yes_3", "voice_yes_4", "voice_easy_1", "voice_easy_2", "voice_told_ya", "voice_thats_right", "voice_oh_yeah",
+                 "voice_too_slow", "voice_nice_try"],
+        "bad": ["voice_oh_no", "voice_ohh_noo", "voice_dang", "voice_oof_1", "voice_oof_2", "voice_ow", "voice_uh_oh",
+                "voice_seriously", "voice_come_on", "voice_kidding_me"],
+        "wow": ["voice_woow", "voice_wow_2", "voice_whoa", "voice_what_happened", "voice_wait_what"],
+        "win": ["voice_yay", "voice_woohoo", "voice_awesome", "voice_was_easy"],
+        "lose": ["voice_oh_well", "voice_oh_well_2", "voice_why_me", "voice_man", "voice_dang"],
+    }},
+    "squad": {"name": "Squad Leader", "icon": "swords", "blurb": "\"Target destroyed!\" A field officer calls it.",
+              "credit": "Kenney's Voiceover Pack, male voice (CC0).", "lines": _voices("squad", **_kenney_voice("male"))},
+    "control": {"name": "Mission Control", "icon": "satellite", "blurb": "\"Objective achieved!\" Reports from base.",
+                "credit": "Kenney's Voiceover Pack, female voice (CC0).", "lines": _voices("control", **_kenney_voice("female"))},
+    "arena": {"name": "Arena Host", "icon": "trophy", "blurb": "\"Flawless victory!\" A fighting-game announcer.",
+              "credit": "Kenney's Voiceover Pack: Fighter (CC0).", "lines": _voices(
+        "arena",
+        good=[lambda: KF("combo"), lambda: KF("multi_kill")],
+        bad=[lambda: KF("prepare_yourself"), lambda: KF("combo_breaker")],
+        wow=[lambda: KF("tie"), lambda: KF("it's_a_tie"), lambda: KF("tie_breaker")],
+        win=[lambda: KF("you_win"), lambda: KF("flawless_victory"), lambda: KF("winner")],
+        lose=[lambda: KF("you_lose"), lambda: KF("game_over")],
+    )},
+    "chipmunk": {"name": "Chipmunk", "icon": "cute_star", "blurb": "The General on helium: quick and squeaky.",
+                 "credit": "U67 Voice Acting by Sadiquecat (CC0), sped up.", "lines": _voices("chipmunk", **_remade(chipmunk))},
+    "giant": {"name": "Giant", "icon": "crown", "blurb": "The General, slow and booming.",
+              "credit": "U67 Voice Acting by Sadiquecat (CC0), slowed down.", "lines": _voices("giant", **_remade(giant))},
+    "robot": {"name": "Robot", "icon": "robot", "blurb": "The General, rebuilt in metal.",
+              "credit": "U67 Voice Acting by Sadiquecat (CC0), ring-modulated.", "lines": _voices("robot", **_remade(robot))},
+    "duck": {"name": "Duck", "icon": "hearts", "blurb": "Quack! Quack quack QUACK!",
+             "credit": "Duck recordings from Freesound (CC0).", "lines": _voices(
+        "duck",
+        good=[lambda: pitch(FS("quack_single"), 1.1), lambda: FS("quack_short"), lambda: FS("rubber_duck")],
+        bad=[lambda: pitch(FS("quack_single"), 0.75), lambda: FS("duck_scream", 6)],
+        wow=[lambda: FS("duck_scream", 4), lambda: calls(FS("quack_short"), [1.0, 1.35])],
+        win=[lambda: calls(FS("quack_short"), [1.0, 1.12, 1.26, 1.5]), lambda: calls(FS("quack_single"), [1.0, 1.2, 1.5])],
+        lose=[lambda: calls(FS("quack_single"), [1.0, 0.89, 0.79, 0.6]), lambda: calls(FS("quack_short"), [0.9, 0.75, 0.6])],
+    )},
+    "cat": {"name": "Cat", "icon": "heart_bag", "blurb": "Happy meows, grumpy hisses and a purr to win.",
+            "credit": "Cat recordings from Freesound (CC0).", "lines": _voices(
+        "cat",
+        good=[lambda: FS("cat_meow_3"), lambda: FS("kitten_meow"), lambda: FS("cat_nya")],
+        bad=[lambda: FS("cat_hiss"), lambda: pitch(FS("cat_meow_2"), 0.85)],
+        wow=[lambda: pitch(FS("cat_meow_short"), 1.15), lambda: FS("cat_meowing")],
+        win=[lambda: FS("cat_purr_meow"), lambda: calls(FS("cat_nya"), [1.0, 1.15, 1.3])],
+        lose=[lambda: pitch(FS("cat_meow"), 0.8), lambda: pitch(FS("cat_meow_2"), 0.7)],
+    )},
+    "dog": {"name": "Dog", "icon": "basket", "blurb": "Woof! Happy barks and sad little whines.",
+            "credit": "Dog recordings from Freesound (CC0).", "lines": _voices(
+        "dog",
+        good=[lambda: FS("dog_bark"), lambda: FS("puppy_bark", 0), lambda: FS("dog_barks_2")],
+        bad=[lambda: FS("puppy_whine"), lambda: FS("dog_whine", 0)],
+        wow=[lambda: FS("dog_alert_bark"), lambda: calls(FS("dog_bark"), [1.0, 1.3])],
+        win=[lambda: FS("dog_yelp", 1), lambda: calls(FS("puppy_bark", 0), [1.0, 1.1, 1.2])],
+        lose=[lambda: FS("dog_whine", 1), lambda: pitch(FS("puppy_whine"), 0.75)],
+    )},
+    "chicken": {"name": "Chicken", "icon": "egg", "blurb": "Clucks and squawks, and a rooster for the win.",
+                "credit": "Chicken and rooster recordings from Freesound (CC0).", "lines": _voices(
+        "chicken",
+        good=[lambda: FS("chicken", 1), lambda: FS("chicken", 3), lambda: FS("chicken", 4)],
+        bad=[lambda: pitch(FS("chicken", 4), 0.8), lambda: FS("chicken_alarm", 2)],
+        wow=[lambda: FS("chicken_alarm", 1)],
+        win=[lambda: FS("rooster_crow"), lambda: FS("rooster_calls", 1)],
+        lose=[lambda: calls(FS("chicken", 1), [1.0, 0.85, 0.7]), lambda: pitch(FS("chicken", 4), 0.7)],
+    )},
+}
+
+# The Freesound recordings in x/freesound, all CC0 1.0 (each licence read from the sound's own listing):
+# name -> (title, author, Freesound id); the page is https://freesound.org/people/<author>/sounds/<id>/.
+FREESOUND = {
+    "quack_single": ("single quack from a duck", "Mikes-MultiMedia", 418509),
+    "quack_short": ("quack", "Mari0411", 791152),
+    "ducks": ("Ducks", "D4XX", 607226),
+    "duck_quack_hd": ("Duck Quack - Sound Effect (HD).mp3", "Tabby+Gus.", 515408),
+    "duck_scream": ("Screaming Duck", "D4XX", 607225),
+    "toy_ducks": ("Toy Ducks Quacking", "nebyoolae", 348791),
+    "rubber_duck": ("Rubber Duck", "Slothfully_So", 685067),
+    "moo": ("z-moo01.wav", "Zozzy", 59245),
+    "moo_2": ("Moo.wav", "Bird_man", 275154),
+    "pig_oink": ("Pig Oink", "qubodup", 442906),
+    "pig_grunt": ("Pig Grunt", "qubodup", 442907),
+    "pig_squeak": ("Pig Squeak", "qubodup", 442904),
+    "baa": ("Sheep baaing 5 - Norwegian sheep expressing itself concisely", "michaelperfect", 710300),
+    "ewe_baa": ("Ewe baa", "satoristudios3", 677221),
+    "chicken": ("Chicken", "D4XX", 607245),
+    "chicken_alarm": ("Chicken Single Alarm Call", "Rudmer_Rotteveel", 316920),
+    "rooster_calls": ("Rooster chicken calls_2.wav", "AGFX", 43382),
+    "rooster_crow": ("Rooster Crow 1", "BenjaminNelan", 435508),
+    "goat": ("Goat Sound 2.wav", "Erokia", 188182),
+    "horse_neigh": ("horse neigh shortened.wav", "shadoWisp", 269571),
+    "donkey": ("Jumento.wav", "rafaelpicoli", 392029),
+    "cowbell": ("Cowbell_OS_4.aif", "timgormly", 159766),
+    "cat_meow": ("cat meow", "tuberatanka", 110011),
+    "cat_meowing": ("Cat Meowing", "lextrack", 333916),
+    "cat_meow_short": ("cat meow short", "skymary", 412017),
+    "cat_meow_2": ("Cat meow", "TRNGLE", 362652),
+    "cat_meow_3": ("Cat Meow", "Mafon2", 436541),
+    "cat_nya": ("Nya.wav", "Mike_bes", 336012),
+    "kitten_meow": ("Cute Kitten Meow", "Breviceps", 448084),
+    "cat_hiss": ("catHisses1.wav", "Zabuhailo", 146963),
+    "cat_purr": ("Cat Purr", "Veridiansunrise", 337200),
+    "cat_purr_meow": ("cat purring and meow", "skymary", 412016),
+    "dog_bark": ("Single Dog Bark", "kwahmah_02", 277058),
+    "dog_alert_bark": ("LBS_FX DOG Small Alert Bark001.wav", "LittleBigSounds", 163459),
+    "dog_barking": ("Dog_Barking.wav", "ken788", 386766),
+    "puppy_bark": ("Puppy Bark", "AntumDeluge", 583142),
+    "puppy_whine": ("Chihuahua Puppy Whine", "AustinXYZ", 350593),
+    "dog_whine": ("Dog Whine 5.wav", "esperri", 118970),
+    "dog_yelp": ("Dog Long Greeting Yelp", "qubodup", 827539),
+    "dog_barks_2": ("Barking 2.wav", "Mrthenoronha", 420449),
+    "monkey_scream": ("Affen schreit.mp3", "Bidone", 67361),
+    "monkey_imitation": ("Monkey Imitation 3", "AntumDeluge", 417823),
+    "parrot_coo": ("Animal / Cartoon - Cooing, Curr - Parrot", "Breviceps", 445119),
+    "parrot": ("Parrot.wav", "13FPanska_Machacova_Petra", 377532),
+    "galah": ("galah01.wav", "ImmergoMedia", 699360),
+    "frog": ("Frog.ogg", "egomassive", 536759),
+    "frog_2": ("frog.mp3", "BinaryMonkFlint", 251938),
+    "frog_quak": ("frog_quak.mp3", "katzlbt", 361117),
+    "elephant": ("Elephant Trumpets Growls.flac", "D.jones", 527845),
+    "elephant_2": ("Elephant scream.wav", "Jasher70", 139052),
+    "lion": ("lion.wav", "SGAK", 467762),
+    "pan_hit": ("Hit with frying pan.mp3", "Whiprealgood", 529567),
+    "pot_hit": ("pot hit 1.wav", "ryancacophony", 202016),
+    "pan_ring": ("pan hit.wav", "ryancacophony", 201993),
+    "pots_clatter": ("Pots and Pans Clatter 1", "OwlStorm", 209002),
+    "pot_lid": ("Clsoing pot lid.wav", "akennedybrewer", 389172),
+    "ding": ("ding.wav", "OwlStorm", 23152),
+    "egg_timer_bell": ("Bell, egg timer", "knufds", 490326),
+    "microwave_bell": ("sound 5 - microwave bell.mp3", "musicboy9000", 232837),
+    "champagne_cork": ("Champagne Cork", "KenRT", 392624),
+    "plop": ("Plop!", "Breviceps", 447910),
+    "sizzle": ("Stove Water Sizzle", "roachpowder", 170235),
+    "egg_timer_tick": ("Ticking.aif", "timgormly", 142593),
+    "pan_bonk": ("Frying Pan Over The Head", "AlecCorday", 169928),
+    "squeaky_toy_1": ("Squeaky Toy #1", "Breviceps", 468443),
+    "squeaky_toy_4": ("Squeaky Toy #4", "Breviceps", 483922),
+    "squeaky_toy_5": ("Squeaky Toy 5", "qubodup", 861823),
+    "squeeze_toy": ("Squeeze Toy.mp3", "survivalzombie", 240015),
+    "rattle": ("Rattle Toy infant stuffet animal_2.L.wav", "AGFX", 42939),
+    "wind_up": ("Wind-up sound", "Breviceps", 445966),
+    "xylophone_1": ("Child's Xylophone 1", "AntumDeluge", 188040),
+    "xylophone_2": ("Child's Xylophone 2", "AntumDeluge", 188045),
+    "toy_piano": ("Toy Piano", "thomasjaunism", 218456),
+    "bike_bell": ("bicycle bell.wav", "marcolo91", 156064),
+    "bike_horn": ("Bicycle Horn", "AntumDeluge", 188039),
+    "toy_drum": ("toy_drum_light_hit.wav", "felisleopard", 332389),
+    "kazoo_fanfare": ("Two Kazoo Fanfare.wav", "pel2na", 321937),
+    "boink": ("Boink_v3.wav", "simon.rue", 61847),
+    "boing_2": ("Boing 2", "magnuswaker", 540790),
+    "bonk": ("Bonk Sound effect", "thecoolcookie17", 573047),
+    "bonk_2": ("bonk.wav", "SGAK", 467788),
+    "slide_whistle": ("classic dizzy take slide whistle.wav", "martian", 403002),
+    "swanee_up": ("FX swanee whistle up.wav", "v0idation", 497092),
+    "swanee_down": ("FX swanee whistle down.wav", "v0idation", 497093),
+    "cartoon_fall": ("Cartoon Fall", "plasterbrain", 395443),
+    "clown_horn": ("Clown_Horn.mp3", "inplay", 251611),
+    "vintage_horn": ("Honk! (Vintage Bicycle Horn)", "Breviceps", 468441),
+    "pop": ("Pop sound", "deraj", 202230),
+    "pop_drip": ("cartoon pop or drip", "AlaskaRobotics", 221091),
+    "cork_pop": ("S24-24 Comedy cartoon cork pop.wav", "craigsmith", 676000),
+    "slurp": ("Cartoon - Slurp!", "Breviceps", 445974),
+    "failfare": ("failfare.mp3", "Wagna", 242208),
+    "tada": ("Tada Fanfare A", "plasterbrain", 397355),
+    "xylo_blink": ("Cartoon Blink (Xylophone)", "shaino123", 695547),
+    "glock_success": ("Short Success Sound Glockenspiel Treasure Video Game.mp3", "FunWithSound", 456965),
+    "chime": ("Chime", "schreibsel", 539915),
+    "sword_clash": ("Sword Clash", "loudernoises", 334169),
+    "sword_clash_2": ("Sword_Clash (7).wav", "JohnBuhr", 326868),
+    "sword_clash_3": ("Sword clash 1.wav", "spycrah", 471095),
+    "war_horn": ("war horn.wav", "adharca", 539956),
+    "gallop": ("Horse Galloping.wav", "Max_Headroom", 175356),
+    "rpg_fanfare": ("Fanfare - Rpg", "colorsCrimsonTears", 566203),
+    "armor_clank": ("clank.wav", "Empiremonkey", 616492),
+}
+
+
 # --- Looping ambience beds ---------------------------------------------------------------------
 
 def _fireworks(d=8.0):
@@ -565,6 +1165,8 @@ PACK_SOURCES = {
     "digital": ("Digital Audio", "Kenney", "https://kenney.nl/assets/digital-audio"),
     "voice": ("U67 Voice Acting - Generic NPC sounds and words", "Sadiquecat", "https://freesound.org/people/Sadiquecat/packs/43317/"),
     "junkala": ("The Essential Retro Video Game Sound Effects Collection [512 sounds]", "Juhani Junkala (SubspaceAudio)", "https://opengameart.org/content/512-sound-effects-8-bit-style"),
+    "voiceover": ("Voiceover Pack", "Kenney", "https://kenney.nl/assets/voiceover-pack"),
+    "fighter": ("Voiceover Pack: Fighter", "Kenney", "https://kenney.nl/assets/voiceover-pack-fighter"),
 }
 
 
@@ -599,6 +1201,40 @@ THEME_MUSIC = {
     "cartoon_sneaky_snitch": ("incompetech/Sneaky Snitch.mp3", (52.55, 118.75)),
     "cartoon_quirky_dog": ("incompetech/Quirky Dog.mp3", (28.56, 115.33)),
     "cartoon_jaunty_gumption": ("incompetech/Jaunty Gumption.mp3", (5.25, 110.46)),
+    # October 2026: eleven more themes.
+    "funk_sleep": ("holizna_funk/sleep.ogg", (43.54, 107.53)),
+    "funk_make_funk": ("holizna_funk/make_funk.ogg", (41.05, 118.63)),
+    "funk_eat": ("holizna_funk/eat.ogg", (57.59, 121.58)),
+    "synthwave_day_dreams": ("holizna_retro_wave/day_dreams.ogg", (7.11, 95.71)),
+    "synthwave_night_life": ("holizna_retro_wave/night_life.ogg", (36.41, 98.17)),
+    "synthwave_retro_synths": ("holizna_retro_wave/retro_synths.ogg", (53.22, 133.21)),
+    "gamer_coins": ("holizna_gamer_beats/coins.ogg", (27.47, 87.47)),
+    "gamer_final_level": ("holizna_gamer_beats/final_level.ogg", (35.27, 123.88)),
+    "gamer_hard_mode": ("holizna_gamer_beats/hard_mode.ogg", (40.50, 142.90)),
+    "chill_deja_vu": ("holizna_chillout/deja_vu.ogg", (44.95, 108.95)),
+    "chill_night_driving": ("holizna_chillout/night_driving.ogg", (14.65, 85.38)),
+    "chill_childhood": ("holizna_chillout/childhood.ogg", (41.24, 110.57)),
+    "celtic_errigal": ("incompetech_2/Errigal.mp3", (10.61, 78.81)),
+    "celtic_fiddles_mcginty": ("incompetech_2/Fiddles McGinty.mp3", (24.73, 85.43)),
+    "celtic_galway": ("incompetech_2/Galway.mp3", (52.76, 122.58)),
+    "zen_ishikari_lore": ("incompetech_2/Ishikari Lore.mp3", (11.22, 81.46)),
+    "zen_shenyang": ("incompetech_2/Shenyang.mp3", (44.81, 133.42)),
+    "zen_mountain_emperor": ("incompetech_2/Mountain Emperor.mp3", (59.14, 139.13)),
+    "western_fireflies_and_stardust": ("incompetech_2/Fireflies and Stardust.mp3", (34.20, 116.49)),
+    "western_still_pickin": ("incompetech_2/Still Pickin.mp3", (51.50, 137.90)),
+    "western_hillbilly_swing": ("incompetech_2/Hillbilly Swing.mp3", (26.82, 132.75)),
+    "latin_bossa_antigua": ("incompetech/Bossa Antigua.mp3", (56.96, 166.67)),
+    "latin_samba_isobel": ("incompetech_2/Samba Isobel.mp3", (53.99, 155.04)),
+    "latin_peppy_pepe": ("incompetech_2/Peppy Pepe.mp3", (2.00, 106.51)),
+    "kids_daily_beetle": ("incompetech_2/Daily Beetle.mp3", (8.96, 104.95)),
+    "kids_pixel_peeker_polka": ("incompetech/Pixel Peeker Polka - faster.mp3", (49.90, 142.59)),
+    "kids_fluffing_a_duck": ("incompetech/Fluffing a Duck.mp3", (28.44, 59.93)),
+    "swing_in_your_arms": ("incompetech_2/In Your Arms.mp3", (45.79, 124.16)),
+    "swing_hot_swing": ("incompetech/Hot Swing.mp3", (7.87, 34.53)),
+    "swing_malt_shop_bop": ("incompetech_2/Malt Shop Bop.mp3", (10.98, 89.88)),
+    "rock_sock_hop": ("incompetech_2/Sock Hop.mp3", (31.97, 93.90)),
+    "rock_retrofuture_clean": ("incompetech_2/RetroFuture Clean.mp3", (38.94, 123.34)),
+    "rock_exhilarate": ("incompetech_2/Exhilarate.mp3", (3.20, 65.32)),
 }
 THEME_KBPS = 64
 
@@ -607,6 +1243,11 @@ _INCOMPETECH = "https://incompetech.com/music/royalty-free/index.html?isrc="
 _JUNKALA = ("Juhani Junkala (SubspaceAudio)", "CC0 1.0", "https://opengameart.org/content/4-chiptunes-adventure")
 _LOFI_CHILL = ("HoliznaCC0", "CC0 1.0", "https://opengameart.org/content/lo-fi-and-chill-collection")
 _LOFI_HAPPY = ("HoliznaCC0", "CC0 1.0", "https://opengameart.org/content/happy-lo-fi-lofi-collection")
+_FUNK = ("HoliznaCC0", "CC0 1.0", "https://opengameart.org/content/funk-collection")
+_RETRO_WAVE = ("HoliznaCC0", "CC0 1.0", "https://opengameart.org/content/retro-wave-collection")
+_GAMER = ("HoliznaCC0", "CC0 1.0", "https://opengameart.org/content/gamer-beats-collection")
+_CHILLOUT = ("HoliznaCC0", "CC0 1.0", "https://opengameart.org/content/chillout-instrumentals-collection")
+_RELAXING = ("HoliznaCC0", "CC0 1.0", "https://opengameart.org/content/relaxing-instrumentals-collection")
 
 # name -> (title, author, licence, source page). Every licence was checked on the track's own page.
 THEME_SOURCES = {
@@ -631,6 +1272,39 @@ THEME_SOURCES = {
     "cartoon_sneaky_snitch": ("Sneaky Snitch", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1100772"),
     "cartoon_quirky_dog": ("Quirky Dog", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1500053"),
     "cartoon_jaunty_gumption": ("Jaunty Gumption", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1300017"),
+    "funk_sleep": ("Sleep", *_FUNK),
+    "funk_make_funk": ("Make Funk", *_FUNK),
+    "funk_eat": ("Eat", *_FUNK),
+    "synthwave_day_dreams": ("Day Dreams", *_RETRO_WAVE),
+    "synthwave_night_life": ("Night Life", *_RETRO_WAVE),
+    "synthwave_retro_synths": ("Retro Synths", *_RETRO_WAVE),
+    "gamer_coins": ("Coins", *_GAMER),
+    "gamer_final_level": ("Final Level", *_GAMER),
+    "gamer_hard_mode": ("Hard Mode", *_GAMER),
+    "chill_deja_vu": ("Deja Vu", *_CHILLOUT),
+    "chill_night_driving": ("Night Driving", *_RELAXING),
+    "chill_childhood": ("Childhood", *_CHILLOUT),
+    "celtic_errigal": ("Errigal", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1100239"),
+    "celtic_fiddles_mcginty": ("Fiddles McGinty", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1400051"),
+    "celtic_galway": ("Galway", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1700016"),
+    "zen_ishikari_lore": ("Ishikari Lore", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1100192"),
+    "zen_shenyang": ("Shenyang", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1600066"),
+    "zen_mountain_emperor": ("Mountain Emperor", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1700012"),
+    "western_fireflies_and_stardust": ("Fireflies and Stardust", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1600061"),
+    "western_still_pickin": ("Still Pickin", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1900033"),
+    "western_hillbilly_swing": ("Hillbilly Swing", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1900032"),
+    "latin_bossa_antigua": ("Bossa Antigua", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1700069"),
+    "latin_samba_isobel": ("Samba Isobel", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1700071"),
+    "latin_peppy_pepe": ("Peppy Pepe", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1100115"),
+    "kids_daily_beetle": ("Daily Beetle", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1500025"),
+    "kids_pixel_peeker_polka": ("Pixel Peeker Polka - faster", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1100833"),
+    "kids_fluffing_a_duck": ("Fluffing a Duck", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1100768"),
+    "swing_in_your_arms": ("In Your Arms", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1500042"),
+    "swing_hot_swing": ("Hot Swing", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1100202"),
+    "swing_malt_shop_bop": ("Malt Shop Bop", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1100496"),
+    "rock_sock_hop": ("Sock Hop", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1100495"),
+    "rock_retrofuture_clean": ("RetroFuture Clean", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1200040"),
+    "rock_exhilarate": ("Exhilarate", _KEVIN, "CC BY 4.0", _INCOMPETECH + "USUAN1300028"),
 }
 
 LICENCE_URLS = {"CC0 1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -887,5 +1561,7 @@ GROUPS = [
                   "clash_hit", "clash_tie", "flag_capture", "timer_tick", "timer_urgent", "timeout", "card_draw",
                   "card_flip", "card_slam", "card_reveal", "powerup_good", "powerup_bad", "chat_message", "shoutout",
                   "victory", "defeat"]),
-    ("Voices", [n for n in SFX if n.startswith("voice_")]),
+    ("Voices", list(dict.fromkeys(n for names in VOICE_PACKS["general"]["lines"].values() for n in names))),
+    ("Sound packs", [n for pack in list(SOUND_PACKS.values())[1:] for names in pack["events"].values() for n in names]),
+    ("Voice packs", [n for pack in list(VOICE_PACKS.values())[1:] for names in pack["lines"].values() for n in names]),
 ]

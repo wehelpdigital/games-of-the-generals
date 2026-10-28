@@ -3768,5 +3768,3585 @@
   "rms": -14.999999832889117,
   "kb": 7.8681640625,
   "seam": ""
+ },
+ {
+  "name": "pack_farm_select",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.17,
+  "peak": -6.371747851371765,
+  "rms": -16.00000029810072,
+  "kb": 4.68359375,
+  "seam": ""
+ },
+ {
+  "name": "pack_farm_move_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.3773015873015873,
+  "peak": -1.0122000426054,
+  "rms": -16.493088927176313,
+  "kb": 6.5830078125,
+  "seam": ""
+ },
+ {
+  "name": "pack_farm_move_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.20668934240362813,
+  "peak": -7.221370339393616,
+  "rms": -15.999999715636513,
+  "kb": 4.8984375,
+  "seam": ""
+ },
+ {
+  "name": "pack_farm_move_3",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.15657596371882085,
+  "peak": -5.468320846557617,
+  "rms": -16.00000016796535,
+  "kb": 4.55078125,
+  "seam": ""
+ },
+ {
+  "name": "pack_farm_place",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.18963718820861677,
+  "peak": -4.54911470413208,
+  "rms": -15.99999991953583,
+  "kb": 4.7490234375,
+  "seam": ""
+ },
+ {
+  "name": "pack_farm_start",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.650952380952381,
+  "peak": -6.09345018863678,
+  "rms": -15.999999683580509,
+  "kb": 14.357421875,
+  "seam": ""
+ },
+ {
+  "name": "pack_farm_turn",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.411156462585034,
+  "peak": -5.211573839187622,
+  "rms": -15.999999586590421,
+  "kb": 6.0859375,
+  "seam": ""
+ },
+ {
+  "name": "pack_farm_hit",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.8496371882086168,
+  "peak": -1.0122000426054,
+  "rms": -17.503650388480278,
+  "kb": 9.509765625,
+  "seam": ""
+ },
+ {
+  "name": "pack_farm_clash_win_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.2226984126984127,
+  "peak": -4.118341505527496,
+  "rms": -15.999999908290876,
+  "kb": 5.0283203125,
+  "seam": ""
+ },
+ {
+  "name": "pack_farm_clash_win_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.6750113378684808,
+  "peak": -5.55716872215271,
+  "rms": -15.999999959163452,
+  "kb": 7.884765625,
+  "seam": ""
+ },
+ {
+  "name": "pack_farm_clash_lose_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.7161904761904763,
+  "peak": -8.807299137115479,
+  "rms": -15.999999972977719,
+  "kb": 13.8935546875,
+  "seam": ""
+ },
+ {
+  "name": "pack_farm_clash_lose_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.9606575963718822,
+  "peak": -7.9238903522491455,
+  "rms": -15.999999953072418,
+  "kb": 15.654296875,
+  "seam": ""
+ },
+ {
+  "name": "pack_farm_clash_tie",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.2862131519274376,
+  "peak": -11.149182319641113,
+  "rms": -15.999999847818176,
+  "kb": 12.380859375,
+  "seam": ""
+ },
+ {
+  "name": "pack_farm_card",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.2445351473922903,
+  "peak": -6.357845664024353,
+  "rms": -16.000000232970137,
+  "kb": 11.90234375,
+  "seam": ""
+ },
+ {
+  "name": "pack_farm_card_foe",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.7781632653061225,
+  "peak": -2.43133544921875,
+  "rms": -15.999999657408408,
+  "kb": 9.2138671875,
+  "seam": ""
+ },
+ {
+  "name": "pack_farm_power_good",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.1332426303854874,
+  "peak": -4.8941221833229065,
+  "rms": -15.999999791707683,
+  "kb": 11.28125,
+  "seam": ""
+ },
+ {
+  "name": "pack_farm_power_bad",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.4711111111111111,
+  "peak": -1.0602566599845886,
+  "rms": -16.000000067454337,
+  "kb": 6.974609375,
+  "seam": ""
+ },
+ {
+  "name": "pack_farm_tick",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.13242630385487528,
+  "peak": -3.491053879261017,
+  "rms": -15.999999767813977,
+  "kb": 4.34375,
+  "seam": ""
+ },
+ {
+  "name": "pack_farm_urgent",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.10129251700680272,
+  "peak": -2.440132647752762,
+  "rms": -16.000000078962305,
+  "kb": 4.2197265625,
+  "seam": ""
+ },
+ {
+  "name": "pack_farm_timeout",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.52,
+  "peak": -7.8303492069244385,
+  "rms": -15.999999723261682,
+  "kb": 6.97265625,
+  "seam": ""
+ },
+ {
+  "name": "pack_farm_victory",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 2.2078684807256237,
+  "peak": -6.09345018863678,
+  "rms": -15.999999683580509,
+  "kb": 17.50390625,
+  "seam": ""
+ },
+ {
+  "name": "pack_farm_defeat",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 2.661156462585034,
+  "peak": -8.059932589530945,
+  "rms": -16.000000385717776,
+  "kb": 19.3857421875,
+  "seam": ""
+ },
+ {
+  "name": "pack_cartoon_select",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.1408390022675737,
+  "peak": -8.176642656326294,
+  "rms": -15.99999974357236,
+  "kb": 4.35546875,
+  "seam": ""
+ },
+ {
+  "name": "pack_cartoon_move_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.48095238095238096,
+  "peak": -4.499754309654236,
+  "rms": -15.99999980228361,
+  "kb": 8.919921875,
+  "seam": ""
+ },
+ {
+  "name": "pack_cartoon_move_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.28,
+  "peak": -12.609477043151855,
+  "rms": -16.000000171282007,
+  "kb": 4.021484375,
+  "seam": ""
+ },
+ {
+  "name": "pack_cartoon_place",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.22909297052154196,
+  "peak": -7.769182920455933,
+  "rms": -16.000000026906964,
+  "kb": 4.8662109375,
+  "seam": ""
+ },
+ {
+  "name": "pack_cartoon_start",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 2.082562358276644,
+  "peak": -11.35844111442566,
+  "rms": -16.000000302308457,
+  "kb": 15.23828125,
+  "seam": ""
+ },
+ {
+  "name": "pack_cartoon_turn",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.7070294784580499,
+  "peak": -11.646251678466797,
+  "rms": -16.000000258002167,
+  "kb": 8.4921875,
+  "seam": ""
+ },
+ {
+  "name": "pack_cartoon_hit",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.4122448979591837,
+  "peak": -6.926797032356262,
+  "rms": -15.99999995148446,
+  "kb": 5.619140625,
+  "seam": ""
+ },
+ {
+  "name": "pack_cartoon_clash_win_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.8782993197278911,
+  "peak": -5.37552535533905,
+  "rms": -15.999999819856175,
+  "kb": 9.34375,
+  "seam": ""
+ },
+ {
+  "name": "pack_cartoon_clash_win_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.47975056689342405,
+  "peak": -10.31385064125061,
+  "rms": -16.000000429363965,
+  "kb": 6.6962890625,
+  "seam": ""
+ },
+ {
+  "name": "pack_cartoon_clash_lose_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 2.0160090702947846,
+  "peak": -13.607195615768433,
+  "rms": -15.99999997530811,
+  "kb": 13.9208984375,
+  "seam": ""
+ },
+ {
+  "name": "pack_cartoon_clash_lose_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.1740816326530612,
+  "peak": -11.727180480957031,
+  "rms": -15.99999994700806,
+  "kb": 9.060546875,
+  "seam": ""
+ },
+ {
+  "name": "pack_cartoon_clash_tie",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.8999546485260771,
+  "peak": -7.351490259170532,
+  "rms": -16.000000113634012,
+  "kb": 9.39453125,
+  "seam": ""
+ },
+ {
+  "name": "pack_cartoon_card",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.4441043083900227,
+  "peak": -7.770297527313232,
+  "rms": -15.99999990699503,
+  "kb": 6.54296875,
+  "seam": ""
+ },
+ {
+  "name": "pack_cartoon_card_foe",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.0196825396825397,
+  "peak": -9.627461433410645,
+  "rms": -16.000000096417864,
+  "kb": 10.064453125,
+  "seam": ""
+ },
+ {
+  "name": "pack_cartoon_power_good",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.7030385487528344,
+  "peak": -5.27504563331604,
+  "rms": -16.00000001476697,
+  "kb": 7.69140625,
+  "seam": ""
+ },
+ {
+  "name": "pack_cartoon_power_bad",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.55,
+  "peak": -12.817621231079102,
+  "rms": -16.00000023900798,
+  "kb": 4.4697265625,
+  "seam": ""
+ },
+ {
+  "name": "pack_cartoon_tick",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.09,
+  "peak": -5.222800970077515,
+  "rms": -15.999999820858577,
+  "kb": 3.8671875,
+  "seam": ""
+ },
+ {
+  "name": "pack_cartoon_urgent",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.18,
+  "peak": -5.107134580612183,
+  "rms": -16.000000219087024,
+  "kb": 4.3447265625,
+  "seam": ""
+ },
+ {
+  "name": "pack_cartoon_timeout",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.1494104308390023,
+  "peak": -9.099645614624023,
+  "rms": -16.00000018695309,
+  "kb": 10.34375,
+  "seam": ""
+ },
+ {
+  "name": "pack_cartoon_victory",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.6834920634920636,
+  "peak": -5.913269519805908,
+  "rms": -15.99999975178164,
+  "kb": 13.9482421875,
+  "seam": ""
+ },
+ {
+  "name": "pack_cartoon_defeat",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 2.2120181405895694,
+  "peak": -9.459115266799927,
+  "rms": -16.00000027186232,
+  "kb": 15.2119140625,
+  "seam": ""
+ },
+ {
+  "name": "pack_arcade_select",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.03929705215419501,
+  "peak": -2.7197423577308655,
+  "rms": -16.000000139434217,
+  "kb": 4.0654296875,
+  "seam": ""
+ },
+ {
+  "name": "pack_arcade_move_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.13936507936507936,
+  "peak": -15.960544347763062,
+  "rms": -15.999999935176438,
+  "kb": 4.689453125,
+  "seam": ""
+ },
+ {
+  "name": "pack_arcade_move_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.22648526077097506,
+  "peak": -6.42973780632019,
+  "rms": -16.000000055570467,
+  "kb": 5.1865234375,
+  "seam": ""
+ },
+ {
+  "name": "pack_arcade_place",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.3050340136054422,
+  "peak": -12.799761295318604,
+  "rms": -15.999999792087571,
+  "kb": 5.80078125,
+  "seam": ""
+ },
+ {
+  "name": "pack_arcade_start",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.6084353741496598,
+  "peak": -10.53754448890686,
+  "rms": -16.00000012335945,
+  "kb": 15.4482421875,
+  "seam": ""
+ },
+ {
+  "name": "pack_arcade_turn",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.046825396825396826,
+  "peak": -11.65158987045288,
+  "rms": -15.999999322787152,
+  "kb": 3.9541015625,
+  "seam": ""
+ },
+ {
+  "name": "pack_arcade_hit",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.113718820861678,
+  "peak": -11.863889694213867,
+  "rms": -15.999999527631793,
+  "kb": 4.4853515625,
+  "seam": ""
+ },
+ {
+  "name": "pack_arcade_clash_win_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.25700680272108845,
+  "peak": -4.943811595439911,
+  "rms": -16.00000017763251,
+  "kb": 5.3818359375,
+  "seam": ""
+ },
+ {
+  "name": "pack_arcade_clash_win_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.046417233560090705,
+  "peak": -9.453152418136597,
+  "rms": -15.999999322787152,
+  "kb": 3.9189453125,
+  "seam": ""
+ },
+ {
+  "name": "pack_arcade_clash_lose_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.9529024943310658,
+  "peak": -7.909764647483826,
+  "rms": -16.00000019190859,
+  "kb": 9.6181640625,
+  "seam": ""
+ },
+ {
+  "name": "pack_arcade_clash_lose_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.13929705215419502,
+  "peak": -13.148418664932251,
+  "rms": -16.000000069298334,
+  "kb": 4.916015625,
+  "seam": ""
+ },
+ {
+  "name": "pack_arcade_clash_tie",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.5165532879818595,
+  "peak": -10.136200189590454,
+  "rms": -16.000000344772882,
+  "kb": 14.0888671875,
+  "seam": ""
+ },
+ {
+  "name": "pack_arcade_card",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.291609977324263,
+  "peak": -10.376901626586914,
+  "rms": -15.999999705439707,
+  "kb": 5.525390625,
+  "seam": ""
+ },
+ {
+  "name": "pack_arcade_card_foe",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.49857142857142855,
+  "peak": -9.0317302942276,
+  "rms": -15.999999899784,
+  "kb": 6.6943359375,
+  "seam": ""
+ },
+ {
+  "name": "pack_arcade_power_good",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.25430839002267575,
+  "peak": -12.849013805389404,
+  "rms": -16.000000184851842,
+  "kb": 5.5126953125,
+  "seam": ""
+ },
+ {
+  "name": "pack_arcade_power_bad",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.7646485260770975,
+  "peak": -12.03851580619812,
+  "rms": -15.999999780181769,
+  "kb": 8.0654296875,
+  "seam": ""
+ },
+ {
+  "name": "pack_arcade_tick",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.06356009070294785,
+  "peak": -12.960619926452637,
+  "rms": -16.00000015618468,
+  "kb": 4.0087890625,
+  "seam": ""
+ },
+ {
+  "name": "pack_arcade_urgent",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.06598639455782312,
+  "peak": -11.334569454193115,
+  "rms": -16.00000008319943,
+  "kb": 4.1396484375,
+  "seam": ""
+ },
+ {
+  "name": "pack_arcade_timeout",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.29859410430839,
+  "peak": -11.327792406082153,
+  "rms": -15.999999872845143,
+  "kb": 5.3798828125,
+  "seam": ""
+ },
+ {
+  "name": "pack_arcade_victory",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.2279818594104308,
+  "peak": -9.83087956905365,
+  "rms": -15.999999844572523,
+  "kb": 9.26953125,
+  "seam": ""
+ },
+ {
+  "name": "pack_arcade_defeat",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.135986394557823,
+  "peak": -11.81709885597229,
+  "rms": -16.00000042711925,
+  "kb": 10.681640625,
+  "seam": ""
+ },
+ {
+  "name": "pack_scifi_select",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.4702267573696145,
+  "peak": -11.16064190864563,
+  "rms": -16.0000000480553,
+  "kb": 6.0009765625,
+  "seam": ""
+ },
+ {
+  "name": "pack_scifi_move_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.4245124716553288,
+  "peak": -8.051490187644958,
+  "rms": -15.999999726881057,
+  "kb": 5.98046875,
+  "seam": ""
+ },
+ {
+  "name": "pack_scifi_move_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.44117913832199546,
+  "peak": -7.378883361816406,
+  "rms": -16.000000120861767,
+  "kb": 5.8623046875,
+  "seam": ""
+ },
+ {
+  "name": "pack_scifi_place",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.1763718820861678,
+  "peak": -10.445829629898071,
+  "rms": -16.000000095995283,
+  "kb": 4.5419921875,
+  "seam": ""
+ },
+ {
+  "name": "pack_scifi_start",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.9689115646258504,
+  "peak": -6.723245978355408,
+  "rms": -15.999999653925084,
+  "kb": 8.6962890625,
+  "seam": ""
+ },
+ {
+  "name": "pack_scifi_turn",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.5676190476190476,
+  "peak": -10.958524942398071,
+  "rms": -16.000000284178732,
+  "kb": 6.765625,
+  "seam": ""
+ },
+ {
+  "name": "pack_scifi_hit",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.7209977324263038,
+  "peak": -8.72139036655426,
+  "rms": -16.000000136591737,
+  "kb": 8.3056640625,
+  "seam": ""
+ },
+ {
+  "name": "pack_scifi_clash_win_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.24444444444444444,
+  "peak": -2.851344645023346,
+  "rms": -15.999999624782628,
+  "kb": 5.0908203125,
+  "seam": ""
+ },
+ {
+  "name": "pack_scifi_clash_win_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.8110884353741497,
+  "peak": -7.8928375244140625,
+  "rms": -15.999999927889828,
+  "kb": 8.59765625,
+  "seam": ""
+ },
+ {
+  "name": "pack_scifi_clash_lose_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.7774603174603174,
+  "peak": -7.610810995101929,
+  "rms": -15.999999989169272,
+  "kb": 8.7900390625,
+  "seam": ""
+ },
+ {
+  "name": "pack_scifi_clash_lose_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.424875283446712,
+  "peak": -8.414902687072754,
+  "rms": -15.99999971423925,
+  "kb": 6.1484375,
+  "seam": ""
+ },
+ {
+  "name": "pack_scifi_clash_tie",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.000045351473923,
+  "peak": -9.818862676620483,
+  "rms": -16.000000308260258,
+  "kb": 6.240234375,
+  "seam": ""
+ },
+ {
+  "name": "pack_scifi_card",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.0169841269841269,
+  "peak": -7.831434011459351,
+  "rms": -16.00000012463726,
+  "kb": 8.548828125,
+  "seam": ""
+ },
+ {
+  "name": "pack_scifi_card_foe",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.4001133786848072,
+  "peak": -6.769300699234009,
+  "rms": -16.000000385114124,
+  "kb": 12.8388671875,
+  "seam": ""
+ },
+ {
+  "name": "pack_scifi_power_good",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.4170294784580499,
+  "peak": -8.270034193992615,
+  "rms": -15.999999889752432,
+  "kb": 5.765625,
+  "seam": ""
+ },
+ {
+  "name": "pack_scifi_power_bad",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.4797278911564626,
+  "peak": -7.1244847774505615,
+  "rms": -15.999999548275792,
+  "kb": 6.6162109375,
+  "seam": ""
+ },
+ {
+  "name": "pack_scifi_tick",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.06,
+  "peak": -9.161879420280457,
+  "rms": -16.00000019499386,
+  "kb": 3.939453125,
+  "seam": ""
+ },
+ {
+  "name": "pack_scifi_urgent",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.14,
+  "peak": -8.946310877799988,
+  "rms": -15.999999967543268,
+  "kb": 4.4248046875,
+  "seam": ""
+ },
+ {
+  "name": "pack_scifi_timeout",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.6512244897959184,
+  "peak": -10.451639890670776,
+  "rms": -15.999999944174263,
+  "kb": 5.4501953125,
+  "seam": ""
+ },
+ {
+  "name": "pack_scifi_victory",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.6217006802721088,
+  "peak": -11.28321886062622,
+  "rms": -15.999999866723813,
+  "kb": 13.201171875,
+  "seam": ""
+ },
+ {
+  "name": "pack_scifi_defeat",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.2827437641723356,
+  "peak": -12.108408212661743,
+  "rms": -16.000000233851345,
+  "kb": 9.9462890625,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_select",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.3526530612244898,
+  "peak": -3.580765724182129,
+  "rms": -15.999999697370848,
+  "kb": 5.5732421875,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_move_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.12877551020408162,
+  "peak": -6.4310526847839355,
+  "rms": -16.000000176241898,
+  "kb": 4.3876953125,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_move_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.13931972789115646,
+  "peak": -7.168360948562622,
+  "rms": -15.999999707241155,
+  "kb": 4.529296875,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_move_3",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.37761904761904763,
+  "peak": -5.8902305364608765,
+  "rms": -15.999999942838203,
+  "kb": 6.087890625,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_place",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.8551700680272109,
+  "peak": -3.843872845172882,
+  "rms": -15.999999881906685,
+  "kb": 8.23046875,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_start",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.4845351473922903,
+  "peak": -1.0121994465589523,
+  "rms": -17.20205314076203,
+  "kb": 13.40234375,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_turn",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.5276417233560091,
+  "peak": -3.5346198081970215,
+  "rms": -16.000000012116594,
+  "kb": 6.5869140625,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_hit",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.4463718820861678,
+  "peak": -6.772130727767944,
+  "rms": -15.999999752880328,
+  "kb": 6.369140625,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_clash_win_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.1513151927437641,
+  "peak": -7.016432881355286,
+  "rms": -15.9999998326738,
+  "kb": 10.4833984375,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_clash_win_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.7845578231292517,
+  "peak": -5.820192098617554,
+  "rms": -16.00000020627232,
+  "kb": 8.119140625,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_clash_lose_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.5713151927437642,
+  "peak": -5.588412880897522,
+  "rms": -15.999999706704997,
+  "kb": 6.9501953125,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_clash_lose_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.47718820861678,
+  "peak": -5.475621819496155,
+  "rms": -15.999999974757198,
+  "kb": 7.0087890625,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_clash_tie",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.5698185941043084,
+  "peak": -1.0122000426054,
+  "rms": -17.11473119236334,
+  "kb": 19.7900390625,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_card",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.7070294784580499,
+  "peak": -11.646251678466797,
+  "rms": -16.000000258002167,
+  "kb": 8.4921875,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_card_foe",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.26922902494331064,
+  "peak": -5.711312890052795,
+  "rms": -15.99999976186282,
+  "kb": 5.5703125,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_power_good",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.1,
+  "peak": -9.634995460510254,
+  "rms": -15.99999972453264,
+  "kb": 10.095703125,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_power_bad",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.6376643990929706,
+  "peak": -7.175115942955017,
+  "rms": -16.00000013968267,
+  "kb": 8.111328125,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_tick",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.12,
+  "peak": -1.0122000426054,
+  "rms": -22.16156629462774,
+  "kb": 4.4384765625,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_urgent",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.08571428571428572,
+  "peak": -1.0121994465589523,
+  "rms": -23.406310180694202,
+  "kb": 4.1904296875,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_timeout",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.0529024943310659,
+  "peak": -4.3762072920799255,
+  "rms": -16.000000180428128,
+  "kb": 9.7021484375,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_victory",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 2.631473922902494,
+  "peak": -10.579211711883545,
+  "rms": -16.000000023313067,
+  "kb": 21.1220703125,
+  "seam": ""
+ },
+ {
+  "name": "pack_toys_defeat",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 2.6007256235827665,
+  "peak": -7.18078076839447,
+  "rms": -15.999999878459914,
+  "kb": 20.41015625,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_select",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.25,
+  "peak": -8.764973878860474,
+  "rms": -15.999999720463133,
+  "kb": 4.28515625,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_move_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.34997732426303857,
+  "peak": -9.614669680595398,
+  "rms": -15.999999724794371,
+  "kb": 4.5712890625,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_move_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.34997732426303857,
+  "peak": -9.55744206905365,
+  "rms": -16.000000164141973,
+  "kb": 4.5478515625,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_move_3",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.34997732426303857,
+  "peak": -9.501128196716309,
+  "rms": -16.00000018946023,
+  "kb": 4.5830078125,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_move_4",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.34997732426303857,
+  "peak": -9.455748200416565,
+  "rms": -16.000000217588322,
+  "kb": 4.583984375,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_place",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.34997732426303857,
+  "peak": -9.796356558799744,
+  "rms": -16.000000363650297,
+  "kb": 4.5859375,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_start",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.9,
+  "peak": -8.14774751663208,
+  "rms": -15.999999792821693,
+  "kb": 6.865234375,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_turn",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.72,
+  "peak": -7.994017004966736,
+  "rms": -15.999999586878339,
+  "kb": 6.1162109375,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_hit",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.4,
+  "peak": -5.153113603591919,
+  "rms": -16.00000010998385,
+  "kb": 4.7333984375,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_clash_win_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.61,
+  "peak": -7.291672229766846,
+  "rms": -16.0000001152571,
+  "kb": 5.8232421875,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_clash_win_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.61,
+  "peak": -8.089480996131897,
+  "rms": -15.999999786181299,
+  "kb": 5.72265625,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_clash_lose_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.68,
+  "peak": -8.934553861618042,
+  "rms": -15.999999876024518,
+  "kb": 5.7138671875,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_clash_lose_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.75,
+  "peak": -9.47576642036438,
+  "rms": -15.999999653863725,
+  "kb": 5.724609375,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_clash_tie",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.6,
+  "peak": -7.844063639640808,
+  "rms": -16.000000195320496,
+  "kb": 5.5869140625,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_card",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.5499773242630386,
+  "peak": -7.5048089027404785,
+  "rms": -16.00000006657979,
+  "kb": 6.1494140625,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_card_foe",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.5499773242630386,
+  "peak": -8.016985654830933,
+  "rms": -15.999999771983422,
+  "kb": 5.923828125,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_power_good",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.8025396825396824,
+  "peak": -4.784644246101379,
+  "rms": -15.999999921134027,
+  "kb": 12.6962890625,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_power_bad",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.74,
+  "peak": -7.88691520690918,
+  "rms": -16.00000002201363,
+  "kb": 5.857421875,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_tick",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.07,
+  "peak": -3.941895067691803,
+  "rms": -15.999999957644803,
+  "kb": 3.85546875,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_urgent",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.07,
+  "peak": -3.9447057247161865,
+  "rms": -15.999999978004325,
+  "kb": 3.8330078125,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_timeout",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.8,
+  "peak": -6.716588139533997,
+  "rms": -15.999999661878979,
+  "kb": 6.1923828125,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_victory",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 2.1199773242630386,
+  "peak": -8.443456888198853,
+  "rms": -16.00000004399001,
+  "kb": 12.2197265625,
+  "seam": ""
+ },
+ {
+  "name": "pack_musical_defeat",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.76,
+  "peak": -9.745047092437744,
+  "rms": -16.000000154788804,
+  "kb": 8.43359375,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_select",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.5173696145124717,
+  "peak": -1.6788065433502197,
+  "rms": -15.999999854717533,
+  "kb": 6.548828125,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_move_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.48882086167800454,
+  "peak": -1.45213782787323,
+  "rms": -15.999999782747603,
+  "kb": 6.1025390625,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_move_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.8755102040816326,
+  "peak": -10.546541213989258,
+  "rms": -15.999999697866327,
+  "kb": 8.9853515625,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_move_3",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.16417233560090702,
+  "peak": -5.384396910667419,
+  "rms": -15.999999973875592,
+  "kb": 4.6376953125,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_place",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.6162131519274376,
+  "peak": -3.2311788201332092,
+  "rms": -16.00000010745392,
+  "kb": 7.396484375,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_start",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.46,
+  "peak": -3.5654133558273315,
+  "rms": -16.000000135634956,
+  "kb": 13.0947265625,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_turn",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.35836734693877553,
+  "peak": -1.4953206479549408,
+  "rms": -16.000000258984635,
+  "kb": 5.955078125,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_hit",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.7314512471655329,
+  "peak": -11.377625465393066,
+  "rms": -15.999999981900192,
+  "kb": 8.2109375,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_clash_win_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.3819047619047619,
+  "peak": -8.81992757320404,
+  "rms": -15.9999999282563,
+  "kb": 5.9423828125,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_clash_win_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.23065759637188207,
+  "peak": -4.6011000871658325,
+  "rms": -16.00000002419705,
+  "kb": 5.091796875,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_clash_lose_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.6213832199546485,
+  "peak": -13.326897621154785,
+  "rms": -16.000000065603864,
+  "kb": 6.935546875,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_clash_lose_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.8648072562358277,
+  "peak": -10.188473463058472,
+  "rms": -15.999999922123534,
+  "kb": 9.7314453125,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_clash_tie",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.8836054421768706,
+  "peak": -3.9277952909469604,
+  "rms": -15.999999921438832,
+  "kb": 15.0263671875,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_card",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.5970294784580499,
+  "peak": -2.4586744606494904,
+  "rms": -15.999999685401214,
+  "kb": 7.509765625,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_card_foe",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.1308843537414966,
+  "peak": -1.0122000426054,
+  "rms": -17.28342805152902,
+  "kb": 4.228515625,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_power_good",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.0565079365079366,
+  "peak": -9.444231986999512,
+  "rms": -16.000000141972382,
+  "kb": 10.1328125,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_power_bad",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.888344671201814,
+  "peak": -4.294368922710419,
+  "rms": -16.00000004807515,
+  "kb": 9.5078125,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_tick",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.21,
+  "peak": -1.0122000426054,
+  "rms": -19.196261320666956,
+  "kb": 5.2177734375,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_urgent",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.16666666666666666,
+  "peak": -1.0122000426054,
+  "rms": -19.98700144416731,
+  "kb": 5.0185546875,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_timeout",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.050090702947846,
+  "peak": -12.003015279769897,
+  "rms": -15.999999743413474,
+  "kb": 9.5048828125,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_victory",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.7314285714285715,
+  "peak": -8.81992757320404,
+  "rms": -15.9999999282563,
+  "kb": 15.142578125,
+  "seam": ""
+ },
+ {
+  "name": "pack_kitchen_defeat",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 2.9587528344671203,
+  "peak": -5.139069557189941,
+  "rms": -15.999999960623725,
+  "kb": 22.193359375,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_select",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.5169387755102041,
+  "peak": -5.1939356327056885,
+  "rms": -15.999999965617873,
+  "kb": 6.486328125,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_move_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.3894104308390023,
+  "peak": -8.129231929779053,
+  "rms": -15.999999865505954,
+  "kb": 6.4345703125,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_move_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.3790249433106576,
+  "peak": -6.0799795389175415,
+  "rms": -15.99999965804042,
+  "kb": 6.67578125,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_move_3",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.38764172335600905,
+  "peak": -5.963107347488403,
+  "rms": -16.000000270888886,
+  "kb": 6.677734375,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_place",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.18,
+  "peak": -9.028533697128296,
+  "rms": -15.9999997087238,
+  "kb": 4.7138671875,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_start",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.73,
+  "peak": -8.769169449806213,
+  "rms": -15.999999815581393,
+  "kb": 15.71484375,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_turn",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.5845578231292518,
+  "peak": -5.0242263078689575,
+  "rms": -15.999999736809464,
+  "kb": 7.4404296875,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_hit",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.78,
+  "peak": -12.012978792190552,
+  "rms": -15.99999992775021,
+  "kb": 8.6953125,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_clash_win_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.4722222222222223,
+  "peak": -4.798639118671417,
+  "rms": -16.000000119698278,
+  "kb": 15.5244140625,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_clash_win_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.5315873015873016,
+  "peak": -5.000985264778137,
+  "rms": -15.999999529153165,
+  "kb": 7.03125,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_clash_lose_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.2658956916099773,
+  "peak": -10.725996494293213,
+  "rms": -15.999999762752443,
+  "kb": 10.6591796875,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_clash_lose_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.45163265306122446,
+  "peak": -6.320624351501465,
+  "rms": -16.000000188921923,
+  "kb": 6.69140625,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_clash_tie",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.1,
+  "peak": -6.071420907974243,
+  "rms": -16.000000166085826,
+  "kb": 11.19140625,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_card",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.46,
+  "peak": -8.91521692276001,
+  "rms": -16.00000035957964,
+  "kb": 6.744140625,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_card_foe",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.23,
+  "peak": -1.0122000426054,
+  "rms": -18.50583535274332,
+  "kb": 12.4833984375,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_power_good",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.9997732426303856,
+  "peak": -9.531908631324768,
+  "rms": -16.000000116051623,
+  "kb": 16.7529296875,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_power_bad",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.9,
+  "peak": -4.360674619674683,
+  "rms": -15.999999947516159,
+  "kb": 9.490234375,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_tick",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.06,
+  "peak": -3.7473613023757935,
+  "rms": -16.00000018702737,
+  "kb": 3.822265625,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_urgent",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.06,
+  "peak": -3.4053444862365723,
+  "rms": -16.000000277970084,
+  "kb": 3.814453125,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_timeout",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.3588888888888888,
+  "peak": -4.360674619674683,
+  "rms": -15.999999947516159,
+  "kb": 12.59375,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_victory",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 2.677619047619048,
+  "peak": -6.982173919677734,
+  "rms": -15.999999915553044,
+  "kb": 23.48046875,
+  "seam": ""
+ },
+ {
+  "name": "pack_jungle_defeat",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 2.5144897959183674,
+  "peak": -11.023248434066772,
+  "rms": -15.999999974774504,
+  "kb": 16.0498046875,
+  "seam": ""
+ },
+ {
+  "name": "pack_knights_select",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.4031065759637188,
+  "peak": -1.0122000426054,
+  "rms": -21.10177523345641,
+  "kb": 6.4892578125,
+  "seam": ""
+ },
+ {
+  "name": "pack_knights_move_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.36140589569160997,
+  "peak": -6.40902042388916,
+  "rms": -15.99999998341448,
+  "kb": 5.9013671875,
+  "seam": ""
+ },
+ {
+  "name": "pack_knights_move_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.2613378684807256,
+  "peak": -1.0639946162700653,
+  "rms": -16.000000406966105,
+  "kb": 5.419921875,
+  "seam": ""
+ },
+ {
+  "name": "pack_knights_place",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.3363265306122449,
+  "peak": -6.898239254951477,
+  "rms": -16.000000257690687,
+  "kb": 5.7412109375,
+  "seam": ""
+ },
+ {
+  "name": "pack_knights_start",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.9847165532879818,
+  "peak": -11.306068897247314,
+  "rms": -15.99999989979841,
+  "kb": 14.556640625,
+  "seam": ""
+ },
+ {
+  "name": "pack_knights_turn",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.3210657596371882,
+  "peak": -2.51703143119812,
+  "rms": -15.999999624051922,
+  "kb": 8.48828125,
+  "seam": ""
+ },
+ {
+  "name": "pack_knights_hit",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.4657823129251701,
+  "peak": -3.3545106649398804,
+  "rms": -15.999999896105606,
+  "kb": 6.205078125,
+  "seam": ""
+ },
+ {
+  "name": "pack_knights_clash_win_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.30142857142857143,
+  "peak": -4.206225275993347,
+  "rms": -15.999999828339826,
+  "kb": 5.513671875,
+  "seam": ""
+ },
+ {
+  "name": "pack_knights_clash_win_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.43,
+  "peak": -11.491613388061523,
+  "rms": -16.000000173358956,
+  "kb": 6.21484375,
+  "seam": ""
+ },
+ {
+  "name": "pack_knights_clash_lose_1",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.43523809523809526,
+  "peak": -2.0584726333618164,
+  "rms": -15.999999668059058,
+  "kb": 6.0859375,
+  "seam": ""
+ },
+ {
+  "name": "pack_knights_clash_lose_2",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.13090702947845806,
+  "peak": -1.9610415399074554,
+  "rms": -16.00000001330526,
+  "kb": 4.06640625,
+  "seam": ""
+ },
+ {
+  "name": "pack_knights_clash_tie",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.4657823129251701,
+  "peak": -3.3684369921684265,
+  "rms": -15.999999692564728,
+  "kb": 6.55859375,
+  "seam": ""
+ },
+ {
+  "name": "pack_knights_card",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.1510657596371882,
+  "peak": -1.0122000426054,
+  "rms": -17.242521261820436,
+  "kb": 4.94921875,
+  "seam": ""
+ },
+ {
+  "name": "pack_knights_card_foe",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.23061224489795917,
+  "peak": -1.0121994465589523,
+  "rms": -22.337780217455645,
+  "kb": 5.40625,
+  "seam": ""
+ },
+ {
+  "name": "pack_knights_power_good",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.7163718820861678,
+  "peak": -3.569020628929138,
+  "rms": -16.00000000336042,
+  "kb": 8.3232421875,
+  "seam": ""
+ },
+ {
+  "name": "pack_knights_power_bad",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.6122222222222222,
+  "peak": -7.281283140182495,
+  "rms": -15.999999685812202,
+  "kb": 8.0703125,
+  "seam": ""
+ },
+ {
+  "name": "pack_knights_tick",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.12,
+  "peak": -8.132794499397278,
+  "rms": -16.00000020082661,
+  "kb": 4.3994140625,
+  "seam": ""
+ },
+ {
+  "name": "pack_knights_urgent",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.1,
+  "peak": -6.606524586677551,
+  "rms": -16.000000088217604,
+  "kb": 4.330078125,
+  "seam": ""
+ },
+ {
+  "name": "pack_knights_timeout",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 0.6972789115646258,
+  "peak": -3.1934377551078796,
+  "rms": -15.99999988987361,
+  "kb": 6.0283203125,
+  "seam": ""
+ },
+ {
+  "name": "pack_knights_victory",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 2.191655328798186,
+  "peak": -2.2780881822109222,
+  "rms": -15.99999994998875,
+  "kb": 19.2412109375,
+  "seam": ""
+ },
+ {
+  "name": "pack_knights_defeat",
+  "kind": "sfx",
+  "group": "game",
+  "dur": 1.749954648526077,
+  "peak": -10.394976139068604,
+  "rms": -15.999999963805724,
+  "kb": 12.8388671875,
+  "seam": ""
+ },
+ {
+  "name": "voice_squad_good_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.6319501133786848,
+  "peak": -6.903173327445984,
+  "rms": -15.000000224428724,
+  "kb": 7.7314453125,
+  "seam": ""
+ },
+ {
+  "name": "voice_squad_good_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.3718820861678005,
+  "peak": -6.324363350868225,
+  "rms": -15.000000256571152,
+  "kb": 12.8388671875,
+  "seam": ""
+ },
+ {
+  "name": "voice_squad_good_3",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.2770748299319727,
+  "peak": -7.949007749557495,
+  "rms": -14.999999815605804,
+  "kb": 11.7626953125,
+  "seam": ""
+ },
+ {
+  "name": "voice_squad_good_4",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.7554875283446713,
+  "peak": -8.646783232688904,
+  "rms": -15.00000028199513,
+  "kb": 8.2431640625,
+  "seam": ""
+ },
+ {
+  "name": "voice_squad_bad_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.6697052154195011,
+  "peak": -7.615886926651001,
+  "rms": -15.000000239517535,
+  "kb": 7.5986328125,
+  "seam": ""
+ },
+ {
+  "name": "voice_squad_bad_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.6401360544217687,
+  "peak": -6.081029176712036,
+  "rms": -15.00000006521454,
+  "kb": 7.685546875,
+  "seam": ""
+ },
+ {
+  "name": "voice_squad_bad_3",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.5883673469387755,
+  "peak": -6.121945381164551,
+  "rms": -14.999999689217072,
+  "kb": 7.2431640625,
+  "seam": ""
+ },
+ {
+  "name": "voice_squad_bad_4",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.8158730158730159,
+  "peak": -5.7540518045425415,
+  "rms": -15.000000043739119,
+  "kb": 8.921875,
+  "seam": ""
+ },
+ {
+  "name": "voice_squad_bad_5",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.9812698412698413,
+  "peak": -8.09912383556366,
+  "rms": -14.999999743343764,
+  "kb": 9.7578125,
+  "seam": ""
+ },
+ {
+  "name": "voice_squad_wow_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.9860544217687075,
+  "peak": -5.520813465118408,
+  "rms": -15.000000155292064,
+  "kb": 10.025390625,
+  "seam": ""
+ },
+ {
+  "name": "voice_squad_wow_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.3001133786848074,
+  "peak": -9.552212357521057,
+  "rms": -14.999999725388001,
+  "kb": 11.4853515625,
+  "seam": ""
+ },
+ {
+  "name": "voice_squad_win_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.9701814058956916,
+  "peak": -7.91045069694519,
+  "rms": -14.999999874658954,
+  "kb": 9.6201171875,
+  "seam": ""
+ },
+ {
+  "name": "voice_squad_win_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.2015419501133786,
+  "peak": -5.137343406677246,
+  "rms": -14.99999958760343,
+  "kb": 11.5810546875,
+  "seam": ""
+ },
+ {
+  "name": "voice_squad_win_3",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.5028344671201814,
+  "peak": -6.318391561508179,
+  "rms": -14.999999642651296,
+  "kb": 13.509765625,
+  "seam": ""
+ },
+ {
+  "name": "voice_squad_win_4",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.173718820861678,
+  "peak": -8.546578884124756,
+  "rms": -14.999999778243696,
+  "kb": 10.916015625,
+  "seam": ""
+ },
+ {
+  "name": "voice_squad_lose_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.3639229024943311,
+  "peak": -8.56537640094757,
+  "rms": -15.000000266220674,
+  "kb": 11.978515625,
+  "seam": ""
+ },
+ {
+  "name": "voice_squad_lose_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.07578231292517,
+  "peak": -6.8412768840789795,
+  "rms": -14.999999756042472,
+  "kb": 10.3798828125,
+  "seam": ""
+ },
+ {
+  "name": "voice_squad_lose_3",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.3471201814058957,
+  "peak": -7.208338975906372,
+  "rms": -15.000000083540515,
+  "kb": 12.068359375,
+  "seam": ""
+ },
+ {
+  "name": "voice_control_good_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.6114965986394558,
+  "peak": -6.384426951408386,
+  "rms": -15.00000018163959,
+  "kb": 7.4990234375,
+  "seam": ""
+ },
+ {
+  "name": "voice_control_good_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.2026303854875284,
+  "peak": -6.992601156234741,
+  "rms": -14.999999728851925,
+  "kb": 11.923828125,
+  "seam": ""
+ },
+ {
+  "name": "voice_control_good_3",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.240453514739229,
+  "peak": -6.225497722625732,
+  "rms": -14.999999937530033,
+  "kb": 11.6513671875,
+  "seam": ""
+ },
+ {
+  "name": "voice_control_good_4",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.6893424036281179,
+  "peak": -5.856610536575317,
+  "rms": -15.000000093742628,
+  "kb": 7.94921875,
+  "seam": ""
+ },
+ {
+  "name": "voice_control_bad_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.6014285714285714,
+  "peak": -6.433629393577576,
+  "rms": -15.00000016771757,
+  "kb": 7.2587890625,
+  "seam": ""
+ },
+ {
+  "name": "voice_control_bad_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.5910204081632653,
+  "peak": -6.389589905738831,
+  "rms": -15.000000092203932,
+  "kb": 7.5439453125,
+  "seam": ""
+ },
+ {
+  "name": "voice_control_bad_3",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.6028798185941043,
+  "peak": -7.888522744178772,
+  "rms": -14.999999947895194,
+  "kb": 7.5244140625,
+  "seam": ""
+ },
+ {
+  "name": "voice_control_bad_4",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.5881632653061224,
+  "peak": -6.544814109802246,
+  "rms": -15.00000003078425,
+  "kb": 7.4482421875,
+  "seam": ""
+ },
+ {
+  "name": "voice_control_bad_5",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.8720181405895692,
+  "peak": -7.2649794816970825,
+  "rms": -15.000000257169175,
+  "kb": 9.2783203125,
+  "seam": ""
+ },
+ {
+  "name": "voice_control_wow_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.8201587301587302,
+  "peak": -6.715900301933289,
+  "rms": -14.999999934167427,
+  "kb": 9.037109375,
+  "seam": ""
+ },
+ {
+  "name": "voice_control_wow_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.9672335600907029,
+  "peak": -9.034809470176697,
+  "rms": -14.999999822179378,
+  "kb": 9.3037109375,
+  "seam": ""
+ },
+ {
+  "name": "voice_control_win_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.8897278911564626,
+  "peak": -6.9712865352630615,
+  "rms": -14.999999608712072,
+  "kb": 9.109375,
+  "seam": ""
+ },
+ {
+  "name": "voice_control_win_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.281360544217687,
+  "peak": -6.801475882530212,
+  "rms": -14.999999759982728,
+  "kb": 11.90625,
+  "seam": ""
+ },
+ {
+  "name": "voice_control_win_3",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.256235827664399,
+  "peak": -5.539292693138123,
+  "rms": -14.999999788547706,
+  "kb": 11.8466796875,
+  "seam": ""
+ },
+ {
+  "name": "voice_control_win_4",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.0970975056689343,
+  "peak": -9.156984090805054,
+  "rms": -14.99999979000793,
+  "kb": 10.4111328125,
+  "seam": ""
+ },
+ {
+  "name": "voice_control_lose_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.184263038548753,
+  "peak": -8.012632727622986,
+  "rms": -15.000000193880512,
+  "kb": 10.9658203125,
+  "seam": ""
+ },
+ {
+  "name": "voice_control_lose_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.1929478458049887,
+  "peak": -4.508697092533112,
+  "rms": -15.000000091095158,
+  "kb": 11.31640625,
+  "seam": ""
+ },
+ {
+  "name": "voice_control_lose_3",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.1948979591836735,
+  "peak": -6.680160164833069,
+  "rms": -14.999999813785754,
+  "kb": 11.462890625,
+  "seam": ""
+ },
+ {
+  "name": "voice_arena_good_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.9070068027210885,
+  "peak": -6.88893735408783,
+  "rms": -15.000000154644272,
+  "kb": 9.9189453125,
+  "seam": ""
+ },
+ {
+  "name": "voice_arena_good_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.2792063492063492,
+  "peak": -6.602580547332764,
+  "rms": -14.999999879811543,
+  "kb": 12.8046875,
+  "seam": ""
+ },
+ {
+  "name": "voice_arena_bad_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.609795918367347,
+  "peak": -8.457269072532654,
+  "rms": -15.000000032477905,
+  "kb": 16.296875,
+  "seam": ""
+ },
+ {
+  "name": "voice_arena_bad_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.3973469387755102,
+  "peak": -6.677255034446716,
+  "rms": -14.99999979869524,
+  "kb": 13.6865234375,
+  "seam": ""
+ },
+ {
+  "name": "voice_arena_wow_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.8255782312925171,
+  "peak": -7.128213047981262,
+  "rms": -15.000000129381819,
+  "kb": 9.6318359375,
+  "seam": ""
+ },
+ {
+  "name": "voice_arena_wow_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.2211791383219954,
+  "peak": -5.163542032241821,
+  "rms": -15.000000462720681,
+  "kb": 13.5380859375,
+  "seam": ""
+ },
+ {
+  "name": "voice_arena_wow_3",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.1800680272108843,
+  "peak": -8.312506079673767,
+  "rms": -14.999999783423327,
+  "kb": 11.97265625,
+  "seam": ""
+ },
+ {
+  "name": "voice_arena_win_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.0939002267573696,
+  "peak": -6.238779425621033,
+  "rms": -14.99999979185362,
+  "kb": 11.3837890625,
+  "seam": ""
+ },
+ {
+  "name": "voice_arena_win_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.6880272108843537,
+  "peak": -6.062713861465454,
+  "rms": -14.999999658481222,
+  "kb": 15.8720703125,
+  "seam": ""
+ },
+ {
+  "name": "voice_arena_win_3",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.2596598639455783,
+  "peak": -6.195868253707886,
+  "rms": -14.999999593168303,
+  "kb": 12.3369140625,
+  "seam": ""
+ },
+ {
+  "name": "voice_arena_lose_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.2289569160997733,
+  "peak": -7.284762859344482,
+  "rms": -15.000000173510625,
+  "kb": 12.5361328125,
+  "seam": ""
+ },
+ {
+  "name": "voice_arena_lose_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.599138321995465,
+  "peak": -6.7443472146987915,
+  "rms": -14.999999984294197,
+  "kb": 15.0166015625,
+  "seam": ""
+ },
+ {
+  "name": "voice_chipmunk_good_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.33653061224489794,
+  "peak": -4.816880226135254,
+  "rms": -14.999999881842946,
+  "kb": 6.275390625,
+  "seam": ""
+ },
+ {
+  "name": "voice_chipmunk_good_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.39714285714285713,
+  "peak": -9.469724297523499,
+  "rms": -14.99999978787165,
+  "kb": 6.4287109375,
+  "seam": ""
+ },
+ {
+  "name": "voice_chipmunk_good_3",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.24619047619047618,
+  "peak": -2.9082444310188293,
+  "rms": -14.999999683007651,
+  "kb": 5.4853515625,
+  "seam": ""
+ },
+ {
+  "name": "voice_chipmunk_good_4",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.2712471655328798,
+  "peak": -7.874391078948975,
+  "rms": -14.999999839724964,
+  "kb": 5.4921875,
+  "seam": ""
+ },
+ {
+  "name": "voice_chipmunk_bad_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.4011111111111111,
+  "peak": -3.5253939032554626,
+  "rms": -15.000000053345413,
+  "kb": 6.326171875,
+  "seam": ""
+ },
+ {
+  "name": "voice_chipmunk_bad_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.2967573696145125,
+  "peak": -4.627508521080017,
+  "rms": -14.999999697641126,
+  "kb": 5.638671875,
+  "seam": ""
+ },
+ {
+  "name": "voice_chipmunk_bad_3",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.36646258503401363,
+  "peak": -6.248812675476074,
+  "rms": -15.000000072944493,
+  "kb": 6.2021484375,
+  "seam": ""
+ },
+ {
+  "name": "voice_chipmunk_wow_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.4468934240362812,
+  "peak": -7.352170944213867,
+  "rms": -15.0000001297145,
+  "kb": 6.390625,
+  "seam": ""
+ },
+ {
+  "name": "voice_chipmunk_wow_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.3663718820861678,
+  "peak": -5.847494006156921,
+  "rms": -14.999999789241032,
+  "kb": 6.0703125,
+  "seam": ""
+ },
+ {
+  "name": "voice_chipmunk_win_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.43458049886621314,
+  "peak": -7.115095257759094,
+  "rms": -14.999999747590419,
+  "kb": 6.44140625,
+  "seam": ""
+ },
+ {
+  "name": "voice_chipmunk_win_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.42297052154195014,
+  "peak": -8.32027554512024,
+  "rms": -15.000000047327099,
+  "kb": 6.271484375,
+  "seam": ""
+ },
+ {
+  "name": "voice_chipmunk_lose_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.4144671201814059,
+  "peak": -5.967151522636414,
+  "rms": -14.999999492585678,
+  "kb": 6.4697265625,
+  "seam": ""
+ },
+ {
+  "name": "voice_chipmunk_lose_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.6188662131519275,
+  "peak": -5.052769184112549,
+  "rms": -14.999999801072796,
+  "kb": 7.9052734375,
+  "seam": ""
+ },
+ {
+  "name": "voice_giant_good_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.718798185941043,
+  "peak": -5.436520576477051,
+  "rms": -15.000000355598464,
+  "kb": 7.8525390625,
+  "seam": ""
+ },
+ {
+  "name": "voice_giant_good_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.8487301587301588,
+  "peak": -10.259166955947876,
+  "rms": -15.000000363523096,
+  "kb": 8.59765625,
+  "seam": ""
+ },
+ {
+  "name": "voice_giant_good_3",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.5252834467120181,
+  "peak": -4.051748514175415,
+  "rms": -15.000000240024631,
+  "kb": 6.716796875,
+  "seam": ""
+ },
+ {
+  "name": "voice_giant_good_4",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.5789115646258504,
+  "peak": -8.777667880058289,
+  "rms": -14.999999734982264,
+  "kb": 7.1533203125,
+  "seam": ""
+ },
+ {
+  "name": "voice_giant_bad_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.857233560090703,
+  "peak": -3.810584843158722,
+  "rms": -14.999999641585308,
+  "kb": 7.8857421875,
+  "seam": ""
+ },
+ {
+  "name": "voice_giant_bad_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.6336054421768708,
+  "peak": -4.879166483879089,
+  "rms": -14.999999888694317,
+  "kb": 7.0947265625,
+  "seam": ""
+ },
+ {
+  "name": "voice_giant_bad_3",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.7829931972789116,
+  "peak": -7.293734550476074,
+  "rms": -14.999999981806047,
+  "kb": 7.4169921875,
+  "seam": ""
+ },
+ {
+  "name": "voice_giant_wow_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.9555328798185941,
+  "peak": -7.882434725761414,
+  "rms": -15.000000127839051,
+  "kb": 8.259765625,
+  "seam": ""
+ },
+ {
+  "name": "voice_giant_wow_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.7827891156462585,
+  "peak": -6.387690305709839,
+  "rms": -14.999999817397544,
+  "kb": 7.689453125,
+  "seam": ""
+ },
+ {
+  "name": "voice_giant_win_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.9289342403628118,
+  "peak": -8.163742423057556,
+  "rms": -15.00000027104373,
+  "kb": 8.6005859375,
+  "seam": ""
+ },
+ {
+  "name": "voice_giant_win_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.8961678004535147,
+  "peak": -9.039563536643982,
+  "rms": -15.000000209232844,
+  "kb": 8.0478515625,
+  "seam": ""
+ },
+ {
+  "name": "voice_giant_lose_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.888140589569161,
+  "peak": -6.335901618003845,
+  "rms": -14.999999936838863,
+  "kb": 8.6640625,
+  "seam": ""
+ },
+ {
+  "name": "voice_giant_lose_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.3238548752834467,
+  "peak": -5.731233358383179,
+  "rms": -15.000000255069887,
+  "kb": 10.552734375,
+  "seam": ""
+ },
+ {
+  "name": "voice_robot_good_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.4895691609977324,
+  "peak": -3.167910873889923,
+  "rms": -15.000000103370228,
+  "kb": 6.849609375,
+  "seam": ""
+ },
+ {
+  "name": "voice_robot_good_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.5780045351473923,
+  "peak": -8.06317150592804,
+  "rms": -14.999999872556666,
+  "kb": 7.5029296875,
+  "seam": ""
+ },
+ {
+  "name": "voice_robot_good_3",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.36356009070294787,
+  "peak": -6.279780268669128,
+  "rms": -14.999999903682124,
+  "kb": 6.181640625,
+  "seam": ""
+ },
+ {
+  "name": "voice_robot_good_4",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.4050793650793651,
+  "peak": -6.4366209506988525,
+  "rms": -14.999999993234772,
+  "kb": 6.3369140625,
+  "seam": ""
+ },
+ {
+  "name": "voice_robot_bad_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.5843990929705215,
+  "peak": -2.8319862484931946,
+  "rms": -14.999999834457043,
+  "kb": 7.46484375,
+  "seam": ""
+ },
+ {
+  "name": "voice_robot_bad_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.43839002267573696,
+  "peak": -3.128281533718109,
+  "rms": -14.999999797402975,
+  "kb": 6.4765625,
+  "seam": ""
+ },
+ {
+  "name": "voice_robot_bad_3",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.546235827664399,
+  "peak": -4.937356114387512,
+  "rms": -14.999999895265358,
+  "kb": 7.076171875,
+  "seam": ""
+ },
+ {
+  "name": "voice_robot_wow_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.6617913832199547,
+  "peak": -5.585036277770996,
+  "rms": -15.000000007638114,
+  "kb": 7.8544921875,
+  "seam": ""
+ },
+ {
+  "name": "voice_robot_wow_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.5313378684807256,
+  "peak": -4.649724662303925,
+  "rms": -15.000000347228378,
+  "kb": 6.9931640625,
+  "seam": ""
+ },
+ {
+  "name": "voice_robot_win_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.6501360544217687,
+  "peak": -5.7395946979522705,
+  "rms": -15.000000103702778,
+  "kb": 8.205078125,
+  "seam": ""
+ },
+ {
+  "name": "voice_robot_win_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.6323582766439909,
+  "peak": -7.918978333473206,
+  "rms": -15.000000128725636,
+  "kb": 7.6416015625,
+  "seam": ""
+ },
+ {
+  "name": "voice_robot_lose_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.6209750566893424,
+  "peak": -2.7928003668785095,
+  "rms": -15.000000195399464,
+  "kb": 7.8720703125,
+  "seam": ""
+ },
+ {
+  "name": "voice_robot_lose_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.9008163265306123,
+  "peak": -4.3722864985466,
+  "rms": -15.000000070920201,
+  "kb": 9.5185546875,
+  "seam": ""
+ },
+ {
+  "name": "voice_duck_good_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.20517006802721088,
+  "peak": -3.173087239265442,
+  "rms": -14.999999889794303,
+  "kb": 5.0126953125,
+  "seam": ""
+ },
+ {
+  "name": "voice_duck_good_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.20668934240362813,
+  "peak": -6.221371293067932,
+  "rms": -15.00000012429677,
+  "kb": 4.908203125,
+  "seam": ""
+ },
+ {
+  "name": "voice_duck_good_3",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.47718820861678,
+  "peak": -4.4756218791008,
+  "rms": -14.999999973762154,
+  "kb": 7.0087890625,
+  "seam": ""
+ },
+ {
+  "name": "voice_duck_bad_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.2863038548752834,
+  "peak": -3.2925131916999817,
+  "rms": -14.999999617502581,
+  "kb": 5.5478515625,
+  "seam": ""
+ },
+ {
+  "name": "voice_duck_bad_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.4671655328798186,
+  "peak": -5.554192066192627,
+  "rms": -15.000000181538036,
+  "kb": 6.9619140625,
+  "seam": ""
+ },
+ {
+  "name": "voice_duck_wow_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.41759637188208615,
+  "peak": -6.76099956035614,
+  "rms": -15.000000335464366,
+  "kb": 6.423828125,
+  "seam": ""
+ },
+ {
+  "name": "voice_duck_wow_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.44013605442176873,
+  "peak": -6.221370100975037,
+  "rms": -15.000000051108643,
+  "kb": 6.0595703125,
+  "seam": ""
+ },
+ {
+  "name": "voice_duck_win_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.9377097505668934,
+  "peak": -6.217094659805298,
+  "rms": -15.000000051108643,
+  "kb": 8.5087890625,
+  "seam": ""
+ },
+ {
+  "name": "voice_duck_win_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.7065759637188208,
+  "peak": -3.1183412671089172,
+  "rms": -15.000000228872237,
+  "kb": 7.7841796875,
+  "seam": ""
+ },
+ {
+  "name": "voice_duck_lose_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.3264625850340137,
+  "peak": -3.4737473726272583,
+  "rms": -14.999999819157754,
+  "kb": 11.3115234375,
+  "seam": ""
+ },
+ {
+  "name": "voice_duck_lose_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.0445578231292516,
+  "peak": -6.952070593833923,
+  "rms": -15.000000016396273,
+  "kb": 8.4560546875,
+  "seam": ""
+ },
+ {
+  "name": "voice_cat_good_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.5585260770975057,
+  "peak": -9.048132300376892,
+  "rms": -14.999999940655734,
+  "kb": 7.0751953125,
+  "seam": ""
+ },
+ {
+  "name": "voice_cat_good_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.6043764172335601,
+  "peak": -6.525924205780029,
+  "rms": -14.999999579588785,
+  "kb": 7.5556640625,
+  "seam": ""
+ },
+ {
+  "name": "voice_cat_good_3",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.2392063492063492,
+  "peak": -6.744202375411987,
+  "rms": -15.000000168808452,
+  "kb": 5.0859375,
+  "seam": ""
+ },
+ {
+  "name": "voice_cat_bad_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.511700680272109,
+  "peak": -4.31466668844223,
+  "rms": -14.999999598494203,
+  "kb": 14.0615234375,
+  "seam": ""
+ },
+ {
+  "name": "voice_cat_bad_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.2136281179138322,
+  "peak": -1.0122000426054,
+  "rms": -17.83599676192732,
+  "kb": 12.62890625,
+  "seam": ""
+ },
+ {
+  "name": "voice_cat_wow_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.357687074829932,
+  "peak": -4.424518644809723,
+  "rms": -14.99999998595224,
+  "kb": 12.837890625,
+  "seam": ""
+ },
+ {
+  "name": "voice_cat_wow_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.331859410430839,
+  "peak": -8.909522294998169,
+  "rms": -14.999999764675223,
+  "kb": 13.1083984375,
+  "seam": ""
+ },
+ {
+  "name": "voice_cat_win_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 2.9122902494331067,
+  "peak": -10.47383427619934,
+  "rms": -14.999999643648941,
+  "kb": 23.21484375,
+  "seam": ""
+ },
+ {
+  "name": "voice_cat_win_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.7512018140589569,
+  "peak": -6.744201183319092,
+  "rms": -15.000000044597602,
+  "kb": 8.2568359375,
+  "seam": ""
+ },
+ {
+  "name": "voice_cat_lose_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.9306349206349207,
+  "peak": -8.108143210411072,
+  "rms": -14.999999648382223,
+  "kb": 14.771484375,
+  "seam": ""
+ },
+ {
+  "name": "voice_cat_lose_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.4732879818594105,
+  "peak": -1.0122000426054,
+  "rms": -17.729876445351223,
+  "kb": 13.71875,
+  "seam": ""
+ },
+ {
+  "name": "voice_dog_good_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.21866213151927438,
+  "peak": -8.715829849243164,
+  "rms": -14.999999782112567,
+  "kb": 5.0048828125,
+  "seam": ""
+ },
+ {
+  "name": "voice_dog_good_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.2,
+  "peak": -6.837603449821472,
+  "rms": -14.999999883061275,
+  "kb": 5.0107421875,
+  "seam": ""
+ },
+ {
+  "name": "voice_dog_good_3",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.6491609977324263,
+  "peak": -7.030249238014221,
+  "rms": -15.000000120407469,
+  "kb": 7.8974609375,
+  "seam": ""
+ },
+ {
+  "name": "voice_dog_bad_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.7773696145124717,
+  "peak": -5.887196660041809,
+  "rms": -15.000000115662637,
+  "kb": 8.7197265625,
+  "seam": ""
+ },
+ {
+  "name": "voice_dog_bad_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.77,
+  "peak": -9.902958273887634,
+  "rms": -14.999999714611823,
+  "kb": 8.5810546875,
+  "seam": ""
+ },
+ {
+  "name": "voice_dog_wow_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.4677097505668935,
+  "peak": -4.9280846118927,
+  "rms": -14.999999764843002,
+  "kb": 13.4853515625,
+  "seam": ""
+ },
+ {
+  "name": "voice_dog_wow_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.44684807256235826,
+  "peak": -8.575019836425781,
+  "rms": -14.999999804664007,
+  "kb": 6.26171875,
+  "seam": ""
+ },
+ {
+  "name": "voice_dog_win_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.86,
+  "peak": -7.078444957733154,
+  "rms": -14.99999972198575,
+  "kb": 13.70703125,
+  "seam": ""
+ },
+ {
+  "name": "voice_dog_win_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.6684807256235827,
+  "peak": -6.83760404586792,
+  "rms": -14.999999985653476,
+  "kb": 8.0625,
+  "seam": ""
+ },
+ {
+  "name": "voice_dog_lose_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.68,
+  "peak": -12.035211324691772,
+  "rms": -15.000000103927078,
+  "kb": 8.046875,
+  "seam": ""
+ },
+ {
+  "name": "voice_dog_lose_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.0364852607709751,
+  "peak": -6.221604943275452,
+  "rms": -15.000000080712539,
+  "kb": 10.3505859375,
+  "seam": ""
+ },
+ {
+  "name": "voice_chicken_good_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.17,
+  "peak": -5.371748208999634,
+  "rms": -14.999999944932178,
+  "kb": 4.6875,
+  "seam": ""
+ },
+ {
+  "name": "voice_chicken_good_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.15657596371882085,
+  "peak": -4.468320310115814,
+  "rms": -14.999999739561453,
+  "kb": 4.544921875,
+  "seam": ""
+ },
+ {
+  "name": "voice_chicken_good_3",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.65,
+  "peak": -7.922744154930115,
+  "rms": -15.000000023709667,
+  "kb": 7.8984375,
+  "seam": ""
+ },
+ {
+  "name": "voice_chicken_bad_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.8124943310657596,
+  "peak": -7.217207551002502,
+  "rms": -15.000000236650743,
+  "kb": 8.8935546875,
+  "seam": ""
+ },
+ {
+  "name": "voice_chicken_bad_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.19,
+  "peak": -4.4091349840164185,
+  "rms": -14.999999690809345,
+  "kb": 4.783203125,
+  "seam": ""
+ },
+ {
+  "name": "voice_chicken_wow_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.52,
+  "peak": -6.830349564552307,
+  "rms": -14.999999758511223,
+  "kb": 6.99609375,
+  "seam": ""
+ },
+ {
+  "name": "voice_chicken_win_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 1.650952380952381,
+  "peak": -5.093450546264648,
+  "rms": -14.99999981144374,
+  "kb": 14.384765625,
+  "seam": ""
+ },
+ {
+  "name": "voice_chicken_win_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 2.32,
+  "peak": -8.058046698570251,
+  "rms": -14.999999899107976,
+  "kb": 18.0703125,
+  "seam": ""
+ },
+ {
+  "name": "voice_chicken_lose_1",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.7328571428571429,
+  "peak": -6.349011063575745,
+  "rms": -15.000000315811036,
+  "kb": 7.853515625,
+  "seam": ""
+ },
+ {
+  "name": "voice_chicken_lose_2",
+  "kind": "sfx",
+  "group": "voice",
+  "dur": 0.9285714285714286,
+  "peak": -7.167978286743164,
+  "rms": -14.999999600672137,
+  "kb": 9.484375,
+  "seam": ""
+ },
+ {
+  "name": "funk_sleep",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 64.0,
+  "peak": -5.497914552688599,
+  "rms": -16.1,
+  "kb": 469.1845703125,
+  "seam": "jump 0.0037, level +0.8 dB, seam match 0.30"
+ },
+ {
+  "name": "funk_make_funk",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 77.57575963718821,
+  "peak": -7.048856019973755,
+  "rms": -16.0,
+  "kb": 581.107421875,
+  "seam": "jump 0.0004, level -2.3 dB, seam match 1.00"
+ },
+ {
+  "name": "funk_eat",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 64.0,
+  "peak": -6.307793855667114,
+  "rms": -16.0,
+  "kb": 494.201171875,
+  "seam": "jump 0.0021, level +1.8 dB, seam match 1.00"
+ },
+ {
+  "name": "synthwave_day_dreams",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 88.5984126984127,
+  "peak": -4.805164933204651,
+  "rms": -16.0,
+  "kb": 612.1865234375,
+  "seam": "jump 0.0044, level -3.7 dB, seam match 0.52"
+ },
+ {
+  "name": "synthwave_night_life",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 61.765850340136055,
+  "peak": -1.0122000426054,
+  "rms": -16.1,
+  "kb": 445.4677734375,
+  "seam": "jump 0.0098, level -0.7 dB, seam match 0.95"
+ },
+ {
+  "name": "synthwave_retro_synths",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 80.0,
+  "peak": -5.980909466743469,
+  "rms": -15.9,
+  "kb": 596.6728515625,
+  "seam": "jump 0.0042, level -1.3 dB, seam match 1.00"
+ },
+ {
+  "name": "gamer_coins",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 60.0,
+  "peak": -4.0097275376319885,
+  "rms": -16.0,
+  "kb": 484.193359375,
+  "seam": "jump 0.0081, level -1.0 dB, seam match 1.00"
+ },
+ {
+  "name": "gamer_final_level",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 88.61537414965986,
+  "peak": -4.066106379032135,
+  "rms": -15.9,
+  "kb": 639.3896484375,
+  "seam": "jump 0.0010, level -1.6 dB, seam match 0.98"
+ },
+ {
+  "name": "gamer_hard_mode",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 102.4,
+  "peak": -4.454133212566376,
+  "rms": -16.0,
+  "kb": 693.009765625,
+  "seam": "jump 0.0026, level -0.3 dB, seam match 1.00"
+ },
+ {
+  "name": "chill_deja_vu",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 64.0,
+  "peak": -4.150826930999756,
+  "rms": -16.1,
+  "kb": 498.025390625,
+  "seam": "jump 0.0079, level -3.0 dB, seam match 1.00"
+ },
+ {
+  "name": "chill_night_driving",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 70.73684807256235,
+  "peak": -3.710184097290039,
+  "rms": -16.0,
+  "kb": 515.962890625,
+  "seam": "jump 0.0138, level -2.2 dB, seam match 1.00"
+ },
+ {
+  "name": "chill_childhood",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 69.33333333333333,
+  "peak": -3.7981554865837097,
+  "rms": -16.0,
+  "kb": 502.6845703125,
+  "seam": "jump 0.0001, level +0.3 dB, seam match 0.98"
+ },
+ {
+  "name": "celtic_errigal",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 68.19451247165533,
+  "peak": -1.5457691252231598,
+  "rms": -16.1,
+  "kb": 496.55859375,
+  "seam": "jump 0.0007, level -1.7 dB, seam match 0.69"
+ },
+ {
+  "name": "celtic_fiddles_mcginty",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 60.697210884353744,
+  "peak": -3.787683844566345,
+  "rms": -16.1,
+  "kb": 407.7080078125,
+  "seam": "jump 0.0005, level +0.2 dB, seam match 0.34"
+ },
+ {
+  "name": "celtic_galway",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 69.81814058956915,
+  "peak": -1.4384745061397552,
+  "rms": -16.0,
+  "kb": 614.7529296875,
+  "seam": "jump 0.0037, level -4.8 dB, seam match 0.72"
+ },
+ {
+  "name": "zen_ishikari_lore",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 70.24390022675738,
+  "peak": -1.0122000426054,
+  "rms": -17.4,
+  "kb": 510.9501953125,
+  "seam": "jump 0.0001, level -4.4 dB, seam match 1.00"
+ },
+ {
+  "name": "zen_shenyang",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 88.61537414965986,
+  "peak": -2.981046736240387,
+  "rms": -16.1,
+  "kb": 667.8369140625,
+  "seam": "jump 0.0071, level -0.1 dB, seam match 0.51"
+ },
+ {
+  "name": "zen_mountain_emperor",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 80.00004535147393,
+  "peak": -1.0122000426054,
+  "rms": -16.1,
+  "kb": 623.201171875,
+  "seam": "jump 0.0053, level -0.8 dB, seam match 0.96"
+ },
+ {
+  "name": "western_fireflies_and_stardust",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 82.2998866213152,
+  "peak": -2.950068414211273,
+  "rms": -16.0,
+  "kb": 624.837890625,
+  "seam": "jump 0.0214, level -0.9 dB, seam match 0.41"
+ },
+ {
+  "name": "western_still_pickin",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 86.4,
+  "peak": -2.1590402722358704,
+  "rms": -16.0,
+  "kb": 691.0615234375,
+  "seam": "jump 0.0000, level +0.1 dB, seam match 0.19"
+ },
+ {
+  "name": "western_hillbilly_swing",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 105.93190476190476,
+  "peak": -3.2337933778762817,
+  "rms": -16.0,
+  "kb": 817.052734375,
+  "seam": "jump 0.0167, level +0.2 dB, seam match 0.58"
+ },
+ {
+  "name": "latin_bossa_antigua",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 109.71374149659864,
+  "peak": -1.0122000426054,
+  "rms": -16.2,
+  "kb": 844.666015625,
+  "seam": "jump 0.0053, level -1.3 dB, seam match 0.60"
+ },
+ {
+  "name": "latin_samba_isobel",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 101.05263038548753,
+  "peak": -1.0122000426054,
+  "rms": -16.1,
+  "kb": 805.12890625,
+  "seam": "jump 0.0037, level -1.7 dB, seam match 0.76"
+ },
+ {
+  "name": "latin_peppy_pepe",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 104.5159410430839,
+  "peak": -1.0122000426054,
+  "rms": -17.1,
+  "kb": 828.5068359375,
+  "seam": "jump 0.0405, level -2.8 dB, seam match 0.98"
+ },
+ {
+  "name": "kids_daily_beetle",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 95.98251700680272,
+  "peak": -1.0122000426054,
+  "rms": -16.0,
+  "kb": 749.3671875,
+  "seam": "jump 0.0002, level -1.8 dB, seam match 0.52"
+ },
+ {
+  "name": "kids_pixel_peeker_polka",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 92.6819954648526,
+  "peak": -3.3159255981445312,
+  "rms": -16.2,
+  "kb": 786.673828125,
+  "seam": "jump 0.2123, level +2.7 dB, seam match 0.34"
+ },
+ {
+  "name": "kids_fluffing_a_duck",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 31.48092970521542,
+  "peak": -1.0122000426054,
+  "rms": -16.1,
+  "kb": 225.6748046875,
+  "seam": "jump 0.0011, level -3.0 dB, seam match 0.42"
+ },
+ {
+  "name": "swing_in_your_arms",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 78.36734693877551,
+  "peak": -2.9222559928894043,
+  "rms": -16.1,
+  "kb": 529.7861328125,
+  "seam": "jump 0.0017, level +1.3 dB, seam match 1.00"
+ },
+ {
+  "name": "swing_hot_swing",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 26.6659410430839,
+  "peak": -1.0122000426054,
+  "rms": -16.2,
+  "kb": 188.7197265625,
+  "seam": "jump 0.0044, level -1.1 dB, seam match 0.36"
+ },
+ {
+  "name": "swing_malt_shop_bop",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 78.90412698412699,
+  "peak": -1.0122000426054,
+  "rms": -16.1,
+  "kb": 573.4853515625,
+  "seam": "jump 0.0019, level -1.6 dB, seam match 0.85"
+ },
+ {
+  "name": "rock_sock_hop",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 61.934444444444445,
+  "peak": -1.0122000426054,
+  "rms": -16.1,
+  "kb": 449.958984375,
+  "seam": "jump 0.0038, level +2.1 dB, seam match 0.71"
+ },
+ {
+  "name": "rock_retrofuture_clean",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 84.3982993197279,
+  "peak": -3.9025849103927612,
+  "rms": -16.2,
+  "kb": 653.3759765625,
+  "seam": "jump 0.0044, level +7.2 dB, seam match 0.37"
+ },
+ {
+  "name": "rock_exhilarate",
+  "kind": "theme",
+  "group": "music theme",
+  "dur": 62.12092970521542,
+  "peak": -6.781901121139526,
+  "rms": -16.0,
+  "kb": 467.2548828125,
+  "seam": "jump 0.0051, level +3.2 dB, seam match 0.26"
  }
 ]

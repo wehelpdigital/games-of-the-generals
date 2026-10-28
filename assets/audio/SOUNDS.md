@@ -385,8 +385,608 @@ difference between the first and last 50 ms).
 | voice_whoa | sfx | voice | 0.55 | -6.2 | -15.0 | 7.1 |  |
 | voice_what_happened | sfx | voice | 1.49 | -5.1 | -15.0 | 13.8 |  |
 | voice_wait_what | sfx | voice | 0.65 | -5.8 | -15.0 | 7.9 |  |
+| pack_farm_select | sfx | game | 0.17 | -6.4 | -16.0 | 4.7 |  |
+| pack_farm_move_1 | sfx | game | 0.38 | -1.0 | -16.5 | 6.6 |  |
+| pack_farm_move_2 | sfx | game | 0.21 | -7.2 | -16.0 | 4.9 |  |
+| pack_farm_move_3 | sfx | game | 0.16 | -5.5 | -16.0 | 4.6 |  |
+| pack_farm_place | sfx | game | 0.19 | -4.5 | -16.0 | 4.7 |  |
+| pack_farm_start | sfx | game | 1.65 | -6.1 | -16.0 | 14.4 |  |
+| pack_farm_turn | sfx | game | 0.41 | -5.2 | -16.0 | 6.1 |  |
+| pack_farm_hit | sfx | game | 0.85 | -1.0 | -17.5 | 9.5 |  |
+| pack_farm_clash_win_1 | sfx | game | 0.22 | -4.1 | -16.0 | 5.0 |  |
+| pack_farm_clash_win_2 | sfx | game | 0.68 | -5.6 | -16.0 | 7.9 |  |
+| pack_farm_clash_lose_1 | sfx | game | 1.72 | -8.8 | -16.0 | 13.9 |  |
+| pack_farm_clash_lose_2 | sfx | game | 1.96 | -7.9 | -16.0 | 15.7 |  |
+| pack_farm_clash_tie | sfx | game | 1.29 | -11.1 | -16.0 | 12.4 |  |
+| pack_farm_card | sfx | game | 1.24 | -6.4 | -16.0 | 11.9 |  |
+| pack_farm_card_foe | sfx | game | 0.78 | -2.4 | -16.0 | 9.2 |  |
+| pack_farm_power_good | sfx | game | 1.13 | -4.9 | -16.0 | 11.3 |  |
+| pack_farm_power_bad | sfx | game | 0.47 | -1.1 | -16.0 | 7.0 |  |
+| pack_farm_tick | sfx | game | 0.13 | -3.5 | -16.0 | 4.3 |  |
+| pack_farm_urgent | sfx | game | 0.10 | -2.4 | -16.0 | 4.2 |  |
+| pack_farm_timeout | sfx | game | 0.52 | -7.8 | -16.0 | 7.0 |  |
+| pack_farm_victory | sfx | game | 2.21 | -6.1 | -16.0 | 17.5 |  |
+| pack_farm_defeat | sfx | game | 2.66 | -8.1 | -16.0 | 19.4 |  |
+| pack_cartoon_select | sfx | game | 0.14 | -8.2 | -16.0 | 4.4 |  |
+| pack_cartoon_move_1 | sfx | game | 0.48 | -4.5 | -16.0 | 8.9 |  |
+| pack_cartoon_move_2 | sfx | game | 0.28 | -12.6 | -16.0 | 4.0 |  |
+| pack_cartoon_place | sfx | game | 0.23 | -7.8 | -16.0 | 4.9 |  |
+| pack_cartoon_start | sfx | game | 2.08 | -11.4 | -16.0 | 15.2 |  |
+| pack_cartoon_turn | sfx | game | 0.71 | -11.6 | -16.0 | 8.5 |  |
+| pack_cartoon_hit | sfx | game | 0.41 | -6.9 | -16.0 | 5.6 |  |
+| pack_cartoon_clash_win_1 | sfx | game | 0.88 | -5.4 | -16.0 | 9.3 |  |
+| pack_cartoon_clash_win_2 | sfx | game | 0.48 | -10.3 | -16.0 | 6.7 |  |
+| pack_cartoon_clash_lose_1 | sfx | game | 2.02 | -13.6 | -16.0 | 13.9 |  |
+| pack_cartoon_clash_lose_2 | sfx | game | 1.17 | -11.7 | -16.0 | 9.1 |  |
+| pack_cartoon_clash_tie | sfx | game | 0.90 | -7.4 | -16.0 | 9.4 |  |
+| pack_cartoon_card | sfx | game | 0.44 | -7.8 | -16.0 | 6.5 |  |
+| pack_cartoon_card_foe | sfx | game | 1.02 | -9.6 | -16.0 | 10.1 |  |
+| pack_cartoon_power_good | sfx | game | 0.70 | -5.3 | -16.0 | 7.7 |  |
+| pack_cartoon_power_bad | sfx | game | 0.55 | -12.8 | -16.0 | 4.5 |  |
+| pack_cartoon_tick | sfx | game | 0.09 | -5.2 | -16.0 | 3.9 |  |
+| pack_cartoon_urgent | sfx | game | 0.18 | -5.1 | -16.0 | 4.3 |  |
+| pack_cartoon_timeout | sfx | game | 1.15 | -9.1 | -16.0 | 10.3 |  |
+| pack_cartoon_victory | sfx | game | 1.68 | -5.9 | -16.0 | 13.9 |  |
+| pack_cartoon_defeat | sfx | game | 2.21 | -9.5 | -16.0 | 15.2 |  |
+| pack_arcade_select | sfx | game | 0.04 | -2.7 | -16.0 | 4.1 |  |
+| pack_arcade_move_1 | sfx | game | 0.14 | -16.0 | -16.0 | 4.7 |  |
+| pack_arcade_move_2 | sfx | game | 0.23 | -6.4 | -16.0 | 5.2 |  |
+| pack_arcade_place | sfx | game | 0.31 | -12.8 | -16.0 | 5.8 |  |
+| pack_arcade_start | sfx | game | 1.61 | -10.5 | -16.0 | 15.4 |  |
+| pack_arcade_turn | sfx | game | 0.05 | -11.7 | -16.0 | 4.0 |  |
+| pack_arcade_hit | sfx | game | 0.11 | -11.9 | -16.0 | 4.5 |  |
+| pack_arcade_clash_win_1 | sfx | game | 0.26 | -4.9 | -16.0 | 5.4 |  |
+| pack_arcade_clash_win_2 | sfx | game | 0.05 | -9.5 | -16.0 | 3.9 |  |
+| pack_arcade_clash_lose_1 | sfx | game | 0.95 | -7.9 | -16.0 | 9.6 |  |
+| pack_arcade_clash_lose_2 | sfx | game | 0.14 | -13.1 | -16.0 | 4.9 |  |
+| pack_arcade_clash_tie | sfx | game | 1.52 | -10.1 | -16.0 | 14.1 |  |
+| pack_arcade_card | sfx | game | 0.29 | -10.4 | -16.0 | 5.5 |  |
+| pack_arcade_card_foe | sfx | game | 0.50 | -9.0 | -16.0 | 6.7 |  |
+| pack_arcade_power_good | sfx | game | 0.25 | -12.8 | -16.0 | 5.5 |  |
+| pack_arcade_power_bad | sfx | game | 0.76 | -12.0 | -16.0 | 8.1 |  |
+| pack_arcade_tick | sfx | game | 0.06 | -13.0 | -16.0 | 4.0 |  |
+| pack_arcade_urgent | sfx | game | 0.07 | -11.3 | -16.0 | 4.1 |  |
+| pack_arcade_timeout | sfx | game | 0.30 | -11.3 | -16.0 | 5.4 |  |
+| pack_arcade_victory | sfx | game | 1.23 | -9.8 | -16.0 | 9.3 |  |
+| pack_arcade_defeat | sfx | game | 1.14 | -11.8 | -16.0 | 10.7 |  |
+| pack_scifi_select | sfx | game | 0.47 | -11.2 | -16.0 | 6.0 |  |
+| pack_scifi_move_1 | sfx | game | 0.42 | -8.1 | -16.0 | 6.0 |  |
+| pack_scifi_move_2 | sfx | game | 0.44 | -7.4 | -16.0 | 5.9 |  |
+| pack_scifi_place | sfx | game | 0.18 | -10.4 | -16.0 | 4.5 |  |
+| pack_scifi_start | sfx | game | 0.97 | -6.7 | -16.0 | 8.7 |  |
+| pack_scifi_turn | sfx | game | 0.57 | -11.0 | -16.0 | 6.8 |  |
+| pack_scifi_hit | sfx | game | 0.72 | -8.7 | -16.0 | 8.3 |  |
+| pack_scifi_clash_win_1 | sfx | game | 0.24 | -2.9 | -16.0 | 5.1 |  |
+| pack_scifi_clash_win_2 | sfx | game | 0.81 | -7.9 | -16.0 | 8.6 |  |
+| pack_scifi_clash_lose_1 | sfx | game | 0.78 | -7.6 | -16.0 | 8.8 |  |
+| pack_scifi_clash_lose_2 | sfx | game | 0.42 | -8.4 | -16.0 | 6.1 |  |
+| pack_scifi_clash_tie | sfx | game | 1.00 | -9.8 | -16.0 | 6.2 |  |
+| pack_scifi_card | sfx | game | 1.02 | -7.8 | -16.0 | 8.5 |  |
+| pack_scifi_card_foe | sfx | game | 1.40 | -6.8 | -16.0 | 12.8 |  |
+| pack_scifi_power_good | sfx | game | 0.42 | -8.3 | -16.0 | 5.8 |  |
+| pack_scifi_power_bad | sfx | game | 0.48 | -7.1 | -16.0 | 6.6 |  |
+| pack_scifi_tick | sfx | game | 0.06 | -9.2 | -16.0 | 3.9 |  |
+| pack_scifi_urgent | sfx | game | 0.14 | -8.9 | -16.0 | 4.4 |  |
+| pack_scifi_timeout | sfx | game | 0.65 | -10.5 | -16.0 | 5.5 |  |
+| pack_scifi_victory | sfx | game | 1.62 | -11.3 | -16.0 | 13.2 |  |
+| pack_scifi_defeat | sfx | game | 1.28 | -12.1 | -16.0 | 9.9 |  |
+| pack_toys_select | sfx | game | 0.35 | -3.6 | -16.0 | 5.6 |  |
+| pack_toys_move_1 | sfx | game | 0.13 | -6.4 | -16.0 | 4.4 |  |
+| pack_toys_move_2 | sfx | game | 0.14 | -7.2 | -16.0 | 4.5 |  |
+| pack_toys_move_3 | sfx | game | 0.38 | -5.9 | -16.0 | 6.1 |  |
+| pack_toys_place | sfx | game | 0.86 | -3.8 | -16.0 | 8.2 |  |
+| pack_toys_start | sfx | game | 1.48 | -1.0 | -17.2 | 13.4 |  |
+| pack_toys_turn | sfx | game | 0.53 | -3.5 | -16.0 | 6.6 |  |
+| pack_toys_hit | sfx | game | 0.45 | -6.8 | -16.0 | 6.4 |  |
+| pack_toys_clash_win_1 | sfx | game | 1.15 | -7.0 | -16.0 | 10.5 |  |
+| pack_toys_clash_win_2 | sfx | game | 0.78 | -5.8 | -16.0 | 8.1 |  |
+| pack_toys_clash_lose_1 | sfx | game | 0.57 | -5.6 | -16.0 | 7.0 |  |
+| pack_toys_clash_lose_2 | sfx | game | 0.48 | -5.5 | -16.0 | 7.0 |  |
+| pack_toys_clash_tie | sfx | game | 1.57 | -1.0 | -17.1 | 19.8 |  |
+| pack_toys_card | sfx | game | 0.71 | -11.6 | -16.0 | 8.5 |  |
+| pack_toys_card_foe | sfx | game | 0.27 | -5.7 | -16.0 | 5.6 |  |
+| pack_toys_power_good | sfx | game | 1.10 | -9.6 | -16.0 | 10.1 |  |
+| pack_toys_power_bad | sfx | game | 0.64 | -7.2 | -16.0 | 8.1 |  |
+| pack_toys_tick | sfx | game | 0.12 | -1.0 | -22.2 | 4.4 |  |
+| pack_toys_urgent | sfx | game | 0.09 | -1.0 | -23.4 | 4.2 |  |
+| pack_toys_timeout | sfx | game | 1.05 | -4.4 | -16.0 | 9.7 |  |
+| pack_toys_victory | sfx | game | 2.63 | -10.6 | -16.0 | 21.1 |  |
+| pack_toys_defeat | sfx | game | 2.60 | -7.2 | -16.0 | 20.4 |  |
+| pack_musical_select | sfx | game | 0.25 | -8.8 | -16.0 | 4.3 |  |
+| pack_musical_move_1 | sfx | game | 0.35 | -9.6 | -16.0 | 4.6 |  |
+| pack_musical_move_2 | sfx | game | 0.35 | -9.6 | -16.0 | 4.5 |  |
+| pack_musical_move_3 | sfx | game | 0.35 | -9.5 | -16.0 | 4.6 |  |
+| pack_musical_move_4 | sfx | game | 0.35 | -9.5 | -16.0 | 4.6 |  |
+| pack_musical_place | sfx | game | 0.35 | -9.8 | -16.0 | 4.6 |  |
+| pack_musical_start | sfx | game | 0.90 | -8.1 | -16.0 | 6.9 |  |
+| pack_musical_turn | sfx | game | 0.72 | -8.0 | -16.0 | 6.1 |  |
+| pack_musical_hit | sfx | game | 0.40 | -5.2 | -16.0 | 4.7 |  |
+| pack_musical_clash_win_1 | sfx | game | 0.61 | -7.3 | -16.0 | 5.8 |  |
+| pack_musical_clash_win_2 | sfx | game | 0.61 | -8.1 | -16.0 | 5.7 |  |
+| pack_musical_clash_lose_1 | sfx | game | 0.68 | -8.9 | -16.0 | 5.7 |  |
+| pack_musical_clash_lose_2 | sfx | game | 0.75 | -9.5 | -16.0 | 5.7 |  |
+| pack_musical_clash_tie | sfx | game | 0.60 | -7.8 | -16.0 | 5.6 |  |
+| pack_musical_card | sfx | game | 0.55 | -7.5 | -16.0 | 6.1 |  |
+| pack_musical_card_foe | sfx | game | 0.55 | -8.0 | -16.0 | 5.9 |  |
+| pack_musical_power_good | sfx | game | 1.80 | -4.8 | -16.0 | 12.7 |  |
+| pack_musical_power_bad | sfx | game | 0.74 | -7.9 | -16.0 | 5.9 |  |
+| pack_musical_tick | sfx | game | 0.07 | -3.9 | -16.0 | 3.9 |  |
+| pack_musical_urgent | sfx | game | 0.07 | -3.9 | -16.0 | 3.8 |  |
+| pack_musical_timeout | sfx | game | 0.80 | -6.7 | -16.0 | 6.2 |  |
+| pack_musical_victory | sfx | game | 2.12 | -8.4 | -16.0 | 12.2 |  |
+| pack_musical_defeat | sfx | game | 1.76 | -9.7 | -16.0 | 8.4 |  |
+| pack_kitchen_select | sfx | game | 0.52 | -1.7 | -16.0 | 6.5 |  |
+| pack_kitchen_move_1 | sfx | game | 0.49 | -1.5 | -16.0 | 6.1 |  |
+| pack_kitchen_move_2 | sfx | game | 0.88 | -10.5 | -16.0 | 9.0 |  |
+| pack_kitchen_move_3 | sfx | game | 0.16 | -5.4 | -16.0 | 4.6 |  |
+| pack_kitchen_place | sfx | game | 0.62 | -3.2 | -16.0 | 7.4 |  |
+| pack_kitchen_start | sfx | game | 1.46 | -3.6 | -16.0 | 13.1 |  |
+| pack_kitchen_turn | sfx | game | 0.36 | -1.5 | -16.0 | 6.0 |  |
+| pack_kitchen_hit | sfx | game | 0.73 | -11.4 | -16.0 | 8.2 |  |
+| pack_kitchen_clash_win_1 | sfx | game | 0.38 | -8.8 | -16.0 | 5.9 |  |
+| pack_kitchen_clash_win_2 | sfx | game | 0.23 | -4.6 | -16.0 | 5.1 |  |
+| pack_kitchen_clash_lose_1 | sfx | game | 0.62 | -13.3 | -16.0 | 6.9 |  |
+| pack_kitchen_clash_lose_2 | sfx | game | 0.86 | -10.2 | -16.0 | 9.7 |  |
+| pack_kitchen_clash_tie | sfx | game | 1.88 | -3.9 | -16.0 | 15.0 |  |
+| pack_kitchen_card | sfx | game | 0.60 | -2.5 | -16.0 | 7.5 |  |
+| pack_kitchen_card_foe | sfx | game | 0.13 | -1.0 | -17.3 | 4.2 |  |
+| pack_kitchen_power_good | sfx | game | 1.06 | -9.4 | -16.0 | 10.1 |  |
+| pack_kitchen_power_bad | sfx | game | 0.89 | -4.3 | -16.0 | 9.5 |  |
+| pack_kitchen_tick | sfx | game | 0.21 | -1.0 | -19.2 | 5.2 |  |
+| pack_kitchen_urgent | sfx | game | 0.17 | -1.0 | -20.0 | 5.0 |  |
+| pack_kitchen_timeout | sfx | game | 1.05 | -12.0 | -16.0 | 9.5 |  |
+| pack_kitchen_victory | sfx | game | 1.73 | -8.8 | -16.0 | 15.1 |  |
+| pack_kitchen_defeat | sfx | game | 2.96 | -5.1 | -16.0 | 22.2 |  |
+| pack_jungle_select | sfx | game | 0.52 | -5.2 | -16.0 | 6.5 |  |
+| pack_jungle_move_1 | sfx | game | 0.39 | -8.1 | -16.0 | 6.4 |  |
+| pack_jungle_move_2 | sfx | game | 0.38 | -6.1 | -16.0 | 6.7 |  |
+| pack_jungle_move_3 | sfx | game | 0.39 | -6.0 | -16.0 | 6.7 |  |
+| pack_jungle_place | sfx | game | 0.18 | -9.0 | -16.0 | 4.7 |  |
+| pack_jungle_start | sfx | game | 1.73 | -8.8 | -16.0 | 15.7 |  |
+| pack_jungle_turn | sfx | game | 0.58 | -5.0 | -16.0 | 7.4 |  |
+| pack_jungle_hit | sfx | game | 0.78 | -12.0 | -16.0 | 8.7 |  |
+| pack_jungle_clash_win_1 | sfx | game | 1.47 | -4.8 | -16.0 | 15.5 |  |
+| pack_jungle_clash_win_2 | sfx | game | 0.53 | -5.0 | -16.0 | 7.0 |  |
+| pack_jungle_clash_lose_1 | sfx | game | 1.27 | -10.7 | -16.0 | 10.7 |  |
+| pack_jungle_clash_lose_2 | sfx | game | 0.45 | -6.3 | -16.0 | 6.7 |  |
+| pack_jungle_clash_tie | sfx | game | 1.10 | -6.1 | -16.0 | 11.2 |  |
+| pack_jungle_card | sfx | game | 0.46 | -8.9 | -16.0 | 6.7 |  |
+| pack_jungle_card_foe | sfx | game | 1.23 | -1.0 | -18.5 | 12.5 |  |
+| pack_jungle_power_good | sfx | game | 2.00 | -9.5 | -16.0 | 16.8 |  |
+| pack_jungle_power_bad | sfx | game | 0.90 | -4.4 | -16.0 | 9.5 |  |
+| pack_jungle_tick | sfx | game | 0.06 | -3.7 | -16.0 | 3.8 |  |
+| pack_jungle_urgent | sfx | game | 0.06 | -3.4 | -16.0 | 3.8 |  |
+| pack_jungle_timeout | sfx | game | 1.36 | -4.4 | -16.0 | 12.6 |  |
+| pack_jungle_victory | sfx | game | 2.68 | -7.0 | -16.0 | 23.5 |  |
+| pack_jungle_defeat | sfx | game | 2.51 | -11.0 | -16.0 | 16.0 |  |
+| pack_knights_select | sfx | game | 0.40 | -1.0 | -21.1 | 6.5 |  |
+| pack_knights_move_1 | sfx | game | 0.36 | -6.4 | -16.0 | 5.9 |  |
+| pack_knights_move_2 | sfx | game | 0.26 | -1.1 | -16.0 | 5.4 |  |
+| pack_knights_place | sfx | game | 0.34 | -6.9 | -16.0 | 5.7 |  |
+| pack_knights_start | sfx | game | 1.98 | -11.3 | -16.0 | 14.6 |  |
+| pack_knights_turn | sfx | game | 1.32 | -2.5 | -16.0 | 8.5 |  |
+| pack_knights_hit | sfx | game | 0.47 | -3.4 | -16.0 | 6.2 |  |
+| pack_knights_clash_win_1 | sfx | game | 0.30 | -4.2 | -16.0 | 5.5 |  |
+| pack_knights_clash_win_2 | sfx | game | 0.43 | -11.5 | -16.0 | 6.2 |  |
+| pack_knights_clash_lose_1 | sfx | game | 0.44 | -2.1 | -16.0 | 6.1 |  |
+| pack_knights_clash_lose_2 | sfx | game | 0.13 | -2.0 | -16.0 | 4.1 |  |
+| pack_knights_clash_tie | sfx | game | 0.47 | -3.4 | -16.0 | 6.6 |  |
+| pack_knights_card | sfx | game | 0.15 | -1.0 | -17.2 | 4.9 |  |
+| pack_knights_card_foe | sfx | game | 0.23 | -1.0 | -22.3 | 5.4 |  |
+| pack_knights_power_good | sfx | game | 0.72 | -3.6 | -16.0 | 8.3 |  |
+| pack_knights_power_bad | sfx | game | 0.61 | -7.3 | -16.0 | 8.1 |  |
+| pack_knights_tick | sfx | game | 0.12 | -8.1 | -16.0 | 4.4 |  |
+| pack_knights_urgent | sfx | game | 0.10 | -6.6 | -16.0 | 4.3 |  |
+| pack_knights_timeout | sfx | game | 0.70 | -3.2 | -16.0 | 6.0 |  |
+| pack_knights_victory | sfx | game | 2.19 | -2.3 | -16.0 | 19.2 |  |
+| pack_knights_defeat | sfx | game | 1.75 | -10.4 | -16.0 | 12.8 |  |
+| voice_squad_good_1 | sfx | voice | 0.63 | -6.9 | -15.0 | 7.7 |  |
+| voice_squad_good_2 | sfx | voice | 1.37 | -6.3 | -15.0 | 12.8 |  |
+| voice_squad_good_3 | sfx | voice | 1.28 | -7.9 | -15.0 | 11.8 |  |
+| voice_squad_good_4 | sfx | voice | 0.76 | -8.6 | -15.0 | 8.2 |  |
+| voice_squad_bad_1 | sfx | voice | 0.67 | -7.6 | -15.0 | 7.6 |  |
+| voice_squad_bad_2 | sfx | voice | 0.64 | -6.1 | -15.0 | 7.7 |  |
+| voice_squad_bad_3 | sfx | voice | 0.59 | -6.1 | -15.0 | 7.2 |  |
+| voice_squad_bad_4 | sfx | voice | 0.82 | -5.8 | -15.0 | 8.9 |  |
+| voice_squad_bad_5 | sfx | voice | 0.98 | -8.1 | -15.0 | 9.8 |  |
+| voice_squad_wow_1 | sfx | voice | 0.99 | -5.5 | -15.0 | 10.0 |  |
+| voice_squad_wow_2 | sfx | voice | 1.30 | -9.6 | -15.0 | 11.5 |  |
+| voice_squad_win_1 | sfx | voice | 0.97 | -7.9 | -15.0 | 9.6 |  |
+| voice_squad_win_2 | sfx | voice | 1.20 | -5.1 | -15.0 | 11.6 |  |
+| voice_squad_win_3 | sfx | voice | 1.50 | -6.3 | -15.0 | 13.5 |  |
+| voice_squad_win_4 | sfx | voice | 1.17 | -8.5 | -15.0 | 10.9 |  |
+| voice_squad_lose_1 | sfx | voice | 1.36 | -8.6 | -15.0 | 12.0 |  |
+| voice_squad_lose_2 | sfx | voice | 1.08 | -6.8 | -15.0 | 10.4 |  |
+| voice_squad_lose_3 | sfx | voice | 1.35 | -7.2 | -15.0 | 12.1 |  |
+| voice_control_good_1 | sfx | voice | 0.61 | -6.4 | -15.0 | 7.5 |  |
+| voice_control_good_2 | sfx | voice | 1.20 | -7.0 | -15.0 | 11.9 |  |
+| voice_control_good_3 | sfx | voice | 1.24 | -6.2 | -15.0 | 11.7 |  |
+| voice_control_good_4 | sfx | voice | 0.69 | -5.9 | -15.0 | 7.9 |  |
+| voice_control_bad_1 | sfx | voice | 0.60 | -6.4 | -15.0 | 7.3 |  |
+| voice_control_bad_2 | sfx | voice | 0.59 | -6.4 | -15.0 | 7.5 |  |
+| voice_control_bad_3 | sfx | voice | 0.60 | -7.9 | -15.0 | 7.5 |  |
+| voice_control_bad_4 | sfx | voice | 0.59 | -6.5 | -15.0 | 7.4 |  |
+| voice_control_bad_5 | sfx | voice | 0.87 | -7.3 | -15.0 | 9.3 |  |
+| voice_control_wow_1 | sfx | voice | 0.82 | -6.7 | -15.0 | 9.0 |  |
+| voice_control_wow_2 | sfx | voice | 0.97 | -9.0 | -15.0 | 9.3 |  |
+| voice_control_win_1 | sfx | voice | 0.89 | -7.0 | -15.0 | 9.1 |  |
+| voice_control_win_2 | sfx | voice | 1.28 | -6.8 | -15.0 | 11.9 |  |
+| voice_control_win_3 | sfx | voice | 1.26 | -5.5 | -15.0 | 11.8 |  |
+| voice_control_win_4 | sfx | voice | 1.10 | -9.2 | -15.0 | 10.4 |  |
+| voice_control_lose_1 | sfx | voice | 1.18 | -8.0 | -15.0 | 11.0 |  |
+| voice_control_lose_2 | sfx | voice | 1.19 | -4.5 | -15.0 | 11.3 |  |
+| voice_control_lose_3 | sfx | voice | 1.19 | -6.7 | -15.0 | 11.5 |  |
+| voice_arena_good_1 | sfx | voice | 0.91 | -6.9 | -15.0 | 9.9 |  |
+| voice_arena_good_2 | sfx | voice | 1.28 | -6.6 | -15.0 | 12.8 |  |
+| voice_arena_bad_1 | sfx | voice | 1.61 | -8.5 | -15.0 | 16.3 |  |
+| voice_arena_bad_2 | sfx | voice | 1.40 | -6.7 | -15.0 | 13.7 |  |
+| voice_arena_wow_1 | sfx | voice | 0.83 | -7.1 | -15.0 | 9.6 |  |
+| voice_arena_wow_2 | sfx | voice | 1.22 | -5.2 | -15.0 | 13.5 |  |
+| voice_arena_wow_3 | sfx | voice | 1.18 | -8.3 | -15.0 | 12.0 |  |
+| voice_arena_win_1 | sfx | voice | 1.09 | -6.2 | -15.0 | 11.4 |  |
+| voice_arena_win_2 | sfx | voice | 1.69 | -6.1 | -15.0 | 15.9 |  |
+| voice_arena_win_3 | sfx | voice | 1.26 | -6.2 | -15.0 | 12.3 |  |
+| voice_arena_lose_1 | sfx | voice | 1.23 | -7.3 | -15.0 | 12.5 |  |
+| voice_arena_lose_2 | sfx | voice | 1.60 | -6.7 | -15.0 | 15.0 |  |
+| voice_chipmunk_good_1 | sfx | voice | 0.34 | -4.8 | -15.0 | 6.3 |  |
+| voice_chipmunk_good_2 | sfx | voice | 0.40 | -9.5 | -15.0 | 6.4 |  |
+| voice_chipmunk_good_3 | sfx | voice | 0.25 | -2.9 | -15.0 | 5.5 |  |
+| voice_chipmunk_good_4 | sfx | voice | 0.27 | -7.9 | -15.0 | 5.5 |  |
+| voice_chipmunk_bad_1 | sfx | voice | 0.40 | -3.5 | -15.0 | 6.3 |  |
+| voice_chipmunk_bad_2 | sfx | voice | 0.30 | -4.6 | -15.0 | 5.6 |  |
+| voice_chipmunk_bad_3 | sfx | voice | 0.37 | -6.2 | -15.0 | 6.2 |  |
+| voice_chipmunk_wow_1 | sfx | voice | 0.45 | -7.4 | -15.0 | 6.4 |  |
+| voice_chipmunk_wow_2 | sfx | voice | 0.37 | -5.8 | -15.0 | 6.1 |  |
+| voice_chipmunk_win_1 | sfx | voice | 0.43 | -7.1 | -15.0 | 6.4 |  |
+| voice_chipmunk_win_2 | sfx | voice | 0.42 | -8.3 | -15.0 | 6.3 |  |
+| voice_chipmunk_lose_1 | sfx | voice | 0.41 | -6.0 | -15.0 | 6.5 |  |
+| voice_chipmunk_lose_2 | sfx | voice | 0.62 | -5.1 | -15.0 | 7.9 |  |
+| voice_giant_good_1 | sfx | voice | 0.72 | -5.4 | -15.0 | 7.9 |  |
+| voice_giant_good_2 | sfx | voice | 0.85 | -10.3 | -15.0 | 8.6 |  |
+| voice_giant_good_3 | sfx | voice | 0.53 | -4.1 | -15.0 | 6.7 |  |
+| voice_giant_good_4 | sfx | voice | 0.58 | -8.8 | -15.0 | 7.2 |  |
+| voice_giant_bad_1 | sfx | voice | 0.86 | -3.8 | -15.0 | 7.9 |  |
+| voice_giant_bad_2 | sfx | voice | 0.63 | -4.9 | -15.0 | 7.1 |  |
+| voice_giant_bad_3 | sfx | voice | 0.78 | -7.3 | -15.0 | 7.4 |  |
+| voice_giant_wow_1 | sfx | voice | 0.96 | -7.9 | -15.0 | 8.3 |  |
+| voice_giant_wow_2 | sfx | voice | 0.78 | -6.4 | -15.0 | 7.7 |  |
+| voice_giant_win_1 | sfx | voice | 0.93 | -8.2 | -15.0 | 8.6 |  |
+| voice_giant_win_2 | sfx | voice | 0.90 | -9.0 | -15.0 | 8.0 |  |
+| voice_giant_lose_1 | sfx | voice | 0.89 | -6.3 | -15.0 | 8.7 |  |
+| voice_giant_lose_2 | sfx | voice | 1.32 | -5.7 | -15.0 | 10.6 |  |
+| voice_robot_good_1 | sfx | voice | 0.49 | -3.2 | -15.0 | 6.8 |  |
+| voice_robot_good_2 | sfx | voice | 0.58 | -8.1 | -15.0 | 7.5 |  |
+| voice_robot_good_3 | sfx | voice | 0.36 | -6.3 | -15.0 | 6.2 |  |
+| voice_robot_good_4 | sfx | voice | 0.41 | -6.4 | -15.0 | 6.3 |  |
+| voice_robot_bad_1 | sfx | voice | 0.58 | -2.8 | -15.0 | 7.5 |  |
+| voice_robot_bad_2 | sfx | voice | 0.44 | -3.1 | -15.0 | 6.5 |  |
+| voice_robot_bad_3 | sfx | voice | 0.55 | -4.9 | -15.0 | 7.1 |  |
+| voice_robot_wow_1 | sfx | voice | 0.66 | -5.6 | -15.0 | 7.9 |  |
+| voice_robot_wow_2 | sfx | voice | 0.53 | -4.6 | -15.0 | 7.0 |  |
+| voice_robot_win_1 | sfx | voice | 0.65 | -5.7 | -15.0 | 8.2 |  |
+| voice_robot_win_2 | sfx | voice | 0.63 | -7.9 | -15.0 | 7.6 |  |
+| voice_robot_lose_1 | sfx | voice | 0.62 | -2.8 | -15.0 | 7.9 |  |
+| voice_robot_lose_2 | sfx | voice | 0.90 | -4.4 | -15.0 | 9.5 |  |
+| voice_duck_good_1 | sfx | voice | 0.21 | -3.2 | -15.0 | 5.0 |  |
+| voice_duck_good_2 | sfx | voice | 0.21 | -6.2 | -15.0 | 4.9 |  |
+| voice_duck_good_3 | sfx | voice | 0.48 | -4.5 | -15.0 | 7.0 |  |
+| voice_duck_bad_1 | sfx | voice | 0.29 | -3.3 | -15.0 | 5.5 |  |
+| voice_duck_bad_2 | sfx | voice | 0.47 | -5.6 | -15.0 | 7.0 |  |
+| voice_duck_wow_1 | sfx | voice | 0.42 | -6.8 | -15.0 | 6.4 |  |
+| voice_duck_wow_2 | sfx | voice | 0.44 | -6.2 | -15.0 | 6.1 |  |
+| voice_duck_win_1 | sfx | voice | 0.94 | -6.2 | -15.0 | 8.5 |  |
+| voice_duck_win_2 | sfx | voice | 0.71 | -3.1 | -15.0 | 7.8 |  |
+| voice_duck_lose_1 | sfx | voice | 1.33 | -3.5 | -15.0 | 11.3 |  |
+| voice_duck_lose_2 | sfx | voice | 1.04 | -7.0 | -15.0 | 8.5 |  |
+| voice_cat_good_1 | sfx | voice | 0.56 | -9.0 | -15.0 | 7.1 |  |
+| voice_cat_good_2 | sfx | voice | 0.60 | -6.5 | -15.0 | 7.6 |  |
+| voice_cat_good_3 | sfx | voice | 0.24 | -6.7 | -15.0 | 5.1 |  |
+| voice_cat_bad_1 | sfx | voice | 1.51 | -4.3 | -15.0 | 14.1 |  |
+| voice_cat_bad_2 | sfx | voice | 1.21 | -1.0 | -17.8 | 12.6 |  |
+| voice_cat_wow_1 | sfx | voice | 1.36 | -4.4 | -15.0 | 12.8 |  |
+| voice_cat_wow_2 | sfx | voice | 1.33 | -8.9 | -15.0 | 13.1 |  |
+| voice_cat_win_1 | sfx | voice | 2.91 | -10.5 | -15.0 | 23.2 |  |
+| voice_cat_win_2 | sfx | voice | 0.75 | -6.7 | -15.0 | 8.3 |  |
+| voice_cat_lose_1 | sfx | voice | 1.93 | -8.1 | -15.0 | 14.8 |  |
+| voice_cat_lose_2 | sfx | voice | 1.47 | -1.0 | -17.7 | 13.7 |  |
+| voice_dog_good_1 | sfx | voice | 0.22 | -8.7 | -15.0 | 5.0 |  |
+| voice_dog_good_2 | sfx | voice | 0.20 | -6.8 | -15.0 | 5.0 |  |
+| voice_dog_good_3 | sfx | voice | 0.65 | -7.0 | -15.0 | 7.9 |  |
+| voice_dog_bad_1 | sfx | voice | 0.78 | -5.9 | -15.0 | 8.7 |  |
+| voice_dog_bad_2 | sfx | voice | 0.77 | -9.9 | -15.0 | 8.6 |  |
+| voice_dog_wow_1 | sfx | voice | 1.47 | -4.9 | -15.0 | 13.5 |  |
+| voice_dog_wow_2 | sfx | voice | 0.45 | -8.6 | -15.0 | 6.3 |  |
+| voice_dog_win_1 | sfx | voice | 1.86 | -7.1 | -15.0 | 13.7 |  |
+| voice_dog_win_2 | sfx | voice | 0.67 | -6.8 | -15.0 | 8.1 |  |
+| voice_dog_lose_1 | sfx | voice | 0.68 | -12.0 | -15.0 | 8.0 |  |
+| voice_dog_lose_2 | sfx | voice | 1.04 | -6.2 | -15.0 | 10.4 |  |
+| voice_chicken_good_1 | sfx | voice | 0.17 | -5.4 | -15.0 | 4.7 |  |
+| voice_chicken_good_2 | sfx | voice | 0.16 | -4.5 | -15.0 | 4.5 |  |
+| voice_chicken_good_3 | sfx | voice | 0.65 | -7.9 | -15.0 | 7.9 |  |
+| voice_chicken_bad_1 | sfx | voice | 0.81 | -7.2 | -15.0 | 8.9 |  |
+| voice_chicken_bad_2 | sfx | voice | 0.19 | -4.4 | -15.0 | 4.8 |  |
+| voice_chicken_wow_1 | sfx | voice | 0.52 | -6.8 | -15.0 | 7.0 |  |
+| voice_chicken_win_1 | sfx | voice | 1.65 | -5.1 | -15.0 | 14.4 |  |
+| voice_chicken_win_2 | sfx | voice | 2.32 | -8.1 | -15.0 | 18.1 |  |
+| voice_chicken_lose_1 | sfx | voice | 0.73 | -6.3 | -15.0 | 7.9 |  |
+| voice_chicken_lose_2 | sfx | voice | 0.93 | -7.2 | -15.0 | 9.5 |  |
+| funk_sleep | theme | music theme | 64.00 | -5.5 | -16.1 | 469.2 | jump 0.0037, level +0.8 dB, seam match 0.30 |
+| funk_make_funk | theme | music theme | 77.58 | -7.0 | -16.0 | 581.1 | jump 0.0004, level -2.3 dB, seam match 1.00 |
+| funk_eat | theme | music theme | 64.00 | -6.3 | -16.0 | 494.2 | jump 0.0021, level +1.8 dB, seam match 1.00 |
+| synthwave_day_dreams | theme | music theme | 88.60 | -4.8 | -16.0 | 612.2 | jump 0.0044, level -3.7 dB, seam match 0.52 |
+| synthwave_night_life | theme | music theme | 61.77 | -1.0 | -16.1 | 445.5 | jump 0.0098, level -0.7 dB, seam match 0.95 |
+| synthwave_retro_synths | theme | music theme | 80.00 | -6.0 | -15.9 | 596.7 | jump 0.0042, level -1.3 dB, seam match 1.00 |
+| gamer_coins | theme | music theme | 60.00 | -4.0 | -16.0 | 484.2 | jump 0.0081, level -1.0 dB, seam match 1.00 |
+| gamer_final_level | theme | music theme | 88.62 | -4.1 | -15.9 | 639.4 | jump 0.0010, level -1.6 dB, seam match 0.98 |
+| gamer_hard_mode | theme | music theme | 102.40 | -4.5 | -16.0 | 693.0 | jump 0.0026, level -0.3 dB, seam match 1.00 |
+| chill_deja_vu | theme | music theme | 64.00 | -4.2 | -16.1 | 498.0 | jump 0.0079, level -3.0 dB, seam match 1.00 |
+| chill_night_driving | theme | music theme | 70.74 | -3.7 | -16.0 | 516.0 | jump 0.0138, level -2.2 dB, seam match 1.00 |
+| chill_childhood | theme | music theme | 69.33 | -3.8 | -16.0 | 502.7 | jump 0.0001, level +0.3 dB, seam match 0.98 |
+| celtic_errigal | theme | music theme | 68.19 | -1.5 | -16.1 | 496.6 | jump 0.0007, level -1.7 dB, seam match 0.69 |
+| celtic_fiddles_mcginty | theme | music theme | 60.70 | -3.8 | -16.1 | 407.7 | jump 0.0005, level +0.2 dB, seam match 0.34 |
+| celtic_galway | theme | music theme | 69.82 | -1.4 | -16.0 | 614.8 | jump 0.0037, level -4.8 dB, seam match 0.72 |
+| zen_ishikari_lore | theme | music theme | 70.24 | -1.0 | -17.4 | 511.0 | jump 0.0001, level -4.4 dB, seam match 1.00 |
+| zen_shenyang | theme | music theme | 88.62 | -3.0 | -16.1 | 667.8 | jump 0.0071, level -0.1 dB, seam match 0.51 |
+| zen_mountain_emperor | theme | music theme | 80.00 | -1.0 | -16.1 | 623.2 | jump 0.0053, level -0.8 dB, seam match 0.96 |
+| western_fireflies_and_stardust | theme | music theme | 82.30 | -3.0 | -16.0 | 624.8 | jump 0.0214, level -0.9 dB, seam match 0.41 |
+| western_still_pickin | theme | music theme | 86.40 | -2.2 | -16.0 | 691.1 | jump 0.0000, level +0.1 dB, seam match 0.19 |
+| western_hillbilly_swing | theme | music theme | 105.93 | -3.2 | -16.0 | 817.1 | jump 0.0167, level +0.2 dB, seam match 0.58 |
+| latin_bossa_antigua | theme | music theme | 109.71 | -1.0 | -16.2 | 844.7 | jump 0.0053, level -1.3 dB, seam match 0.60 |
+| latin_samba_isobel | theme | music theme | 101.05 | -1.0 | -16.1 | 805.1 | jump 0.0037, level -1.7 dB, seam match 0.76 |
+| latin_peppy_pepe | theme | music theme | 104.52 | -1.0 | -17.1 | 828.5 | jump 0.0405, level -2.8 dB, seam match 0.98 |
+| kids_daily_beetle | theme | music theme | 95.98 | -1.0 | -16.0 | 749.4 | jump 0.0002, level -1.8 dB, seam match 0.52 |
+| kids_pixel_peeker_polka | theme | music theme | 92.68 | -3.3 | -16.2 | 786.7 | jump 0.2123, level +2.7 dB, seam match 0.34 |
+| kids_fluffing_a_duck | theme | music theme | 31.48 | -1.0 | -16.1 | 225.7 | jump 0.0011, level -3.0 dB, seam match 0.42 |
+| swing_in_your_arms | theme | music theme | 78.37 | -2.9 | -16.1 | 529.8 | jump 0.0017, level +1.3 dB, seam match 1.00 |
+| swing_hot_swing | theme | music theme | 26.67 | -1.0 | -16.2 | 188.7 | jump 0.0044, level -1.1 dB, seam match 0.36 |
+| swing_malt_shop_bop | theme | music theme | 78.90 | -1.0 | -16.1 | 573.5 | jump 0.0019, level -1.6 dB, seam match 0.85 |
+| rock_sock_hop | theme | music theme | 61.93 | -1.0 | -16.1 | 450.0 | jump 0.0038, level +2.1 dB, seam match 0.71 |
+| rock_retrofuture_clean | theme | music theme | 84.40 | -3.9 | -16.2 | 653.4 | jump 0.0044, level +7.2 dB, seam match 0.37 |
+| rock_exhilarate | theme | music theme | 62.12 | -6.8 | -16.0 | 467.3 | jump 0.0051, level +3.2 dB, seam match 0.26 |
 
-Total: 356 files, 8.21 MB in the game; 21 music theme tracks, 11.69 MB, served by the website.
+Total: 681 files, 10.91 MB in the game; 54 music theme tracks, 30.33 MB, served by the website.
+
+## Sound and voice packs
+
+The sounds each free pack plays (Settings > Sound; one at random where several are listed).
+
+| Pack | Event | Sounds |
+|---|---|---|
+| Classic | select | (silent) |
+| Classic | move | piece_move |
+| Classic | place | piece_place |
+| Classic | start | match_start |
+| Classic | turn | your_turn |
+| Classic | hit | clash_hit |
+| Classic | clash_win | kill_classic |
+| Classic | clash_lose | kill_classic |
+| Classic | clash_tie | clash_tie |
+| Classic | card | card_slam |
+| Classic | card_foe | card_reveal |
+| Classic | power_good | powerup_good |
+| Classic | power_bad | powerup_bad |
+| Classic | tick | timer_tick |
+| Classic | urgent | timer_urgent |
+| Classic | timeout | timeout |
+| Classic | victory | victory |
+| Classic | defeat | defeat |
+| Farmyard | select | pack_farm_select |
+| Farmyard | move | pack_farm_move_1, pack_farm_move_2, pack_farm_move_3 |
+| Farmyard | place | pack_farm_place |
+| Farmyard | start | pack_farm_start |
+| Farmyard | turn | pack_farm_turn |
+| Farmyard | hit | pack_farm_hit |
+| Farmyard | clash_win | pack_farm_clash_win_1, pack_farm_clash_win_2 |
+| Farmyard | clash_lose | pack_farm_clash_lose_1, pack_farm_clash_lose_2 |
+| Farmyard | clash_tie | pack_farm_clash_tie |
+| Farmyard | card | pack_farm_card |
+| Farmyard | card_foe | pack_farm_card_foe |
+| Farmyard | power_good | pack_farm_power_good |
+| Farmyard | power_bad | pack_farm_power_bad |
+| Farmyard | tick | pack_farm_tick |
+| Farmyard | urgent | pack_farm_urgent |
+| Farmyard | timeout | pack_farm_timeout |
+| Farmyard | victory | pack_farm_victory |
+| Farmyard | defeat | pack_farm_defeat |
+| Cartoon | select | pack_cartoon_select |
+| Cartoon | move | pack_cartoon_move_1, pack_cartoon_move_2 |
+| Cartoon | place | pack_cartoon_place |
+| Cartoon | start | pack_cartoon_start |
+| Cartoon | turn | pack_cartoon_turn |
+| Cartoon | hit | pack_cartoon_hit |
+| Cartoon | clash_win | pack_cartoon_clash_win_1, pack_cartoon_clash_win_2 |
+| Cartoon | clash_lose | pack_cartoon_clash_lose_1, pack_cartoon_clash_lose_2 |
+| Cartoon | clash_tie | pack_cartoon_clash_tie |
+| Cartoon | card | pack_cartoon_card |
+| Cartoon | card_foe | pack_cartoon_card_foe |
+| Cartoon | power_good | pack_cartoon_power_good |
+| Cartoon | power_bad | pack_cartoon_power_bad |
+| Cartoon | tick | pack_cartoon_tick |
+| Cartoon | urgent | pack_cartoon_urgent |
+| Cartoon | timeout | pack_cartoon_timeout |
+| Cartoon | victory | pack_cartoon_victory |
+| Cartoon | defeat | pack_cartoon_defeat |
+| Retro Arcade | select | pack_arcade_select |
+| Retro Arcade | move | pack_arcade_move_1, pack_arcade_move_2 |
+| Retro Arcade | place | pack_arcade_place |
+| Retro Arcade | start | pack_arcade_start |
+| Retro Arcade | turn | pack_arcade_turn |
+| Retro Arcade | hit | pack_arcade_hit |
+| Retro Arcade | clash_win | pack_arcade_clash_win_1, pack_arcade_clash_win_2 |
+| Retro Arcade | clash_lose | pack_arcade_clash_lose_1, pack_arcade_clash_lose_2 |
+| Retro Arcade | clash_tie | pack_arcade_clash_tie |
+| Retro Arcade | card | pack_arcade_card |
+| Retro Arcade | card_foe | pack_arcade_card_foe |
+| Retro Arcade | power_good | pack_arcade_power_good |
+| Retro Arcade | power_bad | pack_arcade_power_bad |
+| Retro Arcade | tick | pack_arcade_tick |
+| Retro Arcade | urgent | pack_arcade_urgent |
+| Retro Arcade | timeout | pack_arcade_timeout |
+| Retro Arcade | victory | pack_arcade_victory |
+| Retro Arcade | defeat | pack_arcade_defeat |
+| Sci-fi | select | pack_scifi_select |
+| Sci-fi | move | pack_scifi_move_1, pack_scifi_move_2 |
+| Sci-fi | place | pack_scifi_place |
+| Sci-fi | start | pack_scifi_start |
+| Sci-fi | turn | pack_scifi_turn |
+| Sci-fi | hit | pack_scifi_hit |
+| Sci-fi | clash_win | pack_scifi_clash_win_1, pack_scifi_clash_win_2 |
+| Sci-fi | clash_lose | pack_scifi_clash_lose_1, pack_scifi_clash_lose_2 |
+| Sci-fi | clash_tie | pack_scifi_clash_tie |
+| Sci-fi | card | pack_scifi_card |
+| Sci-fi | card_foe | pack_scifi_card_foe |
+| Sci-fi | power_good | pack_scifi_power_good |
+| Sci-fi | power_bad | pack_scifi_power_bad |
+| Sci-fi | tick | pack_scifi_tick |
+| Sci-fi | urgent | pack_scifi_urgent |
+| Sci-fi | timeout | pack_scifi_timeout |
+| Sci-fi | victory | pack_scifi_victory |
+| Sci-fi | defeat | pack_scifi_defeat |
+| Toy Box | select | pack_toys_select |
+| Toy Box | move | pack_toys_move_1, pack_toys_move_2, pack_toys_move_3 |
+| Toy Box | place | pack_toys_place |
+| Toy Box | start | pack_toys_start |
+| Toy Box | turn | pack_toys_turn |
+| Toy Box | hit | pack_toys_hit |
+| Toy Box | clash_win | pack_toys_clash_win_1, pack_toys_clash_win_2 |
+| Toy Box | clash_lose | pack_toys_clash_lose_1, pack_toys_clash_lose_2 |
+| Toy Box | clash_tie | pack_toys_clash_tie |
+| Toy Box | card | pack_toys_card |
+| Toy Box | card_foe | pack_toys_card_foe |
+| Toy Box | power_good | pack_toys_power_good |
+| Toy Box | power_bad | pack_toys_power_bad |
+| Toy Box | tick | pack_toys_tick |
+| Toy Box | urgent | pack_toys_urgent |
+| Toy Box | timeout | pack_toys_timeout |
+| Toy Box | victory | pack_toys_victory |
+| Toy Box | defeat | pack_toys_defeat |
+| Musical | select | pack_musical_select |
+| Musical | move | pack_musical_move_1, pack_musical_move_2, pack_musical_move_3, pack_musical_move_4 |
+| Musical | place | pack_musical_place |
+| Musical | start | pack_musical_start |
+| Musical | turn | pack_musical_turn |
+| Musical | hit | pack_musical_hit |
+| Musical | clash_win | pack_musical_clash_win_1, pack_musical_clash_win_2 |
+| Musical | clash_lose | pack_musical_clash_lose_1, pack_musical_clash_lose_2 |
+| Musical | clash_tie | pack_musical_clash_tie |
+| Musical | card | pack_musical_card |
+| Musical | card_foe | pack_musical_card_foe |
+| Musical | power_good | pack_musical_power_good |
+| Musical | power_bad | pack_musical_power_bad |
+| Musical | tick | pack_musical_tick |
+| Musical | urgent | pack_musical_urgent |
+| Musical | timeout | pack_musical_timeout |
+| Musical | victory | pack_musical_victory |
+| Musical | defeat | pack_musical_defeat |
+| Pots & Pans | select | pack_kitchen_select |
+| Pots & Pans | move | pack_kitchen_move_1, pack_kitchen_move_2, pack_kitchen_move_3 |
+| Pots & Pans | place | pack_kitchen_place |
+| Pots & Pans | start | pack_kitchen_start |
+| Pots & Pans | turn | pack_kitchen_turn |
+| Pots & Pans | hit | pack_kitchen_hit |
+| Pots & Pans | clash_win | pack_kitchen_clash_win_1, pack_kitchen_clash_win_2 |
+| Pots & Pans | clash_lose | pack_kitchen_clash_lose_1, pack_kitchen_clash_lose_2 |
+| Pots & Pans | clash_tie | pack_kitchen_clash_tie |
+| Pots & Pans | card | pack_kitchen_card |
+| Pots & Pans | card_foe | pack_kitchen_card_foe |
+| Pots & Pans | power_good | pack_kitchen_power_good |
+| Pots & Pans | power_bad | pack_kitchen_power_bad |
+| Pots & Pans | tick | pack_kitchen_tick |
+| Pots & Pans | urgent | pack_kitchen_urgent |
+| Pots & Pans | timeout | pack_kitchen_timeout |
+| Pots & Pans | victory | pack_kitchen_victory |
+| Pots & Pans | defeat | pack_kitchen_defeat |
+| Jungle | select | pack_jungle_select |
+| Jungle | move | pack_jungle_move_1, pack_jungle_move_2, pack_jungle_move_3 |
+| Jungle | place | pack_jungle_place |
+| Jungle | start | pack_jungle_start |
+| Jungle | turn | pack_jungle_turn |
+| Jungle | hit | pack_jungle_hit |
+| Jungle | clash_win | pack_jungle_clash_win_1, pack_jungle_clash_win_2 |
+| Jungle | clash_lose | pack_jungle_clash_lose_1, pack_jungle_clash_lose_2 |
+| Jungle | clash_tie | pack_jungle_clash_tie |
+| Jungle | card | pack_jungle_card |
+| Jungle | card_foe | pack_jungle_card_foe |
+| Jungle | power_good | pack_jungle_power_good |
+| Jungle | power_bad | pack_jungle_power_bad |
+| Jungle | tick | pack_jungle_tick |
+| Jungle | urgent | pack_jungle_urgent |
+| Jungle | timeout | pack_jungle_timeout |
+| Jungle | victory | pack_jungle_victory |
+| Jungle | defeat | pack_jungle_defeat |
+| Knights | select | pack_knights_select |
+| Knights | move | pack_knights_move_1, pack_knights_move_2 |
+| Knights | place | pack_knights_place |
+| Knights | start | pack_knights_start |
+| Knights | turn | pack_knights_turn |
+| Knights | hit | pack_knights_hit |
+| Knights | clash_win | pack_knights_clash_win_1, pack_knights_clash_win_2 |
+| Knights | clash_lose | pack_knights_clash_lose_1, pack_knights_clash_lose_2 |
+| Knights | clash_tie | pack_knights_clash_tie |
+| Knights | card | pack_knights_card |
+| Knights | card_foe | pack_knights_card_foe |
+| Knights | power_good | pack_knights_power_good |
+| Knights | power_bad | pack_knights_power_bad |
+| Knights | tick | pack_knights_tick |
+| Knights | urgent | pack_knights_urgent |
+| Knights | timeout | pack_knights_timeout |
+| Knights | victory | pack_knights_victory |
+| Knights | defeat | pack_knights_defeat |
+| The General (voice) | good | voice_nice_1, voice_nice_2, voice_sweet_1, voice_sweet_2, voice_sweet_3, voice_yes_1, voice_yes_2, voice_yes_3, voice_yes_4, voice_easy_1, voice_easy_2, voice_told_ya, voice_thats_right, voice_oh_yeah, voice_too_slow, voice_nice_try |
+| The General (voice) | bad | voice_oh_no, voice_ohh_noo, voice_dang, voice_oof_1, voice_oof_2, voice_ow, voice_uh_oh, voice_seriously, voice_come_on, voice_kidding_me |
+| The General (voice) | wow | voice_woow, voice_wow_2, voice_whoa, voice_what_happened, voice_wait_what |
+| The General (voice) | win | voice_yay, voice_woohoo, voice_awesome, voice_was_easy |
+| The General (voice) | lose | voice_oh_well, voice_oh_well_2, voice_why_me, voice_man, voice_dang |
+| Squad Leader (voice) | good | voice_squad_good_1, voice_squad_good_2, voice_squad_good_3, voice_squad_good_4 |
+| Squad Leader (voice) | bad | voice_squad_bad_1, voice_squad_bad_2, voice_squad_bad_3, voice_squad_bad_4, voice_squad_bad_5 |
+| Squad Leader (voice) | wow | voice_squad_wow_1, voice_squad_wow_2 |
+| Squad Leader (voice) | win | voice_squad_win_1, voice_squad_win_2, voice_squad_win_3, voice_squad_win_4 |
+| Squad Leader (voice) | lose | voice_squad_lose_1, voice_squad_lose_2, voice_squad_lose_3 |
+| Mission Control (voice) | good | voice_control_good_1, voice_control_good_2, voice_control_good_3, voice_control_good_4 |
+| Mission Control (voice) | bad | voice_control_bad_1, voice_control_bad_2, voice_control_bad_3, voice_control_bad_4, voice_control_bad_5 |
+| Mission Control (voice) | wow | voice_control_wow_1, voice_control_wow_2 |
+| Mission Control (voice) | win | voice_control_win_1, voice_control_win_2, voice_control_win_3, voice_control_win_4 |
+| Mission Control (voice) | lose | voice_control_lose_1, voice_control_lose_2, voice_control_lose_3 |
+| Arena Host (voice) | good | voice_arena_good_1, voice_arena_good_2 |
+| Arena Host (voice) | bad | voice_arena_bad_1, voice_arena_bad_2 |
+| Arena Host (voice) | wow | voice_arena_wow_1, voice_arena_wow_2, voice_arena_wow_3 |
+| Arena Host (voice) | win | voice_arena_win_1, voice_arena_win_2, voice_arena_win_3 |
+| Arena Host (voice) | lose | voice_arena_lose_1, voice_arena_lose_2 |
+| Chipmunk (voice) | good | voice_chipmunk_good_1, voice_chipmunk_good_2, voice_chipmunk_good_3, voice_chipmunk_good_4 |
+| Chipmunk (voice) | bad | voice_chipmunk_bad_1, voice_chipmunk_bad_2, voice_chipmunk_bad_3 |
+| Chipmunk (voice) | wow | voice_chipmunk_wow_1, voice_chipmunk_wow_2 |
+| Chipmunk (voice) | win | voice_chipmunk_win_1, voice_chipmunk_win_2 |
+| Chipmunk (voice) | lose | voice_chipmunk_lose_1, voice_chipmunk_lose_2 |
+| Giant (voice) | good | voice_giant_good_1, voice_giant_good_2, voice_giant_good_3, voice_giant_good_4 |
+| Giant (voice) | bad | voice_giant_bad_1, voice_giant_bad_2, voice_giant_bad_3 |
+| Giant (voice) | wow | voice_giant_wow_1, voice_giant_wow_2 |
+| Giant (voice) | win | voice_giant_win_1, voice_giant_win_2 |
+| Giant (voice) | lose | voice_giant_lose_1, voice_giant_lose_2 |
+| Robot (voice) | good | voice_robot_good_1, voice_robot_good_2, voice_robot_good_3, voice_robot_good_4 |
+| Robot (voice) | bad | voice_robot_bad_1, voice_robot_bad_2, voice_robot_bad_3 |
+| Robot (voice) | wow | voice_robot_wow_1, voice_robot_wow_2 |
+| Robot (voice) | win | voice_robot_win_1, voice_robot_win_2 |
+| Robot (voice) | lose | voice_robot_lose_1, voice_robot_lose_2 |
+| Duck (voice) | good | voice_duck_good_1, voice_duck_good_2, voice_duck_good_3 |
+| Duck (voice) | bad | voice_duck_bad_1, voice_duck_bad_2 |
+| Duck (voice) | wow | voice_duck_wow_1, voice_duck_wow_2 |
+| Duck (voice) | win | voice_duck_win_1, voice_duck_win_2 |
+| Duck (voice) | lose | voice_duck_lose_1, voice_duck_lose_2 |
+| Cat (voice) | good | voice_cat_good_1, voice_cat_good_2, voice_cat_good_3 |
+| Cat (voice) | bad | voice_cat_bad_1, voice_cat_bad_2 |
+| Cat (voice) | wow | voice_cat_wow_1, voice_cat_wow_2 |
+| Cat (voice) | win | voice_cat_win_1, voice_cat_win_2 |
+| Cat (voice) | lose | voice_cat_lose_1, voice_cat_lose_2 |
+| Dog (voice) | good | voice_dog_good_1, voice_dog_good_2, voice_dog_good_3 |
+| Dog (voice) | bad | voice_dog_bad_1, voice_dog_bad_2 |
+| Dog (voice) | wow | voice_dog_wow_1, voice_dog_wow_2 |
+| Dog (voice) | win | voice_dog_win_1, voice_dog_win_2 |
+| Dog (voice) | lose | voice_dog_lose_1, voice_dog_lose_2 |
+| Chicken (voice) | good | voice_chicken_good_1, voice_chicken_good_2, voice_chicken_good_3 |
+| Chicken (voice) | bad | voice_chicken_bad_1, voice_chicken_bad_2 |
+| Chicken (voice) | wow | voice_chicken_wow_1 |
+| Chicken (voice) | win | voice_chicken_win_1, voice_chicken_win_2 |
+| Chicken (voice) | lose | voice_chicken_lose_1, voice_chicken_lose_2 |
 
 ## Shop items
 

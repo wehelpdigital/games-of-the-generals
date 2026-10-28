@@ -9,7 +9,7 @@ const puppeteer = require('puppeteer-core');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const BROWSER = process.env.BROWSER || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-const GPU = ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'];
+const GPU = ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'];  // Silent: test runs never play sound.
 
 async function open(url, { args = GPU, phone = false } = {}) {
   const browser = await puppeteer.launch({ executablePath: BROWSER, headless: 'new', args });
@@ -98,7 +98,7 @@ const checks = {
 
   async sweep(url) {
     const sweepUrl = url + (url.includes('?') ? '&' : '?') + 'sweep=1';
-    const { browser, page } = await open(sweepUrl, { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+    const { browser, page } = await open(sweepUrl, { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
     let last = '';
     const fails = [];
     page.on('console', (m) => {

@@ -2364,7 +2364,7 @@ const THEMES := {
 			"Danger": [Color("8a1e1a"), Color("ffffff")], "Ghost": [Color("fbf4ea"), Color("22140e")],
 		},
 		"fonts": {
-			"display": {"path": FONTS + "corben/Corben-Bold.ttf", "scale": 0.84},
+			"display": {"path": FONTS + "corben/Corben-Bold.ttf", "scale": 0.68},
 			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
 			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
 		},

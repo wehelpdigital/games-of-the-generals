@@ -20,6 +20,7 @@ var _password: LineEdit
 var _confirm: LineEdit
 var _error: Label
 var _submit: Button
+var _forgot: Button  # Log in: "Forgot your password?", which opens the website's reset page.
 var _back: Button
 var _compact := false
 var _invite: PanelContainer  # "<friend> invited you to a game!" over the form.
@@ -59,6 +60,9 @@ func _ready() -> void:
 	_box.add_child(_error)
 	_submit = AppTheme.button("Log in", "Primary", _submit_form, 60)
 	_box.add_child(_submit)
+	_forgot = AppTheme.button("Forgot your password?", "Ghost", func() -> void: OS.shell_open(ApiManager.base_url + "/forgot-password"), 44)
+	_forgot.add_theme_font_size_override("font_size", 16)
+	_box.add_child(_forgot)
 	_back = AppTheme.button("Back", "Ghost", func() -> void: ui.home(), 48)
 	_box.add_child(_back)
 	add_child(AppTheme.centered(_card, 440))
@@ -174,6 +178,7 @@ func _set_mode(mode: String) -> void:
 	_email.visible = register
 	_confirm.visible = register
 	_submit.text = "Create account" if register else "Log in"
+	_forgot.visible = not register
 	_show_error("")
 	for i in _tabs.size():
 		_tabs[i].theme_type_variation = ("AccentButton" if (i == 0) == (mode == "login") else "GhostButton")

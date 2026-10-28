@@ -2,7 +2,8 @@ extends Screen
 ## Settings: interface theme, graphics quality (and Full screen in desktop builds), text size, battle
 ## clips, opponent taunts, ambience, sound and volume (plus a Sound test page with every sound), the
 ## music theme, purchases (No Ads and Restore purchases, in the Android app; Restore purchases on
-## Steam), the Credits and, while signed in, Delete account. Every choice is saved
+## Steam), the Credits, the privacy policy, terms and Contact support and, while signed in, the password (change it, or set one on an account made
+## with Google or Steam) and Delete account. Every choice is saved
 ## in user://settings.cfg and applies right away. Opened from the gear button on the title screen
 ## and the dashboard; Back returns to wherever it was opened from.
 
@@ -18,7 +19,9 @@ var _group_buttons := {}
 var _choices: Array[Button] = []  # Graphics and text size buttons, slimmed on phones.
 var _music_rows := {}  # Music theme id -> {"panel", "check", "play", "glyph"}
 var _purchases: VBoxContainer  # No Ads and Restore purchases (the Android app only).
-var _account: VBoxContainer  # Delete account, while signed in.
+var _account: VBoxContainer  # Change or set a password and Delete account, while signed in.
+var _password_button: Button  # "Change password", or "Set a password" on accounts made with Google or Steam.
+var _support: Button  # Contact support: an email to the server's support address, once it has one.
 var _fullscreen: CheckButton  # Desktop builds only.
 
 
@@ -81,12 +84,24 @@ func _ready() -> void:
 
 	body.add_child(ProfileUi.eyebrow("About"))
 	body.add_child(AppTheme.button("Credits", "Ghost", func() -> void: ui.show_screen("credits", {"back": "settings"}), 48))
+	var legal := AppTheme.hbox(10)  # The website's pages (also what the stores link to).
+	for page: Array in [["Privacy policy", "/privacy"], ["Terms of use", "/terms"]]:
+		var link := AppTheme.button(page[0], "Ghost", func() -> void: OS.shell_open(ApiManager.base_url + str(page[1])), 48)
+		link.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		legal.add_child(link)
+	body.add_child(legal)
+	_support = AppTheme.button("Contact support", "Ghost", func() -> void:
+		OS.shell_open("mailto:%s?subject=%s" % [str(ServerConfig.get_value("support_email", "")), "Salpakan Tactics! help".uri_encode()]), 48)
+	body.add_child(_support)
 	if not (OS.has_feature("web") or OS.has_feature("mobile")):  # Desktop and Steam: a way out besides Esc.
 		body.add_child(AppTheme.button("Quit game", "Ghost", func() -> void:
 			ui.confirm("Leave Salpakan Tactics?", "Quit", func() -> void: get_tree().quit()), 48))
 
 	_account = AppTheme.vbox(10)
 	_account.add_child(ProfileUi.eyebrow("Account"))
+	_password_button = AppTheme.button("Change password", "Ghost", func() -> void: PasswordDialog.open(ui), 48)
+	_password_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_account.add_child(_password_button)
 	var delete := AppTheme.button("Delete account", "Danger", func() -> void: DeleteAccountDialog.open(ui), 48)
 	delete.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_account.add_child(delete)
@@ -101,7 +116,8 @@ func _ready() -> void:
 			_fill_themes())  # Bought or logged in: what you own may have changed.
 	ApiManager.user_updated.connect(func(_user: Dictionary) -> void:
 		if visible:
-			_fill_purchases())  # No Ads bought or restored.
+			_fill_purchases()  # No Ads bought or restored.
+			_fill_account())  # A first password set.
 	_layout()
 
 
@@ -109,11 +125,19 @@ func open(args: Dictionary) -> void:
 	_back = str(args.get("back", _back))  # Coming back from Sound test or Credits keeps the way out.
 	_fill_themes()  # Here, not at boot: the previews load every theme's fonts.
 	_fill_purchases()
+	_fill_account()
 	if _fullscreen:
 		_fullscreen.set_pressed_no_signal(DesktopWindow.is_fullscreen())  # F11 may have changed it.
 	_layout()
 	_update_graphics_note()
 	AppTheme.pop_in(_page["card"])
+
+
+## The account section: "Change password", or "Set a password" until an account made with Google or
+## Steam has one of its own.
+func _fill_account() -> void:
+	_password_button.text = "Change password" if PasswordDialog.has_password() else "Set a password to sign in anywhere"
+	_support.visible = str(ServerConfig.get_value("support_email", "")) not in ["", "<null>"]
 
 
 ## Purchases, in the Android app: No Ads ($1, once) or a thank-you once bought, and Restore purchases.

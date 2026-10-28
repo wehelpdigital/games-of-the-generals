@@ -1,8 +1,9 @@
 extends SmokeTestBase
-## Settings → Delete account, offline (ApiManager.mock answers): it shows only while signed in, the
+## Settings → Account, offline (ApiManager.mock answers). Delete account: it shows only while signed in, the
 ## dialog asks for the username (and the password on password accounts, not on Google or Steam ones),
 ## a wrong one is refused before anything is sent, and Delete for good sends DELETE /api/user, signs
-## out and goes home.
+## out and goes home. Passwords: changing one asks for the current one, a Google or Steam account
+## sets its first without one, and mismatched new passwords are refused before anything is sent.
 ##   godot --headless --path . --audio-driver Dummy res://tests/AccountDeletionTest.tscn
 
 var calls: Array = []
@@ -53,8 +54,48 @@ func _ready() -> void:
 	await frames(3)
 	check((_deletes().back() as Array)[2] == {"confirm": "Tandang"} and not ApiManager.is_logged_in(), "it deletes with the username alone")
 
+	# Passwords: a password account changes it with the current one; a Google or Steam account sets
+	# its first without one, and Settings then offers to change it.
+	ApiManager.call("_set_session", "token-3", {"id": 9, "username": "Luna", "has_password": true})
+	ui.show_screen("settings")
+	await frames(3)
+	var password_button: Button = settings.get("_password_button")
+	check(password_button.text == "Change password", "a password account can change its password")
+	var change := PasswordDialog.open(ui)
+	await frames(3)
+	check(change.current_field != null, "changing asks for the current password")
+	change.current_field.text = "secret-1"
+	change.new_field.text = "new-secret-2"
+	change.confirm_field.text = "new-secret-3"
+	change.call("_save")
+	await frames(2)
+	check(change.error_label.visible and _calls_to("/api/user/password").is_empty(), "new passwords that don't match are refused before anything is sent")
+	change.confirm_field.text = "new-secret-2"
+	change.call("_save")
+	await frames(3)
+	check((_calls_to("/api/user/password").back() as Array)[2] == {"current_password": "secret-1", "password": "new-secret-2", "password_confirmation": "new-secret-2"},
+		"Save sends the current and new password")
+
+	ApiManager.call("_set_session", "token-4", {"id": 10, "username": "Silang", "has_password": false})
+	ui.show_screen("settings")
+	await frames(3)
+	check(password_button.text.begins_with("Set a password"), "a Google or Steam account is offered to set a password")
+	var first := PasswordDialog.open(ui)
+	await frames(3)
+	check(first.current_field == null, "setting a first password asks for no current one")
+	first.new_field.text = "katipunan-1896"
+	first.confirm_field.text = "katipunan-1896"
+	first.call("_save")
+	await frames(3)
+	check((_calls_to("/api/user/password").back() as Array)[2] == {"password": "katipunan-1896", "password_confirmation": "katipunan-1896"} 		and bool(ApiManager.user.get("has_password", false)) and password_button.text == "Change password",
+		"it's saved, and Settings now offers to change it")
+
 	ApiManager.mock = Callable()
 	finish()
+
+
+func _calls_to(path: String) -> Array:
+	return calls.filter(func(call: Array) -> bool: return call[1] == path)
 
 
 func _deletes() -> Array:
@@ -63,6 +104,10 @@ func _deletes() -> Array:
 
 func _api(method: int, path: String, body: Variant) -> Dictionary:
 	calls.append([method, path, body])
+	if path == "/api/user/password":
+		var user := ApiManager.user.duplicate()
+		user["has_password"] = true
+		return {"ok": true, "status": 200, "data": {"user": user}, "error": ""}
 	if method == HTTPClient.METHOD_DELETE and path == "/api/user":
 		var data: Dictionary = body
 		if data.get("password", "secret-1") != "secret-1":

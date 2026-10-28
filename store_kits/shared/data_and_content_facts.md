@@ -67,9 +67,13 @@ WebRTC, after the player presses "Join voice"; the server only relays the connec
 ## Security and deletion
 
 - Everything travels over HTTPS and WSS (Laravel Cloud, Reverb).
-- **Account deletion: not built yet** (neither in the game nor on the website). Google Play and the
-  App Store both require it before release (see the launch notes in each README).
-- **Privacy policy page: not published yet** (the website has no /privacy). Every store needs its URL.
+- **Account deletion:** in the game (Settings → Delete account) and on the website
+  (`/delete-account`, for password accounts; Google and Steam accounts are pointed to the game).
+  Everything in the account is deleted; only the old id and the date stay (`account_deletions`), so
+  DS AXIS removes its copy too, including taking the player off the email list.
+- **Privacy policy:** `/privacy` (and `/terms`) on the website, written from this page. Set
+  `LEGAL_CONTACT_EMAIL` on the server so the pages show a contact address. Every store needs the
+  privacy policy's URL.
 
 ## Content (for age ratings)
 

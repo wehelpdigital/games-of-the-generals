@@ -265,6 +265,9 @@ const STYLES := {
 	"finale_drum_call": {"name": "Drum Call", "rarity": "epic", "collection": "world_nigeria", "act": "drum_call",
 		"desc": "Big talking drums rise up just past your pieces and beat out a rhythm, squeezing and booming as rings of sound and notes burst out, and the pieces dance along.",
 		"swatch": [Color("a8683a"), Color("f0dcb0"), Color("c8302a"), Color("2e4aa0")]},
+	"finale_penguin_march": {"name": "Penguin March", "rarity": "epic", "collection": "world_south_africa", "act": "penguin_march",
+		"desc": "A line of little penguins waddles out across the board in front of your pieces, stops to flap and hop with them, then belly-slides away in a splash.",
+		"swatch": [Color("1e1c22"), Color("fbfaf6"), Color("f08aa0"), Color("3a90c8")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -3254,3 +3257,64 @@ func _act_drum_call() -> void:
 	for piece: Piece3D in _pieces:
 		_sway(piece, 0.55 + absf(piece.position.x) * 0.03, 4, 0.45, 0.2, 0.1)
 	_rain("square", 30, [Color("1e2a6a"), Color("e8ecf6"), Color("f6c81e"), Color("2a8a4a")], 2.2, 0.12, false, -0.9)
+
+
+func _act_penguin_march() -> void:
+	# Penguins waddle out in a line between the army and the middle of the board, stop and flap and
+	# hop along with the pieces, then flop onto their bellies and slide off the far side in spray.
+	var b := _back
+	var dir := 1.0 if b > 0.0 else -1.0
+	for k in 7:
+		var parts := [
+			PropKit.pt("1e1c22", ShapeKit.sphere(0.17, 0.46, 14), Vector3(0, 0.25, -0.02), Vector3.ZERO, 0.014),
+			PropKit.pt("fbfaf6", ShapeKit.sphere(0.145, 0.4, 12), Vector3(0, 0.23, 0.04), Vector3.ZERO, 0.0),
+			PropKit.pt("1e1c22", ShapeKit.torus(0.13, 0.155, 16, 3), Vector3(0, 0.33, 0.03), Vector3(-0.25, 0, 0), 0.0),
+			PropKit.pt("1e1c22", ShapeKit.sphere(0.1, -1.0, 12), Vector3(0, 0.5, 0.0), Vector3.ZERO, 0.012),
+			PropKit.pt("fbfaf6", ShapeKit.sphere(0.065, 0.09, 10), Vector3(0, 0.49, 0.05), Vector3.ZERO, 0.0),
+			PropKit.pt("1e1c22", ShapeKit.cone(0.025, 0.1, 6), Vector3(0, 0.495, 0.13), Vector3(PI / 2.0, 0, 0), 0.008),
+			PropKit.pt("f08aa0", ShapeKit.sphere(0.024, -1.0, 6), Vector3(0.05, 0.535, 0.07), Vector3.ZERO, 0.0),
+			PropKit.pt("f08aa0", ShapeKit.sphere(0.024, -1.0, 6), Vector3(-0.05, 0.535, 0.07), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.014, -1.0, 6), Vector3(0.055, 0.53, 0.085), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.014, -1.0, 6), Vector3(-0.055, 0.53, 0.085), Vector3.ZERO, 0.0),
+			PropKit.pt("2a2428", ShapeKit.box(Vector3(0.07, 0.025, 0.09), 0.01, 0.004), Vector3(0.06, 0.012, 0.05), Vector3.ZERO, 0.006),
+			PropKit.pt("2a2428", ShapeKit.box(Vector3(0.07, 0.025, 0.09), 0.01, 0.004), Vector3(-0.06, 0.012, 0.05), Vector3.ZERO, 0.006),
+		]
+		var bird := _prop("finale_penguin", parts)
+		var flippers: Array[Node3D] = []
+		for side: float in [-1.0, 1.0]:
+			var flip := PropKit.model("finale_penguin_flipper", [PropKit.pt("1e1c22", ShapeKit.box(Vector3(0.035, 0.22, 0.09), 0.015, 0.005), Vector3(0, -0.1, 0), Vector3.ZERO, 0.01)])
+			flip.position = Vector3(side * 0.16, 0.36, 0.0)
+			flip.rotation.z = side * 0.25
+			bird.add_child(flip)
+			flippers.append(flip)
+		var lane := _center.z - 1.9 * b
+		var stop := Vector3(-3.0 * dir + k * 1.0 * dir, 0.0, lane)
+		var start := stop + Vector3(-6.5 * dir, 0.0, 0.0)
+		var away := stop + Vector3(9.0 * dir, 0.0, 0.0)
+		bird.position = start
+		bird.rotation.y = PI / 2.0 * dir
+		bird.scale = Vector3.ONE * 1.3
+		var waddle := _tween()
+		waddle.tween_method(func(u: float) -> void:
+			if is_instance_valid(bird):
+				bird.position = start.lerp(stop, u)
+				bird.rotation.z = 0.18 * sin(u * 40.0), 0.0, 1.0, 1.0)
+		waddle.tween_property(bird, "rotation:z", 0.0, 0.1)
+		waddle.tween_property(bird, "rotation:y", 0.0 if b > 0.0 else PI, 0.15)
+		waddle.tween_property(bird, "position:y", 0.3, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		waddle.tween_property(bird, "position:y", 0.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		waddle.tween_property(bird, "rotation:y", PI / 2.0 * dir, 0.12)
+		waddle.tween_property(bird, "rotation:x", PI / 2.0 - 0.2, 0.12)
+		waddle.parallel().tween_property(bird, "position:y", 0.12, 0.12)
+		waddle.tween_property(bird, "position", away + Vector3(0.0, 0.12, 0.0), 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		for flip: Node3D in flippers:
+			var flap := _tween()
+			flap.tween_interval(1.15)
+			for n in 4:
+				flap.tween_property(flip, "rotation:z", flip.rotation.z * 3.2, 0.07)
+				flap.tween_property(flip, "rotation:z", flip.rotation.z, 0.07)
+		_after(1.75 + k * 0.02, func() -> void:
+			_burst("dot", stop + Vector3(0.0, 0.15, 0.0), 10, [Color("ffffff"), Color("bfe8ff"), Color("8ad0f0")], 1.4, -3.0, 0.8, 0.12, 70.0))
+	for piece: Piece3D in _pieces:
+		_hop(piece, 1.15 + absf(piece.position.x) * 0.02, 0.35)
+	_rain("petal", 26, [Color("f070a0"), Color("f6c0d0"), Color("fbfaf6")], 2.2, 0.16, false, -0.7)

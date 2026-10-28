@@ -10,10 +10,10 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork", "wattle_gum", "hot_springs", "island_blooms", "zellige_star", "kanga_print", "adire_squares"]
+	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork", "wattle_gum", "hot_springs", "island_blooms", "zellige_star", "kanga_print", "adire_squares", "protea_tiles"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
-	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda", "palm_fronds", "fern_fronds", "island_print", "mint_roses", "acacia_dusk", "wax_print"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch", "red_sand", "opal", "kiwifruit", "turtle_shell", "mosaic_glaze", "zebra", "aso_oke"]
+	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda", "palm_fronds", "fern_fronds", "island_print", "mint_roses", "acacia_dusk", "wax_print", "painted_houses"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch", "red_sand", "opal", "kiwifruit", "turtle_shell", "mosaic_glaze", "zebra", "aso_oke", "aloe_spots"]
 const HALF: Array = []
 
 
@@ -2060,3 +2060,77 @@ static func _px_aso_oke(u: float, v: float, x: int, _y: int) -> int:
 			return L._px(2, 1.05 + 0.1 * (1.0 - fv))
 		return L._px(1 if pin else 0, 0.95 + 0.06 * L._h(x / 3, strip))
 	return L._px(1 if pin else 0, 0.97 + 0.05 * L._h(strip, 9))
+
+
+# --- South Africa ---------------------------------------------------------------------------------
+
+## A king protea (SVG): a crown of pointed bracts in two rings round a soft dotted cone, `r` across.
+static func _protea(o: Vector2, r: float, bract: String, deep: String, cone: String, ink := 1.6) -> String:
+	var g := ""
+	for k in 11:
+		var ang := 180.0 + k * 18.0
+		var tip := L._polar(o, r, ang)
+		g += F.path(F.poly([L._polar(o, r * 0.3, ang - 9.0), tip, L._polar(o, r * 0.3, ang + 9.0)]), deep, ink)
+	for k in 9:
+		var ang := 198.0 + k * 18.0
+		var tip := L._polar(o, r * 0.82, ang)
+		g += F.path(F.poly([L._polar(o, r * 0.2, ang - 10.0), tip, L._polar(o, r * 0.2, ang + 10.0)]), bract, ink)
+	g += F.ellipse(o + Vector2(0, -r * 0.08), Vector2(r * 0.42, r * 0.34), cone, ink)
+	for k in 7:
+		g += F.circle(o + Vector2(-r * 0.24 + k * r * 0.08, -r * 0.12 + (k % 2) * r * 0.1), r * 0.035, deep)
+	return g
+
+
+# Protea tiles: a big king protea on every tile over grey-green leaves, its crown of bracts in pink,
+# cream, coral or deep rose, or a pincushion bloom of orange pins.
+static func _tile_protea_tiles(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var n := cx + cy * 2
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	for k in 3:
+		var ang := 30.0 + k * 50.0 + n * 20.0
+		s += "<g transform=\"translate(64 76) rotate(%s)\">%s</g>" % [F.f(ang), F.path("M0 0 C 14 -10, 40 -10, 52 0 C 40 10, 14 10, 0 0 Z", c[4], 1.6)]
+	if n % 4 == 3:
+		var o := Vector2(64, 62)
+		for k in 18:
+			var ang := k * 20.0
+			s += F.line(L._seg(o, L._polar(o, 40.0, ang)), c[3], 3.0) + F.circle(L._polar(o, 40.0, ang), 4.0, c[2], 1.2)
+		s += F.circle(o, 18.0, c[3], 1.6) + F.circle(o, 8.0, c[2])
+		return s
+	var looks := [[c[1], c[2]], [c[7], c[1]], [c[3], c[1]], [c[1], c[2]]]
+	var look: Array = looks[n % 4]
+	s += _protea(Vector2(64, 74), 48.0, look[0], look[1], c[5])
+	return s
+
+
+# Painted houses: terraces of little flat-roofed houses in bright paint, pink, lime, turquoise,
+# yellow and violet, with white-framed windows, dark doors and stepped parapets.
+static func _svg_painted_houses(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	var paints := [c[1], c[2], c[3], c[4], c[5]]
+	for row in 4:
+		var y := row * 64.0
+		for k in 4:
+			var x := k * 64.0
+			var h := 44.0 + 10.0 * L._h(k, row + 3)
+			var paint: String = paints[(k + row * 2) % paints.size()]
+			var top := y + 60.0 - h
+			s += F.rect(x + 2, top, 60, h, 0, paint, 1.6)
+			s += F.rect(x + 22, top - 6, 20, 6, 0, paint, 1.4)
+			s += F.rect(x + 2, top - 2, 60, 3, 0, c[7])
+			s += F.rect(x + 8, y + 36, 12, 24, 1, c[6] if (k + row) % 2 == 0 else c[0], 1.2)
+			for w in 2:
+				s += F.rect(x + 26 + w * 18, top + 10, 12, 14, 1, c[7], 1.2)
+				s += F.line("M%s %s V%s" % [F.f(x + 32 + w * 18), F.f(top + 10), F.f(top + 24)], c[6], 1.0)
+	return s
+
+
+# Aloe spots: blue-green aloe leaf with rows of little white dashes and a darker vein.
+static func _px_aloe_spots(u: float, v: float, _x: int, _y: int) -> int:
+	var row := v * 12.0
+	var rv := fposmod(row, 1.0)
+	var shift := 0.5 if int(row) % 2 == 1 else 0.0
+	var du := fposmod(u * 9.0 + shift + 0.15 * sin(v * TAU), 1.0)
+	if absf(du - 0.5) < 0.2 and absf(rv - 0.5) < 0.12:
+		return L._px(1, 1.0 + 0.1 * (0.12 - absf(rv - 0.5)) * 8.0)
+	var mottle := L._fbm(u, v, 6, 3, 23)
+	return L._px(L._aa(0, 2, clampf((mottle - 0.55) * 4.0, 0.0, 0.6)), 0.94 + 0.12 * mottle)

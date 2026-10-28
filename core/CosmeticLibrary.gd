@@ -774,6 +774,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("c89a10")],
 		"sky_top": Color("4a9ad8"), "sky_horizon": Color("f6ecd8"), "ambient": Color("f2f2f6"),
 	},
+	"board_protea_tiles": {
+		"name": "Protea Tiles", "rarity": "epic", "collection": "world_south_africa", "desc": "A big king protea on every tile over grey-green leaves, its crown of bracts in pink, cream or coral, and here and there a pincushion bloom of orange pins.",
+		"swatch": [Color("e8507a"), Color("f6e6d0"), Color("f07a2a"), Color("6a8a6a")],
+		"frame": Color("2e6e52"), "bed": Color("1e3a2e"), "tile_a": Color("f8efe4"), "tile_b": Color("d8ecdc"),
+		"divider": Color("f2b030"), "glow": 0.0, "tile_pattern": "protea_tiles", "tile_shine": 0.25,
+		"pattern_colors": [Color("e8507a"), Color("a82a5a"), Color("f07a2a"), Color("6a8a6a"), Color("f8e4d8")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("1e4a38")],
+		"sky_top": Color("3a8ad8"), "sky_horizon": Color("f0f4ff"), "ambient": Color("f6f4f2"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1310,6 +1319,12 @@ const TERRITORIES := {
 		"swatch": [Color("1a3a7a"), Color("f07a1a"), Color("1aa8a0")],
 		"tile_a": Color("1a3a7a"), "tile_b": Color("183876"), "pattern": "wax_print",
 		"pattern_colors": [Color("f07a1a"), Color("1aa8a0"), Color("f6c81e"), Color("e0408a"), Color("f7f5ee")],
+	},
+	"territory_painted_houses": {
+		"name": "Painted Houses", "rarity": "rare", "collection": "world_south_africa", "desc": "Terraces of little flat-roofed houses painted pink, lime, turquoise, yellow and violet, with white-framed windows and dark doors.",
+		"swatch": [Color("f070a0"), Color("a8d040"), Color("2ab8c0")],
+		"tile_a": Color("8aa8c8"), "tile_b": Color("86a4c4"), "pattern": "painted_houses",
+		"pattern_colors": [Color("f070a0"), Color("a8d040"), Color("2ab8c0"), Color("f6c830"), Color("9a6ad8")],
 	},
 }
 
@@ -2044,6 +2059,14 @@ const PIECE_SKINS := {
 			"pattern": "aso_oke", "pattern_colors": [Color("8a2a3a"), Color("e0b040")]},
 		"black": {"body": Color("1e2a6a"), "base": Color("f6c81e"), "ink": Color("f7f5ee"), "label": Color("ffffff"), "label_outline": Color("141a38"), "shine": 0.6,
 			"pattern": "aso_oke", "pattern_colors": [Color("3a5ab8"), Color("d8dce8")]},
+	},
+	"pieces_aloe_spots": {
+		"name": "Aloe Leaf", "rarity": "epic", "collection": "world_south_africa", "desc": "Blue-green aloe leaf freckled with rows of little white dashes, or deep bronze-green with coral flecks.",
+		"swatch": [Color("6a9a8a"), Color("f2f6f0"), Color("f0702a")],
+		"white": {"body": Color("7aaa9a"), "base": Color("f0702a"), "ink": Color("1e3a30"), "label": Color("ffffff"), "label_outline": Color("1e3a30"), "shine": 0.7,
+			"pattern": "aloe_spots", "pattern_colors": [Color("f2f6f0"), Color("5a8a7a")]},
+		"black": {"body": Color("3a5a4a"), "base": Color("c8386a"), "ink": Color("f2f6f0"), "label": Color("ffffff"), "label_outline": Color("1a2a22"), "shine": 0.7,
+			"pattern": "aloe_spots", "pattern_colors": [Color("f6a080"), Color("2a4a3a")]},
 	},
 }
 

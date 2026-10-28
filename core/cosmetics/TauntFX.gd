@@ -243,6 +243,8 @@ const STYLES := {
 		"swatch": [Color("f6ecd8"), Color("8a7a6a"), Color("f2b830")]},
 	"jollof_splat": {"name": "Jollof Splat", "rarity": "rare", "collection": "world_nigeria", "desc": "A pot of party jollof rice lands with a bang and sends hot orange rice and plantain flying across their side. SPLAT!",
 		"swatch": [Color("e0602a"), Color("2a2628"), Color("e89a2a")]},
+	"stadium_horn": {"name": "Stadium Horn", "rarity": "rare", "collection": "world_south_africa", "desc": "A long plastic stadium horn lands on their side and lets out a mighty blast, sending rings of sound and confetti everywhere. BWAAA!",
+		"swatch": [Color("f6d020"), Color("2aa860"), Color("ffffff")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -332,6 +334,7 @@ const WORDS := {
 	"tagine_pop": ["POP!", Color("f6d040")],
 	"ostrich_egg": ["PEEP!", Color("fff0b0")],
 	"jollof_splat": ["SPLAT!", Color("ffb050")],
+	"stadium_horn": ["BWAAA!", Color("f6d020")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -532,6 +535,7 @@ func _land() -> void:
 		"tagine_pop": _splat_tagine()
 		"ostrich_egg": _splat_ostrich_egg()
 		"jollof_splat": _splat_jollof()
+		"stadium_horn": _splat_stadium_horn()
 		"gumboot_toss": _splat_gumboot()
 		"sausage_sizzle": _splat_sizzle()
 		"coconut_crack": _splat_coconut()
@@ -2320,6 +2324,12 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_part(root, _box(Vector3(0.38, 0.04, 0.18)), Color("4a4448"), Vector3(0.04, -0.2, 0.0), Vector3.ZERO, Vector3.ONE, 1.08, 0.3)
 			_part(root, _torus(0.095, 0.115), Color("3a3640"), Vector3(-0.06, 0.32, 0.0), Vector3.ZERO, Vector3(1.0, 1.0, 0.9), 0.0, 0.6)
 			_part(root, _sphere(0.08), Color("6a5040"), Vector3(0.19, -0.13, 0.0), Vector3.ZERO, Vector3(0.8, 0.6, 1.1), 0.0, 0.2)
+		"stadium_horn":
+			# A long plastic horn: a slim mouthpiece tube flaring out into a wide bell.
+			_part(root, _cyl(0.035, 0.05, 0.5), Color("f6d020"), Vector3(0.0, 0.0, -0.1), Vector3(PI / 2.0, 0.0, 0.0), Vector3.ONE, 1.1, 0.5)
+			_part(root, _cyl(0.05, 0.17, 0.26), Color("f6d020"), Vector3(0.0, 0.0, 0.27), Vector3(PI / 2.0, 0.0, 0.0), Vector3.ONE, 1.07, 0.5)
+			_part(root, _torus(0.15, 0.18), Color("2aa860"), Vector3(0.0, 0.0, 0.4), Vector3(PI / 2.0, 0.0, 0.0), Vector3.ONE, 1.08, 0.5)
+			_part(root, _cyl(0.04, 0.04, 0.05), Color("2aa860"), Vector3(0.0, 0.0, -0.36), Vector3(PI / 2.0, 0.0, 0.0), Vector3.ONE, 1.1, 0.5)
 		"jollof_splat":
 			# A black iron pot heaped with orange-red rice, two little handles.
 			_part(root, _cyl(0.22, 0.17, 0.18), Color("2a2628"), Vector3(0.0, -0.05, 0.0), Vector3.ZERO, Vector3.ONE, 1.07, 0.5)
@@ -4234,3 +4244,20 @@ func _splat_jollof() -> void:
 	_particles(target_local + Vector3(0.0, 0.3, 0.0), 30, _capsule(0.012, 0.04), [Color("f07a3a"), Color("e0602a"), Color("d84a1a")], Vector2(1.2, 2.4), {"spread": 75.0, "spin": 400.0, "lifetime": 0.9})
 	_particles(target_local + Vector3(0.0, 0.3, 0.0), 8, _cyl(0.04, 0.04, 0.015), [Color("e89a2a"), Color("f0b040")], Vector2(1.0, 2.0), {"spread": 70.0, "spin": 300.0, "lifetime": 1.0})
 	_particles(target_local + Vector3(0.0, 0.35, 0.0), 6, _circle_mesh(0.08), [Color(1.0, 1.0, 1.0, 0.7)], Vector2(0.3, 0.6), {"gravity": Vector3(0.0, 0.8, 0.0), "spread": 25.0, "lifetime": 1.1, "explosiveness": 0.5})
+
+
+## Stadium horn: it lands, rears up bell-first and blasts rings of sound and confetti.
+func _splat_stadium_horn() -> void:
+	_rest_projectile(Basis(Vector3.UP, _victim_facing() + PI), 0.12, 1.4)
+	var rear := create_tween()
+	rear.tween_interval(0.25)
+	rear.tween_property(_proj, "rotation:x", -0.5, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	for k in 3:
+		rear.tween_property(_proj, "scale", Vector3(1.4, 1.4, 1.6), 0.08)
+		rear.tween_property(_proj, "scale", Vector3.ONE * 1.4, 0.16)
+	var bell := Basis(Vector3.UP, _victim_facing() + PI) * Vector3(0.0, 0.0, 0.55)
+	for k in 3:
+		get_tree().create_timer(0.42 + k * 0.24).timeout.connect(func() -> void:
+			if is_inside_tree():
+				_ripple(target_local + bell + Vector3(0.0, 0.05, 0.0), Color(1.0, 0.95, 0.5, 0.8), 0.0, 1.2)
+				_particles(target_local + bell + Vector3(0.0, 0.35, 0.0), 10, _confetti_mesh(), [Color("f6d020"), Color("2aa860"), Color("e8343a"), Color("2a6ad8"), Color("ffffff")], Vector2(1.2, 2.2), {"spin": 500.0, "spread": 60.0, "lifetime": 1.0}))

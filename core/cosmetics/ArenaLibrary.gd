@@ -791,6 +791,16 @@ const ARENAS := {
 		"ground": {"pattern": 13, "a": Color("c8aa86"), "b": Color("bc9e7a"), "c": Color("8a7058")},
 		"particles": "",
 	},
+	"winelands_farm": {
+		"name": "Winelands Farm", "rarity": "legendary", "collection": "world_south_africa",
+		"desc": "A winelands farm: a whitewashed thatched farmhouse with a curving gable and green shutters, oaks, rows of vines over the slopes, aloes with orange flower candles and protea bushes, a brick braai, penguins among granite boulders on a little beach, and jagged blue mountains beyond.",
+		"swatch": [Color("fbfaf4"), Color("4a8a3a"), Color("f070a0")],
+		"sky": [Color("3a8ad8"), Color("eef4ff"), Color("e8eef0")], "ambient": Color("f6f6f4"), "ambient_energy": 0.66,
+		"light": Color("fff6e8"), "light_energy": 0.26,
+		"fog": Color("eaf0f4"), "fog_range": Vector2(80.0, 230.0),
+		"ground": {"pattern": 2, "a": Color("8cc060"), "b": Color("7ab052"), "c": Color("f6a0c0"), "scale": 0.6},
+		"particles": "",
+	},
 }
 
 

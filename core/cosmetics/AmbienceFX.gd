@@ -272,6 +272,9 @@ const STYLES := {
 	"ambience_danfo_dash": {"name": "Danfo Dash", "rarity": "epic", "collection": "world_nigeria",
 		"desc": "Yellow minibuses with black stripes and roof racks piled high dash round the edge of your half one after the other, puffing exhaust, while dust drifts by.",
 		"swatch": [Color("f6c81e"), Color("1e1c20"), Color("c83a2a"), Color("2a5ab8")]},
+	"ambience_meerkat_watch": {"name": "Meerkat Watch", "rarity": "epic", "collection": "world_south_africa",
+		"desc": "Meerkats pop up out of their burrows round your half, stand tall on watch and look about, then duck back down, while protea petals drift by.",
+		"swatch": [Color("c8a070"), Color("4a3428"), Color("e8d0a8"), Color("f070a0")]},
 }
 
 
@@ -548,6 +551,8 @@ func _ready() -> void:
 			_zebra_trot()
 		"ambience_danfo_dash":
 			_danfo_dash()
+		"ambience_meerkat_watch":
+			_meerkat_watch()
 		"ambience_kiwi_trot":
 			_kiwi_trot()
 		"ambience_kangaroo_hop":
@@ -4145,3 +4150,47 @@ func _tick_danfo(actor: Dictionary, t: float, _delta: float) -> void:
 		node.scale = node.scale * (2.4 / PEOPLE_SCALE)
 	node.position.y += 0.012 * absf(sin(t * 9.0 + float(actor["offset"])))
 	(actor["smoke"] as CPUParticles3D).emitting = node.visible
+
+
+## Meerkat Watch: meerkats pop up out of burrows round your half, stand on watch looking about, then
+## duck back down; protea petals drift by.
+func _meerkat_watch() -> void:
+	var spots := [Vector2(-RIM_X - 0.55, 0.9), Vector2(-RIM_X - 0.6, 3.1), Vector2(RIM_X + 0.55, 1.4), Vector2(RIM_X + 0.6, 3.5), Vector2(-1.6, RIM_Z + 0.6), Vector2(2.2, RIM_Z + 0.6)]
+	var mounds: Array = []
+	for at: Vector2 in spots:
+		mounds.append(PropKit.pt("c8a070", ShapeKit.cylinder(0.16, 0.34, 0.14, 12), Vector3(at.x, Board3D.GROUND_Y + 0.07, at.y), Vector3.ZERO, 0.01))
+		mounds.append(PropKit.pt("3a2a20", ShapeKit.cylinder(0.11, 0.11, 0.02, 12), Vector3(at.x, Board3D.GROUND_Y + 0.14, at.y), Vector3.ZERO, 0.0))
+	add_child(PropKit.model("meerkat_mounds", mounds))
+	for i in spots.size():
+		var parts := [
+			PropKit.pt("c8a070", ShapeKit.capsule(0.055, 0.26, 12), Vector3(0, 0.13, 0), Vector3.ZERO, 0.01),
+			PropKit.pt("e8d0a8", ShapeKit.capsule(0.04, 0.2, 10), Vector3(0, 0.13, 0.025), Vector3.ZERO, 0.0),
+			PropKit.pt("c8a070", ShapeKit.sphere(0.045, 0.05, 10), Vector3(0, 0.29, 0.01), Vector3.ZERO, 0.008),
+			PropKit.pt("c8a070", ShapeKit.cone(0.024, 0.06, 8), Vector3(0, 0.282, 0.06), Vector3(PI / 2.0, 0, 0), 0.006),
+			PropKit.pt("2a2020", ShapeKit.sphere(0.008, -1.0, 6), Vector3(0, 0.285, 0.09), Vector3.ZERO, 0.0),
+			PropKit.pt("4a3428", ShapeKit.sphere(0.016, 0.02, 6), Vector3(0.022, 0.3, 0.03), Vector3.ZERO, 0.0),
+			PropKit.pt("4a3428", ShapeKit.sphere(0.016, 0.02, 6), Vector3(-0.022, 0.3, 0.03), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.007, -1.0, 6), Vector3(0.022, 0.302, 0.042), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.007, -1.0, 6), Vector3(-0.022, 0.302, 0.042), Vector3.ZERO, 0.0),
+		]
+		for side: float in [-1.0, 1.0]:
+			parts.append(PropKit.pt("c8a070", ShapeKit.capsule(0.012, 0.07, 6), Vector3(side * 0.035, 0.2, 0.04), Vector3(0.4, 0, side * 0.2), 0.005))
+			parts.append(PropKit.pt("4a3428", ShapeKit.sphere(0.012, -1.0, 6), Vector3(side * 0.04, 0.315, -0.005), Vector3.ZERO, 0.004))
+		var at: Vector2 = spots[i]
+		var node := PropKit.model("watch_meerkat", parts)
+		node.position = Vector3(at.x, Board3D.GROUND_Y + 0.14, at.y)
+		node.scale = Vector3.ONE * 2.6
+		_actor(node, _tick_meerkat, {"phase": i * 2.3, "base": node.position.y, "face": atan2(-at.x, -at.y + 2.0)})
+	var petals := _fall("petal", false, 16, 0.16, [Color("f070a0"), Color("f6c0d0"), Color("f08a6a")], 0.4, Vector3(0.4, 0.0, 0.0), 200.0)
+	petals.position.y = 4.0
+
+
+func _tick_meerkat(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var ph: float = actor["phase"]
+	# Up for a while, a quick duck down, then up again: the body rises out of the burrow.
+	var cycle := fposmod(t * 0.18 + ph * 0.1, 1.0)
+	var up := clampf(minf(cycle * 8.0, (0.82 - cycle) * 10.0), 0.0, 1.0)
+	node.position.y = float(actor["base"]) - 0.75 * (1.0 - up)
+	node.visible = up > 0.02
+	node.rotation.y = float(actor["face"]) + 0.6 * sin(t * 0.9 + ph) * up

@@ -330,6 +330,12 @@ const STYLES := {
 		"swatch": [Color("f6c81e"), Color("1e1c20"), Color("c83a2a")]},
 	"topper_yam_mortar": {"name": "Yam Mortar", "rarity": "rare", "kind": "object", "collection": "world_nigeria", "desc": "A tall wooden mortar of soft pounded yam with two long pestles pounding in turn, yams and a calabash bowl beside it.",
 		"swatch": [Color("9a5a2a"), Color("f6f2e8"), Color("c89060")]},
+	"topper_penguin_rock": {"name": "Penguin Rock", "rarity": "epic", "kind": "object", "collection": "world_south_africa", "desc": "Little African penguins on a granite boulder by the sea, black and white with pink eye patches, a fluffy brown chick beside them and one waddling about.",
+		"swatch": [Color("1e1c22"), Color("fbfaf6"), Color("a8a4a0")]},
+	"topper_gable_farmhouse": {"name": "Gable Farmhouse", "rarity": "rare", "kind": "object", "collection": "world_south_africa", "desc": "A whitewashed thatched farmhouse with a curving gable over the door, green shutters, an oak beside it and an aloe in flower.",
+		"swatch": [Color("fbfaf4"), Color("b08a50"), Color("2a6a4a")]},
+	"topper_king_protea": {"name": "King Protea", "rarity": "rare", "kind": "object", "collection": "world_south_africa", "desc": "A huge king protea in a terracotta pot, its crown of pointed pink bracts round a pale silky cone, nodding on a leafy stem.",
+		"swatch": [Color("e8507a"), Color("f8e8e0"), Color("6a8a5a")]},
 }
 
 const MAX_SLOTS := 9

@@ -239,6 +239,9 @@ const BOARDS := {
 	"fb_world_nigeria": {"name": "Market Day", "theme": "world_nigeria",
 		"arena": "market_street", "board": "board_adire_squares", "territory": "territory_wax_print", "chip": "pieces_aso_oke", "shape": "shape_drum", "icons": "music", "aura": "aura_music", "glow": "glow_marquee", "trail": "trail_ribbon", "kill": "kill_confetti", "ambience": "ambience_danfo_dash",
 		"toppers": ["topper_talking_drum", "topper_danfo_bus", "topper_yam_mortar"]},
+	"fb_world_south_africa": {"name": "Cape Sunshine", "theme": "world_south_africa",
+		"arena": "winelands_farm", "board": "board_protea_tiles", "territory": "territory_painted_houses", "chip": "pieces_aloe_spots", "shape": "shape_cloud", "icons": "safari", "aura": "aura_busy_bees", "glow": "glow_meadow", "trail": "trail_flower_path", "kill": "kill_confetti", "ambience": "ambience_meerkat_watch",
+		"toppers": ["topper_penguin_rock", "topper_gable_farmhouse", "topper_king_protea"]},
 }
 
 

@@ -439,6 +439,10 @@ const STYLES := {
 		"desc": "A black iron pot heaped with steaming orange-red jollof rice, fried plantain slices round the plate, a tomato and a yellow pepper.", "swatch": [Color("e0602a"), Color("2a2628"), Color("e89a2a")]},
 	"decor_suya_skewers": {"name": "Suya Skewers", "rarity": "common", "collection": "world_nigeria", "r": 0.17,
 		"desc": "Three skewers of grilled spiced meat on a sheet of paper, with onion rings, tomato slices and a little heap of ground spice.", "swatch": [Color("8a3a1a"), Color("c8642a"), Color("f4ece8")]},
+	"decor_rooibos_rusks": {"name": "Rooibos & Rusks", "rarity": "rare", "collection": "world_south_africa", "r": 0.17,
+		"desc": "A glass mug of steaming red rooibos with a slice of lemon, crunchy rusks on the plate and a little pot of honey.", "swatch": [Color("c84a1a"), Color("d8a868"), Color("f6c838")]},
+	"decor_koeksisters": {"name": "Koeksisters", "rarity": "common", "collection": "world_south_africa", "r": 0.16,
+		"desc": "A plate of twisted, syrup-glazed plaits of fried dough with a little jug of syrup and a scatter of coconut.", "swatch": [Color("c8781e"), Color("f6f2ea"), Color("2a6a4a")]},
 }
 
 static func exists(slug: String) -> bool:

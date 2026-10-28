@@ -41,6 +41,7 @@ const RECIPES := {
 	"riad_courtyard": "_riad_courtyard",
 	"safari_camp": "_safari_camp",
 	"market_street": "_market_street",
+	"winelands_farm": "_winelands_farm",
 }
 
 
@@ -5258,3 +5259,178 @@ static func _market_street(a: Arena3D) -> void:
 	for k in 8:
 		a._round_tree(Vector3(-44.0 + k * 12.0 + a._rng.randf_range(-3.0, 3.0), 0, -36.0 - a._rng.randf_range(0.0, 8.0)), a._rng.randf_range(2.0, 2.6), trunk, crowns)
 	far_hills(a, [a._toon("ms_far_a", Color("8ab07a"), 0.0), a._toon("ms_far_b", Color("7aa070"), 0.0)], 8, 80.0, 92.0, 4.0, 7.0, true)
+
+
+## Our own curving farmhouse gable: straight shoulders, a hollow and a swelling scroll each side,
+## and a round top, `w` wide and `h` tall.
+static func farm_gable(w: float, h: float) -> PackedVector2Array:
+	var hw := w * 0.5
+	var r := hw * 0.42
+	var out := PackedVector2Array([Vector2(-hw, 0.0), Vector2(hw, 0.0), Vector2(hw, h * 0.22), Vector2(hw * 0.78, h * 0.34), Vector2(hw * 0.86, h * 0.46),
+		Vector2(hw * 0.72, h * 0.6), Vector2(hw * 0.48, h * 0.66)])
+	for k in 9:
+		var ang := PI * k / 8.0
+		out.append(Vector2(cos(ang) * r, h - r + sin(ang) * r))
+	out.append_array(PackedVector2Array([Vector2(-hw * 0.48, h * 0.66), Vector2(-hw * 0.72, h * 0.6), Vector2(-hw * 0.86, h * 0.46), Vector2(-hw * 0.78, h * 0.34), Vector2(-hw, h * 0.22)]))
+	return out
+
+
+## A whitewashed farmhouse facing along `yaw`: a long thatched house with a curving gable over the
+## front door, green shutters and a round window in the gable.
+static func gable_farmhouse(a: Arena3D, at: Vector3, yaw: float, keys: Dictionary) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var w := 16.0
+	var d := 6.0
+	var h := 3.8
+	var front := d * 0.5
+	a._put(keys["white"], a._box(Vector3(w, h, d)), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw)
+	a._put(keys["plinth"], a._box(Vector3(w + 0.1, 0.5, d + 0.1)), at + Vector3(0, GROUND_Y + 0.25, 0), yaw)
+	a._put(keys["thatch"], roof(w * 0.5 + 0.4, front + 0.5, [[front + 0.5, 3.4]]), at + Vector3(0, GROUND_Y + h, 0), yaw)
+	a._put(keys["thatch_dark"], a._box(Vector3(w - d + 0.4, 0.3, 0.5)), at + Vector3(0, GROUND_Y + h + 3.35, 0), yaw)
+	a._put(keys["white"], a._slab(farm_gable(4.6, 4.6), 0.6, 0.05), a._at(at, hf, hs, Vector3(0, h - 0.3, front + 0.1)), yaw)
+	a._put(keys["green"], a._cyl(0.42, 0.42, 0.12, 12), a._at(at, hf, hs, Vector3(0, h + 2.4, front + 0.42)), yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	a._put(keys["white"], a._cyl(0.3, 0.3, 0.14, 12), a._at(at, hf, hs, Vector3(0, h + 2.4, front + 0.44)), yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	a._put(keys["door"], a._box(Vector3(1.4, 2.4, 0.12)), a._at(at, hf, hs, Vector3(0, 1.2, front + 0.02)), yaw)
+	a._put(keys["white"], a._box(Vector3(1.8, 0.2, 0.2)), a._at(at, hf, hs, Vector3(0, 2.5, front + 0.06)), yaw)
+	for k in 4:
+		var x: float = [-6.0, -3.3, 3.3, 6.0][k]
+		a._put(keys["glass"], a._box(Vector3(1.0, 1.4, 0.1)), a._at(at, hf, hs, Vector3(x, 1.9, front + 0.02)), yaw)
+		for side: float in [-1.0, 1.0]:
+			a._put(keys["green"], a._box(Vector3(0.5, 1.5, 0.12)), a._at(at, hf, hs, Vector3(x + side * 0.78, 1.9, front + 0.04)), yaw)
+	a._put(keys["step"], a._box(Vector3(3.0, 0.3, 1.0)), a._at(at, hf, hs, Vector3(0, 0.15, front + 0.55)), yaw)
+
+
+## A row of vines on posts and a wire, its leaves in one long hedge with dark grape bunches under.
+static func vine_row(a: Arena3D, p0: Vector3, p1: Vector3, keys: Dictionary) -> void:
+	var mid := (p0 + p1) * 0.5
+	var yaw := atan2(p1.x - p0.x, p1.z - p0.z)
+	var length := p0.distance_to(p1)
+	a._put(keys["vine"], a._box(Vector3(0.8, 1.0, length)), mid + Vector3(0, GROUND_Y + 1.0, 0), yaw)
+	a._put(keys["vine_top"], a._box(Vector3(0.6, 0.3, length - 0.2)), mid + Vector3(0, GROUND_Y + 1.6, 0), yaw)
+	var posts := int(length / 4.0) + 1
+	for k in posts:
+		var at := p0.lerp(p1, float(k) / maxf(posts - 1, 1))
+		a._put(keys["post"], a._cyl(0.06, 0.07, 1.6, 4), at + Vector3(0, GROUND_Y + 0.8, 0))
+	for k in int(length / 2.5):
+		var at := p0.lerp(p1, (k + 0.5) / int(length / 2.5))
+		a._put(keys["grape"], a._bead(0.16), at + Vector3(0.42 * cos(yaw), GROUND_Y + 0.55, -0.42 * sin(yaw)), 0.0, Vector3(1.0, 1.4, 1.0))
+
+
+## An aloe: a rosette of thick spiky leaves and tall stems of orange flower candles.
+static func aloe(a: Arena3D, at: Vector3, s: float, leaf: String, flower: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	for k in 9:
+		var ang := TAU * k / 9.0
+		var out := Vector3(cos(ang), 0, sin(ang))
+		a._put_along(leaf, a._cyl(0.0, 0.16 * s, 1.3 * s, 4), base + out * 0.32 * s + Vector3(0, 0.5 * s, 0), out, 0.75)
+	for k in 3:
+		var ang := TAU * k / 3.0 + 0.5
+		var lean := Vector3(cos(ang) * 0.3, 0, sin(ang) * 0.3) * s
+		a._put(leaf, a._tube([base + Vector3(0, 0.4, 0) * s, base + Vector3(0, 1.4, 0) * s + lean * 0.6, base + Vector3(0, 2.0, 0) * s + lean], 0.05 * s, 4), Vector3.ZERO)
+		a._put(flower, a._cyl(0.06 * s, 0.17 * s, 0.7 * s, 6), base + Vector3(0, 2.3, 0) * s + lean)
+
+
+## A protea bush: a grey-green shrub with big cupped flower heads.
+static func protea_bush(a: Arena3D, at: Vector3, s: float, leaf: String, blooms: Array, cone: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(leaf, a._bead(1.0), base + Vector3(0, 0.75, 0) * s, a._rng.randf() * TAU, Vector3(1.4, 0.9, 1.2) * s)
+	for k in 5:
+		var ang := TAU * k / 5.0 + a._rng.randf() * 0.5
+		var bloom: String = blooms[k % blooms.size()]
+		var top := base + Vector3(cos(ang) * 0.85, 1.4 + (k % 2) * 0.2, sin(ang) * 0.75) * s
+		a._put(bloom, a._cyl(0.4 * s, 0.15 * s, 0.45 * s, 8), top)
+		a._put(cone, a._bead(0.22 * s), top + Vector3(0, 0.12, 0) * s, 0.0, Vector3(1.0, 0.8, 1.0))
+
+
+## An African penguin standing at `at` facing `yaw`: black back, white front with a black band and
+## a pink patch over the eye.
+static func beach_penguin(a: Arena3D, at: Vector3, yaw: float, s: float, keys: Dictionary) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(keys["black"], a._bead(0.36 * s), base + turn * Vector3(0, 0.55, -0.04) * s, yaw, Vector3(1.0, 1.55, 0.95))
+	a._put(keys["white"], a._bead(0.3 * s), base + turn * Vector3(0, 0.52, 0.06) * s, yaw, Vector3(0.95, 1.5, 0.85))
+	a._put(keys["black"], a._torus(0.25 * s, 0.3 * s, 14), base + turn * Vector3(0, 0.72, 0.04) * s, yaw, Vector3(1.0, 1.0, 1.0), Vector3(-0.2, 0, 0))
+	a._put(keys["black"], a._bead(0.2 * s), base + turn * Vector3(0, 1.1, 0.02) * s)
+	a._put(keys["white"], a._bead(0.12 * s), base + turn * Vector3(0, 1.08, 0.12) * s, yaw, Vector3(1.4, 0.8, 0.6))
+	a._put(keys["black"], a._cyl(0.0, 0.06 * s, 0.22 * s, 5), base + turn * Vector3(0, 1.07, 0.26) * s, yaw, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["pink"], a._bead(0.05 * s), base + turn * Vector3(side * 0.12, 1.16, 0.12) * s)
+		a._put(keys["black"], a._box(Vector3(0.06, 0.45, 0.18) * s), base + turn * Vector3(side * 0.33, 0.62, 0.0) * s, yaw, Vector3.ONE, Vector3(0, 0, side * 0.25))
+		a._put(keys["feet"], a._box(Vector3(0.12, 0.05, 0.2) * s), base + turn * Vector3(side * 0.1, 0.03, 0.1) * s, yaw)
+
+
+# --- Winelands Farm (South Africa) ----------------------------------------------------------------
+
+static func _winelands_farm(a: Arena3D) -> void:
+	# A winelands farm: a whitewashed thatched farmhouse with a curving gable and green shutters, oaks,
+	# rows of vines across the slopes, aloes with orange flower candles and protea bushes, a braai,
+	# penguins among granite boulders on a little beach by the sea, and jagged blue mountains beyond.
+	var keys := {"white": a._toon("wf_white", Color("fbfaf4"), 0.06), "plinth": a._toon("wf_plinth", Color("d8d2c4"), 0.03),
+		"thatch": a._toon("wf_thatch", Color("b08a50"), 0.06), "thatch_dark": a._toon("wf_thatch_dark", Color("8a6a3a"), 0.03),
+		"green": a._toon("wf_green", Color("2a6a4a"), 0.03), "door": a._toon("wf_door", Color("6a3a1e"), 0.03),
+		"glass": a._toon("wf_glass", Color("2a3440"), 0.0), "step": a._toon("wf_step", Color("b8b0a0"), 0.03)}
+	gable_farmhouse(a, Vector3(0, 0, -25.0), PI, keys)
+	var bark := a._toon("wf_bark", Color("5a4434"), 0.04)
+	var oak := [a._toon("wf_oak_a", Color("3a7a3a"), 0.05), a._toon("wf_oak_b", Color("4a8a42"), 0.05)]
+	for at: Vector3 in [Vector3(-12.5, 0, -21.0), Vector3(12.5, 0, -21.5), Vector3(-26.0, 0, -12.0), Vector3(26.0, 0, -10.0)]:
+		a._round_tree(at, a._rng.randf_range(2.4, 2.8), bark, oak)
+	# Rows of vines across the slopes either side.
+	var vines := {"vine": a._toon("wf_vine", Color("4a8a3a"), 0.05), "vine_top": a._toon("wf_vine_top", Color("5a9a42"), 0.04),
+		"post": a._toon("wf_post", Color("8a7050"), 0.0), "grape": a._toon("wf_grape", Color("5a2a5a"), 0.0)}
+	for side: float in [-1.0, 1.0]:
+		for k in 8:
+			var z := -14.0 - k * 4.0
+			vine_row(a, Vector3(side * 16.0, 0, z), Vector3(side * (38.0 + k * 1.5), 0, z), vines)
+	for k in 6:
+		var z := -34.0 - k * 4.0
+		vine_row(a, Vector3(-12.0, 0, z), Vector3(12.0, 0, z), vines)
+	# Aloes and protea bushes round the yard, kept off the tables.
+	var aloe_leaf := a._toon("wf_aloe", Color("6a9a8a"), 0.04)
+	var aloe_flower := a._toon("wf_aloe_flower", Color("f0702a"), 0.03)
+	for at: Vector3 in [Vector3(-16.0, 0, -6.0), Vector3(16.5, 0, -7.0), Vector3(-15.0, 0, 15.0), Vector3(28.0, 0, 4.0), Vector3(-29.0, 0, 3.0)]:
+		aloe(a, at, a._rng.randf_range(1.2, 1.5), aloe_leaf, aloe_flower)
+	var bush := a._toon("wf_bush", Color("7a9a7a"), 0.05)
+	var blooms := [a._toon("wf_protea_pink", Color("f070a0"), 0.03), a._toon("wf_protea_cream", Color("f6e6d0"), 0.03), a._toon("wf_protea_coral", Color("f08a6a"), 0.03)]
+	var cone := a._toon("wf_protea_cone", Color("f8e0d0"), 0.0)
+	for at: Vector3 in [Vector3(-18.5, 0, -12.5), Vector3(18.5, 0, -13.0), Vector3(-6.0, 0, -16.0), Vector3(7.0, 0, -16.5), Vector3(20.0, 0, 16.0)]:
+		if a._off_tables(at, 1.2):
+			protea_bush(a, at, a._rng.randf_range(1.1, 1.3), bush, blooms, cone)
+	# A brick braai with glowing coals and chairs round it.
+	var braai := Vector3(17.0, 0, 11.5)
+	var brick := a._toon("wf_brick", Color("b8603a"), 0.05)
+	a._put(brick, a._box(Vector3(3.2, 1.2, 1.6)), braai + Vector3(0, GROUND_Y + 0.6, 0), -0.5)
+	a._put(brick, a._box(Vector3(0.4, 2.6, 1.6)), braai + Vector3(0, GROUND_Y + 1.3, 0) + Vector3(cos(-0.5), 0, -sin(-0.5)) * 1.4, -0.5)
+	a._put(a._glow("wf_coals", Color("ff7a2a"), 1.6), a._box(Vector3(2.4, 0.12, 1.2)), braai + Vector3(0, GROUND_Y + 1.25, 0), -0.5)
+	a._put(a._toon("wf_grill", Color("2a2428"), 0.0), a._box(Vector3(2.5, 0.06, 1.3)), braai + Vector3(0, GROUND_Y + 1.42, 0), -0.5)
+	for k in 3:
+		var at := braai + Vector3(-2.4 + k * 1.6, 0, 2.6 - absf(k - 1) * 0.8)
+		a._put(keys["green"], a._box(Vector3(0.7, 0.5, 0.7)), at + Vector3(0, GROUND_Y + 0.55, 0), k * 0.4)
+		a._put(keys["green"], a._box(Vector3(0.7, 0.7, 0.1)), at + Vector3(0, GROUND_Y + 1.0, 0.3), k * 0.4)
+	# The little beach: sand, sea and granite boulders with penguins.
+	var sand := a._toon("wf_sand", Color("f2e6c8"), 0.0)
+	var sea := a._toon("wf_sea", Color("3a90c8"), 0.0)
+	var foam := a._toon("wf_foam", Color("f4fbff"), 0.0)
+	a._put(sand, a._cyl(13.0, 13.0, 0.06, 24), Vector3(-30.0, GROUND_Y + 0.03, 14.0), 0.0, Vector3(1.0, 1.0, 1.2))
+	a._put(sea, a._box(Vector3(40.0, 0.07, 80.0)), Vector3(-58.0, GROUND_Y + 0.04, 10.0))
+	for k in 6:
+		a._put(foam, a._box(Vector3(0.6, 0.09, 4.0)), Vector3(-39.0 - (k % 2) * 0.6, GROUND_Y + 0.06, -4.0 + k * 6.0), a._rng.randf_range(-0.2, 0.2))
+	var rocks := [a._toon("wf_rock_a", Color("a8a4a0"), 0.06), a._toon("wf_rock_b", Color("98948e"), 0.06)]
+	for spot: Array in [[Vector3(-27.0, 0, 7.0), 2.4], [Vector3(-30.0, 0, 10.0), 1.8], [Vector3(-33.0, 0, 16.0), 2.8], [Vector3(-25.5, 0, 18.0), 1.6], [Vector3(-36.0, 0, 6.0), 2.0]]:
+		var at: Vector3 = spot[0]
+		var r: float = spot[1]
+		a._put(rocks[int(r * 10.0) % 2], a._bead(r), at + Vector3(0, GROUND_Y + r * 0.45, 0), a._rng.randf() * TAU, Vector3(1.2, 0.85, 1.0))
+	var pen := {"black": a._toon("wf_penguin_black", Color("1e1c22"), 0.04), "white": a._toon("wf_penguin_white", Color("fbfaf6"), 0.03),
+		"pink": a._toon("wf_penguin_pink", Color("f08aa0"), 0.0), "feet": a._toon("wf_penguin_feet", Color("2a2428"), 0.0)}
+	for spot: Array in [[Vector3(-23.5, 0, 11.0), 1.2], [Vector3(-24.5, 0, 13.5), 0.9], [Vector3(-27.0, 0, 13.0), 0.5], [Vector3(-22.0, 0, 15.5), 1.6], [Vector3(-29.0, 0, 19.5), 0.8]]:
+		beach_penguin(a, spot[0], spot[1], 1.35, pen)
+	# Jagged blue mountains and green foothills beyond the farm.
+	var hills := [a._toon("wf_hill_a", Color("6a9a5a"), 0.0), a._toon("wf_hill_b", Color("5a8a52"), 0.0)]
+	a._put(hills[0], ball(), Vector3(-30.0, GROUND_Y - 3.0, -70.0), 0.0, Vector3(40.0, 11.0, 18.0))
+	a._put(hills[1], ball(), Vector3(32.0, GROUND_Y - 3.0, -74.0), 0.6, Vector3(42.0, 12.0, 18.0))
+	var peaks := [a._toon("wf_peak_a", Color("7a80b8"), 0.0), a._toon("wf_peak_b", Color("6a72a8"), 0.0), a._toon("wf_peak_c", Color("8a8ec0"), 0.0)]
+	for k in 9:
+		var at := Vector3(-90.0 + k * 22.0 + a._rng.randf_range(-5.0, 5.0), 0, -112.0 - a._rng.randf_range(0.0, 14.0))
+		var h := a._rng.randf_range(22.0, 34.0)
+		a._put(peaks[k % 3], a._cyl(0.0, a._rng.randf_range(16.0, 22.0), h, 6), at + Vector3(0, GROUND_Y + h * 0.5, 0), a._rng.randf() * TAU, Vector3(1.3, 1.0, 0.8))
+	far_hills(a, [a._toon("wf_far_a", Color("9ab0c8"), 0.0), a._toon("wf_far_b", Color("8aa0b8"), 0.0)], 8, 82.0, 95.0, 4.0, 7.0, true)

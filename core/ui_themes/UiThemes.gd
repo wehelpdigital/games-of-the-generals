@@ -47,7 +47,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye", "protea_pink"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -55,7 +55,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye", "protea_pink"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -2273,6 +2273,42 @@ const THEMES := {
 			"tint_top": Color("1e2a6a"), "tint_top_a": 0.3, "tint_bottom": Color("f7f5ee"),
 			"tint_bottom_a": 0.72, "accent": Color("f6c81e"), "accent2": Color("1e7a46"),
 			"card": Color("f7f5ee"),
+		},
+	},
+	"protea_pink": {
+		"name": "Protea Pink",
+		"blurb": "Protea pink, fynbos green and sunny gold.",
+		"desc": "Protea pink and deep rose with fynbos green, sunny gold and ocean blue on whitewash, plump rounded buttons and a big, bold, sunny display face.",
+		"rarity": "legendary", "collection": "world_south_africa", "swatch": [Color("c8386a"), Color("fdf6f0"), Color("2e6e52")],
+		"colors": {
+			"ink": Color("2a1420"), "paper": Color("fdf6f0"), "surface": Color("ffffff"), "muted": Color("5a4650"),
+			"line": Color("2a1420"), "outline": Color("2a1420"), "yellow": Color("f2b030"), "red": Color("b02a3a"),
+			"silver": Color("e6dad8"), "focus": Color("c8386a"), "glow": Color("fdf6f0"), "title": Color("fdf6f0"),
+			"title_outline": Color("8a1e44"), "page": Color("f8ece8"),
+		},
+		"buttons": {
+			"Primary": [Color("c8386a"), Color("ffffff")], "Secondary": [Color("2e6e52"), Color("ffffff")],
+			"Accent": [Color("f2b030"), Color("2a1420")], "Success": [Color("2a7a3a"), Color("ffffff")],
+			"Danger": [Color("8a1a24"), Color("ffffff")], "Ghost": [Color("fdf6f0"), Color("2a1420")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "rammettoone/RammettoOne-Regular.ttf", "scale": 0.72, "nudge": -1.3},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 14, "button_border": 3, "button_line": Color("2a1420"), "lip": 6,
+			"text_outline": 0, "card_radius": 20, "card_border": 3, "card_shadow": [0.35, Vector2(0, 7), 4],
+			"shadow_color": Color("8a1e44"), "row_radius": 14, "row_border": 2, "row_line": Color("f0dcdc"),
+			"bar_radius": 999, "bar_border": 3, "field_radius": 14, "field_border": 2, "pill_radius": 999,
+			"pill_border": 2, "tip_radius": 14, "title_outline": 12, "title_shadow": [0.5, 5], "title_shadow_color": Color("f2b030"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "ring", "plate_fill": Color("c8386a"), "plate_line": Color("f2b030")},
+		"dashboard": {
+			"label": "Protea Pink", "deco": "petals",
+			"tint_top": Color("c8386a"), "tint_top_a": 0.26, "tint_bottom": Color("fdf6f0"),
+			"tint_bottom_a": 0.72, "accent": Color("2e6e52"), "accent2": Color("f2b030"),
+			"card": Color("fdf6f0"),
 		},
 	},
 }

@@ -120,6 +120,8 @@ const LIST := {
 		"blurb": "Kenya: a safari camp of canvas tents on the golden savanna under flat-topped acacias, giraffes, zebras and elephants at the waterhole, bold printed cloths, a sisal basket, chai and mandazi."},
 	"world_nigeria": {"name": "Indigo & Jollof", "color": Color("1e2a6a"),
 		"blurb": "Nigeria: a busy market street of painted shophouses and yellow minibuses, indigo cloth drying in the sun, strip-woven cloth, a talking drum, pounded yam, jollof rice and suya."},
+	"world_south_africa": {"name": "Protea & Penguins", "color": Color("c8386a"),
+		"blurb": "South Africa: a winelands farm with a curving white gable under thatch, vineyards and jagged blue mountains, proteas and aloes, penguins on a boulder beach, meerkats on watch, rooibos and koeksisters."},
 	# General looks.
 	"sakura_blossom": {"name": "Cherry Blossom", "color": Color("ff7ab0"),
 		"blurb": "Blossom gardens, paper lanterns and pink petals on the breeze."},

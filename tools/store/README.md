@@ -14,12 +14,14 @@ python tools/store/build.py --godot <godot console exe> [--wrap "bash <render_lo
 | `../../tests/StoreShots.gd` (`.tscn`) | The game's screens with fake players and no server, at desktop, phone and tablet layouts (`--set`, `--css`; the window is the device's size times a scale), plus the 3D board alone at any size off screen (`--set=looks --size=WxH`) for the key art |
 | `../../tests/TrailerScene.gd` (`.tscn`) | A scripted 50-second game for the trailer, at a fixed 30 fps: it saves every frame and prints markers |
 | `make_trailer.py` | Records TrailerScene (three layouts), cuts it at the markers, adds captions, title and end cards and the game's CC0 music, encodes H.264 + AAC |
+| `../../tests/SiteMediaShots.gd` (`.tscn`) | The 3D board alone for the studio website: a still per arena (`--set=arenas`) and frames of a slow tour over a few arenas (`--set=tour`, with `--fixed-fps 30`) |
+| `site_media.py` | The website's pictures and videos (`website/public/`): screenshots at 1920 and 960, the arena strip, the hero's tour loop, short clips from the trailer's take, the trailer for the web |
 | `compose.py` | Draws every store image in the brand's look from the renders |
 | `build_pricing.py` | Product and price files from `docs/cosmetics_catalog.json` (web repo) |
 | `check_kits.py` | Checks every image's size, format and alpha, every text's limit, banned words and the videos |
 
 Renders go to `build/store_renders/` (git-ignored): `svg/`, `desktop/`, `phone/`, `tablet43/`,
-`tablet1610/`, `key/`, `video/`.
+`tablet1610/`, `key/`, `video/`, `site/`.
 
 ## Rules the renders keep
 

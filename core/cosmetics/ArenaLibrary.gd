@@ -781,6 +781,16 @@ const ARENAS := {
 		"ground": {"pattern": 2, "a": Color("d8b860"), "b": Color("c8a850"), "c": Color("f2e0a0"), "scale": 0.6},
 		"particles": "",
 	},
+	"market_street": {
+		"name": "Market Street", "rarity": "legendary", "collection": "world_nigeria",
+		"desc": "A busy market street: painted two-storey shophouses with balconies, blank signboards and rolled shutters, yellow minibuses with black stripes and loaded roof racks, market umbrellas over baskets of tomatoes, peppers, yams and plantains, lines of indigo cloth drying in the sun, and oil palms.",
+		"swatch": [Color("f6c81e"), Color("3ab8b0"), Color("1e2a6a")],
+		"sky": [Color("4a9ad8"), Color("f6ecd8"), Color("e8d8c0")], "ambient": Color("f8f2e8"), "ambient_energy": 0.66,
+		"light": Color("fff2dc"), "light_energy": 0.26,
+		"fog": Color("f2e8d8"), "fog_range": Vector2(80.0, 230.0),
+		"ground": {"pattern": 13, "a": Color("c8aa86"), "b": Color("bc9e7a"), "c": Color("8a7058")},
+		"particles": "",
+	},
 }
 
 

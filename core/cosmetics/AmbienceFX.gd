@@ -269,6 +269,9 @@ const STYLES := {
 	"ambience_zebra_trot": {"name": "Zebra Trot", "rarity": "epic", "collection": "world_kenya",
 		"desc": "A little herd of zebras trots round the edge of your half, black and white stripes bobbing, while golden grass seeds drift on the warm breeze.",
 		"swatch": [Color("f8f6f0"), Color("1e1c20"), Color("d8b450"), Color("e8a040")]},
+	"ambience_danfo_dash": {"name": "Danfo Dash", "rarity": "epic", "collection": "world_nigeria",
+		"desc": "Yellow minibuses with black stripes and roof racks piled high dash round the edge of your half one after the other, puffing exhaust, while dust drifts by.",
+		"swatch": [Color("f6c81e"), Color("1e1c20"), Color("c83a2a"), Color("2a5ab8")]},
 }
 
 
@@ -543,6 +546,8 @@ func _ready() -> void:
 			_market_donkeys()
 		"ambience_zebra_trot":
 			_zebra_trot()
+		"ambience_danfo_dash":
+			_danfo_dash()
 		"ambience_kiwi_trot":
 			_kiwi_trot()
 		"ambience_kangaroo_hop":
@@ -4088,3 +4093,55 @@ func _tick_zebra(actor: Dictionary, t: float, _delta: float) -> void:
 	if node.visible:  # Off the rim it keeps its last scale; don't keep growing it.
 		node.scale = node.scale * (2.3 / PEOPLE_SCALE)
 	node.position.y += 0.03 * absf(sin(t * 9.0 + float(actor["phase"])))
+
+
+## Danfo Dash: yellow minibuses with black stripes and loaded roof racks dash round the rim of your
+## half, puffing exhaust, while dust drifts by.
+func _danfo_dash() -> void:
+	var cargo := ["c83a2a", "2a5ab8", "f0e8d0", "3a8a4a"]
+	for i in 2:
+		var bus := [
+			PropKit.pt("f6c81e", ShapeKit.box(Vector3(0.2, 0.17, 0.36), 0.02, 0.006), Vector3(0, 0.175, 0.04), Vector3.ZERO, 0.01),
+			PropKit.pt("f6c81e", ShapeKit.box(Vector3(0.2, 0.1, 0.1), 0.02, 0.006), Vector3(0, 0.14, -0.18), Vector3.ZERO, 0.01),
+			PropKit.pt("2a3440", ShapeKit.box(Vector3(0.206, 0.06, 0.3), 0.01, 0.002), Vector3(0, 0.215, 0.04), Vector3.ZERO, 0.0),
+			PropKit.pt("2a3440", ShapeKit.box(Vector3(0.17, 0.06, 0.01), 0.01, 0.002), Vector3(0, 0.215, -0.135), Vector3(0.35, 0, 0), 0.0),
+			PropKit.pt("1e1c20", ShapeKit.box(Vector3(0.207, 0.016, 0.46), 0.004, 0.001), Vector3(0, 0.158, -0.005), Vector3.ZERO, 0.0),
+			PropKit.pt("1e1c20", ShapeKit.box(Vector3(0.207, 0.016, 0.46), 0.004, 0.001), Vector3(0, 0.128, -0.005), Vector3.ZERO, 0.0),
+			PropKit.pt("1e1c20", ShapeKit.box(Vector3(0.18, 0.02, 0.02), 0.004, 0.001), Vector3(0, 0.1, -0.235), Vector3.ZERO, 0.004),
+			PropKit.pt("ffe8a0|g1.8", ShapeKit.sphere(0.014, -1.0, 8), Vector3(0.065, 0.15, -0.232), Vector3.ZERO, 0.004),
+			PropKit.pt("ffe8a0|g1.8", ShapeKit.sphere(0.014, -1.0, 8), Vector3(-0.065, 0.15, -0.232), Vector3.ZERO, 0.004),
+			PropKit.pt("4a4a50", ShapeKit.box(Vector3(0.18, 0.012, 0.3), 0.004, 0.001), Vector3(0, 0.266, 0.03), Vector3.ZERO, 0.004),
+		]
+		for side: float in [-1.0, 1.0]:
+			for z: float in [-0.13, 0.13]:
+				bus.append(PropKit.pt("1e1c20", ShapeKit.cylinder(0.05, 0.05, 0.03, 12), Vector3(side * 0.1, 0.05, z), Vector3(0, 0, PI / 2.0), 0.008))
+				bus.append(PropKit.pt("b8bcc4", ShapeKit.cylinder(0.024, 0.024, 0.034, 10), Vector3(side * 0.1, 0.05, z), Vector3(0, 0, PI / 2.0), 0.0))
+		for k in 3:
+			bus.append(PropKit.pt(cargo[(k + i) % cargo.size()], ShapeKit.box(Vector3(0.07, 0.05, 0.07), 0.012, 0.004), Vector3((k % 2 - 0.5) * 0.08, 0.298, -0.06 + k * 0.08), Vector3(0, k * 0.4, 0), 0.006))
+		var node := PropKit.model("dash_danfo_%d" % i, bus)
+		var actor := _actor(node, _tick_danfo, {"speed": 0.42, "offset": 2.4 - i * 1.6})
+		var smoke := FxTextures.particles("puff", false, _scaled(10), 1.1, 0.14)
+		smoke.local_coords = false
+		smoke.position = Vector3(0.06, 0.08, 0.24)
+		smoke.direction = Vector3.UP
+		smoke.spread = 20.0
+		smoke.initial_velocity_min = 0.2
+		smoke.initial_velocity_max = 0.4
+		smoke.gravity = Vector3(0, 0.2, 0)
+		smoke.color_ramp = FxTextures.gradient([Color(0.62, 0.6, 0.6, 0.55), Color(0.72, 0.7, 0.7, 0.3), Color(0.82, 0.8, 0.8, 0.0)])
+		smoke.emitting = true
+		node.add_child(smoke)
+		actor["smoke"] = smoke
+	var dust := _fall("dot", false, 18, 0.08, [Color("d8c098"), Color("c8aa86"), Color("e8d8b8")], 0.25, Vector3(1.0, 0.0, 0.0), 0.0)
+	dust.position.y = 4.0
+
+
+func _tick_danfo(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var length := _rim_length()
+	var along := fposmod(t * float(actor["speed"]) + float(actor["offset"]), length + 3.0) - 1.5
+	_place_on_rim(node, along, true, 0.0)
+	if node.visible:  # Off the rim it keeps its last scale; don't keep growing it.
+		node.scale = node.scale * (2.4 / PEOPLE_SCALE)
+	node.position.y += 0.012 * absf(sin(t * 9.0 + float(actor["offset"])))
+	(actor["smoke"] as CPUParticles3D).emitting = node.visible

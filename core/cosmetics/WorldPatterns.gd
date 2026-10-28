@@ -10,10 +10,10 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork", "wattle_gum", "hot_springs", "island_blooms", "zellige_star", "kanga_print"]
+	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork", "wattle_gum", "hot_springs", "island_blooms", "zellige_star", "kanga_print", "adire_squares"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
-	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda", "palm_fronds", "fern_fronds", "island_print", "mint_roses", "acacia_dusk"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch", "red_sand", "opal", "kiwifruit", "turtle_shell", "mosaic_glaze", "zebra"]
+	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda", "palm_fronds", "fern_fronds", "island_print", "mint_roses", "acacia_dusk", "wax_print"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch", "red_sand", "opal", "kiwifruit", "turtle_shell", "mosaic_glaze", "zebra", "aso_oke"]
 const HALF: Array = []
 
 
@@ -1975,3 +1975,88 @@ static func _px_zebra(u: float, v: float, _x: int, _y: int) -> int:
 	var width := 0.46 + 0.3 * (L._fbm(u, v, 5, 2, 17) - 0.5)
 	var edge := (width - band) * 14.0
 	return L._px(L._aa(0, 1, clampf(edge + 0.5, 0.0, 1.0)), 1.0 if edge < 0.0 else 0.96)
+
+
+# --- Nigeria --------------------------------------------------------------------------------------
+
+# Adire squares: indigo cloth with white resist marks of our own, a different one on each tile:
+# tied rings in a grid, a spiral, stitched lines crossed with dots, or a comb of leaves.
+static func _tile_adire_squares(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var n := cx + cy * 2
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	var mark := c[1]
+	var faint := "stroke-opacity=\"0.55\""
+	match n % 4:
+		0:
+			for j in 3:
+				for i in 3:
+					var o := Vector2(26 + i * 38, 26 + j * 38)
+					s += L._ring(o, 12.0, mark, 3.0, false) + L._ring(o, 5.5, mark, 2.4, false) + F.circle(o, 1.8, mark)
+		1:
+			var d := "M64 64"
+			for k in 46:
+				var ang := k * 0.42
+				var r := 2.0 + k * 1.05
+				d += " L%s %s" % [F.f(64.0 + cos(ang) * r), F.f(64.0 + sin(ang) * r)]
+			s += F.line(d, mark, 4.0)
+			for k in 4:
+				s += F.circle(Vector2(12 + (k % 2) * 104, 12 + (k / 2) * 104), 4.0, mark)
+		2:
+			for k in 5:
+				var x := 16.0 + k * 24.0
+				s += F.line("M%s 8 V120" % F.f(x), mark, 2.2, "stroke-dasharray=\"6 4\"")
+				s += F.line("M8 %s H120" % F.f(x), mark, 2.2, "stroke-dasharray=\"6 4\" " + faint)
+			for j in 4:
+				for i in 4:
+					s += F.circle(Vector2(28 + i * 24, 28 + j * 24), 3.4, mark)
+		3:
+			for row in 2:
+				var y := 36.0 + row * 56.0
+				s += F.line("M10 %s H118" % F.f(y), mark, 3.0)
+				for k in 7:
+					var x := 18.0 + k * 15.5
+					s += F.ellipse(Vector2(x, y - 12), Vector2(4.5, 10), mark, 0.0, 0.0)
+					s += F.ellipse(Vector2(x + 7, y + 12), Vector2(4.5, 10), mark, 0.0, 0.0, faint.replace("stroke", "fill"))
+	return s
+
+
+# Wax print: a bold cloth print of our own: big ringed circles, half-moon leaves and clusters of dots
+# in orange, teal, gold and fuchsia on deep blue.
+static func _svg_wax_print(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(3, 19, 0.7):
+		var g := F.circle(Vector2.ZERO, 30.0, c[1], 2.0) + F.circle(Vector2.ZERO, 22.0, c[2], 1.6) + F.circle(Vector2.ZERO, 13.0, c[3], 1.6)
+		for k in 8:
+			g += F.circle(L._polar(Vector2.ZERO, 26.0, k * 45.0), 2.4, c[7])
+		g += F.circle(Vector2.ZERO, 5.0, c[7])
+		s += L._place(g, p[0], p[1], 32, 0.0)
+	for p: Array in L._scatter(3, 53, 0.9):
+		var leaf := F.path("M-22 0 A 22 22 0 0 1 22 0 Z", c[4], 1.8) + F.line("M-16 -2 L16 -2", c[0], 2.0)
+		for k in 3:
+			leaf += F.line("M%s -3 L%s -14" % [F.f(-10.0 + k * 10.0), F.f(-12.0 + k * 12.0)], c[0], 1.6)
+		s += L._place(leaf, p[0], p[1], 24, float(p[2]) * 360.0)
+	for p: Array in L._scatter(4, 7, 0.9):
+		var dots := ""
+		for k in 5:
+			dots += F.circle(L._polar(Vector2.ZERO, 6.0, k * 72.0 + float(p[2]) * 60.0), 3.0, c[3])
+		s += L._place(dots, p[0], p[1], 10, 0.0)
+	return s
+
+
+# Aso oke: narrow hand-woven strips sewn side by side, each striped along its length with fine warp
+# threads, every other strip flecked with little woven floats.
+static func _px_aso_oke(u: float, v: float, x: int, _y: int) -> int:
+	var strips := 8.0
+	var su := fposmod(u * strips, 1.0)
+	var strip := int(u * strips)
+	if su < 0.03 or su > 0.97:
+		return L._px(6, 0.8)
+	var warp := fposmod(su * 11.0, 1.0)
+	var pin := warp < 0.18
+	if strip % 2 == 1:
+		var fv := fposmod(v * 24.0, 1.0)
+		var fu := absf(su - 0.5)
+		if fu < 0.3 and fv < 0.36 and (int(v * 24.0) + strip) % 2 == 0:
+			return L._px(2, 1.05 + 0.1 * (1.0 - fv))
+		return L._px(1 if pin else 0, 0.95 + 0.06 * L._h(x / 3, strip))
+	return L._px(1 if pin else 0, 0.97 + 0.05 * L._h(strip, 9))

@@ -262,6 +262,9 @@ const STYLES := {
 	"finale_great_migration": {"name": "Great Migration", "rarity": "epic", "collection": "world_kenya", "act": "great_migration",
 		"desc": "A herd of wildebeest and zebras thunders across in front of your pieces in a cloud of golden dust, and the pieces jump as they gallop by.",
 		"swatch": [Color("5a5458"), Color("f8f6f0"), Color("1e1c20"), Color("d8b450")]},
+	"finale_drum_call": {"name": "Drum Call", "rarity": "epic", "collection": "world_nigeria", "act": "drum_call",
+		"desc": "Big talking drums rise up just past your pieces and beat out a rhythm, squeezing and booming as rings of sound and notes burst out, and the pieces dance along.",
+		"swatch": [Color("a8683a"), Color("f0dcb0"), Color("c8302a"), Color("2e4aa0")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -3209,3 +3212,45 @@ func _act_great_migration() -> void:
 		var pass_at := 0.4 + (piece.position.x * dir + 6.4) / 13.0 * 2.2
 		_hop(piece, pass_at, 0.45)
 	_rain("dot", 24, [Color("f0d070"), Color("d8b450"), Color("fff0b0")], 2.2, 0.1, false, -0.6)
+
+
+func _act_drum_call() -> void:
+	# Three talking drums rise just past the army, tilted up on their sides, and beat in turn: each
+	# beat squeezes the drum and sends out a ring of sound and notes; the pieces dance to it.
+	var b := _back
+	for k in 3:
+		var r := 0.22
+		var length := 0.95
+		var parts := [PropKit.pt("a8683a", ShapeKit.lathe(PackedVector2Array([Vector2(0.0, -length * 0.5), Vector2(r, -length * 0.5), Vector2(r * 0.86, -length * 0.3), Vector2(r * 0.55, 0.0), Vector2(r * 0.86, length * 0.3), Vector2(r, length * 0.5), Vector2(0.0, length * 0.5)]), 20), Vector3.ZERO, Vector3(0, 0, PI / 2.0), 0.014)]
+		for side: float in [-1.0, 1.0]:
+			parts.append(PropKit.pt("f0dcb0", ShapeKit.cylinder(r * 1.12, r * 1.12, 0.03, 20), Vector3(side * length * 0.5, 0, 0), Vector3(0, 0, PI / 2.0), 0.012))
+			parts.append(PropKit.pt("6a3a1a", ShapeKit.torus(r * 1.04, r * 1.2, 20, 4), Vector3(side * (length * 0.5 - 0.01), 0, 0), Vector3(0, 0, PI / 2.0), 0.008))
+		for n in 12:
+			var ang := TAU * n / 12.0
+			var p0 := Vector3(-length * 0.5 + 0.03, cos(ang) * r * 1.1, sin(ang) * r * 1.1)
+			var p1 := Vector3(length * 0.5 - 0.03, cos(ang + 0.3) * r * 1.1, sin(ang + 0.3) * r * 1.1)
+			var mid := (p0 + p1) * 0.5 * Vector3(1.0, 0.6, 0.6)
+			for seg: Array in [[p0, mid], [mid, p1]]:
+				var s0: Vector3 = seg[0]
+				var s1: Vector3 = seg[1]
+				var dir := (s1 - s0).normalized()
+				var rot := Basis(Vector3.UP.cross(dir).normalized(), Vector3.UP.angle_to(dir)).get_euler() if Vector3.UP.cross(dir).length() > 0.001 else Vector3.ZERO
+				parts.append(PropKit.pt("e8d8b8", ShapeKit.cylinder(0.008, 0.008, s0.distance_to(s1), 4), (s0 + s1) * 0.5, rot, 0.0))
+		parts.append(PropKit.pt("c8302a", ShapeKit.torus(r * 0.56, r * 0.7, 16, 3), Vector3.ZERO, Vector3(0, 0, PI / 2.0), 0.0))
+		var drum := _prop("finale_talking_drum", parts)
+		var at := _center + Vector3(-2.6 + k * 2.6, 0.75, -2.0 * b)
+		drum.position = at
+		drum.rotation = Vector3(0.0, 0.3 * (k - 1), 0.4 * (1.0 if k % 2 == 0 else -1.0))
+		_grow(drum, 0.1 + k * 0.12, 0.3, Vector3.ONE * 1.1)
+		for n in 4:
+			var when := 0.55 + n * 0.45 + k * 0.15
+			var beat := _tween()
+			beat.tween_interval(when)
+			beat.tween_property(drum, "scale", Vector3(1.0, 1.25, 1.25) * 1.1, 0.07)
+			beat.tween_property(drum, "scale", Vector3.ONE * 1.1, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			_after(when, func() -> void:
+				_burst("glow_ring", at, 1, [Color("fff2c0"), Color(1.0, 0.85, 0.5, 0.0)], 0.0, 0.0, 0.5, 1.4)
+				_burst("note", at + Vector3(0, 0.3, 0), 5, [Color("f6c81e"), Color("e8ecf6"), Color("2e4aa0")], 1.4, 0.6, 1.1, 0.24, 50.0))
+	for piece: Piece3D in _pieces:
+		_sway(piece, 0.55 + absf(piece.position.x) * 0.03, 4, 0.45, 0.2, 0.1)
+	_rain("square", 30, [Color("1e2a6a"), Color("e8ecf6"), Color("f6c81e"), Color("2a8a4a")], 2.2, 0.12, false, -0.9)

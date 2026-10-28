@@ -324,6 +324,12 @@ const STYLES := {
 		"swatch": [Color("d8c8a0"), Color("8a8a5a"), Color("9a6a3e")]},
 	"topper_weaver_tree": {"name": "Weaver Tree", "rarity": "rare", "kind": "object", "collection": "world_kenya", "desc": "A flat-topped acacia hung with woven grass nests that swing in the breeze, bright yellow weaver birds bobbing on its crown.",
 		"swatch": [Color("5a8a3a"), Color("f6d020"), Color("c8a868")]},
+	"topper_talking_drum": {"name": "Talking Drum", "rarity": "epic", "kind": "object", "collection": "world_nigeria", "desc": "An hourglass talking drum laced from head to head with cords, tilted on a carved cradle, its hooked beater tapping away.",
+		"swatch": [Color("a8683a"), Color("f0dcb0"), Color("c8302a")]},
+	"topper_danfo_bus": {"name": "Danfo Bus", "rarity": "rare", "kind": "object", "collection": "world_nigeria", "desc": "A yellow minibus with two black stripes along its sides and a roof rack piled with bundles and a basket of yams, idling on the road.",
+		"swatch": [Color("f6c81e"), Color("1e1c20"), Color("c83a2a")]},
+	"topper_yam_mortar": {"name": "Yam Mortar", "rarity": "rare", "kind": "object", "collection": "world_nigeria", "desc": "A tall wooden mortar of soft pounded yam with two long pestles pounding in turn, yams and a calabash bowl beside it.",
+		"swatch": [Color("9a5a2a"), Color("f6f2e8"), Color("c89060")]},
 }
 
 const MAX_SLOTS := 9

@@ -765,6 +765,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("4a2a12")],
 		"sky_top": Color("4a9ad8"), "sky_horizon": Color("fbe8c8"), "ambient": Color("f8f0e0"),
 	},
+	"board_adire_squares": {
+		"name": "Adire Squares", "rarity": "epic", "collection": "world_nigeria", "desc": "Indigo cloth in deep and mid blue, each square with white resist marks of its own: tied rings, a spiral, stitched lines with dots or a comb of leaves.",
+		"swatch": [Color("1e2a6a"), Color("2e4aa0"), Color("e8ecf6")],
+		"frame": Color("f6c81e"), "bed": Color("141a38"), "tile_a": Color("1e2a6a"), "tile_b": Color("34509e"),
+		"divider": Color("f6c81e"), "glow": 0.0, "tile_pattern": "adire_squares", "tile_shine": 0.15,
+		"pattern_colors": [Color("e8ecf6"), Color("8aa0d8"), Color("f6c81e"), Color("2a8a4a"), Color("f7f5ee")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("c89a10")],
+		"sky_top": Color("4a9ad8"), "sky_horizon": Color("f6ecd8"), "ambient": Color("f2f2f6"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1295,6 +1304,12 @@ const TERRITORIES := {
 		"swatch": [Color("e8783a"), Color("3a1e14"), Color("fbd870")],
 		"tile_a": Color("e8783a"), "tile_b": Color("e27236"), "pattern": "acacia_dusk",
 		"pattern_colors": [Color("3a1e14"), Color("8a3a1a"), Color("fbd870"), Color("f2a040"), Color("f8f2e0")],
+	},
+	"territory_wax_print": {
+		"name": "Wax Print", "rarity": "rare", "collection": "world_nigeria", "desc": "A bold print of our own: big ringed circles, half-moon leaves and clusters of dots in orange, teal, gold and fuchsia on deep blue.",
+		"swatch": [Color("1a3a7a"), Color("f07a1a"), Color("1aa8a0")],
+		"tile_a": Color("1a3a7a"), "tile_b": Color("183876"), "pattern": "wax_print",
+		"pattern_colors": [Color("f07a1a"), Color("1aa8a0"), Color("f6c81e"), Color("e0408a"), Color("f7f5ee")],
 	},
 }
 
@@ -2021,6 +2036,14 @@ const PIECE_SKINS := {
 			"pattern": "zebra", "pattern_colors": [Color("1e1c20")]},
 		"black": {"body": Color("2a2628"), "base": Color("b8521a"), "ink": Color("fdf6e6"), "label": Color("ffffff"), "label_outline": Color("1e1c20"), "shine": 0.7,
 			"pattern": "zebra", "pattern_colors": [Color("e8dcc0")]},
+	},
+	"pieces_aso_oke": {
+		"name": "Aso Oke", "rarity": "epic", "collection": "world_nigeria", "desc": "Hand-woven strip cloth sewn edge to edge, fine warp stripes running down every strip and little woven floats on every other: cream and wine with gold, or indigo with silver.",
+		"swatch": [Color("f2e6cc"), Color("8a2a3a"), Color("1e2a6a")],
+		"white": {"body": Color("f2e6cc"), "base": Color("8a2a3a"), "ink": Color("3a1418"), "label": Color("3a1418"), "label_outline": Color("ffffff"), "shine": 0.6,
+			"pattern": "aso_oke", "pattern_colors": [Color("8a2a3a"), Color("e0b040")]},
+		"black": {"body": Color("1e2a6a"), "base": Color("f6c81e"), "ink": Color("f7f5ee"), "label": Color("ffffff"), "label_outline": Color("141a38"), "shine": 0.6,
+			"pattern": "aso_oke", "pattern_colors": [Color("3a5ab8"), Color("d8dce8")]},
 	},
 }
 

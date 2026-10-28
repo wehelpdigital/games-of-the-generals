@@ -1,0 +1,4 @@
+Source: https://github.com/google/fonts/tree/main/ofl/agbalumo (Google Fonts)
+File: Agbalumo-Regular.ttf
+Licence: SIL Open Font License 1.1 (see OFL.txt)
+Subset to Latin characters with fontTools (hinting removed) to keep the game download small. Only its kerning, ligatures, contextual alternates and mark positioning are kept of its layout features. The font has no Reserved Font Name.

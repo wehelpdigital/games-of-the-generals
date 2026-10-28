@@ -40,6 +40,7 @@ const RECIPES := {
 	"island_lagoon": "_island_lagoon",
 	"riad_courtyard": "_riad_courtyard",
 	"safari_camp": "_safari_camp",
+	"market_street": "_market_street",
 }
 
 
@@ -5101,3 +5102,159 @@ static func _safari_camp(a: Arena3D) -> void:
 		var h := a._rng.randf_range(9.0, 13.0)
 		a._put(ridge[k % 2], a._cyl(30.0, 38.0, h, 10), Vector3(x, GROUND_Y + h * 0.5, -128.0 - a._rng.randf_range(0.0, 10.0)), a._rng.randf() * TAU, Vector3(1.4, 1.0, 0.45))
 	far_hills(a, [a._toon("sc_far_a", Color("a8a878"), 0.0), a._toon("sc_far_b", Color("98a07a"), 0.0)], 9, 72.0, 85.0, 4.0, 7.0, true)
+
+
+## A two-storey shophouse facing along `yaw`: painted walls, a shop with a rolled-up shutter under a
+## coloured awning and a blank signboard, a balcony with a rail upstairs, louvred windows, a low
+## tin roof and a black water tank up top.
+static func shophouse(a: Arena3D, at: Vector3, yaw: float, w: float, keys: Dictionary, wall: String, trim: String, sign: String) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var h := 6.0
+	var d := 5.0
+	var front := d * 0.5
+	a._put(wall, a._box(Vector3(w, h, d)), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw)
+	a._put(keys["shade"], a._box(Vector3(w * 0.66, 2.3, 0.1)), a._at(at, hf, hs, Vector3(0, 1.15, front + 0.02)), yaw)
+	a._put(keys["shutter"], a._box(Vector3(w * 0.66, 0.6, 0.14)), a._at(at, hf, hs, Vector3(0, 2.0, front + 0.04)), yaw)
+	for k in 3:
+		a._put(keys["shutter_line"], a._box(Vector3(w * 0.66, 0.05, 0.16)), a._at(at, hf, hs, Vector3(0, 1.8 + k * 0.17, front + 0.05)), yaw)
+	a._put(trim, a._box(Vector3(w * 0.9, 0.12, 1.3)), a._at(at, hf, hs, Vector3(0, 2.55, front + 0.6)), yaw, Vector3.ONE, Vector3(0.3, 0, 0))
+	a._put(sign, a._box(Vector3(w * 0.8, 0.75, 0.12)), a._at(at, hf, hs, Vector3(0, 3.15, front + 0.06)), yaw)
+	a._put(keys["cream"], a._box(Vector3(w * 0.8 + 0.12, 0.08, 0.14)), a._at(at, hf, hs, Vector3(0, 3.55, front + 0.07)), yaw)
+	a._put(keys["cream"], a._box(Vector3(w * 0.96, 0.16, 1.2)), a._at(at, hf, hs, Vector3(0, 3.7, front + 0.6)), yaw)
+	a._put(keys["rail"], a._box(Vector3(w * 0.96, 0.1, 0.1)), a._at(at, hf, hs, Vector3(0, 4.55, front + 1.15)), yaw)
+	for k in int(w / 0.6):
+		a._put(keys["rail"], a._box(Vector3(0.06, 0.8, 0.06)), a._at(at, hf, hs, Vector3(-w * 0.46 + k * 0.6, 4.15, front + 1.15)), yaw)
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["shade"], a._box(Vector3(1.0, 1.4, 0.1)), a._at(at, hf, hs, Vector3(side * w * 0.25, 4.6, front + 0.02)), yaw)
+		for k in 4:
+			a._put(trim, a._box(Vector3(1.06, 0.08, 0.14)), a._at(at, hf, hs, Vector3(side * w * 0.25, 4.05 + k * 0.33, front + 0.05)), yaw)
+	a._put(keys["tin"], roof(w * 0.5 + 0.3, front + 0.3, [[0.6, 0.35], [front + 0.3, 0.9]]), at + Vector3(0, GROUND_Y + h, 0), yaw)
+	a._put(keys["tank"], a._cyl(0.55, 0.55, 1.0, 10), a._at(at, hf, hs, Vector3(w * 0.3, h + 1.2, -0.8)))
+	a._put(keys["rail"], a._box(Vector3(0.9, 0.5, 0.9)), a._at(at, hf, hs, Vector3(w * 0.3, h + 0.45, -0.8)), yaw)
+
+
+## A yellow minibus at `at` facing `yaw`: a boxy van with two black stripes along its sides, dark
+## windows, round headlights and a roof rack piled with bundles and a basket.
+static func minibus(a: Arena3D, at: Vector3, yaw: float, keys: Dictionary, cargo: Array) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(keys["yellow"], a._box(Vector3(2.2, 1.9, 4.4)), base + turn * Vector3(0, 1.4, -0.2), yaw)
+	a._put(keys["yellow"], a._box(Vector3(2.2, 1.1, 0.9)), base + turn * Vector3(0, 1.0, 2.4), yaw)
+	a._put(keys["glass"], a._box(Vector3(2.26, 0.7, 3.8)), base + turn * Vector3(0, 1.85, -0.3), yaw)
+	a._put(keys["glass"], a._box(Vector3(1.9, 0.75, 0.1)), base + turn * Vector3(0, 1.85, 2.0), yaw, Vector3.ONE, Vector3(-0.35, 0, 0))
+	for y: float in [1.18, 0.86]:
+		a._put(keys["black"], a._box(Vector3(2.26, 0.14, 5.3)), base + turn * Vector3(0, y, 0.25), yaw)
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			var wheel := base + turn * Vector3(sx * 1.05, 0.42, 1.55 if sz > 0.0 else -1.6)
+			a._put(keys["black"], a._cyl(0.42, 0.42, 0.3, 10), wheel, yaw, Vector3.ONE, Vector3(0, 0, PI / 2.0))
+			a._put(keys["hub"], a._cyl(0.2, 0.2, 0.32, 8), wheel, yaw, Vector3.ONE, Vector3(0, 0, PI / 2.0))
+		a._put(keys["lamp"], a._bead(0.16), base + turn * Vector3(sx * 0.75, 1.0, 2.86))
+	a._put(keys["black"], a._box(Vector3(2.0, 0.12, 0.12)), base + turn * Vector3(0, 0.55, 2.86), yaw)
+	a._put(keys["rack"], a._box(Vector3(2.0, 0.1, 3.8)), base + turn * Vector3(0, 2.42, -0.4), yaw)
+	for k in 4:
+		var key: String = cargo[k % cargo.size()]
+		a._put(key, a._box(Vector3(0.8, 0.5, 0.8)), base + turn * Vector3((k % 2 - 0.5) * 0.9, 2.72, -1.6 + k * 0.75), yaw + k * 0.2)
+	a._put(keys["basket"], a._cyl(0.5, 0.4, 0.5, 8), base + turn * Vector3(0.3, 2.72, 1.0))
+
+
+## A market umbrella over a trestle of produce: a pole, a wide canopy and baskets heaped with
+## tomatoes, peppers, yams and plantains.
+static func market_umbrella(a: Arena3D, at: Vector3, canopy: String, keys: Dictionary, heaps: Array) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(keys["rail"], a._cyl(0.06, 0.06, 3.4, 4), base + Vector3(0, 1.7, 0))
+	a._put(canopy, a._cyl(0.15, 2.4, 0.8, 8), base + Vector3(0, 3.5, 0))
+	a._put(keys["cream"], a._cyl(0.06, 0.18, 0.3, 6), base + Vector3(0, 4.0, 0))
+	a._put(keys["table"], a._box(Vector3(2.6, 0.12, 1.4)), base + Vector3(0, 0.9, 0.0))
+	for sx: float in [-1.0, 1.0]:
+		a._put(keys["table"], a._box(Vector3(0.1, 0.9, 1.2)), base + Vector3(sx * 1.1, 0.45, 0.0))
+	for k in 3:
+		var key: String = heaps[k % heaps.size()]
+		var x := -0.8 + k * 0.8
+		a._put(keys["basket"], a._cyl(0.36, 0.28, 0.3, 8), base + Vector3(x, 1.1, 0.0))
+		a._put(key, ball(), base + Vector3(x, 1.3, 0.0), 0.0, Vector3(0.36, 0.22, 0.36))
+
+
+# --- Market Street (Nigeria) ----------------------------------------------------------------------
+
+static func _market_street(a: Arena3D) -> void:
+	# A busy market street: painted two-storey shophouses with balconies, blank signboards and rolled
+	# shutters, yellow minibuses with black stripes parked along the kerb, market umbrellas over
+	# baskets of tomatoes, peppers, yams and plantains, lines of indigo cloth drying in the sun, oil
+	# palms, and low roofs and trees beyond.
+	var keys := {"shade": a._toon("ms_shade", Color("2a2028"), 0.0), "shutter": a._toon("ms_shutter", Color("9aa0a8"), 0.03),
+		"shutter_line": a._toon("ms_shutter_line", Color("7a8088"), 0.0), "cream": a._toon("ms_cream", Color("f6f0e2"), 0.03),
+		"rail": a._toon("ms_rail", Color("2a2a30"), 0.03), "tin": a._toon("ms_tin", Color("9a6a4a"), 0.05),
+		"tank": a._toon("ms_tank", Color("1e1e24"), 0.04), "yellow": a._toon("ms_yellow", Color("f6c81e"), 0.06),
+		"black": a._toon("ms_black", Color("1e1c20"), 0.03), "glass": a._toon("ms_glass", Color("2a3440"), 0.0),
+		"hub": a._toon("ms_hub", Color("b8bcc4"), 0.0), "lamp": a._glow("ms_lamp", Color("fff2c0"), 1.4),
+		"rack": a._toon("ms_rack", Color("4a4a50"), 0.03), "basket": a._toon("ms_basket", Color("c8a060"), 0.04),
+		"table": a._toon("ms_table", Color("8a6040"), 0.03)}
+	var walls := [a._toon("ms_wall_teal", Color("3ab8b0"), 0.06), a._toon("ms_wall_salmon", Color("f0907a"), 0.06), a._toon("ms_wall_lime", Color("a8d060"), 0.06),
+		a._toon("ms_wall_sky", Color("7ab8e8"), 0.06), a._toon("ms_wall_peach", Color("f6c890"), 0.06)]
+	var trims := [a._toon("ms_trim_red", Color("d03a2a"), 0.03), a._toon("ms_trim_blue", Color("2a4aa8"), 0.03), a._toon("ms_trim_green", Color("2a8a4a"), 0.03)]
+	var signs := [a._toon("ms_sign_white", Color("fbfaf6"), 0.03), a._toon("ms_sign_yellow", Color("f6c81e"), 0.03), a._toon("ms_sign_red", Color("e04a3a"), 0.03),
+		a._toon("ms_sign_blue", Color("3a6ad8"), 0.03)]
+	# A row of shophouses across the back of the street, and more down each side.
+	var n := 0
+	for k in 7:
+		var x := -27.0 + k * 9.0
+		shophouse(a, Vector3(x, 0, -26.0), PI, 8.6, keys, walls[n % walls.size()], trims[n % trims.size()], signs[n % signs.size()])
+		n += 1
+	for side: float in [-1.0, 1.0]:
+		for k in 3:
+			var at := Vector3(side * 26.0, 0, -15.0 + k * 9.0)
+			shophouse(a, at, atan2(at.x, 0.0), 8.6, keys, walls[n % walls.size()], trims[n % trims.size()], signs[n % signs.size()])
+			n += 1
+	# Minibuses parked along the far kerb and one up the side street.
+	var cargo := [a._toon("ms_bag_red", Color("c83a2a"), 0.03), a._toon("ms_bag_blue", Color("2a5ab8"), 0.03), a._toon("ms_bag_check", Color("f0e8d0"), 0.03),
+		a._toon("ms_bag_green", Color("3a8a4a"), 0.03)]
+	minibus(a, Vector3(-13.0, 0, -18.5), PI / 2.0, keys, cargo)
+	minibus(a, Vector3(-4.0, 0, -18.0), PI / 2.0 + 0.05, keys, cargo)
+	minibus(a, Vector3(11.0, 0, -18.5), -PI / 2.0, keys, cargo)
+	minibus(a, Vector3(20.5, 0, -4.0), 0.1, keys, cargo)
+	# Market umbrellas along the sides of the square.
+	var canopies := [a._toon("ms_umbrella_red", Color("e0402a"), 0.05), a._toon("ms_umbrella_yellow", Color("f6c81e"), 0.05), a._toon("ms_umbrella_blue", Color("2a6ad8"), 0.05),
+		a._toon("ms_umbrella_green", Color("2a9a5a"), 0.05)]
+	var heaps := [a._toon("ms_tomato", Color("e0302a"), 0.03), a._toon("ms_pepper", Color("f07a1a"), 0.03), a._toon("ms_yam", Color("b88a5a"), 0.03),
+		a._toon("ms_plantain", Color("e8c838"), 0.03), a._toon("ms_greens", Color("4a9a3a"), 0.03)]
+	var m := 0
+	for at: Vector3 in [Vector3(-17.0, 0, -11.0), Vector3(-15.5, 0, 13.0), Vector3(17.0, 0, -11.5), Vector3(15.0, 0, 12.5), Vector3(-6.0, 0, -13.0), Vector3(6.5, 0, -13.5)]:
+		if not a._off_tables(at, 1.2):
+			continue
+		market_umbrella(a, at, canopies[m % canopies.size()], keys, heaps.slice(m % 3, m % 3 + 3))
+		m += 1
+	# Lines of indigo cloth drying between poles.
+	var indigo := [a._toon("ms_indigo", Color("1e2a6a"), 0.03), a._toon("ms_indigo_mid", Color("2e4aa0"), 0.03)]
+	var resist := a._toon("ms_resist", Color("e8ecf6"), 0.0)
+	for line: Array in [[Vector3(-22.0, 0, 3.0), Vector3(-22.0, 0, 15.0)], [Vector3(22.0, 0, 5.0), Vector3(22.0, 0, 17.0)]]:
+		var p0: Vector3 = line[0]
+		var p1: Vector3 = line[1]
+		for p: Vector3 in [p0, p1]:
+			a._put(keys["rail"], a._cyl(0.07, 0.07, 3.4, 4), p + Vector3(0, GROUND_Y + 1.7, 0))
+		a._put(keys["rail"], a._tube(a._catenary(p0 + Vector3(0, GROUND_Y + 3.2, 0), p1 + Vector3(0, GROUND_Y + 3.2, 0), 0.3), 0.03, 4), Vector3.ZERO)
+		for k in 5:
+			var t := (k + 0.5) / 5.0
+			var at := p0.lerp(p1, t) + Vector3(0, GROUND_Y + 3.2 - 1.2 * t * (1.0 - t) - 0.92, 0)
+			a._put(indigo[k % 2], a._box(Vector3(0.06, 1.8, 1.9)), at, 0.0)
+			for j in 4:
+				a._put(resist, a._cyl(0.18, 0.18, 0.08, 8), at + Vector3(signf(-p0.x) * 0.04, -0.5 + (j / 2) * 0.9, -0.45 + (j % 2) * 0.9), 0.0, Vector3.ONE, Vector3(0, 0, PI / 2.0))
+	# Oil palms along the street, and roofs and trees beyond the shophouses.
+	var trunk := a._toon("ms_trunk", Color("7a6048"), 0.04)
+	var stub := a._toon("ms_stub", Color("5a4634"), 0.03)
+	var frond := a._toon("ms_frond", Color("2f7a3a"), 0.04)
+	var fruit := a._toon("ms_palm_fruit", Color("d84a1a"), 0.03)
+	for at: Vector3 in [Vector3(-21.0, 0, -19.0), Vector3(1.5, 0, -21.0), Vector3(21.0, 0, -19.5), Vector3(-29.0, 0, 6.0), Vector3(29.0, 0, 8.0)]:
+		date_palm(a, at, a._rng.randf_range(7.0, 8.5), trunk, stub, frond, fruit)
+	var roofs := [a._toon("ms_roof_a", Color("a8704a"), 0.04), a._toon("ms_roof_b", Color("8a7a6a"), 0.04)]
+	var low := [a._toon("ms_low_a", Color("e8d8b8"), 0.05), a._toon("ms_low_b", Color("d8c8e0"), 0.05), a._toon("ms_low_c", Color("c8e0d0"), 0.05)]
+	for k in 12:
+		var at := Vector3(-50.0 + k * 9.0 + a._rng.randf_range(-2.0, 2.0), 0, -42.0 - a._rng.randf_range(0.0, 14.0))
+		var h := a._rng.randf_range(3.5, 6.5)
+		a._put(low[k % 3], a._box(Vector3(7.0, h, 6.0)), at + Vector3(0, GROUND_Y + h * 0.5, 0), a._rng.randf_range(-0.2, 0.2))
+		a._put(roofs[k % 2], roof(3.9, 3.4, [[3.4, 1.4]]), at + Vector3(0, GROUND_Y + h, 0), a._rng.randf_range(-0.2, 0.2))
+	var crowns := [a._toon("ms_tree_a", Color("3a8a3a"), 0.05), a._toon("ms_tree_b", Color("4a9a42"), 0.05)]
+	for k in 8:
+		a._round_tree(Vector3(-44.0 + k * 12.0 + a._rng.randf_range(-3.0, 3.0), 0, -36.0 - a._rng.randf_range(0.0, 8.0)), a._rng.randf_range(2.0, 2.6), trunk, crowns)
+	far_hills(a, [a._toon("ms_far_a", Color("8ab07a"), 0.0), a._toon("ms_far_b", Color("7aa070"), 0.0)], 8, 80.0, 92.0, 4.0, 7.0, true)

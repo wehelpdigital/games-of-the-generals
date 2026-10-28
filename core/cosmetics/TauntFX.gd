@@ -241,6 +241,8 @@ const STYLES := {
 		"swatch": [Color("c8643a"), Color("1f7a6a"), Color("f6d040")]},
 	"ostrich_egg": {"name": "Ostrich Egg", "rarity": "rare", "collection": "world_kenya", "desc": "A huge cream egg thumps down on their side, wobbles and cracks, and a fluffy ostrich chick pops its head out. PEEP!",
 		"swatch": [Color("f6ecd8"), Color("8a7a6a"), Color("f2b830")]},
+	"jollof_splat": {"name": "Jollof Splat", "rarity": "rare", "collection": "world_nigeria", "desc": "A pot of party jollof rice lands with a bang and sends hot orange rice and plantain flying across their side. SPLAT!",
+		"swatch": [Color("e0602a"), Color("2a2628"), Color("e89a2a")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -329,6 +331,7 @@ const WORDS := {
 	"pineapple_plop": ["PLONK!", Color("fbe070")],
 	"tagine_pop": ["POP!", Color("f6d040")],
 	"ostrich_egg": ["PEEP!", Color("fff0b0")],
+	"jollof_splat": ["SPLAT!", Color("ffb050")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -528,6 +531,7 @@ func _land() -> void:
 		"pineapple_plop": _splat_pineapple()
 		"tagine_pop": _splat_tagine()
 		"ostrich_egg": _splat_ostrich_egg()
+		"jollof_splat": _splat_jollof()
 		"gumboot_toss": _splat_gumboot()
 		"sausage_sizzle": _splat_sizzle()
 		"coconut_crack": _splat_coconut()
@@ -2316,6 +2320,15 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_part(root, _box(Vector3(0.38, 0.04, 0.18)), Color("4a4448"), Vector3(0.04, -0.2, 0.0), Vector3.ZERO, Vector3.ONE, 1.08, 0.3)
 			_part(root, _torus(0.095, 0.115), Color("3a3640"), Vector3(-0.06, 0.32, 0.0), Vector3.ZERO, Vector3(1.0, 1.0, 0.9), 0.0, 0.6)
 			_part(root, _sphere(0.08), Color("6a5040"), Vector3(0.19, -0.13, 0.0), Vector3.ZERO, Vector3(0.8, 0.6, 1.1), 0.0, 0.2)
+		"jollof_splat":
+			# A black iron pot heaped with orange-red rice, two little handles.
+			_part(root, _cyl(0.22, 0.17, 0.18), Color("2a2628"), Vector3(0.0, -0.05, 0.0), Vector3.ZERO, Vector3.ONE, 1.07, 0.5)
+			_part(root, _sphere(0.21), Color("e0602a"), Vector3(0.0, 0.05, 0.0), Vector3.ZERO, Vector3(1.0, 0.5, 1.0), 1.05, 0.3)
+			for side in [-1.0, 1.0]:
+				_part(root, _torus(0.03, 0.05), Color("2a2628"), Vector3(side * 0.23, 0.0, 0.0), Vector3(PI / 2.0, 0.0, 0.0), Vector3.ONE, 1.1, 0.4)
+			for k in 5:
+				var ang := TAU * k / 5.0
+				_part(root, _cyl(0.025, 0.025, 0.012), Color("e89a2a"), Vector3(cos(ang) * 0.1, 0.13, sin(ang) * 0.1), Vector3(0.3, 0.0, 0.2), Vector3.ONE, 1.15, 0.4)
 		"ostrich_egg":
 			# A big cream egg, finely pitted.
 			_part(root, _sphere(0.2), Color("f6ecd8"), Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 1.25, 1.0), 1.06, 0.5)
@@ -4208,3 +4221,16 @@ func _splat_ostrich_egg() -> void:
 		if is_inside_tree():
 			_particles(target_local + Vector3(0.0, 0.45, 0.0), 14, _shard_mesh(), [Color("f6ecd8"), Color("e8dcc0")], Vector2(1.0, 2.0), {"spin": 500.0, "spread": 70.0, "lifetime": 0.9})
 			_particles(target_local + Vector3(0.0, 0.4, 0.0), 10, _circle_mesh(0.03), [Color("9a8a78"), Color("c8b8a0")], Vector2(0.4, 1.0), {"spread": 80.0, "lifetime": 1.0, "gravity": Vector3(0.0, -1.5, 0.0)}))
+
+
+## Jollof: the pot thumps down and hot orange rice and plantain slices fly out in a splash.
+func _splat_jollof() -> void:
+	_rest_projectile(Basis.IDENTITY, 0.14, 1.4)
+	var thump := create_tween()
+	thump.tween_property(_proj, "scale", Vector3(1.7, 1.1, 1.7), 0.06)
+	thump.tween_property(_proj, "scale", Vector3.ONE * 1.4, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_decal(Color(0.88, 0.38, 0.16, 0.9), 0.42, 10, 9, 0.22, Vector3.ZERO, true, true)
+	_dots(Color("f6a050"), 26, 0.45, Vector2(0.01, 0.018))
+	_particles(target_local + Vector3(0.0, 0.3, 0.0), 30, _capsule(0.012, 0.04), [Color("f07a3a"), Color("e0602a"), Color("d84a1a")], Vector2(1.2, 2.4), {"spread": 75.0, "spin": 400.0, "lifetime": 0.9})
+	_particles(target_local + Vector3(0.0, 0.3, 0.0), 8, _cyl(0.04, 0.04, 0.015), [Color("e89a2a"), Color("f0b040")], Vector2(1.0, 2.0), {"spread": 70.0, "spin": 300.0, "lifetime": 1.0})
+	_particles(target_local + Vector3(0.0, 0.35, 0.0), 6, _circle_mesh(0.08), [Color(1.0, 1.0, 1.0, 0.7)], Vector2(0.3, 0.6), {"gravity": Vector3(0.0, 0.8, 0.0), "spread": 25.0, "lifetime": 1.1, "explosiveness": 0.5})

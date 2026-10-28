@@ -47,7 +47,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -55,7 +55,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -2237,6 +2237,42 @@ const THEMES := {
 			"tint_top": Color("d8742a"), "tint_top_a": 0.28, "tint_bottom": Color("fdf6e6"),
 			"tint_bottom_a": 0.72, "accent": Color("3a6a3a"), "accent2": Color("f2b830"),
 			"card": Color("fdf6e6"),
+		},
+	},
+	"indigo_dye": {
+		"name": "Indigo Dye",
+		"blurb": "Deep indigo, resist white and sunny gold.",
+		"desc": "Deep and mid indigo with resist-dye white, minibus yellow and palm green, round friendly buttons and a bold, swinging display face.",
+		"rarity": "legendary", "collection": "world_nigeria", "swatch": [Color("1e2a6a"), Color("f7f5ee"), Color("f6c81e")],
+		"colors": {
+			"ink": Color("141a38"), "paper": Color("f7f5ee"), "surface": Color("ffffff"), "muted": Color("4a5068"),
+			"line": Color("141a38"), "outline": Color("141a38"), "yellow": Color("f6c81e"), "red": Color("b8302a"),
+			"silver": Color("dfe0e6"), "focus": Color("2e4aa0"), "glow": Color("f7f5ee"), "title": Color("f7f5ee"),
+			"title_outline": Color("1e2a6a"), "page": Color("eceef4"),
+		},
+		"buttons": {
+			"Primary": [Color("2e4aa0"), Color("ffffff")], "Secondary": [Color("1e7a46"), Color("ffffff")],
+			"Accent": [Color("f6c81e"), Color("141a38")], "Success": [Color("2a7a3a"), Color("ffffff")],
+			"Danger": [Color("9a2420"), Color("ffffff")], "Ghost": [Color("f7f5ee"), Color("141a38")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "agbalumo/Agbalumo-Regular.ttf", "scale": 0.9, "nudge": 1.8},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 16, "button_border": 3, "button_line": Color("141a38"), "lip": 5,
+			"text_outline": 0, "card_radius": 18, "card_border": 3, "card_shadow": [0.35, Vector2(0, 7), 4],
+			"shadow_color": Color("1e2a6a"), "row_radius": 12, "row_border": 2, "row_line": Color("dcdfea"),
+			"bar_radius": 999, "bar_border": 3, "field_radius": 12, "field_border": 2, "pill_radius": 999,
+			"pill_border": 2, "tip_radius": 12, "title_outline": 12, "title_shadow": [0.5, 5], "title_shadow_color": Color("f6c81e"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "circle", "plate_fill": Color("2e4aa0"), "plate_line": Color("f6c81e")},
+		"dashboard": {
+			"label": "Indigo Dye", "deco": "confetti",
+			"tint_top": Color("1e2a6a"), "tint_top_a": 0.3, "tint_bottom": Color("f7f5ee"),
+			"tint_bottom_a": 0.72, "accent": Color("f6c81e"), "accent2": Color("1e7a46"),
+			"card": Color("f7f5ee"),
 		},
 	},
 }

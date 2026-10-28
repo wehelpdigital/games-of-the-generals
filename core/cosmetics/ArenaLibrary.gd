@@ -821,6 +821,16 @@ const ARENAS := {
 		"ground": {"pattern": 2, "a": Color("7ab050"), "b": Color("6aa044"), "c": Color("f6d040"), "scale": 0.6},
 		"particles": "",
 	},
+	"baobab_avenue": {
+		"name": "Baobab Avenue", "rarity": "legendary", "collection": "world_madagascar",
+		"desc": "A red-earth road running away between giant baobabs at sunset: zebu carts rolling along it, tall brick houses with wooden balconies and steep thatch, ring-tailed lemurs sitting on the stones, green rice terraces climbing the hills and a low warm sun over far ridges.",
+		"swatch": [Color("c8603a"), Color("9a7a68"), Color("ffb050")],
+		"sky": [Color("6a6ab8"), Color("ffc890"), Color("f8d8b8")], "ambient": Color("faeee4"), "ambient_energy": 0.66,
+		"light": Color("ffe8c8"), "light_energy": 0.28,
+		"fog": Color("f6dcc4"), "fog_range": Vector2(80.0, 230.0),
+		"ground": {"pattern": 5, "a": Color("c8683e"), "b": Color("b85a34"), "scale": 0.5},
+		"particles": "",
+	},
 }
 
 

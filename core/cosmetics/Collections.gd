@@ -126,6 +126,8 @@ const LIST := {
 		"blurb": "Ghana: a fishing beach lined with boldly painted canoes, cocoa pods and beans drying in the sun, strip-woven cloth, a gourd xylophone, a highlife band, kelewele and fufu."},
 	"world_ethiopia": {"name": "Coffee & Highlands", "color": Color("5a3420"),
 		"blurb": "Ethiopia: a highland village of round thatched houses above terraces of teff and steep flat-topped mountains, a coffee ceremony, woven baskets, geladas on the rocks and injera."},
+	"world_madagascar": {"name": "Baobabs & Lemurs", "color": Color("c0522a"),
+		"blurb": "Madagascar: a red-earth road through an avenue of giant baobabs at sunset, zebu carts, rice terraces and tall brick houses, ring-tailed lemurs, chameleons, vanilla and lychees."},
 	# General looks.
 	"sakura_blossom": {"name": "Cherry Blossom", "color": Color("ff7ab0"),
 		"blurb": "Blossom gardens, paper lanterns and pink petals on the breeze."},

@@ -47,7 +47,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye", "protea_pink", "highlife", "highland_brew"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye", "protea_pink", "highlife", "highland_brew", "baobab_dusk"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -55,7 +55,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye", "protea_pink", "highlife", "highland_brew"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye", "protea_pink", "highlife", "highland_brew", "baobab_dusk"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -2381,6 +2381,42 @@ const THEMES := {
 			"tint_top": Color("5a3420"), "tint_top_a": 0.26, "tint_bottom": Color("fbf4ea"),
 			"tint_bottom_a": 0.72, "accent": Color("a82a6a"), "accent2": Color("f0b030"),
 			"card": Color("fbf4ea"),
+		},
+	},
+	"baobab_dusk": {
+		"name": "Baobab Dusk",
+		"blurb": "Sunset orange, red earth and leaf green.",
+		"desc": "Sunset orange and red earth with chameleon green, warm gold and lemur grey on soft cream, plump rounded buttons and a chunky, playful display face.",
+		"rarity": "legendary", "collection": "world_madagascar", "swatch": [Color("c8582a"), Color("fdf3e8"), Color("1e8a5a")],
+		"colors": {
+			"ink": Color("26140e"), "paper": Color("fdf3e8"), "surface": Color("ffffff"), "muted": Color("5a463a"),
+			"line": Color("26140e"), "outline": Color("26140e"), "yellow": Color("f6c040"), "red": Color("b03a24"),
+			"silver": Color("e6d8cc"), "focus": Color("c8582a"), "glow": Color("fdf3e8"), "title": Color("fdf3e8"),
+			"title_outline": Color("7a2e16"), "page": Color("f6e8da"),
+		},
+		"buttons": {
+			"Primary": [Color("c0522a"), Color("ffffff")], "Secondary": [Color("1e7a50"), Color("ffffff")],
+			"Accent": [Color("f6c040"), Color("26140e")], "Success": [Color("2a7a3a"), Color("ffffff")],
+			"Danger": [Color("8a1e16"), Color("ffffff")], "Ghost": [Color("fdf3e8"), Color("26140e")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "bagelfatone/BagelFatOne-Regular.ttf", "scale": 0.86, "nudge": 1.3},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 18, "button_border": 3, "button_line": Color("26140e"), "lip": 6,
+			"text_outline": 0, "card_radius": 22, "card_border": 3, "card_shadow": [0.35, Vector2(0, 7), 5],
+			"shadow_color": Color("7a2e16"), "row_radius": 16, "row_border": 2, "row_line": Color("f0dccc"),
+			"bar_radius": 999, "bar_border": 3, "field_radius": 16, "field_border": 2, "pill_radius": 999,
+			"pill_border": 2, "tip_radius": 14, "title_outline": 12, "title_shadow": [0.5, 5], "title_shadow_color": Color("f6c040"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "circle", "plate_fill": Color("c0522a"), "plate_line": Color("f6c040")},
+		"dashboard": {
+			"label": "Baobab Dusk", "deco": "fireflies",
+			"tint_top": Color("d8642a"), "tint_top_a": 0.3, "tint_bottom": Color("fdf3e8"),
+			"tint_bottom_a": 0.72, "accent": Color("1e7a50"), "accent2": Color("f6c040"),
+			"card": Color("fdf3e8"),
 		},
 	},
 }

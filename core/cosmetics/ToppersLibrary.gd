@@ -348,6 +348,12 @@ const STYLES := {
 		"swatch": [Color("e0c080"), Color("a82a6a"), Color("f0b030")]},
 	"topper_highland_hut": {"name": "Highland Hut", "rarity": "rare", "kind": "object", "collection": "world_ethiopia", "desc": "A round earth house with a painted band under a tall cone of thatch, a stick fence round its yard, a eucalyptus beside it and a clay coffee pot by the door.",
 		"swatch": [Color("c8885a"), Color("c8a060"), Color("a82a6a")]},
+	"topper_ringtail_lemur": {"name": "Ringtail Lemur", "rarity": "epic", "kind": "object", "collection": "world_madagascar", "desc": "A ring-tailed lemur sitting on a stump with its amber eyes and white mask, its long black-and-white tail curling up high behind it.",
+		"swatch": [Color("9a948e"), Color("1e1c20"), Color("fbfaf6")]},
+	"topper_baobab_tree": {"name": "Baobab Tree", "rarity": "rare", "kind": "object", "collection": "world_madagascar", "desc": "A fat-trunked baobab with a crown of stubby branches and leaf tufts on red earth, a little humped zebu grazing at its foot.",
+		"swatch": [Color("9a7a68"), Color("5a8a3a"), Color("c8603a")]},
+	"topper_chameleon": {"name": "Chameleon", "rarity": "rare", "kind": "object", "collection": "world_madagascar", "desc": "A crested chameleon in bands of green, turquoise and orange gripping a curving branch, its tail coiled and one turret eye rolling about.",
+		"swatch": [Color("3aa860"), Color("2ab8b0"), Color("f08a2a")]},
 }
 
 const MAX_SLOTS := 9

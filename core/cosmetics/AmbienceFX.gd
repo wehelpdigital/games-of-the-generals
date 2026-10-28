@@ -281,6 +281,9 @@ const STYLES := {
 	"ambience_gelada_troop": {"name": "Gelada Troop", "rarity": "epic", "collection": "world_ethiopia",
 		"desc": "A troop of geladas lopes round the edge of your half on all fours, long golden manes swaying and red chest patches flashing, while grass seeds drift on the highland breeze.",
 		"swatch": [Color("a87a48"), Color("c8985a"), Color("e83a3a"), Color("8ab850")]},
+	"ambience_lemur_leap": {"name": "Lemur Leap", "rarity": "epic", "collection": "world_madagascar",
+		"desc": "Ring-tailed lemurs bound round the edge of your half in springy leaps, their long black-and-white tails held high, while golden fireflies drift in the sunset.",
+		"swatch": [Color("9a948e"), Color("1e1c20"), Color("fbfaf6"), Color("f6a020")]},
 }
 
 
@@ -563,6 +566,8 @@ func _ready() -> void:
 			_guinea_fowl()
 		"ambience_gelada_troop":
 			_gelada_troop()
+		"ambience_lemur_leap":
+			_lemur_leap()
 		"ambience_kiwi_trot":
 			_kiwi_trot()
 		"ambience_kangaroo_hop":
@@ -4289,3 +4294,50 @@ func _tick_gelada(actor: Dictionary, t: float, _delta: float) -> void:
 	if node.visible:  # Off the rim it keeps its last scale; don't keep growing it.
 		node.scale = node.scale * (2.4 / PEOPLE_SCALE)
 	node.rotation.x = 0.06 * sin(t * 7.0 + ph)
+
+
+## Lemur Leap: ring-tailed lemurs bound round the rim of your half, tails held high, while golden
+## fireflies drift in the sunset.
+func _lemur_leap() -> void:
+	for i in 3:
+		var parts := [
+			PropKit.pt("9a948e", ShapeKit.capsule(0.06, 0.22, 12), Vector3(0, 0.18, 0.0), Vector3(PI / 2.0 - 0.3, 0, 0), 0.01),
+			PropKit.pt("fbfaf6", ShapeKit.sphere(0.045, 0.12, 10), Vector3(0, 0.16, -0.03), Vector3(PI / 2.0 - 0.3, 0, 0), 0.0),
+			PropKit.pt("9a948e", ShapeKit.sphere(0.055, -1.0, 12), Vector3(0, 0.27, -0.12), Vector3.ZERO, 0.008),
+			PropKit.pt("fbfaf6", ShapeKit.sphere(0.045, 0.05, 10), Vector3(0, 0.265, -0.15), Vector3.ZERO, 0.0),
+			PropKit.pt("9a948e", ShapeKit.cone(0.025, 0.05, 8), Vector3(0, 0.26, -0.19), Vector3(-PI / 2.0, 0, 0), 0.006),
+			PropKit.pt("1e1c20", ShapeKit.sphere(0.012, -1.0, 6), Vector3(0, 0.262, -0.215), Vector3.ZERO, 0.0),
+			PropKit.pt("1e1c20", ShapeKit.sphere(0.017, 0.018, 6), Vector3(0.022, 0.28, -0.16), Vector3.ZERO, 0.0),
+			PropKit.pt("1e1c20", ShapeKit.sphere(0.017, 0.018, 6), Vector3(-0.022, 0.28, -0.16), Vector3.ZERO, 0.0),
+			PropKit.pt("f6a020", ShapeKit.sphere(0.009, -1.0, 6), Vector3(0.022, 0.282, -0.172), Vector3.ZERO, 0.0),
+			PropKit.pt("f6a020", ShapeKit.sphere(0.009, -1.0, 6), Vector3(-0.022, 0.282, -0.172), Vector3.ZERO, 0.0),
+		]
+		for side: float in [-1.0, 1.0]:
+			parts.append(PropKit.pt("9a948e", ShapeKit.cone(0.02, 0.04, 5), Vector3(side * 0.04, 0.32, -0.11), Vector3(0, 0, -side * 0.4), 0.005))
+			parts.append(PropKit.pt("9a948e", ShapeKit.capsule(0.016, 0.14, 6), Vector3(side * 0.045, 0.08, 0.05), Vector3(-0.4, 0, 0), 0.006))
+			parts.append(PropKit.pt("9a948e", ShapeKit.capsule(0.012, 0.12, 6), Vector3(side * 0.04, 0.09, -0.08), Vector3(0.4, 0, 0), 0.005))
+		# The ringed tail, curving up and over.
+		var prev := Vector3(0, 0.2, 0.12)
+		for k in 12:
+			var t := (k + 1) / 12.0
+			var at := Vector3(0, 0.2 + sin(t * PI * 0.8) * 0.42, 0.12 + t * 0.2 - t * t * 0.12)
+			var mid := (prev + at) * 0.5
+			var dir := at - prev
+			parts.append(PropKit.pt("1e1c20" if k % 2 == 0 else "fbfaf6", ShapeKit.cylinder(0.022, 0.022, dir.length() + 0.004, 8), mid, Vector3(atan2(dir.z, dir.y), 0, 0), 0.006))
+			prev = at
+		var node := PropKit.model("leap_lemur_%d" % (i % 2), parts)
+		_actor(node, _tick_lemur, {"speed": 0.48, "offset": 0.8 - i * 0.9, "phase": i * 0.8})
+	var flies := _fall("sparkle", true, 16, 0.1, [Color("ffd870"), Color("ffb850"), Color("fff0b0")], 0.2, Vector3(0.3, 0.0, 0.0), 0.0)
+	flies.position.y = 3.0
+
+
+func _tick_lemur(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var hop := fposmod(t * 1.5 + float(actor["phase"]), 1.0)
+	var length := _rim_length()
+	var along := fposmod(t * float(actor["speed"]) + float(actor["offset"]), length + 2.0) - 1.0
+	_place_on_rim(node, along, true, 0.0)
+	if node.visible:  # Off the rim it keeps its last scale; don't keep growing it.
+		node.scale = node.scale * (2.4 / PEOPLE_SCALE)
+	node.position.y += 0.28 * sin(hop * PI)
+	node.rotation.x = 0.2 * cos(hop * PI)

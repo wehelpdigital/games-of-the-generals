@@ -274,6 +274,9 @@ const STYLES := {
 	"finale_jebena_pour": {"name": "Jebena Pour", "rarity": "epic", "collection": "world_ethiopia", "act": "jebena_pour",
 		"desc": "A big clay coffee pot rises just past your pieces, tips and pours a long stream of coffee into a row of little cups that pop up one by one, while sweet steam curls up and the pieces hop.",
 		"swatch": [Color("2a2220"), Color("6a3a1e"), Color("fbfaf4"), Color("a82a6a")]},
+	"finale_lemur_sunbathe": {"name": "Lemur Sunbathe", "rarity": "epic", "collection": "world_madagascar", "act": "lemur_sunbathe",
+		"desc": "A row of ring-tailed lemurs pops up just past your pieces and sits back with arms spread wide to soak up the golden sun, tails curling, while the pieces sway in the warm glow.",
+		"swatch": [Color("9a948e"), Color("fbfaf6"), Color("1e1c20"), Color("ffb850")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -3436,3 +3439,47 @@ func _act_jebena_pour() -> void:
 		var nearest := clampi(roundi((piece.position.x + 3.0) / 1.2), 0, 5)
 		_hop(piece, 0.7 + nearest * 0.32, 0.4)
 	_rain("dot", 22, [Color("fbf6e0"), Color("f6d040"), Color("fbfaf4")], 2.2, 0.12, false, -0.8)
+
+
+func _act_lemur_sunbathe() -> void:
+	# Ring-tailed lemurs pop up in a row just past the army and sit back with their arms spread to the
+	# sun, tails curling up; golden rays and motes glow and the pieces sway.
+	var b := _back
+	for k in 5:
+		var parts := [
+			PropKit.pt("9a948e", ShapeKit.sphere(0.16, 0.34, 14), Vector3(0, 0.2, 0), Vector3(-0.2, 0, 0), 0.014),
+			PropKit.pt("fbfaf6", ShapeKit.sphere(0.13, 0.28, 12), Vector3(0, 0.2, 0.05), Vector3(-0.2, 0, 0), 0.0),
+			PropKit.pt("9a948e", ShapeKit.sphere(0.12, -1.0, 12), Vector3(0, 0.46, -0.02), Vector3.ZERO, 0.012),
+			PropKit.pt("fbfaf6", ShapeKit.sphere(0.1, 0.1, 10), Vector3(0, 0.45, 0.04), Vector3.ZERO, 0.0),
+			PropKit.pt("9a948e", ShapeKit.cone(0.05, 0.1, 8), Vector3(0, 0.44, 0.12), Vector3(PI / 2.0, 0, 0), 0.01),
+			PropKit.pt("1e1c20", ShapeKit.sphere(0.022, -1.0, 6), Vector3(0, 0.44, 0.17), Vector3.ZERO, 0.0),
+			PropKit.pt("1e1c20", ShapeKit.sphere(0.036, 0.04, 8), Vector3(0.045, 0.48, 0.07), Vector3.ZERO, 0.0),
+			PropKit.pt("1e1c20", ShapeKit.sphere(0.036, 0.04, 8), Vector3(-0.045, 0.48, 0.07), Vector3.ZERO, 0.0),
+			PropKit.pt("f6a020", ShapeKit.sphere(0.018, -1.0, 6), Vector3(0.045, 0.485, 0.095), Vector3.ZERO, 0.0),
+			PropKit.pt("f6a020", ShapeKit.sphere(0.018, -1.0, 6), Vector3(-0.045, 0.485, 0.095), Vector3.ZERO, 0.0),
+		]
+		for side: float in [-1.0, 1.0]:
+			parts.append(PropKit.pt("9a948e", ShapeKit.cone(0.045, 0.09, 6), Vector3(side * 0.09, 0.56, -0.03), Vector3(0, 0, -side * 0.4), 0.008))
+			parts.append(PropKit.pt("9a948e", ShapeKit.capsule(0.03, 0.26, 8), Vector3(side * 0.22, 0.32, 0.02), Vector3(0, 0, side * 1.0), 0.01))
+			parts.append(PropKit.pt("9a948e", ShapeKit.capsule(0.035, 0.2, 8), Vector3(side * 0.09, 0.04, 0.12), Vector3(PI / 2.0, side * 0.3, 0), 0.01))
+		var prev := Vector3(0, 0.06, -0.15)
+		for n in 12:
+			var t := (n + 1) / 12.0
+			var at := Vector3(0.1 * sin(t * PI), 0.06 + t * 0.7, -0.15 - sin(t * PI) * 0.2 + t * t * 0.1)
+			var dir := at - prev
+			parts.append(PropKit.pt("1e1c20" if n % 2 == 0 else "fbfaf6", ShapeKit.cylinder(0.045, 0.045, dir.length() + 0.01, 8), (prev + at) * 0.5, Vector3(atan2(dir.z, dir.y), 0, -atan2(dir.x, dir.y)), 0.01))
+			prev = at
+		var lemur := _prop("finale_lemur_%d" % (k % 2), parts)
+		lemur.position = _center + Vector3(-3.0 + k * 1.5, 0.0, -1.9 * b)
+		_face(lemur)
+		_grow(lemur, 0.15 + k * 0.12, 0.3, Vector3.ONE * 1.25)
+		var lean := _tween()
+		lean.tween_interval(0.9 + k * 0.05)
+		lean.tween_property(lemur, "rotation:x", -0.25 * b, 0.4).set_trans(Tween.TRANS_SINE)
+	_after(0.8, func() -> void:
+		var sun := _center + Vector3(0.0, 3.4, -3.0 * b)
+		_burst("glow_ring", sun, 1, [Color("fff0b0"), Color(1.0, 0.75, 0.3, 0.0)], 0.0, 0.0, 1.6, 3.0)
+		_burst("sparkle", sun, 30, [Color("ffd870"), Color("ffb850"), Color("fff0b0")], 2.4, -0.6, 1.4, 0.2))
+	for piece: Piece3D in _pieces:
+		_sway(piece, 0.9 + absf(piece.position.x) * 0.03, 3, 0.55, 0.16, 0.06)
+	_rain("sparkle", 30, [Color("ffd870"), Color("ffb850"), Color("fff0b0")], 2.2, 0.14, false, -0.4)

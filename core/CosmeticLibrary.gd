@@ -801,6 +801,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("3a2214")],
 		"sky_top": Color("3a8ad8"), "sky_horizon": Color("eef4ff"), "ambient": Color("f6f4f0"),
 	},
+	"board_baobab_tiles": {
+		"name": "Baobab Tiles", "rarity": "epic", "collection": "world_madagascar", "desc": "Giant baobabs against the sunset on every square, one or two to a tile, a low golden sun or a pale moon behind them over red earth.",
+		"swatch": [Color("f08a4a"), Color("8a3a2a"), Color("f6c040"), Color("3a2a2a")],
+		"frame": Color("8a3a22"), "bed": Color("26140e"), "tile_a": Color("f6a060"), "tile_b": Color("e87a5a"),
+		"divider": Color("f6c040"), "glow": 0.0, "tile_pattern": "baobab_tiles", "tile_shine": 0.2,
+		"pattern_colors": [Color("a8482a"), Color("d86a6a"), Color("f6d060"), Color("5a8a3a"), Color("fbf0d8")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("5a2414")],
+		"sky_top": Color("6a6ab8"), "sky_horizon": Color("ffc890"), "ambient": Color("f8eee6"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1355,6 +1364,12 @@ const TERRITORIES := {
 		"swatch": [Color("1e4a2e"), Color("d8302a"), Color("f0b030")],
 		"tile_a": Color("1e4a2e"), "tile_b": Color("1c462c"), "pattern": "coffee_cherry",
 		"pattern_colors": [Color("d8302a"), Color("f0b030"), Color("3a8a42"), Color("2a6a34"), Color("6a4a2a")],
+	},
+	"territory_vanilla_vine": {
+		"name": "Vanilla Vine", "rarity": "rare", "collection": "world_madagascar", "desc": "Climbing vanilla with pale green-gold orchid flowers, long dark pods and glossy leaves, on soft cream.",
+		"swatch": [Color("f6eed8"), Color("e8ecb0"), Color("3a2418")],
+		"tile_a": Color("f6eed8"), "tile_b": Color("f2e8d0"), "pattern": "vanilla_vine",
+		"pattern_colors": [Color("e8ecb0"), Color("4a2e1e"), Color("4a9a3a"), Color("3a7a34"), Color("f6d860")],
 	},
 }
 
@@ -2113,6 +2128,14 @@ const PIECE_SKINS := {
 			"pattern": "coffee_beans", "pattern_colors": [Color("a87038"), Color("5a3420")]},
 		"black": {"body": Color("4a2a18"), "base": Color("f0b030"), "ink": Color("fbf4ea"), "label": Color("ffffff"), "label_outline": Color("1a0e08"), "shine": 0.9,
 			"pattern": "coffee_beans", "pattern_colors": [Color("3a2014"), Color("1a0e08")]},
+	},
+	"pieces_chameleon_skin": {
+		"name": "Chameleon Skin", "rarity": "epic", "collection": "world_madagascar", "desc": "Fine pebbled chameleon scales in bands of colour with a pale stripe: leaf green and turquoise, or flame orange and plum.",
+		"swatch": [Color("3aa860"), Color("2ab8b0"), Color("f08a2a")],
+		"white": {"body": Color("4ab868"), "base": Color("f08a2a"), "ink": Color("10301e"), "label": Color("ffffff"), "label_outline": Color("10301e"), "shine": 0.8,
+			"pattern": "chameleon_skin", "pattern_colors": [Color("2ab8b0"), Color("f6f0b0")]},
+		"black": {"body": Color("d8642a"), "base": Color("1e7a50"), "ink": Color("fdf3e8"), "label": Color("ffffff"), "label_outline": Color("3a1408"), "shine": 0.8,
+			"pattern": "chameleon_skin", "pattern_colors": [Color("8a2a5a"), Color("f6d060")]},
 	},
 }
 

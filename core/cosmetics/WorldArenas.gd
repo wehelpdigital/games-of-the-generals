@@ -44,6 +44,7 @@ const RECIPES := {
 	"winelands_farm": "_winelands_farm",
 	"canoe_beach": "_canoe_beach",
 	"highland_village": "_highland_village",
+	"baobab_avenue": "_baobab_avenue",
 }
 
 
@@ -5700,3 +5701,142 @@ static func _highland_village(a: Arena3D) -> void:
 		var at := Vector3(-90.0 + k * 30.0 + a._rng.randf_range(-6.0, 6.0), 0, -105.0 - a._rng.randf_range(0.0, 18.0))
 		amba(a, at, a._rng.randf_range(12.0, 18.0), a._rng.randf_range(16.0, 24.0), cliff[k % 2], cap)
 	far_hills(a, [a._toon("hv_far_a", Color("8aa880"), 0.0), a._toon("hv_far_b", Color("7a9a78"), 0.0)], 9, 72.0, 85.0, 4.0, 7.0, true)
+
+
+## A giant baobab: a fat, smooth bottle of a trunk and a short crown of stubby branches with sparse
+## tufts of leaves. `h` is the trunk's height.
+static func baobab(a: Arena3D, at: Vector3, h: float, r: float, bark: String, leaves: Array) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var spin := a._rng.randf() * TAU
+	a._put(bark, a._lathe(PackedVector2Array([Vector2(r * 1.1, 0.0), Vector2(r * 1.15, h * 0.2), Vector2(r, h * 0.55), Vector2(r * 0.72, h * 0.85), Vector2(r * 0.55, h), Vector2(0.0, h)]), 12), base, spin)
+	var top := base + Vector3(0, h, 0)
+	for k in 6:
+		var ang := spin + TAU * k / 6.0
+		var out := Vector3(cos(ang), 0, sin(ang))
+		var tip := top + out * r * 1.4 + Vector3(0, r * 0.9 + (k % 2) * r * 0.4, 0)
+		a._put(bark, a._tube([top - Vector3(0, 0.4, 0) + out * r * 0.3, top + out * r * 0.8 + Vector3(0, r * 0.4, 0), tip], r * 0.22, 5, 0.5), Vector3.ZERO)
+		a._put(leaves[k % leaves.size()], ball(), tip + Vector3(0, 0.25, 0), ang, Vector3(1.0, 0.55, 0.9) * r * 0.75)
+	a._put(leaves[0], ball(), top + Vector3(0, r * 0.9, 0), spin, Vector3(1.1, 0.5, 1.0) * r * 0.7)
+
+
+## A zebu cart at `at` facing `yaw`: a grey humped zebu with lyre horns pulling a two-wheeled wooden
+## cart under a hooped canvas cover.
+static func zebu_cart(a: Arena3D, at: Vector3, yaw: float, keys: Dictionary) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var base := at + Vector3(0, GROUND_Y, 0)
+	# The zebu.
+	for k in 4:
+		a._put(keys["zebu"], a._cyl(0.11, 0.1, 0.9, 5), base + turn * Vector3((k % 2 - 0.5) * 0.5, 0.45, 2.6 + (k / 2 - 0.5) * 1.2))
+	a._put(keys["zebu"], a._bead(0.55), base + turn * Vector3(0, 1.2, 2.6), yaw, Vector3(0.85, 0.75, 1.5))
+	a._put(keys["zebu_dark"], a._bead(0.32), base + turn * Vector3(0, 1.72, 3.1), yaw, Vector3(0.9, 1.0, 0.9))
+	a._put(keys["zebu"], a._bead(0.3), base + turn * Vector3(0, 1.3, 3.55), yaw, Vector3(0.8, 0.9, 1.4))
+	a._put(keys["zebu"], a._bead(0.2), base + turn * Vector3(0, 1.0, 3.25), yaw, Vector3(0.9, 1.4, 0.6))
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["horn"], a._tube([base + turn * Vector3(side * 0.15, 1.5, 3.55), base + turn * Vector3(side * 0.45, 1.85, 3.5), base + turn * Vector3(side * 0.35, 2.2, 3.45)], 0.07, 4, 0.4), Vector3.ZERO)
+		a._put(keys["zebu"], a._cyl(0.0, 0.1, 0.3, 4), base + turn * Vector3(side * 0.28, 1.35, 3.45), yaw, Vector3(1.0, 1.0, 0.5), Vector3(0, 0, side * 1.3))
+	a._put(keys["wood"], a._box(Vector3(0.12, 0.12, 1.6)), base + turn * Vector3(0, 1.05, 1.5), yaw)
+	# The cart.
+	a._put(keys["wood"], a._box(Vector3(1.6, 0.16, 2.4)), base + turn * Vector3(0, 0.95, 0.0), yaw)
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["wood"], a._box(Vector3(0.1, 0.5, 2.4)), base + turn * Vector3(side * 0.78, 1.25, 0.0), yaw)
+		a._put(keys["wheel"], a._cyl(0.7, 0.7, 0.14, 12), base + turn * Vector3(side * 0.95, 0.7, -0.1), yaw, Vector3.ONE, Vector3(0, 0, PI / 2.0))
+		a._put(keys["wood"], a._cyl(0.18, 0.18, 0.18, 8), base + turn * Vector3(side * 0.95, 0.7, -0.1), yaw, Vector3.ONE, Vector3(0, 0, PI / 2.0))
+	a._put(keys["cover"], a._cyl(0.85, 0.85, 2.2, 12), base + turn * Vector3(0, 1.45, -0.1), yaw, Vector3(1.0, 1.0, 1.0), Vector3(PI / 2.0, 0, 0))
+	a._put(keys["load"], a._box(Vector3(1.4, 0.5, 0.6)), base + turn * Vector3(0, 1.3, 1.2), yaw)
+
+
+## A highland house facing along `yaw`: two tall storeys of red brick with a wooden balcony on posts
+## across the front and a steep thatched roof.
+static func brick_house(a: Arena3D, at: Vector3, yaw: float, keys: Dictionary) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var w := 5.0
+	var d := 4.0
+	var h := 5.4
+	var front := d * 0.5
+	a._put(keys["brick"], a._box(Vector3(w, h, d)), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw)
+	a._put(keys["thatch"], roof(w * 0.5 + 0.4, front + 0.4, [[front + 0.4, 3.0]]), at + Vector3(0, GROUND_Y + h, 0), yaw)
+	a._put(keys["wood"], a._box(Vector3(w + 0.2, 0.16, 1.4)), a._at(at, hf, hs, Vector3(0, 2.8, front + 0.7)), yaw)
+	for k in 4:
+		a._put(keys["wood"], a._box(Vector3(0.14, 2.8, 0.14)), a._at(at, hf, hs, Vector3(-w * 0.5 + 0.2 + k * (w - 0.4) / 3.0, 1.4, front + 1.3)), yaw)
+	a._put(keys["wood"], a._box(Vector3(w + 0.2, 0.1, 0.1)), a._at(at, hf, hs, Vector3(0, 3.6, front + 1.35)), yaw)
+	for k in 8:
+		a._put(keys["wood"], a._box(Vector3(0.06, 0.7, 0.06)), a._at(at, hf, hs, Vector3(-w * 0.5 + 0.35 + k * (w - 0.7) / 7.0, 3.25, front + 1.35)), yaw)
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["shutter"], a._box(Vector3(0.9, 1.4, 0.1)), a._at(at, hf, hs, Vector3(side * 1.3, 4.1, front + 0.02)), yaw)
+		a._put(keys["shutter"], a._box(Vector3(0.9, 1.6, 0.1)), a._at(at, hf, hs, Vector3(side * 1.3, 1.0, front + 0.02)), yaw)
+
+
+## A ring-tailed lemur sitting at `at` facing `yaw`, its long black-and-white tail curled up behind.
+static func field_lemur(a: Arena3D, at: Vector3, yaw: float, s: float, keys: Dictionary) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(keys["grey"], a._bead(0.28 * s), base + turn * Vector3(0, 0.32, 0) * s, yaw, Vector3(0.9, 1.2, 0.85))
+	a._put(keys["white"], a._bead(0.18 * s), base + turn * Vector3(0, 0.3, 0.12) * s, yaw, Vector3(0.9, 1.3, 0.5))
+	a._put(keys["grey"], a._bead(0.18 * s), base + turn * Vector3(0, 0.72, 0.05) * s)
+	a._put(keys["white"], a._bead(0.12 * s), base + turn * Vector3(0, 0.7, 0.16) * s, yaw, Vector3(1.0, 0.9, 0.8))
+	a._put(keys["black"], a._bead(0.06 * s), base + turn * Vector3(0, 0.68, 0.27) * s)
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["grey"], a._cyl(0.0, 0.07 * s, 0.14 * s, 4), base + turn * Vector3(side * 0.14, 0.88, 0.02) * s)
+		a._put(keys["eye"], a._bead(0.04 * s), base + turn * Vector3(side * 0.07, 0.76, 0.2) * s)
+	var pts: Array = []
+	for k in 9:
+		var t := k / 8.0
+		pts.append(base + turn * Vector3(0, 0.15 + t * 1.3, -0.25 - sin(t * PI) * 0.35 + t * t * 0.4) * s)
+	for k in 8:
+		a._put(keys["black"] if k % 2 == 0 else keys["white"], a._tube([pts[k], pts[k + 1]], 0.07 * s, 6), Vector3.ZERO)
+
+
+# --- Baobab Avenue (Madagascar) -------------------------------------------------------------------
+
+static func _baobab_avenue(a: Arena3D) -> void:
+	# A red-earth road running away between giant baobabs at sunset: zebu carts rolling along it,
+	# tall brick highland houses with wooden balconies and steep thatch, ring-tailed lemurs sitting
+	# on the stones, green rice terraces climbing the hills and a low warm sun over far ridges.
+	var bark := a._toon("ba_bark", Color("9a7a68"), 0.06)
+	var leaves := [a._toon("ba_leaf_a", Color("5a8a3a"), 0.04), a._toon("ba_leaf_b", Color("6a9a42"), 0.04)]
+	# The road.
+	var road := a._toon("ba_road", Color("a8482a"), 0.0)
+	a._put(road, a._box(Vector3(7.0, 0.04, 130.0)), Vector3(0, GROUND_Y + 0.02, -76.0))
+	a._put(road, a._cyl(7.5, 7.5, 0.04, 20), Vector3(0, GROUND_Y + 0.02, -12.0), 0.0, Vector3(1.6, 1.0, 0.6))
+	# Giant baobabs in two rows along the road, getting smaller toward the horizon.
+	for k in 8:
+		var z := -16.0 - k * 9.0
+		for side: float in [-1.0, 1.0]:
+			var x := side * (7.5 + a._rng.randf_range(-0.6, 0.6))
+			var shrink := 1.0 - k * 0.04
+			baobab(a, Vector3(x, 0, z + side * 2.0), a._rng.randf_range(7.5, 9.0) * shrink, a._rng.randf_range(1.5, 1.9) * shrink, bark, leaves)
+	for at: Vector3 in [Vector3(-24.0, 0, -6.0), Vector3(25.0, 0, -8.0), Vector3(-30.0, 0, 12.0), Vector3(31.0, 0, 10.0)]:
+		baobab(a, at, a._rng.randf_range(7.0, 8.0), a._rng.randf_range(1.6, 1.9), bark, leaves)
+	# Zebu carts on the road.
+	var keys := {"zebu": a._toon("ba_zebu", Color("c8c0b8"), 0.04), "zebu_dark": a._toon("ba_zebu_hump", Color("8a8078"), 0.04),
+		"horn": a._toon("ba_horn", Color("e8dcc0"), 0.0), "wood": a._toon("ba_wood", Color("7a5034"), 0.03),
+		"wheel": a._toon("ba_wheel", Color("5a3a24"), 0.03), "cover": a._toon("ba_cover", Color("e8dcc0"), 0.05),
+		"load": a._toon("ba_load", Color("d8b060"), 0.03)}
+	zebu_cart(a, Vector3(-1.8, 0, -24.0), 0.0, keys)
+	zebu_cart(a, Vector3(1.8, 0, -44.0), PI, keys)
+	# Tall brick houses either side of the yard.
+	var house := {"brick": a._toon("ba_brick", Color("b8583a"), 0.06), "thatch": a._toon("ba_thatch", Color("b89050"), 0.06),
+		"wood": a._toon("ba_house_wood", Color("6a4428"), 0.03), "shutter": a._toon("ba_shutter", Color("2a6a5a"), 0.03)}
+	for at: Vector3 in [Vector3(-18.0, 0, -15.0), Vector3(18.0, 0, -16.0), Vector3(-27.0, 0, -2.0)]:
+		brick_house(a, at, atan2(at.x, at.z), house)
+	# Ring-tailed lemurs sitting on flat stones.
+	var stone := a._toon("ba_stone", Color("8a8078"), 0.05)
+	var lemur := {"grey": a._toon("ba_lemur", Color("9a948e"), 0.04), "white": a._toon("ba_lemur_white", Color("fbfaf6"), 0.03),
+		"black": a._toon("ba_lemur_black", Color("1e1c20"), 0.03), "eye": a._toon("ba_lemur_eye", Color("f6a020"), 0.0)}
+	for spot: Array in [[Vector3(-15.0, 0, -3.0), 1.2], [Vector3(-16.0, 0, 1.0), 1.8], [Vector3(15.5, 0, -4.0), -1.4], [Vector3(-8.0, 0, -15.0), 0.4], [Vector3(9.0, 0, -15.5), -0.5]]:
+		var at: Vector3 = spot[0]
+		a._put(stone, a._cyl(0.8, 0.95, 0.4, 8), at + Vector3(0, GROUND_Y + 0.2, 0), a._rng.randf() * TAU)
+		field_lemur(a, at + Vector3(0, 0.4, 0), spot[1], 1.4, lemur)
+	# Rice terraces climbing the hills, and far ridges under the low sun.
+	var tw := a._toon("ba_terrace", Color("8a5a3a"), 0.04)
+	var paddies := [a._toon("ba_paddy_a", Color("6ab048"), 0.0), a._toon("ba_paddy_b", Color("8ac058"), 0.0), a._toon("ba_paddy_c", Color("7ab8b8"), 0.0)]
+	terraces(a, Vector3(-34.0, 0, -42.0), 22.0, 7, 1.1, tw, paddies, 0.7)
+	terraces(a, Vector3(34.0, 0, -44.0), 22.0, 7, 1.1, tw, paddies, 0.7)
+	a._put(a._glow("ba_sun", Color("ffb050"), 1.3), a._sphere(14.0), Vector3(-18.0, GROUND_Y + 10.0, -170.0))
+	var ridge := [a._toon("ba_ridge_a", Color("a86a6a"), 0.0), a._toon("ba_ridge_b", Color("9a6070"), 0.0)]
+	for k in 6:
+		var x := -110.0 + k * 44.0 + a._rng.randf_range(-6.0, 6.0)
+		var h := a._rng.randf_range(8.0, 13.0)
+		a._put(ridge[k % 2], a._cyl(18.0, 30.0, h, 9), Vector3(x, GROUND_Y + h * 0.5, -132.0 - a._rng.randf_range(0.0, 10.0)), a._rng.randf() * TAU, Vector3(1.4, 1.0, 0.5))
+	far_hills(a, [a._toon("ba_far_a", Color("c88a6a"), 0.0), a._toon("ba_far_b", Color("b87a62"), 0.0)], 8, 75.0, 88.0, 3.0, 6.0, true)

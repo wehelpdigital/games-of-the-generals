@@ -249,6 +249,8 @@ const STYLES := {
 		"swatch": [Color("f2b420"), Color("fbf6ea"), Color("6a3a22")]},
 	"injera_flop": {"name": "Injera Flop", "rarity": "rare", "collection": "world_ethiopia", "desc": "A huge round injera sails over and flops down on their side like a blanket, wobbling, while dollops of red stew splash out. FLOP!",
 		"swatch": [Color("d8b888"), Color("a8301e"), Color("e8a830")]},
+	"color_shift": {"name": "Color Shift", "rarity": "rare", "collection": "world_madagascar", "desc": "A chameleon lands on their side, rolls its turret eyes, flashes through every colour and zaps its long tongue out. THWIP!",
+		"swatch": [Color("3aa860"), Color("2ab8b0"), Color("f08a2a")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -341,6 +343,7 @@ const WORDS := {
 	"stadium_horn": ["BWAAA!", Color("f6d020")],
 	"cocoa_crack": ["CRACK!", Color("f2b420")],
 	"injera_flop": ["FLOP!", Color("f6d090")],
+	"color_shift": ["THWIP!", Color("8af0b0")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -544,6 +547,7 @@ func _land() -> void:
 		"stadium_horn": _splat_stadium_horn()
 		"cocoa_crack": _splat_cocoa()
 		"injera_flop": _splat_injera()
+		"color_shift": _splat_chameleon()
 		"gumboot_toss": _splat_gumboot()
 		"sausage_sizzle": _splat_sizzle()
 		"coconut_crack": _splat_coconut()
@@ -2332,6 +2336,19 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_part(root, _box(Vector3(0.38, 0.04, 0.18)), Color("4a4448"), Vector3(0.04, -0.2, 0.0), Vector3.ZERO, Vector3.ONE, 1.08, 0.3)
 			_part(root, _torus(0.095, 0.115), Color("3a3640"), Vector3(-0.06, 0.32, 0.0), Vector3.ZERO, Vector3(1.0, 1.0, 0.9), 0.0, 0.6)
 			_part(root, _sphere(0.08), Color("6a5040"), Vector3(0.19, -0.13, 0.0), Vector3.ZERO, Vector3(0.8, 0.6, 1.1), 0.0, 0.2)
+		"color_shift":
+			# A chameleon curled up: a deep green body with a crested head and a coiled tail.
+			var skin := _part(root, _sphere(0.16), Color("3aa860"), Vector3.ZERO, Vector3.ZERO, Vector3(1.4, 1.0, 0.75), 1.06, 0.5)
+			skin.name = "Skin"
+			var head := _part(root, _sphere(0.11), Color("3aa860"), Vector3(0.0, 0.04, 0.24), Vector3.ZERO, Vector3(0.8, 1.0, 1.3), 1.07, 0.5)
+			head.name = "Head"
+			_part(root, _cyl(0.0, 0.08, 0.14), Color("2a9850"), Vector3(0.0, 0.16, 0.2), Vector3(-0.4, 0.0, 0.0), Vector3(0.5, 1.0, 1.0), 1.1, 0.4)
+			for side in [-1.0, 1.0]:
+				_part(root, _sphere(0.05), Color("3aa860"), Vector3(side * 0.08, 0.09, 0.28), Vector3.ZERO, Vector3.ONE, 1.1, 0.5)
+				_part(root, _sphere(0.022), Color("1d1736"), Vector3(side * 0.12, 0.1, 0.3), Vector3.ZERO, Vector3.ONE, 0.0, 0.6)
+			_part(root, _torus(0.06, 0.11), Color("2a9850"), Vector3(0.0, -0.02, -0.24), Vector3(0.0, 0.0, PI / 2.0), Vector3.ONE, 1.08, 0.4)
+			for k in 3:
+				_part(root, _box(Vector3(0.05, 0.24, 0.24)), Color("f08a2a") if k == 1 else Color("2ab8b0"), Vector3(0.0, 0.0, -0.1 + k * 0.1), Vector3.ZERO, Vector3(1.0, 0.85, 0.5), 0.0, 0.4)
 		"injera_flop":
 			# A big round spongy injera, folded a little, its top dotted with tiny holes.
 			_part(root, _cyl(0.32, 0.32, 0.03), Color("d8b888"), Vector3.ZERO, Vector3.ZERO, Vector3.ONE, 1.05, 0.2)
@@ -4345,3 +4362,39 @@ func _splat_injera() -> void:
 	_decal(Color(0.9, 0.66, 0.2, 0.85), 0.2, 7, 6, 0.24, Vector3(-0.3, 0.0, -0.12), true, true)
 	_particles(target_local + Vector3(0.0, 0.2, 0.0), 16, _sphere(0.03), [Color("a8301e"), Color("e8a830"), Color("4a8a3a")], Vector2(1.0, 2.0), {"spread": 70.0, "lifetime": 0.9})
 	_particles(target_local + Vector3(0.0, 0.1, 0.0), 10, _circle_mesh(0.06), [Color(0.95, 0.9, 0.82, 0.8)], Vector2(0.5, 1.0), {"spread": 85.0, "lifetime": 0.6, "gravity": Vector3(0.0, -1.0, 0.0)})
+
+
+## Chameleon: it lands, flashes through colours one after another, then zaps its tongue out and
+## reels it back in.
+func _splat_chameleon() -> void:
+	_rest_projectile(Basis(Vector3.UP, _victim_facing()), 0.18, 1.4)
+	var skin: MeshInstance3D = _proj.get_node_or_null("Skin")
+	if skin != null:
+		var mat := skin.material_override as StandardMaterial3D
+		if mat != null:
+			mat = mat.duplicate()
+			skin.material_override = mat
+			var head: MeshInstance3D = _proj.get_node_or_null("Head")
+			if head != null:
+				head.material_override = mat
+			var flash := create_tween()
+			flash.tween_interval(0.25)
+			for col: Color in [Color("f08a2a"), Color("2ab8b0"), Color("e8c830"), Color("d84a8a"), Color("3aa860")]:
+				flash.tween_property(mat, "albedo_color", col, 0.16)
+	var tongue := Node3D.new()
+	tongue.position = target_local + Basis(Vector3.UP, _victim_facing()) * Vector3(0.0, 0.26, 0.5)
+	tongue.rotation.y = _victim_facing()
+	add_child(tongue)
+	_keep.append(tongue)
+	_part(tongue, _cyl(0.02, 0.02, 1.0), Color("f08aa8"), Vector3(0.0, 0.0, 0.5), Vector3(PI / 2.0, 0.0, 0.0), Vector3.ONE, 1.15, 0.4)
+	_part(tongue, _sphere(0.06), Color("f06a90"), Vector3(0.0, 0.0, 1.0), Vector3.ZERO, Vector3.ONE, 1.12, 0.5)
+	tongue.scale = Vector3(1.0, 1.0, 0.01)
+	var zap := create_tween()
+	zap.tween_interval(1.1)
+	zap.tween_property(tongue, "scale", Vector3.ONE, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	zap.tween_interval(0.12)
+	zap.tween_property(tongue, "scale", Vector3(1.0, 1.0, 0.01), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	get_tree().create_timer(1.2).timeout.connect(func() -> void:
+		if is_inside_tree():
+			_particles(tongue.position + Basis(Vector3.UP, _victim_facing()) * Vector3(0.0, 0.0, 1.0), 10, _star_mesh(0.05), [Color("ffffff"), Color("8af0b0")], Vector2(1.0, 1.8), {"spin": 360.0, "lifetime": 0.6}))
+	_particles(target_local + Vector3(0.0, 0.1, 0.0), 12, _leaf_bit(), [Color("3aa860"), Color("5ab848")], Vector2(0.6, 1.4), {"spin": 300.0, "spread": 75.0, "lifetime": 0.9})

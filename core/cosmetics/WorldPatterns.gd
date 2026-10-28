@@ -10,10 +10,10 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork", "wattle_gum", "hot_springs", "island_blooms", "zellige_star", "kanga_print", "adire_squares", "protea_tiles", "canoe_paint", "basket_lids"]
+	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork", "wattle_gum", "hot_springs", "island_blooms", "zellige_star", "kanga_print", "adire_squares", "protea_tiles", "canoe_paint", "basket_lids", "baobab_tiles"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
-	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda", "palm_fronds", "fern_fronds", "island_print", "mint_roses", "acacia_dusk", "wax_print", "painted_houses", "cocoa_grove", "coffee_cherry"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch", "red_sand", "opal", "kiwifruit", "turtle_shell", "mosaic_glaze", "zebra", "aso_oke", "aloe_spots", "strip_weave", "coffee_beans"]
+	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda", "palm_fronds", "fern_fronds", "island_print", "mint_roses", "acacia_dusk", "wax_print", "painted_houses", "cocoa_grove", "coffee_cherry", "vanilla_vine"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch", "red_sand", "opal", "kiwifruit", "turtle_shell", "mosaic_glaze", "zebra", "aso_oke", "aloe_spots", "strip_weave", "coffee_beans", "chameleon_skin"]
 const HALF: Array = []
 
 
@@ -2296,3 +2296,73 @@ static func _px_coffee_beans(u: float, v: float, _x: int, _y: int) -> int:
 	if across < -0.01 and across > -0.022 and absf(along) < 0.03:
 		return L._px(L._code(0, 7, 1), 1.12)
 	return L._px(0 if L._h(L._vid, 13) < 0.7 else 1, shade)
+
+
+# --- Madagascar -----------------------------------------------------------------------------------
+
+## A baobab (SVG) standing on the ground at `o`: a fat bottle trunk and a few stubby branches with
+## tufts of leaves, `h` tall.
+static func _baobab(o: Vector2, h: float, trunk: String, leaf: String) -> String:
+	var w := h * 0.2
+	var d := "M%s %s C %s %s, %s %s, %s %s L %s %s C %s %s, %s %s, %s %s Z" % [F.f(o.x - w), F.f(o.y), F.f(o.x - w * 1.25), F.f(o.y - h * 0.5), F.f(o.x - w * 0.7), F.f(o.y - h * 0.75),
+		F.f(o.x - w * 0.55), F.f(o.y - h * 0.8), F.f(o.x + w * 0.55), F.f(o.y - h * 0.8), F.f(o.x + w * 0.7), F.f(o.y - h * 0.75), F.f(o.x + w * 1.25), F.f(o.y - h * 0.5), F.f(o.x + w), F.f(o.y)]
+	var g := ""
+	for k in 5:
+		var ang := -150.0 + k * 30.0
+		var root := Vector2(o.x + (k - 2) * w * 0.25, o.y - h * 0.78)
+		var tip := L._polar(root, h * 0.22, ang)
+		g += F.inked("M%s %s L%s %s" % [F.f(root.x), F.f(root.y), F.f(tip.x), F.f(tip.y)], trunk, h * 0.035, 1.2)
+		g += F.ellipse(tip, Vector2(h * 0.1, h * 0.05), leaf, 1.2, ang + 90.0)
+	return F.path(d, trunk, 1.6) + g
+
+
+# Baobab tiles: giant baobabs against a sunset, a low sun or a rising moon behind them over red
+# earth, one or two to a tile.
+static func _tile_baobab_tiles(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var n := cx + cy * 2
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	s += F.rect(0, 70, 128, 22, 0, c[2], 0.0, "fill-opacity=\"0.45\"")
+	s += F.circle(Vector2(40 + n * 16, 62), 18.0 if n % 2 == 0 else 12.0, c[3] if n % 2 == 0 else c[7], 1.4)
+	s += F.rect(0, 104, 128, 24, 0, c[1], 1.6)
+	if n % 2 == 0:
+		s += _baobab(Vector2(70, 108), 82.0, c[6], c[4])
+	else:
+		s += _baobab(Vector2(38, 108), 64.0, c[6], c[4]) + _baobab(Vector2(94, 108), 76.0, c[6], c[4])
+	return s
+
+
+# Vanilla vine: climbing vanilla with pale green-gold orchid flowers, long dark pods and glossy
+# leaves, on cream.
+static func _svg_vanilla_vine(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(3, 31, 0.8):
+		var vine := F.line("M-30 20 C -12 10, 8 14, 30 -20", c[4], 3.0)
+		vine += F.path("M-14 12 C -10 2, 0 -2, 6 -4 C 2 6, -6 12, -14 12 Z", c[3], 1.4)
+		vine += F.path("M10 -4 C 18 -12, 26 -12, 30 -8 C 24 0, 16 0, 10 -4 Z", c[3], 1.4)
+		for k in 3:
+			vine += F.line("M%s %s q4 18 -2 32" % [F.f(-20.0 + k * 9.0), F.f(16.0 - k * 4.0)], c[6], 4.5)
+			vine += F.line("M%s %s q4 18 -2 32" % [F.f(-20.0 + k * 9.0), F.f(16.0 - k * 4.0)], c[2], 3.0)
+		s += L._place(vine, p[0], p[1], 46, float(p[2]) * 360.0)
+	for p: Array in L._scatter(4, 11, 0.85):
+		var flower := ""
+		for k in 5:
+			var ang := k * 72.0 + float(p[2]) * 40.0
+			flower += F.ellipse(L._polar(Vector2.ZERO, 8.0, ang), Vector2(8, 3.6), c[1], 1.2, ang)
+		flower += F.circle(Vector2.ZERO, 5.0, c[5], 1.2) + F.circle(Vector2(1, 1), 2.0, c[7])
+		s += L._place(flower, p[0], p[1], 18, 0.0)
+	return s
+
+
+# Chameleon skin: fine pebbled scales in bands of colour that shift along the body, with a pale
+# stripe and spots here and there.
+static func _px_chameleon_skin(u: float, v: float, _x: int, _y: int) -> int:
+	L._voronoi(u, v, 22, 83, 0.7)
+	var rim := L._vd2 - L._vd1
+	var band := sin(v * TAU * 3.0 + (L._fbm(u, v, 3, 2, 29) - 0.5) * 4.0)
+	var slot := 0 if band < 0.35 else 1
+	if absf(fposmod(u * 2.0 + 0.1 * sin(v * TAU), 1.0) - 0.5) < 0.04:
+		slot = 2
+	var shade := 0.92 + 0.14 * clampf(1.0 - L._vd1 * 30.0, 0.0, 1.0)
+	if rim < 0.006:
+		return L._px(L._code(slot, 6, 1), 0.85)
+	return L._px(slot, shade)

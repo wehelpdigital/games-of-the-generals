@@ -4893,3 +4893,163 @@ static func _injera_platter() -> Dictionary:
 	for k in 3:
 		parts.append(_p(_c("d8b888", 0.2), ShapeKit.capsule(0.014, 0.09, 10), Vector3(0.12 + k * 0.01, 0.02 + k * 0.022, 0.07 - k * 0.012), _tilt(Vector3.BACK, PI / 2.0) * Basis(Vector3.UP, 0.4), 0.004))
 	return {"parts": parts}
+
+
+# --- Madagascar: toppers --------------------------------------------------------------------------
+
+static func _ringtail_lemur() -> Dictionary:
+	var grey := _c("9a948e", 0.2)
+	var white := _c("fbfaf6", 0.2)
+	var black := _c("1e1c20", 0.3)
+	var parts := [_p(_c("c8603a", 0.2), ShapeKit.lathe(PackedVector2Array([Vector2(0.17, 0.0), Vector2(0.165, 0.025), Vector2(0.0, 0.035)]), 26), Vector3.ZERO, Basis.IDENTITY, 0.012)]
+	# A forked stump to sit on.
+	parts.append(_p(_c("7a5a40", 0.25), ShapeKit.cylinder(0.06, 0.075, 0.1, 12), Vector3(0, 0.085, 0), Basis.IDENTITY, 0.008))
+	parts.append(_p(_c("9a7a58", 0.25), ShapeKit.cylinder(0.058, 0.058, 0.006, 12), Vector3(0, 0.136, 0), Basis.IDENTITY, 0.0))
+	parts.append(_limb(_c("7a5a40", 0.25), Vector3(-0.04, 0.12, -0.02), Vector3(-0.09, 0.2, -0.05), 0.012, 0.008, 6, 0.004))
+	parts.append(_p(_c("5a8a3a", 0.2), ShapeKit.sphere(0.03, 0.02, 8), Vector3(-0.095, 0.21, -0.05), Basis.IDENTITY, 0.004))
+	# The lemur sitting up: grey back, white front, a white face with a dark nose and amber eyes.
+	var seat := Vector3(0.0, 0.14, 0.0)
+	var grow := Transform3D(Basis.from_scale(Vector3.ONE * 1.3), seat)
+	var lemur := [_p(grey, ShapeKit.sphere(0.05, 0.11, 14), Vector3(0, 0.055, -0.005), Basis.IDENTITY, 0.007),
+		_p(white, ShapeKit.sphere(0.04, 0.09, 12), Vector3(0, 0.05, 0.016), Basis.IDENTITY, 0.0)]
+	for side: float in [-1.0, 1.0]:
+		lemur.append(_limb(grey, Vector3(side * 0.035, 0.08, 0.015), Vector3(side * 0.03, 0.01, 0.045), 0.009, 0.008, 6, 0.004))
+		lemur.append(_p(grey, ShapeKit.sphere(0.018, 0.014, 6), Vector3(side * 0.028, 0.006, 0.05), Basis.from_scale(Vector3(1.0, 1.0, 1.5)), 0.003))
+	var head := [
+		_p(grey, ShapeKit.sphere(0.034, -1.0, 12), Vector3.ZERO, Basis.IDENTITY, 0.005),
+		_p(white, ShapeKit.sphere(0.028, 0.03, 10), Vector3(0, -0.004, 0.016), Basis.IDENTITY, 0.0),
+		_p(grey, ShapeKit.cone(0.016, 0.03, 8), Vector3(0, -0.006, 0.042), _tilt(Vector3.RIGHT, PI / 2.0), 0.003),
+		_p(black, ShapeKit.sphere(0.008, -1.0, 6), Vector3(0, -0.005, 0.06), Basis.IDENTITY, 0.0),
+	]
+	for side: float in [-1.0, 1.0]:
+		head.append(_p(black, ShapeKit.sphere(0.011, 0.012, 6), Vector3(side * 0.014, 0.008, 0.026), Basis.IDENTITY, 0.0))
+		head.append(_p(_c("f6a020", 0.3, 0.3), ShapeKit.sphere(0.006, -1.0, 6), Vector3(side * 0.014, 0.009, 0.034), Basis.IDENTITY, 0.0))
+		head.append(_p(grey, ShapeKit.cone(0.012, 0.024, 5), Vector3(side * 0.024, 0.03, -0.004), _tilt(Vector3.BACK, -side * 0.4), 0.003))
+	# The long tail in black and white rings, curling up high behind.
+	var tail: Array = []
+	var prev := Vector3(0, 0.0, 0)
+	for k in 14:
+		var t := (k + 1) / 14.0
+		var at := Vector3(0.0, t * 0.36, -0.06 - sin(t * PI) * 0.06 + t * t * 0.07)
+		tail.append(_limb(_c("1e1c20" if k % 2 == 0 else "fbfaf6", 0.2), prev, at, 0.013 - t * 0.003, 0.013 - t * 0.003, 8, 0.004))
+		prev = at
+	lemur.append_array(_moved(tail, Transform3D(Basis.IDENTITY, Vector3(0, 0.02, -0.045))))
+	parts.append_array(_moved(lemur, grow))
+	var face := Transform3D(Basis(Vector3.UP, -0.3) * Basis.from_scale(Vector3.ONE * 1.3), Vector3.ZERO)
+	return {"parts": _moved(parts, face), "anims": _moved_anims([{"at": grow * Vector3(0, 0.135, 0.004), "parts": _moved(head, Transform3D(grow.basis, Vector3.ZERO)), "anim": {"kind": "turn", "amount": 0.4, "speed": 1.1}}], face)}
+
+
+static func _baobab_tree() -> Dictionary:
+	var bark := _c("9a7a68", 0.25)
+	var parts := [_p(_c("c8603a", 0.2), ShapeKit.lathe(PackedVector2Array([Vector2(0.19, 0.0), Vector2(0.185, 0.025), Vector2(0.0, 0.035)]), 26), Vector3.ZERO, Basis.IDENTITY, 0.012)]
+	parts.append(_p(bark, ShapeKit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.085, 0.0), Vector2(0.092, 0.08), Vector2(0.08, 0.22), Vector2(0.058, 0.34), Vector2(0.04, 0.4), Vector2(0.0, 0.4)]), 16), Vector3(0, 0.03, 0), Basis.IDENTITY, 0.01))
+	for k in 3:
+		parts.append(_p(_c("8a6a58", 0.2), ShapeKit.capsule(0.004, 0.18, 4), Vector3(cos(k * 2.1) * 0.088, 0.14, sin(k * 2.1) * 0.088), Basis.IDENTITY, 0.0))
+	var top := Vector3(0, 0.42, 0)
+	for k in 6:
+		var ang := TAU * k / 6.0 + 0.3
+		var out := Vector3(cos(ang), 0, sin(ang))
+		var tip := top + out * 0.1 + Vector3(0, 0.07 + (k % 2) * 0.03, 0)
+		parts.append(_limb(bark, top + out * 0.015 - Vector3(0, 0.02, 0), tip, 0.014, 0.008, 6, 0.005))
+		parts.append(_p(_c("5a8a3a" if k % 2 == 0 else "6a9a42", 0.2), ShapeKit.sphere(0.038, 0.026, 10), tip + Vector3(0, 0.014, 0), Basis.IDENTITY, 0.005))
+	parts.append(_p(_c("5a8a3a", 0.2), ShapeKit.sphere(0.04, 0.026, 10), top + Vector3(0, 0.06, 0), Basis.IDENTITY, 0.005))
+	# A little humped zebu grazing at its foot, lyre horns up.
+	var coat := _c("b8a898", 0.2)
+	var zebu := [
+		_p(coat, ShapeKit.sphere(0.03, 0.038, 10), Vector3(0, 0.055, 0), Basis.from_scale(Vector3(1.7, 1.0, 1.0)), 0.004),
+		_p(_c("6a5a50", 0.2), ShapeKit.sphere(0.017, 0.024, 8), Vector3(0.025, 0.08, 0), Basis.IDENTITY, 0.003),
+		_p(coat, ShapeKit.sphere(0.015, 0.016, 8), Vector3(0.065, 0.045, 0), Basis.from_scale(Vector3(1.5, 1.0, 1.0)), 0.003),
+		_p(_c("4a3a34", 0.2), ShapeKit.sphere(0.007, -1.0, 6), Vector3(0.085, 0.041, 0), Basis.IDENTITY, 0.0),
+	]
+	for k in 4:
+		zebu.append(_limb(coat, Vector3((k / 2 - 0.5) * 0.06, 0.04, (k % 2 - 0.5) * 0.026), Vector3((k / 2 - 0.5) * 0.06, 0.0, (k % 2 - 0.5) * 0.026), 0.006, 0.005, 5, 0.003))
+	for side: float in [-1.0, 1.0]:
+		zebu.append(_limb(_c("f2ead8", 0.3), Vector3(0.06, 0.056, side * 0.008), Vector3(0.055, 0.074, side * 0.024), 0.003, 0.002, 4, 0.002))
+		zebu.append(_limb(_c("f2ead8", 0.3), Vector3(0.055, 0.074, side * 0.024), Vector3(0.062, 0.088, side * 0.018), 0.002, 0.0015, 4, 0.0))
+		zebu.append(_p(coat, ShapeKit.sphere(0.006, 0.014, 6), Vector3(0.058, 0.05, side * 0.018), _tilt(Vector3.RIGHT, side * 1.0), 0.002))
+	zebu.append(_limb(coat, Vector3(-0.05, 0.06, 0), Vector3(-0.06, 0.02, 0), 0.003, 0.002, 4, 0.0))
+	parts.append_array(_moved(zebu, Transform3D(Basis(Vector3.UP, 0.6) * Basis.from_scale(Vector3.ONE * 1.2), Vector3(0.1, 0.03, 0.1))))
+	return {"parts": _moved(parts, Transform3D(Basis(Vector3.UP, -0.3) * Basis.from_scale(Vector3.ONE * 1.35), Vector3.ZERO))}
+
+
+static func _chameleon() -> Dictionary:
+	var parts := [_plinth("5a8a3a", 0.12, 0.04)]
+	# A curving branch on a little post.
+	var wood := _c("7a5a40", 0.3)
+	parts.append(_limb(wood, Vector3(-0.06, 0.04, 0.0), Vector3(-0.04, 0.3, 0.0), 0.014, 0.012, 7, 0.005))
+	parts.append(_limb(wood, Vector3(-0.04, 0.3, 0.0), Vector3(0.12, 0.34, 0.0), 0.012, 0.009, 7, 0.005))
+	parts.append(_limb(wood, Vector3(0.12, 0.34, 0.0), Vector3(0.17, 0.4, 0.02), 0.009, 0.006, 6, 0.004))
+	for k in 3:
+		parts.append(_p(_c("5a9a3a", 0.3), ShapeKit.sphere(0.02, 0.008, 8), Vector3(0.16 + k * 0.014, 0.41, 0.02 + k * 0.01), Basis(Vector3.UP, k) * Basis.from_scale(Vector3(1.8, 1.0, 1.0)), 0.003))
+	# The chameleon gripping the branch: a deep body banded green, turquoise and orange, a crested head,
+	# a curled tail and a turret eye.
+	var body := Vector3(0.04, 0.39, 0.0)
+	var green := _c("3aa860", 0.5)
+	parts.append(_p(green, ShapeKit.sphere(0.05, 0.065, 14), body, Basis.from_scale(Vector3(1.4, 1.0, 0.7)), 0.006))
+	for k in 3:
+		var dx := -0.03 + k * 0.03
+		var f := sqrt(1.0 - pow(dx / 0.07, 2.0))
+		parts.append(_p(_c(["2ab8b0", "f08a2a", "2ab8b0"][k], 0.5), ShapeKit.sphere(0.05, 0.065, 12), body + Vector3(dx, 0.0, 0.0), Basis.from_scale(Vector3(0.22, 1.04 * f, 0.74 * f)), 0.0))
+	for side: float in [-1.0, 1.0]:
+		parts.append(_p(_c("fbe070", 0.4), ShapeKit.sphere(0.05, 0.065, 12), body + Vector3(0.0, -0.008, side * 0.026), Basis.from_scale(Vector3(1.25, 0.18, 0.25)), 0.0))
+	parts.append(_p(green, ShapeKit.sphere(0.034, 0.04, 12), body + Vector3(0.075, 0.012, 0.0), Basis.from_scale(Vector3(1.3, 1.0, 0.8)), 0.005))
+	parts.append(_p(green, ShapeKit.prism(PackedVector2Array([Vector2(-0.03, 0.0), Vector2(0.02, 0.0), Vector2(-0.02, 0.04)]), 0.02, 0.004), body + Vector3(0.07, 0.03, 0.0), Basis.IDENTITY, 0.004))
+	for k in 6:
+		parts.append(_p(green, ShapeKit.cone(0.006, 0.014, 4), body + Vector3(-0.05 + k * 0.02, 0.034 - absf(k - 2.5) * 0.002, 0.0), Basis.IDENTITY, 0.002))
+	var tail_prev := body + Vector3(-0.06, -0.005, 0.0)
+	for k in 10:
+		var ang := k * 0.55
+		var r := 0.04 - k * 0.003
+		var at := body + Vector3(-0.08 - sin(ang) * r, -0.04 - (1.0 - cos(ang)) * r, 0.0)
+		parts.append(_limb(green, tail_prev, at, 0.01 - k * 0.0007, 0.009 - k * 0.0007, 6, 0.003))
+		tail_prev = at
+	for side: float in [-1.0, 1.0]:
+		parts.append(_limb(green, body + Vector3(0.03, -0.02, side * 0.025), body + Vector3(0.04, -0.045, side * 0.02), 0.007, 0.006, 5, 0.003))
+		parts.append(_limb(green, body + Vector3(-0.03, -0.02, side * 0.025), body + Vector3(-0.04, -0.045, side * 0.02), 0.007, 0.006, 5, 0.003))
+	var eye := [
+		_p(green, ShapeKit.sphere(0.014, -1.0, 10), Vector3.ZERO, Basis.IDENTITY, 0.003),
+		_p(_c("1d1736", 0.3), ShapeKit.sphere(0.006, -1.0, 6), Vector3(0.006, 0.0, 0.011), Basis.IDENTITY, 0.0),
+	]
+	var face := Transform3D(Basis(Vector3.UP, -0.4) * Basis.from_scale(Vector3.ONE * 1.4), Vector3.ZERO)
+	return {"parts": _moved(parts, face), "anims": _moved_anims([{"at": body + Vector3(0.085, 0.025, 0.022), "parts": eye, "anim": {"kind": "turn", "amount": 0.8, "speed": 1.5}}], face)}
+
+
+# --- Madagascar: decors ---------------------------------------------------------------------------
+
+static func _vanilla_pods() -> Dictionary:
+	var parts := [_p(_c("d8b878", 0.2), ShapeKit.box(Vector3(0.26, 0.18, 0.006), 0.02, 0.002), Vector3(0, 0.003, 0), _tilt(Vector3.RIGHT, -PI / 2.0) * Basis(Vector3.BACK, -0.1), 0.006)]
+	for k in 5:
+		parts.append(_p(_c("b89858", 0.2), ShapeKit.box(Vector3(0.26, 0.004, 0.003), 0.001, 0.0), Vector3(0, 0.0065, -0.07 + k * 0.035), Basis(Vector3.UP, 0.1), 0.0))
+	# A bundle of long dark pods tied with raffia.
+	for k in 7:
+		var off := Vector3(0, 0.012 + (k % 3) * 0.009, -0.03 + k * 0.009)
+		parts.append(_p(_c("3a2418" if k % 2 == 0 else "4a2e1e", 0.6), ShapeKit.capsule(0.007, 0.2, 6), Vector3(-0.02, 0.0, 0.0) + off, Basis(Vector3.UP, 0.2) * _tilt(Vector3.BACK, PI / 2.0), 0.003))
+	parts.append(_p(_c("e8d8a0", 0.2), ShapeKit.torus(0.026, 0.034, 14, 3), Vector3(-0.02, 0.025, 0.0), Basis(Vector3.UP, 0.2) * _tilt(Vector3.BACK, PI / 2.0), 0.002))
+	# A vanilla orchid flower and a leaf.
+	var flower := Vector3(0.08, 0.02, 0.06)
+	for k in 5:
+		var ang := TAU * k / 5.0
+		parts.append(_p(_c("e8ecb0", 0.3), ShapeKit.sphere(0.02, 0.008, 8), flower + Vector3(cos(ang) * 0.018, 0.0, sin(ang) * 0.018), Basis(Vector3.UP, -ang) * Basis.from_scale(Vector3(1.8, 1.0, 0.8)), 0.003))
+	parts.append(_p(_c("f6d860", 0.3), ShapeKit.cone(0.012, 0.02, 8), flower + Vector3(0, 0.008, 0), Basis.IDENTITY, 0.003))
+	parts.append(_p(_c("3a8a3a", 0.4), ShapeKit.sphere(0.03, 0.008, 8), Vector3(0.1, 0.012, -0.05), Basis(Vector3.UP, 0.6) * Basis.from_scale(Vector3(2.2, 1.0, 1.0)), 0.003))
+	return {"parts": parts}
+
+
+static func _lychee_bowl() -> Dictionary:
+	var parts := [_p(_c("d8b878", 0.2), ShapeKit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.05, 0.0), Vector2(0.09, 0.04), Vector2(0.1, 0.055), Vector2(0.0, 0.055)]), 22), Vector3(-0.02, 0.0, 0.0), Basis.IDENTITY, 0.007)]
+	for k in 3:
+		parts.append(_p(_c("b89858", 0.2), ShapeKit.torus(0.06 + k * 0.012, 0.064 + k * 0.012, 22, 3), Vector3(-0.02, 0.014 + k * 0.014, 0.0), Basis.IDENTITY, 0.0))
+	# Bumpy red lychees heaped in the bowl, two peeled ones beside it and a sprig of leaves.
+	for k in 11:
+		var ang := k * 2.4
+		var r := 0.01 + _bit_hash(k, 2) * 0.06
+		var at := Vector3(-0.02 + cos(ang) * r, 0.065 + (0.07 - r) * 0.3, sin(ang) * r)
+		parts.append(_p(_c("d8303a" if k % 3 != 0 else "c8283a", 0.4), ShapeKit.sphere(0.02, -1.0, 10), at, Basis.IDENTITY, 0.004))
+		for m in 3:
+			parts.append(_p(_c("a8202a", 0.3), ShapeKit.sphere(0.004, -1.0, 4), at + Vector3(cos(m * 2.1) * 0.016, 0.01, sin(m * 2.1) * 0.016), Basis.IDENTITY, 0.0))
+	for k in 2:
+		var at := Vector3(0.1 + k * 0.03, 0.017, 0.05 - k * 0.03)
+		parts.append(_p(_c("f6f2ea", 0.6, 0.0, 0.92), ShapeKit.sphere(0.017, -1.0, 10), at, Basis.IDENTITY, 0.004))
+		parts.append(_p(_c("d8303a", 0.4), ShapeKit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.016, 0.002), Vector2(0.02, 0.012), Vector2(0.0, 0.012)]), 10), at + Vector3(0.0, -0.017, 0.0), Basis.IDENTITY, 0.003))
+	parts.append(_p(_c("3a8a3a", 0.4), ShapeKit.sphere(0.03, 0.008, 8), Vector3(0.09, 0.05, -0.06), Basis(Vector3.UP, 0.8) * _tilt(Vector3.BACK, 0.3) * Basis.from_scale(Vector3(2.0, 1.0, 1.0)), 0.003))
+	return {"parts": parts}

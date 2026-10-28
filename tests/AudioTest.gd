@@ -102,4 +102,28 @@ func _ready() -> void:
 	Audio.call("_on_game_over", {"you_won": false})
 	check(Haptics.last == "", "with Vibration off in Settings nothing buzzes")
 	Haptics.set_enabled(true)
+
+	# A game started normally puts the interface in the tree before Audio listens (autoloads get
+	# _ready after the main scene is in): Audio finds it anyway, music follows the screens and the
+	# buttons already there click.
+	ui.screen_changed.disconnect(Audio.get("_on_screen_changed"))
+	Audio.set("_ui", null)
+	Audio.set("_screen", "")
+	Audio.set("_music_role", "")
+	var early := Button.new()
+	ui.add_child(early)
+	early.remove_meta("audio_hooked")
+	ui.show_screen("shop")
+	check(Audio.get("_music_role") == "", "(unhooked: the shop opened without Audio hearing of it)")
+	Audio.call("_hook_present")
+	check(Audio.get("_ui") == ui and ui.screen_changed.is_connected(Audio.get("_on_screen_changed")),
+		"Audio finds an interface that was there before it started")
+	check(Audio.get("_music_role") == "shop", "and plays the music for the screen showing (%s)" % Audio.get("_music_role"))
+	ui.show_screen("dashboard")
+	check(Audio.get("_music_role") == "menu", "then follows the screens (%s)" % Audio.get("_music_role"))
+	check(early.has_meta("audio_hooked"), "a button that was there before Audio started clicks too")
+	Audio.call("_hook_present")
+	check(ui.screen_changed.get_connections().filter(func(c: Dictionary) -> bool: return c["callable"] == Audio.get("_on_screen_changed")).size() == 1,
+		"hooking twice connects once")
+	early.queue_free()
 	finish()

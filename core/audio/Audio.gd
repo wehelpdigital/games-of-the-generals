@@ -112,6 +112,7 @@ func _ready() -> void:
 		_beds[key] = _player("Ambience")
 	ScreenRegistry.register("sound_test", load("res://ui/screens/SoundTestScreen.gd"))
 	get_tree().node_added.connect(_on_node_added)
+	_hook_present.call_deferred()  # The main scene is in the tree before autoloads are ready.
 	GameSession.match_loaded.connect(_on_match_loaded)
 	GameSession.move_result.connect(_on_move_result)
 	GameSession.turn_changed.connect(_on_turn_changed)
@@ -561,12 +562,23 @@ func _process(delta: float) -> void:
 		_update_beds()
 
 
+## What was in the tree before Audio listened: in a game started normally the main scene (the
+## interface, its first screen and buttons) goes in before autoloads get _ready, so node_added never
+## told us about it. Hooks it like a later arrival and starts the music for the screen showing.
+func _hook_present() -> void:
+	for node: Node in get_tree().root.find_children("*", "", true, false):
+		_on_node_added(node)
+	if _ui != null and _ui.current_name != "" and _screen == "":
+		_on_screen_changed(_ui.current_name)
+
+
 func _on_node_added(node: Node) -> void:
 	if node is BaseButton:
 		_hook_button(node)
 	elif node is UIRoot:
 		_ui = node
-		_ui.screen_changed.connect(_on_screen_changed)
+		if not _ui.screen_changed.is_connected(_on_screen_changed):
+			_ui.screen_changed.connect(_on_screen_changed)
 	elif node is KillFX or node is ClashFX:
 		_on_kill_effect.call_deferred(node)
 	elif node is TauntFX:

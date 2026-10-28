@@ -467,6 +467,7 @@ func _on_turn_changed() -> void:
 	_check_status()
 	if was == "active" and _status == "active" and GameSession.is_my_turn():
 		play("your_turn", -4.0)
+		Haptics.buzz("turn")  # The phone or controller buzzes at the moments with a sound of their own.
 
 
 func _check_status() -> void:
@@ -532,6 +533,8 @@ func _on_taunt(node: Node) -> void:
 func _on_clash_impact(_strength: float) -> void:
 	if _clash_outcome == "both":
 		play("clash_tie")
+	if _in_match():
+		Haptics.buzz("clash")
 	var board := _board()
 	if _clash_outcome != "" and board != null and _in_match():
 		var kind := "wow" if _clash_winner == "" else ("good" if _clash_winner == board.my_side else "bad")
@@ -573,6 +576,7 @@ func _on_game_over(info: Dictionary) -> void:
 	_status = "finished"
 	var won := bool(info.get("you_won", false))
 	play("victory" if won else "defeat")
+	Haptics.buzz("win" if won else "lose")
 	_duck_music(4.0)
 	_voice_at = -10.0  # The game's end always gets its line, after the jingle starts.
 	voice("win" if won else "lose", 0.9)
@@ -647,6 +651,8 @@ func _tick_clock() -> void:
 		return
 	_last_tick = secs
 	play("timeout" if secs == 0 else ("timer_urgent" if secs <= 3 else "timer_tick"), -2.0)
+	if secs <= 3:
+		Haptics.buzz("tick")
 
 
 # --- Ambience beds ----------------------------------------------------------------------------

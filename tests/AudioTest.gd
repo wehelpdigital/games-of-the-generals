@@ -91,4 +91,15 @@ func _ready() -> void:
 	check(Audio.item_sound("trail", "none") == "" and Audio.item_sound("ambience", "none") == "", "'none' trails and ambience are silent")
 	check(Audio.item_sound("kill", "kill_some_future_effect") == SoundIndex.DEFAULTS["kill"], "a future kill effect falls back to the default")
 	check(Audio.item_sound("ambience", "ambience_neon_rain") == "amb_storm" or Audio.item_sound("ambience", "ambience_neon_rain") == "amb_rain", "a future ambience finds a fitting loop by keyword")
+
+	# Vibration: a match's big moments buzz the phone or the controller, unless Settings turned it off.
+	Haptics.set_enabled(true)
+	Haptics.last = ""
+	Audio.call("_on_game_over", {"you_won": true})
+	check(Haptics.last == "win", "winning a match buzzes (%s)" % Haptics.last)
+	Haptics.set_enabled(false)
+	Haptics.last = ""
+	Audio.call("_on_game_over", {"you_won": false})
+	check(Haptics.last == "", "with Vibration off in Settings nothing buzzes")
+	Haptics.set_enabled(true)
 	finish()

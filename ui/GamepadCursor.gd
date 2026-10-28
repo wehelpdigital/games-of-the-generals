@@ -25,6 +25,8 @@ const NUDGE_PX := 8.0  ## A D-pad press moves the pointer this far (window pixel
 const SCROLLS_PER_SECOND := 14.0  ## The right stick held all the way scrolls this often.
 const SIZE := 30.0  ## The pointer's height in UI pixels.
 
+static var pad := -1  ## The controller driving the pointer (its device id), -1 when none is (Haptics).
+
 var ui: UIRoot
 var active := false  ## A controller is driving the pointer.
 var _pos := Vector2.ZERO  # The pointer, in window pixels.
@@ -58,9 +60,11 @@ func _input(event: InputEvent) -> void:
 		_axes[motion.axis] = motion.axis_value
 		if absf(motion.axis_value) > DEAD_ZONE and motion.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y, JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y]:
 			_activate()
+			pad = motion.device
 		get_viewport().set_input_as_handled()  # Not Godot's focus moves (ui_up and the rest) too.
 	elif event is InputEventJoypadButton:
 		_activate()
+		pad = event.device
 		_button(event as InputEventJoypadButton)
 		get_viewport().set_input_as_handled()  # Godot's own ui_accept / ui_cancel would act twice.
 	elif active and event.device != DEVICE and (event is InputEventScreenTouch \
@@ -133,6 +137,7 @@ func _deactivate() -> void:
 	if _holding:
 		_click(false)
 	active = false
+	pad = -1
 	_axes.clear()
 	_arrow.visible = false
 	if not OS.has_feature("mobile"):

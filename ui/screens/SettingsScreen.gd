@@ -22,7 +22,7 @@ var _purchases: VBoxContainer  # No Ads and Restore purchases (the Android app o
 var _account: VBoxContainer  # Change or set a password and Delete account, while signed in.
 var _password_button: Button  # "Change password", or "Set a password" on accounts made with Google or Steam.
 var _support: Button  # Contact support: an email to the server's support address, once it has one.
-var _fullscreen: CheckButton  # Desktop builds only.
+var _fullscreen: CheckButton  # Desktop builds, and the web game on a phone.
 
 
 func _ready() -> void:
@@ -53,6 +53,12 @@ func _ready() -> void:
 		_fullscreen = _toggle("Full screen (F11)", DesktopWindow.SETTING, true, false,
 			func(on: bool) -> void: DesktopWindow.set_fullscreen(ui, on))
 		body.add_child(_fullscreen)
+	elif OS.has_feature("web") and DisplayServer.is_touchscreen_available() and not OS.has_feature("web_ios"):
+		# A phone's browser bars take a big bite of the screen (iPhones' Safari can't go full screen).
+		_fullscreen = _toggle("Full screen (hides the browser's bars)", "web_fullscreen", false, false,
+			func(on: bool) -> void:
+				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED))
+		body.add_child(_fullscreen)
 
 	body.add_child(ProfileUi.eyebrow("Text size"))
 	body.add_child(_choice_row(TEXT_SIZES, UiScale.text_size(), _set_text_size))
@@ -64,6 +70,10 @@ func _ready() -> void:
 		func(on: bool) -> void: ui.game.set_simple_view(on)))
 	body.add_child(_toggle("Show my opponent's taunts", "mute_taunts", false, true))
 	body.add_child(_toggle("Reduce ambience effects (lighter on phones)", "reduce_ambience", false, false, _on_ambience))
+	body.add_child(_toggle("Vibration at big moments (phones and controllers)", Haptics.SETTING, true, false,
+		func(on: bool) -> void:
+			Haptics.set_enabled(on)
+			Haptics.buzz("turn")))
 
 	body.add_child(ProfileUi.eyebrow("Sound"))
 	body.add_child(_toggle("Sound on", "sound_off", false, true, _on_sound))

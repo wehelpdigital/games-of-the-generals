@@ -72,14 +72,8 @@ func _ready() -> void:
 		Loadout.set("_server_test_mode", false)
 		Loadout.set("_owned", {"ui_theme/minimal": true})
 		Loadout.set("_shop_loaded", true)
-		ui.show_screen("settings", {"back": "dashboard"})
-		await _shot("candy", "locked", 0.9)
-		var locked := 0
-		for tile: Node in (ui.screen("settings").get("_theme_grid") as Node).get_children():
-			locked += 1 if tile.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == "Get in shop") else 0
-		check(locked == UiThemes.GROUPS[0]["themes"].size() - 2, "paid shop: Settings marks the %d Classic themes you don't own" % locked)
-		ui.screen("settings").call("_show_group", "seasonal")
-		await _shot("candy", "locked_seasonal", 0.6)
+		ui.show_screen("shop", {"category": "ui_theme"})
+		await _shot("candy", "locked", 0.9)  # Paid shop: the Interface page, the themes you don't own for sale.
 		Loadout.set("_server_test_mode", null)
 		Loadout.set("_owned", {})
 

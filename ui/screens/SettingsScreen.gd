@@ -1,12 +1,13 @@
 extends Screen
-## Settings: interface theme, graphics quality (and Full screen in desktop builds), text size, battle
+## Settings: graphics quality (and Full screen in desktop builds), text size, battle
 ## clips, opponent taunts, ambience, sound and volume (plus a Sound test page with every sound), the
 ## music theme, sound effect pack and voice pack (free: Surprise me until the player picks one),
 ## purchases (No Ads and Restore purchases, in the Android app; Restore purchases on
 ## Steam), the Credits, the privacy policy, terms and Contact support and, while signed in, the password (change it, or set one on an account made
 ## with Google or Steam) and Delete account. Every choice is saved
 ## in user://settings.cfg and applies right away. Opened from the gear button on the title screen
-## and the dashboard; Back returns to wherever it was opened from.
+## and the dashboard; Back returns to wherever it was opened from. Interface themes are sold, so they
+## live in the shop (its Interface page tries, buys and uses them), not here.
 
 const GRAPHICS := [["auto", "Auto"], ["low", "Low"], ["high", "High"]]
 const TEXT_SIZES := [["small", "Small"], ["normal", "Normal"], ["large", "Large"]]
@@ -14,9 +15,6 @@ const TEXT_SIZES := [["small", "Small"], ["normal", "Normal"], ["large", "Large"
 var _back := "home"
 var _page: Dictionary
 var _graphics_note: Label
-var _theme_grid: GridContainer
-var _group := ""  # The UiThemes group whose themes the picker shows.
-var _group_buttons := {}
 var _choices: Array[Button] = []  # Graphics and text size buttons, slimmed on phones.
 var _pickers := {}  # "music" / "sfx" / "voice" -> its tiles, grid, summary row and whether it's open.
 var _music_rows := {}  # Music theme id -> {"panel", "check", "play", "glyph"} (the music picker's tiles).
@@ -30,22 +28,6 @@ var _fullscreen: CheckButton  # Desktop builds, and the web game on a phone.
 func _ready() -> void:
 	_page = ProfileUi.page(self, "Settings", _go_back, 620)
 	var body: VBoxContainer = _page["body"]
-
-	body.add_child(ProfileUi.eyebrow("Interface"))
-	var groups := HFlowContainer.new()  # Classic, Space, Cute...: one group of tiles at a time.
-	groups.add_theme_constant_override("h_separation", 8)
-	groups.add_theme_constant_override("v_separation", 8)
-	for group: Dictionary in UiThemes.GROUPS:
-		var b := AppTheme.button(group["label"], "Ghost", _show_group.bind(group["key"]), 42)
-		b.add_theme_font_size_override("font_size", 17)
-		_group_buttons[group["key"]] = b
-		groups.add_child(b)
-	body.add_child(_hover_room(groups))
-	_theme_grid = GridContainer.new()
-	_theme_grid.add_theme_constant_override("h_separation", 12)
-	_theme_grid.add_theme_constant_override("v_separation", 12)  # Tiles are added on first open.
-	body.add_child(_hover_room(_theme_grid))
-	body.add_child(ProfileUi.wrap("The look of menus, buttons and cards on this device.", 15, AppTheme.MUTED))
 
 	body.add_child(ProfileUi.eyebrow("Graphics"))
 	body.add_child(_choice_row(GRAPHICS, Graphics.get_choice(), _set_graphics))
@@ -115,9 +97,6 @@ func _ready() -> void:
 	ApiManager.auth_changed.connect(func(logged_in: bool) -> void: _account.visible = logged_in)
 
 	get_viewport().size_changed.connect(_layout)
-	Loadout.shop_updated.connect(func() -> void:
-		if visible:
-			_fill_themes())  # Bought or logged in: what you own may have changed.
 	ApiManager.user_updated.connect(func(_user: Dictionary) -> void:
 		if visible:
 			_fill_purchases()  # No Ads bought or restored.
@@ -127,7 +106,6 @@ func _ready() -> void:
 
 func open(args: Dictionary) -> void:
 	_back = str(args.get("back", _back))  # Coming back from Sound test or Credits keeps the way out.
-	_fill_themes()  # Here, not at boot: the previews load every theme's fonts.
 	_fill_purchases()
 	_fill_account()
 	if _fullscreen:
@@ -186,7 +164,6 @@ func _add_no_ads() -> void:
 
 func _layout() -> void:
 	ProfileUi.fit_page(_page, SafeArea.size(self))
-	_theme_grid.columns = 2 if ProfileUi.narrow else 4
 	for b: Button in _choices:  # Three to a row must fit a phone in every theme's font.
 		if ProfileUi.narrow:
 			b.add_theme_font_size_override("font_size", 18)
@@ -213,117 +190,13 @@ func _go_back() -> void:
 		ui.home()
 
 
-func _fill_themes() -> void:
-	if _group == "":
-		_group = UiThemes.group_of(AppTheme.theme_id)  # Open on the worn theme's group.
-	ProfileUi.select_tab(_group_buttons, _group)
-	ProfileUi.clear(_theme_grid)
-	for group: Dictionary in UiThemes.GROUPS:
-		if group["key"] == _group:
-			for id: String in group["themes"]:
-				_theme_grid.add_child(_theme_tile(id))
-
-
-func _show_group(key: String) -> void:
-	_group = key
-	_fill_themes()
-
-
-## Room around `box` inside the scroll box: for hovered buttons to grow and the current theme's ring.
+## Room around `box` inside the scroll box: for hovered buttons to grow and the picked tile's ring.
 func _hover_room(box: Control) -> MarginContainer:
 	var room := MarginContainer.new()
 	for side: String in ["left", "right", "top", "bottom"]:
 		room.add_theme_constant_override("margin_" + side, 6)
 	room.add_child(box)
 	return room
-
-
-## A live preview of an interface theme: a little card in its paper, border and heading font with
-## three of its buttons. Tapping one you own switches the whole interface (UIRoot rebuilds this
-## screen); the others are marked Get in shop and open it there.
-func _theme_tile(id: String) -> Button:
-	var spec := UiThemes.get_spec(id)
-	var preview := AppTheme.preview_theme(id)
-	var on := id == AppTheme.theme_id
-	var usable := on or Loadout.owns("ui_theme", id)
-	var tile := Button.new()
-	tile.custom_minimum_size = Vector2(0, 112)
-	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tile.focus_mode = Control.FOCUS_NONE
-	tile.tooltip_text = "%s: %s" % [spec["name"], spec["blurb"]] if usable else "%s: get it in the shop" % spec["name"]
-	var ring := StyleBoxFlat.new()  # The current theme gets a thick ring; the others a hover hint.
-	ring.draw_center = false
-	ring.set_corner_radius_all(16)
-	ring.set_expand_margin_all(5)
-	ring.border_color = AppTheme.FOCUS if on else Color(AppTheme.INK, 0.25)
-	ring.set_border_width_all(4 if on else 0)
-	tile.add_theme_stylebox_override("normal", ring)
-	var hover := ring.duplicate() as StyleBoxFlat
-	hover.set_border_width_all(4 if on else 2)
-	for state: String in ["hover", "pressed", "hover_pressed"]:
-		tile.add_theme_stylebox_override(state, hover)
-	tile.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	tile.pressed.connect(_pick_theme.bind(id))
-
-	var card := PanelContainer.new()
-	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var paper := preview.get_stylebox("panel", "CardPanel").duplicate() as StyleBoxFlat
-	paper.set_content_margin_all(8)
-	paper.shadow_size = mini(paper.shadow_size, 4)
-	paper.shadow_offset *= 0.5
-	card.add_theme_stylebox_override("panel", paper)
-	tile.add_child(card)
-	var column := AppTheme.vbox(8)
-	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	card.add_child(column)
-	var heading := preview.get_font("font", "HeadingLabel")
-	var scale := float(spec["fonts"].get("display", spec["fonts"]["heading"]).get("scale", 1.0))
-	var title := AppTheme.label(str(spec["name"]), "", 0, spec["colors"]["ink"])
-	title.add_theme_font_override("font", heading)
-	title.add_theme_font_size_override("font_size", roundi(17 * scale))
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(title)
-	var chips := AppTheme.hbox(6)
-	chips.alignment = BoxContainer.ALIGNMENT_CENTER
-	for kind: String in ["Primary", "Secondary", "Accent"]:
-		var face := preview.get_stylebox("normal", kind + "Button").duplicate() as StyleBoxFlat
-		face.content_margin_left = 7
-		face.content_margin_right = 7
-		face.content_margin_top = face.border_width_top + 2
-		face.content_margin_bottom = face.border_width_bottom + 3
-		face.shadow_size = mini(face.shadow_size, 4)
-		var chip := PanelContainer.new()
-		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		chip.add_theme_stylebox_override("panel", face)
-		var text := AppTheme.label("Aa", "", 0, preview.get_color("font_color", kind + "Button"))
-		text.set_meta("swatch", true)  # A colour sample of the theme's buttons, not text to read.
-		text.add_theme_font_override("font", heading)
-		text.add_theme_font_size_override("font_size", roundi(15 * scale))
-		text.add_theme_color_override("font_outline_color", preview.get_color("font_outline_color", kind + "Button"))
-		text.add_theme_constant_override("outline_size", ceili(preview.get_constant("outline_size", kind + "Button") * 0.6))
-		chip.add_child(text)
-		chips.add_child(chip)
-	column.add_child(chips)
-	if not usable:
-		column.modulate.a = 0.45  # Faded, with the way to get it on top.
-		var on_sale := Loadout.available("ui_theme", id)  # Holiday themes sell during their holiday.
-		var badge := AppTheme.pill("Get in shop" if on_sale else "Back %s" % Loadout.returns_text("ui_theme", id), AppTheme.INK, Color.WHITE, 14)
-		badge.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
-		badge.grow_horizontal = Control.GROW_DIRECTION_BOTH
-		badge.grow_vertical = Control.GROW_DIRECTION_BOTH
-		tile.add_child(badge)
-	return tile
-
-
-func _pick_theme(id: String) -> void:
-	if id == AppTheme.theme_id:
-		return
-	if Loadout.owns("ui_theme", id):
-		Loadout.equip("ui_theme", id)  # UIRoot puts it on (and the account remembers it).
-	else:
-		ui.show_screen("shop", {"category": "ui_theme", "item": id})
 
 
 ## A row of candy buttons where exactly one is lit (like tabs).

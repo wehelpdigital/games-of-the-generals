@@ -1,6 +1,6 @@
 class_name UiThemes
 extends RefCounted
-## Interface themes: whole-UI looks the player picks in Settings (saved as ui/ui_theme). Each one
+## Interface themes: whole-UI looks the player tries, buys and uses in the shop (saved as ui/ui_theme). Each one
 ## sets the palette, the fonts and the shapes AppTheme builds its Theme from:
 ##
 ## - colors: ink (text and outlines), paper (cards), surface (rows and fields), muted (secondary

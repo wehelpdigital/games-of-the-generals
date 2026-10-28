@@ -1,6 +1,6 @@
 extends SmokeTestBase
 ## World Cultures (WorldCultures): every country is a shop theme on the World Cultures shelf with
-## all its parts: an interface theme in Settings' World group (its fonts shipped with their OFL
+## all its parts: an interface theme in the World group (its fonts shipped with their OFL
 ## licence and source, and small), an arena that WorldArenas builds, a board, territory, chips,
 ## toppers, decors, an ambience, a taunt and a finale of its own (10 to 16 items, every one complete
 ## in the catalogue and priced), and a Featured Board that wears the country's look. Its toys build,
@@ -24,7 +24,7 @@ func _ready() -> void:
 	for group: Dictionary in UiThemes.GROUPS:
 		if group["key"] == "world":
 			world_group = group["themes"]
-	check(world_group == WorldCultures.ui_themes(), "Settings' World group holds the countries' interface themes, in shelf order")
+	check(world_group == WorldCultures.ui_themes(), "the World group holds the countries' interface themes, in shelf order")
 	for country: String in WorldCultures.ORDER:
 		_check_country(country)
 	_check_unique_names()

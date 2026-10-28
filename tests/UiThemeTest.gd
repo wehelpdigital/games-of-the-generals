@@ -148,27 +148,16 @@ func _check_shop_side(ui: UIRoot, saved: Variant) -> void:
 	Loadout.set("_shop_loaded", true)
 	ui.show_screen("settings", {"back": "title"})
 	await frames(3)
-	var settings: Screen = ui.screen("settings")
-	check(settings.get("_group") == UiThemes.group_of("candy"), "Settings opens on the worn theme's group")
-	settings.call("_show_group", UiThemes.group_of("tactical"))
-	var grid: GridContainer = settings.get("_theme_grid")
-	var shown: Array = []
-	for group: Dictionary in UiThemes.GROUPS:
-		if group["key"] == settings.get("_group"):
-			shown = group["themes"]
-	var expected := shown.filter(func(id: String) -> bool: return not id in ["candy", "tactical"]).size()
-	var locked := grid.get_children().filter(func(tile: Node) -> bool: return _texts(tile).contains("Get in shop") or _texts(tile).contains("Back "))
-	check(grid.get_child_count() == shown.size() and locked.size() == expected, "Settings shows one group and marks the %d themes you don't own" % locked.size())
-	settings.call("_pick_theme", "neon")
+	check(not _texts(ui.screen("settings")).contains("Interface") and ui.screen("settings").get("_theme_grid") == null,
+		"Settings has no interface theme picker (themes are sold: the shop has them)")
+	ui.show_screen("shop", {"category": "ui_theme", "item": "neon"})
 	await frames(3)
-	check(ui.current_name == "shop" and _texts(ui).contains("Neon Cyber") and _texts(ui).contains("Buy"), "Get in shop opens the theme in the shop")
+	check(ui.current_name == "shop" and _texts(ui).contains("Neon Cyber") and _texts(ui).contains("Buy"), "the shop offers a theme you don't own")
 	check(AppTheme.theme_id == "candy", "an unowned theme isn't put on")
-	ui.show_screen("settings", {"back": "title"})
-	await frames(2)
-	ui.screen("settings").call("_pick_theme", "tactical")
+	ui.screen("shop").call("_use_theme", "tactical")
 	await frames(4)
 	check(AppTheme.theme_id == "tactical" and Loadout.items["ui_theme"] == "tactical" and ui.setting("ui_theme", "") == "tactical",
-		"an owned theme is worn, applied and saved on the device")
+		"an owned theme is used from the shop: worn, applied and saved on the device")
 
 	# Try it: on, then back; on again, then kept once bought.
 	ui.show_screen("shop", {"category": "ui_theme"})

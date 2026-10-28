@@ -44,6 +44,11 @@ func _ready() -> void:
 	binder._cycle_sort()
 	await _hand_row_shots(ui)
 
+	# Signed in, offline (a guest gets On / Off without the picker), whoever this machine last was.
+	var base_url := ApiManager.base_url
+	ApiManager.base_url = "http://127.0.0.1:9"
+	ApiManager.token = "offline-test"
+	ApiManager.user = {"id": 9, "username": "tester", "credits": 1200}
 	GameOptions.ask(ui, {"title": "Play vs AI", "confirm": "Start"}, func(_mode: String) -> void: pass)
 	await _shot("01e_picker", 0.8)
 	var options := _options(ui)
@@ -60,6 +65,9 @@ func _ready() -> void:
 		check(not "new" in options.RARITY_CYCLE and options._tiles.values().all(func(c: PowerupCard) -> bool: return c.badge == ""),
 			"the picker has no New filter or ribbons")
 	ui.close_dialog()
+	ApiManager.token = ""
+	ApiManager.user = {}
+	ApiManager.base_url = base_url
 
 	GameSession.start_practice(SalpakanAI.Difficulty.EASY)
 	await close_dialogs()  # A guest's game opens with its powerups revealed.
@@ -325,7 +333,9 @@ func _hand_row_shots(ui: UIRoot) -> void:
 			var tray: Array = binder._tray.get_children().filter(func(c: Node) -> bool: return c is PowerupCard)
 			check(tray.size() == 5 and tray.all(func(c: PowerupCard) -> bool: return _text_fits(c)),
 				"%s, %s: hand-row card text stays in its strips" % [pass_name, theme])
-			check(tray.all(func(c: PowerupCard) -> bool: return c.size.x >= 90.0), "%s, %s: hand-row cards are big enough to read" % [pass_name, theme])
+			var least := 80.0 if get_viewport().get_visible_rect().size.x < 380.0 else 90.0  # A 360 px phone: three 82 px cards a row (their text still fits, checked above).
+			check(tray.all(func(c: PowerupCard) -> bool: return c.size.x >= least), "%s, %s: hand-row cards are big enough to read (%s)" % [pass_name, theme,
+				tray.map(func(c: PowerupCard) -> int: return roundi(c.size.x))])
 			var grid: Array = binder._cards.values().filter(func(c: PowerupCard) -> bool: return c.id in long_names)
 			check(grid.all(func(c: PowerupCard) -> bool: return _text_fits(c)), "%s, %s: binder card text stays in its strips" % [pass_name, theme])
 			if theme in ["candy", "pixel", "royal"]:

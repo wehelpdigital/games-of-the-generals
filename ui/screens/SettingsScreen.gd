@@ -192,6 +192,8 @@ func _layout() -> void:
 			b.add_theme_font_size_override("font_size", 18)
 		else:
 			b.remove_theme_font_size_override("font_size")
+	if ProfileUi.narrow:
+		_fit_choices.call_deferred()  # Once the row has shared out its width.
 	for picker: Dictionary in _pickers.values():
 		(picker["grid"] as GridContainer).columns = 2 if ProfileUi.narrow else 3
 		var change: Button = picker["toggle"]  # Slimmer on phones, so the choice's name keeps its room.
@@ -325,6 +327,19 @@ func _pick_theme(id: String) -> void:
 
 
 ## A row of candy buttons where exactly one is lit (like tabs).
+## On phones a wide theme font can still overrun a third of the row ("Normal" in pixel fonts): such
+## a button steps its text down until the word fits inside its padding.
+func _fit_choices() -> void:
+	for b: Button in _choices:
+		var box := b.get_theme_stylebox("normal")
+		var room := b.size.x - box.get_content_margin(SIDE_LEFT) - box.get_content_margin(SIDE_RIGHT) - 4.0
+		var font := b.get_theme_font("font")
+		var size := 18
+		while size > 12 and font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > room:
+			size -= 1
+		b.add_theme_font_size_override("font_size", size)
+
+
 func _choice_row(options: Array, current: String, on_pick: Callable) -> HBoxContainer:
 	var row := AppTheme.hbox(8)
 	var buttons: Dictionary = {}

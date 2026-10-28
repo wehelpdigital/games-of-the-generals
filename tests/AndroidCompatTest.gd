@@ -6,7 +6,7 @@ extends SmokeTestBase
 ##   a dialog's dimming covers the whole display while its card stays inside; the match HUD's top
 ##   bar starts clear of the cutout; a press on the display still finds the control under it
 ##   (TouchScroll.control_at); turning the phone over moves everything to the other side.
-## - Back (UIRoot.go_back, NOTIFICATION_WM_GO_BACK_REQUEST): skips a battle clip; closes the top
+## - Back (UIRoot.go_back, NOTIFICATION_WM_GO_BACK_REQUEST, and Esc): skips a battle clip; closes the top
 ##   dialog through its own Cancel; a screen's Back goes back; in a match it asks before leaving;
 ##   at home it asks before quitting; the project doesn't quit on back by itself.
 ## - On-screen keyboard (UIRoot.follow_keyboard with a pretend keyboard height): the UI slides up so
@@ -107,6 +107,22 @@ func _back_button(ui: UIRoot) -> void:
 	check(ui.top_dialog() != null, "the system's back request reaches the UI")
 	ui.close_dialog()
 	await frames(2)
+
+	# Esc on a keyboard is back too (desktop, Steam, the browser).
+	ui.show_screen("settings", {"back": "title"})
+	await frames(3)
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	get_viewport().push_input(esc)
+	await frames(2)
+	check(ui.current_name == "title", "Esc goes back a screen (now %s)" % ui.current_name)
+	get_viewport().push_input(esc)
+	await frames(2)
+	check(ui.top_dialog() != null, "Esc at home asks before quitting, like back")
+	get_viewport().push_input(esc)
+	await frames(2)
+	check(ui.top_dialog() == null, "and Esc again closes the question")
 
 	GameSession.start_practice()
 	await wait_until(func() -> bool: return ui.current_name == "hud", 6.0)

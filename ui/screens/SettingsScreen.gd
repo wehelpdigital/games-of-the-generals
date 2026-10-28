@@ -81,6 +81,9 @@ func _ready() -> void:
 
 	body.add_child(ProfileUi.eyebrow("About"))
 	body.add_child(AppTheme.button("Credits", "Ghost", func() -> void: ui.show_screen("credits", {"back": "settings"}), 48))
+	if not (OS.has_feature("web") or OS.has_feature("mobile")):  # Desktop and Steam: a way out besides Esc.
+		body.add_child(AppTheme.button("Quit game", "Ghost", func() -> void:
+			ui.confirm("Leave Salpakan Tactics?", "Quit", func() -> void: get_tree().quit()), 48))
 
 	_account = AppTheme.vbox(10)
 	_account.add_child(ProfileUi.eyebrow("Account"))

@@ -389,11 +389,19 @@ func _notification(what: int) -> void:
 		go_back()
 
 
+## Esc on a keyboard does what Android's back does (desktop, Steam and the browser): closes the top
+## dialog, goes back a screen, opens the match's menu; a text field that's being typed in keeps it.
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		go_back()
+
+
 ## Android's back button or gesture (project setting application/config/quit_on_go_back is off, so
 ## the app doesn't just close): skips a battle clip; else closes the top dialog, through its own
 ## Back, Close or Cancel button when it has one; else goes back a screen (Screen.go_back(): the
 ## screen's Back button, or what it does instead, like the match's Menu); else, at home, asks
-## before quitting. Returns what it did, for tests.
+## before quitting (not in the browser). Esc does the same. Returns what it did, for tests.
 func go_back() -> String:
 	if _cut_in.visible:
 		_cut_in.skip()
@@ -411,6 +419,8 @@ func go_back() -> String:
 	if open and open.visible and open.go_back():
 		return "screen:" + was
 	if current_name in HOME_SCREENS or open == null:
+		if OS.has_feature("web"):
+			return "home"  # A browser tab isn't quit from inside: stopping the engine would freeze it.
 		confirm("Leave Salpakan Tactics?", "Quit", func() -> void: get_tree().quit())
 		return "ask_quit"
 	home()

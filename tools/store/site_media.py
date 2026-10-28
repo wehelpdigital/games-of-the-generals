@@ -5,7 +5,7 @@ Sources (all renders of the game drawing itself, git-ignored under build/store_r
   site/arenas/*.png     SiteMediaShots --set=arenas: the board alone in each arena, 2560x1440
   site/tour/            SiteMediaShots --set=tour: frames of the camera turning over a few arenas
   video/desktop/frames  TrailerScene's take (tools/store/make_trailer.py), cut into short clips
-  store_kits/shared/video/trailer_1920x1080.mp4   the trailer itself
+  site_trailer.py      the website's two-minute trailer, cut from the renders above
 
     python tools/store/site_media.py [--site website] [--only images,arenas,tour,clips,trailer]
 
@@ -27,7 +27,6 @@ import compose as C  # noqa: E402
 ROOT = C.ROOT
 RENDERS = os.path.join(ROOT, "build", "store_renders")
 TAKE = os.path.join(RENDERS, "video", "desktop", "frames", "f%08d.jpg")
-TRAILER = os.path.join(C.KITS, "shared", "video", "trailer_1920x1080.mp4")
 FFMPEG = shutil.which("ffmpeg") or r"C:\ffmpeg\ffmpeg-2025\bin\ffmpeg.exe"
 FPS = 30
 
@@ -156,22 +155,10 @@ def clips(out):
         webp(Image.open(TAKE % first), os.path.join(out, f"{name}.webp"), 1280, 82)
 
 
-def trailer(out):
-    for h, crf, name in [(1080, 28, "trailer-1080.mp4"), (720, 27, "trailer-720.mp4")]:
-        path = os.path.join(out, name)
-        run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", TRAILER, "-vf",
-             f"scale=-2:{h}:flags=lanczos:in_range=pc:out_range=tv,format=yuv420p"] + x264(crf)
-            + ["-c:a", "aac", "-b:a", "160k", "-ac", "2", path])
-        report(path)
-    trailer_poster(out)
-
-
-def trailer_poster(out):
-    """The trailer's poster: the first clash (the Spy wins), its open middle left for the play button."""
-    frame = os.path.join(out, "trailer-poster.png")
-    run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-ss", "12", "-i", TRAILER, "-frames:v", "1", frame])
-    webp(Image.open(frame), os.path.join(out, "trailer.webp"), 1920, 84)
-    os.remove(frame)
+def trailer(site):
+    """The website's trailer: the long cut (site_trailer.py), about two minutes."""
+    import site_trailer
+    site_trailer.build(site, os.path.join(RENDERS, "video", "site_trailer"))
 
 
 def main():
@@ -191,7 +178,7 @@ def main():
     if "clips" in steps:
         clips(videos)
     if "trailer" in steps:
-        trailer(videos)
+        trailer(args.site)
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ extends SmokeTestBase
 ## (and the engine's third-party notices, Google Sans and every game-icons.net author).
 ##   godot --headless --path . res://tests/MusicThemesTest.tscn
 ## Needs the web repo beside this one (../games-of-the-generals-web) with the tracks published
-## (tools/publish_music.py).
+## (tools/publish_music.py), or `-- --web=<web repo>` for another checkout.
 
 const WEB_MUSIC := "../games-of-the-generals-web/public/play/music"
 const CACHE := "user://music_test"
@@ -23,6 +23,9 @@ var _served: Array[String] = []
 func _ready() -> void:
 	var saved := MusicThemes.saved()
 	_web_dir = ProjectSettings.globalize_path("res://").path_join(WEB_MUSIC).simplify_path()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--web="):
+			_web_dir = arg.trim_prefix("--web=").path_join("public/play/music").simplify_path()
 	MusicThemes.cache_dir = CACHE
 	MusicThemes.local_dir = ""  # Only the website and the cache count here, not the build folder.
 	MusicThemes.clear()
@@ -49,8 +52,9 @@ func _ready() -> void:
 
 func _catalog() -> void:
 	var ids := MusicThemes.ids()
-	check(ids[0] == MusicThemes.DEFAULT and MusicThemes.get_theme("no_such_theme")["id"] == "classic", "Classic comes first and is the fallback")
-	check(ids.size() >= 7, "Classic and at least six themes (%d)" % ids.size())
+	check(ids[0] == "classic" and MusicThemes.get_theme("no_such_theme")["id"] == "classic", "Classic comes first and is the fallback")
+	check(MusicThemes.DEFAULT == MusicThemes.SURPRISE and not ids.has(MusicThemes.SURPRISE), "Surprise me is the default, not a theme")
+	check(ids.size() >= 15, "Classic and at least fourteen themes (%d)" % ids.size())
 	var seen := {}
 	var bad: Array[String] = []
 	for id in ids:

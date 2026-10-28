@@ -94,12 +94,8 @@ func _ready() -> void:
 
 	body.add_child(ProfileUi.eyebrow("About"))
 	body.add_child(AppTheme.button("Credits", "Ghost", func() -> void: ui.show_screen("credits", {"back": "settings"}), 48))
-	var legal := AppTheme.hbox(10)  # The website's pages (also what the stores link to).
-	for page: Array in [["Privacy policy", "/privacy"], ["Terms of use", "/terms"]]:
-		var link := AppTheme.button(page[0], "Ghost", func() -> void: OS.shell_open(ApiManager.base_url + str(page[1])), 48)
-		link.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		legal.add_child(link)
-	body.add_child(legal)
+	for page: Array in [["Privacy policy", "/privacy"], ["Terms of use", "/terms"]]:  # The website's (the stores link them too).
+		body.add_child(AppTheme.button(page[0], "Ghost", func() -> void: OS.shell_open(ApiManager.base_url + str(page[1])), 48))
 	_support = AppTheme.button("Contact support", "Ghost", func() -> void:
 		OS.shell_open("mailto:%s?subject=%s" % [str(ServerConfig.get_value("support_email", "")), "Salpakan Tactics! help".uri_encode()]), 48)
 	body.add_child(_support)

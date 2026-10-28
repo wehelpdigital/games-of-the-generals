@@ -105,7 +105,8 @@ func _ready() -> void:
 	var final_b: Dictionary = (await _as_b(HTTPClient.METHOD_GET, "/api/games/%d" % match_id)).data["match"]
 	check(final_b["status"] == "finished" and final_b["end_reason"] == "resignation", "B sees the finished match")
 	var board_res := await ApiManager.leaderboard("monthly")
-	check(board_res.ok and board_res.data["data"].size() >= 2, "both players on the monthly leaderboard")
+	var ranked: Array = (board_res.data.get("data", []) as Array).map(func(row: Dictionary) -> String: return str(row.get("username", "")))
+	check(board_res.ok and not ranked.has(ApiManager.user["username"]), "the monthly leaderboard answers, without the test players (example.test accounts)")
 	finish()
 
 

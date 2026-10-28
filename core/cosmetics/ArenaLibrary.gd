@@ -801,6 +801,16 @@ const ARENAS := {
 		"ground": {"pattern": 2, "a": Color("8cc060"), "b": Color("7ab052"), "c": Color("f6a0c0"), "scale": 0.6},
 		"particles": "",
 	},
+	"canoe_beach": {
+		"name": "Canoe Beach", "rarity": "legendary", "collection": "world_ghana",
+		"desc": "A fishing beach: long dugout canoes painted in bold bands drawn up on the sand and riding the surf, nets heaped with orange floats, coconut palms, clay ovens smoking fish under a tin roof, cocoa trees and racks of beans drying in the sun, little painted houses and the ocean rolling in.",
+		"swatch": [Color("f0dcb0"), Color("3aa8c8"), Color("d8342a")],
+		"sky": [Color("3a98d8"), Color("eef6ff"), Color("f0e8d8")], "ambient": Color("f8f4ec"), "ambient_energy": 0.66,
+		"light": Color("fff4e0"), "light_energy": 0.26,
+		"fog": Color("eef2f0"), "fog_range": Vector2(80.0, 230.0),
+		"ground": {"pattern": 5, "a": Color("f0dcb0"), "b": Color("e6d0a2"), "scale": 0.5},
+		"particles": "",
+	},
 }
 
 

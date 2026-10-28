@@ -336,6 +336,12 @@ const STYLES := {
 		"swatch": [Color("fbfaf4"), Color("b08a50"), Color("2a6a4a")]},
 	"topper_king_protea": {"name": "King Protea", "rarity": "rare", "kind": "object", "collection": "world_south_africa", "desc": "A huge king protea in a terracotta pot, its crown of pointed pink bracts round a pale silky cone, nodding on a leafy stem.",
 		"swatch": [Color("e8507a"), Color("f8e8e0"), Color("6a8a5a")]},
+	"topper_painted_canoe": {"name": "Painted Canoe", "rarity": "epic", "kind": "object", "collection": "world_ghana", "desc": "A dugout fishing canoe painted in bands of gold, red and white with diamonds along its sides, rocking in the surf by a palm, a paddle and a net hung out to dry.",
+		"swatch": [Color("8a5a34"), Color("f6c020"), Color("d8342a")]},
+	"topper_cocoa_tree": {"name": "Cocoa Tree", "rarity": "rare", "kind": "object", "collection": "world_ghana", "desc": "A little cocoa tree with glossy leaves and big ridged pods in gold, orange and maroon growing straight from its trunk, beans drying on a mat at its foot.",
+		"swatch": [Color("2f7a3a"), Color("f2b420"), Color("8a2a3a")]},
+	"topper_gourd_xylophone": {"name": "Gourd Xylophone", "rarity": "rare", "kind": "object", "collection": "world_ghana", "desc": "A wooden xylophone with a gourd hanging under every key, its two mallets bouncing up and down the keys.",
+		"swatch": [Color("c8843a"), Color("d8a848"), Color("8a5a2a")]},
 }
 
 const MAX_SLOTS := 9

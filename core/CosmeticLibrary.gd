@@ -783,6 +783,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("1e4a38")],
 		"sky_top": Color("3a8ad8"), "sky_horizon": Color("f0f4ff"), "ambient": Color("f6f4f2"),
 	},
+	"board_canoe_paint": {
+		"name": "Canoe Paint", "rarity": "epic", "collection": "world_ghana", "desc": "Squares painted like the sides of fishing canoes in bold bands of colour, with rows of diamonds, a ringed circle, a zigzag or rolling waves.",
+		"swatch": [Color("f6c020"), Color("d8342a"), Color("2a5ac8"), Color("1e8a4a")],
+		"frame": Color("8a5a34"), "bed": Color("2a1c14"), "tile_a": Color("fbf4e2"), "tile_b": Color("5ab0d8"),
+		"divider": Color("f2b420"), "glow": 0.0, "tile_pattern": "canoe_paint", "tile_shine": 0.3,
+		"pattern_colors": [Color("d8342a"), Color("2a5ac8"), Color("f6c020"), Color("1e8a4a"), Color("fbfaf4")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("5a3a22")],
+		"sky_top": Color("3a98d8"), "sky_horizon": Color("eef6ff"), "ambient": Color("f6f4f0"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1325,6 +1334,12 @@ const TERRITORIES := {
 		"swatch": [Color("f070a0"), Color("a8d040"), Color("2ab8c0")],
 		"tile_a": Color("8aa8c8"), "tile_b": Color("86a4c4"), "pattern": "painted_houses",
 		"pattern_colors": [Color("f070a0"), Color("a8d040"), Color("2ab8c0"), Color("f6c830"), Color("9a6ad8")],
+	},
+	"territory_cocoa_grove": {
+		"name": "Cocoa Grove", "rarity": "rare", "collection": "world_ghana", "desc": "Ridged cocoa pods in gold, orange and maroon among glossy leaves, with little white flowers, on deep green.",
+		"swatch": [Color("1e5a34"), Color("f2b420"), Color("8a2a3a")],
+		"tile_a": Color("1e5a34"), "tile_b": Color("1c5632"), "pattern": "cocoa_grove",
+		"pattern_colors": [Color("f2b420"), Color("f07a1a"), Color("8a2a3a"), Color("3a8a42"), Color("6a4a2a")],
 	},
 }
 
@@ -2067,6 +2082,14 @@ const PIECE_SKINS := {
 			"pattern": "aloe_spots", "pattern_colors": [Color("f2f6f0"), Color("5a8a7a")]},
 		"black": {"body": Color("3a5a4a"), "base": Color("c8386a"), "ink": Color("f2f6f0"), "label": Color("ffffff"), "label_outline": Color("1a2a22"), "shine": 0.7,
 			"pattern": "aloe_spots", "pattern_colors": [Color("f6a080"), Color("2a4a3a")]},
+	},
+	"pieces_strip_weave": {
+		"name": "Strip Weave", "rarity": "epic", "collection": "world_ghana", "desc": "Narrow woven strips sewn side by side, running through blocks of stripes, bars, steps and checks of our own: gold with green and black, or teal with gold and coral.",
+		"swatch": [Color("f2b420"), Color("1e6a3a"), Color("1a7a7a")],
+		"white": {"body": Color("f2b420"), "base": Color("1e6a3a"), "ink": Color("241810"), "label": Color("241810"), "label_outline": Color("ffffff"), "shine": 0.6,
+			"pattern": "strip_weave", "pattern_colors": [Color("1e6a3a"), Color("241810")]},
+		"black": {"body": Color("1a6a6a"), "base": Color("f2b420"), "ink": Color("fcf6e8"), "label": Color("ffffff"), "label_outline": Color("102a2a"), "shine": 0.6,
+			"pattern": "strip_weave", "pattern_colors": [Color("f2b420"), Color("e8604a")]},
 	},
 }
 

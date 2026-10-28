@@ -47,7 +47,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye", "protea_pink"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye", "protea_pink", "highlife"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -55,7 +55,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye", "protea_pink"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold", "indigo_dye", "protea_pink", "highlife"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -2309,6 +2309,42 @@ const THEMES := {
 			"tint_top": Color("c8386a"), "tint_top_a": 0.26, "tint_bottom": Color("fdf6f0"),
 			"tint_bottom_a": 0.72, "accent": Color("2e6e52"), "accent2": Color("f2b030"),
 			"card": Color("fdf6f0"),
+		},
+	},
+	"highlife": {
+		"name": "Highlife",
+		"blurb": "Ocean teal, cocoa brown and gold.",
+		"desc": "Ocean teal and cocoa brown with golden yellow, coral and cream like a painted canoe, chunky rounded buttons and a warm, soft-edged retro display face.",
+		"rarity": "legendary", "collection": "world_ghana", "swatch": [Color("1a7a7a"), Color("fcf6e8"), Color("f2b420")],
+		"colors": {
+			"ink": Color("241810"), "paper": Color("fcf6e8"), "surface": Color("ffffff"), "muted": Color("54463a"),
+			"line": Color("241810"), "outline": Color("241810"), "yellow": Color("f2b420"), "red": Color("b8341e"),
+			"silver": Color("e4dccc"), "focus": Color("1a7a7a"), "glow": Color("fcf6e8"), "title": Color("fcf6e8"),
+			"title_outline": Color("6a3a1e"), "page": Color("f4ecd8"),
+		},
+		"buttons": {
+			"Primary": [Color("1a7a7a"), Color("ffffff")], "Secondary": [Color("7a4a24"), Color("ffffff")],
+			"Accent": [Color("f2b420"), Color("241810")], "Success": [Color("2a7a3a"), Color("ffffff")],
+			"Danger": [Color("9a2418"), Color("ffffff")], "Ghost": [Color("fcf6e8"), Color("241810")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "caprasimo/Caprasimo-Regular.ttf", "scale": 0.86},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "candy", "button_radius": 12, "button_border": 3, "button_line": Color("241810"), "lip": 6,
+			"text_outline": 0, "card_radius": 16, "card_border": 3, "card_shadow": [0.4, Vector2(0, 7), 3],
+			"shadow_color": Color("6a3a1e"), "row_radius": 12, "row_border": 2, "row_line": Color("ecdcc4"),
+			"bar_radius": 12, "bar_border": 3, "field_radius": 12, "field_border": 2, "pill_radius": 999,
+			"pill_border": 2, "tip_radius": 12, "title_outline": 12, "title_shadow": [0.5, 5], "title_shadow_color": Color("f2b420"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "hex", "plate_fill": Color("1a7a7a"), "plate_line": Color("f2b420")},
+		"dashboard": {
+			"label": "Highlife", "deco": "confetti",
+			"tint_top": Color("1a7a7a"), "tint_top_a": 0.26, "tint_bottom": Color("fcf6e8"),
+			"tint_bottom_a": 0.72, "accent": Color("7a4a24"), "accent2": Color("f2b420"),
+			"card": Color("fcf6e8"),
 		},
 	},
 }

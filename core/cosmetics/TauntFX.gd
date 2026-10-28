@@ -245,6 +245,8 @@ const STYLES := {
 		"swatch": [Color("e0602a"), Color("2a2628"), Color("e89a2a")]},
 	"stadium_horn": {"name": "Stadium Horn", "rarity": "rare", "collection": "world_south_africa", "desc": "A long plastic stadium horn lands on their side and lets out a mighty blast, sending rings of sound and confetti everywhere. BWAAA!",
 		"swatch": [Color("f6d020"), Color("2aa860"), Color("ffffff")]},
+	"cocoa_crack": {"name": "Cocoa Crack", "rarity": "rare", "collection": "world_ghana", "desc": "A big golden cocoa pod thumps down on their side and cracks open, the two halves rocking apart to show white pulp, and beans bounce everywhere. CRACK!",
+		"swatch": [Color("f2b420"), Color("fbf6ea"), Color("6a3a22")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -335,6 +337,7 @@ const WORDS := {
 	"ostrich_egg": ["PEEP!", Color("fff0b0")],
 	"jollof_splat": ["SPLAT!", Color("ffb050")],
 	"stadium_horn": ["BWAAA!", Color("f6d020")],
+	"cocoa_crack": ["CRACK!", Color("f2b420")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -536,6 +539,7 @@ func _land() -> void:
 		"ostrich_egg": _splat_ostrich_egg()
 		"jollof_splat": _splat_jollof()
 		"stadium_horn": _splat_stadium_horn()
+		"cocoa_crack": _splat_cocoa()
 		"gumboot_toss": _splat_gumboot()
 		"sausage_sizzle": _splat_sizzle()
 		"coconut_crack": _splat_coconut()
@@ -2324,6 +2328,13 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_part(root, _box(Vector3(0.38, 0.04, 0.18)), Color("4a4448"), Vector3(0.04, -0.2, 0.0), Vector3.ZERO, Vector3.ONE, 1.08, 0.3)
 			_part(root, _torus(0.095, 0.115), Color("3a3640"), Vector3(-0.06, 0.32, 0.0), Vector3.ZERO, Vector3(1.0, 1.0, 0.9), 0.0, 0.6)
 			_part(root, _sphere(0.08), Color("6a5040"), Vector3(0.19, -0.13, 0.0), Vector3.ZERO, Vector3(0.8, 0.6, 1.1), 0.0, 0.2)
+		"cocoa_crack":
+			# A big ridged cocoa pod.
+			_part(root, _sphere(0.15), Color("f2b420"), Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 1.0, 1.9), 1.06, 0.5)
+			for k in 6:
+				var ang := TAU * k / 6.0
+				_part(root, _capsule(0.018, 0.5), Color("d88a1a"), Vector3(cos(ang) * 0.135, sin(ang) * 0.135, 0.0), Vector3(PI / 2.0, 0.0, 0.0), Vector3.ONE, 0.0, 0.4)
+			_part(root, _cyl(0.025, 0.035, 0.08), Color("5a7a3a"), Vector3(0.0, 0.0, -0.3), Vector3(PI / 2.0, 0.0, 0.0), Vector3.ONE, 1.1, 0.3)
 		"stadium_horn":
 			# A long plastic horn: a slim mouthpiece tube flaring out into a wide bell.
 			_part(root, _cyl(0.035, 0.05, 0.5), Color("f6d020"), Vector3(0.0, 0.0, -0.1), Vector3(PI / 2.0, 0.0, 0.0), Vector3.ONE, 1.1, 0.5)
@@ -4261,3 +4272,48 @@ func _splat_stadium_horn() -> void:
 			if is_inside_tree():
 				_ripple(target_local + bell + Vector3(0.0, 0.05, 0.0), Color(1.0, 0.95, 0.5, 0.8), 0.0, 1.2)
 				_particles(target_local + bell + Vector3(0.0, 0.35, 0.0), 10, _confetti_mesh(), [Color("f6d020"), Color("2aa860"), Color("e8343a"), Color("2a6ad8"), Color("ffffff")], Vector2(1.2, 2.2), {"spin": 500.0, "spread": 60.0, "lifetime": 1.0}))
+
+
+## Cocoa pod: it lands, cracks along its length and the two halves rock apart showing white pulp and
+## beans, more beans bouncing out.
+func _splat_cocoa() -> void:
+	var at := target_local + Vector3(0.0, 0.2, 0.0)
+	_proj.position = at
+	_proj.basis = Basis(Vector3.UP, _rng.randf() * TAU)
+	_keep.append(_proj)
+	var squash := create_tween()
+	squash.tween_property(_proj, "scale", Vector3(1.6, 1.1, 1.6), 0.06)
+	squash.tween_property(_proj, "scale", Vector3.ONE * 1.4, 0.08)
+	squash.tween_callback(func() -> void:
+		if is_instance_valid(_proj):
+			_proj.visible = false)
+	var spin := _proj.rotation.y
+	for side: float in [-1.0, 1.0]:
+		var half := Node3D.new()
+		half.position = at
+		half.rotation.y = spin
+		add_child(half)
+		_keep.append(half)
+		var shell := SphereMesh.new()
+		shell.radius = 0.15
+		shell.height = 0.3
+		shell.radial_segments = 16
+		shell.rings = 8
+		shell.is_hemisphere = true
+		var cup := Node3D.new()
+		cup.rotation.z = side * PI * 0.5
+		half.add_child(cup)
+		_part(cup, shell, Color("f2b420"), Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 1.0, 1.9), 1.07, 0.4)
+		_part(cup, _cyl(0.14, 0.14, 0.02), Color("fbf6ea"), Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 1.0, 1.9), 0.0, 0.3)
+		for k in 5:
+			_part(cup, _sphere(0.035), Color("6a3a22"), Vector3(0.0, 0.015, -0.2 + k * 0.1), Vector3.ZERO, Vector3(1.0, 0.6, 1.4), 1.1, 0.4)
+		half.scale = Vector3.ONE * 0.01
+		var open := create_tween()
+		open.tween_interval(0.14)
+		open.tween_property(half, "scale", Vector3.ONE * 1.4, 0.06)
+		open.tween_property(half, "position", at + Basis(Vector3.UP, spin) * Vector3(side * 0.24, -0.04, 0.0), 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		open.parallel().tween_property(cup, "rotation:z", side * PI * 0.62, 0.25)
+		for k in 3:
+			open.tween_property(cup, "rotation:z", side * (PI * 0.5 + (0.18 if k % 2 == 0 else -0.08)), 0.18).set_trans(Tween.TRANS_SINE)
+	_particles(target_local + Vector3(0.0, 0.25, 0.0), 16, _sphere(0.03), [Color("6a3a22"), Color("8a4a2a"), Color("4a2a18")], Vector2(1.0, 2.2), {"spread": 75.0, "lifetime": 1.0})
+	_dots(Color("fbf6ea"), 10, 0.34, Vector2(0.014, 0.024))

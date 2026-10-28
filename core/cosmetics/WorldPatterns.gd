@@ -10,10 +10,10 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork", "wattle_gum", "hot_springs", "island_blooms", "zellige_star", "kanga_print", "adire_squares", "protea_tiles"]
+	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork", "wattle_gum", "hot_springs", "island_blooms", "zellige_star", "kanga_print", "adire_squares", "protea_tiles", "canoe_paint"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
-	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda", "palm_fronds", "fern_fronds", "island_print", "mint_roses", "acacia_dusk", "wax_print", "painted_houses"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch", "red_sand", "opal", "kiwifruit", "turtle_shell", "mosaic_glaze", "zebra", "aso_oke", "aloe_spots"]
+	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda", "palm_fronds", "fern_fronds", "island_print", "mint_roses", "acacia_dusk", "wax_print", "painted_houses", "cocoa_grove"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch", "red_sand", "opal", "kiwifruit", "turtle_shell", "mosaic_glaze", "zebra", "aso_oke", "aloe_spots", "strip_weave"]
 const HALF: Array = []
 
 
@@ -2134,3 +2134,91 @@ static func _px_aloe_spots(u: float, v: float, _x: int, _y: int) -> int:
 		return L._px(1, 1.0 + 0.1 * (0.12 - absf(rv - 0.5)) * 8.0)
 	var mottle := L._fbm(u, v, 6, 3, 23)
 	return L._px(L._aa(0, 2, clampf((mottle - 0.55) * 4.0, 0.0, 0.6)), 0.94 + 0.12 * mottle)
+
+
+# --- Ghana ----------------------------------------------------------------------------------------
+
+# Canoe paint: tiles painted like the sides of fishing canoes, in bold bands of colour with rows of
+# diamonds, a big ringed circle, a zigzag or rolling waves.
+static func _tile_canoe_paint(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var n := cx + cy * 2
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	s += F.rect(0, 10, 128, 16, 0, c[1], 1.6) + F.rect(0, 102, 128, 16, 0, c[2], 1.6)
+	s += F.rect(0, 28, 128, 6, 0, c[7]) + F.rect(0, 94, 128, 6, 0, c[7])
+	match n % 4:
+		0:
+			for k in 5:
+				var x := 13.0 + k * 25.5
+				s += F.path(F.poly([Vector2(x, 44), Vector2(x + 11, 64), Vector2(x, 84), Vector2(x - 11, 64)]), c[3] if k % 2 == 0 else c[1], 1.6)
+				s += F.circle(Vector2(x, 64), 3.0, c[7])
+		1:
+			for k in 4:
+				s += F.circle(Vector2(64, 64), 28.0 - k * 7.0, [c[1], c[7], c[3], c[2]][k], 1.6)
+			for side: float in [-1.0, 1.0]:
+				s += F.rect(64 + side * 40 - 8, 56, 16, 16, 3, c[4], 1.4)
+		2:
+			var d := "M0 64"
+			for k in 9:
+				d += " L%s %s" % [F.f(8.0 + k * 15.0), F.f(46.0 if k % 2 == 0 else 82.0)]
+			s += F.line(d, c[6], 12.0) + F.line(d, c[3], 7.0)
+			for k in 4:
+				s += F.circle(Vector2(23 + k * 30, 54 + (k % 2) * 20), 4.0, c[4], 1.2)
+		3:
+			for row in 2:
+				var y := 52.0 + row * 24.0
+				var d := "M0 %s" % F.f(y)
+				for k in 4:
+					d += " q16 -14 32 0" if k % 2 == 0 else " q16 14 32 0"
+				s += F.line(d, c[6], 9.0) + F.line(d, [c[4], c[3]][row], 5.0)
+	return s
+
+
+# Cocoa grove: ridged cocoa pods in gold, orange and maroon among glossy leaves, with little white
+# flowers, on deep green.
+static func _svg_cocoa_grove(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(4, 47, 0.9):
+		var leaf := F.path("M0 0 C 10 -12, 34 -12, 46 0 C 34 12, 10 12, 0 0 Z", c[4], 1.6) + F.line("M4 0 L42 0", c[0], 1.4)
+		s += L._place(leaf, p[0], p[1], 46, float(p[2]) * 360.0)
+	var pods := [c[1], c[2], c[3]]
+	for p: Array in L._scatter(3, 13, 0.8):
+		var col: String = pods[int(float(p[2]) * 30.0) % 3]
+		var pod := F.ellipse(Vector2.ZERO, Vector2(13, 24), col, 2.0)
+		for k in 3:
+			pod += F.line("M%s -20 C %s -8, %s 8, %s 20" % [F.f(-6.0 + k * 6.0), F.f(-8.0 + k * 8.0), F.f(-8.0 + k * 8.0), F.f(-6.0 + k * 6.0)], c[6], 1.4, "stroke-opacity=\"0.45\"")
+		pod += F.ellipse(Vector2(-5, -8), Vector2(3, 7), c[7], 0.0, 0.0, "fill-opacity=\"0.4\"")
+		pod += F.rect(-2.5, -30, 5, 8, 2, c[5], 1.2)
+		s += L._place(pod, p[0], p[1], 32, -30.0 + float(p[2]) * 60.0)
+	for p: Array in L._scatter(5, 3, 0.95):
+		var flower := ""
+		for k in 5:
+			flower += F.circle(L._polar(Vector2.ZERO, 3.2, k * 72.0), 2.2, c[7])
+		s += L._place(flower + F.circle(Vector2.ZERO, 1.6, c[2]), p[0], p[1], 6, 0.0)
+	return s
+
+
+# Strip weave: narrow woven strips sewn side by side, each running through blocks of our own: plain
+# warp stripes, bars, little steps and checks, the blocks staggered from strip to strip.
+static func _px_strip_weave(u: float, v: float, _x: int, _y: int) -> int:
+	var strips := 6.0
+	var su := fposmod(u * strips, 1.0)
+	var strip := int(u * strips)
+	if su < 0.025 or su > 0.975:
+		return L._px(6, 0.85)
+	var blocks := 6.0
+	var bv := fposmod(v * blocks + strip * 0.5, 1.0)
+	var block := int(v * blocks + strip * 0.5)
+	var kind := (block + strip * 2) % 4
+	match kind:
+		0:
+			return L._px(1 if fposmod(su * 7.0, 1.0) < 0.4 else 0, 0.98)
+		1:
+			var bar := fposmod(bv * 5.0, 1.0) < 0.5
+			return L._px(2 if bar else 0, 1.0)
+		2:
+			var step := absf(su - 0.5) * 2.0
+			var tri := fposmod(bv * 2.0, 1.0)
+			return L._px(1 if step < tri else 2, 1.0)
+		_:
+			var check := (int(su * 4.0) + int(bv * 4.0)) % 2 == 0
+			return L._px(0 if check else 1, 1.02)

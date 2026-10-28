@@ -42,6 +42,7 @@ const RECIPES := {
 	"safari_camp": "_safari_camp",
 	"market_street": "_market_street",
 	"winelands_farm": "_winelands_farm",
+	"canoe_beach": "_canoe_beach",
 }
 
 
@@ -5434,3 +5435,141 @@ static func _winelands_farm(a: Arena3D) -> void:
 		var h := a._rng.randf_range(22.0, 34.0)
 		a._put(peaks[k % 3], a._cyl(0.0, a._rng.randf_range(16.0, 22.0), h, 6), at + Vector3(0, GROUND_Y + h * 0.5, 0), a._rng.randf() * TAU, Vector3(1.3, 1.0, 0.8))
 	far_hills(a, [a._toon("wf_far_a", Color("9ab0c8"), 0.0), a._toon("wf_far_b", Color("8aa0b8"), 0.0)], 8, 82.0, 95.0, 4.0, 7.0, true)
+
+
+## The side outline of a fishing canoe (XY, x along its length, `l` long): a flat run of keel that
+## sweeps up into a tall pointed prow and stern.
+static func canoe_outline(l: float, h: float) -> PackedVector2Array:
+	var hl := l * 0.5
+	return PackedVector2Array([Vector2(-hl * 0.84, 0.0), Vector2(hl * 0.84, 0.0), Vector2(hl, h * 0.45), Vector2(hl * 1.12, h * 1.45), Vector2(hl * 0.96, h),
+		Vector2(-hl * 0.96, h), Vector2(-hl * 1.12, h * 1.45), Vector2(-hl, h * 0.45)])
+
+
+## A painted fishing canoe at `at` along `yaw`: a long dugout with swept-up ends, a tarred bottom and
+## bold bands of paint along each side, seats across it and a rolled net with orange floats.
+static func painted_canoe(a: Arena3D, at: Vector3, yaw: float, s: float, keys: Dictionary, paint: Array) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var l := 10.0 * s
+	var h := 1.2 * s
+	var beam := 1.5 * s
+	a._put(keys["hull"], a._slab(canoe_outline(l, h), beam, 0.06), base, yaw)
+	a._put(keys["tar"], a._box(Vector3(l * 0.86, 0.34 * s, beam + 0.05)), base + turn * Vector3(0, 0.17 * s, 0), yaw)
+	for side: float in [-1.0, 1.0]:
+		var z := side * (beam * 0.5 + 0.02)
+		a._put(paint[0], a._box(Vector3(l * 0.9, 0.24 * s, 0.05)), base + turn * Vector3(0, 0.95 * s, z), yaw)
+		a._put(paint[1], a._box(Vector3(l * 0.88, 0.18 * s, 0.05)), base + turn * Vector3(0, 0.62 * s, z), yaw)
+		for k in 6:
+			a._put(paint[2], a._box(Vector3(0.36, 0.36, 0.06) * s), base + turn * Vector3(-l * 0.32 + k * l * 0.13, 0.62 * s, z * 1.01), yaw, Vector3.ONE, Vector3(0, 0, PI / 4.0))
+		a._put(paint[0], a._box(Vector3(0.5, 0.5, 0.06) * s), base + turn * Vector3(l * 0.4, 0.8 * s, z * 1.02), yaw, Vector3.ONE, Vector3(0, 0, PI / 4.0))
+	a._put(keys["inside"], a._box(Vector3(l * 0.86, 0.06, beam - 0.3 * s)), base + turn * Vector3(0, h + 0.01, 0), yaw)
+	for k in 3:
+		a._put(keys["hull"], a._box(Vector3(0.3 * s, 0.12 * s, beam)), base + turn * Vector3(-l * 0.25 + k * l * 0.25, h + 0.05, 0), yaw)
+	a._put(keys["net"], a._capsule(0.4 * s, 1.8 * s), base + turn * Vector3(l * 0.12, h + 0.25 * s, 0), yaw, Vector3.ONE, Vector3(0, 0, PI / 2.0))
+	for k in 4:
+		a._put(keys["float"], a._bead(0.16 * s), base + turn * Vector3(l * 0.12 - 0.6 * s + k * 0.4 * s, h + 0.62 * s, 0.1 * s))
+
+
+## A round clay fish-smoking oven with trays of fish stacked on top and smoke curling up.
+static func smoke_oven(a: Arena3D, at: Vector3, keys: Dictionary) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(keys["clay"], a._cyl(1.25, 1.35, 1.1, 12), base + Vector3(0, 0.55, 0))
+	a._put(keys["shade"], a._box(Vector3(0.8, 0.5, 0.2)), base + Vector3(0, 0.3, 1.25))
+	for k in 3:
+		a._put(keys["tray"], a._box(Vector3(2.4, 0.12, 2.4)), base + Vector3(0, 1.16 + k * 0.22, 0), k * 0.1)
+	for k in 6:
+		var ang := TAU * k / 6.0
+		a._put(keys["fish"], a._capsule(0.12, 0.6), base + Vector3(cos(ang) * 0.6, 1.8, sin(ang) * 0.6), -ang, Vector3(1.0, 1.0, 0.6), Vector3(0, 0, PI / 2.0))
+	for k in 4:
+		a._put(keys["smoke"], a._bead(0.45 - k * 0.06), base + Vector3(sin(k * 1.7) * 0.4, 2.4 + k * 0.7, cos(k * 1.3) * 0.3))
+
+
+## A cocoa tree: a short trunk under a dense glossy crown, big ridged pods growing straight from the
+## trunk and boughs in gold, orange and maroon.
+static func cocoa_tree(a: Arena3D, at: Vector3, s: float, bark: String, crowns: Array, pods: Array) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(bark, a._tube([base, base + Vector3(0.2, 1.4, 0.1) * s, base + Vector3(0.0, 2.6, 0.0) * s], 0.22 * s, 6, 0.7), Vector3.ZERO)
+	for k in 3:
+		var ang := TAU * k / 3.0 + a._rng.randf()
+		a._put(crowns[k % crowns.size()], ball(), base + Vector3(cos(ang) * 0.9, 3.2 + (k % 2) * 0.4, sin(ang) * 0.9) * s, ang, Vector3(1.6, 1.2, 1.5) * s)
+	for k in 6:
+		var ang := TAU * k / 6.0
+		a._put(pods[k % pods.size()], a._bead(0.22 * s), base + Vector3(cos(ang) * 0.24, 0.8 + (k % 3) * 0.45, sin(ang) * 0.24) * s, ang, Vector3(0.9, 1.7, 0.9))
+
+
+# --- Canoe Beach (Ghana) --------------------------------------------------------------------------
+
+static func _canoe_beach(a: Arena3D) -> void:
+	# A fishing beach: long dugout canoes painted in bold bands drawn up on the sand and riding the
+	# surf, nets heaped with orange floats, coconut palms, round clay ovens smoking fish under a shade
+	# roof, cocoa trees and racks of cocoa beans drying in the sun, little painted houses, and the
+	# Atlantic rolling in with more canoes out on the water.
+	var keys := {"hull": a._toon("cb_hull", Color("8a5a34"), 0.05), "tar": a._toon("cb_tar", Color("2a2220"), 0.03),
+		"inside": a._toon("cb_inside", Color("5a3a22"), 0.0), "net": a._toon("cb_net", Color("2a6a5a"), 0.04),
+		"float": a._toon("cb_float", Color("f07a1a"), 0.02), "clay": a._toon("cb_clay", Color("b8603a"), 0.05),
+		"shade": a._toon("cb_shade", Color("2a1c18"), 0.0), "tray": a._toon("cb_tray", Color("c8a060"), 0.03),
+		"fish": a._toon("cb_fish", Color("a8783a"), 0.02), "smoke": a._toon("cb_smoke", Color("d8d4d0"), 0.0)}
+	var red := a._toon("cb_red", Color("d8342a"), 0.0)
+	var gold := a._toon("cb_gold", Color("f6c020"), 0.0)
+	var green := a._toon("cb_green", Color("1e8a4a"), 0.0)
+	var blue := a._toon("cb_blue", Color("2a5ac8"), 0.0)
+	var white := a._toon("cb_white", Color("fbfaf4"), 0.0)
+	var paints := [[gold, red, white], [blue, gold, red], [red, white, green], [green, gold, blue], [white, blue, gold]]
+	# The sea behind the beach, its surf, and canoes on the sand and out on the water.
+	a._put(a._toon("cb_shallow", Color("3aa8c8"), 0.0), a._box(Vector3(260.0, 0.08, 30.0)), Vector3(0, GROUND_Y + 0.04, -42.0))
+	a._put(a._toon("cb_deep", Color("1f6aa8"), 0.0), a._box(Vector3(260.0, 0.07, 110.0)), Vector3(0, GROUND_Y + 0.025, -112.0))
+	var foam := a._toon("cb_foam", Color("f4fbff"), 0.0)
+	for k in 30:
+		var x := -64.0 + k * 4.4 + a._rng.randf_range(-1.0, 1.0)
+		a._put(foam, a._box(Vector3(3.8, 0.1, 0.6)), Vector3(x, GROUND_Y + 0.07, -27.4 + sin(x * 0.3) * 0.5), a._rng.randf_range(-0.12, 0.12))
+		a._put(foam, a._box(Vector3(3.0, 0.1, 0.5)), Vector3(x + 2.0, GROUND_Y + 0.07, -36.0 + sin(x * 0.2) * 1.0), a._rng.randf_range(-0.2, 0.2))
+	var n := 0
+	for spot: Array in [[Vector3(-14.0, 0, -18.0), 0.25, 1.0], [Vector3(-3.5, 0, -21.0), -0.15, 1.05], [Vector3(8.0, 0, -19.0), 0.2, 1.0], [Vector3(18.0, 0, -16.5), -0.35, 0.95],
+			[Vector3(-22.0, 0, -11.0), 1.2, 0.9], [Vector3(-12.0, 0, -44.0), 0.1, 0.9], [Vector3(14.0, 0, -52.0), -0.2, 0.9], [Vector3(-34.0, 0, -60.0), 0.3, 0.8]]:
+		painted_canoe(a, spot[0], spot[1], spot[2], keys, paints[n % paints.size()])
+		n += 1
+	# Coconut palms along the beach.
+	var trunk := a._toon("cb_trunk", Color("a8805a"), 0.04)
+	var frond := a._toon("cb_frond", Color("3aa04a"), 0.04)
+	var nut := a._toon("cb_nut", Color("6a4a2a"), 0.03)
+	for at: Vector3 in [Vector3(-26.0, 0, -18.0), Vector3(-10.0, 0, -26.0), Vector3(3.0, 0, -25.0), Vector3(25.0, 0, -22.0), Vector3(-31.0, 0, 6.0), Vector3(31.0, 0, 4.0), Vector3(14.0, 0, -26.5)]:
+		a._palm(at, a._rng.randf_range(7.0, 8.5), trunk, frond, nut)
+	# Fish-smoking ovens under a shade roof on the right.
+	for at: Vector3 in [Vector3(20.0, 0, -4.0), Vector3(24.0, 0, -8.0)]:
+		smoke_oven(a, at, keys)
+	var post := a._toon("cb_post", Color("6a4a2a"), 0.03)
+	var tin := a._toon("cb_tin", Color("a8a8a4"), 0.05)
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			a._put(post, a._cyl(0.1, 0.12, 3.6, 5), Vector3(22.0 + sx * 3.6, GROUND_Y + 1.8, -6.0 + sz * 3.6))
+	a._put(tin, a._box(Vector3(8.4, 0.16, 8.4)), Vector3(22.0, GROUND_Y + 3.65, -6.0), 0.0, Vector3.ONE, Vector3(0.12, 0, 0))
+	# Cocoa trees and racks of beans drying on the left.
+	var bark := a._toon("cb_bark", Color("6a4a34"), 0.04)
+	var crowns := [a._toon("cb_leaf_a", Color("2f7a3a"), 0.05), a._toon("cb_leaf_b", Color("3a8a42"), 0.05), a._toon("cb_leaf_new", Color("a8583a"), 0.05)]
+	var pods := [a._toon("cb_pod_gold", Color("f2b420"), 0.03), a._toon("cb_pod_orange", Color("f07a1a"), 0.03), a._toon("cb_pod_maroon", Color("8a2a3a"), 0.03)]
+	for at: Vector3 in [Vector3(-27.0, 0, -6.0), Vector3(-30.0, 0, -12.0), Vector3(-24.0, 0, 13.0), Vector3(-33.0, 0, 0.0)]:
+		cocoa_tree(a, at, a._rng.randf_range(1.3, 1.6), bark, crowns, pods)
+	var mat := a._toon("cb_mat", Color("d8b878"), 0.03)
+	var beans := a._toon("cb_beans", Color("6a3a22"), 0.0)
+	for at: Vector3 in [Vector3(-19.0, 0, -4.0), Vector3(-19.5, 0, 3.5)]:
+		if not a._off_tables(at, 0.6):
+			continue
+		for sx: float in [-1.0, 1.0]:
+			for sz: float in [-1.0, 1.0]:
+				a._put(post, a._cyl(0.08, 0.08, 1.0, 4), at + Vector3(sx * 1.8, GROUND_Y + 0.5, sz * 0.9))
+		a._put(mat, a._box(Vector3(4.2, 0.12, 2.2)), at + Vector3(0, GROUND_Y + 1.05, 0))
+		a._put(beans, a._box(Vector3(3.8, 0.1, 1.8)), at + Vector3(0, GROUND_Y + 1.15, 0))
+		for k in 3:
+			a._put(beans, a._bead(0.4), at + Vector3(-1.2 + k * 1.2, GROUND_Y + 1.2, 0), 0.0, Vector3(1.0, 0.4, 0.8))
+	# Little painted houses with tin roofs behind the trees on both sides.
+	var walls := [a._toon("cb_wall_blue", Color("5ab0d8"), 0.06), a._toon("cb_wall_pink", Color("f09aa0"), 0.06), a._toon("cb_wall_yellow", Color("f6d070"), 0.06)]
+	for k in 6:
+		var side := -1.0 if k < 3 else 1.0
+		var at := Vector3(side * (34.0 + (k % 3) * 2.0), 0, -16.0 + (k % 3) * 11.0)
+		var h := 3.2
+		a._put(walls[k % 3], a._box(Vector3(5.0, h, 6.0)), at + Vector3(0, GROUND_Y + h * 0.5, 0))
+		a._put(tin, roof(2.9, 3.4, [[2.9, 1.2]]), at + Vector3(0, GROUND_Y + h, 0), PI / 2.0)
+		a._put(keys["shade"], a._box(Vector3(0.12, 2.0, 1.1)), at + Vector3(-side * 2.52, GROUND_Y + 1.0, 0.0))
+	var far := [a._toon("cb_head_a", Color("4a8a4a"), 0.0), a._toon("cb_head_b", Color("5a9a52"), 0.0)]
+	a._put(far[0], ball(), Vector3(90.0, GROUND_Y - 2.0, -120.0), 0.4, Vector3(50.0, 12.0, 20.0))
+	a._put(far[1], ball(), Vector3(-110.0, GROUND_Y - 2.0, -130.0), 1.2, Vector3(40.0, 9.0, 16.0))

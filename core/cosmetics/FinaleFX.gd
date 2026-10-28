@@ -268,6 +268,9 @@ const STYLES := {
 	"finale_penguin_march": {"name": "Penguin March", "rarity": "epic", "collection": "world_south_africa", "act": "penguin_march",
 		"desc": "A line of little penguins waddles out across the board in front of your pieces, stops to flap and hop with them, then belly-slides away in a splash.",
 		"swatch": [Color("1e1c22"), Color("fbfaf6"), Color("f08aa0"), Color("3a90c8")]},
+	"finale_highlife_jam": {"name": "Highlife Jam", "rarity": "epic", "collection": "world_ghana", "act": "highlife_jam",
+		"desc": "A guitar, a trumpet, a pair of conga drums and a beaded gourd shaker pop up just past your pieces and play a bouncy highlife tune, notes flying, while the pieces dance.",
+		"swatch": [Color("c8843a"), Color("f2c040"), Color("1a7a7a"), Color("d8342a")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -3318,3 +3321,54 @@ func _act_penguin_march() -> void:
 	for piece: Piece3D in _pieces:
 		_hop(piece, 1.15 + absf(piece.position.x) * 0.02, 0.35)
 	_rain("petal", 26, [Color("f070a0"), Color("f6c0d0"), Color("fbfaf6")], 2.2, 0.16, false, -0.7)
+
+
+func _act_highlife_jam() -> void:
+	# A little band of instruments pops up just past the army and plays: a guitar strumming, a
+	# trumpet tooting, conga drums bouncing and a beaded shaker rattling, notes bursting out of each;
+	# the pieces dance and hop.
+	var b := _back
+	var gold := "f2c040"
+	var band := [
+		[PropKit.pt("c8843a", ShapeKit.sphere(0.22, 0.12, 16), Vector3(0, -0.12, 0), Vector3(PI / 2.0, 0, 0), 0.014),
+			PropKit.pt("c8843a", ShapeKit.sphere(0.17, 0.11, 14), Vector3(0, 0.18, 0), Vector3(PI / 2.0, 0, 0), 0.014),
+			PropKit.pt("2a1810", ShapeKit.cylinder(0.07, 0.07, 0.03, 14), Vector3(0, 0.02, 0.05), Vector3(PI / 2.0, 0, 0), 0.0),
+			PropKit.pt("5a3420", ShapeKit.box(Vector3(0.07, 0.6, 0.04), 0.01, 0.004), Vector3(0, 0.55, 0.02), Vector3.ZERO, 0.01),
+			PropKit.pt("5a3420", ShapeKit.box(Vector3(0.1, 0.14, 0.04), 0.02, 0.004), Vector3(0, 0.9, 0.02), Vector3.ZERO, 0.01)],
+		[PropKit.pt(gold, ShapeKit.cylinder(0.03, 0.03, 0.6, 10), Vector3(0, 0, 0), Vector3(0, 0, PI / 2.0), 0.01),
+			PropKit.pt(gold, ShapeKit.cylinder(0.04, 0.16, 0.24, 16), Vector3(0.38, 0, 0), Vector3(0, 0, -PI / 2.0), 0.012),
+			PropKit.pt(gold, ShapeKit.cylinder(0.025, 0.025, 0.3, 8), Vector3(-0.05, -0.1, 0), Vector3(0, 0, PI / 2.0), 0.008),
+			PropKit.pt(gold, ShapeKit.cylinder(0.02, 0.02, 0.12, 8), Vector3(-0.08, 0.08, 0), Vector3.ZERO, 0.008),
+			PropKit.pt(gold, ShapeKit.cylinder(0.02, 0.02, 0.12, 8), Vector3(-0.02, 0.08, 0), Vector3.ZERO, 0.008),
+			PropKit.pt(gold, ShapeKit.cylinder(0.02, 0.02, 0.12, 8), Vector3(0.04, 0.08, 0), Vector3.ZERO, 0.008)],
+		[PropKit.pt("a8582a", ShapeKit.lathe(PackedVector2Array([Vector2(0.0, -0.35), Vector2(0.12, -0.35), Vector2(0.17, -0.05), Vector2(0.15, 0.3), Vector2(0.0, 0.3)]), 16), Vector3(-0.17, 0, 0), Vector3.ZERO, 0.014),
+			PropKit.pt("f0dcb0", ShapeKit.cylinder(0.16, 0.16, 0.02, 16), Vector3(-0.17, 0.31, 0), Vector3.ZERO, 0.01),
+			PropKit.pt("d8342a", ShapeKit.torus(0.13, 0.17, 16, 4), Vector3(-0.17, 0.0, 0), Vector3.ZERO, 0.0),
+			PropKit.pt("8a4a24", ShapeKit.lathe(PackedVector2Array([Vector2(0.0, -0.3), Vector2(0.11, -0.3), Vector2(0.15, -0.05), Vector2(0.13, 0.25), Vector2(0.0, 0.25)]), 16), Vector3(0.16, -0.05, 0), Vector3.ZERO, 0.014),
+			PropKit.pt("f0dcb0", ShapeKit.cylinder(0.14, 0.14, 0.02, 16), Vector3(0.16, 0.21, 0), Vector3.ZERO, 0.01),
+			PropKit.pt("1a7a7a", ShapeKit.torus(0.11, 0.15, 16, 4), Vector3(0.16, -0.05, 0), Vector3.ZERO, 0.0)],
+		[PropKit.pt("d8a848", ShapeKit.sphere(0.2, 0.24, 16), Vector3.ZERO, Vector3.ZERO, 0.014),
+			PropKit.pt("d8a848", ShapeKit.cylinder(0.05, 0.07, 0.24, 10), Vector3(0, 0.22, 0), Vector3.ZERO, 0.012)],
+	]
+	for k in 12:
+		var ang := TAU * k / 12.0
+		(band[3] as Array).append(PropKit.pt(["d8342a", "1a7a7a", "fbfaf4"][k % 3], ShapeKit.sphere(0.03, -1.0, 6), Vector3(cos(ang) * 0.2, (k % 2) * 0.08 - 0.04, sin(ang) * 0.2), Vector3.ZERO, 0.004))
+	for k in band.size():
+		var node := _prop("finale_highlife_%d" % k, band[k])
+		var at := _center + Vector3(-2.7 + k * 1.8, 0.65, -1.9 * b)
+		node.position = at
+		_face(node)
+		node.rotation.z = [0.5, 0.15, 0.0, 0.0][k]
+		_grow(node, 0.1 + k * 0.1, 0.3, Vector3.ONE * 1.15)
+		var bop := _tween()
+		bop.tween_interval(0.5 + k * 0.1)
+		for n in 6:
+			bop.tween_property(node, "position:y", at.y + 0.18, 0.15).set_trans(Tween.TRANS_SINE)
+			bop.tween_property(node, "position:y", at.y, 0.15).set_trans(Tween.TRANS_SINE)
+		for n in 3:
+			_after(0.6 + n * 0.6 + k * 0.15, func() -> void:
+				_burst("note", node.position + Vector3(0, 0.4, 0), 4, [Color("f2c040"), Color("fbfaf4"), Color("1a7a7a"), Color("d8342a")], 1.3, 0.5, 1.1, 0.24, 55.0))
+	for piece: Piece3D in _pieces:
+		_sway(piece, 0.5 + absf(piece.position.x) * 0.03, 3, 0.5, 0.2, 0.08)
+		_hop(piece, 2.0 + absf(piece.position.x) * 0.02, 0.35)
+	_rain("square", 30, [Color("f2c040"), Color("1a7a7a"), Color("d8342a"), Color("fbfaf4")], 2.2, 0.12, false, -0.9)

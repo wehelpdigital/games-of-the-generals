@@ -275,6 +275,9 @@ const STYLES := {
 	"ambience_meerkat_watch": {"name": "Meerkat Watch", "rarity": "epic", "collection": "world_south_africa",
 		"desc": "Meerkats pop up out of their burrows round your half, stand tall on watch and look about, then duck back down, while protea petals drift by.",
 		"swatch": [Color("c8a070"), Color("4a3428"), Color("e8d0a8"), Color("f070a0")]},
+	"ambience_guinea_fowl": {"name": "Guinea Fowl Run", "rarity": "epic", "collection": "world_ghana",
+		"desc": "Speckled guinea fowl scurry round the edge of your half in quick little runs, their blue heads bobbing, while cocoa blossom drifts by.",
+		"swatch": [Color("3a3a44"), Color("fbfaf4"), Color("a8c8e8"), Color("d83a2a")]},
 }
 
 
@@ -553,6 +556,8 @@ func _ready() -> void:
 			_danfo_dash()
 		"ambience_meerkat_watch":
 			_meerkat_watch()
+		"ambience_guinea_fowl":
+			_guinea_fowl()
 		"ambience_kiwi_trot":
 			_kiwi_trot()
 		"ambience_kangaroo_hop":
@@ -4194,3 +4199,50 @@ func _tick_meerkat(actor: Dictionary, t: float, _delta: float) -> void:
 	node.position.y = float(actor["base"]) - 0.75 * (1.0 - up)
 	node.visible = up > 0.02
 	node.rotation.y = float(actor["face"]) + 0.6 * sin(t * 0.9 + ph) * up
+
+
+## Guinea Fowl Run: speckled guinea fowl scurry round the rim of your half in quick little runs,
+## heads bobbing, while cocoa blossom drifts by.
+func _guinea_fowl() -> void:
+	for i in 4:
+		var parts := [
+			PropKit.pt("3a3a44", ShapeKit.sphere(0.12, 0.16, 14), Vector3(0, 0.17, 0.02), Vector3(0.25, 0, 0), 0.01),
+			PropKit.pt("3a3a44", ShapeKit.sphere(0.08, 0.1, 10), Vector3(0, 0.19, 0.12), Vector3(0.6, 0, 0), 0.008),
+			PropKit.pt("2a2a32", ShapeKit.cylinder(0.025, 0.03, 0.08, 6), Vector3(0, 0.26, -0.09), Vector3(-0.5, 0, 0), 0.006),
+			PropKit.pt("a8c8e8", ShapeKit.sphere(0.035, 0.04, 10), Vector3(0, 0.3, -0.12), Vector3.ZERO, 0.006),
+			PropKit.pt("c8a060", ShapeKit.cone(0.015, 0.045, 6), Vector3(0, 0.34, -0.115), Vector3(0.3, 0, 0), 0.004),
+			PropKit.pt("e8c890", ShapeKit.cone(0.012, 0.03, 6), Vector3(0, 0.29, -0.16), Vector3(-PI / 2.0, 0, 0), 0.003),
+			PropKit.pt("d83a2a", ShapeKit.sphere(0.012, 0.022, 6), Vector3(0, 0.27, -0.14), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.007, -1.0, 6), Vector3(0.025, 0.31, -0.135), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.007, -1.0, 6), Vector3(-0.025, 0.31, -0.135), Vector3.ZERO, 0.0),
+		]
+		for k in 22:
+			var ang := k * 2.399
+			var y := 0.11 + _bit(k) * 0.12
+			var r := sqrt(maxf(0.0, 1.0 - pow((y - 0.17) / 0.085, 2.0))) * 0.118
+			parts.append(PropKit.pt("fbfaf4", ShapeKit.sphere(0.009, -1.0, 4), Vector3(cos(ang) * r, y, 0.02 + sin(ang) * r * 1.05), Vector3.ZERO, 0.0))
+		for side: float in [-1.0, 1.0]:
+			parts.append(PropKit.pt("8a8a90", ShapeKit.cylinder(0.008, 0.008, 0.1, 5), Vector3(side * 0.035, 0.05, 0.0), Vector3.ZERO, 0.004))
+			parts.append(PropKit.pt("8a8a90", ShapeKit.box(Vector3(0.03, 0.008, 0.04), 0.004, 0.001), Vector3(side * 0.035, 0.004, -0.015), Vector3.ZERO, 0.003))
+		var node := PropKit.model("run_guinea_fowl", parts)
+		_actor(node, _tick_fowl, {"speed": 0.42, "offset": 0.9 - i * 0.55, "phase": i * 1.7})
+	var blossom := _fall("dot", false, 18, 0.09, [Color("fbfaf4"), Color("f6e0e8"), Color("f2b420")], 0.35, Vector3(0.4, 0.0, 0.0), 0.0)
+	blossom.position.y = 4.0
+
+
+## A cheap repeatable 0..1 hash for scattering little dots on actors.
+static func _bit(k: int) -> float:
+	return fposmod(sin(k * 12.9898) * 43758.5453, 1.0)
+
+
+func _tick_fowl(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var ph: float = actor["phase"]
+	# Quick runs with little stops.
+	var walk := t * float(actor["speed"]) - 0.35 * maxf(0.0, sin(t * 0.9 + ph))
+	var length := _rim_length()
+	var along := fposmod(walk + float(actor["offset"]), length + 2.0) - 1.0
+	_place_on_rim(node, along, true, t * 16.0)
+	if node.visible:  # Off the rim it keeps its last scale; don't keep growing it.
+		node.scale = node.scale * (3.0 / PEOPLE_SCALE)
+	node.rotation.x = -0.15 * absf(sin(t * 8.0 + ph))

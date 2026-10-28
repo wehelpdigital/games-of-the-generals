@@ -242,6 +242,9 @@ const BOARDS := {
 	"fb_world_south_africa": {"name": "Cape Sunshine", "theme": "world_south_africa",
 		"arena": "winelands_farm", "board": "board_protea_tiles", "territory": "territory_painted_houses", "chip": "pieces_aloe_spots", "shape": "shape_cloud", "icons": "safari", "aura": "aura_busy_bees", "glow": "glow_meadow", "trail": "trail_flower_path", "kill": "kill_confetti", "ambience": "ambience_meerkat_watch",
 		"toppers": ["topper_penguin_rock", "topper_gable_farmhouse", "topper_king_protea"]},
+	"fb_world_ghana": {"name": "Beach Highlife", "theme": "world_ghana",
+		"arena": "canoe_beach", "board": "board_canoe_paint", "territory": "territory_cocoa_grove", "chip": "pieces_strip_weave", "shape": "shape_seashell", "icons": "music", "aura": "aura_music", "glow": "glow_rolling_surf", "trail": "trail_puddle_splash", "kill": "kill_confetti", "ambience": "ambience_guinea_fowl",
+		"toppers": ["topper_painted_canoe", "topper_cocoa_tree", "topper_gourd_xylophone"]},
 }
 
 

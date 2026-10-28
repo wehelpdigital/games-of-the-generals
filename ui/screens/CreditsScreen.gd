@@ -38,11 +38,11 @@ const SECTIONS := [
 		"Roboto Medium (the Continue with Google button), from Google Fonts under the SIL Open Font Licence 1.1.",
 		"Interface theme fonts: Abril Fatface, Agbalumo, Alfa Slab One, Almendra, Amarante, Architects Daughter, "
 			+ "Bangers, Barlow, Berkshire Swash, Bevan, Bitter, Black Ops One, Bodoni Moda, Bowlby One SC, Bungee, "
-			+ "Chonburi, Cinzel, Comfortaa, Creepster, Exo 2, Fraunces, Galindo, Gochi Hand, Grandstander, Grenze, Gugi, "
-			+ "Kaushan Script, Kavoon, Limelight, Lora, Ma Shan Zheng, Manrope, Marhey, Oleo Script, Orbitron, Original "
-			+ "Surfer, Pacifico, Patua One, Phudu, Pixelify Sans, Rammetto One, Reggae One, Righteous, Ruslan Display, "
-			+ "Sansita Swashed, Share Tech Mono, Shrikhand, Sniglet, Spicy Rice, Uncial Antiqua, Yatra One and Yeseva One, "
-			+ "from Google Fonts under the SIL Open Font Licence 1.1.",
+			+ "Caprasimo, Chonburi, Cinzel, Comfortaa, Creepster, Exo 2, Fraunces, Galindo, Gochi Hand, Grandstander, "
+			+ "Grenze, Gugi, Kaushan Script, Kavoon, Limelight, Lora, Ma Shan Zheng, Manrope, Marhey, Oleo Script, "
+			+ "Orbitron, Original Surfer, Pacifico, Patua One, Phudu, Pixelify Sans, Rammetto One, Reggae One, Righteous, "
+			+ "Ruslan Display, Sansita Swashed, Share Tech Mono, Shrikhand, Sniglet, Spicy Rice, Uncial Antiqua, Yatra One "
+			+ "and Yeseva One, from Google Fonts under the SIL Open Font Licence 1.1.",
 	]],
 	["Trademarks", [
 		"Google and the Google \"G\" logo are trademarks of Google LLC, shown on the Continue with Google "

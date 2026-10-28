@@ -46,7 +46,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -54,7 +54,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -2164,6 +2164,42 @@ const THEMES := {
 			"tint_top": Color("13808e"), "tint_top_a": 0.28, "tint_bottom": Color("fbfaf2"),
 			"tint_bottom_a": 0.72, "accent": Color("e8507a"), "accent2": Color("f6c84a"),
 			"card": Color("fbfaf2"),
+		},
+	},
+	"zellige": {
+		"name": "Zellige",
+		"blurb": "Glazed green, cobalt and saffron tiles.",
+		"desc": "Glazed zellige green and cobalt with saffron, terracotta and warm plaster cream, cut-corner buttons like mosaic pieces, star-shaped badges and a graceful, curving display face.",
+		"rarity": "legendary", "collection": "world_morocco", "swatch": [Color("1a7a62"), Color("fbf5ea"), Color("2a4aa8")],
+		"colors": {
+			"ink": Color("1c2430"), "paper": Color("fbf5ea"), "surface": Color("ffffff"), "muted": Color("4e5560"),
+			"line": Color("1c2430"), "outline": Color("1c2430"), "yellow": Color("f2b830"), "red": Color("b0322a"),
+			"silver": Color("e2dcd2"), "focus": Color("1a7a62"), "glow": Color("fbf5ea"), "title": Color("fbf5ea"),
+			"title_outline": Color("14584a"), "page": Color("f4ebdd"),
+		},
+		"buttons": {
+			"Primary": [Color("1a7a62"), Color("ffffff")], "Secondary": [Color("2a4aa8"), Color("ffffff")],
+			"Accent": [Color("f2b830"), Color("1c2430")], "Success": [Color("2a7a3a"), Color("ffffff")],
+			"Danger": [Color("9a2a22"), Color("ffffff")], "Ghost": [Color("fbf5ea"), Color("1c2430")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "yesevaone/YesevaOne-Regular.ttf", "scale": 0.86},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "chamfer", "button_radius": 10, "button_border": 2, "button_line": Color("1c2430"), "lip": 5,
+			"text_outline": 0, "card_radius": 14, "card_border": 3, "card_shadow": [0.35, Vector2(0, 6), 2],
+			"shadow_color": Color("14584a"), "chamfer": true, "row_radius": 10, "row_border": 2, "row_line": Color("e8ddca"),
+			"bar_radius": 10, "bar_border": 2, "field_radius": 10, "field_border": 2, "pill_radius": 999, "pill_border": 2,
+			"tip_radius": 10, "title_outline": 12, "title_shadow": [0.5, 5], "title_shadow_color": Color("c8643a"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "burst", "plate_fill": Color("1a7a62"), "plate_line": Color("f2b830"), "corners": "chamfer"},
+		"dashboard": {
+			"label": "Zellige", "deco": "lanterns",
+			"tint_top": Color("1a7a62"), "tint_top_a": 0.26, "tint_bottom": Color("fbf5ea"),
+			"tint_bottom_a": 0.72, "accent": Color("2a4aa8"), "accent2": Color("f2b830"),
+			"card": Color("fbf5ea"),
 		},
 	},
 }

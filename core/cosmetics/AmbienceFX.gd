@@ -263,6 +263,9 @@ const STYLES := {
 	"ambience_sea_turtles": {"name": "Sea Turtles", "rarity": "epic", "collection": "world_polynesia",
 		"desc": "Green sea turtles paddle slowly round the edge of your half, rising and dipping as they swim, while bubbles drift up through the warm light.",
 		"swatch": [Color("4a8a5a"), Color("c8a060"), Color("38d0c8"), Color("e8fcff")]},
+	"ambience_market_donkeys": {"name": "Market Donkeys", "rarity": "epic", "collection": "world_morocco",
+		"desc": "Two little donkeys plod round the edge of your half under striped saddle cloths, their baskets piled with oranges and mint, while rose petals drift down.",
+		"swatch": [Color("8a8490"), Color("c83a2a"), Color("f08a2a"), Color("f06a9a")]},
 }
 
 
@@ -533,6 +536,8 @@ func _ready() -> void:
 			_bazaar_lamps()
 		"ambience_sea_turtles":
 			_sea_turtles()
+		"ambience_market_donkeys":
+			_market_donkeys()
 		"ambience_kiwi_trot":
 			_kiwi_trot()
 		"ambience_kangaroo_hop":
@@ -3978,3 +3983,58 @@ func _tick_turtle(actor: Dictionary, t: float, _delta: float) -> void:
 		node.scale = node.scale * (2.6 / PEOPLE_SCALE)
 	node.position.y += 0.06 + 0.05 * sin(t * 1.6 + ph)
 	node.rotation.z = 0.12 * sin(t * 1.6 + ph)
+
+
+## Market Donkeys: two little grey donkeys plod round the rim of your half under striped saddle
+## cloths, baskets of oranges and mint either side, while rose petals drift down.
+func _market_donkeys() -> void:
+	for i in 2:
+		var coat := "8a8490" if i == 0 else "a8968a"
+		var parts := [
+			PropKit.pt(coat, ShapeKit.capsule(0.075, 0.27, 12), Vector3(0, 0.23, 0.02), Vector3(PI / 2.0, 0, 0), 0.01),
+			PropKit.pt("ece8e0", ShapeKit.sphere(0.06, 0.07, 10), Vector3(0, 0.19, 0.02), Vector3.ZERO, 0.0),
+			PropKit.pt(coat, ShapeKit.capsule(0.042, 0.16, 10), Vector3(0, 0.3, -0.11), Vector3(-0.75, 0, 0), 0.01),
+			PropKit.pt(coat, ShapeKit.capsule(0.042, 0.15, 10), Vector3(0, 0.335, -0.2), Vector3(-1.85, 0, 0), 0.01),
+			PropKit.pt("ece8e0", ShapeKit.sphere(0.038, 0.042, 10), Vector3(0, 0.3, -0.255), Vector3.ZERO, 0.006),
+			PropKit.pt("2a2428", ShapeKit.sphere(0.008, -1.0, 6), Vector3(0.016, 0.3, -0.29), Vector3.ZERO, 0.0),
+			PropKit.pt("2a2428", ShapeKit.sphere(0.008, -1.0, 6), Vector3(-0.016, 0.3, -0.29), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.009, -1.0, 6), Vector3(0.036, 0.36, -0.205), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.009, -1.0, 6), Vector3(-0.036, 0.36, -0.205), Vector3.ZERO, 0.0),
+			PropKit.pt("3a3034", ShapeKit.box(Vector3(0.02, 0.05, 0.16), 0.008, 0.003), Vector3(0, 0.36, -0.1), Vector3(-0.75, 0, 0), 0.005),
+			PropKit.pt(coat, ShapeKit.cylinder(0.008, 0.008, 0.12, 5), Vector3(0, 0.22, 0.2), Vector3(0.5, 0, 0), 0.004),
+			PropKit.pt("3a3034", ShapeKit.sphere(0.018, 0.04, 6), Vector3(0, 0.17, 0.235), Vector3.ZERO, 0.004),
+		]
+		for side: float in [-1.0, 1.0]:
+			parts.append(PropKit.pt(coat, ShapeKit.capsule(0.016, 0.11, 8), Vector3(side * 0.03, 0.42, -0.17), Vector3(0.35, 0, side * 0.35), 0.006))
+			parts.append(PropKit.pt("3a3034", ShapeKit.sphere(0.012, 0.03, 6), Vector3(side * 0.045, 0.47, -0.155), Vector3(0.35, 0, side * 0.35), 0.0))
+		for k in 4:
+			var at := Vector3((k % 2 - 0.5) * 0.09, 0.08, (k / 2 - 0.5) * 0.2 + 0.02)
+			parts.append(PropKit.pt(coat, ShapeKit.cylinder(0.017, 0.014, 0.17, 6), at, Vector3.ZERO, 0.006))
+			parts.append(PropKit.pt("2a2428", ShapeKit.cylinder(0.016, 0.018, 0.025, 6), at + Vector3(0, -0.075, 0), Vector3.ZERO, 0.004))
+		# A striped saddle cloth and two baskets heaped with oranges and mint.
+		var stripes := ["c83a2a", "f0b830", "1f8a6a", "c83a2a", "f0b830"]
+		for k in stripes.size():
+			parts.append(PropKit.pt(stripes[k], ShapeKit.box(Vector3(0.2, 0.012, 0.035), 0.004, 0.002), Vector3(0, 0.304, -0.05 + k * 0.035), Vector3(0, 0, 0), 0.004 if k == 0 or k == stripes.size() - 1 else 0.0))
+		for side: float in [-1.0, 1.0]:
+			parts.append(PropKit.pt("c8a060", ShapeKit.cylinder(0.05, 0.04, 0.09, 12), Vector3(side * 0.11, 0.24, 0.03), Vector3.ZERO, 0.008))
+			parts.append(PropKit.pt("a8803a", ShapeKit.torus(0.044, 0.054, 12, 3), Vector3(side * 0.11, 0.285, 0.03), Vector3.ZERO, 0.0))
+			for k in 4:
+				var ang := TAU * k / 4.0
+				var fill := "f08a2a" if side < 0.0 else "3aa040"
+				parts.append(PropKit.pt(fill, ShapeKit.sphere(0.022, -1.0, 8), Vector3(side * 0.11 + cos(ang) * 0.022, 0.295, 0.03 + sin(ang) * 0.022), Vector3.ZERO, 0.004))
+		var node := PropKit.model("plod_donkey_%d" % i, parts)
+		_actor(node, _tick_donkey, {"speed": 0.22, "offset": 3.1 - i * 0.9, "phase": i * 1.1})
+	var petals := _fall("petal", false, 22, 0.17, [Color("f06a9a"), Color("f8a8c0"), Color("d83a5a")], 0.4, Vector3(0.4, 0.0, 0.0), 200.0)
+	petals.position.y = 4.0
+
+
+func _tick_donkey(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var ph: float = actor["phase"]
+	var walk := t * float(actor["speed"]) - 0.3 * maxf(0.0, sin(t * 0.5 + ph))
+	var length := _rim_length()
+	var along := fposmod(walk + float(actor["offset"]), length + 2.0) - 1.0
+	_place_on_rim(node, along, true, t * 6.0)
+	if node.visible:  # Off the rim it keeps its last scale; don't keep growing it.
+		node.scale = node.scale * (2.3 / PEOPLE_SCALE)
+	node.rotation.x = 0.04 * sin(t * 6.0 + ph)

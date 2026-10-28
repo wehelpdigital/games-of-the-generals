@@ -38,6 +38,7 @@ const RECIPES := {
 	"outback_station": "_outback_station",
 	"geyser_valley": "_geyser_valley",
 	"island_lagoon": "_island_lagoon",
+	"riad_courtyard": "_riad_courtyard",
 }
 
 
@@ -4623,3 +4624,295 @@ static func _island_lagoon(a: Arena3D) -> void:
 		var r: float = spike[2]
 		a._put(green[int(h) % 2], a._cyl(r * 0.18, r, h, 9), isle + spike[0] + Vector3(0, GROUND_Y + h * 0.5, 0), a._rng.randf() * TAU)
 	far_hills(a, [a._toon("il_far_a", Color("5a9a8a"), 0.0), a._toon("il_far_b", Color("6aa898"), 0.0)], 6, 160.0, 175.0, 6.0, 10.0, true)
+
+
+## A horseshoe arch outline (XY, base on y 0): straight jambs and a round head that swells out past
+## them, `w` wide at the foot and `h` tall.
+static func horseshoe_arch(w: float, h: float, segs := 14) -> PackedVector2Array:
+	var r := w * 0.5 / cos(deg_to_rad(30.0))
+	var yc := h - r
+	var out := PackedVector2Array([Vector2(-w * 0.5, 0.0), Vector2(w * 0.5, 0.0)])
+	for k in segs + 1:
+		var ang := deg_to_rad(-30.0 + 240.0 * k / segs)
+		out.append(Vector2(cos(ang) * r, yc + sin(ang) * r))
+	return out
+
+
+## A date palm: a straight rough trunk ringed with old leaf bases, a crown of stiff feathery fronds
+## that rise and arch over, and orange bunches of dates hanging under them.
+static func date_palm(a: Arena3D, at: Vector3, h: float, trunk: String, stub: String, frond: String, dates: String) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var lean := Vector3(a._rng.randf_range(-0.12, 0.12), 0, a._rng.randf_range(-0.12, 0.12)) * h
+	var top := base + Vector3(0, h, 0) + lean
+	a._put(trunk, a._tube([base, base.lerp(top, 0.5) + lean * 0.1, top], 0.34, 7, 0.8), Vector3.ZERO)
+	for k in int(h / 0.9):
+		var t := (k + 0.5) / int(h / 0.9)
+		if t > 0.15:
+			a._put(stub, a._cyl(0.36 - t * 0.06, 0.4 - t * 0.06, 0.16, 7), base.lerp(top, t), a._rng.randf() * TAU)
+	var leaf := PackedVector2Array([Vector2(0.0, -0.08)])
+	for k in 4:
+		var x := 0.45 + k * 0.72
+		var w := 0.42 * sin(PI * minf((x + 0.2) / 3.2, 1.0)) * (1.0 if k % 2 == 0 else 0.6)
+		leaf.append(Vector2(x, -w))
+	leaf.append(Vector2(3.15, 0.0))
+	for k in range(3, -1, -1):
+		var x := 0.45 + k * 0.72
+		var w := 0.42 * sin(PI * minf((x + 0.2) / 3.2, 1.0)) * (1.0 if k % 2 == 0 else 0.6)
+		leaf.append(Vector2(x, w))
+	leaf.append(Vector2(0.0, 0.08))
+	var blade := a._slab(leaf, 0.06, 0.0)
+	var flat := Basis(Vector3.RIGHT, PI / 2.0)
+	for k in 11:
+		var yaw := TAU * k / 11.0 + a._rng.randf() * 0.2
+		var rise := 0.55 if k % 3 == 0 else (0.15 if k % 3 == 1 else -0.25)
+		var turn := Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, rise) * flat
+		a._append(frond, blade, Transform3D(turn, top + Vector3(0, 0.15, 0)))
+	for k in 3:
+		var ang := TAU * k / 3.0 + 0.4
+		var hang := top + Vector3(cos(ang) * 0.5, -0.55, sin(ang) * 0.5)
+		a._put(dates, a._cyl(0.32, 0.12, 0.8, 7), hang)
+		a._put(dates, a._bead(0.3), hang + Vector3(0, -0.4, 0), 0.0, Vector3(1.0, 0.7, 1.0))
+
+
+## A wing of a riad facing along `yaw`: two storeys of rose-ochre plaster with a band of zellige
+## stars along the foot, horseshoe-arched doorways in carved plaster frames, upstairs windows behind
+## wooden lattice screens, a carved cedar frieze and a green glazed-tile eave along the top.
+static func riad_wing(a: Arena3D, at: Vector3, yaw: float, length: float, keys: Dictionary) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var h := 6.0
+	var d := 4.0
+	var front := d * 0.5
+	a._put(keys["wall"], a._box(Vector3(length, h, d)), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw)
+	a._put(keys["green"], a._box(Vector3(length, 1.2, 0.08)), a._at(at, hf, hs, Vector3(0, 0.6, front + 0.03)), yaw)
+	a._put(keys["cream"], a._box(Vector3(length, 0.14, 0.12)), a._at(at, hf, hs, Vector3(0, 1.26, front + 0.04)), yaw)
+	var tile := a._box(Vector3(0.4, 0.4, 0.08))
+	var stars := int(length / 1.1)
+	for k in stars:
+		var x := -length * 0.5 + (k + 0.5) * length / stars
+		for turn: float in [0.0, PI / 4.0]:
+			a._put(keys["cream"] if k % 2 == 0 else keys["cobalt"], tile, a._at(at, hf, hs, Vector3(x, 0.6, front + 0.08)), yaw, Vector3.ONE, Vector3(0, 0, turn))
+	var doors := maxi(2, int(length / 7.0))
+	for k in doors:
+		var x := -length * 0.5 + (k + 0.5) * length / doors
+		a._put(keys["cream"], a._slab(horseshoe_arch(2.5, 3.6, 10), 0.12, 0.0), a._at(at, hf, hs, Vector3(x, 0.0, front + 0.06)), yaw)
+		a._put(keys["door_a"] if k % 2 == 0 else keys["shade"], a._slab(horseshoe_arch(1.9, 3.15, 10), 0.16, 0.0), a._at(at, hf, hs, Vector3(x, 0.0, front + 0.08)), yaw)
+		for side: float in [-1.0, 1.0]:
+			var wx := x + side * length / doors * 0.3
+			a._put(keys["cream"], a._slab(horseshoe_arch(1.3, 1.8, 8), 0.1, 0.0), a._at(at, hf, hs, Vector3(wx, 3.4, front + 0.04)), yaw)
+			a._put(keys["wood"], a._slab(horseshoe_arch(1.0, 1.55, 8), 0.14, 0.0), a._at(at, hf, hs, Vector3(wx, 3.45, front + 0.06)), yaw)
+			for bar in 3:
+				a._put(keys["cream"], a._box(Vector3(0.06, 1.1, 0.06)), a._at(at, hf, hs, Vector3(wx - 0.25 + bar * 0.25, 4.0, front + 0.16)), yaw)
+				a._put(keys["cream"], a._box(Vector3(0.9, 0.06, 0.06)), a._at(at, hf, hs, Vector3(wx, 3.65 + bar * 0.3, front + 0.16)), yaw)
+	a._put(keys["wood"], a._box(Vector3(length, 0.45, 0.14)), a._at(at, hf, hs, Vector3(0, h - 0.75, front + 0.06)), yaw)
+	for k in int(length / 0.7):
+		a._put(keys["wood_dark"], a._box(Vector3(0.14, 0.34, 0.1)), a._at(at, hf, hs, Vector3(-length * 0.5 + (k + 0.5) * 0.7, h - 0.75, front + 0.15)), yaw)
+	# The green tile eave sloping out over the courtyard, its rows of tiles in two greens.
+	a._put(keys["green"], a._box(Vector3(length + 0.3, 0.22, 1.8)), a._at(at, hf, hs, Vector3(0, h - 0.15, front + 0.55)), yaw, Vector3.ONE, Vector3(0.38, 0, 0))
+	for row in 3:
+		a._put(keys["green_dark"], a._box(Vector3(length + 0.32, 0.08, 0.12)), a._at(at, hf, hs, Vector3(0, h - 0.02 - row * 0.2, front + 0.2 + row * 0.5)), yaw, Vector3.ONE, Vector3(0.38, 0, 0))
+
+
+## A kasbah house of rose-red earth facing along `yaw`: a block with a narrower upper storey, small
+## white-framed windows, a band of carved triangles under stepped merlons and a horseshoe door.
+static func kasbah_house(a: Arena3D, at: Vector3, yaw: float, w: float, h: float, keys: Dictionary, wall: String) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var d := 4.0
+	var front := d * 0.5
+	a._put(wall, a._box(Vector3(w, h, d)), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw)
+	var top_w := w * 0.6
+	var top_h := h * 0.45
+	a._put(wall, a._box(Vector3(top_w, top_h, d * 0.7)), a._at(at, hf, hs, Vector3(w * 0.18, h + top_h * 0.5, -0.3)), yaw)
+	for tier: Array in [[w, h, front, 0.0], [top_w, h + top_h, front - 0.3 - d * 0.15, w * 0.18]]:
+		var tw: float = tier[0]
+		var ty: float = tier[1]
+		var tz: float = tier[2]
+		var tx: float = tier[3]
+		var count := int(tw / 0.9)
+		for k in count:
+			var x := tx - tw * 0.5 + (k + 0.5) * tw / count
+			a._put(wall, a._box(Vector3(0.45, 0.45, 0.45)), a._at(at, hf, hs, Vector3(x, ty + 0.22, tz - 0.22)), yaw)
+			a._put(wall, a._cyl(0.0, 0.32, 0.3, 4), a._at(at, hf, hs, Vector3(x, ty + 0.6, tz - 0.22)), yaw + PI / 4.0)
+		for k in count:
+			var x := tx - tw * 0.5 + (k + 0.5) * tw / count
+			a._put(keys["relief"], a._box(Vector3(0.3, 0.3, 0.06)), a._at(at, hf, hs, Vector3(x, ty - 0.55, tz + 0.02)), yaw, Vector3.ONE, Vector3(0, 0, PI / 4.0))
+	a._put(keys["shade"], a._slab(horseshoe_arch(1.2, 2.1, 8), 0.1, 0.0), a._at(at, hf, hs, Vector3(-w * 0.25, 0.0, front + 0.02)), yaw)
+	for k in 3:
+		var wx := -w * 0.3 + k * w * 0.3
+		a._put(keys["cream"], a._box(Vector3(0.7, 0.8, 0.08)), a._at(at, hf, hs, Vector3(wx, h * 0.62, front + 0.02)), yaw)
+		a._put(keys["shade"], a._box(Vector3(0.45, 0.55, 0.12)), a._at(at, hf, hs, Vector3(wx, h * 0.62, front + 0.03)), yaw)
+
+
+## A tiled fountain: an eight-sided basin in green zellige with a cream rim, still water and a
+## marble bowl on a pedestal whose spout runs over.
+static func zellige_fountain(a: Arena3D, at: Vector3, keys: Dictionary) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(keys["green"], a._cyl(2.6, 2.7, 0.8, 8), base + Vector3(0, 0.4, 0), PI / 8.0)
+	var tile := a._box(Vector3(0.38, 0.38, 0.08))
+	for k in 8:
+		var ang := TAU * (k + 0.5) / 8.0
+		var out := Vector3(cos(ang), 0, sin(ang))
+		for turn: float in [0.0, PI / 4.0]:
+			a._put(keys["cream"], tile, base + out * 2.45 + Vector3(0, 0.42, 0), atan2(out.x, out.z), Vector3.ONE, Vector3(0, 0, turn))
+	a._put(keys["cream"], a._cyl(2.78, 2.78, 0.18, 8), base + Vector3(0, 0.88, 0), PI / 8.0)
+	a._put(keys["water"], a._cyl(2.45, 2.45, 0.1, 8), base + Vector3(0, 0.92, 0), PI / 8.0)
+	a._put(keys["marble"], a._cyl(0.3, 0.45, 1.6, 8), base + Vector3(0, 1.7, 0))
+	a._put(keys["marble"], a._lathe(PackedVector2Array([Vector2(0.25, 0.0), Vector2(1.0, 0.25), Vector2(1.1, 0.42), Vector2(0.0, 0.4)]), 16), base + Vector3(0, 2.4, 0))
+	a._put(keys["water"], a._cyl(0.95, 0.95, 0.06, 16), base + Vector3(0, 2.78, 0))
+	a._put(keys["marble"], a._cyl(0.08, 0.16, 0.5, 8), base + Vector3(0, 2.95, 0))
+	a._put(keys["marble"], a._bead(0.16), base + Vector3(0, 3.25, 0))
+
+
+## A souk stall facing along `yaw`: a striped awning on poles over a counter of glazed tagines and
+## stacked dishes, rugs hung along the back, rows of leather slippers on a rack and brass lanterns
+## glowing under the awning.
+static func souk_stall(a: Arena3D, at: Vector3, yaw: float, keys: Dictionary, rugs: Array, wares: Array) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	var w := 5.6
+	var d := 2.6
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			a._put(keys["wood"], a._cyl(0.09, 0.11, 3.3, 6), a._at(at, hf, hs, Vector3(sx * w * 0.5, 1.65, sz * d * 0.5)))
+	for k in 8:
+		var x := -w * 0.5 + (k + 0.5) * w / 8.0
+		a._put(keys["awning_a"] if k % 2 == 0 else keys["awning_b"], a._box(Vector3(w / 8.0, 0.08, d + 0.9)), a._at(at, hf, hs, Vector3(x, 3.2, 0.1)), yaw, Vector3.ONE, Vector3(-0.16, 0, 0))
+	a._put(keys["wood"], a._box(Vector3(w, 0.12, 0.12)), a._at(at, hf, hs, Vector3(0, 2.7, -d * 0.5)), yaw)
+	for k in 3:
+		var rug: Array = rugs[k % rugs.size()]
+		var bx := -w * 0.33 + k * w * 0.33
+		a._put(rug[0], a._box(Vector3(1.5, 2.2, 0.06)), a._at(at, hf, hs, Vector3(bx, 1.6, -d * 0.5 + 0.06)), yaw)
+		a._put(rug[1], a._box(Vector3(1.0, 1.7, 0.08)), a._at(at, hf, hs, Vector3(bx, 1.6, -d * 0.5 + 0.08)), yaw)
+		for j in 3:
+			a._put(rug[2], a._box(Vector3(0.36, 0.36, 0.1)), a._at(at, hf, hs, Vector3(bx, 1.05 + j * 0.55, -d * 0.5 + 0.1)), yaw, Vector3.ONE, Vector3(0, 0, PI / 4.0))
+	# The counter: tagines with tall painted lids and stacks of glazed dishes.
+	a._put(keys["wood"], a._box(Vector3(w * 0.86, 0.9, 0.9)), a._at(at, hf, hs, Vector3(0, 0.45, d * 0.5 - 0.35)), yaw)
+	for k in 5:
+		var key: String = wares[k % wares.size()]
+		var x := -w * 0.35 + k * w * 0.175
+		a._put(key, a._cyl(0.36, 0.3, 0.12, 10), a._at(at, hf, hs, Vector3(x, 0.96, d * 0.5 - 0.35)))
+		a._put(key, a._cyl(0.0, 0.32, 0.55, 10), a._at(at, hf, hs, Vector3(x, 1.3, d * 0.5 - 0.35)))
+		a._put(keys["cream"], a._bead(0.07), a._at(at, hf, hs, Vector3(x, 1.6, d * 0.5 - 0.35)))
+	# Leather slippers in rows on a slanting rack beside the counter.
+	var slipper_keys := [keys["slipper_a"], keys["slipper_b"], keys["slipper_c"]]
+	a._put(keys["wood"], a._box(Vector3(0.12, 1.6, 1.4)), a._at(at, hf, hs, Vector3(w * 0.5 + 0.5, 0.8, 0.0)), yaw)
+	for row in 3:
+		for k in 3:
+			a._put(slipper_keys[(row + k) % 3], a._capsule(0.1, 0.42), a._at(at, hf, hs, Vector3(w * 0.5 + 0.62, 0.45 + row * 0.45, -0.45 + k * 0.45)), yaw, Vector3(1.0, 1.0, 0.6), Vector3(PI / 2.0 - 0.5, 0, 0))
+	for k in 3:
+		var lamp := a._at(at, hf, hs, Vector3(-w * 0.3 + k * w * 0.3, 2.35 - (k % 2) * 0.25, 0.4))
+		a._put(keys["brass"], a._cyl(0.02, 0.02, 0.5, 3), lamp + Vector3(0, 0.5, 0))
+		a._put(keys["lamp"], a._cyl(0.2, 0.15, 0.4, 6), lamp)
+		a._put(keys["brass"], a._cyl(0.0, 0.24, 0.3, 6), lamp + Vector3(0, 0.34, 0))
+		a._put(keys["brass"], a._cyl(0.16, 0.2, 0.06, 6), lamp + Vector3(0, -0.22, 0))
+
+
+## A brass lantern on a tall iron post: a six-sided lamp glowing through coloured panes under a
+## domed brass cap.
+static func lantern_post(a: Arena3D, at: Vector3, keys: Dictionary) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	a._put(keys["iron"], a._cyl(0.3, 0.38, 0.3, 8), base + Vector3(0, 0.15, 0))
+	a._put(keys["iron"], a._cyl(0.08, 0.1, 3.6, 6), base + Vector3(0, 2.0, 0))
+	a._put(keys["brass"], a._cyl(0.42, 0.3, 0.14, 6), base + Vector3(0, 3.85, 0))
+	a._put(keys["lamp"], a._cyl(0.46, 0.34, 0.8, 6), base + Vector3(0, 4.3, 0))
+	for k in 6:
+		var ang := TAU * k / 6.0
+		a._put(keys["brass"], a._box(Vector3(0.07, 0.84, 0.07)), base + Vector3(cos(ang) * 0.42, 4.3, sin(ang) * 0.42), -ang, Vector3.ONE, Vector3(0, 0, 0))
+	a._put(keys["brass"], a._lathe(PackedVector2Array([Vector2(0.5, 0.0), Vector2(0.5, 0.08), Vector2(0.36, 0.35), Vector2(0.14, 0.55), Vector2(0.0, 0.6)]), 12), base + Vector3(0, 4.7, 0))
+	a._put(keys["brass"], a._bead(0.1), base + Vector3(0, 5.35, 0))
+
+
+# --- Riad Courtyard (Morocco) ---------------------------------------------------------------------
+
+static func _riad_courtyard(a: Arena3D) -> void:
+	# A riad courtyard paved in terracotta bricks: rose-ochre wings with zellige stars along their
+	# feet, horseshoe doorways, lattice-screened windows and green tiled eaves, a tiled fountain,
+	# brass lanterns on posts, rose bushes and date palms, a souk stall of tagines, rugs and leather
+	# slippers and a mint tea corner; past a low crenellated terrace wall, a palm grove, red-earth
+	# kasbah houses on the foothills and the high mountains beyond.
+	var keys := {"wall": a._toon("rc_wall", Color("e0a080"), 0.06), "green": a._toon("rc_green", Color("1f8a6a"), 0.05),
+		"green_dark": a._toon("rc_green_dark", Color("15664e"), 0.0), "cream": a._toon("rc_cream", Color("f6ecd8"), 0.03),
+		"cobalt": a._toon("rc_cobalt", Color("2a4aa8"), 0.0), "shade": a._toon("rc_shade", Color("3a2420"), 0.0),
+		"door_a": a._toon("rc_door", Color("2a6a8a"), 0.03), "wood": a._toon("rc_wood", Color("8a5a34"), 0.03),
+		"wood_dark": a._toon("rc_wood_dark", Color("5a3a22"), 0.0), "water": a._toon("rc_water", Color("5ac0c8"), 0.0),
+		"marble": a._toon("rc_marble", Color("f4f0e8"), 0.05), "iron": a._toon("rc_iron", Color("2a2428"), 0.04),
+		"brass": a._toon("rc_brass", Color("e0b040"), 0.04), "lamp": a._glow("rc_lamp", Color("ffc860"), 1.6),
+		"relief": a._toon("rc_relief", Color("a8583a"), 0.0)}
+	# The two wings of the riad either side of the courtyard, and a low terrace wall across the back.
+	riad_wing(a, Vector3(-22.0, 0, -4.0), atan2(-22.0, 0.0), 30.0, keys)
+	riad_wing(a, Vector3(22.0, 0, -4.0), atan2(22.0, 0.0), 30.0, keys)
+	a._put(keys["wall"], a._box(Vector3(40.0, 1.3, 1.0)), Vector3(0, GROUND_Y + 0.65, -21.0))
+	for k in 33:
+		var x := -19.2 + k * 1.2
+		a._put(keys["wall"], a._box(Vector3(0.5, 0.45, 0.5)), Vector3(x, GROUND_Y + 1.52, -21.0))
+		a._put(keys["wall"], a._cyl(0.0, 0.35, 0.3, 4), Vector3(x, GROUND_Y + 1.9, -21.0), PI / 4.0)
+	a._put(keys["green"], a._box(Vector3(40.0, 0.12, 1.06)), Vector3(0, GROUND_Y + 1.25, -21.0))
+	zellige_fountain(a, Vector3(0, 0, -13.5), keys)
+	for at: Vector3 in [Vector3(-11.0, 0, -15.0), Vector3(11.0, 0, -15.0), Vector3(-15.0, 0, 8.5), Vector3(15.0, 0, 8.5)]:
+		lantern_post(a, at, keys)
+	# Rose bushes along the wings, palms in tiled planters at the back corners.
+	var leaf := a._toon("rc_leaf", Color("3a7a3a"), 0.05)
+	var roses := [a._toon("rc_rose_pink", Color("f06a9a"), 0.03), a._toon("rc_rose_red", Color("d83a5a"), 0.03)]
+	for side: float in [-1.0, 1.0]:
+		for k in 5:
+			var at := Vector3(side * 18.6, 0, -16.0 + k * 5.5)
+			if not a._off_tables(at, 1.2):
+				continue
+			a._put(leaf, a._bead(1.0), at + Vector3(0, GROUND_Y + 0.7, 0), a._rng.randf() * TAU, Vector3(1.2, 0.9, 1.1))
+			for n in 5:
+				var ang := TAU * n / 5.0 + k
+				a._put(roses[(n + k) % 2], a._bead(0.22), at + Vector3(cos(ang) * 0.85, GROUND_Y + 0.95 + (n % 2) * 0.35, sin(ang) * 0.75))
+	var trunk := a._toon("rc_trunk", Color("9a7050"), 0.04)
+	var stub := a._toon("rc_stub", Color("7a5638"), 0.03)
+	var frond := a._toon("rc_frond", Color("4a8a4a"), 0.04)
+	var dates := a._toon("rc_dates", Color("e08a2a"), 0.03)
+	for at: Vector3 in [Vector3(-16.5, 0, -18.0), Vector3(16.5, 0, -18.0)]:
+		a._put(keys["green"], a._cyl(1.3, 1.4, 1.0, 8), at + Vector3(0, GROUND_Y + 0.5, 0), PI / 8.0)
+		a._put(keys["cream"], a._cyl(1.42, 1.42, 0.16, 8), at + Vector3(0, GROUND_Y + 1.02, 0), PI / 8.0)
+		date_palm(a, at + Vector3(0, 1.0, 0), 7.0, trunk, stub, frond, dates)
+	# The souk stall and the mint tea corner, out front at the sides.
+	var rugs := [[a._toon("rc_rug_red", Color("b8282a"), 0.03), a._toon("rc_rug_navy", Color("22306a"), 0.0), a._toon("rc_rug_gold", Color("f0b830"), 0.0)],
+		[a._toon("rc_rug_saffron", Color("e89a2a"), 0.03), a._toon("rc_rug_rust", Color("a8402a"), 0.0), keys["cream"]],
+		[a._toon("rc_rug_blue", Color("2a5aa8"), 0.03), a._toon("rc_rug_ivory", Color("f2e8d4"), 0.0), a._toon("rc_rug_plum", Color("6a2a4a"), 0.0)]]
+	var wares := [keys["green"], keys["cobalt"], a._toon("rc_glaze_yellow", Color("f0c040"), 0.03), a._toon("rc_clay", Color("c8643a"), 0.03)]
+	keys["awning_a"] = a._toon("rc_awning_red", Color("c83a2a"), 0.03)
+	keys["awning_b"] = a._toon("rc_awning_cream", Color("f6ecd8"), 0.03)
+	keys["slipper_a"] = a._toon("rc_slipper_yellow", Color("f6c83a"), 0.02)
+	keys["slipper_b"] = a._toon("rc_slipper_red", Color("d03a3a"), 0.02)
+	keys["slipper_c"] = a._toon("rc_slipper_teal", Color("1a8a8a"), 0.02)
+	souk_stall(a, Vector3(-19.0, 0, 13.0), atan2(-19.0, 13.0), keys, rugs, wares)
+	var tea := Vector3(19.0, 0, 12.0)
+	a._put(rugs[0][0], a._box(Vector3(4.6, 0.05, 3.4)), tea + Vector3(0, GROUND_Y + 0.025, 0), -0.6)
+	a._put(rugs[0][2], a._box(Vector3(4.7, 0.055, 0.25)), tea + Vector3(0, GROUND_Y + 0.03, 0), -0.6)
+	a._put(keys["brass"], a._cyl(1.0, 1.0, 0.1, 16), tea + Vector3(0, GROUND_Y + 0.75, 0))
+	a._put(keys["wood"], a._cyl(0.75, 0.85, 0.7, 8), tea + Vector3(0, GROUND_Y + 0.35, 0))
+	a._put(keys["marble"], a._bead(0.3), tea + Vector3(0, GROUND_Y + 1.05, 0), 0.0, Vector3(1.0, 0.85, 1.0))
+	a._put(keys["marble"], a._cyl(0.0, 0.2, 0.3, 8), tea + Vector3(0, GROUND_Y + 1.38, 0))
+	for k in 4:
+		var ang := TAU * k / 4.0 + 0.4
+		a._put([keys["slipper_b"], keys["slipper_c"], keys["slipper_a"], keys["green"]][k], a._cyl(0.55, 0.6, 0.5, 10), tea + Vector3(cos(ang) * 1.7, GROUND_Y + 0.25, sin(ang) * 1.7))
+	# Past the terrace wall: a palm grove, then kasbah houses on the foothills and the mountains.
+	for k in 8:
+		var at := Vector3(-28.0 + k * 8.0 + a._rng.randf_range(-1.5, 1.5), 0, -27.0 - (k % 3) * 3.5)
+		date_palm(a, at, a._rng.randf_range(7.5, 9.5), trunk, stub, frond, dates)
+	var earth := [a._toon("rc_kasbah_a", Color("c8704a"), 0.06), a._toon("rc_kasbah_b", Color("d88a5a"), 0.06), a._toon("rc_kasbah_c", Color("b8603e"), 0.06)]
+	var hill := [a._toon("rc_hill_a", Color("b8784a"), 0.0), a._toon("rc_hill_b", Color("a86a40"), 0.0)]
+	a._put(hill[0], ball(), Vector3(-26.0, GROUND_Y - 2.0, -62.0), 0.3, Vector3(36.0, 9.0, 16.0))
+	a._put(hill[1], ball(), Vector3(28.0, GROUND_Y - 2.0, -66.0), 1.1, Vector3(38.0, 10.0, 16.0))
+	var n := 0
+	for spot: Array in [[Vector3(-36.0, 0, -48.0), 0.0], [Vector3(-24.0, 0, -51.0), 1.8], [Vector3(-12.0, 0, -50.0), 0.6], [Vector3(-30.0, 0, -58.0), 4.0],
+			[Vector3(-16.0, 0, -60.0), 4.4], [Vector3(14.0, 0, -50.0), 0.8], [Vector3(26.0, 0, -52.0), 2.0], [Vector3(38.0, 0, -49.0), 0.4],
+			[Vector3(20.0, 0, -61.0), 4.6], [Vector3(34.0, 0, -62.0), 4.2], [Vector3(2.0, 0, -58.0), 1.4]]:
+		var at: Vector3 = spot[0]
+		kasbah_house(a, at + Vector3(0, spot[1], 0), atan2(at.x, at.z), a._rng.randf_range(5.0, 7.0), a._rng.randf_range(3.8, 5.0), keys, earth[n % earth.size()])
+		n += 1
+	var rock := [a._toon("rc_atlas_a", Color("9a5a44"), 0.0), a._toon("rc_atlas_b", Color("8a5a5a"), 0.0)]
+	var snow := a._toon("rc_snow", Color("fbf8f4"), 0.0)
+	for k in 6:
+		var at := Vector3(-80.0 + k * 32.0 + a._rng.randf_range(-6.0, 6.0), 0, -118.0 - a._rng.randf_range(0.0, 12.0))
+		var h := a._rng.randf_range(24.0, 32.0)
+		var yaw := a._rng.randf() * TAU
+		a._put(rock[k % 2], a._cyl(0.0, 26.0, h, 9), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw, Vector3(1.6, 1.0, 0.8))
+		a._put(snow, a._cyl(0.0, 7.0, h * 0.27, 9), at + Vector3(0, GROUND_Y + h * 0.865 + 0.1, 0), yaw, Vector3(1.6, 1.0, 0.8))
+	far_hills(a, [a._toon("rc_far_a", Color("c89070"), 0.0), a._toon("rc_far_b", Color("b88068"), 0.0)], 8, 80.0, 92.0, 4.0, 7.0, true)

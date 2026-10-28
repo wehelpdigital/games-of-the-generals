@@ -10,10 +10,10 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork", "wattle_gum", "hot_springs", "island_blooms"]
+	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork", "wattle_gum", "hot_springs", "island_blooms", "zellige_star"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
-	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda", "palm_fronds", "fern_fronds", "island_print"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch", "red_sand", "opal", "kiwifruit", "turtle_shell"]
+	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda", "palm_fronds", "fern_fronds", "island_print", "mint_roses"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch", "red_sand", "opal", "kiwifruit", "turtle_shell", "mosaic_glaze"]
 const HALF: Array = []
 
 
@@ -1822,3 +1822,88 @@ static func _px_turtle_shell(u: float, v: float, _x: int, _y: int) -> int:
 	if flame > 1.0 - 0.85 * edge:
 		return L._px(1, 0.95 + 0.1 * (1.0 - edge))
 	return L._px(0, 0.92 + 0.22 * (1.0 - edge))
+
+
+# --- Morocco --------------------------------------------------------------------------------------
+
+## A rose (SVG): rounded petals in two rings round a tight spiral heart, `r` across.
+static func _rose(o: Vector2, r: float, rot: float, petal: String, deep: String, ink := 1.4) -> String:
+	var g := ""
+	for k in 5:
+		var ang := rot + k * 72.0
+		g += F.ellipse(L._polar(o, r * 0.5, ang), Vector2(r * 0.5, r * 0.42), petal, ink, ang)
+	for k in 4:
+		var ang := rot + 36.0 + k * 90.0
+		g += F.ellipse(L._polar(o, r * 0.26, ang), Vector2(r * 0.34, r * 0.28), deep, ink * 0.8, ang)
+	g += F.circle(o, r * 0.22, petal, ink * 0.8)
+	g += F.line(L._arc(o, r * 0.12, rot, rot + 270.0), deep, 1.6)
+	return g
+
+
+# Zellige star: a star-and-cross mosaic of glazed pieces set in white grout: an eight-pointed star in
+# the middle of every tile and a quarter star in each corner, the crosses between them in the tile's
+# own colour, each star holding a small white rosette; the stars change colour from tile to tile.
+static func _tile_zellige_star(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var n := cx + cy * 2
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	var grout := "stroke=\"%s\" stroke-width=\"2.6\" stroke-linejoin=\"round\"" % c[7]
+	var stars := [c[1], c[2], c[3], c[2]]
+	var corner_fill: String = stars[(n + 1) % 4]
+	for corner: Vector2 in [Vector2(0, 0), Vector2(128, 0), Vector2(0, 128), Vector2(128, 128)]:
+		s += F.path(F.poly(F.star_points(corner, 50.0, 0.765, 8, 22.5)), corner_fill, 0.0, grout)
+		s += F.path(F.poly(F.star_points(corner, 20.0, 0.62, 8, 0.0)), c[7], 0.0, grout)
+	var o := Vector2(64, 64)
+	s += F.path(F.poly(F.star_points(o, 50.0, 0.765, 8, 22.5)), stars[n % 4], 0.0, grout)
+	# The rosette: eight kite petals round a small star.
+	for k in 8:
+		var ang := 22.5 + k * 45.0
+		var tip := L._polar(o, 32.0, ang)
+		var side_a := L._polar(o, 15.0, ang - 22.5)
+		var side_b := L._polar(o, 15.0, ang + 22.5)
+		s += F.path(F.poly([L._polar(o, 9.0, ang), side_a, tip, side_b]), c[7] if k % 2 == 0 else c[4], 0.0, grout)
+	s += F.path(F.poly(F.star_points(o, 12.0, 0.6, 8, 0.0)), c[3] if n % 4 != 2 else c[1], 0.0, grout)
+	s += F.circle(o, 3.2, c[7])
+	# A gleam of glaze on the big star.
+	s += F.ellipse(Vector2(48, 40), Vector2(9, 4), c[7], 0.0, -35.0, "fill-opacity=\"0.45\"")
+	return s
+
+
+# Mint and roses: pink garden roses with their leaves and sprigs of mint, little eight-pointed stars
+# between them, on warm terracotta.
+static func _svg_mint_roses(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(4, 37, 0.85):
+		var sprig := F.line("M0 18 C 2 6, -2 -6, 0 -20", c[4], 2.2)
+		for k in 4:
+			var y := 12.0 - k * 9.0
+			sprig += F.ellipse(Vector2(-6, y), Vector2(7, 4), c[3] if k % 2 == 0 else c[4], 1.4, -30.0)
+			sprig += F.ellipse(Vector2(6, y - 3), Vector2(7, 4), c[4] if k % 2 == 0 else c[3], 1.4, 30.0)
+		s += L._place(sprig, p[0], p[1], 24, float(p[2]) * 360.0)
+	for p: Array in L._scatter(3, 11, 0.8):
+		var rose := ""
+		for k in 3:
+			var ang := float(p[2]) * 360.0 + k * 120.0
+			rose += F.ellipse(L._polar(Vector2.ZERO, 20.0, ang), Vector2(10, 5), c[3], 1.4, ang)
+		rose += _rose(Vector2.ZERO, 18.0, float(p[2]) * 72.0, c[1], c[2], 1.6)
+		s += L._place(rose, p[0], p[1], 34, 0.0)
+	for p: Array in L._scatter(5, 23, 0.9):
+		s += L._place(F.path(F.poly(F.star_points(Vector2.ZERO, 5.0, 0.55, 8, 0.0)), c[5], 0.0, "fill-opacity=\"0.75\""), p[0], p[1], 6, 0.0)
+	return s
+
+
+# Mosaic glaze: small hand-cut glazed tiles set in pale grout, each a slightly different shade of the
+# chip's colour with a gleam of glaze toward the light; now and then a tile of the accent colour.
+static func _px_mosaic_glaze(u: float, v: float, _x: int, _y: int) -> int:
+	L._voronoi(u, v, 6, 53, 0.55)
+	var rim := L._vd2 - L._vd1
+	if rim < 0.022:
+		return L._px(2, 1.0)
+	if rim < 0.034:
+		return L._px(L._code(0, 2, 2), 0.95)
+	var pick := L._h(L._vid, 7)
+	var slot := 0 if pick < 0.78 else 1
+	var shade := 0.88 + 0.2 * L._h(L._vid, 3)
+	var lit := L._voff.dot(Vector2(-0.7071, -0.7071))
+	if lit > 0.035 and lit < 0.06 and L._vd1 < 0.07:
+		return L._px(L._code(slot, 7, 2), 1.15)
+	return L._px(slot, shade - 0.08 * clampf(L._vd1 * 9.0, 0.0, 1.0))

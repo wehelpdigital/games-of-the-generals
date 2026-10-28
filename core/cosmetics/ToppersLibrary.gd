@@ -312,6 +312,12 @@ const STYLES := {
 		"swatch": [Color("d8a850"), Color("b08a5a"), Color("38d0c8")]},
 	"topper_ukulele": {"name": "Ukulele", "rarity": "rare", "kind": "object", "collection": "world_polynesia", "desc": "A little ukulele leaning on its stand, with a garland of plumeria swinging from the top.",
 		"swatch": [Color("c8843a"), Color("fbf6ee"), Color("ff9ab0")]},
+	"topper_brass_lantern": {"name": "Brass Lantern", "rarity": "epic", "kind": "object", "collection": "world_morocco", "desc": "A six-sided brass lantern glowing through red, green, gold and blue panes, little stars of light shining through its pierced dome.",
+		"swatch": [Color("e0b040"), Color("e8343a"), Color("2aa86a")]},
+	"topper_argan_goats": {"name": "Argan Goats", "rarity": "epic", "kind": "object", "collection": "world_morocco", "desc": "A gnarled argan tree with three goats perched up in its branches, white, black and brown, looking about from among the leaves.",
+		"swatch": [Color("3a6a34"), Color("f6f2ea"), Color("2a2628")]},
+	"topper_souk_stall": {"name": "Souk Stall", "rarity": "rare", "kind": "object", "collection": "world_morocco", "desc": "A little market stall under a striped awning: glazed tagines on the counter, a rug at the back, leather slippers and a swinging brass lantern.",
+		"swatch": [Color("c83a2a"), Color("1f8a6a"), Color("f6c83a")]},
 }
 
 const MAX_SLOTS := 9

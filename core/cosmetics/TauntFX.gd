@@ -237,6 +237,8 @@ const STYLES := {
 		"swatch": [Color("1d1a22"), Color("6a5040"), Color("4a9a3a")]},
 	"pineapple_plop": {"name": "Pineapple Plop", "rarity": "rare", "collection": "world_polynesia", "desc": "A spiky-topped pineapple plonks down on their side, wobbles, and splashes sweet juice about as its leaves fly off. PLONK!",
 		"swatch": [Color("e8a830"), Color("3a8a3a"), Color("fbe070")]},
+	"tagine_pop": {"name": "Tagine Pop", "rarity": "rare", "collection": "world_morocco", "desc": "A glazed tagine lands on their side and its tall lid pops off in a puff of steam, olives and lemon flying. POP!",
+		"swatch": [Color("c8643a"), Color("1f7a6a"), Color("f6d040")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -323,6 +325,7 @@ const WORDS := {
 	"sausage_sizzle": ["SIZZLE!", Color("ffb05a")],
 	"gumboot_toss": ["GUMBOOT!", Color("8ad870")],
 	"pineapple_plop": ["PLONK!", Color("fbe070")],
+	"tagine_pop": ["POP!", Color("f6d040")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -520,6 +523,7 @@ func _land() -> void:
 		"dragon_dance": _splat_dragon_dance()
 		"simit_toss": _splat_simit()
 		"pineapple_plop": _splat_pineapple()
+		"tagine_pop": _splat_tagine()
 		"gumboot_toss": _splat_gumboot()
 		"sausage_sizzle": _splat_sizzle()
 		"coconut_crack": _splat_coconut()
@@ -2308,6 +2312,16 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_part(root, _box(Vector3(0.38, 0.04, 0.18)), Color("4a4448"), Vector3(0.04, -0.2, 0.0), Vector3.ZERO, Vector3.ONE, 1.08, 0.3)
 			_part(root, _torus(0.095, 0.115), Color("3a3640"), Vector3(-0.06, 0.32, 0.0), Vector3.ZERO, Vector3(1.0, 1.0, 0.9), 0.0, 0.6)
 			_part(root, _sphere(0.08), Color("6a5040"), Vector3(0.19, -0.13, 0.0), Vector3.ZERO, Vector3(0.8, 0.6, 1.1), 0.0, 0.2)
+		"tagine_pop":
+			# A tagine: a glazed green dish under a tall terracotta cone of a lid with a knob.
+			_part(root, _cyl(0.24, 0.17, 0.08), Color("1f7a6a"), Vector3(0.0, -0.1, 0.0), Vector3.ZERO, Vector3.ONE, 1.07, 0.6)
+			var lid := Node3D.new()
+			lid.name = "Lid"
+			root.add_child(lid)
+			_part(lid, _cyl(0.0, 0.21, 0.34), Color("c8643a"), Vector3(0.0, 0.11, 0.0), Vector3.ZERO, Vector3.ONE, 1.07, 0.5)
+			_part(lid, _torus(0.15, 0.175), Color("f6ecd8"), Vector3(0.0, 0.02, 0.0), Vector3.ZERO, Vector3.ONE, 0.0, 0.4)
+			_part(lid, _torus(0.07, 0.09), Color("1f7a6a"), Vector3(0.0, 0.16, 0.0), Vector3.ZERO, Vector3.ONE, 0.0, 0.4)
+			_part(lid, _sphere(0.045), Color("1f7a6a"), Vector3(0.0, 0.3, 0.0), Vector3.ZERO, Vector3.ONE, 1.1, 0.6)
 		"pineapple_plop":
 			# A pineapple: a golden diamond-patterned body under a crown of spiky leaves.
 			_part(root, _sphere(0.16), Color("e8a830"), Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 1.35, 1.0), 1.06, 0.4)
@@ -4113,3 +4127,23 @@ func _splat_pineapple() -> void:
 
 static func _leaf_bit() -> ArrayMesh:
 	return _flat_mesh("pineapple_leaf", PackedVector2Array([Vector2(0.0, 0.08), Vector2(0.018, 0.0), Vector2(0.0, -0.05), Vector2(-0.018, 0.0)]))
+
+
+## Tagine: it lands, its lid pops off spinning in a puff of steam, and olives and lemon fly out.
+func _splat_tagine() -> void:
+	_rest_projectile(Basis.IDENTITY, 0.2, 1.4)
+	var lid: Node3D = _proj.get_node_or_null("Lid")
+	if lid != null:
+		var pop := create_tween()
+		pop.tween_interval(0.32)
+		pop.tween_property(lid, "position", Vector3(0.12, 0.34, 0.0), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		pop.parallel().tween_property(lid, "rotation:z", -0.9, 0.22)
+		pop.tween_property(lid, "position", Vector3(0.16, 0.0, 0.05), 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		pop.parallel().tween_property(lid, "rotation:z", -1.3, 0.2)
+	_decal(Color(0.85, 0.45, 0.2, 0.8), 0.32, 9, 6, 0.2, Vector3.ZERO, true, true)
+	get_tree().create_timer(0.35).timeout.connect(func() -> void:
+		if is_inside_tree():
+			_particles(target_local + Vector3(0.0, 0.3, 0.0), 8, _circle_mesh(0.08), [Color(1.0, 1.0, 1.0, 0.75), Color(0.95, 0.95, 0.95, 0.6)], Vector2(0.4, 0.8),
+				{"gravity": Vector3(0.0, 0.8, 0.0), "spread": 25.0, "lifetime": 1.1, "explosiveness": 0.6})
+			_particles(target_local + Vector3(0.0, 0.25, 0.0), 14, _sphere(0.035), [Color("4a5a2a"), Color("2a2420"), Color("f6d040")], Vector2(1.0, 2.0), {"spread": 70.0, "lifetime": 0.9}))
+	_dots(Color("e0a040"), 10, 0.36, Vector2(0.012, 0.022))

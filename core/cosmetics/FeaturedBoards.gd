@@ -230,6 +230,9 @@ const BOARDS := {
 	"fb_world_polynesia": {"name": "Lagoon Isle", "theme": "world_polynesia",
 		"arena": "island_lagoon", "board": "board_island_blooms", "territory": "territory_island_print", "chip": "pieces_turtle_shell", "shape": "shape_seashell", "icons": "ocean", "aura": "aura_rainbow", "glow": "glow_rolling_surf", "trail": "trail_flower_path", "kill": "kill_whirlpool", "ambience": "ambience_sea_turtles",
 		"toppers": ["topper_outrigger", "topper_overwater_hut", "topper_ukulele"]},
+	"fb_world_morocco": {"name": "Mint & Mosaic", "theme": "world_morocco",
+		"arena": "riad_courtyard", "board": "board_zellige_star", "territory": "territory_mint_roses", "chip": "pieces_mosaic_glaze", "shape": "shape_star_charm", "icons": "classic", "aura": "aura_wish_sparkles", "glow": "glow_treasure_gold", "trail": "trail_flower_path", "kill": "kill_star_shower", "ambience": "ambience_market_donkeys",
+		"toppers": ["topper_brass_lantern", "topper_argan_goats", "topper_souk_stall"]},
 }
 
 

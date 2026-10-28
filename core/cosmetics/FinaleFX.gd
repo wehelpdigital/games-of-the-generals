@@ -256,6 +256,9 @@ const STYLES := {
 	"finale_lei_shower": {"name": "Lei Shower", "rarity": "epic", "collection": "world_polynesia", "act": "lei_shower",
 		"desc": "Garlands of plumeria and hibiscus float down out of the sky and settle round your pieces one after another, while they sway and petals drift down.",
 		"swatch": [Color("fbf6ee"), Color("ff9ab0"), Color("f8d040"), Color("38d0c8")]},
+	"finale_lanterns_aglow": {"name": "Lanterns Aglow", "rarity": "epic", "collection": "world_morocco", "act": "lanterns_aglow",
+		"desc": "Brass lanterns rise up just past your pieces and light one by one, glowing red, green and gold through their panes and scattering little stars of light, while the pieces sway.",
+		"swatch": [Color("e0b040"), Color("e8343a"), Color("2aa86a"), Color("ffd890")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -3109,3 +3112,42 @@ func _act_lei_shower() -> void:
 		_fly(lei, func(u: float) -> Vector3: return top.lerp(rest, 1.0 - pow(1.0 - u, 2.0)) + Vector3(sin(u * TAU) * 0.15, 0.0, 0.0), when, 0.7)
 		_sway(piece, when + 0.7, 3, 0.36, 0.16, 0.05)
 	_rain("petal", 36, [Color("fbf6ee"), Color("ff9ab0"), Color("f8d040"), Color("ff6a8a")], 2.2, 0.18, false, -0.8)
+
+
+func _act_lanterns_aglow() -> void:
+	# A row of brass lanterns rises from just past the army, each lighting up in turn through its
+	# coloured panes; little stars of light spill from their pierced domes and the pieces sway.
+	var b := _back
+	var panes := [["e8343a", "f0a830"], ["2aa86a", "2a6ad8"], ["f0a830", "e8343a"], ["2a6ad8", "2aa86a"], ["e8343a", "2aa86a"]]
+	for k in 5:
+		var look: Array = panes[k]
+		var parts := [
+			PropKit.pt("e0b040", ShapeKit.frustum(6, 0.16, 0.19, 0.06), Vector3(0, -0.03, 0), Vector3.ZERO, 0.012),
+			PropKit.pt("ffd890|g1.8", ShapeKit.cylinder(0.12, 0.1, 0.4, 12), Vector3(0, 0.2, 0), Vector3.ZERO, 0.0),
+			PropKit.pt("e0b040", ShapeKit.frustum(6, 0.2, 0.21, 0.05), Vector3(0, 0.42, 0), Vector3.ZERO, 0.012),
+			PropKit.pt("e0b040", ShapeKit.lathe(PackedVector2Array([Vector2(0.2, 0.0), Vector2(0.17, 0.12), Vector2(0.09, 0.24), Vector2(0.0, 0.3)]), 16), Vector3(0, 0.44, 0), Vector3.ZERO, 0.014),
+			PropKit.pt("e0b040", ShapeKit.sphere(0.035, -1.0, 8), Vector3(0, 0.77, 0), Vector3.ZERO, 0.008),
+			PropKit.pt("e0b040", ShapeKit.torus(0.03, 0.05, 12, 4), Vector3(0, 0.83, 0), Vector3(PI / 2.0, 0, 0), 0.006),
+		]
+		for n in 6:
+			var ang := TAU * (n + 0.5) / 6.0
+			parts.append(PropKit.pt("%s|g1.5" % look[n % 2], ShapeKit.box(Vector3(0.12, 0.36, 0.01), 0.01, 0.002), Vector3(cos(ang) * 0.15, 0.2, sin(ang) * 0.15), Vector3(0, -ang + PI / 2.0, 0), 0.0))
+			parts.append(PropKit.pt("e0b040", ShapeKit.cylinder(0.012, 0.012, 0.42, 6), Vector3(cos(ang + PI / 6.0) * 0.17, 0.2, sin(ang + PI / 6.0) * 0.17), Vector3.ZERO, 0.006))
+		for n in 8:
+			var ang := TAU * n / 8.0
+			parts.append(PropKit.pt("fff0c0|g2.0", ShapeKit.sphere(0.018, -1.0, 6), Vector3(cos(ang) * 0.15, 0.52, sin(ang) * 0.15), Vector3.ZERO, 0.0))
+		var lantern := _prop("finale_brass_lantern_%d" % (k % 5), parts)
+		var from := _center + Vector3(-3.2 + k * 1.6, 0.1, -1.9 * b)
+		var to := from + Vector3(0.0, 1.2 + (k % 2) * 0.35, 0.0)
+		lantern.position = from
+		var when := 0.15 + k * 0.28
+		_grow(lantern, when, 0.3, Vector3.ONE * 1.15)
+		_fly(lantern, func(u: float) -> Vector3: return from.lerp(to, 1.0 - pow(1.0 - u, 2.0)), when, 0.9)
+		var turn := _tween()
+		turn.tween_interval(when)
+		turn.tween_property(lantern, "rotation:y", PI / 3.0, 2.0)
+		_after(when + 0.6, func() -> void:
+			_burst("star", lantern.position + Vector3(0, 0.6, 0), 14, [Color("fff0c0"), Color("ffd060"), Color("ffffff")], 1.4, -0.6, 1.0, 0.16))
+	for piece: Piece3D in _pieces:
+		_sway(piece, 0.5 + absf(piece.position.x) * 0.03, 4, 0.45, 0.18, 0.08)
+	_rain("star", 26, [Color("fff0c0"), Color("ffd060"), Color("e8343a"), Color("2aa86a")], 2.2, 0.12, false, -0.5)

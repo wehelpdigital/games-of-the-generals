@@ -10,7 +10,8 @@ extends SmokeTestBase
 const MAX_FONT_BYTES := 160 * 1024
 ## Words no World Cultures item may use: brands, a landmark's name, the old game's name.
 const BANNED := ["game of the generals", "petronas", "christ the redeemer", "kremlin", "taj mahal", "borobudur", "fuji",
-	"fifa", "cbf", "nike", "adidas"]
+	"fifa", "cbf", "nike", "adidas", "hassan ii", "kilimanjaro", "table mountain", "lalibela", "burj", "mosque", "minaret",
+	"kente", "ndebele", "maasai", "zulu", "himba", "tuareg", "springbok"]
 
 
 func _ready() -> void:

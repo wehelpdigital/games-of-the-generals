@@ -761,6 +761,16 @@ const ARENAS := {
 		"ground": {"pattern": 5, "a": Color("f4ecd8"), "b": Color("ece2ca"), "scale": 0.5},
 		"particles": "",
 	},
+	"riad_courtyard": {
+		"name": "Riad Courtyard", "rarity": "legendary", "collection": "world_morocco",
+		"desc": "A riad courtyard paved in terracotta brick: rose-ochre wings with zellige stars along their feet, horseshoe doorways, lattice-screened windows and green tiled eaves, a tiled fountain, brass lanterns, roses and date palms, a souk stall of tagines, rugs and slippers, a mint tea corner, and past the terrace wall red-earth houses on the foothills below high mountains.",
+		"swatch": [Color("e0a080"), Color("1f8a6a"), Color("e0b040")],
+		"sky": [Color("3a8ae0"), Color("fbeedc"), Color("f0dcc8")], "ambient": Color("f8f0e6"), "ambient_energy": 0.66,
+		"light": Color("fff2dc"), "light_energy": 0.26,
+		"fog": Color("f4e6d8"), "fog_range": Vector2(80.0, 230.0),
+		"ground": {"pattern": 14, "a": Color("d8936a"), "b": Color("c8825a"), "c": Color("f2e2c8"), "glow": Color("1f8a6a")},
+		"particles": "",
+	},
 }
 
 

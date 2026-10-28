@@ -747,6 +747,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("0e5a6a")],
 		"sky_top": Color("3aa0e8"), "sky_horizon": Color("e8f8ff"), "ambient": Color("f4f6f2"),
 	},
+	"board_zellige_star": {
+		"name": "Zellige Stars", "rarity": "epic", "collection": "world_morocco", "desc": "A star-and-cross mosaic of glazed pieces in white grout: green, cobalt and saffron stars with little white rosettes, on cream and green squares.",
+		"swatch": [Color("1f8a6a"), Color("2a4aa8"), Color("f2b830"), Color("f6ecd8")],
+		"frame": Color("c8643a"), "bed": Color("3a2420"), "tile_a": Color("f2e8d4"), "tile_b": Color("1a7a62"),
+		"divider": Color("f2b830"), "glow": 0.0, "tile_pattern": "zellige_star", "tile_shine": 0.35,
+		"pattern_colors": [Color("1f8a6a"), Color("2a4aa8"), Color("f2b830"), Color("c8643a"), Color("f6ecd8")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("8a3a22")],
+		"sky_top": Color("4a9ae0"), "sky_horizon": Color("fbeedc"), "ambient": Color("f6f0e8"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1265,6 +1274,12 @@ const TERRITORIES := {
 		"swatch": [Color("1a4a7a"), Color("3a9a5a"), Color("fbf6ee")],
 		"tile_a": Color("1a4a7a"), "tile_b": Color("184676"), "pattern": "island_print",
 		"pattern_colors": [Color("ff9ab0"), Color("f8c840"), Color("3a9a5a"), Color("8ac870"), Color("38c0c8")],
+	},
+	"territory_mint_roses": {
+		"name": "Mint & Roses", "rarity": "rare", "collection": "world_morocco", "desc": "Pink garden roses with their leaves and sprigs of fresh mint, little stars between them, on warm terracotta.",
+		"swatch": [Color("c8704a"), Color("f06a9a"), Color("3aa040")],
+		"tile_a": Color("c8704a"), "tile_b": Color("c06a46"), "pattern": "mint_roses",
+		"pattern_colors": [Color("f48ab0"), Color("c83a6a"), Color("3a8a3a"), Color("5ab048"), Color("f6ecd8")],
 	},
 }
 
@@ -1975,6 +1990,14 @@ const PIECE_SKINS := {
 			"pattern": "turtle_shell", "pattern_colors": [Color("a8702a"), Color("6a4a20")]},
 		"black": {"body": Color("5a4a24"), "base": Color("f6c84a"), "ink": Color("fff4dc"), "label": Color("ffffff"), "label_outline": Color("1a1408"), "shine": 0.95,
 			"pattern": "turtle_shell", "pattern_colors": [Color("2a2410"), Color("1a1408")]},
+	},
+	"pieces_mosaic_glaze": {
+		"name": "Mosaic Glaze", "rarity": "epic", "collection": "world_morocco", "desc": "Little hand-cut glazed tiles set in pale grout, each a different shade with a gleam of glaze: zellige green flecked with saffron, or cobalt flecked with white.",
+		"swatch": [Color("1f8a6a"), Color("2a4aa8"), Color("f2b830")],
+		"white": {"body": Color("2a9a76"), "base": Color("f2b830"), "ink": Color("10302a"), "label": Color("ffffff"), "label_outline": Color("10302a"), "shine": 0.95,
+			"pattern": "mosaic_glaze", "pattern_colors": [Color("f2b830"), Color("f2ead8")]},
+		"black": {"body": Color("2a4aa8"), "base": Color("c8643a"), "ink": Color("f6ecd8"), "label": Color("ffffff"), "label_outline": Color("101a40"), "shine": 0.95,
+			"pattern": "mosaic_glaze", "pattern_colors": [Color("f2ead8"), Color("d8d0c0")]},
 	},
 }
 

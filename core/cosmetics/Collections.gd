@@ -114,6 +114,8 @@ const LIST := {
 		"blurb": "New Zealand: a geothermal valley of hot pools and a geyser under snowy peaks, tree ferns and crimson-flowering pōhutukawa, kiwi birds, kiwifruit, hokey pokey and green-lipped mussels."},
 	"world_polynesia": {"name": "Lagoon & Lei", "color": Color("1a98a8"),
 		"blurb": "Polynesia: thatched huts on stilts over a turquoise lagoon below green volcanic peaks, outrigger canoes, flower leis and plumeria, ukuleles, sea turtles, pineapple and a poke bowl."},
+	"world_morocco": {"name": "Riads & Lanterns", "color": Color("1a7a62"),
+		"blurb": "Morocco: a riad courtyard of zellige stars, horseshoe doorways and green tiled eaves below red-earth kasbahs and high mountains, brass lanterns, argan goats, a souk stall, mint tea and a tagine."},
 	# General looks.
 	"sakura_blossom": {"name": "Cherry Blossom", "color": Color("ff7ab0"),
 		"blurb": "Blossom gardens, paper lanterns and pink petals on the breeze."},

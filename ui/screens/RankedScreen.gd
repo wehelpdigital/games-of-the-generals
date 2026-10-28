@@ -135,8 +135,13 @@ func _layout() -> void:
 	_columns.vertical = not side
 	_radar.custom_minimum_size = Vector2(110, 110) if side else Vector2(170, 170)
 	_find.custom_minimum_size.y = 56.0 if side else 66.0
-	var gap := 8.0 if UiScale.narrow(self) else 16.0
+	var narrow := UiScale.narrow(self)
+	var gap := 8.0 if narrow else 16.0
 	_card.custom_minimum_size.x = minf(900.0 if side else 560.0, view.x - gap * 2.0 - 8.0)
+	# A 360 px phone: a smaller badge and name, so your level, its XP and the stakes fit across.
+	_insignia.custom_minimum_size = Vector2.ONE * (56.0 if narrow else 72.0)
+	_rank_name.add_theme_font_size_override("font_size", 24 if narrow else 28)
+	(_insignia.get_parent() as BoxContainer).add_theme_constant_override("separation", 10 if narrow else 14)
 
 
 func open(_args: Dictionary) -> void:

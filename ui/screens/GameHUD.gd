@@ -36,6 +36,8 @@ var _cancel_card_for := -1  # The match whose "cancelled" card was shown.
 var _slots: Dictionary = {}  # HudRegistry slot name -> container
 var _refit_queued := false
 var _offline: PanelContainer  # "No connection: reconnecting..." under the status line.
+var _auto_sent_for := -1  # The match whose setup clock ran out on us (its army went as it stood).
+var _told_deployed := -1  # The match where we said the server set out the player's army.
 
 const TAUNT_TILE_WIDTH := 270.0  ## Taunt tiles in the menu: wide enough for whole names.
 const CHIP_MIN_TEXT := 56.0  ## The You and Opponent chips' narrowest text (a few letters and "...").
@@ -137,6 +139,7 @@ func _ready() -> void:
 	GameSession.game_over.connect(_on_game_over)
 	GameSession.taunt_received.connect(_on_taunt)
 	GameSession.connection_changed.connect(_on_connection)
+	GameSession.setup_time_up.connect(_auto_ready)
 
 
 ## Containers where feature modules' widgets (HudRegistry) live, then the widgets themselves.
@@ -227,6 +230,7 @@ func _refresh() -> void:
 				_set_turn("YOUR TURN", AppTheme.PINK, Color.WHITE, true)
 			else:
 				_set_turn("OPPONENT'S TURN", AppTheme.BLUE, Color.WHITE, false)
+			_tell_deployed()
 		"finished":
 			_set_turn("GAME OVER", AppTheme.PURPLE, Color.WHITE, false)
 		"cancelled":
@@ -337,11 +341,11 @@ func _place_center() -> void:
 
 ## Landscape: a status line too long for the room between the action column in the top-right
 ## corner and its mirror on the left (a narrow phone, a wide theme font) wraps onto a second line
-## instead of running under the column's buttons.
+## instead of running under the column's buttons. Portrait: one too wide for the screen wraps too.
 func _wrap_status() -> void:
-	var room := 0.0
+	var screen := SafeArea.size(self)
+	var room := floorf(screen.x - 24.0)
 	if not _portrait:
-		var screen := SafeArea.size(self)
 		var column_left := screen.x + _column.offset_right - _column.get_combined_minimum_size().x
 		room = floorf(2.0 * (column_left - 10.0 - screen.x / 2.0))
 	var font := _status.get_theme_font("font")
@@ -756,6 +760,27 @@ func _ready_up() -> void:
 	GameSession.submit_setup(ui.game.board.get_setup_placements())
 
 
+## Online, the setup clock ran out before Ready: the army goes as it stands (a piece that isn't on a
+## home square is placed at random, as Shuffle would), so the player keeps their own setup.
+func _auto_ready() -> void:
+	if GameSession.kind != GameSession.Kind.ONLINE or GameSession.status() != "setup" or GameSession.setup_ready():
+		return
+	if _auto_sent_for != GameSession.match_id():
+		_auto_sent_for = GameSession.match_id()
+		ui.toast("Time's up! Your army goes as it stands.", AppTheme.RED)
+	GameSession.submit_setup(Ranks.complete_formation(GameSession.my_side(), ui.game.board.get_setup_placements()))
+
+
+## The player was away when the setup clock ran out, so the server set out an army for them: say so
+## (once), while their first move is still to come. Missing that turn too loses the match.
+func _tell_deployed() -> void:
+	if GameSession.kind != GameSession.Kind.ONLINE or not GameSession.auto_deployed() or _told_deployed == GameSession.match_id() \
+			or int(GameSession.match_view.get("move_number", 0)) > 1 or not visible:
+		return
+	_told_deployed = GameSession.match_id()
+	ui.toast("Time ran out, so your army was set up for you. Make your first move in time, or the match is lost!", AppTheme.PURPLE)
+
+
 func _ask_resign() -> void:
 	if GameSession.status() in ["waiting", "setup"]:
 		ui.confirm("Leave this match?", "Leave", _leave_match)
@@ -1004,7 +1029,9 @@ func _show_cancelled_card(was: String) -> void:
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(title)
 	var why := "This match was called off before the battle began."
-	if was == "setup":
+	if was == "setup" and GameSession.setup_overdue():
+		why = "Time ran out before either army was ready."
+	elif was == "setup":
 		why = "Your opponent left before the battle began."
 	elif was == "waiting":
 		why = "Nobody joined in time."

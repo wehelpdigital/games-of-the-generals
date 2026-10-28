@@ -803,13 +803,19 @@ func _from_someone_else(message: Dictionary) -> bool:
 	return id != int(ApiManager.user.get("id", -1))
 
 
-## The turn clock: a tick each second through the last ten, faster ones in the last three.
+## The turn clock: a tick each second through the last ten, faster ones in the last three. The
+## online setup clock ticks the same way while the player's army isn't in yet.
 func _tick_clock() -> void:
-	if _screen != "hud" or GameSession.kind == GameSession.Kind.NONE or _status != "active":
+	if _screen != "hud" or GameSession.kind == GameSession.Kind.NONE:
 		return
-	if not GameSession.is_my_turn() or GameSession.clock_paused() or GameSession.turn_total() <= 0.0:
+	var left := INF
+	if _status == "active" and GameSession.is_my_turn() and not GameSession.clock_paused() and GameSession.turn_total() > 0.0:
+		left = GameSession.time_left()
+	elif GameSession.status() == "setup" and not GameSession.setup_ready():
+		left = GameSession.setup_time_left()
+	if left == INF:
 		return
-	var secs := int(ceil(GameSession.time_left()))
+	var secs := int(ceil(left))
 	if secs > 10 or secs == _last_tick or secs < 0:
 		return
 	_last_tick = secs

@@ -16,6 +16,9 @@ signal game_over(info: Dictionary)             ## {winner, end_reason, you_won, 
 signal status_message(text: String)
 signal taunt_received(side: String, slug: String)  ## Animate a taunt thrown by `side` (either player).
 signal timer_changed                           ## The turn clock was set: see time_left(), turn_total().
+## Online setup: our own clock ran out before we pressed Ready. The HUD sends the army as it stands
+## (again every few seconds until the server takes it or the match moves on).
+signal setup_time_up
 signal rules_changed                           ## Powerup slots, effects, intel, fog or mines changed.
 signal powerup_result(result: Dictionary)      ## Our own powerup worked: {id, private}.
 signal powerup_used(event: Dictionary)         ## Either side used one: PowerupUsed payload + {mine: bool}.
@@ -32,6 +35,7 @@ const POLL_SAFETY := 20.0   ## Background resync even when realtime is healthy.
 const AI_MIN_THINK := 0.7  ## Seconds the practice AI appears to think, at least.
 const TAUNT_COOLDOWN := 3.0  ## Seconds between taunts (the server enforces the same).
 const TIMEOUT_GRACE := 2.0  ## The server settles a turn only this long after its deadline.
+const SETUP_GRACE := 6.0  ## ...and an overdue setup this long after its deadline.
 
 var kind := Kind.NONE
 var _started_msec := 0  # When this game started, for the minutes it took (analytics, usage history).
@@ -43,6 +47,7 @@ var match_view: Dictionary = {}
 var version := 0
 var powerups: PowerupLoadout  ## The player's 5 picks for Select games, and what their rank unlocked.
 var deadline := 0.0  ## Local unix time the running turn's clock runs out; 0 = no clock.
+var setup_deadline := 0.0  ## Online setup: local unix time both armies are due; 0 = no setup clock.
 
 var _last_taunt_ms := -100000
 var _channel := ""
@@ -59,7 +64,10 @@ var _finished_emitted := false
 var games_finished := 0
 var _clock_skew := 0.0  # server clock - local clock, from the last timer we got
 var _turn_total := 0.0
+var _setup_total := 0.0
 var _next_timeout_claim := 0.0
+var _next_setup_send := 0.0  # When setup_time_up may fire again (the last send didn't land).
+var _setup_line := ""  # The setup status line last announced (it counts down while we wait).
 var _arbiter: LocalArbiter  # Offline practice: full-information referee.
 var _ai: SalpakanAI         # Offline practice: the opponent.
 var _ai_arbiter: LocalArbiter  # The practice game whose AI turn is being played right now.
@@ -154,6 +162,38 @@ func time_left() -> float:
 ## Seconds the running turn was given (after Time Extension / Squeeze), for drawing the clock.
 func turn_total() -> float:
 	return maxf(_turn_total, 1.0)
+
+
+## Online setup: seconds left until both armies are due, or INF when there is no setup clock (offline
+## practice, a match nobody has joined yet, or from before the setup clock existed).
+func setup_time_left() -> float:
+	if setup_deadline <= 0.0 or status() != "setup":
+		return INF
+	return setup_deadline - now_unix()
+
+
+## Seconds the setup clock started with, for drawing it.
+func setup_total() -> float:
+	var left := setup_time_left()
+	return maxf(maxf(_setup_total, left if left < INF else 0.0), 1.0)
+
+
+## Whether our army is in (we pressed Ready, or our clock sent it).
+func setup_ready() -> bool:
+	var ready: Variant = match_view.get("setup_ready")
+	return ready is Dictionary and bool(ready.get(my_side(), false))
+
+
+## Whether the server had to deploy `side`'s army (its player sent none before the setup clock ran out).
+func auto_deployed(side := "") -> bool:
+	var sides: Variant = match_view.get("auto_deployed")
+	return sides is Dictionary and bool(sides.get(side if side != "" else my_side(), false))
+
+
+## Whether the setup clock of this match has run out (a match called off in setup: was it the clock?).
+func setup_overdue() -> bool:
+	var at := parse_time(match_view.get("setup_deadline"))
+	return at > 0.0 and at - _clock_skew <= now_unix()
 
 
 ## Quick Step: this turn shows no clock.
@@ -434,6 +474,8 @@ func submit_setup(placements: Array) -> void:
 	_busy = false
 	if not res.ok:
 		status_message.emit(res.error)
+		if int(res.status) == 409:
+			refresh()  # Too late: the server deployed for us (or called the match off). Take its view.
 		return
 	_adopt_view(res.data.get("match", {}), true)
 	_announce_status()
@@ -554,6 +596,8 @@ func leave() -> void:
 	match_view = {}
 	version = 0
 	deadline = 0.0
+	setup_deadline = 0.0
+	_setup_line = ""
 	_arbiter = null
 	_ai = null
 	_finished_emitted = false
@@ -755,6 +799,9 @@ func _apply_timer(t: Dictionary) -> void:
 	var server_deadline := float(t["deadline_ms"]) / 1000.0 if t.get("deadline_ms") != null else parse_time(t.get("deadline"))
 	deadline = server_deadline - _clock_skew if server_deadline > 0.0 else 0.0
 	_turn_total = float(t["seconds"]) if t.get("seconds") != null else maxf(time_left(), 1.0)
+	var setup_at := float(t["setup_deadline_ms"]) / 1000.0 if t.get("setup_deadline_ms") != null else parse_time(t.get("setup_deadline"))
+	setup_deadline = setup_at - _clock_skew if setup_at > 0.0 else 0.0
+	_setup_total = float(t["setup_seconds"]) if t.get("setup_seconds") != null else 0.0
 	timer_changed.emit()
 
 
@@ -852,6 +899,9 @@ func _emit_finished(data: Dictionary) -> void:
 ## Either player may settle a turn whose clock ran out; the server answers 409 + retry_after if
 ## it's too early.
 func _online_tick() -> void:
+	if status() == "setup":
+		_setup_tick()
+		return
 	if status() != "active" or deadline <= 0.0 or _busy:
 		return
 	var now := now_unix()
@@ -859,6 +909,26 @@ func _online_tick() -> void:
 		return
 	_next_timeout_claim = now + 5.0
 	_claim_timeout()
+
+
+## The setup clock: the status line counts down while we wait for the opponent; when our own clock
+## runs out, setup_time_up sends our army as it stands; once the server's grace has passed too, ask
+## it to settle (the opponent may be gone).
+func _setup_tick() -> void:
+	var left := setup_time_left()
+	if left == INF:
+		return
+	var line := _setup_status()
+	if line != _setup_line:
+		_setup_line = line
+		status_message.emit(line)
+	var now := now_unix()
+	if not setup_ready() and left <= 0.0 and not _busy and now >= _next_setup_send:
+		_next_setup_send = now + 4.0
+		setup_time_up.emit()
+	if now >= setup_deadline + SETUP_GRACE + 0.5 and now >= _next_timeout_claim and not _busy:
+		_next_timeout_claim = now + 5.0
+		_claim_timeout()
 
 
 func _claim_timeout() -> void:
@@ -923,11 +993,8 @@ func _announce_status() -> void:
 		"waiting":
 			text = "Waiting for an opponent. Arrange your pieces meanwhile."
 		"setup":
-			var ready: Dictionary = match_view.get("setup_ready", {})
-			if ready.get(my_side(), false):
-				text = "Formation locked in. Waiting for your opponent."
-			else:
-				text = "Arrange your formation, then press Ready."
+			text = _setup_status()
+			_setup_line = text
 		"active":
 			text = "Your move." if is_my_turn() else "Opponent is thinking..."
 			if has_fog():
@@ -940,6 +1007,27 @@ func _announce_status() -> void:
 			text = "Match cancelled."
 	if text != "":
 		status_message.emit(text)
+
+
+## The status line during setup. With a setup clock, a player who is ready sees when the battle
+## starts at the latest, and one who isn't is told, near the end, what happens at 0:00.
+func _setup_status() -> String:
+	var left := setup_time_left()
+	if setup_ready():
+		if left == INF:
+			return "Formation locked in. Waiting for your opponent."
+		if left <= 0.0:
+			return "Waiting for your opponent… starting now."
+		return "Waiting for your opponent… starts in %s" % clock_text(left)
+	if left <= 10.0:
+		return "Hurry! At 0:00 your army goes as it stands."
+	return "Arrange your formation, then press Ready."
+
+
+## Seconds as the clocks show them: "1:05", "0:09" (whole seconds, rounded up, never below 0:00).
+static func clock_text(seconds: float) -> String:
+	var whole := maxi(0, ceili(seconds))
+	return "%d:%02d" % [floori(whole / 60.0), whole % 60]
 
 
 func _clean_target(target: Dictionary) -> Dictionary:

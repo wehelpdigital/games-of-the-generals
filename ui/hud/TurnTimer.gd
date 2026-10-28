@@ -1,7 +1,8 @@
 extends PanelContainer
 ## The turn clock under the turn banner: a draining ring and the seconds left, pink on your turn
 ## and blue on theirs, pulsing red in the last 10 seconds. Chips show this turn's modifiers (+20s,
-## -15s, no clock).
+## -15s, no clock). Before an online battle it is the setup clock: pink while you arrange your army
+## ("TIME LEFT"), blue once you're ready and wait for the opponent ("STARTS IN"), red at the end.
 
 const WARN_SECONDS := 10.0
 
@@ -36,25 +37,35 @@ func _ready() -> void:
 	GameSession.timer_changed.connect(_refresh)
 	GameSession.turn_changed.connect(_refresh)
 	GameSession.rules_changed.connect(_refresh)
+	GameSession.match_loaded.connect(func(_view: Dictionary) -> void: _refresh())
 
 
 func setup(_hud: Screen) -> void:
 	_refresh()
 
 
+## Whether this is the setup clock (before the battle) rather than a turn's.
+func _setup() -> bool:
+	return GameSession.status() == "setup" and GameSession.setup_time_left() < INF
+
+
 func _refresh() -> void:
 	var active := GameSession.status() == "active"
 	var has_clock := GameSession.deadline > 0.0 or GameSession.clock_paused()
-	visible = active and has_clock
+	visible = (active and has_clock) or _setup()
 	if not visible:
 		_stop_pulse()
 		return
-	_who.text = "YOUR CLOCK" if GameSession.is_my_turn() else "THEIR CLOCK"
+	if _setup():
+		_who.text = "STARTS IN" if GameSession.setup_ready() else "TIME LEFT"
+	else:
+		_who.text = "YOUR CLOCK" if GameSession.is_my_turn() else "THEIR CLOCK"
 	for chip in _mods.get_children():
 		chip.queue_free()
-	for label in GameSession.turn_modifiers():
-		var color := AppTheme.MINT if label.begins_with("+") else (AppTheme.PURPLE if label == "no clock" else AppTheme.RED)
-		_mods.add_child(AppTheme.pill(label, color, Color.WHITE, 14))
+	if active:
+		for label in GameSession.turn_modifiers():
+			var color := AppTheme.MINT if label.begins_with("+") else (AppTheme.PURPLE if label == "no clock" else AppTheme.RED)
+			_mods.add_child(AppTheme.pill(label, color, Color.WHITE, 14))
 	_shown_text = ""
 	_process(0.0)
 
@@ -62,13 +73,16 @@ func _refresh() -> void:
 func _process(_delta: float) -> void:
 	if not visible:
 		return
+	var setup := _setup()
+	if not setup and GameSession.status() == "setup":
+		_refresh()  # The setup clock went away (the battle starts as the view comes in).
+		return
 	var text := "--"
-	var left := GameSession.time_left()
-	if GameSession.clock_paused():
+	var left := GameSession.setup_time_left() if setup else GameSession.time_left()
+	if not setup and GameSession.clock_paused():
 		text = "∞"
 	elif left < INF:
-		var whole := maxi(0, ceili(left))
-		text = "%d:%02d" % [floori(whole / 60.0), whole % 60]
+		text = GameSession.clock_text(left)
 		var warn := left <= WARN_SECONDS
 		if warn and _pulse == null:
 			_start_pulse()
@@ -85,12 +99,14 @@ func _process(_delta: float) -> void:
 func _draw_ring() -> void:
 	var center := _ring.size / 2.0
 	var radius := minf(_ring.size.x, _ring.size.y) / 2.0 - 2.0
-	var mine := GameSession.is_my_turn()
+	var setup := _setup()
+	var mine := not GameSession.setup_ready() if setup else GameSession.is_my_turn()
 	var color := AppTheme.PINK if mine else AppTheme.BLUE
 	var fraction := 1.0
-	if not GameSession.clock_paused():
-		var left := GameSession.time_left()
-		fraction = clampf(left / GameSession.turn_total(), 0.0, 1.0) if left < INF else 0.0
+	if setup or not GameSession.clock_paused():
+		var left := GameSession.setup_time_left() if setup else GameSession.time_left()
+		var total := GameSession.setup_total() if setup else GameSession.turn_total()
+		fraction = clampf(left / total, 0.0, 1.0) if left < INF else 0.0
 		if left <= WARN_SECONDS:
 			color = AppTheme.RED
 	_ring.draw_circle(center, radius + 2.0, AppTheme.INK, true, -1.0, true)

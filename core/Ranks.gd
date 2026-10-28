@@ -108,3 +108,30 @@ static func random_formation(side: String) -> Array[Dictionary]:
 	for i in ranks.size():
 		formation.append({"rank": ranks[i], "x": cells[i].x, "y": cells[i].y})
 	return formation
+
+
+## `placements` ([{rank, x, y}], as arranged so far) made into a whole legal formation for `side`:
+## every piece that stands on a free home square keeps it, and the ranks still missing go on the
+## home squares left over, at random (as the Shuffle button deals them).
+static func complete_formation(side: String, placements: Array) -> Array[Dictionary]:
+	var missing := full_set()
+	var taken := {}
+	var formation: Array[Dictionary] = []
+	for p: Variant in placements:
+		if not p is Dictionary:
+			continue
+		var cell := Vector2i(int(p.get("x", -1)), int(p.get("y", -1)))
+		var rank := str(p.get("rank", ""))
+		if is_home_cell(side, cell) and not taken.has(cell) and missing.has(rank):
+			missing.erase(rank)
+			taken[cell] = true
+			formation.append({"rank": rank, "x": cell.x, "y": cell.y})
+	var free: Array[Vector2i] = []
+	for y in ROWS:
+		for x in COLS:
+			if is_home_cell(side, Vector2i(x, y)) and not taken.has(Vector2i(x, y)):
+				free.append(Vector2i(x, y))
+	free.shuffle()
+	for i in missing.size():
+		formation.append({"rank": missing[i], "x": free[i].x, "y": free[i].y})
+	return formation

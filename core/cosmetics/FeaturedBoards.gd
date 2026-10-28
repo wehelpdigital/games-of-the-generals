@@ -233,6 +233,9 @@ const BOARDS := {
 	"fb_world_morocco": {"name": "Mint & Mosaic", "theme": "world_morocco",
 		"arena": "riad_courtyard", "board": "board_zellige_star", "territory": "territory_mint_roses", "chip": "pieces_mosaic_glaze", "shape": "shape_star_charm", "icons": "classic", "aura": "aura_wish_sparkles", "glow": "glow_treasure_gold", "trail": "trail_flower_path", "kill": "kill_star_shower", "ambience": "ambience_market_donkeys",
 		"toppers": ["topper_brass_lantern", "topper_argan_goats", "topper_souk_stall"]},
+	"fb_world_kenya": {"name": "Sunset Safari", "theme": "world_kenya",
+		"arena": "safari_camp", "board": "board_kanga_print", "territory": "territory_acacia_dusk", "chip": "pieces_zebra_stripes", "shape": "shape_classic", "icons": "safari", "aura": "aura_sunset_haze", "glow": "glow_meadow", "trail": "trail_paw_prints", "kill": "kill_confetti", "ambience": "ambience_zebra_trot",
+		"toppers": ["topper_giraffe", "topper_safari_tent", "topper_weaver_tree"]},
 }
 
 

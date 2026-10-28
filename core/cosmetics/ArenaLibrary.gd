@@ -771,6 +771,16 @@ const ARENAS := {
 		"ground": {"pattern": 14, "a": Color("d8936a"), "b": Color("c8825a"), "c": Color("f2e2c8"), "glow": Color("1f8a6a")},
 		"particles": "",
 	},
+	"safari_camp": {
+		"name": "Safari Camp", "rarity": "legendary", "collection": "world_kenya",
+		"desc": "A safari camp on the golden savanna: canvas tents on wooden decks under flat-topped acacias, a campfire ringed with stones and chairs, giraffes and zebras about the plain, elephants at a waterhole, tufts of tall grass, and low blue hills and a long escarpment on the horizon.",
+		"swatch": [Color("d8b450"), Color("5a8a3a"), Color("e8783a")],
+		"sky": [Color("4a92d8"), Color("fbe2b8"), Color("f0d8a8")], "ambient": Color("faf0dc"), "ambient_energy": 0.68,
+		"light": Color("fff0d0"), "light_energy": 0.26,
+		"fog": Color("f4e4c4"), "fog_range": Vector2(80.0, 230.0),
+		"ground": {"pattern": 2, "a": Color("d8b860"), "b": Color("c8a850"), "c": Color("f2e0a0"), "scale": 0.6},
+		"particles": "",
+	},
 }
 
 

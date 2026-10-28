@@ -259,6 +259,9 @@ const STYLES := {
 	"finale_lanterns_aglow": {"name": "Lanterns Aglow", "rarity": "epic", "collection": "world_morocco", "act": "lanterns_aglow",
 		"desc": "Brass lanterns rise up just past your pieces and light one by one, glowing red, green and gold through their panes and scattering little stars of light, while the pieces sway.",
 		"swatch": [Color("e0b040"), Color("e8343a"), Color("2aa86a"), Color("ffd890")]},
+	"finale_great_migration": {"name": "Great Migration", "rarity": "epic", "collection": "world_kenya", "act": "great_migration",
+		"desc": "A herd of wildebeest and zebras thunders across in front of your pieces in a cloud of golden dust, and the pieces jump as they gallop by.",
+		"swatch": [Color("5a5458"), Color("f8f6f0"), Color("1e1c20"), Color("d8b450")]},
 }
 
 ## Particles are seen from the match camera, high above the board: sizes are scaled up by this.
@@ -3151,3 +3154,58 @@ func _act_lanterns_aglow() -> void:
 	for piece: Piece3D in _pieces:
 		_sway(piece, 0.5 + absf(piece.position.x) * 0.03, 4, 0.45, 0.18, 0.08)
 	_rain("star", 26, [Color("fff0c0"), Color("ffd060"), Color("e8343a"), Color("2aa86a")], 2.2, 0.12, false, -0.5)
+
+
+## A galloping herd animal for the Great Migration, built nose along +z: a wildebeest (dark, bearded,
+## curved horns) or a zebra (white with black rings).
+func _herd_animal(zebra: bool) -> Node3D:
+	var coat := "f8f6f0" if zebra else "5a5458"
+	var parts := [
+		PropKit.pt(coat, ShapeKit.capsule(0.12, 0.46, 12), Vector3(0, 0.42, 0.0), Vector3(PI / 2.0, 0, 0), 0.014),
+		PropKit.pt(coat, ShapeKit.capsule(0.07, 0.24, 10), Vector3(0, 0.52, 0.22), Vector3(0.9, 0, 0), 0.012),
+		PropKit.pt(coat, ShapeKit.capsule(0.06, 0.22, 10), Vector3(0, 0.52, 0.35), Vector3(1.9, 0, 0), 0.012),
+		PropKit.pt("1e1c20", ShapeKit.sphere(0.055, 0.06, 8), Vector3(0, 0.46, 0.44), Vector3.ZERO, 0.008),
+		PropKit.pt("1d1736", ShapeKit.sphere(0.014, -1.0, 6), Vector3(0.05, 0.56, 0.34), Vector3.ZERO, 0.0),
+		PropKit.pt("1d1736", ShapeKit.sphere(0.014, -1.0, 6), Vector3(-0.05, 0.56, 0.34), Vector3.ZERO, 0.0),
+		PropKit.pt("1e1c20", ShapeKit.box(Vector3(0.03, 0.26, 0.08), 0.012, 0.004), Vector3(0, 0.575, 0.177), Vector3(0.9, 0, 0), 0.008),
+		PropKit.pt("1e1c20", ShapeKit.cylinder(0.012, 0.012, 0.2, 5), Vector3(0, 0.42, -0.3), Vector3(-0.6, 0, 0), 0.006),
+	]
+	if zebra:
+		for k in 6:
+			var z := -0.17 + k * 0.07
+			var f := sqrt(maxf(0.0, 1.0 - pow(z / 0.35, 2.0)))
+			parts.append(PropKit.pt("1e1c20", ShapeKit.torus(0.115 * maxf(f, 0.6), 0.13 * maxf(f, 0.6), 14, 3), Vector3(0, 0.42, z), Vector3(PI / 2.0, 0, 0), 0.0))
+	else:
+		parts.append(PropKit.pt("2a2628", ShapeKit.box(Vector3(0.04, 0.12, 0.08), 0.015, 0.004), Vector3(0, 0.4, 0.36), Vector3(0.3, 0, 0), 0.006))
+		for side: float in [-1.0, 1.0]:
+			parts.append(PropKit.pt("d8d0c0", ShapeKit.capsule(0.012, 0.1, 6), Vector3(side * 0.06, 0.63, 0.3), Vector3(0.0, 0, side * 1.1), 0.005))
+	for k in 4:
+		var at := Vector3((k % 2 - 0.5) * 0.14, 0.17, (k / 2 - 0.5) * 0.36)
+		parts.append(PropKit.pt(coat, ShapeKit.cylinder(0.025, 0.02, 0.32, 6), at, Vector3.ZERO, 0.008))
+		parts.append(PropKit.pt("1e1c20", ShapeKit.cylinder(0.024, 0.026, 0.04, 6), at + Vector3(0, -0.15, 0), Vector3.ZERO, 0.004))
+	return _prop("finale_herd_%s" % ("zebra" if zebra else "wildebeest"), parts)
+
+
+func _act_great_migration() -> void:
+	# A herd of wildebeest and zebras gallops across between the army and the middle of the board,
+	# kicking up golden dust; each piece jumps as the herd passes it.
+	var b := _back
+	var dir := 1.0 if b > 0.0 else -1.0
+	for k in 8:
+		var animal := _herd_animal(k % 3 == 1)
+		var lane := _center.z - (1.6 + (k % 3) * 0.45) * b
+		var from := Vector3(-6.4 * dir - k * 0.9 * dir, 0.0, lane)
+		var to := Vector3(6.6 * dir + (7 - k) * 0.3 * dir, 0.0, lane)
+		animal.position = from
+		animal.scale = Vector3.ONE * 1.15
+		var when := 0.1 + k * 0.12
+		var bob := randf() * TAU
+		_fly(animal, func(u: float) -> Vector3: return from.lerp(to, u) + Vector3(0.0, absf(sin(u * 22.0 + bob)) * 0.12, 0.0), when, 2.2, true)
+		_after(when + 0.4, func() -> void:
+			_burst("puff", animal.position + Vector3(0.0, 0.1, 0.0), 6, [Color(0.86, 0.74, 0.46, 0.7), Color(0.9, 0.8, 0.55, 0.0)], 0.6, 0.3, 1.0, 0.4, 60.0))
+		_after(when + 1.2, func() -> void:
+			_burst("puff", animal.position + Vector3(0.0, 0.1, 0.0), 6, [Color(0.86, 0.74, 0.46, 0.7), Color(0.9, 0.8, 0.55, 0.0)], 0.6, 0.3, 1.0, 0.4, 60.0))
+	for piece: Piece3D in _pieces:
+		var pass_at := 0.4 + (piece.position.x * dir + 6.4) / 13.0 * 2.2
+		_hop(piece, pass_at, 0.45)
+	_rain("dot", 24, [Color("f0d070"), Color("d8b450"), Color("fff0b0")], 2.2, 0.1, false, -0.6)

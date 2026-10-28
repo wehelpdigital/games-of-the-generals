@@ -318,6 +318,12 @@ const STYLES := {
 		"swatch": [Color("3a6a34"), Color("f6f2ea"), Color("2a2628")]},
 	"topper_souk_stall": {"name": "Souk Stall", "rarity": "rare", "kind": "object", "collection": "world_morocco", "desc": "A little market stall under a striped awning: glazed tagines on the counter, a rug at the back, leather slippers and a swinging brass lantern.",
 		"swatch": [Color("c83a2a"), Color("1f8a6a"), Color("f6c83a")]},
+	"topper_giraffe": {"name": "Giraffe", "rarity": "epic", "kind": "object", "collection": "world_kenya", "desc": "A tall giraffe in big brown patches on a tuft of golden grass, swaying its long neck as it looks about.",
+		"swatch": [Color("e8b860"), Color("9a5428"), Color("d8b450")]},
+	"topper_safari_tent": {"name": "Safari Tent", "rarity": "rare", "kind": "object", "collection": "world_kenya", "desc": "A canvas tent on a wooden deck under its fly sheet, door flaps rolled up, two camp chairs, a glowing lantern and an acacia behind.",
+		"swatch": [Color("d8c8a0"), Color("8a8a5a"), Color("9a6a3e")]},
+	"topper_weaver_tree": {"name": "Weaver Tree", "rarity": "rare", "kind": "object", "collection": "world_kenya", "desc": "A flat-topped acacia hung with woven grass nests that swing in the breeze, bright yellow weaver birds bobbing on its crown.",
+		"swatch": [Color("5a8a3a"), Color("f6d020"), Color("c8a868")]},
 }
 
 const MAX_SLOTS := 9

@@ -39,6 +39,7 @@ const RECIPES := {
 	"geyser_valley": "_geyser_valley",
 	"island_lagoon": "_island_lagoon",
 	"riad_courtyard": "_riad_courtyard",
+	"safari_camp": "_safari_camp",
 }
 
 
@@ -4916,3 +4917,187 @@ static func _riad_courtyard(a: Arena3D) -> void:
 		a._put(rock[k % 2], a._cyl(0.0, 26.0, h, 9), at + Vector3(0, GROUND_Y + h * 0.5, 0), yaw, Vector3(1.6, 1.0, 0.8))
 		a._put(snow, a._cyl(0.0, 7.0, h * 0.27, 9), at + Vector3(0, GROUND_Y + h * 0.865 + 0.1, 0), yaw, Vector3(1.6, 1.0, 0.8))
 	far_hills(a, [a._toon("rc_far_a", Color("c89070"), 0.0), a._toon("rc_far_b", Color("b88068"), 0.0)], 8, 80.0, 92.0, 4.0, 7.0, true)
+
+
+## A flat-topped acacia: a slim trunk forking into spreading limbs under a wide, flat crown of
+## feathery leaves.
+static func flat_acacia(a: Arena3D, at: Vector3, s: float, bark: String, crowns: Array) -> void:
+	var base := at + Vector3(0, GROUND_Y, 0)
+	var fork := base + Vector3(a._rng.randf_range(-0.3, 0.3), 2.0, a._rng.randf_range(-0.3, 0.3)) * s
+	a._put(bark, a._tube([base, base + Vector3(0, 1.0, 0) * s, fork], 0.22 * s, 6, 0.7), Vector3.ZERO)
+	var top := 3.9 * s
+	var spin := a._rng.randf() * TAU
+	for k in 4:
+		var ang := spin + TAU * k / 4.0
+		var tip := base + Vector3(cos(ang) * 2.1 * s, top - 0.2 * s, sin(ang) * 2.1 * s)
+		a._put(bark, a._tube([fork, fork.lerp(tip, 0.5) + Vector3(0, 0.25, 0) * s, tip], 0.12 * s, 5, 0.5), Vector3.ZERO)
+	a._put(crowns[0], ball(), base + Vector3(0, top + 0.15 * s, 0), spin, Vector3(4.0, 0.55, 3.4) * s)
+	for k in 4:
+		var ang := spin + TAU * (k + 0.5) / 4.0
+		a._put(crowns[(k + 1) % crowns.size()], ball(), base + Vector3(cos(ang) * 2.4 * s, top + 0.05 * s, sin(ang) * 2.0 * s), ang, Vector3(1.8, 0.42, 1.4) * s)
+
+
+## A giraffe standing at `at` facing `yaw`: long legs, a sloping body, a tall neck leaning forward,
+## a small head with ossicones and big brown patches.
+static func field_giraffe(a: Arena3D, at: Vector3, yaw: float, s: float, keys: Dictionary) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var base := at + Vector3(0, GROUND_Y, 0)
+	for k in 4:
+		var leg := Vector3((k % 2 - 0.5) * 0.5, 1.0, (k / 2 - 0.5) * 1.2)
+		a._put(keys["coat"], a._cyl(0.08 * s, 0.1 * s, 2.0 * s, 5), base + turn * leg * s)
+		a._put(keys["dark"], a._cyl(0.1 * s, 0.11 * s, 0.14 * s, 5), base + turn * Vector3(leg.x, 0.07, leg.z) * s)
+	a._put(keys["coat"], a._bead(0.7 * s), base + turn * Vector3(0, 2.3, 0.05) * s, yaw, Vector3(0.82, 0.78, 1.35), Vector3(-0.12, 0, 0))
+	a._put(keys["coat"], a._cyl(0.17 * s, 0.3 * s, 2.5 * s, 6), base + turn * Vector3(0, 3.35, 0.85) * s, yaw, Vector3.ONE, Vector3(0.4, 0, 0))
+	a._put(keys["coat"], a._bead(0.26 * s), base + turn * Vector3(0, 4.5, 1.42) * s, yaw, Vector3(0.75, 0.8, 1.6))
+	a._put(keys["dark"], a._bead(0.12 * s), base + turn * Vector3(0, 4.42, 1.78) * s, yaw, Vector3(1.0, 0.9, 1.0))
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["coat"], a._cyl(0.035 * s, 0.045 * s, 0.32 * s, 4), base + turn * Vector3(side * 0.08, 4.8, 1.32) * s)
+		a._put(keys["dark"], a._bead(0.06 * s), base + turn * Vector3(side * 0.08, 4.97, 1.32) * s)
+		a._put(keys["coat"], a._cyl(0.0, 0.07 * s, 0.24 * s, 4), base + turn * Vector3(side * 0.22, 4.62, 1.3) * s, yaw, Vector3(1.0, 1.0, 0.5), Vector3(0, 0, side * 1.2))
+	a._put(keys["coat"], a._cyl(0.03 * s, 0.04 * s, 1.0 * s, 4), base + turn * Vector3(0, 2.0, -0.95) * s, yaw, Vector3.ONE, Vector3(-0.25, 0, 0))
+	a._put(keys["dark"], a._bead(0.08 * s), base + turn * Vector3(0, 1.5, -1.05) * s, yaw, Vector3(0.8, 1.6, 0.8))
+	a._put(keys["dark"], a._box(Vector3(0.06, 0.24, 1.8) * s), base + turn * Vector3(0, 3.43, 0.67) * s, yaw, Vector3.ONE, Vector3(-1.17, 0, 0))
+	# Patches on the flanks and neck.
+	for side: float in [-1.0, 1.0]:
+		for k in 6:
+			var p := Vector3(side * 0.53, 2.12 + (k % 2) * 0.32, -0.55 + (k / 2) * 0.45)
+			a._put(keys["patch"], a._bead(0.17 * s), base + turn * p * s, yaw, Vector3(0.3, 0.85, 1.0))
+		for k in 4:
+			var p := Vector3(side * 0.2, 2.8 + k * 0.42, 0.62 + k * 0.17)
+			a._put(keys["patch"], a._bead(0.12 * s), base + turn * p * s, yaw, Vector3(0.35, 0.9, 0.9))
+
+
+## A zebra standing at `at` facing `yaw`: a white body ringed with black stripes, a striped neck
+## with an upright mane, and striped legs.
+static func field_zebra(a: Arena3D, at: Vector3, yaw: float, s: float, keys: Dictionary) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var base := at + Vector3(0, GROUND_Y, 0)
+	for k in 4:
+		var leg := Vector3((k % 2 - 0.5) * 0.42, 0.55, (k / 2 - 0.5) * 1.0)
+		a._put(keys["white"], a._cyl(0.08 * s, 0.07 * s, 1.1 * s, 5), base + turn * leg * s)
+		for n in 2:
+			a._put(keys["black"], a._cyl(0.085 * s, 0.085 * s, 0.1 * s, 5), base + turn * Vector3(leg.x, 0.35 + n * 0.32, leg.z) * s)
+		a._put(keys["black"], a._cyl(0.08 * s, 0.09 * s, 0.1 * s, 5), base + turn * Vector3(leg.x, 0.05, leg.z) * s)
+	var body := Vector3(0.36, 0.34, 0.68) * s
+	a._put(keys["white"], ball(), base + turn * Vector3(0, 1.3, 0) * s, yaw, body)
+	for k in 7:
+		var z := -0.5 + k * 0.17
+		var f := sqrt(maxf(0.0, 1.0 - pow(z / 0.68, 2.0)))
+		a._put(keys["black"], a._torus(0.9, 1.0, 14), base + turn * Vector3(0, 1.3, z) * s, yaw, Vector3(body.x * f * 1.02, 0.9 * s, body.y * f * 1.02), Vector3(PI / 2.0, 0, 0))
+	a._put(keys["white"], a._cyl(0.12 * s, 0.2 * s, 0.9 * s, 6), base + turn * Vector3(0, 1.75, 0.62) * s, yaw, Vector3.ONE, Vector3(0.7, 0, 0))
+	for k in 3:
+		a._put(keys["black"], a._cyl(0.15 * s - k * 0.02 * s, 0.17 * s - k * 0.02 * s, 0.09 * s, 6), base + turn * Vector3(0, 1.6 + k * 0.17, 0.5 + k * 0.13) * s, yaw, Vector3.ONE, Vector3(0.7, 0, 0))
+	a._put(keys["white"], a._bead(0.18 * s), base + turn * Vector3(0, 2.05, 0.98) * s, yaw, Vector3(0.75, 0.8, 1.6))
+	a._put(keys["black"], a._bead(0.1 * s), base + turn * Vector3(0, 1.98, 1.24) * s, yaw)
+	a._put(keys["black"], a._box(Vector3(0.06, 0.18, 0.8) * s), base + turn * Vector3(0, 2.0, 0.62) * s, yaw, Vector3.ONE, Vector3(-0.75, 0, 0))
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["white"], a._cyl(0.0, 0.07 * s, 0.22 * s, 4), base + turn * Vector3(side * 0.09, 2.26, 0.86) * s, yaw, Vector3(1.0, 1.0, 0.5), Vector3(0, 0, side * 0.3))
+	a._put(keys["black"], a._cyl(0.025 * s, 0.03 * s, 0.6 * s, 4), base + turn * Vector3(0, 1.2, -0.72) * s, yaw, Vector3.ONE, Vector3(-0.3, 0, 0))
+
+
+## An elephant standing at `at` facing `yaw`: a great grey body on pillar legs, a domed head with
+## fanned ears and a trunk curling down.
+static func field_elephant(a: Arena3D, at: Vector3, yaw: float, s: float, keys: Dictionary) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var base := at + Vector3(0, GROUND_Y, 0)
+	for k in 4:
+		var leg := Vector3((k % 2 - 0.5) * 0.9, 0.75, (k / 2 - 0.5) * 1.4)
+		a._put(keys["grey"], a._cyl(0.3 * s, 0.32 * s, 1.5 * s, 7), base + turn * leg * s)
+		a._put(keys["toe"], a._cyl(0.33 * s, 0.33 * s, 0.1 * s, 7), base + turn * Vector3(leg.x, 0.05, leg.z) * s)
+	a._put(keys["grey"], a._bead(1.0), base + turn * Vector3(0, 2.0, 0) * s, yaw, Vector3(0.95, 0.9, 1.35) * s)
+	a._put(keys["grey"], a._bead(0.62 * s), base + turn * Vector3(0, 2.55, 1.35) * s, yaw, Vector3(1.0, 1.05, 0.95))
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["ear"], a._cyl(0.62 * s, 0.62 * s, 0.1 * s, 10), base + turn * Vector3(side * 0.62, 2.45, 1.15) * s, yaw + side * 0.5, Vector3(1.0, 1.0, 0.95), Vector3(0, 0, side * (PI / 2.0 - 0.15)))
+		a._put(keys["toe"], a._bead(0.07 * s), base + turn * Vector3(side * 0.34, 2.7, 1.86) * s)
+	var trunk := [base + turn * Vector3(0, 2.4, 1.85) * s, base + turn * Vector3(0, 1.7, 2.1) * s, base + turn * Vector3(0, 1.0, 2.15) * s, base + turn * Vector3(0, 0.55, 2.35) * s]
+	a._put(keys["grey"], a._tube(trunk, 0.24 * s, 7, 0.5), Vector3.ZERO)
+	a._put(keys["grey"], a._cyl(0.04 * s, 0.05 * s, 0.9 * s, 4), base + turn * Vector3(0, 1.9, -1.35) * s, yaw, Vector3.ONE, Vector3(-0.3, 0, 0))
+
+
+## A safari tent on a wooden deck facing along `yaw`: canvas walls under a ridged fly sheet that
+## reaches out over a veranda, the door flaps rolled up, two camp chairs and a lantern by the door.
+static func safari_tent(a: Arena3D, at: Vector3, yaw: float, keys: Dictionary) -> void:
+	var hf := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hs := Vector3(-hf.z, 0, hf.x)
+	a._put(keys["deck"], a._box(Vector3(6.4, 0.5, 8.0)), a._at(at, hf, hs, Vector3(0, 0.25, 0.6)), yaw)
+	a._put(keys["deck"], a._box(Vector3(1.6, 0.25, 0.5)), a._at(at, hf, hs, Vector3(0, 0.125, 4.85)), yaw)
+	a._put(keys["canvas"], a._box(Vector3(4.6, 2.4, 5.0)), a._at(at, hf, hs, Vector3(0, 1.7, -0.6)), yaw)
+	a._put(keys["fly"], roof(3.2, 4.4, [[3.2, 1.9]]), a._at(at, hf, hs, Vector3(0, 2.9, 0.2)), yaw)
+	a._put(keys["shade"], a._box(Vector3(1.4, 1.9, 0.12)), a._at(at, hf, hs, Vector3(0, 1.45, 1.92)), yaw)
+	for side: float in [-1.0, 1.0]:
+		a._put(keys["canvas"], a._cyl(0.14, 0.14, 1.9, 6), a._at(at, hf, hs, Vector3(side * 0.85, 1.45, 2.0)))
+		a._put(keys["pole"], a._cyl(0.06, 0.06, 2.5, 4), a._at(at, hf, hs, Vector3(side * 2.9, 1.75, 4.4)))
+		a._put(keys["chair"], a._box(Vector3(0.6, 0.5, 0.6)), a._at(at, hf, hs, Vector3(side * 1.7, 0.75, 3.6)), yaw)
+		a._put(keys["chair"], a._box(Vector3(0.6, 0.7, 0.08)), a._at(at, hf, hs, Vector3(side * 1.7, 1.25, 3.3)), yaw)
+	a._put(keys["lamp"], a._bead(0.16), a._at(at, hf, hs, Vector3(1.0, 2.2, 2.05)))
+
+
+# --- Safari Camp (Kenya) --------------------------------------------------------------------------
+
+static func _safari_camp(a: Arena3D) -> void:
+	# A safari camp on the golden savanna: canvas tents on wooden decks under flat-topped acacias,
+	# a campfire ringed with stones and camp chairs, giraffes browsing, zebras grazing, elephants at
+	# a waterhole, tufts of tall grass, and low blue hills and a long flat escarpment far away.
+	var keys := {"deck": a._toon("sc_deck", Color("9a6a3e"), 0.04), "canvas": a._toon("sc_canvas", Color("d8c8a0"), 0.06),
+		"fly": a._toon("sc_fly", Color("8a8a5a"), 0.06), "shade": a._toon("sc_shade", Color("3a3020"), 0.0),
+		"pole": a._toon("sc_pole", Color("6a4a2a"), 0.03), "chair": a._toon("sc_chair", Color("2a5a3a"), 0.03),
+		"lamp": a._glow("sc_lamp", Color("ffc860"), 1.6)}
+	for at: Vector3 in [Vector3(-19.0, 0, -15.0), Vector3(-9.0, 0, -22.0), Vector3(19.0, 0, -15.0)]:
+		safari_tent(a, at, atan2(at.x, at.z), keys)
+	# The campfire with stones, logs and chairs round it.
+	var fire := Vector3(16.0, GROUND_Y, 11.0)
+	var stone := a._toon("sc_stone", Color("8a8278"), 0.04)
+	for k in 9:
+		var ang := TAU * k / 9.0
+		a._put(stone, a._bead(0.32), fire + Vector3(cos(ang) * 1.1, 0.15, sin(ang) * 1.1), ang, Vector3(1.2, 0.8, 1.0))
+	var logs := a._toon("sc_log", Color("6a4a2a"), 0.03)
+	for k in 3:
+		var ang := TAU * k / 3.0
+		a._put(logs, a._cyl(0.14, 0.14, 1.5, 6), fire + Vector3(cos(ang) * 0.25, 0.3, sin(ang) * 0.25), ang, Vector3.ONE, Vector3(0, 0, PI / 2.0 - 0.35))
+	a._put(a._glow("sc_flame", Color("ffa030"), 1.8), a._cyl(0.0, 0.5, 1.2, 7), fire + Vector3(0, 0.8, 0))
+	a._put(a._glow("sc_flame_core", Color("ffe070"), 2.0), a._cyl(0.0, 0.28, 0.8, 6), fire + Vector3(0, 0.6, 0))
+	for k in 3:
+		var ang := PI * 0.9 + k * 0.7
+		var at := fire + Vector3(cos(ang) * 2.6, 0, sin(ang) * 2.6)
+		a._put(keys["chair"], a._box(Vector3(0.7, 0.55, 0.7)), at + Vector3(0, 0.6, 0), -ang + PI / 2.0)
+		a._put(keys["canvas"], a._box(Vector3(0.7, 0.8, 0.1)), at + Vector3(cos(ang) * 0.35, 1.1, sin(ang) * 0.35), -ang + PI / 2.0)
+	# Flat-topped acacias across the plain.
+	var bark := a._toon("sc_bark", Color("5a4030"), 0.04)
+	var crowns := [a._toon("sc_crown_a", Color("5a8a3a"), 0.05), a._toon("sc_crown_b", Color("6a9a42"), 0.05), a._toon("sc_crown_c", Color("4e7a34"), 0.05)]
+	for at: Vector3 in [Vector3(-26.0, 0, -6.0), Vector3(-14.0, 0, -29.0), Vector3(6.0, 0, -31.0), Vector3(25.0, 0, -26.0), Vector3(27.0, 0, -3.0), Vector3(-28.0, 0, 12.0),
+			Vector3(29.0, 0, 14.0)]:
+		flat_acacia(a, at, a._rng.randf_range(1.2, 1.5), bark, crowns)
+	for k in 9:
+		var at := Vector3(-60.0 + k * 15.0 + a._rng.randf_range(-4.0, 4.0), 0, -52.0 - a._rng.randf_range(0.0, 20.0))
+		flat_acacia(a, at, a._rng.randf_range(1.0, 1.4), bark, crowns)
+	# Giraffes browsing, zebras grazing and elephants by the waterhole.
+	var giraffe := {"coat": a._toon("sc_giraffe", Color("e8b860"), 0.04), "patch": a._toon("sc_patch", Color("9a5428"), 0.0), "dark": a._toon("sc_hoof", Color("4a3020"), 0.03)}
+	field_giraffe(a, Vector3(-23.0, 0, -9.0), 1.9, 1.15, giraffe)
+	field_giraffe(a, Vector3(22.0, 0, -6.0), -2.1, 1.0, giraffe)
+	field_giraffe(a, Vector3(10.0, 0, -27.0), -0.6, 1.05, giraffe)
+	var zebra := {"white": a._toon("sc_zebra_white", Color("f8f6f0"), 0.04), "black": a._toon("sc_zebra_black", Color("1e1c20"), 0.03)}
+	for spot: Array in [[Vector3(-15.0, 0, -11.0), 0.6], [Vector3(-13.0, 0, -13.5), 2.2], [Vector3(-17.5, 0, -12.5), 1.2], [Vector3(14.5, 0, -12.0), -1.0], [Vector3(-3.0, 0, -18.0), -0.3]]:
+		field_zebra(a, spot[0], spot[1], 1.15, zebra)
+	var water := Vector3(-4.0, 0, -36.0)
+	a._put(a._toon("sc_mud", Color("8a6a48"), 0.0), a._cyl(9.0, 9.0, 0.06, 24), water + Vector3(0, GROUND_Y + 0.03, 0), 0.0, Vector3(1.0, 1.0, 0.55))
+	a._put(a._toon("sc_water", Color("6aa0b8"), 0.0), a._cyl(7.6, 7.6, 0.08, 24), water + Vector3(0, GROUND_Y + 0.05, 0), 0.0, Vector3(1.0, 1.0, 0.5))
+	var elephant := {"grey": a._toon("sc_elephant", Color("9a9894"), 0.05), "ear": a._toon("sc_ear", Color("8a8884"), 0.04), "toe": a._toon("sc_toe", Color("6a6864"), 0.0)}
+	field_elephant(a, water + Vector3(-8.0, 0, 3.0), 0.9, 1.25, elephant)
+	field_elephant(a, water + Vector3(-5.2, 0, 4.4), 0.7, 0.75, elephant)
+	field_elephant(a, water + Vector3(8.5, 0, 2.0), -1.1, 1.2, elephant)
+	# Tufts of tall golden grass, kept out of the camera's way and off the tables.
+	var grass := [a._toon("sc_grass_a", Color("d8b450"), 0.03), a._toon("sc_grass_b", Color("c8a040"), 0.03)]
+	for at in a._ring(30, 13.0, 34.0):
+		if a._in_front(at) or not a._off_tables(at, 1.5):
+			continue
+		var g: String = grass[int(absf(at.x)) % 2]
+		for k in 6:
+			var ang := TAU * k / 6.0
+			a._put(g, a._cyl(0.0, 0.12, 1.2, 4), at + Vector3(cos(ang) * 0.25, GROUND_Y + 0.55, sin(ang) * 0.25), 0.0, Vector3.ONE, Vector3(sin(ang) * 0.35, 0, -cos(ang) * 0.35))
+	# Low blue hills and a long flat escarpment on the horizon.
+	var ridge := [a._toon("sc_ridge_a", Color("8a98a8"), 0.0), a._toon("sc_ridge_b", Color("7a8aa0"), 0.0)]
+	for k in 5:
+		var x := -100.0 + k * 50.0 + a._rng.randf_range(-6.0, 6.0)
+		var h := a._rng.randf_range(9.0, 13.0)
+		a._put(ridge[k % 2], a._cyl(30.0, 38.0, h, 10), Vector3(x, GROUND_Y + h * 0.5, -128.0 - a._rng.randf_range(0.0, 10.0)), a._rng.randf() * TAU, Vector3(1.4, 1.0, 0.45))
+	far_hills(a, [a._toon("sc_far_a", Color("a8a878"), 0.0), a._toon("sc_far_b", Color("98a07a"), 0.0)], 9, 72.0, 85.0, 4.0, 7.0, true)

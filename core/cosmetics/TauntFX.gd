@@ -239,6 +239,8 @@ const STYLES := {
 		"swatch": [Color("e8a830"), Color("3a8a3a"), Color("fbe070")]},
 	"tagine_pop": {"name": "Tagine Pop", "rarity": "rare", "collection": "world_morocco", "desc": "A glazed tagine lands on their side and its tall lid pops off in a puff of steam, olives and lemon flying. POP!",
 		"swatch": [Color("c8643a"), Color("1f7a6a"), Color("f6d040")]},
+	"ostrich_egg": {"name": "Ostrich Egg", "rarity": "rare", "collection": "world_kenya", "desc": "A huge cream egg thumps down on their side, wobbles and cracks, and a fluffy ostrich chick pops its head out. PEEP!",
+		"swatch": [Color("f6ecd8"), Color("8a7a6a"), Color("f2b830")]},
 }
 
 ## What each taunt shouts when it lands: [word, fill colour].
@@ -326,6 +328,7 @@ const WORDS := {
 	"gumboot_toss": ["GUMBOOT!", Color("8ad870")],
 	"pineapple_plop": ["PLONK!", Color("fbe070")],
 	"tagine_pop": ["POP!", Color("f6d040")],
+	"ostrich_egg": ["PEEP!", Color("fff0b0")],
 }
 
 ## Taunts that fly in level instead of tumbling (a parachute, a disco ball, a cloud).
@@ -524,6 +527,7 @@ func _land() -> void:
 		"simit_toss": _splat_simit()
 		"pineapple_plop": _splat_pineapple()
 		"tagine_pop": _splat_tagine()
+		"ostrich_egg": _splat_ostrich_egg()
 		"gumboot_toss": _splat_gumboot()
 		"sausage_sizzle": _splat_sizzle()
 		"coconut_crack": _splat_coconut()
@@ -2312,6 +2316,12 @@ func _build_more(root: Node3D, slug: String) -> void:
 			_part(root, _box(Vector3(0.38, 0.04, 0.18)), Color("4a4448"), Vector3(0.04, -0.2, 0.0), Vector3.ZERO, Vector3.ONE, 1.08, 0.3)
 			_part(root, _torus(0.095, 0.115), Color("3a3640"), Vector3(-0.06, 0.32, 0.0), Vector3.ZERO, Vector3(1.0, 1.0, 0.9), 0.0, 0.6)
 			_part(root, _sphere(0.08), Color("6a5040"), Vector3(0.19, -0.13, 0.0), Vector3.ZERO, Vector3(0.8, 0.6, 1.1), 0.0, 0.2)
+		"ostrich_egg":
+			# A big cream egg, finely pitted.
+			_part(root, _sphere(0.2), Color("f6ecd8"), Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 1.25, 1.0), 1.06, 0.5)
+			for k in 10:
+				var ang := TAU * k / 10.0
+				_part(root, _sphere(0.012), Color("e0d0b0"), Vector3(cos(ang) * 0.19, -0.06 + (k % 3) * 0.08, sin(ang) * 0.19), Vector3.ZERO, Vector3.ONE, 0.0, 0.3)
 		"tagine_pop":
 			# A tagine: a glazed green dish under a tall terracotta cone of a lid with a knob.
 			_part(root, _cyl(0.24, 0.17, 0.08), Color("1f7a6a"), Vector3(0.0, -0.1, 0.0), Vector3.ZERO, Vector3.ONE, 1.07, 0.6)
@@ -4147,3 +4157,54 @@ func _splat_tagine() -> void:
 				{"gravity": Vector3(0.0, 0.8, 0.0), "spread": 25.0, "lifetime": 1.1, "explosiveness": 0.6})
 			_particles(target_local + Vector3(0.0, 0.25, 0.0), 14, _sphere(0.035), [Color("4a5a2a"), Color("2a2420"), Color("f6d040")], Vector2(1.0, 2.0), {"spread": 70.0, "lifetime": 0.9}))
 	_dots(Color("e0a040"), 10, 0.36, Vector2(0.012, 0.022))
+
+
+## Ostrich egg: it thumps down, wobbles, cracks open and a fluffy chick pops its head out.
+func _splat_ostrich_egg() -> void:
+	_rest_projectile(Basis.IDENTITY, 0.33, 1.35)
+	var wobble := create_tween()
+	wobble.tween_interval(0.3)
+	for k in 3:
+		wobble.tween_property(_proj, "rotation:z", 0.2 * (1.0 if k % 2 == 0 else -1.0), 0.1).set_trans(Tween.TRANS_SINE)
+	wobble.tween_property(_proj, "rotation:z", 0.0, 0.08)
+	wobble.tween_callback(func() -> void:
+		if is_instance_valid(_proj):
+			_proj.visible = false)
+	# The bottom of the shell stays, the chick pops up out of it.
+	var nest := Node3D.new()
+	nest.position = target_local + Vector3(0.0, 0.0, 0.0)
+	nest.rotation.y = _victim_facing()
+	add_child(nest)
+	_keep.append(nest)
+	var cup := SphereMesh.new()
+	cup.radius = 0.27
+	cup.height = 0.54
+	cup.radial_segments = 16
+	cup.rings = 8
+	cup.is_hemisphere = true
+	_part(nest, cup, Color("f6ecd8"), Vector3(0.0, 0.28, 0.0), Vector3(PI, 0.0, 0.0), Vector3(1.0, 1.0, 1.0), 1.05, 0.5)
+	for k in 7:
+		var ang := TAU * k / 7.0
+		_part(nest, _cyl(0.0, 0.06, 0.1), Color("f6ecd8"), Vector3(cos(ang) * 0.24, 0.29, sin(ang) * 0.24), Vector3.ZERO, Vector3.ONE, 1.12, 0.4)
+	var chick := Node3D.new()
+	chick.position = Vector3(0.0, 0.3, 0.0)
+	nest.add_child(chick)
+	_part(chick, _sphere(0.17), Color("9a8a78"), Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 0.9, 1.0), 1.08, 0.2)
+	for k in 8:
+		var ang := TAU * k / 8.0
+		_part(chick, _cyl(0.0, 0.035, 0.1), Color("6a5a4a"), Vector3(cos(ang) * 0.12, 0.08, sin(ang) * 0.12), Vector3(sin(ang) * 0.9, 0.0, -cos(ang) * 0.9), Vector3.ONE, 0.0, 0.2)
+	_part(chick, _cyl(0.04, 0.05, 0.22), Color("c8b8a0"), Vector3(0.0, 0.2, 0.04), Vector3(0.2, 0.0, 0.0), Vector3.ONE, 1.1, 0.3)
+	_part(chick, _sphere(0.08), Color("c8b8a0"), Vector3(0.0, 0.33, 0.08), Vector3.ZERO, Vector3.ONE, 1.1, 0.3)
+	_part(chick, _cyl(0.0, 0.03, 0.08), Color("e8a040"), Vector3(0.0, 0.32, 0.18), Vector3(PI / 2.0, 0.0, 0.0), Vector3(1.4, 1.0, 0.7), 1.12, 0.5)
+	for side: float in [-1.0, 1.0]:
+		_part(chick, _sphere(0.022), Color("1d1736"), Vector3(side * 0.05, 0.35, 0.14), Vector3.ZERO, Vector3.ONE, 0.0, 0.6)
+	_pop_up(nest, 0.62, Vector3.ONE * 1.1)
+	var peek := create_tween()
+	peek.tween_interval(0.85)
+	for k in 3:
+		peek.tween_property(chick, "rotation:y", 0.5 * (1.0 if k % 2 == 0 else -1.0), 0.18).set_trans(Tween.TRANS_SINE)
+	peek.tween_property(chick, "rotation:y", 0.0, 0.15)
+	get_tree().create_timer(0.62).timeout.connect(func() -> void:
+		if is_inside_tree():
+			_particles(target_local + Vector3(0.0, 0.45, 0.0), 14, _shard_mesh(), [Color("f6ecd8"), Color("e8dcc0")], Vector2(1.0, 2.0), {"spin": 500.0, "spread": 70.0, "lifetime": 0.9})
+			_particles(target_local + Vector3(0.0, 0.4, 0.0), 10, _circle_mesh(0.03), [Color("9a8a78"), Color("c8b8a0")], Vector2(0.4, 1.0), {"spread": 80.0, "lifetime": 1.0, "gravity": Vector3(0.0, -1.5, 0.0)}))

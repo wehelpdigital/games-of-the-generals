@@ -10,10 +10,10 @@ const L := preload("res://core/cosmetics/LookPatterns.gd")
 
 ## Tile motifs (one picture per board tile), all-over scatters and pixel patterns, as in LookPatterns.
 const TILE := ["asanoha", "pitch", "gzhel", "songket", "kawung", "blockprint", "rangoli", "talavera", "calavera", "dancheong", "lattice", "lai_thai", "lacquer_pearl",
-	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork", "wattle_gum", "hot_springs", "island_blooms", "zellige_star"]
+	"cloud_scroll", "majolica", "toile", "star_azulejo", "folk_flowers", "delft", "aran", "iznik", "llama_weave", "filete", "atomic", "autumn_maple", "fretwork", "wattle_gum", "hot_springs", "island_blooms", "zellige_star", "kanga_print"]
 const SCATTER := ["koi_pond", "plumes", "khokhloma", "hibiscus", "parang", "mirrorwork", "marigold", "celadon", "lotus", "benjarong", "karst_bay", "silk_lanterns",
-	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda", "palm_fronds", "fern_fronds", "island_print", "mint_roses"]
-const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch", "red_sand", "opal", "kiwifruit", "turtle_shell", "mosaic_glaze"]
+	"plum", "olive_branch", "lavender", "provence_print", "oranges", "manton", "chintz", "china_sprig", "firs", "tulips", "jacaranda", "palm_fronds", "fern_fronds", "island_print", "mint_roses", "acacia_dusk"]
+const PIXEL := ["kintsugi", "calcada", "cinnabar", "millefiori", "plaid", "chip_carving", "waffle", "stone_fields", "serpentine", "kilim", "hammered", "manta", "fleece", "painted_tin", "pie_lattice", "denim", "birch_bark", "buffalo_check", "conch", "red_sand", "opal", "kiwifruit", "turtle_shell", "mosaic_glaze", "zebra"]
 const HALF: Array = []
 
 
@@ -1907,3 +1907,71 @@ static func _px_mosaic_glaze(u: float, v: float, _x: int, _y: int) -> int:
 	if lit > 0.035 and lit < 0.06 and L._vd1 < 0.07:
 		return L._px(L._code(slot, 7, 2), 1.15)
 	return L._px(slot, shade - 0.08 * clampf(L._vd1 * 9.0, 0.0, 1.0))
+
+
+# --- Kenya ----------------------------------------------------------------------------------------
+
+# Kanga print: every tile a little printed cloth with a bold border of dots and a centre motif of
+# our own, a seed pod, a sunburst, nested diamonds or a spray of leaves, turning from tile to tile.
+static func _tile_kanga_print(c: PackedStringArray, _cols: Array, cx: int, cy: int) -> String:
+	var n := cx + cy * 2
+	var s := F.rect(0, 0, 128, 128, 0, c[0])
+	s += F.rect(8, 8, 112, 112, 6, c[1], 1.6)
+	for k in 9:
+		var t := 14.0 + k * 12.5
+		for at: Vector2 in [Vector2(t, 14), Vector2(t, 114), Vector2(14, t), Vector2(114, t)]:
+			s += F.circle(at, 2.8, c[7])
+	s += F.rect(22, 22, 84, 84, 4, c[2], 1.6)
+	var o := Vector2(64, 64)
+	match n % 4:
+		0:
+			var pod := "M0 -30 C 22 -30, 26 2, 8 18 C -2 26, -18 22, -16 8 C -14 -4, -2 -2, -4 -14 C -6 -22, -8 -30, 0 -30 Z"
+			s += "<g transform=\"translate(64 64) rotate(20)\">%s%s</g>" % [F.path(pod, c[3], 1.8), F.line("M2 -20 C 14 -18, 16 2, 4 12 C -2 16, -10 12, -8 6", c[1], 3.0)]
+			for k in 5:
+				s += F.circle(L._polar(o, 30.0, -60.0 + k * 40.0), 3.2, c[3], 1.2)
+		1:
+			for k in 12:
+				var ang := k * 30.0
+				s += F.path(F.poly([L._polar(o, 12.0, ang - 12.0), L._polar(o, 34.0, ang), L._polar(o, 12.0, ang + 12.0)]), c[3] if k % 2 == 0 else c[4], 1.4)
+			s += F.circle(o, 13.0, c[1], 1.6) + F.circle(o, 6.0, c[3])
+		2:
+			for k in 3:
+				var r := 34.0 - k * 11.0
+				s += F.path(F.poly([o + Vector2(0, -r), o + Vector2(r, 0), o + Vector2(0, r), o + Vector2(-r, 0)]), [c[3], c[1], c[4]][k], 1.6)
+			s += F.circle(o, 4.0, c[7])
+		3:
+			s += F.line("M44 92 C 56 70, 70 52, 90 34", c[1], 3.0)
+			for k in 5:
+				var at := Vector2(46, 90).lerp(Vector2(88, 36), k / 4.0)
+				s += F.ellipse(at + Vector2(-8, -4), Vector2(11, 5), c[3], 1.4, -50.0)
+				s += F.ellipse(at + Vector2(7, 4), Vector2(11, 5), c[4], 1.4, -10.0)
+	return s
+
+
+# Acacia dusk: flat-topped acacias and giraffes in silhouette against a sunset sky, with low suns and
+# tufts of grass.
+static func _svg_acacia_dusk(c: PackedStringArray, _cols: Array) -> String:
+	var s := F.rect(0, 0, 256, 256, 0, c[0])
+	for p: Array in L._scatter(2, 41, 0.7):
+		s += L._place(F.circle(Vector2.ZERO, 22.0, c[3], 0.0, "fill-opacity=\"0.85\""), p[0], p[1], 24, 0.0)
+	for p: Array in L._scatter(3, 17, 0.8):
+		var tree := F.line("M0 26 C 1 14, -2 4, 0 -6 M0 -2 L-14 -12 M0 -4 L12 -13", c[1], 3.2)
+		tree += F.ellipse(Vector2(0, -16), Vector2(28, 6), c[1]) + F.ellipse(Vector2(-12, -19), Vector2(12, 4), c[1]) + F.ellipse(Vector2(13, -19), Vector2(11, 4), c[1])
+		s += L._place(tree, p[0], p[1], 32, 0.0)
+	for p: Array in L._scatter(2, 29, 0.9):
+		var g := "M-14 22 L-12 4 L-14 -2 C -8 -6, 6 -6, 12 -2 L14 22 L11 22 L9 6 L-8 6 L-10 22 Z"
+		g += " M8 -2 L20 -30 L24 -30 L26 -34 L28 -30 L30 -28 L22 -26 L12 0 Z"
+		s += L._place(F.path(g, c[1]), p[0], p[1], 36, 0.0, 0.9 + float(p[2]) * 0.3)
+	for p: Array in L._scatter(5, 7, 0.9):
+		s += L._place(F.line("M-6 4 L-3 -4 M0 4 L0 -6 M6 4 L3 -4", c[2], 1.8), p[0], p[1], 8, 0.0)
+	return s
+
+
+# Zebra: bold black stripes that wave, fork and taper across white, never quite the same twice.
+static func _px_zebra(u: float, v: float, _x: int, _y: int) -> int:
+	var warp := (L._fbm(u, v, 3, 3, 61) - 0.5) * 2.4
+	var t := u * 6.0 + warp + 0.3 * sin(v * TAU * 2.0 + u * TAU)
+	var band := absf(fposmod(t, 1.0) - 0.5) * 2.0
+	var width := 0.46 + 0.3 * (L._fbm(u, v, 5, 2, 17) - 0.5)
+	var edge := (width - band) * 14.0
+	return L._px(L._aa(0, 1, clampf(edge + 0.5, 0.0, 1.0)), 1.0 if edge < 0.0 else 0.96)

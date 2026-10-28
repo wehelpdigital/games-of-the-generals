@@ -47,7 +47,7 @@ const GROUPS := [
 	{"key": "seasonal", "label": "Seasonal", "themes": ["holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom"]},
 	{"key": "filipino", "label": "Filipino", "themes": ["fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo"]},
 	{"key": "world", "label": "World", "themes": ["shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an",
-		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige"]},
+		"plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold"]},
 	{"key": "more", "label": "More", "themes": ["comic", "chalkboard", "blueprint", "ocean_breeze", "frost"]},
 ]
 const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink", "wood",
@@ -55,7 +55,7 @@ const ORDER := ["candy", "tactical", "royal", "minimal", "neon", "pixel", "ink",
 	"holly_jolly", "spooky_night", "harvest_table", "sweetheart", "red_lantern", "spring_bloom",
 	"fiesta", "jeepney", "capiz_narra", "sampaguita", "pinoy_pop", "bahay_kubo",
 	"comic", "chalkboard", "blueprint", "ocean_breeze", "frost",
-	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige"]
+	"shrine_vermilion", "carnaval", "gzhel_winter", "kampung", "batik", "rangoli", "talavera", "dancheong", "gold_leaf", "hoi_an", "plum_ink", "tuscan_sun", "belle_epoque", "orange_blossom", "teatime", "fachwerk", "delft_blue", "emerald_isle", "iznik", "andean_loom", "filete", "diner_days", "maple_lodge", "calypso", "outback_sun", "fern_fjord", "plumeria", "zellige", "savanna_gold"]
 
 const FONTS := "res://assets/fonts/themes/"
 
@@ -2201,6 +2201,42 @@ const THEMES := {
 			"tint_top": Color("1a7a62"), "tint_top_a": 0.26, "tint_bottom": Color("fbf5ea"),
 			"tint_bottom_a": 0.72, "accent": Color("2a4aa8"), "accent2": Color("f2b830"),
 			"card": Color("fbf5ea"),
+		},
+	},
+	"savanna_gold": {
+		"name": "Savanna Gold",
+		"blurb": "Golden grass, acacia green and sunset.",
+		"desc": "Golden savanna grass and acacia green with sunset orange and earth brown on canvas cream, plank-straight buttons and a sturdy slab display face like a safari camp sign.",
+		"rarity": "legendary", "collection": "world_kenya", "swatch": [Color("c05a1a"), Color("fdf6e6"), Color("3a6a3a")],
+		"colors": {
+			"ink": Color("2a1c10"), "paper": Color("fdf6e6"), "surface": Color("ffffff"), "muted": Color("5a4a38"),
+			"line": Color("2a1c10"), "outline": Color("2a1c10"), "yellow": Color("f2b830"), "red": Color("b0401a"),
+			"silver": Color("e4dac8"), "focus": Color("c05a1a"), "glow": Color("fdf6e6"), "title": Color("fdf6e6"),
+			"title_outline": Color("6a3410"), "page": Color("f6ecd6"),
+		},
+		"buttons": {
+			"Primary": [Color("b8521a"), Color("ffffff")], "Secondary": [Color("3a6a3a"), Color("ffffff")],
+			"Accent": [Color("f2b830"), Color("2a1c10")], "Success": [Color("2a7a3a"), Color("ffffff")],
+			"Danger": [Color("8a1a14"), Color("ffffff")], "Ghost": [Color("fdf6e6"), Color("2a1c10")],
+		},
+		"fonts": {
+			"display": {"path": FONTS + "bevan/Bevan-Regular.ttf", "scale": 0.8, "nudge": -1.1},
+			"heading": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 650},
+			"body": {"path": "res://assets/fonts/Fredoka.ttf", "wght": 600},
+		},
+		"shape": {
+			"button": "flat", "button_radius": 6, "button_border": 3, "button_line": Color("2a1c10"), "lip": 5,
+			"text_outline": 0, "card_radius": 10, "card_border": 3, "card_shadow": [0.4, Vector2(0, 7), 2],
+			"shadow_color": Color("6a3410"), "row_radius": 8, "row_border": 2, "row_line": Color("ecdcc0"),
+			"bar_radius": 8, "bar_border": 3, "field_radius": 8, "field_border": 2, "pill_radius": 999,
+			"pill_border": 2, "tip_radius": 8, "title_outline": 12, "title_shadow": [0.5, 5], "title_shadow_color": Color("f2b830"),
+		},
+		"icons": {"fill": Color("ffffff"), "plate": "stamp", "plate_fill": Color("b8521a"), "plate_line": Color("f2b830")},
+		"dashboard": {
+			"label": "Savanna Gold", "deco": "sun",
+			"tint_top": Color("d8742a"), "tint_top_a": 0.28, "tint_bottom": Color("fdf6e6"),
+			"tint_bottom_a": 0.72, "accent": Color("3a6a3a"), "accent2": Color("f2b830"),
+			"card": Color("fdf6e6"),
 		},
 	},
 }

@@ -431,6 +431,10 @@ const STYLES := {
 		"desc": "A silver teapot with a long curved spout on an engraved brass tray, painted glasses of steaming mint tea, a sprig of mint and a bowl of sugar.", "swatch": [Color("dfe2ea"), Color("e0b040"), Color("2a8a6a")]},
 	"decor_tagine": {"name": "Tagine", "rarity": "common", "collection": "world_morocco", "r": 0.2,
 		"desc": "A glazed green dish under a tall painted terracotta lid, steam curling from its knob, with round bread, olives and preserved lemon beside it.", "swatch": [Color("c8643a"), Color("1f7a6a"), Color("d8a050")]},
+	"decor_chai_mandazi": {"name": "Chai & Mandazi", "rarity": "rare", "collection": "world_kenya", "r": 0.18,
+		"desc": "A white enamel mug of steaming milky chai with a blue rim and a plate of golden mandazi, on a striped cloth.", "swatch": [Color("f6f4ee"), Color("d8963a"), Color("2a5ab8")]},
+	"decor_sisal_basket": {"name": "Sisal Basket", "rarity": "common", "collection": "world_kenya", "r": 0.13,
+		"desc": "A woven sisal basket in bands of natural, red, orange, black and teal, with a leather rim and handles and a folded printed cloth on top.", "swatch": [Color("d8c090"), Color("c83a2a"), Color("7a4a26")]},
 }
 
 static func exists(slug: String) -> bool:

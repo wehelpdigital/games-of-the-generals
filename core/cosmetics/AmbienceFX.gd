@@ -266,6 +266,9 @@ const STYLES := {
 	"ambience_market_donkeys": {"name": "Market Donkeys", "rarity": "epic", "collection": "world_morocco",
 		"desc": "Two little donkeys plod round the edge of your half under striped saddle cloths, their baskets piled with oranges and mint, while rose petals drift down.",
 		"swatch": [Color("8a8490"), Color("c83a2a"), Color("f08a2a"), Color("f06a9a")]},
+	"ambience_zebra_trot": {"name": "Zebra Trot", "rarity": "epic", "collection": "world_kenya",
+		"desc": "A little herd of zebras trots round the edge of your half, black and white stripes bobbing, while golden grass seeds drift on the warm breeze.",
+		"swatch": [Color("f8f6f0"), Color("1e1c20"), Color("d8b450"), Color("e8a040")]},
 }
 
 
@@ -538,6 +541,8 @@ func _ready() -> void:
 			_sea_turtles()
 		"ambience_market_donkeys":
 			_market_donkeys()
+		"ambience_zebra_trot":
+			_zebra_trot()
 		"ambience_kiwi_trot":
 			_kiwi_trot()
 		"ambience_kangaroo_hop":
@@ -4038,3 +4043,48 @@ func _tick_donkey(actor: Dictionary, t: float, _delta: float) -> void:
 	if node.visible:  # Off the rim it keeps its last scale; don't keep growing it.
 		node.scale = node.scale * (2.3 / PEOPLE_SCALE)
 	node.rotation.x = 0.04 * sin(t * 6.0 + ph)
+
+
+## Zebra Trot: zebras trot round the rim of your half, stripes bobbing, while grass seeds drift by.
+func _zebra_trot() -> void:
+	for i in 3:
+		var parts := [
+			PropKit.pt("f8f6f0", ShapeKit.capsule(0.075, 0.27, 12), Vector3(0, 0.25, 0.02), Vector3(PI / 2.0, 0, 0), 0.01),
+			PropKit.pt("f8f6f0", ShapeKit.capsule(0.045, 0.16, 10), Vector3(0, 0.33, -0.12), Vector3(-0.8, 0, 0), 0.01),
+			PropKit.pt("f8f6f0", ShapeKit.capsule(0.04, 0.15, 10), Vector3(0, 0.36, -0.21), Vector3(-1.9, 0, 0), 0.01),
+			PropKit.pt("1e1c20", ShapeKit.sphere(0.036, 0.04, 8), Vector3(0, 0.32, -0.27), Vector3.ZERO, 0.006),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.009, -1.0, 6), Vector3(0.036, 0.385, -0.215), Vector3.ZERO, 0.0),
+			PropKit.pt("1d1736", ShapeKit.sphere(0.009, -1.0, 6), Vector3(-0.036, 0.385, -0.215), Vector3.ZERO, 0.0),
+			PropKit.pt("1e1c20", ShapeKit.box(Vector3(0.018, 0.17, 0.05), 0.008, 0.003), Vector3(0, 0.365, -0.09), Vector3(-0.8, 0, 0), 0.004),
+			PropKit.pt("f8f6f0", ShapeKit.cylinder(0.008, 0.008, 0.12, 5), Vector3(0, 0.24, 0.2), Vector3(0.5, 0, 0), 0.004),
+			PropKit.pt("1e1c20", ShapeKit.sphere(0.016, 0.04, 6), Vector3(0, 0.19, 0.235), Vector3.ZERO, 0.004),
+		]
+		# Black stripes ringing the body and neck.
+		for k in 6:
+			var z := -0.1 + k * 0.045
+			var f := sqrt(maxf(0.0, 1.0 - pow(z / 0.21, 2.0)))
+			parts.append(PropKit.pt("1e1c20", ShapeKit.torus(0.072 * maxf(f, 0.7), 0.081 * maxf(f, 0.7), 14, 3), Vector3(0, 0.25, 0.02 + z), Vector3(PI / 2.0, 0, 0), 0.0))
+		for k in 3:
+			parts.append(PropKit.pt("1e1c20", ShapeKit.torus(0.041, 0.05, 12, 3), Vector3(0, 0.33, -0.12) + Vector3(0, 0.7, -0.72) * (-0.05 + k * 0.045), Vector3(-0.8, 0, 0), 0.0))
+		for side: float in [-1.0, 1.0]:
+			parts.append(PropKit.pt("f8f6f0", ShapeKit.capsule(0.014, 0.07, 8), Vector3(side * 0.03, 0.43, -0.18), Vector3(0.3, 0, side * 0.3), 0.005))
+		for k in 4:
+			var at := Vector3((k % 2 - 0.5) * 0.09, 0.09, (k / 2 - 0.5) * 0.2 + 0.02)
+			parts.append(PropKit.pt("f8f6f0", ShapeKit.cylinder(0.016, 0.014, 0.19, 6), at, Vector3.ZERO, 0.006))
+			for n in 2:
+				parts.append(PropKit.pt("1e1c20", ShapeKit.cylinder(0.0175, 0.0175, 0.02, 6), at + Vector3(0, -0.02 + n * 0.05, 0), Vector3.ZERO, 0.0))
+			parts.append(PropKit.pt("1e1c20", ShapeKit.cylinder(0.016, 0.018, 0.022, 6), at + Vector3(0, -0.085, 0), Vector3.ZERO, 0.004))
+		var node := PropKit.model("trot_zebra_%d" % (i % 2), parts)
+		_actor(node, _tick_zebra, {"speed": 0.3, "offset": 3.4 - i * 0.85, "phase": i * 0.8})
+	var seeds := _fall("dot", false, 22, 0.1, [Color("f0d070"), Color("d8b450"), Color("fff0b0")], 0.3, Vector3(0.8, 0.0, 0.0), 0.0)
+	seeds.position.y = 4.0
+
+
+func _tick_zebra(actor: Dictionary, t: float, _delta: float) -> void:
+	var node: Node3D = actor["node"]
+	var length := _rim_length()
+	var along := fposmod(t * float(actor["speed"]) + float(actor["offset"]), length + 2.0) - 1.0
+	_place_on_rim(node, along, true, t * 9.0 + float(actor["phase"]))
+	if node.visible:  # Off the rim it keeps its last scale; don't keep growing it.
+		node.scale = node.scale * (2.3 / PEOPLE_SCALE)
+	node.position.y += 0.03 * absf(sin(t * 9.0 + float(actor["phase"])))

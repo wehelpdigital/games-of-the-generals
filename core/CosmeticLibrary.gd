@@ -756,6 +756,15 @@ const BOARD_THEMES := {
 		"frame_pattern": "woodgrain", "frame_colors": [Color("8a3a22")],
 		"sky_top": Color("4a9ae0"), "sky_horizon": Color("fbeedc"), "ambient": Color("f6f0e8"),
 	},
+	"board_kanga_print": {
+		"name": "Kanga Print", "rarity": "epic", "collection": "world_kenya", "desc": "Every square a little printed cloth with a bold dotted border and a motif of its own: a seed pod, a sunburst, nested diamonds or a spray of leaves.",
+		"swatch": [Color("c8302a"), Color("1e1c20"), Color("f2b830"), Color("1a8a8a")],
+		"frame": Color("6a3a1a"), "bed": Color("2a1c10"), "tile_a": Color("fbf4e2"), "tile_b": Color("f2b830"),
+		"divider": Color("1e1c20"), "glow": 0.0, "tile_pattern": "kanga_print", "tile_shine": 0.2,
+		"pattern_colors": [Color("c8302a"), Color("1e1c20"), Color("f2b830"), Color("1a8a8a"), Color("f8f2e0")],
+		"frame_pattern": "woodgrain", "frame_colors": [Color("4a2a12")],
+		"sky_top": Color("4a9ad8"), "sky_horizon": Color("fbe8c8"), "ambient": Color("f8f0e0"),
+	},
 }
 
 ## How one player's half of the board looks (rows 0–3 for white, 4–7 for black). Both players see
@@ -1280,6 +1289,12 @@ const TERRITORIES := {
 		"swatch": [Color("c8704a"), Color("f06a9a"), Color("3aa040")],
 		"tile_a": Color("c8704a"), "tile_b": Color("c06a46"), "pattern": "mint_roses",
 		"pattern_colors": [Color("f48ab0"), Color("c83a6a"), Color("3a8a3a"), Color("5ab048"), Color("f6ecd8")],
+	},
+	"territory_acacia_dusk": {
+		"name": "Acacia Dusk", "rarity": "rare", "collection": "world_kenya", "desc": "Flat-topped acacias and giraffes in silhouette against a sunset sky, with low golden suns and tufts of grass.",
+		"swatch": [Color("e8783a"), Color("3a1e14"), Color("fbd870")],
+		"tile_a": Color("e8783a"), "tile_b": Color("e27236"), "pattern": "acacia_dusk",
+		"pattern_colors": [Color("3a1e14"), Color("8a3a1a"), Color("fbd870"), Color("f2a040"), Color("f8f2e0")],
 	},
 }
 
@@ -1998,6 +2013,14 @@ const PIECE_SKINS := {
 			"pattern": "mosaic_glaze", "pattern_colors": [Color("f2b830"), Color("f2ead8")]},
 		"black": {"body": Color("2a4aa8"), "base": Color("c8643a"), "ink": Color("f6ecd8"), "label": Color("ffffff"), "label_outline": Color("101a40"), "shine": 0.95,
 			"pattern": "mosaic_glaze", "pattern_colors": [Color("f2ead8"), Color("d8d0c0")]},
+	},
+	"pieces_zebra_stripes": {
+		"name": "Zebra Stripes", "rarity": "epic", "collection": "world_kenya", "desc": "Bold zebra stripes that wave, fork and taper: black on white, or cream on near-black.",
+		"swatch": [Color("f8f6f0"), Color("1e1c20"), Color("d8b450")],
+		"white": {"body": Color("f8f6f0"), "base": Color("d8b450"), "ink": Color("1e1c20"), "label": Color("1e1c20"), "label_outline": Color("ffffff"), "shine": 0.7,
+			"pattern": "zebra", "pattern_colors": [Color("1e1c20")]},
+		"black": {"body": Color("2a2628"), "base": Color("b8521a"), "ink": Color("fdf6e6"), "label": Color("ffffff"), "label_outline": Color("1e1c20"), "shine": 0.7,
+			"pattern": "zebra", "pattern_colors": [Color("e8dcc0")]},
 	},
 }
 

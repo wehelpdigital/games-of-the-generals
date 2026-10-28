@@ -116,6 +116,8 @@ const LIST := {
 		"blurb": "Polynesia: thatched huts on stilts over a turquoise lagoon below green volcanic peaks, outrigger canoes, flower leis and plumeria, ukuleles, sea turtles, pineapple and a poke bowl."},
 	"world_morocco": {"name": "Riads & Lanterns", "color": Color("1a7a62"),
 		"blurb": "Morocco: a riad courtyard of zellige stars, horseshoe doorways and green tiled eaves below red-earth kasbahs and high mountains, brass lanterns, argan goats, a souk stall, mint tea and a tagine."},
+	"world_kenya": {"name": "Acacias & Giraffes", "color": Color("c05a1a"),
+		"blurb": "Kenya: a safari camp of canvas tents on the golden savanna under flat-topped acacias, giraffes, zebras and elephants at the waterhole, bold printed cloths, a sisal basket, chai and mandazi."},
 	# General looks.
 	"sakura_blossom": {"name": "Cherry Blossom", "color": Color("ff7ab0"),
 		"blurb": "Blossom gardens, paper lanterns and pink petals on the breeze."},

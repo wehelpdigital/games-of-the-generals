@@ -24,7 +24,7 @@ import compose as C  # noqa: E402
 ROOT = C.ROOT
 W, H = 1200, 630
 SAFE = 600  # The middle square's width less a margin.
-CARD_VERSION = 3
+CARD_VERSION = 4
 INK = (29, 22, 64)
 MUTED = (70, 61, 107)
 PINK = (255, 79, 134)
@@ -118,15 +118,17 @@ def home_card() -> Image.Image:
     drop(card, framed(Image.open(os.path.join(ARENAS, "arena_world_brazil.png")), 300, 190), (950, 50), 6)
     mark = Image.open(os.path.join(ROOT, "website", "public", "images", "brand", "mark-512.png")).convert("RGBA")
     mark = C.fit(mark, 104, 104)
-    # The wordmark: one word in two colours, DragonScale and Games (as on the website).
+    # The wordmark: one word, each part in its own colour (as on the website).
     name_f = font(50)
     d = ImageDraw.Draw(card)
-    first_w = d.textlength("DragonScale", font=name_f)
-    name_w = first_w + d.textlength("Games", font=name_f)
+    parts = [("Dragon", INK), ("Scale", PINK_D), ("Games", (15, 163, 142))]
+    name_w = sum(d.textlength(word, font=name_f) for word, _ in parts)
     x = (W - (mark.width + 14 + name_w)) / 2
     card.alpha_composite(mark, (round(x), 44))
-    d.text((x + mark.width + 14, 68), "DragonScale", font=name_f, fill=INK)
-    d.text((x + mark.width + 14 + first_w, 68), "Games", font=name_f, fill=(15, 163, 142))
+    x += mark.width + 14
+    for word, colour in parts:
+        d.text((x, 68), word, font=name_f, fill=colour)
+        x += d.textlength(word, font=name_f)
     head = font(70)
     centred(card, 190, [("Games made to be", INK)], head)
     centred(card, 268, [("played together.", PINK_D)], head)

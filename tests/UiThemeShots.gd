@@ -5,7 +5,8 @@ extends SmokeTestBase
 ## that each button's capitals sit centred on its visible face (above any lip). Real renderer:
 ##   godot --path . --rendering-driver opengl3 --resolution 1280x720 res://tests/UiThemeShots.tscn -- --out=<dir>
 ## Phone: --resolution 390x844 and --device=phone_portrait (adds a "phone_" prefix).
-## --themes=a,b picks themes; --only=<shot prefix> (title, dash, shop, hud, dialog, settings, buttons,
+## --centring prints every button's measured offset (CENTRE theme kind text off font_size), to tune a
+## display face's nudge. --themes=a,b picks themes; --only=<shot prefix> (title, dash, shop, hud, dialog, settings, buttons,
 ## icons: every TileIcon glyph on tiles and small, at 2x; locked: Settings in a paid shop, where
 ## themes you don't own say Get in shop).
 
@@ -179,6 +180,8 @@ func _buttons(id: String) -> void:
 		for b: Button in measured:
 			var off := _text_offset(image, b)
 			if not is_nan(off):
+				if "--centring" in OS.get_cmdline_user_args():  # Every measurement, for tuning a face's nudge.
+					print("CENTRE %s %s %s %+.2f %d" % [id, b.theme_type_variation, b.text.replace(" ", "_"), off, b.get_theme_font_size("font_size")])
 				check(absf(off) <= CENTRE_TOLERANCE, "%s: %s \"%s\" capitals %+.1f px from the face's middle" % [id, b.theme_type_variation, b.text, off])
 	layer.queue_free()
 	await frames(1)

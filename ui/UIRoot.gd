@@ -282,6 +282,21 @@ func confirm(message: String, yes_label: String, on_yes: Callable, danger := tru
 	AppTheme.pop_in(card)
 
 
+## The web game's Start screen (StartGate): over the screens, under dialogs and toasts, so a login or
+## checkout coming back still shows. Its tap is the one the browser needs before any sound plays.
+## The menus stay hidden behind it (just the board and the Start screen) and fade in after the tap.
+func show_start_gate() -> StartGate:
+	var gate := StartGate.new()
+	_root.add_child(gate)
+	_root.move_child(gate, _overlay.get_index())
+	for screen: Screen in _screens.values():
+		screen.modulate.a = 0.0
+	gate.started.connect(func() -> void:
+		for screen: Screen in _screens.values():
+			create_tween().tween_property(screen, "modulate:a", 1.0, 0.35))
+	return gate
+
+
 ## Any modal or overlay card (confirm, game over) lives on the overlay layer. A dimmed one stills the
 ## board behind it (_freeze_board) unless `content` has the meta "live_board" (it needs the 3D drawn).
 func show_overlay(content: Control, dim := true) -> void:

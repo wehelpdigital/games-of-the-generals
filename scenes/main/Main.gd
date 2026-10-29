@@ -1,7 +1,8 @@
 extends Node
 ## App entry point: the 3D board (Game3D) runs underneath the UI screens (UIRoot). Starts on the
 ## title screen with the board orbiting behind it, and refreshes a saved login in the background
-## (or finishes a Continue with Google sign-in the browser just came back from). The Steam build signs
+## (or finishes a Continue with Google sign-in the browser just came back from). In the browser a
+## Start screen comes first (StartGate): its tap lets the music and sounds play. The Steam build signs
 ## in Steam's player quietly (SteamApp). Desktop builds start full screen (DesktopWindow). In the
 ## browser, a login the browser forgot comes back from the server's login cookie, and a player back
 ## from the studio website's checkout is thanked (the item is theirs by then).
@@ -26,6 +27,8 @@ func _ready() -> void:
 		sweep.game = game
 		add_child(sweep)
 	ui.home()
+	if StartGate.wanted():
+		ui.show_start_gate()  # The browser: a Start tap first, so the music and sounds can play.
 	var google := GoogleSignIn.take_result()  # Web: back from Google's sign-in (#google_code=...).
 	if not google.is_empty():
 		GoogleSignIn.finish(ui, google)  # Signs in (or says what went wrong); no stale profile fetch.

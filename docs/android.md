@@ -47,6 +47,12 @@ money side (products, prices, server checks) is in the web repo's `docs/monetiza
 - **Orientation.** The app runs in landscape. Android 16 ignores orientation locks on large
   screens (tablets and foldables, smallest width 600 dp and up) for apps targeting API 36, so those
   may run in portrait: the interface has portrait layouts.
+- **Continue with Google.** It runs in the phone's browser, as Google refuses sign-ins inside an
+  app's own web view: `core/GoogleSignIn.gd` opens the server's `/auth/google/redirect` with a PKCE
+  challenge, and the server's last page opens the app with `com.salpakan.tactics://google?google_code=...`.
+  `addons/android_return_link` adds that link's intent filter to every Android export (check it with
+  `aapt2 dump xmltree`: the `.GoogleSignInReturn` alias must come after `.GodotApp`, or Android refuses
+  to install the app). It needs nothing from Google beyond the Web client, and no signing key.
 - **Graphics.** "Auto" is Low on phones and tablets (`core/Graphics.gd`): no MSAA, no dynamic
   shadows, no glow, lighter ambience, and the 3D view rendered at 1.5x the density-independent size
   on dense screens (a 2.75 dpr phone renders the board at about 55 % of its pixels). The interface

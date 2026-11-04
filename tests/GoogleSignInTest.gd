@@ -5,7 +5,11 @@ extends SmokeTestBase
 ## (bad names refused, Save renames once, Keep closes, an old account gets no dialog); the button is
 ## hidden without the server's google_login and outside the browser, shown above the form with an
 ## "or" line when both are on, and sends the page to /auth/google/redirect; #google_error and a
-## refused or banned code end on the login screen with the reason and a toast.
+## refused or banned code end on the login screen with the reason and a toast. The Android app
+## (GoogleSignIn.test_app): the button waits for the server's google_app_login, opens the redirect with
+## the challenge of a verifier kept in user://, and the link coming back signs in once with it, through
+## Main when the app returns to the front; an older link on the intent, other links and an old sign-in
+## don't count.
 ##   godot --headless --path . res://tests/GoogleSignInTest.tscn
 
 const NEW_USER := {"id": 77, "username": "EmilioAguinaldo", "credits": 500, "elo": 1200, "rank_tier": 0, "xp": 0}
@@ -34,6 +38,7 @@ func _ready() -> void:
 	await _returning(ui)
 	await _button(ui)
 	await _errors(ui)
+	await _android_app(ui)
 	ApiManager.mock = Callable()
 	GoogleSignIn.test_web = false
 	_restore_auth()
@@ -207,6 +212,84 @@ func _errors(ui: UIRoot) -> void:
 	check(error.text == "This account has been banned." and not ApiManager.is_logged_in(), "a banned account is refused like at login")
 	var file_left := FileAccess.file_exists(ApiManager.AUTH_FILE)
 	check(not file_left, "no session is saved after a refusal")
+
+
+func _android_app(ui: UIRoot) -> void:
+	check(GoogleSignIn.challenge_for("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk") == "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+		"the code challenge matches RFC 7636's example")
+	var link := GoogleSignIn.APP_LINK + "?google_code="
+	check(GoogleSignIn.parse_link(link + "a%2Bb") == {"code": "a+b"} and GoogleSignIn.parse_link(GoogleSignIn.APP_LINK + "?google_error=state") == {"error": "state"},
+		"the return link is read")
+	check(GoogleSignIn.parse_link("https://example.com/?google_code=x").is_empty() and GoogleSignIn.parse_link("com.salpakan.tactics://elsewhere?google_code=x").is_empty()
+		and GoogleSignIn.parse_link(GoogleSignIn.APP_LINK).is_empty(), "no other link counts")
+
+	DirAccess.remove_absolute(GoogleSignIn.PENDING_FILE)
+	GoogleSignIn.test_web = false
+	GoogleSignIn.test_app = true
+	GoogleSignIn.test_link = ""
+	ui.show_screen("auth", {"next": "home"})
+	await frames(2)
+	var auth: Screen = ui.screen("auth")
+	var google := auth.get("_google") as Control
+	ServerConfig.values["google_login"] = true
+	ServerConfig.values["google_app_login"] = false
+	ServerConfig.changed.emit()
+	check(not google.visible, "the app hides the button on a server that can't bring it back yet, even with google_login on")
+	ServerConfig.values["google_app_login"] = true
+	ServerConfig.changed.emit()
+	check(google.visible and GoogleSignIn.available(), "shown once the server says google_app_login")
+
+	# Started: an older sign-in's link is still on the intent.
+	GoogleSignIn.test_link = link + "old-code"
+	GoogleSignIn.last_navigation = ""
+	(auth.get("_google_button") as Button).pressed.emit()
+	await frames(1)
+	var pending := ConfigFile.new()
+	pending.load(GoogleSignIn.PENDING_FILE)
+	var verifier := str(pending.get_value("google", "verifier", ""))
+	check(verifier.length() >= 43 and not verifier.contains("=") and not verifier.contains("+") and not verifier.contains("/"), "tapping it keeps a url-safe verifier on the device")
+	check(GoogleSignIn.last_navigation == "%s/auth/google/redirect?challenge=%s" % [ApiManager.base_url, GoogleSignIn.challenge_for(verifier)],
+		"and opens the redirect with only its challenge")
+	check(_toast_has(ui, "in your browser"), "and says where to go")
+	check(GoogleSignIn.take_result().is_empty(), "the older link on the intent doesn't count")
+
+	# Back from the browser with something else, then with the real link, through Main.
+	GoogleSignIn.test_link = "https://example.com/?google_code=fresh-code"
+	check(GoogleSignIn.take_result().is_empty() and FileAccess.file_exists(GoogleSignIn.PENDING_FILE), "another link neither counts nor ends the sign-in")
+	GoogleSignIn.test_link = link + "returning-code"
+	var before := _calls_to("/api/auth/google/exchange").size()
+	main.notification(NOTIFICATION_APPLICATION_RESUMED)
+	await frames(3)
+	var exchanges := _calls_to("/api/auth/google/exchange")
+	check(exchanges.size() == before + 1 and exchanges[-1][2]["code"] == "returning-code" and exchanges[-1][2]["verifier"] == verifier,
+		"the app coming back trades the code with its verifier")
+	check(ApiManager.is_logged_in() and ApiManager.token == "google-token-2" and ui.current_name == "dashboard", "and is signed in, on the dashboard (%s)" % ui.current_name)
+	check(not FileAccess.file_exists(GoogleSignIn.PENDING_FILE), "the sign-in under way is over")
+	main.notification(NOTIFICATION_APPLICATION_RESUMED)
+	main.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	await frames(2)
+	check(_calls_to("/api/auth/google/exchange").size() == before + 1, "coming back again with the same link does nothing")
+
+	# Signing in again later: the used link stays on the intent and mustn't end the new sign-in.
+	ApiManager.token = ""
+	ApiManager.user = {}
+	GoogleSignIn.start()
+	check(GoogleSignIn.take_result().is_empty() and FileAccess.file_exists(GoogleSignIn.PENDING_FILE), "a later sign-in ignores the used link")
+
+	# A failure in the browser, and a sign-in left too long.
+	GoogleSignIn.test_link = GoogleSignIn.APP_LINK + "?google_error=cancelled"
+	check(GoogleSignIn.take_result() == {"error": "cancelled"} and not FileAccess.file_exists(GoogleSignIn.PENDING_FILE), "an error comes back without the verifier")
+	GoogleSignIn.test_link = ""
+	GoogleSignIn.start()
+	pending.load(GoogleSignIn.PENDING_FILE)
+	pending.set_value("google", "started", Time.get_unix_time_from_system() - GoogleSignIn.PENDING_SECONDS - 5)
+	pending.save(GoogleSignIn.PENDING_FILE)
+	GoogleSignIn.test_link = link + "late-code"
+	check(GoogleSignIn.take_result().is_empty() and not FileAccess.file_exists(GoogleSignIn.PENDING_FILE), "a sign-in left too long is dropped")
+
+	GoogleSignIn.test_app = false
+	GoogleSignIn.test_link = ""
+	ServerConfig.values["google_app_login"] = false
 
 
 # --- Helpers --------------------------------------------------------------------------------

@@ -7,9 +7,16 @@ extends RefCounted
 ## (ApiManager.google_exchange, kept like any other login) and goes home, offering a new account
 ## its own commander name (CommanderNameDialog).
 ##
-## The button shows only in the browser and only when the server has Google set up
-## (ServerConfig "google_login"). Native apps will sign in through Android's Credential Manager
-## (or iOS's SDK) and ApiManager.google_id_token() later.
+## The Android app does the same in the phone's browser (Google refuses sign-ins inside an app's own
+## web view). start() keeps a random verifier in user:// and opens the redirect with its S256
+## challenge; the server's last page opens the app with the link APP_LINK?google_code=<one-time code>
+## (the intent filter comes from addons/android_return_link). Main hands it to finish() on start, or
+## when the app comes back to the front, and the code only works with the verifier, so another app
+## that catches the link gets nothing (RFC 8252).
+##
+## The button shows only in the browser and the Android app, once the server has Google set up
+## (ServerConfig "google_login", and "google_app_login" for the app). Other native builds may sign
+## in through their own SDK and ApiManager.google_id_token() later.
 ##
 ## The button follows Google's sign-in branding guidelines (light theme): white, a 1 px #747775
 ## outline, the standard-colour "G" (cropped from Google's sign-in assets bundle,
@@ -21,7 +28,14 @@ extends RefCounted
 static var test_web := false
 static var test_fragment := ""
 static var last_navigation := ""
+## Tests pretend to be the Android app: with `test_app` on, `test_link` is the link on Android's
+## intent, and it stays there like the real one does.
+static var test_app := false
+static var test_link := ""
 
+const APP_LINK := "com.salpakan.tactics://google"
+const PENDING_FILE := "user://google_sign_in.cfg"
+const PENDING_SECONDS := 1800  ## How long the app waits for its browser to come back.
 const LOGO := preload("res://assets/brand/google/google_g.png")
 const FONT := preload("res://assets/fonts/GoogleSans-Medium-SignIn.ttf")
 const LOGO_SHARE := 80.0 / 88.0  ## The G's share of the logo image (it has a little white margin).
@@ -46,8 +60,14 @@ static func in_browser() -> bool:
 	return OS.has_feature("web") or test_web
 
 
-## Show "Continue with Google"? In the browser, once the server says it's set up.
+static func in_app() -> bool:
+	return OS.has_feature("android") or test_app
+
+
+## Show "Continue with Google"? In the browser and the Android app, once the server says it's set up.
 static func available() -> bool:
+	if in_app():
+		return bool(ServerConfig.get_value("google_app_login", false))
 	return in_browser() and bool(ServerConfig.get_value("google_login", false))
 
 
@@ -55,8 +75,16 @@ static func redirect_url() -> String:
 	return ApiManager.base_url + "/auth/google/redirect"
 
 
-## Leaves the game for Google's account picker (the page comes back to /play/ afterwards).
+## Leaves the game for Google's account picker (the page comes back to /play/ afterwards, the phone's
+## browser back to the app).
 static func start() -> void:
+	if in_app():
+		var verifier := _base64url(Crypto.new().generate_random_bytes(32))
+		_save_pending(verifier)
+		last_navigation = "%s?challenge=%s" % [redirect_url(), challenge_for(verifier)]
+		if OS.has_feature("android"):
+			OS.shell_open(last_navigation)
+		return
 	last_navigation = redirect_url()
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("window.location.assign(%s)" % JSON.stringify(last_navigation), true)
@@ -74,9 +102,69 @@ static func parse_fragment(fragment: String) -> Dictionary:
 	return found
 
 
+## {code} or {error} from the link the phone's browser opened the app with, else {}.
+static func parse_link(link: String) -> Dictionary:
+	return parse_fragment(link.get_slice("?", 1)) if link.begins_with(APP_LINK + "?") else {}
+
+
+## The S256 code challenge of a verifier (RFC 7636): what the server sees until the code is traded.
+static func challenge_for(verifier: String) -> String:
+	return _base64url(verifier.sha256_buffer())
+
+
+static func _base64url(bytes: PackedByteArray) -> String:
+	return Marshalls.raw_to_base64(bytes).replace("+", "-").replace("/", "_").trim_suffix("=").trim_suffix("=")
+
+
+## The sign-in under way, from before Android may have closed the game behind the browser. The link
+## on the intent now is an older sign-in's, which stays there until a new one replaces it.
+static func _save_pending(verifier: String) -> void:
+	var pending := ConfigFile.new()
+	pending.set_value("google", "verifier", verifier)
+	pending.set_value("google", "started", Time.get_unix_time_from_system())
+	pending.set_value("google", "old_link", _launch_link())
+	pending.save(PENDING_FILE)
+
+
+## The link that opened the app, or brought it back to the front: Android keeps it on the activity's
+## intent.
+static func _launch_link() -> String:
+	if test_app:
+		return test_link
+	if not Engine.has_singleton("AndroidRuntime"):
+		return ""
+	var activity: Variant = Engine.get_singleton("AndroidRuntime").call("getActivity")
+	var intent: Variant = activity.getIntent() if activity != null else null
+	var link: Variant = intent.getDataString() if intent != null else null
+	return link if link is String else ""
+
+
+## The app's Google result: {code, verifier}, {error}, or {} until the browser has brought the app
+## back. Once only, as the sign-in under way ends here.
+static func _take_app_result() -> Dictionary:
+	var pending := ConfigFile.new()
+	if pending.load(PENDING_FILE) != OK:
+		return {}
+	if Time.get_unix_time_from_system() - float(pending.get_value("google", "started", 0.0)) > PENDING_SECONDS:
+		DirAccess.remove_absolute(PENDING_FILE)
+		return {}
+	var link := _launch_link()
+	if link == str(pending.get_value("google", "old_link", "")):
+		return {}
+	var result := parse_link(link)
+	if result.is_empty():
+		return {}
+	DirAccess.remove_absolute(PENDING_FILE)
+	if result.has("code"):
+		result["verifier"] = str(pending.get_value("google", "verifier", ""))
+	return result
+
+
 ## Reads this page's Google result ({code}, {error} or {}) and clears it from the address bar, so a
-## reload or a shared link never replays it.
+## reload or a shared link never replays it. In the Android app: _take_app_result().
 static func take_result() -> Dictionary:
+	if in_app():
+		return _take_app_result()
 	var fragment := ""
 	if OS.has_feature("web"):
 		var current: Variant = JavaScriptBridge.eval("window.location.hash", true)
@@ -104,7 +192,7 @@ static func finish(ui: UIRoot, result: Dictionary) -> void:
 	if not result.has("code"):
 		return
 	ui.toast("Signing in with Google...")
-	var res: Dictionary = await ApiManager.google_exchange(str(result["code"]))
+	var res: Dictionary = await ApiManager.google_exchange(str(result["code"]), str(result.get("verifier", "")))
 	if not res.ok:
 		_fail(ui, str(res.error) if str(res.error) != "" else error_message("token"))
 		return

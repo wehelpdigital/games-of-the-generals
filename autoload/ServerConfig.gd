@@ -18,6 +18,7 @@ const DEFAULTS := {
 	"support_email": null,  # Settings → Contact support (the server's LEGAL_CONTACT_EMAIL).
 	"season": null,
 	"google_login": false,  # Continue with Google is set up on the server (GoogleSignIn).
+	"google_app_login": false,  # And the server can bring the Android app back from the browser.
 	"steam_login": false,  # Continue with Steam is set up on the server (SteamApp).
 	"analytics": {"enabled": false},  # The tracking codes DS AXIS set (Analytics).
 	"store": {"google_play": false, "steam": false, "web": false},  # Which stores can sell now (Store).

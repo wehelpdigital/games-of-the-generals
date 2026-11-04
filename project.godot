@@ -21,6 +21,10 @@ boot_splash/stretch_mode=1
 boot_splash/use_filter=true
 config/quit_on_go_back=false
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/android_return_link/plugin.cfg")
+
 [autoload]
 
 ApiManager="*res://autoload/ApiManager.gd"

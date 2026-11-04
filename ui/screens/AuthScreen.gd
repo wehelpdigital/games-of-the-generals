@@ -158,6 +158,8 @@ func _continue_with_google() -> void:
 		if is_instance_valid(b):
 			b.disabled = false)
 	_show_error("")
+	if GoogleSignIn.in_app():
+		ui.toast("Sign in with Google in your browser, then come back here.")
 	GoogleSignIn.start()
 
 

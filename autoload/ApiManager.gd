@@ -73,18 +73,18 @@ func login(login_name: String, password: String) -> Dictionary:
 ## Continue with Google, in the browser: trades the one-time code the server put in the page's
 ## address (/play/#google_code=...) for a login, kept like any other (GoogleSignIn). data.new_account
 ## is true for an account Google just created.
-func google_exchange(code: String) -> Dictionary:
-	var res := await request(HTTPClient.METHOD_POST, "/api/auth/google/exchange", {
-		"code": code,
-		"device_name": _device_name(),
-	}, false)
+func google_exchange(code: String, verifier := "") -> Dictionary:
+	var body := {"code": code, "device_name": _device_name()}
+	if verifier != "":
+		body["verifier"] = verifier  # The Android app's proof that it started this sign-in.
+	var res := await request(HTTPClient.METHOD_POST, "/api/auth/google/exchange", body, false)
 	if res.ok:
 		_set_session(res.data.get("token", ""), res.data.get("user", {}))
 		Analytics.event("sign_up" if bool(res.data.get("new_account", false)) else "login", {"method": "google"})
 	return res
 
 
-## Continue with Google in the native apps (Android Credential Manager, iOS; not built yet): signs
+## Continue with Google through a native SDK (iOS, Android Credential Manager; not built yet): signs
 ## in with the ID token Google's sign-in SDK returned. Same answer as google_exchange().
 func google_id_token(id_token: String) -> Dictionary:
 	var res := await request(HTTPClient.METHOD_POST, "/api/auth/google/id-token", {

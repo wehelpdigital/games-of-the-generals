@@ -1,7 +1,8 @@
 extends Node
 ## App entry point: the 3D board (Game3D) runs underneath the UI screens (UIRoot). Starts on the
 ## title screen with the board orbiting behind it, and refreshes a saved login in the background
-## (or finishes a Continue with Google sign-in the browser just came back from). In the browser a
+## (or finishes a Continue with Google sign-in the browser just came back from, also when the browser
+## brings the Android app back to the front). In the browser a
 ## Start screen comes first (StartGate): its tap lets the music and sounds play. The Steam build signs
 ## in Steam's player quietly (SteamApp). Desktop builds start full screen (DesktopWindow). In the
 ## browser, a login the browser forgot comes back from the server's login cookie, and a player back
@@ -29,7 +30,7 @@ func _ready() -> void:
 	ui.home()
 	if StartGate.wanted():
 		ui.show_start_gate()  # The browser: a Start tap first, so the music and sounds can play.
-	var google := GoogleSignIn.take_result()  # Web: back from Google's sign-in (#google_code=...).
+	var google := GoogleSignIn.take_result()  # Back from Google's sign-in (web: #google_code=..., app: its link).
 	if not google.is_empty():
 		GoogleSignIn.finish(ui, google)  # Signs in (or says what went wrong); no stale profile fetch.
 	elif ApiManager.is_logged_in():
@@ -50,6 +51,14 @@ func _welcome_back_from_checkout() -> void:
 func _restore_login() -> void:
 	if await ApiManager.restore_session() and ui.current_name == "title":
 		ui.home()
+
+
+## The Android app is usually still running behind the browser that signed in with Google.
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN] and is_node_ready() and GoogleSignIn.in_app():
+		var google := GoogleSignIn.take_result()
+		if not google.is_empty():
+			GoogleSignIn.finish(ui, google)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

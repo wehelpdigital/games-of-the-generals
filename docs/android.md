@@ -106,8 +106,9 @@ godot --path . --rendering-driver opengl3 --resolution 640x360 res://tests/Modal
    ```
 
 Windows keeps paths under 260 characters unless long paths are switched on, and Gradle's caches
-and the NDK go deep. Keep the SDK and `GRADLE_USER_HOME` at a short path (on the dev PC they live
-in a scratch folder reached through the junction `C:\Users\User\AppData\Local\Temp\salpakan-tc`).
+and the NDK go deep. Keep the JDK, the SDK and `GRADLE_USER_HOME` at a short path outside the Temp
+folder, which cleanups empty (on the dev PC: `F:\godot\android-toolchain`; set
+`GRADLE_USER_HOME=F:\godot\android-toolchain\gradle-home` when exporting).
 
 ## Building
 

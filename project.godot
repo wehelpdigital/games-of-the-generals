@@ -23,7 +23,7 @@ config/quit_on_go_back=false
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/android_return_link/plugin.cfg")
+enabled=PackedStringArray("res://addons/android_loader/plugin.cfg", "res://addons/android_return_link/plugin.cfg")
 
 [autoload]
 

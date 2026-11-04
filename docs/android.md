@@ -47,6 +47,12 @@ money side (products, prices, server checks) is in the web repo's `docs/monetiza
 - **Orientation.** The app runs in landscape. Android 16 ignores orientation locks on large
   screens (tablets and foldables, smallest width 600 dp and up) for apps targeting API 36, so those
   may run in portrait: the interface has portrait layouts.
+- **Loader.** Godot can only show a still image while it starts, as its thread is busy loading the
+  game. So `addons/android_loader/GameLoader.java`, the web loader's twin (the logo's layers and timing,
+  drifting confetti, the candy bar, tips on taller screens), runs on Android's UI thread over the game's
+  view and fades out once the first frame is drawn. Every Android export copies it, its images and its
+  font into the build template and adds the two calls to it in `GodotApp.java`. Anything going wrong
+  in it removes the loader and leaves the game to carry on.
 - **Continue with Google.** It runs in the phone's browser, as Google refuses sign-ins inside an
   app's own web view: `core/GoogleSignIn.gd` opens the server's `/auth/google/redirect` with a PKCE
   challenge, and the server's last page opens the app with `com.salpakan.tactics://google?google_code=...`.

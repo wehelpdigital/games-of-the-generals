@@ -72,7 +72,10 @@ static func on_tap(control: Control, action: Callable) -> void:
 			var from: Vector2 = control.get_meta("tap_from")
 			control.remove_meta("tap_from")
 			if from.distance_to(event.global_position) < TAP_SLOP:
-				action.call())
+				if UIRoot.current:
+					UIRoot.current.tap_loader.tap(action, control)
+				else:
+					action.call())
 
 
 ## The nearest scroll box `control` sits in (within its own layer), or null.

@@ -33,6 +33,7 @@ static var current: UIRoot  ## The running UI root, for widgets built by static 
 var game: Game3D
 var current_name := ""
 
+var tap_loader: TapLoader  ## Shows a tapped button is being worked on, before its action runs.
 var _root: Control
 var _screens: Dictionary = {}
 var _overlay: Control
@@ -51,6 +52,7 @@ var _offered_update := false  # The update prompt shows once a session (_offer_u
 
 func _ready() -> void:
 	current = self
+	tap_loader = TapLoader.new(self)
 	get_tree().node_added.connect(_on_node_added)  # Before the screens: their tooltips get fitted too.
 	UiScale.apply(get_tree())  # Before building screens, so they lay out at the final UI size.
 	SafeArea.apply(get_tree())
@@ -73,6 +75,9 @@ func _ready() -> void:
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.z_index = 10  # Dialogs cover a screen's raised bits too (unread badges draw at z 2).
 	_root.add_child(_overlay)
+	_root.add_child(tap_loader)
+	_overlay.child_entered_tree.connect(tap_loader.arrived.unbind(1))
+	screen_changed.connect(tap_loader.arrived.unbind(1))
 	_toast_box = AppTheme.vbox(8)
 	_toast_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 96)
 	_toast_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -216,6 +221,8 @@ func toast(text: String, color := AppTheme.INK) -> void:
 func _on_node_added(node: Node) -> void:
 	if node is Control and not node.mouse_entered.is_connected(_fit_tooltip):
 		node.mouse_entered.connect(_fit_tooltip.bind(node))
+	if node is BaseButton:
+		tap_loader.watch(node)
 	if node is ScrollContainer and (DisplayServer.is_touchscreen_available() or UiScale.kind != "desktop"):
 		_hide_scrollbars.call_deferred(node)  # Deferred: after its builder set the modes.
 
@@ -349,6 +356,7 @@ func _freeze_board(shade: Control) -> void:
 	if _still != null or game == null or DisplayServer.get_name() == "headless":
 		return  # Headless draws no frames to wait for (or to take a still of).
 	shade.visible = false
+	tap_loader.drop()  # Not in the still.
 	await RenderingServer.frame_post_draw
 	if not is_instance_valid(shade) or shade.is_queued_for_deletion():
 		return

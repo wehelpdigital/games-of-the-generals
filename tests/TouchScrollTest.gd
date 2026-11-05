@@ -284,7 +284,7 @@ func _drag(from: Vector2, by: Vector2) -> void:
 		await frames(1)
 		at = next
 	_touch(window * at, false)
-	await frames(2)
+	await frames(4)  # A tap's action runs with its loader drawn first (TapLoader).
 
 
 func _tap(at: Vector2) -> void:
@@ -292,7 +292,7 @@ func _tap(at: Vector2) -> void:
 	_touch(window * at, true)
 	await frames(2)
 	_touch(window * at, false)
-	await frames(2)
+	await frames(4)
 
 
 func _touch(at: Vector2, pressed: bool) -> void:

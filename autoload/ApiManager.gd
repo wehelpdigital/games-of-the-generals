@@ -12,12 +12,17 @@ extends Node
 
 signal auth_changed(logged_in: bool)
 signal user_updated(user: Dictionary)
+signal watched_request_done  ## A request TapLoader was counting has answered.
 
 const DEFAULT_BASE_URL := "https://games-of-the-generals-web-production-6zraos.laravel.cloud"
 const AUTH_FILE := "user://auth.json"
 const REQUEST_TIMEOUT := 15.0
 
 var base_url := DEFAULT_BASE_URL
+## TapLoader stays up while the requests a tap started are out. It turns this on while a tap's action
+## runs, so only that action's requests count, not whatever else is going on in the background.
+var watch_requests := false
+var watched_requests := 0
 var token := ""
 var user: Dictionary = {}
 
@@ -360,7 +365,14 @@ func request(method: int, path: String, body: Variant = null, authenticated := t
 		http.queue_free()
 		return _result(false, 0, {}, "Could not send request (error %d)." % err)
 
+	var watched := watch_requests
+	if watched:
+		watched_requests += 1
 	var response: Array = await http.request_completed
+	if watched:
+		watched_requests -= 1
+		watch_requests = true  # What the tap does with this answer may ask for more.
+		_watched_answer_done.call_deferred()
 	http.queue_free()
 	var result: int = response[0]
 	var status: int = response[1]
@@ -380,6 +392,11 @@ func request(method: int, path: String, body: Variant = null, authenticated := t
 	if status == 401 and authenticated and token != "":
 		_clear_session()
 	return _result(ok, status, data, "" if ok else _error_message(status, data))
+
+
+func _watched_answer_done() -> void:
+	watch_requests = false
+	watched_request_done.emit()
 
 
 func _result(ok: bool, status: int, data: Dictionary, error: String) -> Dictionary:

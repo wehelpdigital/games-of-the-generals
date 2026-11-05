@@ -38,6 +38,7 @@ func _init() -> void:
 	_logo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(_logo)
 	_button = AppTheme.button("Start", "Primary", start, 78)
+	_button.set_meta("no_loader", true)  # It's the page's first tap: straight in.
 	_button.add_theme_font_size_override("font_size", 34)
 	_button.custom_minimum_size.x = 260
 	_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

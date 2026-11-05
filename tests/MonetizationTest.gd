@@ -554,6 +554,8 @@ func _powerups(ui: UIRoot) -> void:
 	ui.show_screen("powerups")
 	await frames(4)
 	var screen: Screen = ui.screen("powerups")
+	screen.call("card_of", locked_id)  # It may be far down the binder: cards exist near the view.
+	screen.call("card_of", "spy_card")
 	var cards: Dictionary = screen.get("_cards")
 	var footers: Dictionary = screen.get("_footers")
 	check((cards[locked_id] as PowerupCard).locked and not (cards["spy_card"] as PowerupCard).locked, "the binder shows locked and owned cards")

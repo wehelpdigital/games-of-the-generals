@@ -13,6 +13,7 @@ const SHORT_HEIGHT := 600.0  ## Landscape screens shorter than this (UI px): sma
 const FILTER_RARITIES := [["any", "All cards"], ["owned", "Owned"], ["locked", "To buy"], ["hand", "In my hand"]]
 const RARITY_CYCLE := ["any", "common", "rare", "epic", "legendary"]
 const FOOTER := 34.0  ## Under each card: Owned, or its price and Buy.
+const NEAR_VIEWS := 1.0  ## Cards exist and show this many screens above and below the view (_near_view).
 
 var _page: Dictionary
 var _body: VBoxContainer
@@ -21,9 +22,11 @@ var _status: Label
 var _shown_label: Label
 var _grid: GridContainer
 var _rarity_tabs: Dictionary
-var _cards: Dictionary = {}  # id -> PowerupCard in the binder
-var _cells: Dictionary = {}  # id -> the card's cell (the card and its footer)
-var _footers: Dictionary = {}  # id -> the footer under the card
+var _cards: Dictionary = {}  # id -> PowerupCard in the binder, once it has been near the view
+var _cells: Dictionary = {}  # id -> the card's cell (the card and its footer), there from the start
+var _footers: Dictionary = {}  # id -> the footer under the card, made with the card
+var _waiting: Array[String] = []  # Cards to make, those in view first (_build_some).
+var _scroll: ScrollContainer
 var _wallet: PanelContainer  # Your credits.
 var _buying := false
 var _selected: Array[String] = []
@@ -41,6 +44,9 @@ var _width := 0.0  # The body width the cards were last sized for.
 func _ready() -> void:
 	_page = ProfileUi.page(self, "Powerups", func() -> void: ui.home(), 1000)
 	_body = _page["body"]
+	_scroll = _page["scroll"]
+	_scroll.get_v_scroll_bar().value_changed.connect(func(_value: float) -> void: _near_view())
+	set_process(false)
 	get_viewport().size_changed.connect(_layout)
 	GameSession.powerups.changed.connect(_on_loadout_changed)
 	ApiManager.user_updated.connect(func(_user: Dictionary) -> void:
@@ -57,8 +63,10 @@ func _on_loadout_changed() -> void:
 
 func open(_args: Dictionary) -> void:
 	_selected = GameSession.powerups.active_slots()
-	_layout()
+	ProfileUi.fit_page(_page, SafeArea.size(self))
+	_size_cards()
 	_refresh()
+	_build_some()  # The first cards on this very frame.
 	AppTheme.pop_in(_page["card"])
 	if ApiManager.is_logged_in():
 		await GameSession.powerups.fetch()
@@ -131,19 +139,85 @@ func _build() -> void:
 	_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	for id in PowerupLibrary.ids():
 		var cell := AppTheme.vbox(4)
-		var card := PowerupCard.new(id, 160)
-		card.pressed.connect(func(c: PowerupCard) -> void: _inspect(c.id))
-		cell.add_child(card)
-		var footer := HBoxContainer.new()
-		footer.alignment = BoxContainer.ALIGNMENT_CENTER
-		footer.custom_minimum_size.y = FOOTER
-		cell.add_child(footer)
-		_cards[id] = card
+		cell.set_meta("id", id)
 		_cells[id] = cell
-		_footers[id] = footer
 		_grid.add_child(cell)
 	_body.add_child(_grid)
 	_body.add_child(ProfileUi.gap(8))
+
+
+## A card and its footer in the cell waiting for them.
+func _make_card(id: String) -> void:
+	var card := PowerupCard.new(id, _card_width)
+	card.pressed.connect(func(c: PowerupCard) -> void: _inspect(c.id))
+	_cells[id].add_child(card)
+	var footer := HBoxContainer.new()
+	footer.alignment = BoxContainer.ALIGNMENT_CENTER
+	footer.custom_minimum_size.y = FOOTER
+	_cells[id].add_child(footer)
+	_cards[id] = card
+	_footers[id] = footer
+	card.selected = _selected.has(id)
+	var owned := GameSession.powerups.owns(id)
+	card.set_locked(not owned)
+	_fill_footer(id, owned)
+
+
+## The binder's card for `id`, made now if it hasn't been near the view yet.
+func card_of(id: String) -> PowerupCard:
+	if not _cards.has(id):
+		_make_card(id)
+	return _cards[id]
+
+
+## There are 222 cards and a screen shows a dozen: laying them all out took a phone seconds. Only cards
+## near the view exist and show, each cell keeping its size, so the page scrolls its full length.
+func _near_view() -> void:
+	if not visible or _card_width <= 0.0:
+		return
+	var height := maxf(_scroll.size.y, _view().y * 0.5)
+	var grid_top := 0.0  # Where the grid starts in the scrolled content, not counting the scroll box's
+	var node: Control = _grid  # own child: scrolling is that child moving.
+	while node != null and node.get_parent() != _scroll:
+		grid_top += node.position.y
+		node = node.get_parent() as Control
+	var view_top := float(_scroll.scroll_vertical) - grid_top
+	var row_height := roundf(_card_width * PowerupCard.ASPECT) + 4.0 + FOOTER + GAP + 4.0
+	var in_view: Array[String] = []
+	var around: Array[String] = []
+	var seen := 0
+	for cell: Control in _grid.get_children():
+		if not cell.visible:
+			continue
+		var y := floorf(float(seen) / maxi(_grid.columns, 1)) * row_height
+		seen += 1
+		var near := y + row_height >= view_top - height * NEAR_VIEWS and y <= view_top + height * (1.0 + NEAR_VIEWS)
+		var id := str(cell.get_meta("id"))
+		if _cards.has(id):
+			_cards[id].visible = near
+			_footers[id].visible = near
+		elif near:
+			(in_view if y + row_height >= view_top and y <= view_top + height else around).append(id)
+	_waiting = in_view + around
+	set_process(not _waiting.is_empty())
+
+
+## A frame's share of the waiting cards (ChunkedBuild's budget).
+func _build_some() -> void:
+	var start := Time.get_ticks_usec()
+	while not _waiting.is_empty():
+		_make_card(_waiting.pop_front())
+		if not ChunkedBuild.all_at_once and Time.get_ticks_usec() - start >= ChunkedBuild.BUDGET_USEC:
+			break
+	if _waiting.is_empty():
+		set_process(false)
+
+
+func _process(_delta: float) -> void:
+	if visible:
+		_build_some()
+	else:
+		set_process(false)  # _near_view starts it again.
 
 
 ## Card sizes follow the page: two per row on phones, up to six on wide screens (seven smaller ones
@@ -160,7 +234,11 @@ func _size_cards() -> void:
 		_card_width = card_width
 		for card: PowerupCard in _cards.values():
 			card.set_card_width(card_width)
+		var cell_size := Vector2(card_width, roundf(card_width * PowerupCard.ASPECT) + 4.0 + FOOTER)
+		for cell: Control in _cells.values():
+			cell.custom_minimum_size = cell_size
 	_fill_tray(width)
+	_near_view()
 
 
 ## The body's width, from the page's own size (not from the body, which the cards would hold wide).
@@ -174,22 +252,24 @@ func _content_width() -> float:
 func _refresh() -> void:
 	var query := _search.text.strip_edges().to_lower() if _search else ""
 	var powerups := GameSession.powerups
-	for id: String in _cards:
-		var card: PowerupCard = _cards[id]
+	for id: String in _cells:
 		var owned := powerups.owns(id)
-		card.selected = _selected.has(id)
 		var filter_ok := (_rarity == "any" or (_rarity == "hand" and _selected.has(id)) or (_rarity == "owned" and owned) \
 			or (_rarity == "locked" and not owned)) and (_rarity_pick == "any" or PowerupLibrary.rarity(id) == _rarity_pick)
 		(_cells[id] as Control).visible = filter_ok and PowerupLibrary.matches(id, query)
-		if card.locked != not owned or _footers[id].get_child_count() == 0:
-			card.set_locked(not owned)
-			_fill_footer(id, owned)
+		var card: PowerupCard = _cards.get(id)
+		if card:
+			card.selected = _selected.has(id)
+			if card.locked != not owned:
+				card.set_locked(not owned)
+				_fill_footer(id, owned)
 	var shown := _cells.values().filter(func(c: Control) -> bool: return c.visible).size()
-	_shown_label.text = "Showing %d of %d cards · you own %d" % [shown, _cards.size(), powerups.owned_count()]
+	_shown_label.text = "Showing %d of %d cards · you own %d" % [shown, _cells.size(), powerups.owned_count()]
 	_paint_wallet()
 	_empty.visible = shown == 0
 	ProfileUi.select_tab(_rarity_tabs, _rarity)
 	_fill_tray(_content_width())
+	_near_view()
 
 
 ## Under a card: "Owned", or its price in credits and a Buy button.
@@ -236,7 +316,8 @@ func _buy(id: String) -> void:
 	_buying = false
 	if res.ok:
 		ui.toast("%s is yours! Add it to your hand." % PowerupLibrary.display_name(id), AppTheme.MINT)
-		AppTheme.pop_in(_cards[id])
+		if _cards.has(id):
+			AppTheme.pop_in(_cards[id])
 	elif res.status == 401:
 		ui.require_login("powerups")
 	else:
@@ -305,9 +386,10 @@ func _chip_row(entries: Array, on_pick: Callable) -> Dictionary:
 func _cycle_sort() -> void:
 	_sort = PowerupLibrary.SORTS[(PowerupLibrary.SORTS.find(_sort) + 1) % PowerupLibrary.SORTS.size()]
 	_sort_button.text = PowerupLibrary.SORT_LABELS[_sort]
-	var order: Array = PowerupLibrary.sorted(_cards.keys(), _sort)
+	var order: Array = PowerupLibrary.sorted(_cells.keys(), _sort)
 	for i in order.size():
 		_grid.move_child(_cells[order[i]], i)
+	_near_view()
 
 
 func _filter_rarity(rarity: String) -> void:

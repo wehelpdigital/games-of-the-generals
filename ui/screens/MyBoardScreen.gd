@@ -74,6 +74,10 @@ var _flag_region := ""  # Toppers: the open region of country flags ("" = the fi
 var _flag_list: VBoxContainer
 
 
+const FIRST_TILES := 12
+
+var _listed: Array = []  # _list_state() when the list was built.
+
 func _ready() -> void:
 	_frame = Control.new()
 	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -186,7 +190,7 @@ func open(args: Dictionary) -> void:
 		ui.show_screen.call_deferred("auth", {"next": "my_board"})
 		return
 	ui.game.visible = true
-	ui.game.set_showcase({})
+	ui.game.clear_showcase()
 	ui.game.show_attract(false)  # Both armies on the board: your look on your side, the rival's plain.
 	ui.game.rig.showcase = true  # Fingers turn the board like a model, rather than sliding it about.
 	_folded = false
@@ -484,7 +488,13 @@ func _switch(category: String) -> void:
 	_set_hint()
 	if _trying.is_empty():
 		_frame_shot(_shot())
-	_refresh_items()
+	if category in ["topper", "decor"] or _listed != _list_state():
+		_refresh_items()  # Those two tabs also list what's placed on the table.
+
+
+## What the list shows: coming back to it unchanged (every time the page opens) keeps what's built.
+func _list_state() -> Array:
+	return [_category, _tile_width, _owned(_category), Loadout.items.get(_category)]
 
 
 ## The category tabs, as the Shop's (CategoryButton): down the locker's side in landscape, in a
@@ -546,6 +556,7 @@ func _refresh_items() -> void:
 	if _editor != null:
 		return  # The flag editor owns the locker until Done.
 	ProfileUi.clear(_items)
+	_listed = _list_state()
 	_map = null
 	if _category in ["topper", "decor"]:
 		_items.add_child(_arrange_panel())
@@ -561,9 +572,9 @@ func _refresh_items() -> void:
 		var flow := HFlowContainer.new()
 		flow.add_theme_constant_override("h_separation", 8)
 		flow.add_theme_constant_override("v_separation", 8)
-		for slug: String in owned:
-			flow.add_child(_tile(_category, slug))
 		_items.add_child(flow)
+		var category := _category
+		ChunkedBuild.fill(flow, owned, func(slug: String) -> Control: return _tile(category, slug), _first_tiles(owned.size()))
 	var defaults := 1 if Loadout.DEFAULTS.has(_category) else 0
 	if owned.size() + flags.size() <= defaults:
 		var note := ProfileUi.note("Nothing else here yet. Find more in the Shop.", 16)
@@ -648,8 +659,7 @@ func _flag_flow(slugs: Array) -> HFlowContainer:
 	var flow := HFlowContainer.new()
 	flow.add_theme_constant_override("h_separation", 8)
 	flow.add_theme_constant_override("v_separation", 8)
-	for slug: String in slugs:
-		flow.add_child(_tile("topper", slug))
+	ChunkedBuild.fill(flow, slugs, func(slug: String) -> Control: return _tile("topper", slug), _first_tiles(slugs.size()))
 	return flow
 
 
@@ -661,9 +671,14 @@ func _taunt_list(slugs: Array) -> GridContainer:
 	grid.columns = 2 if inner >= 560.0 else 1
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
-	for slug: String in slugs:
-		grid.add_child(TauntTile.make(slug, _pick.bind("taunt", slug)))
+	ChunkedBuild.fill(grid, slugs, func(slug: String) -> Control: return TauntTile.make(slug, _pick.bind("taunt", slug)), _first_tiles(slugs.size()))
 	return grid
+
+
+## A screenful now and the rest in the next frames; all of it when the list is scrolled (wearing
+## something rebuilds it), so it doesn't come back shorter and jump to the top.
+func _first_tiles(total: int) -> int:
+	return total if _items_scroll.scroll_vertical > 0 else FIRST_TILES
 
 
 ## Owned items of a category, the default first.

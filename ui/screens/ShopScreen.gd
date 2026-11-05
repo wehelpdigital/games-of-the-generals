@@ -52,6 +52,8 @@ var _carousel_box: VBoxContainer
 var _open_regions: Dictionary = {}  # Country Flags regions the player expanded ("Show all").
 
 
+var _keep_length := false  # This rebuild keeps the page as long as it was (_on_shop_updated).
+
 func _ready() -> void:
 	_frame = Control.new()
 	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -339,7 +341,9 @@ func _on_shop_updated() -> void:
 	Collections.refresh()  # The server's theme tags may differ from the built-in ones.
 	_update_wallet()
 	if visible:
+		_keep_length = _scroll.scroll_vertical > 0  # Built whole, so a scrolled page doesn't jump to the top.
 		_refresh()
+		_keep_length = false
 		_refresh_sheet()
 
 
@@ -432,9 +436,12 @@ func _grid_of(pairs: Array) -> GridContainer:
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 14)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for pair: Array in pairs:
-		grid.add_child(_card(pair[0], pair[1]))
+	ChunkedBuild.fill(grid, pairs, _make_card, pairs.size() if _keep_length else _columns * 3)
 	return grid
+
+
+func _make_card(pair: Array) -> Control:
+	return _card(pair[0], pair[1])
 
 
 ## The landing page: the occasion on sale now, the Featured Boards, the theme of the day, then
@@ -554,8 +561,7 @@ func _country_sections(pairs: Array) -> void:
 			more.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			more.pressed.connect(func() -> void:
 				_open_regions[region] = true
-				for pair: Array in list.slice(limit):
-					grid.add_child(_card(pair[0], pair[1]))
+				ChunkedBuild.fill(grid, list.slice(limit), _make_card, _columns * 2)
 				more.queue_free())
 			_content.add_child(more)
 
@@ -870,13 +876,7 @@ func _build_seasonal() -> void:
 
 ## The occasion's items on sale now (none while it is off-season).
 func _season_items(occasion: String) -> Array:
-	var found: Array = []
-	for entry: Dictionary in CosmeticCatalog.CATEGORIES:
-		var category: String = entry["key"]
-		for slug: String in CosmeticCatalog.slugs(category):
-			if str(CosmeticCatalog.info(category, slug).get("season", "")) == occasion and _shown(category, slug):
-				found.append([category, slug])
-	return found
+	return CosmeticCatalog.of_season(occasion).filter(func(pair: Array) -> bool: return _shown(pair[0], pair[1]))
 
 
 ## A big coloured banner for an occasion; on the Featured page it links to the collection.

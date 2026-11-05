@@ -145,6 +145,12 @@ func set_showcase(mine: Dictionary, rival := {}) -> void:
 	refresh_cosmetics()
 
 
+## Back to the player's own look at the next refresh_cosmetics, for a caller about to do one anyway: a
+## second refresh in the same frame is slow (it took My Board's opening from about 19 ms to 45 ms).
+func clear_showcase() -> void:
+	_showcase = {}
+
+
 func _apply_side(side: String, loadout: Dictionary) -> void:
 	board.set_chip_shape(side, loadout["shape"])
 	board.set_piece_skin(side, loadout["chip"])

@@ -69,6 +69,8 @@ const MAX_CENTS := 500
 const STARTER := {"taunt": ["cream_pie", "egg", "banana_peel"], "topper": ["topper_flag_philippines"]}
 
 static var _cache: Dictionary = {}
+static var _sorted: Dictionary = {}  # category -> its slugs in display order (slugs() is called a lot).
+static var _seasons: Dictionary = {}  # holiday -> its [category, slug] pairs (of_season()).
 
 
 ## slug -> item info for a category (empty if the library isn't there).
@@ -88,13 +90,31 @@ static func items(category: String) -> Dictionary:
 
 ## Slugs ordered for display: cheapest rarity first, then by name.
 static func slugs(category: String) -> Array:
-	var all := items(category)
-	var keys: Array = all.keys()
-	keys.sort_custom(func(a: String, b: String) -> bool:
-		var ra: int = RARITY_ORDER.get(str(all[a].get("rarity", "common")), 0)
-		var rb: int = RARITY_ORDER.get(str(all[b].get("rarity", "common")), 0)
-		return ra < rb if ra != rb else str(all[a].get("name", a)) < str(all[b].get("name", b)))
-	return keys
+	if not _sorted.has(category):
+		var all := items(category)
+		var keys: Array = all.keys()
+		keys.sort_custom(func(a: String, b: String) -> bool:
+			var ra: int = RARITY_ORDER.get(str(all[a].get("rarity", "common")), 0)
+			var rb: int = RARITY_ORDER.get(str(all[b].get("rarity", "common")), 0)
+			return ra < rb if ra != rb else str(all[a].get("name", a)) < str(all[b].get("name", b)))
+		_sorted[category] = keys
+	return (_sorted[category] as Array).duplicate()
+
+
+## A holiday's items as [category, slug] pairs, whether on sale or not. Worked out once: the shop's
+## front page asks about every holiday.
+static func of_season(occasion: String) -> Array:
+	if _seasons.is_empty():
+		for entry: Dictionary in CATEGORIES:
+			var category: String = entry["key"]
+			for slug: String in slugs(category):
+				var season := season_of(category, slug)
+				if season != "":
+					if not _seasons.has(season):
+						_seasons[season] = []
+					(_seasons[season] as Array).append([category, slug])
+		_seasons[""] = []  # Worked out, even with no holiday items at all.
+	return _seasons.get(occasion, [])
 
 
 static func info(category: String, slug: String) -> Dictionary:

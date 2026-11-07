@@ -132,7 +132,7 @@ func _layout() -> void:
 	if not is_inside_tree():
 		return
 	var view := SafeArea.size(self)
-	var side := view.x > view.y and view.y < SHORT_HEIGHT
+	var side := view.x > view.y and (view.y < SHORT_HEIGHT or UiScale.is_phone())  # Phones' UI is 600 tall.
 	if side != _side:
 		_side = side
 		if not _matches.is_empty():
@@ -278,7 +278,7 @@ func _ranked() -> void:
 
 func _quick_match() -> void:
 	var view := SafeArea.size(self)
-	if view.x > view.y and view.y < SHORT_HEIGHT:
+	if view.x > view.y and (view.y < SHORT_HEIGHT or UiScale.is_phone()):
 		_who_to_face()  # Landscape phones: "Who to face" gets its own short step first.
 		return
 	_powerup_rules(BracketPicker.new(ui))

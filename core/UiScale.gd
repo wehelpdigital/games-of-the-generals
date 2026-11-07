@@ -1,11 +1,13 @@
 class_name UiScale
 extends RefCounted
-## Makes menus, text and buttons a comfortable size on every screen. The project stretches a
-## 1280x720 canvas to fit the window, so on a 390 px wide phone everything would be drawn at about
-## a third of its size. UiScale sets the root window's content_scale_factor (2D only; the 3D board
-## keeps rendering at full resolution) so one UI pixel is roughly one CSS pixel on phones and a
-## little more on tablets, and leaves desktops as they were. The player's "Text size" setting
-## (small / normal / large) multiplies the result.
+## Makes menus, text and buttons a comfortable size on every screen. The project stretches its canvas
+## (BASE) to fit the window, so on a 390 px wide phone everything would be drawn at about a third of
+## its size. UiScale sets the root window's content_scale_factor (2D only; the 3D board
+## keeps rendering at full resolution). Phones in landscape, the way they play, get the same layout
+## on every phone, as mobile games do: the UI is PHONE_UI_HEIGHT pixels tall whatever the screen (see
+## phone_css_per_ui), so text, buttons and windows take the same share of it and screens keep their
+## rows without scrolling. Tablets get a little more than one CSS pixel per UI pixel, and desktops stay
+## as they were. The player's "Text size" setting (small / normal / large) multiplies the result.
 ##
 ## Device kinds: "phone" (short side < 600 CSS px and a touch screen), "tablet" (touch, larger) and
 ## "desktop". A Steam Deck (1280x800, --device=handheld in tests) is a desktop: its 7-inch screen
@@ -19,12 +21,20 @@ signal changed
 const SETTING := "text_size"
 const TEXT_SIZES := {"small": 0.88, "normal": 1.0, "large": 1.15}
 const SETTINGS_FILE := "user://settings.cfg"
-const BASE := Vector2(1280, 720)  # display/window/size of the project.
-## CSS pixels per UI pixel we aim for: just under 1 on phones keeps the 1280-wide designs from
-## needing too much width; tablets get roomier, slightly larger text.
+## The canvas the project stretches to the window (display/window/size). Read, not assumed: a 1280x720
+## written here when the project's is Godot's 1152x648 made every phone and tablet UI 11% too big.
+static var BASE := Vector2(ProjectSettings.get_setting("display/window/size/viewport_width", 1152),
+	ProjectSettings.get_setting("display/window/size/viewport_height", 648))
+## CSS pixels per UI pixel we aim for: just under 1 on a phone held upright keeps the 1280-wide
+## designs from needing too much width; tablets get roomier, slightly larger text.
 const PHONE_CSS_PER_UI := 0.92
-## Phones play in landscape, where height is short: a little smaller, so screens keep their rows.
-const PHONE_LANDSCAPE_CSS_PER_UI := 0.85
+## A landscape phone's UI height (UI pixels): 600 on a 390 px tall phone is 0.65 CSS px per UI px, a
+## 16 px label about 10 px and a 56 px button about 36 px, as in mobile games, where the old 0.85
+## made everything a third bigger and long screens scroll.
+const PHONE_UI_HEIGHT := 600.0
+## Within these: a small phone's text stays readable, a big phone's doesn't grow large.
+const PHONE_LANDSCAPE_MIN_CSS_PER_UI := 0.6
+const PHONE_LANDSCAPE_MAX_CSS_PER_UI := 0.75
 const TABLET_CSS_PER_UI := 1.1
 const DESKTOP_MIN_CSS_PER_UI := 0.75
 const MAX_FACTOR := 3.5  ## Never blow the UI up more than this (tiny windows).
@@ -39,6 +49,7 @@ const TEST_DEVICES := {
 
 static var kind := "desktop"
 static var factor := 1.0
+static var css_per_ui := 1.0  ## CSS pixels per UI pixel now: how big things really are on the screen.
 static var _test_device := ""
 static var _text_size := ""
 static var _signals: UiScale
@@ -63,19 +74,29 @@ static func apply(tree: SceneTree) -> void:
 	var target := fit
 	match kind:
 		"phone":
-			target = PHONE_LANDSCAPE_CSS_PER_UI if css.x > css.y else PHONE_CSS_PER_UI
+			target = phone_css_per_ui(css)
 		"tablet":
 			target = TABLET_CSS_PER_UI
 		_:
 			target = maxf(fit, DESKTOP_MIN_CSS_PER_UI)
 	var new_factor := clampf(target / maxf(fit, 0.01), 1.0, MAX_FACTOR) * text_size_multiplier()
+	css_per_ui = fit * new_factor
 	if DisplayServer.get_name() == "headless" and _test_device == "-":
 		new_factor = 1.0  # Headless runs have no real screen (often a 64 px window): keep the design size.
+		css_per_ui = 1.0
 	if is_equal_approx(new_factor, window.content_scale_factor):
 		return
 	factor = new_factor
 	window.content_scale_factor = new_factor
 	signals().changed.emit()
+
+
+## CSS pixels per UI pixel on a phone of this size (CSS pixels): landscape, the UI is PHONE_UI_HEIGHT
+## tall, within limits; upright, PHONE_CSS_PER_UI.
+static func phone_css_per_ui(css: Vector2) -> float:
+	if css.x > css.y:
+		return clampf(css.y / PHONE_UI_HEIGHT, PHONE_LANDSCAPE_MIN_CSS_PER_UI, PHONE_LANDSCAPE_MAX_CSS_PER_UI)
+	return PHONE_CSS_PER_UI
 
 
 ## The window size in CSS pixels (on native builds, in device-independent pixels).

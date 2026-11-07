@@ -20,6 +20,9 @@ const HOLO := preload("res://ui/widgets/powerup_card_holo.gdshader")
 const BACK_SHIELD := preload("res://assets/brand/layers/shield.png")
 const BACK_STAR := preload("res://assets/brand/layers/star.png")
 const COMPACT_WIDTH := 120.0
+## On a phone, a card whose rules would be smaller than this (CSS pixels) is `brief`: rules a few
+## pixels tall can't be read anyway, and tapping the card shows it whole.
+const MIN_RULES_CSS := 9.0
 const MIN_FONT_SIZE := 6  ## Small cards in wide theme fonts shrink their text this far before clipping.
 const TAP_SLOP := 14.0  ## A press that ends further than this from where it began was a drag, not a tap.
 ## Illustrations are big (448x336, about 0.6 MB each in video memory with mipmaps) and the binder
@@ -39,6 +42,9 @@ var face_down := false
 var selected := false: set = set_selected
 var used := false: set = set_used
 var compact := false
+## Its name on top as usual and a taller picture, without the type line and rules (see MIN_RULES_CSS):
+## the name stays where a cascade of cards shows it.
+var brief := false
 var interactive := true
 var hover_lift := true
 var lift_direction := Vector2.UP  ## Where a raised card moves (a vertical cascade raises it sideways).
@@ -114,7 +120,14 @@ func _ready() -> void:
 func set_card_width(width: float) -> void:
 	custom_minimum_size = Vector2(width, roundf(width * ASPECT))
 	compact = width < COMPACT_WIDTH
+	brief = not compact and UiScale.is_phone() and rules_size(width) * UiScale.css_per_ui < MIN_RULES_CSS
 	size = custom_minimum_size
+
+
+
+## The rules' largest font size on a card this wide (UI pixels).
+static func rules_size(width: float) -> int:
+	return int(clampf(width * 0.064, 8.0, 20.0))
 
 
 func set_id(powerup_id: String) -> void:
@@ -356,6 +369,10 @@ func _regions() -> Dictionary:
 	var banner := Rect2(inner.position.x + pad, inner.position.y + pad, inner.size.x - pad * 2.0, h * 0.1)
 	var art_top := banner.end.y + pad * 0.7
 	var art_w := inner.size.x - pad * 2.0
+	if brief:
+		var tall := Rect2(inner.position.x + pad, art_top, art_w, inner.end.y - pad - art_top)
+		return {"m": m, "inner": inner, "banner": banner, "art": tall, "type": Rect2(), "rules": Rect2(), "radius": radius,
+			"ribbon": _ribbon(tall)}
 	# Small cards (a hand row) trade a little art height for rules text that stays readable.
 	var art := Rect2(inner.position.x + pad, art_top, art_w, art_w * (0.75 if w >= 150.0 else 0.62))
 	var type_line := Rect2(art.position.x, art.end.y + pad * 0.6, art_w, h * 0.068)
@@ -388,8 +405,8 @@ func _layout() -> void:
 		var ribbon: Rect2 = r["ribbon"]
 		_fit_line(_badge, badge, int(clampf(ribbon.size.y * 0.62, 7.0, 22.0)), Rect2(ribbon.position + Vector2(ribbon.size.x * 0.05, 0), ribbon.size * Vector2(0.9, 1)))
 	_name.visible = showing
-	_type.visible = showing and not compact
-	_rules.visible = showing and not compact
+	_type.visible = showing and not compact and not brief
+	_rules.visible = showing and not compact and not brief
 	if showing:
 		var banner: Rect2 = r["banner"]
 		_name.text = str(info.get("name", id))
@@ -408,6 +425,9 @@ func _layout() -> void:
 				if _fit_block(_name, largest, plate, MIN_FONT_SIZE) <= single:
 					_name.autowrap_mode = TextServer.AUTOWRAP_OFF
 					_fit_line(_name, _name.text, largest, plate)
+		if brief:
+			_finish_layout(r)
+			return
 		var line: Rect2 = r["type"]
 		var turn_note := "  ·  USES TURN" if bool(info.get("consumes_turn", false)) else ""
 		_fit_line(_type, "%s  ·  %s%s" % [PowerupLibrary.KIND_LABELS[PowerupLibrary.kind(id)].to_upper(),
@@ -415,9 +435,14 @@ func _layout() -> void:
 			Rect2(line.position + Vector2(line.size.y * 0.4, 0), Vector2(line.size.x - line.size.y * 0.8, line.size.y)))
 		var box: Rect2 = r["rules"]
 		_rules.text = str(info.get("desc", ""))
-		_fit_block(_rules, int(clampf(cs.x * 0.064, 8.0, 20.0)), Rect2(box.position + box.size * Vector2(0.05, 0.05), box.size * Vector2(0.9, 0.9)), MIN_FONT_SIZE)
+		_fit_block(_rules, rules_size(cs.x), Rect2(box.position + box.size * Vector2(0.05, 0.05), box.size * Vector2(0.9, 0.9)), MIN_FONT_SIZE)
+	_finish_layout(r)
+
+
+## The sheen and the redraw, after the words are placed.
+func _finish_layout(r: Dictionary) -> void:
 	var holo := _holo.material as ShaderMaterial
-	holo.set_shader_parameter("size", cs)
+	holo.set_shader_parameter("size", card_size())
 	holo.set_shader_parameter("radius", r["radius"])
 	holo.set_shader_parameter("strength", 0.45 if PowerupLibrary.rarity(id) == "legendary" else 0.3)
 	_holo.visible = _shows_holo()
@@ -536,9 +561,10 @@ func _draw_face() -> void:
 		return
 	# Type line and rules box.
 	var line: Rect2 = r["type"]
-	face.draw_style_box(_box(colors[1].darkened(0.15), line.size.y * 0.5, ink_w * 0.6, AppTheme.INK), line)
 	var rules: Rect2 = r["rules"]
-	face.draw_style_box(_box(AppTheme.PAPER, radius * 0.4, ink_w * 0.7, AppTheme.INK), rules)
+	if line.has_area():  # Not on compact or brief cards.
+		face.draw_style_box(_box(colors[1].darkened(0.15), line.size.y * 0.5, ink_w * 0.6, AppTheme.INK), line)
+		face.draw_style_box(_box(AppTheme.PAPER, radius * 0.4, ink_w * 0.7, AppTheme.INK), rules)
 
 
 ## The part of a texture (in UVs) that covers `target` without stretching: a centred crop.

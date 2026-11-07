@@ -139,7 +139,7 @@ func _force_layout() -> void:
 	var fit := minf(_css.x / UiScale.BASE.x, _css.y / UiScale.BASE.y)
 	var target := UiScale.TABLET_CSS_PER_UI
 	if _layout == "phone":
-		target = UiScale.PHONE_LANDSCAPE_CSS_PER_UI if _css.x > _css.y else UiScale.PHONE_CSS_PER_UI
+		target = UiScale.phone_css_per_ui(_css)
 	var factor := clampf(target / maxf(fit, 0.01), 1.0, UiScale.MAX_FACTOR)
 	if UiScale.kind == _layout and is_equal_approx(get_tree().root.content_scale_factor, factor):
 		return

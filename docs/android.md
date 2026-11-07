@@ -27,7 +27,12 @@ money side (products, prices, server checks) is in the web repo's `docs/monetiza
   window by the display's density (`DisplayServer.screen_get_dpi() / 160`), so a 160 dpi phone and
   a 640 dpi phone get the same physical button sizes. Screens whose short side is under 600 dp are
   phones, larger ones tablets. (Godot's `screen_get_scale()` is not used on Android: it is capped
-  at the screen size over 800x600 and made big phones look like tablets.)
+  at the screen size over 800x600 and made big phones look like tablets.) In landscape, the way
+  phones play, the UI is 600 UI pixels tall on every phone, as mobile games do, so every phone gets
+  the same layout: 0.65 dp per UI pixel on a 390 dp tall phone (a 16 px label about 10 dp, a 56 px
+  button about 36 dp), never below 0.6 or above 0.75. The phone sweeps check the result: TextAudit
+  reports text under 9 dp (SMALL) and buttons under 28 dp tall (TAP). A powerup card too small to
+  read its rules on a phone shows its name and a bigger picture (`brief`); a tap shows the whole card.
 - **Safe area.** The game draws under camera cutouts and up to the rounded corners (the 3D board
   fills the display), but every screen, dialog, toast and the match HUD lay out inside
   `core/SafeArea.gd`'s rectangle: `DisplayServer.get_display_safe_area()` (the cutout), plus 8 dp

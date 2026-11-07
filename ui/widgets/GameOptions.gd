@@ -206,10 +206,11 @@ func _compact() -> bool:
 	return UiScale.is_handheld() and not _short() and _view().y < 700.0
 
 
-## Phones in landscape and other short, wide windows.
+## Phones in landscape (whatever their UI height: UiScale gives them the same 600) and other short,
+## wide windows.
 func _short() -> bool:
 	var view := _view()
-	return view.y < SHORT_HEIGHT and view.x > view.y
+	return view.x > view.y and (view.y < SHORT_HEIGHT or UiScale.is_phone())
 
 
 ## The width beside the side column, for the filters and the cards.

@@ -9,6 +9,8 @@ extends RefCounted
 ##   it doesn't scroll) or by the edge of the screen; also buttons pushed off the screen;
 ## - OVERLAP: two texts, or a text and an icon, drawn over each other; ON BOX: text running onto a
 ##   panel, button or field it isn't part of (a pill, a neighbour's face, a clock).
+## On a phone (UiScale.kind "phone") also: SMALL: text under MIN_PHONE_TEXT CSS pixels; TAP: a button
+## shorter than MIN_PHONE_TAP CSS pixels (hard to hit with a thumb).
 ## Only what's on top counts: anything drawn before the last full-screen shade or backdrop (a
 ## dialog's dim layer) is ignored, and so is anything an opaque panel drawn later covers.
 ##   var problems: Array[String] = TextAudit.check(get_tree().root)
@@ -17,6 +19,8 @@ const TOLERANCE := 2.0  ## Pixels of ink allowed past a rect (glyph textures car
 const MIN_OVERLAP := 2.5  ## Two rects overlap when they share more than this both ways.
 const ICON_MAX := 120.0  ## Pictures bigger than this are backgrounds or art, not icons.
 const FADED := 0.6  ## Things drawn fainter than this (locked tiles, fading toasts) aren't checked for overlaps.
+const MIN_PHONE_TEXT := 9.0  ## CSS px: the smallest text a phone shows (mobile games' captions).
+const MIN_PHONE_TAP := 28.0  ## CSS px: the shortest button a thumb hits reliably.
 
 
 static func check(root: Node) -> Array[String]:
@@ -64,6 +68,8 @@ static func check(root: Node) -> Array[String]:
 			continue
 		item["visible"] = visible
 		items.append(item)
+		if UiScale.kind == "phone" and not item.get("icon", false):
+			_phone_sizes(c, item["text"], problems)
 	for a: Dictionary in items:
 		if a.get("icon", false):
 			continue
@@ -96,6 +102,21 @@ static func check(root: Node) -> Array[String]:
 			problems.append("OVERLAP %s with %s (%dx%d px) at %d,%d  [%s | %s]" % [_name(a), _name(b), both.size.x, both.size.y,
 				both.position.x, both.position.y, _path(ca), _path(cb)])
 	return problems
+
+
+## SMALL and TAP, in CSS pixels (the tests' phone windows are CSS pixels; a device's are divided by
+## its density).
+static func _phone_sizes(c: Control, text: String, problems: Array[String]) -> void:
+	var window := c.get_window()
+	var css_per_pixel := UiScale.css_viewport(window).y / maxf(float(window.size.y), 1.0)
+	var scale := c.get_global_transform_with_canvas().get_scale().y * css_per_pixel
+	var size := c.get_theme_font_size("font_size") * scale
+	if text.strip_edges() != "" and not c.get_meta("swatch", false) and size < MIN_PHONE_TEXT:
+		problems.append("SMALL %s \"%s\" is %.1f px on a phone  [%s]" % [c.get_class(), text.left(28), size, _path(c)])
+	if c is BaseButton and not (c as BaseButton).disabled and c.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+		var tall := c.size.y * scale
+		if tall < MIN_PHONE_TAP:
+			problems.append("TAP Button \"%s\" is %.0f px tall on a phone  [%s]" % [text.left(28), tall, _path(c)])
 
 
 # --- Text layout --------------------------------------------------------------------------------

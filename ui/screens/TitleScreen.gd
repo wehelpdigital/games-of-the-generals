@@ -140,6 +140,10 @@ func _layout() -> void:
 		# Whatever width the buttons leave (small phones): the logo is never wider than that.
 		var room := view.x - 16.0 - _body.get_theme_constant("separation") - _column.get_combined_minimum_size().x
 		height = minf(height, maxf(room, 96.0) * GameLogo.VIEW.y / GameLogo.VIEW.x)
+	elif not portrait:
+		# The logo takes what the buttons leave, so the column fits the screen without scrolling.
+		var others := _column.get_combined_minimum_size().y - _logo.get_combined_minimum_size().y
+		height = clampf(view.y - others - 32.0, 120.0, height)
 	_logo.set_height(height)
 
 

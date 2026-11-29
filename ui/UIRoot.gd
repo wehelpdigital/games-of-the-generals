@@ -48,6 +48,7 @@ var _still: TextureRect  # The screen as it was, standing in for the board while
 var _thaw_queued := false
 var _game_was_visible := true  # The board's visibility before a still hid it (the shop hides it too).
 var _offered_update := false  # The update prompt shows once a session (_offer_update).
+var _offered_web_update := false  # The web game's "new version" prompt (_offer_web_update), once.
 
 
 func _ready() -> void:
@@ -102,6 +103,13 @@ func _ready() -> void:
 	if WebTextInput.wanted():
 		add_child(WebTextInput.new())  # Reliable phone keyboards for text fields in the browser.
 	ServerConfig.changed.connect(_offer_update)
+	if OS.has_feature("web"):  # A tab left open: the page finds newer builds (checkForUpdate).
+		var watch := Timer.new()
+		watch.wait_time = 20.0
+		watch.autostart = true
+		watch.timeout.connect(_offer_web_update)
+		add_child(watch)
+		screen_changed.connect(func(_name: String) -> void: _offer_web_update())
 
 
 ## An installed app older than the server allows (ServerConfig.needs_update) asks to be updated, once
@@ -115,6 +123,19 @@ func _offer_update() -> void:
 	confirm(message, "OK" if steam else "Update", func() -> void:
 		if not steam:
 			OS.shell_open("https://play.google.com/store/apps/details?id=com.salpakan.tactics"), false)
+
+
+## The web game, in a tab left open: the page (web/shell.src.html, checkForUpdate) found a newer
+## build. Between matches (never in one), a prompt loads it: the newest version, its files fresh.
+func _offer_web_update() -> void:
+	if _offered_web_update or current_name == "hud" or not OS.has_feature("web"):
+		return
+	var url := str(JavaScriptBridge.eval("window.salpakanUpdate || ''", true))
+	if url == "" or url == "null":
+		return
+	_offered_web_update = true
+	confirm("A new version of Salpakan Tactics! is ready. It loads in a few seconds.", "Update", func() -> void:
+		JavaScriptBridge.eval("location.replace(window.salpakanUpdate)", true), false)
 
 
 func show_screen(screen_name: String, args := {}) -> void:

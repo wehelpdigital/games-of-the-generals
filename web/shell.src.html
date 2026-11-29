@@ -639,6 +639,7 @@ let engine = null;
 		if (BUILD_STAMP.startsWith('__')) {
 			return;
 		}
+		watchForUpdates();
 		fetch('index.html', { cache: 'no-store' })
 			.then((response) => (response.ok ? response.text() : ''))
 			.then((text) => {
@@ -653,6 +654,34 @@ let engine = null;
 				location.replace(url.toString());
 			})
 			.catch(() => {});
+	}
+
+	// A tab left open (phones keep them for days) would play this build after a newer one is out:
+	// when the page comes back into view, and every 15 minutes, it asks for the page again. A newer
+	// build goes in window.salpakanUpdate (the address to open); the game (UIRoot) offers it
+	// between matches.
+	let lastUpdateCheck = Date.now();
+	function checkForUpdate() {
+		lastUpdateCheck = Date.now();
+		fetch('index.html', { cache: 'no-store' })
+			.then((response) => (response.ok ? response.text() : ''))
+			.then((text) => {
+				const found = /const BUILD_STAMP = '([0-9a-f]+)'/.exec(text);
+				if (found && found[1] !== BUILD_STAMP) {
+					const url = new URL('index.html', document.baseURI);
+					url.search = '?build=' + found[1];
+					window.salpakanUpdate = url.toString();
+				}
+			})
+			.catch(() => {});
+	}
+	function watchForUpdates() {
+		document.addEventListener('visibilitychange', () => {
+			if (document.visibilityState === 'visible' && Date.now() - lastUpdateCheck > 60000) {
+				checkForUpdate();
+			}
+		});
+		setInterval(checkForUpdate, 15 * 60000);
 	}
 
 	// Repeat launches: this build's engine files are kept in Cache Storage, so the next visit reads

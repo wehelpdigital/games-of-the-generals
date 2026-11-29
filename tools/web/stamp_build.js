@@ -39,5 +39,7 @@ if (!html.includes("'__SALPAKAN_BUILD__'")) {
   console.error('index.html has no BUILD_STAMP placeholder (already stamped, or an old shell).');
   process.exit(1);
 }
-fs.writeFileSync(htmlPath, html.replace("'__SALPAKAN_BUILD__'", `'${stamp}'`));
+// Every placeholder: BUILD_STAMP, and the build the page tells /api/play-gate (an outdated page is
+// sent to the latest build from there, even a copy a browser kept from before it knew how).
+fs.writeFileSync(htmlPath, html.split("'__SALPAKAN_BUILD__'").join(`'${stamp}'`));
 console.log(`stamped ${htmlPath} with build ${stamp}`);

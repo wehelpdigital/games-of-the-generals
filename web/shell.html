@@ -630,6 +630,31 @@ let engine = null;
 			.then((value) => value.replace(/[^A-Za-z0-9]/g, '').slice(-32));
 	}
 
+	// A browser may keep an old copy of this page (the web server sends /play/ with no Cache-Control),
+	// and an old page loads the old build. This asks for the page as it is now; if it names a newer
+	// build, that one opens at its own address (?build=, so no kept copy is in the way), the sign-in
+	// fragment (#google_code=...) kept. Once per build: a CDN still serving the old page can't send it
+	// round in circles. It runs beside the loading, so an up-to-date visit doesn't wait for it.
+	function openLatestBuild() {
+		if (BUILD_STAMP.startsWith('__')) {
+			return;
+		}
+		fetch('index.html', { cache: 'no-store' })
+			.then((response) => (response.ok ? response.text() : ''))
+			.then((text) => {
+				const found = /const BUILD_STAMP = '([0-9a-f]+)'/.exec(text);
+				const latest = found ? found[1] : '';
+				if (latest === '' || latest === BUILD_STAMP || new URLSearchParams(location.search).get('build') === latest) {
+					return;
+				}
+				const url = new URL('index.html', document.baseURI);
+				url.search = '?build=' + latest;
+				url.hash = location.hash;
+				location.replace(url.toString());
+			})
+			.catch(() => {});
+	}
+
 	// Repeat launches: this build's engine files are kept in Cache Storage, so the next visit reads
 	// ~75 MB from disk instead of the network. Each build has its own URLs (?v=stamp), so a cached
 	// copy can't go stale, and copies from older builds are dropped. Any trouble (private browsing,
@@ -875,6 +900,7 @@ let engine = null;
 
 	setStatusMode('progress');
 	requestAnimationFrame(tick);
+	openLatestBuild();
 	buildTag().then((tag) => {
 		versionEngineFiles(tag);
 		return loadEngineScript(tag);

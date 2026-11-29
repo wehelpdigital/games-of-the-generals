@@ -135,7 +135,7 @@ func _offer_web_update() -> void:
 		return
 	_offered_web_update = true
 	confirm("A new version of Salpakan Tactics! is ready. It loads in a few seconds.", "Update", func() -> void:
-		JavaScriptBridge.eval("location.replace(window.salpakanUpdate)", true), false)
+		JavaScriptBridge.eval("location.replace(window.salpakanUpdate)", true), false, false)  # Required: no Cancel.
 
 
 func show_screen(screen_name: String, args := {}) -> void:
@@ -282,7 +282,8 @@ func _fit_tooltip(control: Control) -> void:
 
 ## Modal card with a message and Yes/No. `on_yes` runs when confirmed. EconomyUi.COIN in the
 ## message shows the coin there.
-func confirm(message: String, yes_label: String, on_yes: Callable, danger := true) -> void:
+## `cancellable` false: no Cancel, the one way on is `yes_label` (a required update).
+func confirm(message: String, yes_label: String, on_yes: Callable, danger := true, cancellable := true) -> void:
 	close_dialog()
 	var shade := ColorRect.new()
 	shade.color = Color(AppTheme.INK, 0.45)
@@ -303,7 +304,10 @@ func confirm(message: String, yes_label: String, on_yes: Callable, danger := tru
 	var yes := AppTheme.button(yes_label, "Danger" if danger else "Primary", _confirmed.bind(on_yes))
 	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	yes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(no)
+	if cancellable:
+		row.add_child(no)
+	else:
+		no.free()
 	row.add_child(yes)
 	box.add_child(row)
 	shade.get_child(0).add_child(AppTheme.centered(card, 440))

@@ -190,6 +190,34 @@ plus the game data. Shop thumbnails and the music themes are not in the app: the
 them and the game downloads what it shows (`ShopThumbs`, `MusicThemes`). Tests, tools and docs
 are left out of the game data by the presets' exclude filter.
 
+## Updates without the store (AppUpdater)
+
+The installed app updates its game content by itself, like the web game: `core/AppUpdater.gd`,
+the first autoload, asks the server for `app/android.json` at every launch. When that names a
+newer pack than the APK's own version (`res://build.txt`), it downloads the pack (size and
+SHA-256 checked) while the Android loader animates, and loads it before the rest of the game, so
+every script, scene and asset comes from the pack. Offline it plays the last pack it downloaded.
+A pack that never got the game to its menus is skipped from then on (the app falls back to what
+it has).
+
+To ship an update to installed apps, from a clean checkout at the commit to release:
+
+```sh
+python tools/android/make_update.py --project <client checkout> --web F:/godot/release/server
+# then commit public/app/android.pck and android.json in the web repo and push (deploys).
+```
+
+`--apk <file>` also exports a signed APK carrying the same version (set the
+`GODOT_ANDROID_KEYSTORE_RELEASE_*` variables), so a fresh install doesn't download the same pack.
+The APK needs the Android build template, which only the main project folder has.
+
+A pack can't carry: `core/AppUpdater.gd` itself, `project.godot` (autoloads, input map, display
+and other settings), the Android plugins (`addons/android_*`, billing, ads) or the engine version.
+For those, raise `AppUpdater.NATIVE`, ship a new APK through the store, and raise the server's
+`min_client_build` so older apps are asked to update. A pack made for another NATIVE is never
+loaded. `tests/AppUpdaterTest` covers the launch decisions; a desktop run with
+`-- --ota --api-url=http://127.0.0.1:8077` updates itself from a local server.
+
 ## Keystores
 
 Every APK and bundle is signed. Two keys matter:

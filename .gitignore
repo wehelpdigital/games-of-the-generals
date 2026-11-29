@@ -16,3 +16,6 @@ steam_appid.txt
 
 # The studio website (its own repo, wehelpdigital/game-website), checked out here to work on.
 /website/
+
+# Written by tools/android/make_update.py before an Android export (core/AppUpdater.gd).
+/build.txt

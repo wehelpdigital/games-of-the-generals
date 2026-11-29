@@ -27,6 +27,7 @@ enabled=PackedStringArray("res://addons/android_loader/plugin.cfg", "res://addon
 
 [autoload]
 
+AppUpdater="*res://core/AppUpdater.gd"
 ApiManager="*res://autoload/ApiManager.gd"
 ReverbManager="*res://autoload/ReverbManager.gd"
 ServerConfig="*res://autoload/ServerConfig.gd"

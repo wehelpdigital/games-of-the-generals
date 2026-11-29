@@ -49,6 +49,7 @@ var _thaw_queued := false
 var _game_was_visible := true  # The board's visibility before a still hid it (the shop hides it too).
 var _offered_update := false  # The update prompt shows once a session (_offer_update).
 var _offered_web_update := false  # The web game's "new version" prompt (_offer_web_update), once.
+var _booted := false  # A first screen opened: the app's update pack (AppUpdater) is a good one.
 
 
 func _ready() -> void:
@@ -153,6 +154,9 @@ func show_screen(screen_name: String, args := {}) -> void:
 	screen.visible = true
 	screen.open(args)
 	screen_changed.emit(screen_name)
+	if not _booted:
+		_booted = true
+		AppUpdater.booted()
 
 
 func screen(screen_name: String) -> Screen:

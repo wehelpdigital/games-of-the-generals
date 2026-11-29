@@ -59,6 +59,7 @@ const SECTIONS := [
 ]
 
 var _page: Dictionary
+var _licences: Label  # The licence texts' heading, once Licences has laid them out.
 var _body: VBoxContainer
 var _back_to := ""
 
@@ -66,6 +67,7 @@ var _back_to := ""
 func _ready() -> void:
 	_page = ProfileUi.page(self, "Credits", _back, 760)
 	_body = _page["body"]
+	ProfileUi.page_action(_page, ProfileUi.small_button("Licences", "Ghost", _show_licences, 44))
 	get_viewport().size_changed.connect(_layout)
 	_render()
 
@@ -106,7 +108,7 @@ func _render() -> void:
 
 
 ## The engine's third-party parts (Engine.get_copyright_info): FreeType's acknowledgement, every
-## part with its copyright holders and licences, and a button that adds the full licence texts
+## part with its copyright holders and licences; the title bar's Licences adds the full licence texts
 ## (Engine.get_license_info, about 80 KB, so they are only laid out on request).
 func _third_party() -> void:
 	_body.add_child(ProfileUi.eyebrow("Third-party notices", AppTheme.PINK))
@@ -125,15 +127,21 @@ func _third_party() -> void:
 		var who := (" © " + "; ".join(holders)) if not holders.is_empty() else ""
 		lines.append("%s:%s (%s)" % [component["name"], who, ", ".join(licences)])
 	_body.add_child(ProfileUi.wrap("\n".join(lines), 12, AppTheme.MUTED))
-	var more := ProfileUi.small_button("Show the full licence texts", "Ghost", Callable())
-	more.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	more.pressed.connect(func() -> void:
-		more.queue_free()
+
+
+## The title bar's Licences: the full licence texts at the end (laid out the first time), scrolled to.
+func _show_licences() -> void:
+	if not is_instance_valid(_licences):
+		_licences = ProfileUi.eyebrow("Licence texts", AppTheme.PINK)
+		_body.add_child(_licences)
 		var texts: Dictionary = Engine.get_license_info()
 		for licence_name: String in texts:
 			_body.add_child(ProfileUi.eyebrow(licence_name, AppTheme.MUTED))
-			_body.add_child(ProfileUi.wrap(str(texts[licence_name]), 11, AppTheme.MUTED)))
-	_body.add_child(more)
+			_body.add_child(ProfileUi.wrap(str(texts[licence_name]), 11, AppTheme.MUTED))
+	await get_tree().process_frame
+	await get_tree().process_frame  # Laid out.
+	if is_instance_valid(_licences):
+		(_page["scroll"] as ScrollContainer).ensure_control_visible(_licences)
 
 
 ## "a, b and c".

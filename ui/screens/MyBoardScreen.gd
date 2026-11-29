@@ -8,7 +8,9 @@ extends Screen
 ## editor. Randomize, Reset and "Get more" sit at the bottom.
 ##
 ## The locker is a side panel in landscape and a foldable sheet at the bottom in portrait; the
-## camera keeps the board centred in the room that's left and can be pinched and dragged.
+## camera keeps the board centred in the room that's left (on phones, filling it) and can be pinched
+## and dragged. The expand button in the locker's corner makes it fill the screen, for more items at
+## a time, and puts it back.
 ## "Try on" (from the shop) shows an item you don't own yet, without equipping it, or a Featured
 ## Board's whole look ("try_look") with Buy the set and Wear what I own.
 
@@ -55,11 +57,11 @@ var _board_room := Rect2()  # Where the board shows (frame pixels), beside the t
 var _category := "arena"
 var _portrait := false
 var _folded := false
-var _locker_hidden := false  # The top bar's Shop put the locker away: the whole board shows.
+var _maximized := false  # The locker fills the screen (its expand button), the board hidden behind it.
 var _tile_width := 150.0
 var _top_compact := false  # Phones: the top bar's slimmer buttons.
 var _title_pill: Control  # MY BOARD (left out beside the locker on the smallest landscape phones).
-var _shop_button: Button
+var _size_button: Button  # Expand / contract, in the locker's heading row.
 var _get_more_button: Button
 var _selected := -1  # Toppers and decors: the selected one (index in the loadout's list), or -1.
 var _map: ToppersMap  # The placement map in the locker (toppers and decors).
@@ -133,6 +135,14 @@ func _ready() -> void:
 	_fold_button = AppTheme.button("Hide", "Ghost", _toggle_fold, 40)
 	_fold_button.add_theme_font_size_override("font_size", 16)
 	head.add_child(_fold_button)
+	_size_button = ProfileUi.colored_button("", AppTheme.PAPER, AppTheme.INK, _toggle_maximized, 40)
+	_size_button.custom_minimum_size.x = 40
+	_size_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var size_icon := TileIcon.new("expand", Vector2(20, 20))
+	_size_button.add_child(size_icon)
+	ProfileUi.on_face(_size_button, size_icon, 10, 10, 0.0)
+	head.add_child(_size_button)
+	_paint_size_button()
 	box.add_child(head)
 
 	_tab_scroll = ScrollContainer.new()
@@ -194,9 +204,8 @@ func open(args: Dictionary) -> void:
 	ui.game.show_attract(false)  # Both armies on the board: your look on your side, the rival's plain.
 	ui.game.rig.showcase = true  # Fingers turn the board like a model, rather than sliding it about.
 	_folded = false
-	_locker_hidden = false
-	if _shop_button:
-		_paint_shop_button()
+	_maximized = false
+	_paint_size_button()
 	_close_editor()
 	_category = str(args.get("category", _category)) if str(args.get("category", "")) in ORDER else _category
 	_layout()
@@ -242,8 +251,8 @@ func _fit_footer() -> void:
 		b.size_flags_stretch_ratio = b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 34.0
 
 
-## Back, the MY BOARD pill, the centre-view button and Shop, which opens and closes the locker.
-## `compact` (phones) slims them so they share a phone's width.
+## Back, the MY BOARD pill and the centre-view button. `compact` (phones) slims them so they share a
+## phone's width.
 func _build_top(compact: bool) -> void:
 	_top_compact = compact
 	ProfileUi.clear(_top)
@@ -258,14 +267,6 @@ func _build_top(compact: bool) -> void:
 	_title_pill = title
 	# Centre the view: back to the category's shot, undoing any pinch, drag or tilt.
 	_top.add_child(ViewResetButton.make(func() -> void: _frame_shot(_shot()), 42.0 if compact else 46.0))
-	_top.add_child(AppTheme.spacer())
-	# Shop shows and hides the locker (gold while it's out); its Get more opens the Shop itself.
-	var shop := ProfileUi.colored_button("Shop", AppTheme.GOLD, AppTheme.INK, _toggle_locker, 46)
-	shop.add_theme_font_size_override("font_size", 17 if compact else 18)
-	shop.tooltip_text = "Show or hide the locker"
-	_top.add_child(shop)
-	_shop_button = shop
-	_paint_shop_button()
 	if compact:
 		back.add_theme_font_size_override("font_size", 17)
 		ProfileUi.slim_sides(back, 12)
@@ -299,16 +300,17 @@ func _layout() -> void:
 	_heading.add_theme_font_size_override("font_size", 22 if short else 26)
 	_top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE, Control.PRESET_MODE_MINSIZE, 14)
 	AppTheme.set_card_padding(_panel, narrow or _portrait or short)
-	_fold_button.visible = _portrait
+	_fold_button.visible = _portrait and not _maximized
 	_fold_button.text = "Show" if _folded else "Hide"
-	_panel.visible = not _locker_hidden
 	_title_pill.visible = true
 	var shift := Vector2.ZERO
 	var board_room := Rect2()  # Where the board shows, in pixels of the frame: the camera fits it in there.
-	if _locker_hidden:  # The whole screen under the top bar.
-		shift = Vector2(0.0, (TOP_BAR / view.y) * 0.5)
+	if _maximized:  # The locker fills the screen under the top bar; the board waits behind it.
+		_name_get_more("Get more")
+		_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8 if _portrait else 14)
+		_panel.offset_top = TOP_BAR + (2.0 if _portrait else 6.0)
 		board_room = Rect2(0.0, TOP_BAR, view.x, maxf(view.y - TOP_BAR, 60.0))
-		_panel_width = 0.0
+		_panel_width = view.x
 	elif _portrait:
 		_name_get_more("Get more")
 		var sheet := FOLDED_HEIGHT if _folded else roundf(view.y * (PLACING_SHEET_SHARE if _category in ["topper", "decor"] else SHEET_SHARE))
@@ -328,21 +330,20 @@ func _layout() -> void:
 		_panel.offset_bottom = -14.0
 		if short:
 			_top.offset_right = -width - 28.0
-		# Beside a landscape phone's locker the top bar gives way: the MY BOARD pill first, then the
-		# Shop button's padding, so nothing slides under the locker.
+		# Beside a landscape phone's locker the top bar gives way: the MY BOARD pill goes, so nothing
+		# slides under the locker.
 		var room := view.x - width - 42.0
 		if short and _top.get_combined_minimum_size().x > room:
 			_title_pill.visible = false
-		if short and _top.get_combined_minimum_size().x > room:
-			ProfileUi.slim_sides(_shop_button, 10)
 		# A narrow locker keeps Randomize and Reset whole beside the shorter word.
 		_name_get_more("Get more" if not short or width >= 420.0 else "Shop")
 		shift = Vector2(-((width + 14.0) / view.x) * 0.5, (TOP_BAR / view.y) * 0.5)
 		board_room = Rect2(0.0, TOP_BAR, maxf(view.x - width - 28.0, 60.0), view.y - TOP_BAR)
 		_panel_width = width
-	_hint.visible = not (_portrait and _folded) and not short
-	_items_scroll.visible = not (_portrait and _folded)
-	_footer.visible = not (_portrait and _folded)
+	var folded := _portrait and _folded and not _maximized
+	_hint.visible = not folded and (not short or _maximized)
+	_items_scroll.visible = not folded
+	_footer.visible = not folded
 	ui.game.rig.screen_shift = shift
 	_board_room = board_room
 	_place_try_bar()  # And the camera's room for the board (_apply_room).
@@ -424,7 +425,7 @@ func _fold_try_bar(width: float) -> void:
 func _frame_shot(shot: String) -> void:
 	ui.game.rig.frame(shot)
 	_zoom_for(shot)
-	ui.game.rig.fit_shot()  # Whatever the zoom, the board shows whole beside the locker.
+	ui.game.rig.fit_shot(UiScale.is_phone())  # The board whole beside the locker; on a phone's small screen, filling its room.
 
 
 ## Portrait: closer, except the toppers and decors, which stand past the board's width. (A factor
@@ -440,22 +441,34 @@ func _toggle_fold() -> void:
 	_layout()
 
 
-## The top bar's Shop: puts the locker away so the whole board shows across the screen, or brings
-## it back with the category's shot.
-func _toggle_locker() -> void:
-	_locker_hidden = not _locker_hidden
-	_paint_shop_button()
+## The locker's expand button: the locker fills the screen, more items at a time, or goes back
+## beside the board (with the category's shot).
+func _toggle_maximized() -> void:
+	_set_maximized(not _maximized)
+	AppTheme.pop_in(_panel)
+
+
+func _set_maximized(on: bool) -> void:
+	if on == _maximized:
+		return
+	_maximized = on
+	if on:
+		_folded = false
+	_paint_size_button()
 	_layout()
-	_frame_shot(_shot())
-	if not _locker_hidden:
-		AppTheme.pop_in(_panel)
+	_refresh_items()
+	if not on:
+		_frame_shot(_shot())
 
 
-## Gold while the locker is out, plain paper while it's put away.
-func _paint_shop_button() -> void:
-	ProfileUi.paint_button(_shop_button, AppTheme.PAPER if _locker_hidden else AppTheme.GOLD)
-	if _top_compact:
-		ProfileUi.slim_sides(_shop_button, 12)
+## Arrows out while the locker is beside the board, in while it fills the screen.
+func _paint_size_button() -> void:
+	if _size_button == null:
+		return
+	for child: Node in _size_button.get_children():
+		if child is TileIcon:
+			(child as TileIcon).set_icon("contract" if _maximized else "expand")
+	_size_button.tooltip_text = "Back to the board" if _maximized else "Make the locker bigger"
 
 
 ## The footer's way to the Shop, named to fit the locker (its stretch follows the word).
@@ -465,9 +478,9 @@ func _name_get_more(text: String) -> void:
 		_fit_footer()
 
 
-## The camera shot for what's on screen: the category's, or the whole board while the locker is away.
+## The camera shot for the category.
 func _shot() -> String:
-	return "wide" if _locker_hidden else str(Game3D.PREVIEW_SHOTS.get(_category, "half"))
+	return str(Game3D.PREVIEW_SHOTS.get(_category, "half"))
 
 
 # --- Categories ----------------------------------------------------------------------------------
@@ -733,10 +746,10 @@ func _tile(category: String, slug: String) -> PanelContainer:
 	words_room.add_child(words)
 	box.add_child(words_room)
 	var label_text := "Default" if slug == Loadout.DEFAULTS.get(category) and category in ["arena", "board", "chip", "icons", "shape", "territory", "kill"] 		else ("None" if slug == "none" else str(item.get("name", slug.capitalize())))
-	var name_label := AppTheme.label(label_text, "", 16)
+	var name_label := AppTheme.label(label_text, "", 14 if UiScale.is_phone() else 16)  # Phones: boosted (AppTheme) to 19.
 	name_label.add_theme_font_override("font", AppTheme.heading_font())
-	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Long names take another line (three in the widest theme fonts).
-	name_label.max_lines_visible = 3
+	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Long names take another line (three in the widest theme fonts,
+	name_label.max_lines_visible = 4 if UiScale.is_phone() else 3  # four with a phone's bigger text on the narrowest phones).
 	words.add_child(name_label)
 	var line := AppTheme.hbox(6)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1198,6 +1211,7 @@ func _try_on(category: String, slug: String) -> void:
 	if CosmeticCatalog.info(category, slug).is_empty():
 		return
 	_trying = [category, slug]
+	_set_maximized(false)  # The board shows what's tried on.
 	if category in ORDER and category != _category:
 		_switch(category)
 	ui.game.preview_item(category, slug)
@@ -1205,7 +1219,7 @@ func _try_on(category: String, slug: String) -> void:
 	_try_bar.visible = true
 	_show_try_actions()  # First: the board's room ends at the try bar.
 	_zoom_for(Game3D.PREVIEW_SHOTS.get(category, "half"))
-	ui.game.rig.fit_shot()  # As _frame_shot: whatever the zoom, the board shows whole beside the locker.
+	ui.game.rig.fit_shot(UiScale.is_phone())  # As _frame_shot.
 	AppTheme.pop_in(_try_bar)
 	if category in ["aura", "glow", "topper"]:
 		Audio.play_item(category, slug)
@@ -1246,6 +1260,7 @@ func _throw_tried() -> void:
 ## Shows a Featured Board's whole look on your side, seen whole, without equipping anything.
 func _try_look(slug: String) -> void:
 	_trying = ["look", slug]
+	_set_maximized(false)
 	ui.game.preview_look(FeaturedBoards.look(slug))
 	_try_label.text = "Trying on: %s (the whole set)" % FeaturedBoards.name_of(slug)
 	_try_bar.visible = true

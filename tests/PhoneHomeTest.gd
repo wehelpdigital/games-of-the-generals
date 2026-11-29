@@ -1,14 +1,13 @@
 extends "res://tests/EconomyShots.gd"
-## The home on a landscape phone: under the top bar (no XP bar: the profile has it) a row of small
-## icons, the shortcuts and then the cards (missions with a badge for rewards waiting, inviting
-## friends, the season's offer, Boot Camp), each card opening a copy of itself in a dialog; play
-## on the left with the global chat level with it on the right, its messages a line each; the
-## menu row stepping aside when a keyboard leaves the screen short; red badges whole past their
-## icons' corners. Play buttons tuck their line
-## under the title as far as their letters allow. No server needed:
+## The home on a landscape phone: the top bar (no XP bar: the profile has it) holds the shortcuts and
+## the cards as small icons (missions with a badge for rewards waiting, inviting friends, Boot
+## Camp), each card opening a copy of itself in a dialog; the season's offer above play on the left,
+## the global chat level with them on the right, its messages a line each; red badges whole past
+## their icons' corners. Play buttons tuck their line under the title as far as their letters allow.
+## No server needed:
 ##   godot --headless --path . --audio-driver Dummy res://tests/PhoneHomeTest.tscn -- --device=phone_landscape --size=844x390
 
-const CARDS := ["Missions", "Invite", "Season", "Boot Camp"]
+const CARDS := ["Missions", "Invite", "Boot Camp"]
 
 
 func _ready() -> void:
@@ -51,23 +50,25 @@ func _ready() -> void:
 	var view := get_viewport().get_visible_rect()
 
 	# The top bar: no XP bar.
+	var header := home.get("_header") as Control
 	var xp := home.get("_xp_bar") as Control
 	check(not xp.is_visible_in_tree(), "the top bar has no XP bar on a landscape phone")
 
-	# The menu row: the shortcuts, then the cards.
+	# The top bar: the shortcuts, then the cards, as icons.
 	var menu := home.get("_menu") as HBoxContainer
-	check(menu.is_visible_in_tree(), "the menu row shows under the top bar")
-	var captions := {}
+	check(menu.is_visible_in_tree() and header.is_ancestor_of(menu), "the shortcut icons are in the top bar")
+	var icons := {}
 	for icon: Node in menu.get_children():
-		var labels := icon.find_children("*", "Label", true, false)
-		captions[(labels[0] as Label).text] = icon
-	for name_text: String in ["My Board", "Shop", "Powerups", "Rankings", "Friends"] + CARDS:
-		check(captions.has(name_text), "the menu row has %s" % name_text)
-	var header := home.get("_header") as Control
-	check(menu.get_global_rect().position.y >= header.get_global_rect().end.y, "under the top bar")
-	check(menu.get_global_rect().end.x <= view.end.x + 1.0, "and inside the screen (ends at %d of %d)" % [menu.get_global_rect().end.x, view.size.x])
+		icons[(icon as Control).tooltip_text] = icon
+	for name_text: String in ["My Board", "Shop", "Powerups", "Rankings", "Friends", "Guild"] + CARDS:
+		check(icons.has(name_text), "the top bar has %s" % name_text)
+	check(not icons.has("Season"), "the season's offer is on the home, not an icon")
+	check(header.get_global_rect().end.x <= view.end.x + 1.0, "the top bar fits the screen (ends at %d of %d)" % [header.get_global_rect().end.x, view.size.x])
+	for part: String in ["_guild_button", "_share_button"]:
+		check(not (home.get(part) as Control).is_visible_in_tree(), "%s makes way for its icon" % part.trim_prefix("_").replace("_", " "))
 	var badge := home.get("_missions_badge") as UnreadBadge
 	check(badge != null and badge.count == _claimable(), "Missions shows how many rewards wait (%d)" % _claimable())
+
 	# Red badges stand out past their icons' corners: nothing around them cuts them off.
 	(home.get("_reward_badge") as UnreadBadge).set_count(1)
 	(home.get("_bell_badge") as UnreadBadge).set_count(3)
@@ -81,14 +82,18 @@ func _ready() -> void:
 		var clipper := _clipping(b)
 		check(clipper == null, "the badge on %s isn't cut off%s" % [b.get_parent().tooltip_text,
 			"" if clipper == null else " (by %s)" % clipper.get_path()])
-	for card: String in ["_tiles_card", "_season_card", "_main_box"]:
-		check(not (home.get(card) as Control).is_visible_in_tree(), "%s is an icon instead" % card.trim_prefix("_").replace("_", " "))
+	for card: String in ["_tiles_card", "_main_box"]:
+		check(not (home.get(card) as Control).is_visible_in_tree(), "%s is icons instead" % card.trim_prefix("_").replace("_", " "))
 
-	# Play on the left, the chat level with it.
+	# The season's offer above play on the left, the chat level with it.
 	var play := home.get("_play_card") as Control
+	var season := home.get("_season_card") as Control
+	check(season.is_visible_in_tree() and season.get_global_rect().end.y <= play.get_global_rect().position.y,
+		"the season's offer is above play")
+	check(season.get_global_rect().position.y >= header.get_global_rect().end.y, "under the top bar")
 	var chat := _find(home, "GlobalChatPanel")
-	check(chat != null and absf(chat.get_global_rect().position.y - play.get_global_rect().position.y) <= 1.0,
-		"the global chat starts level with the play card (%d, %d)" % [chat.get_global_rect().position.y if chat else -1, play.get_global_rect().position.y])
+	check(chat != null and absf(chat.get_global_rect().position.y - season.get_global_rect().position.y) <= 1.0,
+		"the global chat starts level with it (%d, %d)" % [chat.get_global_rect().position.y if chat else -1, season.get_global_rect().position.y])
 	var chat_view := chat.get("_chat") as ChatView
 	check(chat_view.dense, "the global chat is dense on a phone")
 	chat_view.add_message({"id": 799, "kind": "text", "created_at": "", "body": "Rematch tonight?",
@@ -106,9 +111,9 @@ func _ready() -> void:
 			check(gap < 0.0, "Ranked Match's line tucks under its title (%d px)" % gap)
 
 	# Each card opens a copy of itself in a dialog, and Close closes it.
-	var scripts := {"Missions": "MissionsPanel", "Invite": "SharePanel", "Season": "SeasonOfferCard", "Boot Camp": "BootCampCard"}
+	var scripts := {"Missions": "MissionsPanel", "Invite": "SharePanel", "Boot Camp": "BootCampCard"}
 	for card: String in CARDS:
-		(captions[card] as Button).pressed.emit()
+		(icons[card] as Button).pressed.emit()
 		await frames(3)
 		var overlay := ui.get("_overlay") as Control
 		var shown := _find(overlay, scripts[card])
@@ -119,17 +124,6 @@ func _ready() -> void:
 			close.pressed.emit()
 		await frames(3)
 		check(overlay.get_child_count() == 0 or overlay.get_children().all(func(c: Node) -> bool: return c.is_queued_for_deletion()), "which closes it")
-	check(home.get("_season_card") != null and not (home.get("_season_card") as Control).is_visible_in_tree(), "the home's own season card stays where it was")
-
-	# A keyboard up for the chat: the menu row steps aside, the input row keeps the screen.
-	var size := get_window().size
-	get_window().size = Vector2i(size.x, roundi(size.y * 0.55))
-	await frames(6)
-	check(not menu.is_visible_in_tree(), "with a keyboard up the menu row steps aside")
-	get_window().size = size
-	await frames(6)
-	check(menu.is_visible_in_tree(), "and comes back after")
-
 	ApiManager.token = ""
 	ApiManager.user = {}
 	ServerConfig.values["season"] = null

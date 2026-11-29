@@ -230,26 +230,30 @@ func frame(shot: String) -> void:
 ## Steps back from the shot frame() set (never closer) until what the shot is about fits in
 ## `fit_room` with a margin: the whole board for "wide", your half (with the toppers' spots behind
 ## it) for "half", "close", "sky" and "toppers" ("close" only steps back where the room is too
-## narrow for your army, as beside a phone's locker). "decors" is far already. What it
-## settles on becomes the shot: showcase gestures zoom and move from there. Call it again after
-## zooming a shot (zoom_by).
-func fit_shot() -> void:
+## narrow for your army, as beside a phone's locker). "decors" is far already. `fill` (a phone's
+## small screen): it comes closer too, until that fills the room. What it settles on becomes the
+## shot: showcase gestures zoom and move from there. Call it again after zooming a shot (zoom_by).
+func fit_shot(fill := false) -> void:
 	var points := _shot_points()
 	if not points.is_empty() and fit_room.has_area() and not simple:
 		var view := get_viewport().get_visible_rect().size
 		var room := Rect2(fit_room.position * view, fit_room.size * view)
 		room = room.grow(-minf(room.size.x, room.size.y) * FIT_MARGIN)
 		var middle := room.get_center()
-		for i in 6:  # Perspective: stepping back shrinks the near edge faster, so it takes a few tries.
+		for i in 12:  # Perspective: stepping back shrinks the near edge faster, so it takes a few tries.
 			var box: Variant = _projected_box(points)
 			if box == null:
 				break
 			var r := box as Rect2
+			var off := middle.x - r.get_center().x
+			if fill and absf(off) > 2.0:  # Filling: centred across the room first, so neither side stops it early.
+				_target_pan.x -= off * _world_per_pixel()
+				continue
 			var over := maxf(maxf(middle.x - r.position.x, r.end.x - middle.x) / (room.size.x * 0.5),
 				maxf(middle.y - r.position.y, r.end.y - middle.y) / (room.size.y * 0.5))
-			if over <= 1.01:
+			if over <= 1.01 and (not fill or over >= 0.95 or _target_distance <= min_distance):
 				break
-			_target_distance *= minf(over, 2.0)
+			_target_distance = maxf(_target_distance * clampf(over, 0.6, 2.0), min_distance if fill else 0.0)
 	_shot_distance = _target_distance
 	_shot_pan = _target_pan
 
@@ -284,6 +288,14 @@ func _shot_points() -> Array[Vector3]:
 
 ## Where points (rig space) land on the screen with the camera at the target view, as a box; the
 ## camera itself doesn't move. Null when one is behind the camera.
+## World units per screen pixel across the view at the pivot, for the target distance.
+func _world_per_pixel() -> float:
+	var view := get_viewport().get_visible_rect().size
+	var half := _target_distance * tan(deg_to_rad(camera.fov) * 0.5)
+	var half_w := half * (view.x / maxf(view.y, 1.0)) if camera.keep_aspect == Camera3D.KEEP_HEIGHT else half
+	return 2.0 * half_w / maxf(view.x, 1.0)
+
+
 func _projected_box(points: Array[Vector3]) -> Variant:
 	var yaw := deg_to_rad(_base_yaw + _target_yaw)
 	var lift := EYE_LIFT * clampf(inverse_lerp(LIFT_FROM_PITCH, max_pitch_deg, _target_pitch), 0.0, 1.0)

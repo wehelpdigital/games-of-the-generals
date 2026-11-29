@@ -11,7 +11,9 @@ extends RefCounted
 ##   letters of the other, so a tail hanging over a gap in the line below is fine); ON BOX: text running onto a
 ##   panel, button or field it isn't part of (a pill, a neighbour's face, a clock).
 ## On a phone (UiScale.kind "phone") also: SMALL: text under MIN_PHONE_TEXT CSS pixels; TAP: a button
-## shorter than MIN_PHONE_TAP CSS pixels (hard to hit with a thumb).
+## shorter than MIN_PHONE_TAP CSS pixels (hard to hit with a thumb); FOLD: a button that takes
+## scrolling to reach (past the visible part of a scroll box, or off the screen) when it isn't one
+## of a list's or grid's items (lists scroll; their actions shouldn't).
 ## Only what's on top counts: anything drawn before the last full-screen shade or backdrop (a
 ## dialog's dim layer) is ignored, and so is anything an opaque panel drawn later covers.
 ##   var problems: Array[String] = TextAudit.check(get_tree().root)
@@ -50,6 +52,8 @@ static func check(root: Node) -> Array[String]:
 	for c in nodes:
 		if not floor_key.is_empty() and _before(keys[c], floor_key):
 			continue
+		if UiScale.kind == "phone" and c is BaseButton:
+			_fold(c, view, covers, keys, problems)
 		var item := {}
 		if c is Label or c is Button:
 			item = _text_item(c, problems)
@@ -105,6 +109,51 @@ static func check(root: Node) -> Array[String]:
 			problems.append("OVERLAP %s with %s (%dx%d px) at %d,%d  [%s | %s]" % [_name(a), _name(b), both.size.x, both.size.y,
 				both.position.x, both.position.y, _path(ca), _path(cb)])
 	return problems
+
+
+## FOLD: an action button only scrolling reaches. Items of a list or grid (a tile in a grid or flow,
+## anything inside a row that's repeated four or more times) may scroll: that's what lists are for;
+## so may whatever a screen marks a "feed" (a catalogue, a list's "Show older").
+static func _fold(c: Control, view: Rect2, covers: Array[Control], keys: Dictionary, problems: Array[String]) -> void:
+	var b := c as BaseButton
+	if b.disabled or c.mouse_filter == Control.MOUSE_FILTER_IGNORE or _alpha(c) < FADED:
+		return
+	var r := c.get_global_rect()
+	if r.size.x <= 1.0 or r.size.y <= 1.0:
+		return
+	var room := view
+	var child: Node = c
+	var node := c.get_parent()
+	if c.get_meta("feed", false):
+		return
+	while node is Control:
+		if node is GridContainer or node is FlowContainer or _repeated(child) or node.get_meta("feed", false):
+			return
+		if node is ScrollContainer:
+			room = room.intersection((node as Control).get_global_rect())
+		child = node
+		node = node.get_parent()
+	if room.grow(1.0).encloses(r):
+		return
+	var shown := r.intersection(view)
+	if _covered(c, shown if shown.has_area() else r, covers, keys):
+		return
+	var text := (c as Button).text if c is Button else ""
+	problems.append("FOLD %s \"%s\" takes scrolling to reach (at %d,%d to %d,%d; the room shown ends at %d,%d)  [%s]" % [
+		c.get_class(), (text if text != "" else c.tooltip_text).left(24), r.position.x, r.position.y, r.end.x, r.end.y,
+		room.end.x, room.end.y, _path(c)])
+
+
+## Whether `child` is one of four or more alike in its parent (list rows, tabs, entries).
+static func _repeated(child: Node) -> bool:
+	var parent := child.get_parent()
+	if parent == null or parent is Window:
+		return false
+	var alike := 0
+	for other: Node in parent.get_children():
+		if other is CanvasItem and other.get_class() == child.get_class() and other.get_script() == child.get_script() 				and (other as CanvasItem).visible:
+			alike += 1
+	return alike >= 4
 
 
 ## SMALL and TAP, in CSS pixels (the tests' phone windows are CSS pixels; a device's are divided by

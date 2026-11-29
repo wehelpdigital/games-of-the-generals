@@ -8,9 +8,17 @@ extends Screen
 ## in user://settings.cfg and applies right away. Opened from the gear button on the title screen
 ## and the dashboard; Back returns to wherever it was opened from. Interface themes are sold, so they
 ## live in the shop (its Interface page tries, buys and uses them), not here.
+## Landscape phones: three tabs in the title bar (Game, Sound, More), each in two columns, so every
+## button shows without scrolling; elsewhere one scrolling column.
 
 const GRAPHICS := [["auto", "Auto"], ["low", "Low"], ["high", "High"]]
 const TEXT_SIZES := [["small", "Small"], ["normal", "Normal"], ["large", "Large"]]
+## The sections, in the one-column order, and how the landscape phone tabs share them out: [left, right].
+const ORDER := ["graphics", "text", "battles", "sound", "pickers", "test", "purchases", "about", "account"]
+const TABS := [["game", "Game"], ["sound", "Sound"], ["more", "More"]]
+const TAB_COLUMNS := {"game": [["graphics", "text"], ["battles"]], "sound": [["sound", "test"], ["pickers"]],
+	"more": [["about"], ["purchases", "account"]]}
+const TABBED_WIDTH := 1120.0  ## The page's widest on landscape phones (two columns).
 
 var _back := "home"
 var _page: Dictionary
@@ -23,12 +31,41 @@ var _account: VBoxContainer  # Change or set a password and Delete account, whil
 var _password_button: Button  # "Change password", or "Set a password" on accounts made with Google or Steam.
 var _support: Button  # Contact support: an email to the server's support address, once it has one.
 var _fullscreen: CheckButton  # Desktop builds, and the web game on a phone.
+var _groups := {}  # Section name (ORDER) -> its column of controls.
+var _tabbed := false  # Laid out in tabs (landscape phones).
+var _arranged := false
+var _tab := "game"
+var _tab_buttons := {}
+var _tab_row: HBoxContainer  # In the title bar, between the title and Back.
+var _columns: HBoxContainer  # The open tab's two columns.
+var _parking: Control  # Hidden: the sections the open tab doesn't show.
 
 
 func _ready() -> void:
 	_page = ProfileUi.page(self, "Settings", _go_back, 620)
-	var body: VBoxContainer = _page["body"]
+	for key: String in ORDER:
+		_groups[key] = AppTheme.vbox(14)
+	_parking = Control.new()
+	_parking.visible = false
+	(_page["frame"] as Control).add_child(_parking)
+	_columns = AppTheme.hbox(24)
+	_columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for i in 2:
+		var column := AppTheme.vbox(14)
+		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_columns.add_child(column)
+	_parking.add_child(_columns)
+	_tab_row = AppTheme.hbox(6)
+	_tab_row.visible = false
+	for entry: Array in TABS:  # A row of their own (ProfileUi.tabs() would wrap them in the title bar).
+		var tab := ProfileUi.small_button(entry[1], "Ghost", _show_tab.bind(entry[0]), 42)
+		_tab_buttons[entry[0]] = tab
+		_tab_row.add_child(tab)
+	var head: HBoxContainer = _page["head"]
+	head.add_child(_tab_row)
+	head.move_child(_tab_row, head.get_child_count() - 2)  # Before Back.
 
+	var body: VBoxContainer = _groups["graphics"]
 	body.add_child(ProfileUi.eyebrow("Graphics"))
 	body.add_child(_choice_row(GRAPHICS, Graphics.get_choice(), _set_graphics))
 	_graphics_note = ProfileUi.wrap("", 15, AppTheme.MUTED)
@@ -44,10 +81,12 @@ func _ready() -> void:
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED))
 		body.add_child(_fullscreen)
 
+	body = _groups["text"]
 	body.add_child(ProfileUi.eyebrow("Text size"))
 	body.add_child(_choice_row(TEXT_SIZES, UiScale.text_size(), _set_text_size))
 	body.add_child(ProfileUi.wrap("Bigger or smaller menus and text on this device.", 15, AppTheme.MUTED))
 
+	body = _groups["battles"]
 	body.add_child(ProfileUi.eyebrow("Battles"))
 	body.add_child(_toggle("Battle clips when pieces clash", "clash_clips", true))
 	body.add_child(_toggle("Simple view in matches (a flat board from above)", "simple_view", false, false,
@@ -59,19 +98,22 @@ func _ready() -> void:
 			Haptics.set_enabled(on)
 			Haptics.buzz("turn")))
 
+	body = _groups["sound"]
 	body.add_child(ProfileUi.eyebrow("Sound"))
 	body.add_child(_toggle("Sound on", "sound_off", false, true, _on_sound))
 	for bus: Array in [["Music", "Music"], ["SFX", "Effects"], ["Ambience", "Ambience"]]:
 		body.add_child(_volume_row(bus[0], bus[1]))
 
-	_build_sound_choices(body)
+	_build_sound_choices(_groups["pickers"])
+	body = _groups["test"]
 	var test := AppTheme.button("Sound test: hear every sound", "Ghost", func() -> void: ui.show_screen("sound_test", {"back": "settings"}), 48)
 	test.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Wide theme fonts wrap instead of widening the page.
 	body.add_child(test)
 
-	_purchases = AppTheme.vbox(10)
-	body.add_child(_purchases)
+	_purchases = _groups["purchases"]
+	_purchases.add_theme_constant_override("separation", 10)
 
+	body = _groups["about"]
 	body.add_child(ProfileUi.eyebrow("About"))
 	body.add_child(AppTheme.button("Credits", "Ghost", func() -> void: ui.show_screen("credits", {"back": "settings"}), 48))
 	for page: Array in [["Privacy policy", "/privacy"], ["Terms of use", "/terms"]]:  # The website's (the stores link them too).
@@ -83,7 +125,8 @@ func _ready() -> void:
 		body.add_child(AppTheme.button("Quit game", "Ghost", func() -> void:
 			ui.confirm("Leave Salpakan Tactics?", "Quit", func() -> void: get_tree().quit()), 48))
 
-	_account = AppTheme.vbox(10)
+	_account = _groups["account"]
+	_account.add_theme_constant_override("separation", 10)
 	_account.add_child(ProfileUi.eyebrow("Account"))
 	_password_button = AppTheme.button("Change password", "Ghost", func() -> void: PasswordDialog.open(ui), 48)
 	_password_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -92,7 +135,6 @@ func _ready() -> void:
 	delete.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_account.add_child(delete)
 	_account.add_child(ProfileUi.wrap("Deletes your account and everything in it, for good.", 15, AppTheme.MUTED))
-	body.add_child(_account)
 	_account.visible = ApiManager.is_logged_in()
 	ApiManager.auth_changed.connect(func(logged_in: bool) -> void: _account.visible = logged_in)
 
@@ -163,6 +205,10 @@ func _add_no_ads() -> void:
 
 
 func _layout() -> void:
+	var tabbed := UiScale.is_phone() and AppTheme.short_screen(self)
+	if tabbed != _tabbed or not _arranged:
+		_arrange(tabbed)
+	_page["max_width"] = TABBED_WIDTH if _tabbed else 620.0
 	ProfileUi.fit_page(_page, SafeArea.size(self))
 	for b: Button in _choices:  # Three to a row must fit a phone in every theme's font.
 		if ProfileUi.narrow:
@@ -181,6 +227,43 @@ func _layout() -> void:
 			ProfileUi.slim_sides(change, 10)
 		else:
 			change.remove_theme_font_size_override("font_size")
+
+
+## One scrolling column, or (landscape phones) the tabs in the title bar and the open tab's columns.
+func _arrange(tabbed: bool) -> void:
+	_tabbed = tabbed
+	_arranged = true
+	var body: VBoxContainer = _page["body"]
+	for group: Control in _groups.values():
+		if group.get_parent():
+			group.get_parent().remove_child(group)
+	if _columns.get_parent():
+		_columns.get_parent().remove_child(_columns)
+	_tab_row.visible = tabbed
+	if tabbed:
+		body.add_child(_columns)
+		_show_tab(_tab)
+	else:
+		_parking.add_child(_columns)
+		for key: String in ORDER:
+			body.add_child(_groups[key])
+
+
+## Landscape phones: the tab's sections in its two columns; the rest wait out of sight.
+func _show_tab(key: String) -> void:
+	_tab = key
+	ProfileUi.select_tab(_tab_buttons, key)
+	if not _tabbed:
+		return
+	for group: Control in _groups.values():
+		if group.get_parent():
+			group.get_parent().remove_child(group)
+		_parking.add_child(group)
+	for side in 2:
+		var column := _columns.get_child(side) as VBoxContainer
+		for name_key: String in TAB_COLUMNS[key][side]:
+			_groups[name_key].reparent(column, false)
+	(_page["scroll"] as ScrollContainer).scroll_vertical = 0
 
 
 func _go_back() -> void:
@@ -210,6 +293,7 @@ func _fit_choices() -> void:
 		var size := 18
 		while size > 12 and font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > room:
 			size -= 1
+		b.set_meta("exact_size", true)  # Fitted to the room (AppTheme's phone boost would undo it).
 		b.add_theme_font_size_override("font_size", size)
 
 
@@ -238,7 +322,7 @@ func _toggle(text: String, key: String, default: bool, inverted := false, after 
 	toggle.text = text
 	toggle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	toggle.custom_minimum_size.y = 48
-	toggle.add_theme_font_size_override("font_size", 18)
+	toggle.add_theme_font_size_override("font_size", 18 + AppTheme.text_boost_for(18))  # (Not an AppTheme.button: boosted here.)
 	for color: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		toggle.add_theme_color_override(color, AppTheme.INK)
 	var stored: bool = bool(ui.setting(key, default)) if ui else default

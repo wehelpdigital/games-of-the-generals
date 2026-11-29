@@ -175,8 +175,8 @@ func _dense_row(message: Dictionary, kind: String, body: String, mine: bool, use
 	rich.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rich.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rich.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	rich.add_theme_font_size_override("normal_font_size", DENSE_TEXT)
-	rich.add_theme_font_size_override("bold_font_size", DENSE_TEXT)
+	rich.add_theme_font_size_override("normal_font_size", DENSE_TEXT + AppTheme.text_boost_for(DENSE_TEXT))
+	rich.add_theme_font_size_override("bold_font_size", DENSE_TEXT + AppTheme.text_boost_for(DENSE_TEXT))
 	rich.add_theme_font_override("bold_font", AppTheme.heading_font())
 	rich.add_theme_color_override("default_color", AppTheme.INK)
 	rich.text = line
@@ -245,6 +245,7 @@ func _rich(body: String, emoji_size: int, font_size: int, mine: bool, wrap: bool
 	rich.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	rich.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
 	if font_size > 0:
+		font_size += AppTheme.text_boost_for(font_size)
 		rich.add_theme_font_size_override("normal_font_size", font_size)
 	rich.add_theme_color_override("default_color", AppTheme.INK)
 	rich.text = EmojiPicker.bbcode(body, emoji_size)

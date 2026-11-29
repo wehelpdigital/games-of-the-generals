@@ -10,6 +10,7 @@ var _back_to := ""
 
 func _ready() -> void:
 	_page = ProfileUi.page(self, "Boot Camp", _back, 760)
+	ProfileUi.page_action(_page, ProfileUi.small_button("Rules", "Ghost", func() -> void: ui.show_screen("how_to_play", {"back": "boot_camp"}), 44))
 	_body = _page["body"]
 	get_viewport().size_changed.connect(_on_resized)
 
@@ -49,9 +50,7 @@ func _render() -> void:
 	for i in total:
 		_body.add_child(_lesson_row(TutorialLessons.LESSONS[i], i + 1))
 	_body.add_child(ProfileUi.eyebrow("FINAL EXAM"))
-	_body.add_child(_lesson_row(TutorialLessons.GRADUATION, 0))
-	var rules := ProfileUi.small_button("Read the rules", "Ghost", func() -> void: ui.show_screen("how_to_play", {"back": "boot_camp"}), 48)
-	_body.add_child(rules)
+	_body.add_child(_lesson_row(TutorialLessons.GRADUATION, 0))  # The rules: the title bar's Rules.
 
 
 ## The headline card: what Boot Camp is, progress, and the one button that matters.

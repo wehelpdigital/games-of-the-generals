@@ -454,6 +454,7 @@ func _finish_layout(r: Dictionary) -> void:
 ## shorter than its line, so an oversized line would hang over whatever lies below. Returns the size.
 func _fit_line(label: Label, text: String, max_size: int, rect: Rect2) -> int:
 	label.text = text
+	label.set_meta("exact_size", true)  # Fitted to the card's shape (AppTheme's phone boost would undo it).
 	var font: Font = label.get_theme_font("font")
 	var font_size := max_size
 	while font_size > MIN_FONT_SIZE:
@@ -468,18 +469,23 @@ func _fit_line(label: Label, text: String, max_size: int, rect: Rect2) -> int:
 
 ## Places a wrapping label in `box`, shrinking its font until the text fits. Returns the size.
 func _fit_block(label: Label, max_size: int, box: Rect2, min_size := 8) -> int:
+	label.set_meta("exact_size", true)
 	var font: Font = label.get_theme_font("font")
 	var spacing := label.get_theme_constant("line_spacing")
 	var font_size := max_size
+	# Clipping keeps a wrapping label from growing to its old (bigger) text before the refit.
+	label.clip_text = true
 	while font_size > min_size:
 		var block := font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, box.size.x, font_size)
 		var lines := roundf(block.y / font.get_height(font_size))
 		if block.y + (lines - 1.0) * spacing <= box.size.y * 0.96 and block.x <= box.size.x:
-			break
+			# The estimate fits; the label itself must show every line too (some faces' lines run taller).
+			label.add_theme_font_size_override("font_size", font_size)
+			_place(label, box)
+			if label.get_visible_line_count() >= label.get_line_count():
+				break
 		font_size -= 1
 	label.add_theme_font_size_override("font_size", font_size)
-	# Clipping keeps a wrapping label from growing to its old (bigger) text before the refit.
-	label.clip_text = true
 	_place(label, box)
 	return font_size
 

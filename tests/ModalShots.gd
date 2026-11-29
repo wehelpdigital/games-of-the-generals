@@ -10,7 +10,10 @@ extends "res://tests/EconomyShots.gd"
 ## and Host Match pages and dialogs. No server needed. Needs a real renderer:
 ##   godot --path . --rendering-driver opengl3 --resolution 844x340 res://tests/ModalShots.tscn -- --out=<dir> --device=phone_landscape --audit
 ## Files are prefixed with the window size. --only=<prefix> renders a subset. --audit prints
-## OVERFLOW / TOO WIDE (LayoutAudit.report) and DIALOG SCROLLS / DIALOG EDGE (LayoutAudit.dialogs).
+## OVERFLOW / TOO WIDE (LayoutAudit.report), DIALOG SCROLLS / DIALOG EDGE (LayoutAudit.dialogs) and,
+## on phones, FOLD: a button only scrolling reaches (TextAudit).
+
+const TextAudit := preload("res://tests/TextAudit.gd")
 
 const FRIEND := {"id": 7, "username": "maria_clara", "rank_tier": 9, "avatar_url": "fake/avatar/1.png", "status": "online"}
 
@@ -68,11 +71,19 @@ func _menus(ui: UIRoot) -> void:
 	if _wanted("01_settings"):
 		ui.show_screen("settings", {"back": "dashboard"})
 		await _shot("01_settings", 1.0)
-		var page: Dictionary = ui.screen("settings").get("_page")
-		var scroll := page["scroll"] as ScrollContainer
-		scroll.scroll_vertical = 100000
-		await _shot("01b_settings_music", 0.5)
-		scroll.scroll_vertical = 0
+		var settings: Screen = ui.screen("settings")
+		if settings.get("_tabbed"):  # Landscape phones: the Sound and More tabs.
+			settings.call("_show_tab", "sound")
+			await _shot("01b_settings_music", 0.5)
+			settings.call("_show_tab", "more")
+			await _shot("01c_settings_more", 0.5)
+			settings.call("_show_tab", "game")
+		else:
+			var page: Dictionary = settings.get("_page")
+			var scroll := page["scroll"] as ScrollContainer
+			scroll.scroll_vertical = 100000
+			await _shot("01b_settings_music", 0.5)
+			scroll.scroll_vertical = 0
 
 	ui.show_screen("dashboard")
 	await frames(3)
@@ -336,6 +347,10 @@ func _shot(file: String, wait := 0.6) -> void:
 		var ui: UIRoot = main.get_node("UI")
 		LayoutAudit.report(get_tree().root, _prefix + file)
 		_problems += LayoutAudit.dialogs(ui, _prefix + file)
+		for line: String in TextAudit.check(get_tree().root):
+			if line.begins_with("FOLD "):  # Phones: a button only scrolling reaches.
+				print("%s [%s%s]" % [line, _prefix, file])
+				_problems += 1
 	if DisplayServer.get_name() == "headless":
 		return
 	await RenderingServer.frame_post_draw

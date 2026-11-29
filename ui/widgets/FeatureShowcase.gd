@@ -43,6 +43,7 @@ var _pic_box: Control  # Holds the slide's shop picture (ShopThumbs) when it has
 
 func _ready() -> void:
 	theme_type_variation = "CardPanel"  # Same look as AppTheme.card().
+	set_meta("feed", true)  # Read by scrolling, under the title's own buttons (Join free repeats Sign up).
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_body = AppTheme.vbox(8)
 	add_child(_body)

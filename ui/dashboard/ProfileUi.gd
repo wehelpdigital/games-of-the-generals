@@ -229,38 +229,6 @@ static func tile(title: String, icon: String, bg: Color, action: Callable) -> Bu
 	return b
 
 
-## A small shortcut: an icon over a one or two word caption, as wide as its caption (the menu row
-## on a landscape phone's home). `icon` is a TileIcon name or a texture (an emoji).
-static func mini_tile(title: String, icon: Variant, bg: Color, action: Callable, height := 60.0, glyph := 26.0) -> Button:
-	var b := colored_button("", bg, Color.WHITE, action, height)
-	var column := AppTheme.vbox(0)
-	on_face(b, column, 8, 8)
-	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	var picture: Control
-	if icon is Texture2D:
-		var rect := TextureRect.new()
-		rect.texture = icon
-		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		rect.custom_minimum_size = Vector2(glyph, glyph)
-		picture = rect
-	else:
-		picture = TileIcon.new(str(icon), Vector2(glyph, glyph))
-	picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	column.add_child(picture)
-	var caption := AppTheme.label(title, "", 15, Color.WHITE)  # 15: 9 px on the smallest phones.
-	caption.add_theme_font_override("font", AppTheme.heading_font())
-	caption.add_theme_color_override("font_outline_color", AppTheme.INK)
-	caption.add_theme_constant_override("outline_size", 4)
-	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(caption)
-	b.add_child(column)
-	b.tooltip_text = title
-	return b
-
-
 ## Small inline button for rows and headers.
 static func small_button(text: String, kind: String, action: Callable, height := 40.0) -> Button:
 	var b := AppTheme.button(text, kind, action, height)
@@ -494,12 +462,20 @@ static func page(owner: Control, title: String, back: Callable, max_width := 780
 		"max_width": max_width}
 
 
+## Puts `button` in a page()'s title bar, before Back: a page's own action stays on screen however
+## long the page (phones: no button only scrolling reaches).
+static func page_action(p: Dictionary, button: Control) -> void:
+	var head: HBoxContainer = p["head"]
+	head.add_child(button)
+	head.move_child(button, head.get_child_count() - 2)
+
+
 ## Re-fits a page() to the viewport. Returns true in portrait. Landscape phones (short screens) get
 ## a smaller title and slimmer margins, so the scrolling body keeps more of the height.
 static func fit_page(p: Dictionary, view: Vector2) -> bool:
 	var frame: Control = p["frame"]
 	var portrait := fit(frame, view)
-	var short := not portrait and view.y < 560.0
+	var short := not portrait and (view.y < 560.0 or UiScale.is_phone())  # Landscape phones: their UI is 600 tall, their screens short.
 	var card: PanelContainer = p["card"]
 	var margin := 6 if narrow else (8 if short else 14)
 	var holder: MarginContainer = frame.get_child(0)

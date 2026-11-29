@@ -55,7 +55,37 @@ static func _static_init() -> void:
 static func get_theme() -> Theme:
 	if _theme == null:
 		_theme = _build(_spec)
+		_theme_boost = text_boost()
+	elif _theme_boost != text_boost():  # Built before UiScale knew this is a phone.
+		apply_theme(theme_id)
 	return _theme
+
+
+## Phones' small text is up to this many pixels bigger than the sizes screens ask for: their UI is
+## drawn small (UiScale) so the layout fits, and the text gets back some size to read easily. The
+## full boost up to BOOST_FULL_UNTIL px, less above, none from BOOST_NONE_FROM (headings and banners
+## are big enough). Labels (label()) and buttons (button()) add it to whatever size they're given,
+## then or later; a control with the "exact_size" meta keeps its size as set (text fitted to a
+## shape, like a powerup card's).
+const PHONE_TEXT_BOOST := 5
+const BOOST_FULL_UNTIL := 18
+const BOOST_NONE_FROM := 30
+
+static var _theme_boost := 0
+
+
+## Whether this device boosts text (phones), as the boost for 16 px text: 0 elsewhere.
+static func text_boost() -> int:
+	return text_boost_for(16)
+
+
+## How many pixels bigger text set at `size` is drawn on this device.
+static func text_boost_for(size: int) -> int:
+	if not UiScale.is_phone() or size >= BOOST_NONE_FROM:
+		return 0
+	if size <= BOOST_FULL_UNTIL:
+		return PHONE_TEXT_BOOST
+	return roundi(PHONE_TEXT_BOOST * float(BOOST_NONE_FROM - size) / float(BOOST_NONE_FROM - BOOST_FULL_UNTIL))
 
 
 ## Switches the interface theme: the palette and fonts above change, and the shared Theme resource
@@ -66,6 +96,7 @@ static func apply_theme(id: String) -> void:
 	if _theme == null:
 		return
 	var fresh := _build(_spec)
+	_theme_boost = text_boost()
 	_theme.clear()
 	_theme.merge_with(fresh)
 	_theme.default_font = fresh.default_font
@@ -134,7 +165,7 @@ static func button(text: String, kind := "Primary", action := Callable(), height
 ## each theme change, always from the screen's own size ("base_size"): a button made in Cartoon
 ## Candy kept its full size after a switch to a wide face and ran out of room ("Random...").
 static func _scale_size(b: Button) -> void:
-	if not b.has_theme_font_size_override("font_size"):
+	if not b.has_theme_font_size_override("font_size") or b.get_meta("exact_size", false):
 		return
 	var size := b.get_theme_font_size("font_size")
 	var base := size
@@ -143,6 +174,7 @@ static func _scale_size(b: Button) -> void:
 	var scaled := base
 	if b.get_theme_font("font") == display_font():  # Not a button given a font of its own.
 		scaled = roundi(base * display_scale())
+	scaled += text_boost_for(scaled)
 	b.set_meta("base_size", base)
 	b.set_meta("scaled_size", scaled)
 	if scaled != size:
@@ -157,11 +189,29 @@ static func label(text: String, kind := "", size := 0, color := Color(0, 0, 0, 0
 	if size > 0:
 		if l.theme_type_variation in ["HeadingLabel", "TitleLabel"]:
 			size = roundi(size * display_scale())
+		size += text_boost_for(size)
 		l.add_theme_font_size_override("font_size", size)
+		l.set_meta("boosted", size)
 	if color.a > 0.0:
 		l.add_theme_color_override("font_color", color)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if text_boost() > 0:
+		l.theme_changed.connect(_boost_label.bind(l))
 	return l
+
+
+## Phones: a size a screen sets on a label after making it gets the boost too. Sizes set here, and
+## the ones fit_label() steps down to, are left alone.
+static func _boost_label(l: Label) -> void:
+	if not l.has_theme_font_size_override("font_size") or l.get_meta("exact_size", false):
+		return
+	var size := l.get_theme_font_size("font_size")
+	if size == int(l.get_meta("boosted", -1)) or size == int(l.get_meta("fit_set", -1)):
+		return
+	var boosted := size + text_boost_for(size)
+	l.set_meta("boosted", boosted)
+	if boosted != size:
+		l.add_theme_font_size_override("font_size", boosted)
 
 
 ## Keeps a one-line label whole in the width its container gives it, in every theme's font: the
@@ -393,7 +443,8 @@ static func short_screen(node: Node) -> bool:
 	if not node.is_inside_tree():
 		return false
 	var view := SafeArea.size(node)
-	return view.x > view.y and view.y < 560.0
+	# Landscape phones too: their UI is 600 px tall (UiScale) but a phone's screen is short.
+	return view.x > view.y and (view.y < 560.0 or UiScale.is_phone())
 
 
 ## Sizes the dialog_body() scroll boxes in `card` so the card fits `holder` (centered()'s scroll
@@ -696,11 +747,12 @@ static func _build(spec: Dictionary) -> Theme:
 	var scale := float(_display_spec(spec).get("scale", 1.0))
 	var theme := Theme.new()
 	theme.default_font = _font(spec, "body")
-	theme.default_font_size = 20
+	theme.default_font_size = 20 + text_boost_for(20)
 
 	theme.set_color("font_color", "Label", c["ink"])
 
 	var button_size := roundi(24 * scale)
+	button_size += text_boost_for(button_size)
 	for kind: String in spec["buttons"]:
 		var type := kind + "Button"
 		theme.set_type_variation(type, "Button")
@@ -763,7 +815,7 @@ static func _build(spec: Dictionary) -> Theme:
 	theme.set_color("font_color", "HeadingLabel", c["ink"])
 
 	theme.set_type_variation("MutedLabel", "Label")
-	theme.set_font_size("font_size", "MutedLabel", 18)
+	theme.set_font_size("font_size", "MutedLabel", 18 + text_boost_for(18))
 	theme.set_color("font_color", "MutedLabel", c["muted"])
 
 	var input := shape_box(spec, c["surface"], shape["field_radius"], shape["field_border"], shape.get("field_line", c["line"]))
@@ -802,7 +854,7 @@ static func _build(spec: Dictionary) -> Theme:
 	theme.set_stylebox("panel", "TooltipPanel", tip)
 	theme.set_color("font_color", "TooltipLabel", c["paper"])
 	theme.set_color("font_shadow_color", "TooltipLabel", Color(0, 0, 0, 0))
-	theme.set_font_size("font_size", "TooltipLabel", 18)
+	theme.set_font_size("font_size", "TooltipLabel", 18 + text_boost_for(18))
 	return theme
 
 

@@ -67,7 +67,7 @@ func _render() -> void:
 
 	var grid := GridContainer.new()
 	# As many ~300 px badge cards as fit across the page (1 on phones, up to 3 on wide screens).
-	var room := (_page["frame"] as Control).size.x - 80.0
+	var room := minf((_page["frame"] as Control).size.x, float(_page["max_width"])) - 80.0  # The page's width, not the screen's.
 	grid.columns = clampi(int(room / 310.0), 1, 3)
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 10)

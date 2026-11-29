@@ -28,10 +28,10 @@ func _ready() -> void:
 
 	board.call("_switch", "chip")
 	await _shot("board_chip", 1.0)
-	board.call("_toggle_locker")  # The top bar's Shop puts the locker away: the whole board shows.
-	await _shot("board_locker_away", 1.2)
-	check(not (board.get("_panel") as Control).visible, "Shop puts the locker away")
-	board.call("_toggle_locker")
+	board.call("_toggle_maximized")  # The locker's expand button: it fills the screen.
+	await _shot("board_locker_big", 1.2)
+	check((board.get("_panel") as Control).size.x > get_viewport().get_visible_rect().size.x * 0.9, "expand makes the locker fill the screen")
+	board.call("_toggle_maximized")
 	await frames(5)
 	board.call("_pick", "chip", "pieces_jade")
 	await frames(5)

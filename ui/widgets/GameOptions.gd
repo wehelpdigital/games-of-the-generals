@@ -21,6 +21,7 @@ const RARITY_CYCLE := ["any", "common", "rare", "epic", "legendary"]
 const SHORT_HEIGHT := 600.0  ## Landscape screens shorter than this (UI px) get the side-by-side layout.
 const SIDE_WIDTH := 270.0
 const WIDE_TILE := 72.0
+const WIDE_TILE_PHONE := 88.0  ## Phones: bigger cards (fewer to a row), so long names stay readable.
 const DIALOG_MARGIN := 12.0  ## Around the side-by-side dialog, and its padding.
 
 var ui: UIRoot  ## For toasts; set by ask().
@@ -246,9 +247,11 @@ func _toggle(key: String, title: String, sub: String, action: Callable) -> Butto
 	var big := AppTheme.label(title, "", 18 if _short() else 21)
 	big.add_theme_font_override("font", AppTheme.heading_font())
 	big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	AppTheme.fit_label(big, 15)  # Wide theme fonts (and phones' bigger text) step down to the button's width.
 	words.add_child(big)
 	var small := AppTheme.label(sub, "", 12 if _short() else 13)
 	small.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	AppTheme.fit_label(small, 12)
 	words.add_child(small)
 	b.add_child(words)
 	_toggles[key] = b
@@ -343,7 +346,7 @@ func _picker() -> VBoxContainer:
 	var width := 66.0 if _narrow() else 80.0
 	if _side:
 		# Beside the side column: as many columns as the width holds.
-		width = WIDE_TILE
+		width = WIDE_TILE_PHONE if UiScale.is_phone() else WIDE_TILE
 		columns = maxi(3, floori((_card_room() + 6.0) / (width + 6.0)))
 	var grid := GridContainer.new()
 	grid.columns = columns

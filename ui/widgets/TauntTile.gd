@@ -1,8 +1,8 @@
 class_name TauntTile
 extends RefCounted
 ## A taunt to pick, as a button: its picture (the shop's little clip, ThumbView: it loads from the
-## website and shows the taunt's colours until then), its name and a line of what it does (trimmed
-## to fit; the whole line on hover). Taunt pickers (the match's Taunt menu) lay these out in a grid.
+## website and shows the taunt's colours until then), its name and, but on phones, a line of what it
+## does (trimmed to fit; the whole line on hover). Taunt pickers (the match's Taunt menu) lay these out in a grid.
 ##
 ##     grid.add_child(TauntTile.make("cream_pie", _throw.bind("cream_pie")))
 
@@ -29,9 +29,9 @@ static func make(slug: String, action: Callable, picture := PICTURE) -> Button:
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	var name_label := AppTheme.label(title, "", 16)
 	name_label.add_theme_font_override("font", AppTheme.heading_font())
-	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	AppTheme.fit_label(name_label, 15)  # Long names step down before they end in "...".
 	words.add_child(name_label)
-	if desc != "":
+	if desc != "" and not UiScale.is_phone():  # Phones: no room for a readable line (the name says it).
 		var line := AppTheme.label(desc, "MutedLabel", 13)
 		line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		words.add_child(line)

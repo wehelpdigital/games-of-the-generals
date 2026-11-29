@@ -252,6 +252,7 @@ func _layout() -> void:
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		label.custom_minimum_size.x = CHIP_MIN_TEXT  # _fit_top() / _share_bar_chips() widen them to the room there is.
 		label.add_theme_font_size_override("font_size", 15 if _portrait else 18)
+		AppTheme.fit_label(label, 15)  # A long name steps its text down before it ends in "...".
 		pill.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _portrait else Control.SIZE_SHRINK_BEGIN
 	(_turn.get_child(0) as Label).add_theme_font_size_override("font_size", 21 if short else 26)
 	_menu_button.add_theme_font_size_override("font_size", 20 if _portrait else 24)
@@ -598,7 +599,7 @@ func _explain_simple() -> void:
 		box.add_child(body)
 	var remember := CheckButton.new()
 	remember.text = "Don't show this again"
-	remember.add_theme_font_size_override("font_size", 16)
+	remember.add_theme_font_size_override("font_size", 16 + AppTheme.text_boost_for(16))  # (Not an AppTheme.button.)
 	for color: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		remember.add_theme_color_override(color, AppTheme.INK)
 	box.add_child(remember)

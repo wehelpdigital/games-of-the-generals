@@ -18,6 +18,7 @@ var _back_to := ""
 
 func _ready() -> void:
 	_page = ProfileUi.page(self, "How to Play", _back, 820)
+	ProfileUi.page_action(_page, ProfileUi.small_button("Rank chart", "Secondary", func() -> void: ui.show_screen("rank_chart", {"back": "how_to_play"}), 44))
 	_body = _page["body"]
 	get_viewport().size_changed.connect(_on_resized)
 
@@ -56,9 +57,7 @@ func _render() -> void:
 	_body.add_child(ProfileUi.eyebrow("RANK LADDER  ·  STRONGEST FIRST"))
 	var ladder_card := AppTheme.card("Row")
 	ladder_card.add_child(RulesSheet.ladder(2 if wide else 1, 44.0))
-	_body.add_child(ladder_card)
-	_body.add_child(ProfileUi.small_button("Rank chart: who beats who", "Secondary",
-		func() -> void: ui.show_screen("rank_chart", {"back": "how_to_play"}), 46))
+	_body.add_child(ladder_card)  # Who beats who: the title bar's Rank chart.
 	_body.add_child(ProfileUi.eyebrow("CLASH RULES"))
 	var rules_card := AppTheme.card("Row")
 	rules_card.add_child(RulesSheet.rules(16))

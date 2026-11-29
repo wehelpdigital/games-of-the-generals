@@ -12,7 +12,8 @@ const MIN_HEIGHT := 320.0  ## Tall enough for a few messages; the home stretches
 const SHORT_SCREEN := 560.0  ## Screens shorter than this (landscape phones) give the panel its height.
 const TINY_SCREEN := 300.0  ## Shorter than this (a keyboard up), the input row keeps the room.
 const PADDING := 16
-const NARROW := 340.0  ## Narrower than this (a 667 px landscape phone), the LIVE / OFFLINE pill is left out.
+const NARROW := 340.0  ## Narrower than this (a 667 px landscape phone), the LIVE / OFFLINE pill is left out...
+const NARROW_PHONE := 500.0  ## ...or than this on phones, whose bigger text needs the room for the title.
 
 var ui: UIRoot
 
@@ -83,7 +84,7 @@ func _init() -> void:
 	_live = AppTheme.pill("OFFLINE", AppTheme.MUTED, Color.WHITE, 13)
 	_live.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(_live)
-	resized.connect(func() -> void: _live.visible = size.x >= NARROW)  # The title keeps the room.
+	resized.connect(func() -> void: _live.visible = size.x >= (NARROW_PHONE if UiScale.is_phone() else NARROW))  # The title keeps the room.
 	_fold = AppTheme.button("Hide", "Ghost", func() -> void: set_collapsed(not _collapsed), 40)
 	_fold.add_theme_font_size_override("font_size", 16)
 	ChatView.compact_button(_fold)

@@ -121,6 +121,7 @@ func _render() -> void:
 	if Social.notices_next_page > 0:
 		_more = ProfileUi.small_button("Show older", "Ghost", _load_more, 42)
 		_more.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		_more.set_meta("feed", true)  # The list's own end: reached by reading down it.
 		_list.add_child(_more)
 
 

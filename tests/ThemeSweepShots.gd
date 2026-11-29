@@ -2,9 +2,8 @@ extends "res://tests/ModalShots.gd"
 ## Every interface theme (UiThemes) on the screens players see most, with fake data and no server,
 ## for checking that each theme's fonts fit (landscape phones above all): the title, login with
 ## Continue with Google, home (with a season on) and its cards in their dialogs (missions, invite
-## friends, the season's offer, Boot Camp: a landscape phone's menu row opens them), the daily
-## reward, Play vs AI and its options, the shop's grid and an
-## item sheet, My Board, Settings, the match HUD in setup (online with its clock: arranging, the last
+## friends, Boot Camp: a landscape phone's top bar icons open them), the daily reward, Play vs AI and its options, the shop's grid and an
+## item sheet, My Board (and its locker filling the screen), Settings, the match HUD in setup (online with its clock: arranging, the last
 ## seconds, ready and waiting) and in play (powerup hand), the taunt menu, a confirm dialog and game
 ## over. Needs a real renderer:
 ##   godot --path . --rendering-driver opengl3 --resolution 844x390 res://tests/ThemeSweepShots.tscn -- --out=<dir> --device=phone_landscape
@@ -14,7 +13,6 @@ extends "res://tests/ModalShots.gd"
 ## (off the side of the screen, dialogs that don't fit); the problems go to <out>/<theme>/issues.txt
 ## and the output ("ISSUE [theme/shot] ..."). Headless, it audits without images.
 
-const TextAudit := preload("res://tests/TextAudit.gd")
 
 var _themes: Array = UiThemes.ORDER
 var _theme := ""
@@ -103,7 +101,6 @@ func _sweep(ui: UIRoot) -> void:
 	var dashboard: Screen = ui.screen("dashboard")
 	for card: Array in [["03a_missions", "res://ui/dashboard/MissionsPanel.gd", 540.0],
 			["03b_invite", "res://ui/dashboard/SharePanel.gd", 520.0],
-			["03c_season", "res://ui/dashboard/SeasonOfferCard.gd", 600.0],
 			["03d_boot_camp", "res://ui/widgets/BootCampCard.gd", 480.0]]:
 		if _wanted(card[0]):
 			dashboard.call("_open_card", load(card[1]), card[2])
@@ -134,9 +131,12 @@ func _sweep(ui: UIRoot) -> void:
 		shop.call("_open_sheet", "shape", "shape_wish_orb")
 		await _snap("08_shop_sheet", 1.1)
 		shop.call("_close_sheet")
-	if _wanted("09_my_board"):
+	if _wanted("09_my_board") or _wanted("09b_my_board_big"):
 		ui.show_screen("my_board")
 		await _snap("09_my_board", 1.3)
+		ui.screen("my_board").call("_toggle_maximized")  # The locker's expand button: it fills the screen.
+		await _snap("09b_my_board_big", 1.0)
+		ui.screen("my_board").call("_toggle_maximized")
 	if _wanted("10_settings"):
 		ui.show_screen("settings", {"back": "dashboard"})
 		await _snap("10_settings", 0.9)

@@ -1,7 +1,8 @@
 extends "res://tests/EconomyShots.gd"
-## The home on a landscape phone: the top bar (no XP bar: the profile has it) holds the shortcuts and
-## the cards as small icons (missions with a badge for rewards waiting, inviting friends, Boot
-## Camp), each card opening a copy of itself in a dialog; the season's offer above play on the left,
+## The home on a landscape phone: the top bar holds the name (off the photo's ring), the XP bar in
+## the room after it, and the shortcuts and the cards as small icons (missions with a badge for
+## rewards waiting, inviting friends, Boot Camp), each card opening a copy of itself in a dialog;
+## the season's offer with its pictures above play on the left, filling the column to the bottom,
 ## the global chat level with them on the right, its messages a line each; red badges whole past
 ## their icons' corners. Play buttons tuck their line under the title as far as their letters allow.
 ## No server needed:
@@ -49,10 +50,14 @@ func _ready() -> void:
 	var home: Screen = ui.screen("dashboard")
 	var view := get_viewport().get_visible_rect()
 
-	# The top bar: no XP bar.
+	# The top bar: the name off the photo, the XP bar after it.
 	var header := home.get("_header") as Control
 	var xp := home.get("_xp_bar") as Control
-	check(not xp.is_visible_in_tree(), "the top bar has no XP bar on a landscape phone")
+	var names := home.get("_names") as Control
+	var photo := home.get("_avatar_button") as Control
+	check(names.get_global_rect().position.x - photo.get_global_rect().end.x >= 8.0, "the name keeps clear of the photo (%d px)" % (names.get_global_rect().position.x - photo.get_global_rect().end.x))
+	check(xp.is_visible_in_tree() and xp.get_global_rect().position.x > names.get_global_rect().end.x and xp.size.x >= 64.0,
+		"the XP bar fills the room after the name (%d px)" % xp.size.x)
 
 	# The top bar: the shortcuts, then the cards, as icons.
 	var menu := home.get("_menu") as HBoxContainer
@@ -91,6 +96,11 @@ func _ready() -> void:
 	check(season.is_visible_in_tree() and season.get_global_rect().end.y <= play.get_global_rect().position.y,
 		"the season's offer is above play")
 	check(season.get_global_rect().position.y >= header.get_global_rect().end.y, "under the top bar")
+	var pictures := season.get("_peek") as Control
+	check(pictures.is_visible_in_tree() and pictures.size.y >= home.get("PEEK_MIN"), "with pictures of what it offers (%d px)" % pictures.size.y)
+	var column := (home.get("_left_list") as Control).get_parent() as Control
+	check(absf(play.get_global_rect().end.y - column.get_global_rect().end.y) <= 8.0,
+		"play reaches the column's bottom: no gap (%d of %d)" % [play.get_global_rect().end.y, column.get_global_rect().end.y])
 	var chat := _find(home, "GlobalChatPanel")
 	check(chat != null and absf(chat.get_global_rect().position.y - season.get_global_rect().position.y) <= 1.0,
 		"the global chat starts level with it (%d, %d)" % [chat.get_global_rect().position.y if chat else -1, season.get_global_rect().position.y])

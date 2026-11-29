@@ -26,6 +26,8 @@ var _foot: HBoxContainer
 var _count: Label
 var _button: Button
 var _compact := false
+var _peek_height := 72.0
+var _peek_set := false  # set_peek_height() decides the pictures, not set_compact().
 
 
 func _init() -> void:
@@ -99,11 +101,11 @@ func refresh() -> void:
 	ProfileUi.clear(_peek)
 	for item: Array in items.slice(0, PEEK):
 		# ThumbView: shop pictures come from the website, loading (with a shimmer) once on screen.
-		var picture := ThumbView.new(item[0], item[1], 72.0)
+		var picture := ThumbView.new(item[0], item[1], _peek_height)
 		picture.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		picture.tooltip_text = str(CosmeticCatalog.info(item[0], item[1]).get("name", item[1]))
 		_peek.add_child(picture)
-	_peek.visible = _peek.get_child_count() > 0 and not _compact
+	_peek.visible = _peek.get_child_count() > 0 and _peek_wanted()
 	_paint()
 	_reflow()
 
@@ -139,8 +141,28 @@ func _paint() -> void:
 func set_compact(compact: bool) -> void:
 	_compact = compact
 	_blurb.visible = not compact and _blurb.text != ""
-	_peek.visible = not compact and _peek.get_child_count() > 0
+	_peek.visible = _peek.get_child_count() > 0 and _peek_wanted()
 	_reflow()
+
+
+## Landscape phones: the item pictures at `height`, the room the home's column has left (0: none).
+## The card stays compact otherwise (no blurb), and fills its column without a gap.
+func set_peek_height(height: float) -> void:
+	_peek_set = true
+	_peek_height = maxf(height, 0.0)
+	for picture: Control in _peek.get_children():
+		picture.custom_minimum_size.y = _peek_height
+	_peek.visible = _peek.get_child_count() > 0 and _peek_wanted()
+
+
+## The pictures: as set_peek_height() said, else when the card isn't compact.
+func _peek_wanted() -> bool:
+	return _peek_height > 0.0 if _peek_set else not _compact
+
+
+## The pictures' strip with the gap above it (0 while hidden), for fitting the card to a column.
+func peek_room() -> float:
+	return _peek_height + float((get_child(0) as BoxContainer).get_theme_constant("separation")) if _peek.visible else 0.0
 
 
 ## Wide cards: the button beside the name. Narrow ones: under the pictures, full width.

@@ -18,6 +18,8 @@ const GUILD_ICON_GAP := 5.0  ## Between the guild button's shield and its words.
 const COLUMN_MAX := 680.0
 const SIDE_WIDTH := 310.0
 const MENU_GAP := 4  ## Between the top bar's shortcut icons on landscape phones.
+const PEEK_MIN := 56.0  ## Landscape phones: the season's pictures show when the column has this much to spare...
+const PEEK_MAX := 150.0  ## ...and grow to this; any height still left goes to the play buttons.
 ## The cards from other modules the top bar's icons open in a dialog on landscape phones: [name,
 ## icon, colour (Cartoon Candy), colour (other themes), dialog width].
 const CARD_ICONS := {
@@ -75,6 +77,7 @@ var _panels: Array[Control] = []
 var _boot_camp: Control  # The Boot Camp strip: under the tiles, not with the other banners.
 var _menu: HBoxContainer  # Landscape phones: the shortcuts and cards as icons in the top bar.
 var _missions_badge: UnreadBadge  # On the top bar's Missions icon: rewards waiting to be claimed.
+var _filling := false  # _fill_column() at work (its own changes don't call it again).
 var _phone_landscape := false  # Phones play in landscape: two columns, everything a swipe away.
 var _fit_header_queued := false
 
@@ -124,6 +127,11 @@ func _ready() -> void:
 	_add_registry_panels()
 
 	get_viewport().size_changed.connect(_layout)
+	for watched: Control in [_left_list.get_parent() as Control, _play_card]:  # A new height, or play's text settling.
+		var signal_name := "resized" if watched != _play_card else "minimum_size_changed"
+		watched.connect(signal_name, func() -> void:
+			if _phone_landscape and not _filling:
+				_fill_column.call_deferred())
 	Profile.changed.connect(func() -> void:
 		if visible:
 			_refresh_profile())
@@ -134,7 +142,8 @@ func _ready() -> void:
 		if visible:
 			_apply_theme()
 			_season_card.refresh()
-			_fill_menu())
+			_fill_menu()
+			_fill_column.call_deferred())
 	Economy.daily_changed.connect(_paint_reward)
 	Social.friends_changed.connect(_paint_friends)
 	Social.dms_changed.connect(_paint_friends)
@@ -157,6 +166,7 @@ func open(_args: Dictionary) -> void:
 	_season_card.refresh()
 	_fill_menu()  # Boot Camp's icon shows while its card does.
 	_show_banners()
+	_fill_column.call_deferred()
 	for card: Control in [_header, _play_card, _tiles_card, _season_card]:
 		AppTheme.pop_in(card, delay)
 		delay += 0.05
@@ -408,6 +418,31 @@ func _fill_menu() -> void:
 	_paint_missions()
 
 
+## Landscape phones: the season's offer and play fill the left column, top to bottom. The offer
+## shows its pictures as tall as the room allows (none when there's too little), and the play card
+## stretches over what's left, its buttons sharing it, so no gap is left under it.
+func _fill_column() -> void:
+	var scroll := _left_list.get_parent() as ScrollContainer
+	var phone := _phone_landscape and _wide.visible
+	_left_list.size_flags_vertical = Control.SIZE_EXPAND_FILL if phone else Control.SIZE_FILL
+	_play_card.size_flags_vertical = Control.SIZE_EXPAND_FILL if phone else Control.SIZE_FILL
+	for part: Node in _play_box.get_children():
+		if part is Button or part is BoxContainer and not part is HBoxContainer:  # The play buttons and Quick Match's row.
+			(part as Control).size_flags_vertical = Control.SIZE_EXPAND_FILL if phone else Control.SIZE_FILL
+	if not phone or scroll.size.y <= 0.0:
+		return
+	if not _season_card.visible:
+		return
+	_filling = true
+	var gap := float(_left_list.get_theme_constant("separation"))
+	var offer := _season_card.get_combined_minimum_size().y - _season_card.peek_room()
+	var play := _play_card.get_combined_minimum_size().y
+	var spare := scroll.size.y - play - offer - gap - 4.0
+	var picture := floorf(minf(spare - float((_season_card.get_child(0) as BoxContainer).get_theme_constant("separation")), PEEK_MAX))
+	_season_card.set_peek_height(picture if picture >= PEEK_MIN else 0.0)
+	_filling = false
+
+
 ## A shortcut in the top bar: a square in the tile's colour with its icon, shaped like the bar's
 ## other icon buttons (_shape_header_buttons).
 func _menu_icon(title: String, glyph: String, colour: Color, action: Callable) -> Button:
@@ -617,6 +652,7 @@ func _layout() -> void:
 		_put(_banners, _center_col, 0)
 		_put(_season_card, _left_list)
 		_put(_play_card, _left_list)
+		_fill_column.call_deferred()  # Once the column has its height.
 		for part: Control in [_tiles_card, _boot_camp, _main_box]:
 			if part:  # Kept in the hidden right column: their icons open copies of them.
 				_put(part, _right_list)
@@ -663,8 +699,14 @@ func _arrange_header() -> void:
 			if child.has_meta("spacer"):
 				child.queue_free()
 	_put(_avatar_button, _row1)
+	if _phone_landscape:  # The name off the photo's ring.
+		var gap := Control.new()
+		gap.custom_minimum_size.x = 6.0
+		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		gap.set_meta("spacer", true)
+		_row1.add_child(gap)
 	_put(_names, _row1)
-	_names.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _portrait or _phone_landscape else Control.SIZE_FILL
+	_names.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _portrait else Control.SIZE_FILL
 	_names.custom_minimum_size.x = 84.0 if _portrait else (100.0 if _phone_landscape else 190.0)
 	# SE-sized landscape phones: a shorter XP bar, so the coin credits button fits the row.
 	var landscape_xp := 110.0 if _frame.size.x < 800.0 else 150.0
@@ -699,10 +741,15 @@ func _arrange_header() -> void:
 	else:
 		_xp_slot.size_flags_horizontal = Control.SIZE_FILL
 		if _phone_landscape:
-			# No logo or XP bar on landscape phones (the profile shows the XP): the name, the
-			# credits, the shortcut icons, then the bar's own buttons. The guild chip and the share
-			# button make way for the Guild and Invite icons; they wait in the hidden second row.
-			for part: Control in [_xp_slot, _guild_button, _share_button]:
+			# No logo on landscape phones: the name, the XP bar across the room up to the credits,
+			# the shortcut icons, then the bar's own buttons. The guild chip and the share button
+			# make way for the Guild and Invite icons; they wait in the hidden second row.
+			_xp_slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			_xp_bar.custom_minimum_size.x = 64.0
+			_xp_slot.visible = true  # (_fit_header() may put it away on the narrowest phones.)
+			_put(_xp_slot, _row1)
+			_fit_names()
+			for part: Control in [_guild_button, _share_button]:
 				_put(part, _row2)
 			_put(_credits_button, _row1)
 			_put(_menu, _row1)
@@ -729,6 +776,19 @@ func _arrange_header() -> void:
 		_logo_holder.custom_minimum_size = Vector2(110, 64)
 
 
+## Landscape phones: the name block as wide as the name and the rank line need (the XP bar takes
+## the rest), within limits.
+func _fit_names() -> void:
+	if not _phone_landscape:
+		return
+	var name_font := _name_label.get_theme_font("font")
+	var name_w := name_font.get_string_size(_name_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _name_label.get_theme_font_size("font_size")).x
+	var rank_font := _rank_label.get_theme_font("font")
+	var rank_w := rank_font.get_string_size(_rank_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _rank_label.get_theme_font_size("font_size")).x \
+		+ _insignia.custom_minimum_size.x + 6.0
+	_names.custom_minimum_size.x = clampf(ceilf(maxf(name_w, rank_w)) + 4.0, 90.0, 240.0)
+
+
 ## Landscape: when the header row is wider than the screen (a 16:9 phone, a wide theme font), its
 ## gaps close up and the name and the XP bar give up width, a step at a time, until it fits. Runs
 ## after each layout (which puts the full sizes back) and whenever the header's content changes
@@ -742,6 +802,22 @@ func _fit_header() -> void:
 		return
 	var room := _frame.size.x - 20.0  # _wide's margins.
 	var gap := _row1.get_theme_constant("separation")
+	if _phone_landscape:
+		# Landscape phones: the XP bar gives way first (the profile has it), the name last.
+		for step in 4:
+			if _header.get_combined_minimum_size().x <= room:
+				return
+			match step:
+				0:
+					_xp_slot.visible = false
+					_names.size_flags_horizontal = Control.SIZE_EXPAND_FILL  # The name takes the room the bar had.
+				1:
+					_row1.add_theme_constant_override("separation", mini(gap, 4))
+				2:
+					_names.custom_minimum_size.x = minf(_names.custom_minimum_size.x, 72.0)
+				3:
+					_names.custom_minimum_size.x = minf(_names.custom_minimum_size.x, 48.0)
+		return
 	for step in 5:
 		if _header.get_combined_minimum_size().x <= room:
 			return
@@ -962,6 +1038,7 @@ func _refresh_profile() -> void:
 		_guild_button.theme_type_variation = "SuccessButton"
 	_slim(_guild_button, _portrait or _phone_landscape)
 	_guild_button.visible = ui.has_screen("guilds")
+	_fit_names()
 
 
 ## The top bar's XP bar: XP toward the next level, or, once the XP is there but tasks are left,

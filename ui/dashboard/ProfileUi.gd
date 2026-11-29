@@ -9,6 +9,10 @@ const PHONE_WIDTH := 600.0
 ## Below this width (UI pixels) rows drop secondary columns and pages trim their padding.
 const NARROW := 520.0
 const FACE_PAD := 7.0  ## The padding AppTheme keeps between a button face and its text.
+## Pixels kept between a play button's title letters (outlines and all) and the line's under it.
+## Below zero: the glyph boxes carry a pixel of padding all round, so -1.5 lets the outlines meet.
+const TUCK_CLEAR := -1.5
+const TUCK_MOST := -12  ## The furthest that line tucks into the title's line box.
 
 ## Set by fit(): true on phone-width screens, so row builders can keep to the essentials.
 static var narrow := false
@@ -130,7 +134,7 @@ static func play_button(title: String, subtitle: String, bg: Color, action: Call
 		var glyph := TileIcon.new(icon, Vector2.ONE * height * (0.42 if compact else 0.5))
 		glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(glyph)
-	var text := AppTheme.vbox(2)  # The title's thick outline clear of the line under it.
+	var text := AppTheme.vbox(0)
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var head := AppTheme.label(title, "", 21 if compact else 28, Color.WHITE)
@@ -140,14 +144,67 @@ static func play_button(title: String, subtitle: String, bg: Color, action: Call
 	head.add_theme_constant_override("outline_size", 7)
 	text.add_child(head)
 	if subtitle != "":
-		var sub := AppTheme.label(subtitle, "", 14 if compact else 15, Color(1, 1, 1, 0.95))
-		sub.add_theme_color_override("font_outline_color", Color(AppTheme.INK, 0.6))
-		sub.add_theme_constant_override("outline_size", 4)
+		var sub := AppTheme.label(subtitle, "", 15, Color(1, 1, 1, 0.95))  # 15: 9 px on the smallest phones.
+		# A drop shadow, not an outline: one round its letters' tops would keep it further from
+		# the title (_tuck).
+		sub.add_theme_constant_override("outline_size", 0)
+		sub.add_theme_color_override("font_shadow_color", Color(AppTheme.INK, 0.7))
+		sub.add_theme_constant_override("shadow_offset_x", 0)
+		sub.add_theme_constant_override("shadow_offset_y", 2)
+		sub.add_theme_constant_override("shadow_outline_size", 2)
 		AppTheme.fit_label(sub, 11)
 		text.add_child(sub)
+		var tuck := _tuck.bind(text, head, sub)
+		for l: Label in [head, sub]:  # Once measured, and again when fitting shrinks a font.
+			l.resized.connect(tuck, CONNECT_DEFERRED)
 	row.add_child(text)
 	b.add_child(row)
 	return b
+
+
+## Tucks a play button's subtitle up under its title as far as their letters allow. The title
+## font's empty room under its letters and the line's above its own would leave a gap as tall as
+## the letters; a tail (the Q of Quick, the y of Play) keeps clear of the letters under it, and
+## where there's none the line comes closer.
+static func _tuck(text: VBoxContainer, head: Label, sub: Label) -> void:
+	if not is_instance_valid(text) or not head.is_inside_tree():
+		return
+	var need := float(TUCK_MOST)
+	var head_height := head.get_combined_minimum_size().y
+	var over := _letters(head)
+	var under := _letters(sub)
+	if over.is_empty() or under.is_empty():
+		return  # Nothing measured: left as it is.
+	for above: Rect2 in over:
+		for below: Rect2 in under:
+			if above.position.x < below.end.x and below.position.x < above.end.x:  # In the same columns.
+				need = maxf(need, above.end.y + TUCK_CLEAR - below.position.y - head_height)
+	var separation := clampi(ceili(need), TUCK_MOST, 2)
+	if text.get_theme_constant("separation") != separation:
+		text.add_theme_constant_override("separation", separation)
+
+
+## Where a one-line label's letters are drawn, outlines included, from its top left (left aligned).
+static func _letters(l: Label) -> Array[Rect2]:
+	var size := l.get_theme_font_size("font_size")
+	var line := TextLine.new()
+	line.add_string(l.text, l.get_theme_font("font"), size)
+	var ts := TextServerManager.get_primary_interface()
+	var origin := Vector2(0.0, l.get_theme_stylebox("normal").get_margin(SIDE_TOP) + line.get_line_ascent())
+	var grow := l.get_theme_constant("outline_size") / 2.0
+	var found: Array[Rect2] = []
+	var pen := 0.0
+	for g: Dictionary in ts.shaped_text_get_glyphs(line.get_rid()):
+		var font_rid: RID = g.get("font_rid", RID())
+		var index := int(g.get("index", 0))
+		if font_rid.is_valid() and index != 0:
+			var at := Vector2i(int(g.get("font_size", size)), 0)
+			var glyph := ts.font_get_glyph_size(font_rid, at, index)
+			if glyph.x > 0.0 and glyph.y > 0.0:
+				var corner := origin + Vector2(pen, 0.0) + (g.get("offset", Vector2.ZERO) as Vector2) + ts.font_get_glyph_offset(font_rid, at, index)
+				found.append(Rect2(corner, glyph).grow(grow))
+		pen += float(g.get("advance", 0.0)) * int(g.get("repeat", 1))
+	return found
 
 
 ## Square-ish shortcut tile: an icon over a short name.
@@ -169,6 +226,38 @@ static func tile(title: String, icon: String, bg: Color, action: Callable) -> Bu
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(name_label)
 	b.add_child(column)
+	return b
+
+
+## A small shortcut: an icon over a one or two word caption, as wide as its caption (the menu row
+## on a landscape phone's home). `icon` is a TileIcon name or a texture (an emoji).
+static func mini_tile(title: String, icon: Variant, bg: Color, action: Callable, height := 60.0, glyph := 26.0) -> Button:
+	var b := colored_button("", bg, Color.WHITE, action, height)
+	var column := AppTheme.vbox(0)
+	on_face(b, column, 8, 8)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	var picture: Control
+	if icon is Texture2D:
+		var rect := TextureRect.new()
+		rect.texture = icon
+		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rect.custom_minimum_size = Vector2(glyph, glyph)
+		picture = rect
+	else:
+		picture = TileIcon.new(str(icon), Vector2(glyph, glyph))
+	picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(picture)
+	var caption := AppTheme.label(title, "", 15, Color.WHITE)  # 15: 9 px on the smallest phones.
+	caption.add_theme_font_override("font", AppTheme.heading_font())
+	caption.add_theme_color_override("font_outline_color", AppTheme.INK)
+	caption.add_theme_constant_override("outline_size", 4)
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(caption)
+	b.add_child(column)
+	b.tooltip_text = title
 	return b
 
 

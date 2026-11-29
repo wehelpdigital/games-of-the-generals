@@ -1,0 +1,172 @@
+extends "res://tests/EconomyShots.gd"
+## The home on a landscape phone: under the top bar (no XP bar: the profile has it) a row of small
+## icons, the shortcuts and then the cards (missions with a badge for rewards waiting, inviting
+## friends, the season's offer, Boot Camp), each card opening a copy of itself in a dialog; play
+## on the left with the global chat level with it on the right, its messages a line each; the
+## menu row stepping aside when a keyboard leaves the screen short; red badges whole past their
+## icons' corners. Play buttons tuck their line
+## under the title as far as their letters allow. No server needed:
+##   godot --headless --path . --audio-driver Dummy res://tests/PhoneHomeTest.tscn -- --device=phone_landscape --size=844x390
+
+const CARDS := ["Missions", "Invite", "Season", "Boot Camp"]
+
+
+func _ready() -> void:
+	Social.auto_connect = false
+	await boot()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--size="):
+			var wh := arg.trim_prefix("--size=").split("x")
+			get_window().size = Vector2i(int(wh[0]), int(wh[1]))
+			await frames(5)
+	if not UiScale.is_phone():
+		check(false, "run with -- --device=phone_landscape --size=844x390 (UiScale is %s)" % UiScale.kind)
+		finish()
+		return
+	var ui: UIRoot = main.get_node("UI")
+	ApiManager.base_url = "http://127.0.0.1:9"
+	_fake_pictures()
+	_profile = _fake_profile()
+	Profile.mock = _mock
+	Profile.tiers = _fake_tiers()
+	Economy.mock = _economy
+	_missions = _fake_missions()
+	ServerConfig.values["dashboard_theme"] = "classic"
+	ServerConfig.values["maintenance_message"] = ""
+	ServerConfig.values["season"] = {"slug": "christmas", "name": "Christmas", "ends_at": _iso_in_days(9)}
+	ApiManager.token = "fake-token"
+	ApiManager.user = {"id": ME, "username": "KapitanTikbalang", "credits": 4850}
+	Profile._set_data(_profile.duplicate(true), true)
+	Social.global_messages.clear()
+	for i in 6:
+		Social.global_messages.append({"id": 700 + i, "kind": "text", "created_at": "",
+			"user": {"id": 20 + i, "username": NAMES[i], "rank_tier": i}, "body": "GG everyone!"})
+
+	ui.show_screen("dashboard")
+	await frames(4)
+	ui.close_dialog()  # The daily calendar opens by itself.
+	await Economy.refresh_missions()
+	await frames(4)
+	var home: Screen = ui.screen("dashboard")
+	var view := get_viewport().get_visible_rect()
+
+	# The top bar: no XP bar.
+	var xp := home.get("_xp_bar") as Control
+	check(not xp.is_visible_in_tree(), "the top bar has no XP bar on a landscape phone")
+
+	# The menu row: the shortcuts, then the cards.
+	var menu := home.get("_menu") as HBoxContainer
+	check(menu.is_visible_in_tree(), "the menu row shows under the top bar")
+	var captions := {}
+	for icon: Node in menu.get_children():
+		var labels := icon.find_children("*", "Label", true, false)
+		captions[(labels[0] as Label).text] = icon
+	for name_text: String in ["My Board", "Shop", "Powerups", "Rankings", "Friends"] + CARDS:
+		check(captions.has(name_text), "the menu row has %s" % name_text)
+	var header := home.get("_header") as Control
+	check(menu.get_global_rect().position.y >= header.get_global_rect().end.y, "under the top bar")
+	check(menu.get_global_rect().end.x <= view.end.x + 1.0, "and inside the screen (ends at %d of %d)" % [menu.get_global_rect().end.x, view.size.x])
+	var badge := home.get("_missions_badge") as UnreadBadge
+	check(badge != null and badge.count == _claimable(), "Missions shows how many rewards wait (%d)" % _claimable())
+	# Red badges stand out past their icons' corners: nothing around them cuts them off.
+	(home.get("_reward_badge") as UnreadBadge).set_count(1)
+	(home.get("_bell_badge") as UnreadBadge).set_count(3)
+	if home.get("_friends_badge"):
+		(home.get("_friends_badge") as UnreadBadge).set_count(2)
+	await frames(2)
+	for node: Node in home.find_children("*", "UnreadBadge", true, false):
+		var b := node as UnreadBadge
+		if not b.is_visible_in_tree():
+			continue
+		var clipper := _clipping(b)
+		check(clipper == null, "the badge on %s isn't cut off%s" % [b.get_parent().tooltip_text,
+			"" if clipper == null else " (by %s)" % clipper.get_path()])
+	for card: String in ["_tiles_card", "_season_card", "_main_box"]:
+		check(not (home.get(card) as Control).is_visible_in_tree(), "%s is an icon instead" % card.trim_prefix("_").replace("_", " "))
+
+	# Play on the left, the chat level with it.
+	var play := home.get("_play_card") as Control
+	var chat := _find(home, "GlobalChatPanel")
+	check(chat != null and absf(chat.get_global_rect().position.y - play.get_global_rect().position.y) <= 1.0,
+		"the global chat starts level with the play card (%d, %d)" % [chat.get_global_rect().position.y if chat else -1, play.get_global_rect().position.y])
+	var chat_view := chat.get("_chat") as ChatView
+	check(chat_view.dense, "the global chat is dense on a phone")
+	chat_view.add_message({"id": 799, "kind": "text", "created_at": "", "body": "Rematch tonight?",
+		"user": {"id": 30, "username": "MayumiPH", "rank_tier": 3}}, false)
+	await frames(2)
+	var list := chat_view.get("_list") as VBoxContainer
+	var row := list.get_child(list.get_child_count() - 1) as Control
+	check(row.size.y <= 32.0, "a short message is one line (%d px)" % row.size.y)
+
+	# Play buttons: the line under the title tucks up where no tail is over it.
+	for button: Control in play.find_children("*", "Button", true, false):
+		var labels := button.find_children("*", "Label", true, false)
+		if labels.size() == 2 and (labels[0] as Label).text == "Ranked Match":
+			var gap := (labels[1] as Label).get_global_rect().position.y - (labels[0] as Label).get_global_rect().end.y
+			check(gap < 0.0, "Ranked Match's line tucks under its title (%d px)" % gap)
+
+	# Each card opens a copy of itself in a dialog, and Close closes it.
+	var scripts := {"Missions": "MissionsPanel", "Invite": "SharePanel", "Season": "SeasonOfferCard", "Boot Camp": "BootCampCard"}
+	for card: String in CARDS:
+		(captions[card] as Button).pressed.emit()
+		await frames(3)
+		var overlay := ui.get("_overlay") as Control
+		var shown := _find(overlay, scripts[card])
+		check(shown != null and shown.is_visible_in_tree(), "%s opens in a dialog" % card)
+		var close := _button(overlay, "Close")
+		check(close != null, "with a Close button")
+		if close:
+			close.pressed.emit()
+		await frames(3)
+		check(overlay.get_child_count() == 0 or overlay.get_children().all(func(c: Node) -> bool: return c.is_queued_for_deletion()), "which closes it")
+	check(home.get("_season_card") != null and not (home.get("_season_card") as Control).is_visible_in_tree(), "the home's own season card stays where it was")
+
+	# A keyboard up for the chat: the menu row steps aside, the input row keeps the screen.
+	var size := get_window().size
+	get_window().size = Vector2i(size.x, roundi(size.y * 0.55))
+	await frames(6)
+	check(not menu.is_visible_in_tree(), "with a keyboard up the menu row steps aside")
+	get_window().size = size
+	await frames(6)
+	check(menu.is_visible_in_tree(), "and comes back after")
+
+	ApiManager.token = ""
+	ApiManager.user = {}
+	ServerConfig.values["season"] = null
+	finish()
+
+
+func _claimable() -> int:
+	var count := 0
+	for period: String in ["daily", "weekly"]:
+		for m: Dictionary in (Economy.missions.get(period, {}) as Dictionary).get("missions", []):
+			if m.get("completed", false) and not m.get("claimed", false):
+				count += 1
+	return count
+
+
+## The first clipping ancestor that cuts into the control's rect, or null.
+func _clipping(c: Control) -> Control:
+	var rect := c.get_global_rect()
+	var node := c.get_parent()
+	while node is Control:
+		var parent := node as Control
+		if parent.clip_contents and not parent.get_global_rect().grow(0.5).encloses(rect):
+			return parent
+		node = node.get_parent()
+	return null
+
+
+func _find(root: Node, script_name: String) -> Control:
+	for node: Node in root.find_children("*", "", true, false):
+		var script := node.get_script() as Script
+		if script and script.resource_path.get_file().get_basename() == script_name:
+			return node
+	return null
+
+
+func _button(root: Node, text: String) -> Button:
+	for node: Node in root.find_children("*", "Button", true, false):
+		if (node as Button).text == text:
+			return node
+	return null

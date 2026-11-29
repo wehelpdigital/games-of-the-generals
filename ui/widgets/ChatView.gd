@@ -7,11 +7,20 @@ extends ScrollContainer
 ##
 ## Message: {id, user: {id, username, rank_tier, avatar_url}, kind: text|emoji|taunt|gif|system,
 ##           body, gif?: {id, url, width, height, title}, created_at, mine?}
-## GIF lines play the GIF (GifView) in a rounded frame.
+## GIF lines play the GIF (GifView) in a rounded frame. Dense (phones' global chat): a line per
+## message, a small photo then the name and the words in small text, so many messages fit.
 
 const MAX_MESSAGES := 120
+const DENSE_TEXT := 15  ## Dense lines' text: 9 CSS px on the smallest landscape phones.
+const DENSE_AVATAR := 24.0
+const DENSE_GAP := 5
 
 var compact := false  # In-match panel: smaller avatars and text.
+var dense := false:  # A line per message, no bubbles (set before messages are added).
+	set(value):
+		dense = value
+		if _list:
+			_list.add_theme_constant_override("separation", DENSE_GAP if dense else (6 if compact else 10))
 
 var _list: VBoxContainer
 var _ids: Dictionary = {}
@@ -96,7 +105,7 @@ func _row(message: Dictionary) -> Control:
 	var kind := str(message.get("kind", "text"))
 	var body := str(message.get("body", ""))
 	if kind == "system":
-		var note := AppTheme.label(body, "MutedLabel", 13 if compact else 15)
+		var note := AppTheme.label(body, "MutedLabel", DENSE_TEXT if dense else (13 if compact else 15))
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -104,6 +113,8 @@ func _row(message: Dictionary) -> Control:
 
 	var mine := is_mine(message)
 	var user: Dictionary = message.get("user") if message.get("user") is Dictionary else {}
+	if dense:
+		return _dense_row(message, kind, body, mine, user)
 	var row := AppTheme.hbox(8)
 	row.alignment = BoxContainer.ALIGNMENT_END if mine else BoxContainer.ALIGNMENT_BEGIN
 	var avatar := AvatarView.new(28.0 if compact else 36.0)
@@ -131,6 +142,52 @@ func _row(message: Dictionary) -> Control:
 	else:
 		row.add_child(avatar)
 		row.add_child(column)
+	return row
+
+
+## Dense: the photo, then the name in its rank colour and the words on one line (wrapping when
+## long). Emoji stay inline, a taunt is a few words, a GIF goes under the name.
+func _dense_row(message: Dictionary, kind: String, body: String, mine: bool, user: Dictionary) -> Control:
+	var row := AppTheme.hbox(6)
+	var avatar := AvatarView.new(DENSE_AVATAR)
+	avatar.set_user(user)
+	avatar.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	if not mine:
+		var in_match := GameSession.match_id() if GameSession.kind == GameSession.Kind.ONLINE else 0
+		ProfileUi.opens_player_card(avatar, user, in_match)
+	row.add_child(avatar)
+	var tier: Variant = user.get("rank_tier")
+	var colour := AppTheme.PINK.darkened(0.2) if mine else (PlayerRanks.color_of(tier).darkened(0.25) if tier != null else AppTheme.INK)
+	var who := "You" if mine else str(user.get("username", "Player"))
+	var line := "[b][color=#%s]%s[/color][/b]  " % [colour.to_html(false), who.replace("[", "[lb]")]
+	if kind == "taunt":
+		var info := CosmeticCatalog.info("taunt", body)
+		line += "[color=#%s]threw %s![/color]" % [AppTheme.MUTED.to_html(false), str(info.get("name", body.capitalize())).replace("[", "[lb]")]
+	elif kind != "gif":
+		line += EmojiPicker.bbcode(body, 26 if kind == "emoji" or EmojiPicker.is_only_emoji(body) else 20)
+	var rich := RichTextLabel.new()
+	rich.bbcode_enabled = true
+	rich.fit_content = true
+	rich.scroll_active = false
+	rich.selection_enabled = false
+	rich.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rich.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	rich.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rich.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rich.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rich.add_theme_font_size_override("normal_font_size", DENSE_TEXT)
+	rich.add_theme_font_size_override("bold_font_size", DENSE_TEXT)
+	rich.add_theme_font_override("bold_font", AppTheme.heading_font())
+	rich.add_theme_color_override("default_color", AppTheme.INK)
+	rich.text = line
+	if kind == "gif" and message.get("gif") is Dictionary:
+		var column := AppTheme.vbox(3)
+		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		column.add_child(rich)
+		column.add_child(_gif(message["gif"]))
+		row.add_child(column)
+	else:
+		row.add_child(rich)
 	return row
 
 
@@ -208,7 +265,7 @@ func _gif(gif: Dictionary) -> PanelContainer:
 	frame.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var w := maxf(1.0, float(gif.get("width", 100)))
 	var h := maxf(1.0, float(gif.get("height", 100)))
-	var width := minf(150.0 if compact else 200.0, _max_bubble_width())
+	var width := minf(120.0 if dense else (150.0 if compact else 200.0), _max_bubble_width())
 	var view := GifView.new(str(gif.get("url", "")), Vector2(width, clampf(width * h / w, 40.0, 260.0)))
 	view.tooltip_text = str(gif.get("title", "GIF"))
 	frame.add_child(view)

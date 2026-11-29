@@ -1,7 +1,9 @@
 extends "res://tests/ModalShots.gd"
 ## Every interface theme (UiThemes) on the screens players see most, with fake data and no server,
 ## for checking that each theme's fonts fit (landscape phones above all): the title, login with
-## Continue with Google, home, the daily reward, Play vs AI and its options, the shop's grid and an
+## Continue with Google, home (with a season on) and its cards in their dialogs (missions, invite
+## friends, the season's offer, Boot Camp: a landscape phone's menu row opens them), the daily
+## reward, Play vs AI and its options, the shop's grid and an
 ## item sheet, My Board, Settings, the match HUD in setup (online with its clock: arranging, the last
 ## seconds, ready and waiting) and in play (powerup hand), the taunt menu, a confirm dialog and game
 ## over. Needs a real renderer:
@@ -42,9 +44,12 @@ func _ready() -> void:
 	print("UiScale: %s x%.3f, window %s, UI %s, safe area %s" % [UiScale.kind, UiScale.factor, window, get_viewport().get_visible_rect().size, SafeArea.rect(self)])
 
 	ApiManager.base_url = "http://127.0.0.1:9"
+	var ends := Time.get_datetime_string_from_unix_time(int(Time.get_unix_time_from_system()) + 9 * 86400) + "Z"
+	var season := {"slug": "christmas", "name": "Christmas", "ends_at": ends,
+		"description": "Snowy arenas, gift-wrapped chips and jingle-bell taunts."}
 	ApiManager.mock = func(_method: int, path: String, _body: Variant) -> Dictionary:
 		if path == "/api/config":
-			return {"ok": true, "status": 200, "data": {"google_login": true, "season": null, "maintenance_message": ""}, "error": ""}
+			return {"ok": true, "status": 200, "data": {"google_login": true, "season": season, "maintenance_message": ""}, "error": ""}
 		return {"ok": false, "status": 404, "data": {}, "error": "Not found (mock)."}
 	_fake_pictures()
 	_profile = _fake_profile()
@@ -53,7 +58,7 @@ func _ready() -> void:
 	Economy.mock = _economy
 	_missions = _fake_missions()
 	ServerConfig.values["dashboard_theme"] = "classic"
-	ServerConfig.values["season"] = null
+	ServerConfig.values["season"] = season
 	ServerConfig.values["maintenance_message"] = ""
 	ServerConfig.values["shop_test_mode"] = true  # Everything owned: full grids, the longest taunt menu.
 	ServerConfig.values["google_login"] = true
@@ -95,6 +100,15 @@ func _sweep(ui: UIRoot) -> void:
 	ui.close_dialog()  # The daily calendar pops up by itself; it gets its own shot.
 	if _wanted("03_home"):
 		await _snap("03_home", 1.2)
+	var dashboard: Screen = ui.screen("dashboard")
+	for card: Array in [["03a_missions", "res://ui/dashboard/MissionsPanel.gd", 540.0],
+			["03b_invite", "res://ui/dashboard/SharePanel.gd", 520.0],
+			["03c_season", "res://ui/dashboard/SeasonOfferCard.gd", 600.0],
+			["03d_boot_camp", "res://ui/widgets/BootCampCard.gd", 480.0]]:
+		if _wanted(card[0]):
+			dashboard.call("_open_card", load(card[1]), card[2])
+			await _snap(card[0], 1.0)
+			ui.close_dialog()
 	if _wanted("04_daily"):
 		_daily = _fake_daily(false)
 		await Economy.refresh_daily()

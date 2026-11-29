@@ -7,7 +7,8 @@ extends RefCounted
 ##   hides; TRIM: text an ellipsis shortens (fine for names, not for a short word or a title);
 ## - CLIPPED: ink cut off by a clipping ancestor (a panel that clips, a scroll box across the axis
 ##   it doesn't scroll) or by the edge of the screen; also buttons pushed off the screen;
-## - OVERLAP: two texts, or a text and an icon, drawn over each other; ON BOX: text running onto a
+## - OVERLAP: two texts, or a text and an icon, drawn over each other (two texts: letters of one on
+##   letters of the other, so a tail hanging over a gap in the line below is fine); ON BOX: text running onto a
 ##   panel, button or field it isn't part of (a pill, a neighbour's face, a clock).
 ## On a phone (UiScale.kind "phone") also: SMALL: text under MIN_PHONE_TEXT CSS pixels; TAP: a button
 ## shorter than MIN_PHONE_TAP CSS pixels (hard to hit with a thumb).
@@ -99,6 +100,8 @@ static func check(root: Node) -> Array[String]:
 				continue
 			if a["text"] == b["text"] and (a["ink"] as Rect2).get_center().distance_to((b["ink"] as Rect2).get_center()) < 6.0:
 				continue  # A drop shadow or outline made of a second copy.
+			if not _letters_meet(a, b):
+				continue  # Only their outlines' boxes overlap: a "y" over a gap in the line below.
 			problems.append("OVERLAP %s with %s (%dx%d px) at %d,%d  [%s | %s]" % [_name(a), _name(b), both.size.x, both.size.y,
 				both.position.x, both.position.y, _path(ca), _path(cb)])
 	return problems
@@ -207,6 +210,7 @@ static func _text_item(c: Control, problems: Array[String]) -> Dictionary:
 			y = inner.size.y - total_h
 	var box := Rect2()
 	var ink := Rect2()
+	var letters: Array[Rect2] = []  # Each glyph's ink with its outline (none when an ellipsis or a clip cuts it).
 	var ts := TextServerManager.get_primary_interface()
 	var trims := clip or trim != TextServer.OVERRUN_NO_TRIMMING
 	for i in lines:
@@ -223,11 +227,14 @@ static func _text_item(c: Control, problems: Array[String]) -> Dictionary:
 		var ascent := para.get_line_ascent(i)
 		var line_h := para.get_line_size(i).y
 		var line_box := Rect2(inner.position + Vector2(x, y), Vector2(w, line_h))
-		var glyph_ink := _ink(ts, para.get_line_rid(i))
+		var line_letters: Array[Rect2] = []
+		var glyph_ink := _ink(ts, para.get_line_rid(i), line_letters)
 		var line_ink := line_box
 		if glyph_ink.size.x > 0.0:
 			line_ink = Rect2(line_box.position + Vector2(glyph_ink.position.x, ascent + glyph_ink.position.y), glyph_ink.size)
 		line_ink = line_ink.grow(outline / 2.0)
+		for g in line_letters:
+			letters.append(Rect2(line_box.position + Vector2(g.position.x, ascent + g.position.y), g.size).grow(outline / 2.0))
 		if cut:
 			line_ink.position.x = line_box.position.x
 			line_ink.size.x = line_box.size.x
@@ -244,11 +251,33 @@ static func _text_item(c: Control, problems: Array[String]) -> Dictionary:
 	if clip:
 		ink = ink.intersection(Rect2(Vector2.ZERO, c.size))
 	var xf := c.get_global_transform()
-	return {"control": c, "text": text, "box": xf * box, "ink": xf * ink}
+	var global_letters: Array[Rect2] = []
+	if not trims or cut_w <= 0.0:
+		for g in letters:
+			global_letters.append(xf * g)
+	return {"control": c, "text": text, "box": xf * box, "ink": xf * ink, "letters": global_letters}
 
 
-## The ink rect of a shaped line, relative to its pen start and baseline.
-static func _ink(ts: TextServer, rid: RID) -> Rect2:
+## Whether two texts' letters touch (with their outlines), not just the boxes around them. Texts
+## whose letters weren't measured (cut by an ellipsis or a clip) count their whole ink.
+static func _letters_meet(a: Dictionary, b: Dictionary) -> bool:
+	var la: Array = a.get("letters", [])
+	var lb: Array = b.get("letters", [])
+	if la.is_empty() or lb.is_empty():
+		return true
+	for ra: Rect2 in la:
+		var va := ra.intersection(a["visible"])
+		if va.size.x <= 0.0 or va.size.y <= 0.0:
+			continue
+		for rb: Rect2 in lb:
+			var both := va.intersection(rb.intersection(b["visible"]))
+			if both.size.x > MIN_OVERLAP and both.size.y > MIN_OVERLAP:
+				return true
+	return false
+
+
+## The ink rect of a shaped line, relative to its pen start and baseline; each glyph's goes in `letters`.
+static func _ink(ts: TextServer, rid: RID, letters: Array[Rect2] = []) -> Rect2:
 	var pen := 0.0
 	var found := false
 	var left := 0.0
@@ -264,6 +293,7 @@ static func _ink(ts: TextServer, rid: RID) -> Rect2:
 			var size := ts.font_get_glyph_size(font_rid, at, index)
 			if size.x > 0.0 and size.y > 0.0:
 				var corner := Vector2(pen, 0.0) + offset + ts.font_get_glyph_offset(font_rid, at, index)
+				letters.append(Rect2(corner, size))
 				if not found:
 					left = corner.x
 					right = corner.x + size.x

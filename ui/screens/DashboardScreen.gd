@@ -3,7 +3,9 @@ extends Screen
 ## the daily-reward gift), the ways to play, icon shortcuts, the season's shop offer, and panels
 ## from other modules (DashboardRegistry: global chat, missions...). Themed by the admin's
 ## dashboard_theme setting. Wide screens: play and shortcuts left, global chat in the middle,
-## season offer and missions right. Portrait: one scrolling column.
+## season offer and missions right. Portrait: one scrolling column. Landscape phones: a row of small
+## icons under the top bar (the shortcuts, and the cards, which open in a dialog), then play on the
+## left and the global chat on the right.
 
 const LOGO_PATH := "res://ui/widgets/GameLogo.gd"
 const LEFT_WIDTH := 372.0
@@ -15,6 +17,15 @@ const HEADER_ICON_COMPACT := 20.0
 const GUILD_ICON_GAP := 5.0  ## Between the guild button's shield and its words.
 const COLUMN_MAX := 680.0
 const SIDE_WIDTH := 310.0
+const MENU_ICON := Vector2(64.0, 60.0)  ## The landscape phone menu row's icons: the narrowest, and their height.
+const MENU_GAP := 6.0
+const MENU_MIN_HEIGHT := 420.0  ## Shorter than this (a keyboard up for the chat), the menu row steps aside.
+## The cards from other modules the menu row opens in a dialog: [caption, icon, colour (Cartoon
+## Candy), colour (other themes), dialog width].
+const CARD_ICONS := {
+	"res://ui/dashboard/MissionsPanel.gd": ["Missions", "check", "mint", "success", 540.0],
+	"res://ui/dashboard/SharePanel.gd": ["Invite", "share", "pink", "accent", 520.0],
+}
 ## Registry panels the home keeps as icons instead: the daily reward is the gift in the top bar,
 ## the powerup hand is the Powerups tile.
 const HIDDEN_PANELS := ["res://ui/dashboard/DailyRewardBanner.gd", "res://ui/dashboard/PowerupLoadoutCard.gd"]
@@ -64,6 +75,9 @@ var _main_box: VBoxContainer
 var _side_box: VBoxContainer
 var _panels: Array[Control] = []
 var _boot_camp: Control  # The Boot Camp strip: under the tiles, not with the other banners.
+var _menu_scroll: ScrollContainer  # Landscape phones: the menu row (swipes sideways if a wide font needs it).
+var _menu: HBoxContainer
+var _missions_badge: UnreadBadge  # On the menu row's Missions icon: rewards waiting to be claimed.
 var _phone_landscape := false  # Phones play in landscape: two columns, everything a swipe away.
 var _fit_header_queued := false
 
@@ -104,6 +118,16 @@ func _ready() -> void:
 	_build_tiles()
 	_season_card = SeasonOfferCard.new()
 	_season_card.setup(ui)
+	_menu_scroll = ScrollContainer.new()
+	_menu_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_menu_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	_menu_scroll.clip_contents = false  # The icons' red badges stand out past their corners.
+	_menu_scroll.visible = false
+	_menu = AppTheme.hbox(int(MENU_GAP))
+	_menu.alignment = BoxContainer.ALIGNMENT_CENTER
+	_menu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_menu_scroll.add_child(_menu)
 	_main_box = AppTheme.vbox(12)
 	_side_box = AppTheme.vbox(12)
 	_side_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -120,10 +144,12 @@ func _ready() -> void:
 	ServerConfig.changed.connect(func() -> void:
 		if visible:
 			_apply_theme()
-			_season_card.refresh())
+			_season_card.refresh()
+			_fill_menu())
 	Economy.daily_changed.connect(_paint_reward)
 	Social.friends_changed.connect(_paint_friends)
 	Social.dms_changed.connect(_paint_friends)
+	Economy.missions_changed.connect(_paint_missions)
 	Social.notifications_changed.connect(_paint_bell)
 	ApiManager.auth_changed.connect(func(logged_in: bool) -> void:
 		if visible and not logged_in:
@@ -140,6 +166,8 @@ func open(_args: Dictionary) -> void:
 			panel.call("refresh")
 	var delay := 0.0
 	_season_card.refresh()
+	_fill_menu()  # The season's and Boot Camp's icons show when their cards do.
+	_show_banners()
 	for card: Control in [_header, _play_card, _tiles_card, _season_card]:
 		AppTheme.pop_in(card, delay)
 		delay += 0.05
@@ -320,8 +348,27 @@ func _build_tiles() -> void:
 
 
 ## Tiles depend on which screens exist (other modules register theirs), so they are rebuilt on open.
+## Landscape phones get the menu row instead.
 func _fill_tiles() -> void:
 	ProfileUi.clear(_tile_grid)
+	if _phone_landscape:
+		_fill_menu()
+		return
+	_menu_scroll.visible = false
+	ProfileUi.clear(_menu)
+	for spec: Array in _tile_specs():
+		var t := ProfileUi.tile(spec[0], spec[1], spec[2], spec[3])
+		t.custom_minimum_size.y = 80
+		_tile_grid.add_child(t)
+		if spec[4] == "friends":
+			_friends_badge = UnreadBadge.new()  # Friend requests waiting.
+			t.add_child(_friends_badge)
+			_paint_friends()
+	_fit_tiles()
+
+
+## The shortcuts to other pages: [name, icon, colour, action, screen], for the screens that exist.
+func _tile_specs() -> Array:
 	# Cartoon Candy keeps its rainbow; other interface themes colour the tiles from their palette.
 	var candy := AppTheme.theme_id == UiThemes.DEFAULT
 	var specs := [
@@ -334,30 +381,114 @@ func _fill_tiles() -> void:
 		["Guild", "shield", AppTheme.MINT if candy else AppTheme.SUCCESS, "guilds"],
 		["Awards", "crown", AppTheme.PURPLE if candy else AppTheme.ACCENT, "achievements"],
 	]  # Your profile is the photo in the top bar.
+	var found := []
 	for spec: Array in specs:
 		var target: String = spec[3]
-		if not ui.has_screen(target):
+		if ui.has_screen(target):
+			var action := _open_guild if target == "guilds" else func() -> void: ui.show_screen(target, {"back": "dashboard"})
+			found.append([spec[0], spec[1], spec[2], action, target])
+	return found
+
+
+## Landscape phones: the shortcuts, then the cards (missions, inviting friends, the season's offer
+## while one is on, Boot Camp until it's done), as a row of small icons under the top bar. The
+## shortcuts open their pages; the cards open in a dialog.
+func _fill_menu() -> void:
+	_menu_scroll.visible = _menu_shows()
+	if not _phone_landscape:
+		return
+	ProfileUi.clear(_menu)
+	_friends_badge = null
+	_missions_badge = null
+	for spec: Array in _tile_specs():
+		var icon := ProfileUi.mini_tile(spec[0], spec[1], spec[2], spec[3], MENU_ICON.y)
+		_menu.add_child(icon)
+		if spec[4] == "friends":
+			_friends_badge = UnreadBadge.new()
+			icon.add_child(_friends_badge)
+	var candy := AppTheme.theme_id == UiThemes.DEFAULT
+	var colours := {"mint": AppTheme.MINT, "pink": AppTheme.PINK, "success": AppTheme.SUCCESS, "accent": AppTheme.ACCENT}
+	for panel: Control in _main_box.get_children():
+		var spec: Array = CARD_ICONS.get((panel.get_script() as Script).resource_path, [])
+		if spec.is_empty() or not panel.visible:  # Missions: hidden until you log in.
 			continue
-		var action := _open_guild if target == "guilds" else func() -> void: ui.show_screen(target, {"back": "dashboard"})
-		var t := ProfileUi.tile(spec[0], spec[1], spec[2], action)
-		t.custom_minimum_size.y = 70 if _phone_landscape else 80
-		_tile_grid.add_child(t)
-		if target == "friends":
-			_friends_badge = UnreadBadge.new()  # Friend requests waiting.
-			t.add_child(_friends_badge)
-			_paint_friends()
-	_fit_tiles()
+		var icon := ProfileUi.mini_tile(spec[0], spec[1], colours[spec[2] if candy else spec[3]],
+			_open_card.bind(panel.get_script(), spec[4]), MENU_ICON.y)
+		_menu.add_child(icon)
+		if spec[0] == "Missions":
+			_missions_badge = UnreadBadge.new()
+			icon.add_child(_missions_badge)
+	var season: Variant = ServerConfig.get_value("season")
+	if _season_card.visible and season is Dictionary:
+		var slug := str(season.get("slug", ""))
+		var badge := EmojiPicker.texture(str(SeasonOfferCard.BADGES.get(slug, "1f389")))
+		_menu.add_child(ProfileUi.mini_tile("Season", badge, Seasons.color_of(slug),
+			_open_card.bind(SeasonOfferCard, 600.0), MENU_ICON.y))
+	if _boot_camp and _boot_camp.visible:
+		_menu.add_child(ProfileUi.mini_tile("Boot Camp", "topper", AppTheme.MINT if candy else AppTheme.SUCCESS,
+			_open_card.bind(_boot_camp.get_script(), 480.0), MENU_ICON.y))
+	_paint_friends()
+	_paint_missions()
+	_fit_menu.call_deferred()  # Once the captions have measured.
+
+
+func _menu_shows() -> bool:
+	return _phone_landscape and _frame.size.y >= MENU_MIN_HEIGHT
+
+
+## The menu row's icons all as wide as the longest caption needs, centred; if that's wider than
+## the screen (a wide theme font), each as wide as its own, and if that's still too wide the row
+## swipes sideways.
+func _fit_menu() -> void:
+	if not _menu_scroll.visible:
+		return
+	var icons := _menu.get_children().filter(func(c: Node) -> bool: return not c.is_queued_for_deletion())
+	if icons.is_empty():
+		return
+	var room := _frame.size.x - 20.0  # _wide's margins.
+	var needs: Array[float] = []
+	var widest := MENU_ICON.x
+	for icon: Control in icons:
+		var column := icon.get_child(0) as Control
+		var need := maxf(MENU_ICON.x, ceilf(column.get_combined_minimum_size().x + column.offset_left - column.offset_right))
+		needs.append(need)
+		widest = maxf(widest, need)
+	var uniform := widest * icons.size() + MENU_GAP * (icons.size() - 1) <= room
+	for i in icons.size():
+		(icons[i] as Control).custom_minimum_size.x = widest if uniform else needs[i]
+
+
+## A home card in a dialog (landscape phones show the cards as icons in the menu row): a fresh copy
+## of it, as the dialog frees what it shows when it closes.
+func _open_card(script: Script, width: float) -> void:
+	var card: Control = script.new()
+	if card.has_method("setup"):
+		card.call("setup", ui if card is SeasonOfferCard else self)
+	if card.has_method("set_colors"):
+		card.call("set_colors", _theme)
+	var sheet := AppTheme.vbox(10)
+	sheet.add_child(card)
+	var close := ProfileUi.colored_button("Close", AppTheme.PAPER, AppTheme.INK, ui.close_dialog, 46)
+	close.add_theme_font_size_override("font_size", 18)
+	close.custom_minimum_size.x = 160
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	sheet.add_child(close)
+	ProfileUi.overlay(ui, sheet, width)
+	if card is SeasonOfferCard:
+		card.call("refresh")  # The others fill themselves in setup(), from what the home already has.
+	# Boot Camp's x hides it for good: the dialog goes, and so does its icon.
+	card.visibility_changed.connect(func() -> void:
+		if not card.visible and card.is_inside_tree():
+			ui.close_dialog()
+			if _boot_camp and _boot_camp.has_method("refresh"):
+				_boot_camp.call("refresh")
+			_fill_menu())
 
 
 ## Seven or more tiles go four wide on wide screens so the column stays short.
 func _fit_tiles() -> void:
 	var columns := 4 if _tile_grid.get_child_count() > 6 and not _portrait else 3
 	var small := columns == 4
-	if columns == 4 and _phone_landscape:
-		# The left column is half the screen: the narrowest phones (16:9) fit three small tiles.
-		var room := roundf(_frame.size.x * (0.5 if _frame.size.x < 800.0 else 0.52)) - 40.0  # Card padding, scroll room.
-		if 4 * 76.0 + 3 * 10.0 > room:
-			columns = 3
 	_tile_grid.columns = columns
 	var width := 76.0 if small else 96.0
 	if _portrait:  # 360 px phones: three tiles a little narrower, so the card stays on the screen.
@@ -443,6 +574,7 @@ func _build_layouts() -> void:
 	_frame.add_child(_wide)
 	_wide_top = AppTheme.vbox(12)
 	_wide.add_child(_wide_top)
+	_wide_top.add_child(_menu_scroll)  # Landscape phones only.
 	var body := AppTheme.hbox(14)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_wide_top.add_child(body)
@@ -504,6 +636,7 @@ func _layout() -> void:
 	_arrange_header()
 	if _play_row:
 		_play_row.vertical = _stack_play_row()
+	_menu_scroll.visible = _menu_shows()
 	if _portrait:
 		_logo_holder.visible = not short
 		_put(_logo_holder, _tall_top, 0)
@@ -517,19 +650,19 @@ func _layout() -> void:
 				_put(part, _tall_list)
 		_side_box.custom_minimum_size.y = 460.0 if _has_side else 0.0
 	elif _phone_landscape:
-		# Landscape phones: a slim header, then two columns. On the left, play, the tiles and the
-		# cards under them (a swipe scrolls); on the right, the global chat at full height.
+		# Landscape phones: a slim header, the menu row (the shortcuts and the cards as small
+		# icons), then two columns: play on the left, the global chat on the right, level with it.
 		_logo_holder.visible = false
 		_put(_header, _wide_top, 0)
+		_put(_menu_scroll, _wide_top, 1)  # (Under the header.)
 		(_left_list.get_parent() as Control).custom_minimum_size.x = roundf(view.x * (0.5 if view.x < 800.0 else 0.52))
 		_right_col.visible = false
 		_put(_banners, _center_col, 0)
-		for part: Control in [_play_card, _tiles_card, _season_card, _boot_camp, _main_box]:
-			if part:
-				_put(part, _left_list)
-		if _boot_camp:
-			_boot_camp.size_flags_horizontal = Control.SIZE_FILL
-		_season_card.set_compact(true)
+		_put(_play_card, _left_list)
+		for part: Control in [_tiles_card, _season_card, _boot_camp, _main_box]:
+			if part:  # Kept in the hidden right column: their icons open copies of them.
+				_put(part, _right_list)
+		_season_card.set_compact(false)
 		_side_box.custom_minimum_size.y = 0.0
 		_put(_side_box, _center_col)
 		for panel: Control in _side_box.get_children():  # The chat column gives a little on small phones.
@@ -556,6 +689,8 @@ func _layout() -> void:
 		_right_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_fit_logo.call_deferred()
 	_fit_header()
+	_show_banners()
+	_fit_menu.call_deferred()
 
 
 func _arrange_header() -> void:
@@ -568,7 +703,7 @@ func _arrange_header() -> void:
 				child.queue_free()
 	_put(_avatar_button, _row1)
 	_put(_names, _row1)
-	_names.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _portrait else Control.SIZE_FILL
+	_names.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _portrait or _phone_landscape else Control.SIZE_FILL
 	_names.custom_minimum_size.x = 84.0 if _portrait else (100.0 if _phone_landscape else 190.0)
 	# SE-sized landscape phones: a shorter XP bar, so the coin credits button fits the row.
 	var landscape_xp := 110.0 if _frame.size.x < 800.0 else 150.0
@@ -603,20 +738,15 @@ func _arrange_header() -> void:
 	else:
 		_xp_slot.size_flags_horizontal = Control.SIZE_FILL
 		if _phone_landscape:
-			# No logo on landscape phones: the bar sits midway between the name and the buttons.
-			_row1.add_child(_header_spacer())
-			_put(_xp_slot, _row1)
-			_row1.add_child(_header_spacer())
+			# No logo or XP bar on landscape phones (the profile shows the XP): the name takes the
+			# room. The bar waits in the hidden second row.
+			_put(_xp_slot, _row2)
 		else:
 			_put(_xp_slot, _row1)
 			_row1.add_child(_header_spacer())
 			_put(_logo_holder, _row1)
 			_row1.add_child(_header_spacer())
-		# Small landscape phones (SE-sized) drop the guild chip: the Guild tile is a tap away.
-		if not (_phone_landscape and _frame.size.x < 800.0):
-			_put(_guild_button, _row1)
-		elif _guild_button.get_parent():
-			_guild_button.get_parent().remove_child(_guild_button)
+		_put(_guild_button, _row1)
 		_put(_credits_button, _row1)
 		_put(_reward_button, _row1)
 		_put(_share_button, _row1)
@@ -812,6 +942,14 @@ func _fill_banners() -> void:
 	_season_banner = holder
 	_banners.add_child(holder)
 	_banners.move_child(holder, 0)
+	_show_banners()
+
+
+## The banner strip only takes room (and a gap) when it shows something: above the chat, an empty
+## one would push it below the play card's top.
+func _show_banners() -> void:
+	_banners.visible = _banners.get_children().any(func(c: Node) -> bool:
+		return not c.is_queued_for_deletion() and (c as Control).visible)
 
 
 func _refresh_profile() -> void:
@@ -915,6 +1053,20 @@ func _paint_bell() -> void:
 		_bell_button.visible = ApiManager.is_logged_in()
 		_bell_badge.set_count(Social.notices_unread)
 		_bell_button.tooltip_text = "Notifications" + (" (%d new)" % Social.notices_unread if Social.notices_unread > 0 else "")
+
+
+## The menu row's Missions icon: how many finished missions wait to be claimed.
+func _paint_missions() -> void:
+	if not is_instance_valid(_missions_badge):
+		return
+	var count := 0
+	for period: String in ["daily", "weekly"]:
+		var board: Variant = Economy.missions.get(period)
+		if board is Dictionary:
+			for m: Variant in board.get("missions", []):
+				if m is Dictionary and m.get("completed", false) and not m.get("claimed", false):
+					count += 1
+	_missions_badge.set_count(count)
 
 
 func _paint_friends() -> void:

@@ -99,6 +99,7 @@ func _init() -> void:
 	well.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_well = well
 	_chat = ChatView.new()
+	_chat.dense = UiScale.is_phone()  # Small lines, so many messages fit (mobile games' chats).
 	well.add_child(_chat)
 	box.add_child(well)
 

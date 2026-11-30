@@ -86,7 +86,7 @@ func _render() -> void:
 		buttons.add_child(ProfileUi.small_button("Achievements & titles", "Secondary", func() -> void: ui.show_screen("achievements"), 42))
 	var waiting := _missions_waiting()
 	buttons.add_child(ProfileUi.small_button("Missions" + ("  (%d!)" % waiting if waiting > 0 else ""), "Success", _open_missions, 42))
-	buttons.add_child(ProfileUi.small_button("Share & earn XP", "Primary", func() -> void: ShareSheet.open(ui), 42))
+	buttons.add_child(ProfileUi.small_button("Share & earn", "Primary", func() -> void: ShareSheet.open(ui), 42))
 	who.add_child(buttons)
 	top.add_child(who)
 	_body.add_child(top)

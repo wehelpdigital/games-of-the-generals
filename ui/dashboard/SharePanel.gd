@@ -20,7 +20,7 @@ func _init() -> void:
 	head.add_child(glyph)
 	head.add_child(ProfileUi.eyebrow("Invite friends", AppTheme.PINK.darkened(0.25)))
 	head.add_child(AppTheme.spacer())
-	head.add_child(AppTheme.label("+XP once a day", "MutedLabel", 14))
+	head.add_child(AppTheme.label("+XP & credits daily", "MutedLabel", 14))
 	box.add_child(head)
 	var play := ProfileUi.play_button("Play a friend", "Send a link to your table", AppTheme.PINK,
 		func() -> void: QuickInviteSheet.start(_ui), 58, "users")

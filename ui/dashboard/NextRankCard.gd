@@ -99,5 +99,5 @@ func _task_row(task: Dictionary) -> Control:
 
 
 func _add_share() -> void:
-	var share := ProfileUi.colored_button("Share & earn XP", _accent2, Color.WHITE, func() -> void: ShareSheet.open(ui), 50)
+	var share := ProfileUi.colored_button("Share & earn", _accent2, Color.WHITE, func() -> void: ShareSheet.open(ui), 50)
 	_box.add_child(share)

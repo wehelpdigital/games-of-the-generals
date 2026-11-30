@@ -268,7 +268,7 @@ func _build_header() -> void:
 	_paint_bell()
 	_share_button = ProfileUi.colored_button("", AppTheme.PINK, Color.WHITE, func() -> void: ShareSheet.open(ui), 44)
 	_share_button.custom_minimum_size.x = 52
-	_share_button.tooltip_text = "Share & earn XP"
+	_share_button.tooltip_text = "Share & earn XP and credits"
 	var share := TileIcon.new("share", Vector2(26, 26))
 	ProfileUi.on_face(_share_button, share, 12, 12, 0.0)
 	_share_button.add_child(share)

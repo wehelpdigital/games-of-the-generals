@@ -84,7 +84,7 @@ static func web_share(text: String, on_done: Callable, link := URL) -> void:
 
 ## Coroutine: shares the brag line and the link to `platform` (a PLATFORMS key, or "other" for the
 ## device's own share sheet), says so for Copy link, and once it went out counts it for the level
-## tasks and the daily XP (a toast says how much). `sent` runs as soon as it went out (the share
+## tasks and the day's reward, XP and credits for the first share of the day (a toast says how much). `sent` runs as soon as it went out (the share
 ## dialog closes then). Resolves to whether it went out. `link` and `text` share something else (an
 ## invite to your table) instead of the game and the brag line.
 static func share_to(ui: UIRoot, platform: String, sent := Callable(), link := URL, text := "") -> bool:
@@ -107,7 +107,15 @@ static func share_to(ui: UIRoot, platform: String, sent := Callable(), link := U
 	var res: Dictionary = await Profile.record_share(platform)
 	if res.ok and ui:
 		var xp := int(res.data.get("xp_awarded", 0))
-		ui.toast("+%d XP for sharing!" % xp if xp > 0 else "Thanks for sharing!", AppTheme.MINT if xp > 0 else AppTheme.INK)
+		var credits := int(res.data.get("credits_awarded", 0))
+		var paid: Array[String] = []
+		if xp > 0:
+			paid.append("+%d XP" % xp)
+		if credits > 0:
+			paid.append("%s +%s" % [EconomyUi.COIN, ProfileUi.grouped(credits)])
+		ui.toast(("%s for sharing!" % "  ".join(paid)) if not paid.is_empty() else "Thanks for sharing!", AppTheme.MINT if not paid.is_empty() else AppTheme.INK)
+		if credits > 0:
+			Sfx.play(ui, "coins")
 	return true
 
 

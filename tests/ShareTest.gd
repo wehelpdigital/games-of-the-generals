@@ -38,7 +38,8 @@ func _ready() -> void:
 func _mock(method: int, path: String, body: Variant) -> Dictionary:
 	if path == "/api/tasks/share" and method == HTTPClient.METHOD_POST:
 		shares.append((body as Dictionary).get("platform"))
-		return {"ok": true, "status": 200, "data": {"xp_awarded": 25 if shares.size() == 1 else 0}, "error": ""}
+		return {"ok": true, "status": 200, "data": {"xp_awarded": 25 if shares.size() == 1 else 0,
+			"credits_awarded": 25 if shares.size() == 1 else 0}, "error": ""}
 	return {"ok": false, "status": 404, "data": {}, "error": "Not found (mock)."}
 
 
@@ -97,7 +98,8 @@ func _invite_card(ui: UIRoot) -> void:
 	copy.pressed.emit()
 	check(await wait_until(func() -> bool: return shares.size() == 1, 3.0), "Copy link counts as a share")
 	await frames(3)
-	check(shares == ["copy_link"] and _toast_has(ui, "Link copied") and _toast_has(ui, "+25 XP for sharing!"), "the link is copied and the daily XP is shown")
+	check(shares == ["copy_link"] and _toast_has(ui, "Link copied") and _toast_has(ui, "+25 XP") and _toast_has(ui, "+25 for sharing!"),
+		"the link is copied and the day's XP and credits are shown")
 
 
 func _find(ui: UIRoot, script_class: String) -> Control:
@@ -124,6 +126,7 @@ func _toast_has(ui: UIRoot, text: String) -> bool:
 		if (label as Label).text.contains(text):
 			return true
 	for node: Node in box.find_children("*", "RichTextLabel", true, false):
-		if (node as RichTextLabel).text.contains(text):
+		var rich := node as RichTextLabel
+		if rich.text.contains(text) or rich.get_parsed_text().contains(text):  # Coins are pictures in rich text.
 			return true
 	return false

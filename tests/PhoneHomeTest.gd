@@ -2,7 +2,7 @@ extends "res://tests/EconomyShots.gd"
 ## The home on a landscape phone: the top bar holds the name (off the photo's ring), the XP bar in
 ## the room after it, and the shortcuts and the cards as small icons (missions with a badge for
 ## rewards waiting, inviting friends, Boot Camp), each card opening a copy of itself in a dialog;
-## the season's offer with its pictures above play on the left, filling the column to the bottom,
+## the season's offer with a square film of its collection beside its badge, above play on the left, filling the column to the bottom,
 ## the global chat level with them on the right, its messages a line each; red badges whole past
 ## their icons' corners. Play buttons tuck their line under the title as far as their letters allow.
 ## No server needed:
@@ -96,8 +96,15 @@ func _ready() -> void:
 	check(season.is_visible_in_tree() and season.get_global_rect().end.y <= play.get_global_rect().position.y,
 		"the season's offer is above play")
 	check(season.get_global_rect().position.y >= header.get_global_rect().end.y, "under the top bar")
-	var pictures := season.get("_peek") as Control
-	check(pictures.is_visible_in_tree() and pictures.size.y >= home.get("PEEK_MIN"), "with pictures of what it offers (%d px)" % pictures.size.y)
+	var reel := season.get("_reel") as SeasonReel
+	check(reel.is_visible_in_tree() and reel.size.y >= home.get("PEEK_MIN") and absf(reel.size.x - reel.size.y) <= 1.0,
+		"with a film of its collection, a square (%dx%d)" % [reel.size.x, reel.size.y])
+	var offer_badge := season.get("_badge") as Control
+	check(reel.get_global_rect().position.x > offer_badge.get_global_rect().end.x and reel.get_global_rect().position.x - offer_badge.get_global_rect().end.x <= 24.0,
+		"beside the offer's badge")
+	var first := str((reel.get("_caption") as Label).text)
+	await get_tree().create_timer(SeasonReel.HOLD + 0.5).timeout
+	check(str((reel.get("_caption") as Label).text) != first and first != "", "which moves on to the next item (%s, then %s)" % [first, (reel.get("_caption") as Label).text])
 	var column := (home.get("_left_list") as Control).get_parent() as Control
 	check(absf(play.get_global_rect().end.y - column.get_global_rect().end.y) <= 8.0,
 		"play reaches the column's bottom: no gap (%d of %d)" % [play.get_global_rect().end.y, column.get_global_rect().end.y])

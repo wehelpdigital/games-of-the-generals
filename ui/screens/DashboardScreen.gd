@@ -18,8 +18,8 @@ const GUILD_ICON_GAP := 5.0  ## Between the guild button's shield and its words.
 const COLUMN_MAX := 680.0
 const SIDE_WIDTH := 310.0
 const MENU_GAP := 4  ## Between the top bar's shortcut icons on landscape phones.
-const PEEK_MIN := 56.0  ## Landscape phones: the season's pictures show when the column has this much to spare...
-const PEEK_MAX := 150.0  ## ...and grow to this; any height still left goes to the play buttons.
+const PEEK_MIN := 96.0  ## Landscape phones: the season's film (a square) is at least this big, or isn't shown.
+const FILM_WORDS_MIN := 200.0  ## Beside the film, the offer's name and button keep this much width.
 ## The cards from other modules the top bar's icons open in a dialog on landscape phones: [name,
 ## icon, colour (Cartoon Candy), colour (other themes), dialog width].
 const CARD_ICONS := {
@@ -419,8 +419,9 @@ func _fill_menu() -> void:
 
 
 ## Landscape phones: the season's offer and play fill the left column, top to bottom. The offer
-## shows its pictures as tall as the room allows (none when there's too little), and the play card
-## stretches over what's left, its buttons sharing it, so no gap is left under it.
+## shows its collection as a square film beside its badge, as big as the column has room for (none
+## when it's too short for the name and button beside it), and the play card stretches over what's
+## left, its buttons sharing it, so no gap is left under it.
 func _fill_column() -> void:
 	var scroll := _left_list.get_parent() as ScrollContainer
 	var phone := _phone_landscape and _wide.visible
@@ -429,17 +430,18 @@ func _fill_column() -> void:
 	for part: Node in _play_box.get_children():
 		if part is Button or part is BoxContainer and not part is HBoxContainer:  # The play buttons and Quick Match's row.
 			(part as Control).size_flags_vertical = Control.SIZE_EXPAND_FILL if phone else Control.SIZE_FILL
-	if not phone or scroll.size.y <= 0.0:
-		return
-	if not _season_card.visible:
+	if not phone or scroll.size.y <= 0.0 or not _season_card.visible:
 		return
 	_filling = true
 	var gap := float(_left_list.get_theme_constant("separation"))
-	var offer := _season_card.get_combined_minimum_size().y - _season_card.peek_room()
-	var play := _play_card.get_combined_minimum_size().y
-	var spare := scroll.size.y - play - offer - gap - 4.0
-	var picture := floorf(minf(spare - float((_season_card.get_child(0) as BoxContainer).get_theme_constant("separation")), PEEK_MAX))
-	_season_card.set_peek_height(picture if picture >= PEEK_MIN else 0.0)
+	var room := scroll.size.y - _play_card.get_combined_minimum_size().y - gap - 4.0  # The offer card's height.
+	var padding := _season_card.card_padding()
+	var side := floorf(room - padding.y)
+	# Across: the badge, the square, and the name and button keep at least their width.
+	var top_gap := float((_season_card.get_child(0).get_child(0) as BoxContainer).get_theme_constant("separation"))
+	var across := _season_card.size.x - padding.x - 68.0 - 2.0 * top_gap - FILM_WORDS_MIN
+	side = minf(side, floorf(across))
+	_season_card.set_film(side if side >= maxf(PEEK_MIN, _season_card.film_words_height()) else 0.0)
 	_filling = false
 
 

@@ -2,7 +2,8 @@ class_name SeasonOfferCard
 extends PanelContainer
 ## Home banner for the running season's shop offer (ServerConfig "season"): a badge in the
 ## season's colour, its name, how long it lasts, a strip of its items and a button into the shop's
-## Seasonal shelf. Sits above the global chat, as wide as it; on narrow cards the button drops
+## Seasonal shelf. On a landscape phone the collection plays as a little film instead (SeasonReel),
+## a square beside the badge as big as the home's column has room for, the button under the name. Sits above the global chat, as wide as it; on narrow cards the button drops
 ## under the pictures. Hidden when no season is live.
 
 const PEEK := 5  # Item pictures shown on the card.
@@ -27,7 +28,10 @@ var _count: Label
 var _button: Button
 var _compact := false
 var _peek_height := 72.0
-var _peek_set := false  # set_peek_height() decides the pictures, not set_compact().
+var _peek_set := false  # set_film() decides: the film (or nothing), never the strip.
+var _reel: SeasonReel
+var _words: VBoxContainer
+var _film_side := 0.0  # The film's square, 0 while it's off.
 
 
 func _init() -> void:
@@ -48,6 +52,7 @@ func _init() -> void:
 	_badge.add_child(_badge_icon)
 	_top.add_child(_badge)
 	var words := AppTheme.vbox(2)
+	_words = words
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_eyebrow = ProfileUi.eyebrow("Season offer")
@@ -60,6 +65,11 @@ func _init() -> void:
 	_top.add_child(words)
 	_peek = AppTheme.hbox(8)
 	box.add_child(_peek)
+	_reel = SeasonReel.new()
+	_reel.visible = false
+	_reel.tapped = _open_shop
+	_reel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_top.add_child(_reel)  # Beside the badge (set_film).
 	_foot = AppTheme.hbox(10)
 	_count = AppTheme.label("", "MutedLabel", 15)
 	_count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -105,7 +115,10 @@ func refresh() -> void:
 		picture.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		picture.tooltip_text = str(CosmeticCatalog.info(item[0], item[1]).get("name", item[1]))
 		_peek.add_child(picture)
-	_peek.visible = _peek.get_child_count() > 0 and _peek_wanted()
+	_peek.visible = _peek.get_child_count() > 0 and _peek_wanted() and not _peek_set
+	_reel.set_items(items)
+	if _peek_set:
+		set_film(_film_side)
 	_paint()
 	_reflow()
 
@@ -141,32 +154,63 @@ func _paint() -> void:
 func set_compact(compact: bool) -> void:
 	_compact = compact
 	_blurb.visible = not compact and _blurb.text != ""
-	_peek.visible = _peek.get_child_count() > 0 and _peek_wanted()
+	_peek.visible = _peek.get_child_count() > 0 and _peek_wanted() and not _peek_set
 	_reflow()
 
 
-## Landscape phones: the item pictures at `height`, the room the home's column has left (0: none).
-## The card stays compact otherwise (no blurb), and fills its column without a gap.
-func set_peek_height(height: float) -> void:
+## Landscape phones: the collection's film as a `side` square beside the badge, the name and the
+## button stacked beside it (0: no film, the card as one compact row). The home picks the side so
+## the card and play fill its column (DashboardScreen._fill_column).
+func set_film(side: float) -> void:
 	_peek_set = true
-	_peek_height = maxf(height, 0.0)
-	for picture: Control in _peek.get_children():
-		picture.custom_minimum_size.y = _peek_height
-	_peek.visible = _peek.get_child_count() > 0 and _peek_wanted()
+	_peek.visible = false
+	_film_side = maxf(side, 0.0)
+	var on := _film_side > 0.0 and _peek.get_child_count() > 0
+	_reel.visible = on
+	_reel.custom_minimum_size = Vector2(_film_side, _film_side) if on else Vector2.ZERO
+	_top.move_child(_reel, _badge.get_index() + 1)  # Right beside the badge.
+	var home: Control = _words if on else _top
+	if _button.get_parent() != home:
+		_button.reparent(home, false)
+	_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL if on else Control.SIZE_SHRINK_END  # Across to the card's edge.
+	if on:
+		_words.add_theme_constant_override("separation", 6)
+		_title.autowrap_mode = TextServer.AUTOWRAP_OFF
+		AppTheme.fit_label(_title, 18)  # One line beside the film: its height is known.
+	else:
+		_words.remove_theme_constant_override("separation")
+		_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_reflow()
 
 
-## The pictures: as set_peek_height() said, else when the card isn't compact.
+## How tall the name and the button stand stacked beside a film, and the card's own padding: the
+## least a film square can be (smaller and the card would outgrow its room).
+func film_words_height() -> float:
+	var height := 0.0
+	var parts := 0
+	for part: Control in [_eyebrow, _title, _button]:
+		if part.visible:
+			height += part.get_combined_minimum_size().y
+			parts += 1
+	return height + 6.0 * maxf(parts - 1, 0)
+
+
+func card_padding() -> Vector2:
+	var style := get_theme_stylebox("panel")
+	return style.get_minimum_size() if style else Vector2.ZERO
+
+
+## The pictures: none once set_film() decides (the film instead), else when the card isn't compact.
 func _peek_wanted() -> bool:
 	return _peek_height > 0.0 if _peek_set else not _compact
 
 
-## The pictures' strip with the gap above it (0 while hidden), for fitting the card to a column.
-func peek_room() -> float:
-	return _peek_height + float((get_child(0) as BoxContainer).get_theme_constant("separation")) if _peek.visible else 0.0
-
-
 ## Wide cards: the button beside the name. Narrow ones: under the pictures, full width.
 func _reflow() -> void:
+	if _peek_set and _film_side > 0.0:  # The film's layout (set_film).
+		_count.visible = false
+		_foot.visible = false
+		return
 	var narrow := size.x > 0.0 and size.x < NARROW
 	var home: Control = _foot if narrow else _top
 	if _button.get_parent() != home:

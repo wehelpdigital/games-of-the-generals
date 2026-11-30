@@ -844,6 +844,21 @@ static func _build(spec: Dictionary) -> Theme:
 			handle.set("content_margin_" + along_end, SCROLLBAR_HANDLE_MIN / 2)
 			theme.set_stylebox(state[0], type, handle)
 
+	# Switches (CheckButton, SwitchIcon): on is the theme's "yes" colour with the knob at the far end,
+	# off a grey track with it at the near end. Godot's own were drawn for dark editors (on was a
+	# white pill) and vanished on the light cards.
+	var on_colour: Color = spec["buttons"]["Success"][0]
+	for disabled: bool in [false, true]:
+		var fade := 0.45 if disabled else 1.0
+		var on_track := shape_box(spec, Color(on_colour, fade), 999, 2, Color(on_colour.darkened(0.3), fade))
+		var off_track := shape_box(spec, Color(c["ink"], 0.16 * fade), 999, 2, Color(c["ink"], 0.4 * fade))
+		var knob := shape_box(spec, Color(Color.WHITE, fade), 999, 2, Color(c["ink"], 0.5 * fade))
+		var suffix := "_disabled" if disabled else ""
+		theme.set_icon("checked" + suffix, "CheckButton", SwitchIcon.make(on_track, knob, true))
+		theme.set_icon("unchecked" + suffix, "CheckButton", SwitchIcon.make(off_track, knob, false))
+		theme.set_icon("checked" + suffix + "_mirrored", "CheckButton", SwitchIcon.make(on_track, knob, false))
+		theme.set_icon("unchecked" + suffix + "_mirrored", "CheckButton", SwitchIcon.make(off_track, knob, true))
+
 	var input := shape_box(spec, c["surface"], shape["field_radius"], shape["field_border"], shape.get("field_line", c["line"]))
 	input.content_margin_left = 16
 	input.content_margin_right = 16

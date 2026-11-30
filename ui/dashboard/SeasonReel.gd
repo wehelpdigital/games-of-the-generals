@@ -2,14 +2,13 @@ class_name SeasonReel
 extends Control
 ## The season's collection as a little film (SeasonOfferCard, on a landscape phone's home): a square
 ## beside the offer's badge, one item at a time across it, its clip playing (animated items: auras,
-## trails, taunts...) or its picture drifting slowly closer (arenas, boards...), fading into the next
-## every few seconds, its name over a shade along the bottom and how far through the collection in
+## trails, taunts...) or its picture held still (arenas, boards...: a drift closer made the square
+## seem to pulse at every change), fading into the next every few seconds, its name over a shade along the bottom and how far through the collection in
 ## the corner. As big as the home's column has room for, in a frame with the theme's corners; a tap
 ## opens the collection in the shop.
 
 const HOLD := 3.6  ## Seconds an item shows.
 const FADE := 0.7  ## Seconds one item takes to fade into the next.
-const DRIFT := 1.1  ## How much closer a still comes while it shows.
 const RADIUS := 14
 
 var tapped: Callable  ## What a tap does (the card's "Shop the collection").
@@ -140,9 +139,6 @@ func _next() -> void:
 		fade.tween_property(view, "modulate:a", 1.0, FADE)
 		var old: Control = _views.pop_front()
 		fade.tween_callback(old.queue_free)
-	if not ShopThumbs.is_clip(str(item[0])):  # Stills drift closer; clips play.
-		var drift := view.create_tween()
-		drift.tween_property(view, "scale", Vector2.ONE * DRIFT, HOLD + FADE).from(Vector2.ONE)
 	var info := CosmeticCatalog.info(item[0], item[1])
 	_caption.text = str(info.get("name", item[1]))
 	tooltip_text = "%s  ·  %s" % [_caption.text, _kind(str(item[0]))]

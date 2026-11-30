@@ -294,7 +294,7 @@ func _layout() -> void:
 		_cats_compact = compact
 		_build_categories()
 	_rail_scroll.visible = not _portrait
-	_rail_scroll.custom_minimum_size.x = RAIL_WIDTH_COMPACT if compact else RAIL_WIDTH
+	_rail_scroll.custom_minimum_size.x = (RAIL_WIDTH_COMPACT if compact else RAIL_WIDTH) + _bar_room() - 14.0  # The tabs keep their width beside the bar.
 	_rail.add_theme_constant_override("separation", 4 if compact else 6)
 	_tab_scroll.visible = _portrait and not _folded
 	_heading.add_theme_font_size_override("font_size", 22 if short else 26)
@@ -349,9 +349,14 @@ func _layout() -> void:
 	_place_try_bar()  # And the camera's room for the board (_apply_room).
 
 
+## What a scroll bar takes from the width beside it (AppTheme's, and a little air).
+static func _bar_room() -> float:
+	return AppTheme.SCROLLBAR_THICKNESS + 6.0
+
+
 ## Cards fill the locker's width: two across in the side panel and a phone's sheet, more when wide.
 func _fit_tiles() -> void:
-	var inner := _items_scroll.size.x - 14.0 - ITEM_ROOM * 2.0  # Room for the scroll bar and the margin.
+	var inner := _items_scroll.size.x - _bar_room() - ITEM_ROOM * 2.0  # Room for the scroll bar and the margin.
 	if inner <= 0.0:
 		return
 	var least := CARD_MIN_COMPACT if _cats_compact else CARD_MIN
@@ -680,7 +685,7 @@ func _flag_flow(slugs: Array) -> HFlowContainer:
 ## panel or a phone's sheet, two across when the locker is wide. A tap throws it on the board.
 func _taunt_list(slugs: Array) -> GridContainer:
 	var grid := GridContainer.new()
-	var inner := _items_scroll.size.x - 14.0 - ITEM_ROOM * 2.0
+	var inner := _items_scroll.size.x - _bar_room() - ITEM_ROOM * 2.0
 	grid.columns = 2 if inner >= 560.0 else 1
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)

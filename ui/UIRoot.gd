@@ -88,8 +88,10 @@ func _ready() -> void:
 	_toast_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_toast_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_toast_box.alignment = BoxContainer.ALIGNMENT_END
+	_toast_box.z_index = 12  # Over pages (5) and dialogs (10): a toast says what just happened.
 	_root.add_child(_toast_box)
 	_cut_in = ClashCutIn.new()
+	_cut_in.z_index = 12
 	_root.add_child(_cut_in)  # Last, so battle clips draw over dialogs too.
 	SafeArea.bleed(_cut_in)  # Full screen, like the board it plays over.
 	if OS.has_feature("mobile"):  # The cutout changes sides when the phone turns over: keep looking.
@@ -264,7 +266,7 @@ func toast(text: String, color := AppTheme.INK) -> void:
 
 
 ## Every control as it's added: tooltips get fitted to the screen before they can show (Godot draws
-## them on one line, so long ones ran off a phone), and on touch screens scroll bars are hidden.
+## them on one line, so long ones ran off a phone), and on touch screens sideways scroll bars are hidden.
 func _on_node_added(node: Node) -> void:
 	if node is Control and not node.mouse_entered.is_connected(_fit_tooltip):
 		node.mouse_entered.connect(_fit_tooltip.bind(node))
@@ -274,13 +276,13 @@ func _on_node_added(node: Node) -> void:
 		_hide_scrollbars.call_deferred(node)  # Deferred: after its builder set the modes.
 
 
-## Touch screens scroll by dragging the content (with a glide), so the bars are hidden there.
+## Touch screens scroll by dragging the content (with a glide). The up-and-down bar stays, in the
+## theme's colours (AppTheme), to show a window scrolls and how far; sideways rows (chips, tabs)
+## hide theirs.
 func _hide_scrollbars(node: Variant) -> void:
 	if not is_instance_valid(node):
 		return  # Freed before this deferred call (untyped: a typed argument errors on a freed object).
 	var scroll := node as ScrollContainer
-	if scroll.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED:
-		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	if scroll.horizontal_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED:
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 

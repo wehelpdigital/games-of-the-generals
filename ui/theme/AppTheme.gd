@@ -61,6 +61,9 @@ static func get_theme() -> Theme:
 	return _theme
 
 
+const SCROLLBAR_THICKNESS := 16  ## A scroll bar's width (UI px): seen on a phone, grabbed with a mouse.
+const SCROLLBAR_HANDLE_MIN := 40  ## Its handle's shortest length (UI px), however long the page.
+
 ## Phones' small text is up to this many pixels bigger than the sizes screens ask for: their UI is
 ## drawn small (UiScale) so the layout fits, and the text gets back some size to read easily. The
 ## full boost up to BOOST_FULL_UNTIL px, less above, none from BOOST_NONE_FROM (headings and banners
@@ -818,6 +821,29 @@ static func _build(spec: Dictionary) -> Theme:
 	theme.set_font_size("font_size", "MutedLabel", 18 + text_boost_for(18))
 	theme.set_color("font_color", "MutedLabel", c["muted"])
 
+	# Scroll bars, on the side of whatever scrolls: a soft track, and a handle in the theme's main
+	# colour, corner style and outline, thick enough to see on a phone (and to drag with a mouse).
+	var handle_colour: Color = spec["buttons"]["Primary"][0]
+	var thick := SCROLLBAR_THICKNESS / 2
+	for type: String in ["VScrollBar", "HScrollBar"]:
+		var across := "left" if type == "VScrollBar" else "top"
+		var across_end := "right" if type == "VScrollBar" else "bottom"
+		var along := "top" if type == "VScrollBar" else "left"
+		var along_end := "bottom" if type == "VScrollBar" else "right"
+		var track := shape_box(spec, Color(c["ink"], 0.1), thick, 0, c["line"])
+		track.set("content_margin_" + across, thick)
+		track.set("content_margin_" + across_end, thick)
+		theme.set_stylebox("scroll", type, track)
+		theme.set_stylebox("scroll_focus", type, track)
+		for state: Array in [["grabber", handle_colour], ["grabber_highlight", handle_colour.lightened(0.15)],
+				["grabber_pressed", handle_colour.darkened(0.12)]]:
+			var handle := shape_box(spec, state[1], thick, mini(2, int(shape["row_border"])), c["line"])
+			handle.set("content_margin_" + across, thick)
+			handle.set("content_margin_" + across_end, thick)
+			handle.set("content_margin_" + along, SCROLLBAR_HANDLE_MIN / 2)  # A handle, not a stub, on long pages.
+			handle.set("content_margin_" + along_end, SCROLLBAR_HANDLE_MIN / 2)
+			theme.set_stylebox(state[0], type, handle)
+
 	var input := shape_box(spec, c["surface"], shape["field_radius"], shape["field_border"], shape.get("field_line", c["line"]))
 	input.content_margin_left = 16
 	input.content_margin_right = 16
@@ -832,16 +858,6 @@ static func _build(spec: Dictionary) -> Theme:
 	theme.set_color("font_placeholder_color", "LineEdit", c["muted"])
 	theme.set_color("caret_color", "LineEdit", c["focus"])
 	theme.set_color("selection_color", "LineEdit", Color(c["focus"], 0.3))
-
-	var square := shape.get("pixel", false) as bool
-	var scroll_grab := shape_box(spec, Color(c["ink"], 0.5), 0 if square else 8, 0, c["ink"])
-	scroll_grab.set_content_margin_all(4)
-	theme.set_stylebox("grabber", "VScrollBar", scroll_grab)
-	theme.set_stylebox("grabber_highlight", "VScrollBar", scroll_grab)
-	theme.set_stylebox("grabber_pressed", "VScrollBar", scroll_grab)
-	var scroll_bg := shape_box(spec, Color(c["ink"], 0.08), 0 if square else 8, 0, c["ink"])
-	scroll_bg.set_content_margin_all(4)
-	theme.set_stylebox("scroll", "VScrollBar", scroll_bg)
 
 	# Tooltips: a dark card with light text (Label's ink colour would vanish on them).
 	var tip := shape_box(spec, c["ink"], shape["tip_radius"], 3, c["paper"])

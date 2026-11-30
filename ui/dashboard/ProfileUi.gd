@@ -489,6 +489,7 @@ static func select_tab(buttons: Dictionary, key: String) -> void:
 ## Returns {frame, card, head, title, body, scroll}; call fit_page() from the screen's layout.
 static func page(owner: Control, title: String, back: Callable, max_width := 780.0) -> Dictionary:
 	owner.set_meta("modal_page", true)  # UIRoot.show_screen: over the screen below, not instead of it.
+	owner.z_index = 5  # Over the screen below's raised bits (unread badges draw at z 2); dialogs are at 10.
 	var shade := ColorRect.new()
 	shade.color = Color(AppTheme.INK, 0.45)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)

@@ -80,6 +80,7 @@ func _init(powerup_id := "", width := 180.0, down := false) -> void:
 	face = Control.new()
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	face.set_meta("opaque_face", true)  # TextAudit: in a cascade, the cards after it hide its rules text.
 	add_child(face)
 	face.draw.connect(_draw_face)
 	_name = _label(AppTheme.heading_font(), AppTheme.INK)

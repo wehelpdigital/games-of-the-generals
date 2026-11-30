@@ -15,7 +15,8 @@ extends RefCounted
 ## scrolling to reach (past the visible part of a scroll box, or off the screen) when it isn't one
 ## of a list's or grid's items (lists scroll; their actions shouldn't).
 ## Only what's on top counts: anything drawn before the last full-screen shade or backdrop (a
-## dialog's dim layer) is ignored, and so is anything an opaque panel drawn later covers.
+## dialog's dim layer) is ignored, and so is anything an opaque panel drawn later covers (or a face
+## drawn in code that says it's opaque, with the meta "opaque_face": PowerupCard's, in a cascade).
 ##   var problems: Array[String] = TextAudit.check(get_tree().root)
 
 const TOLERANCE := 2.0  ## Pixels of ink allowed past a rect (glyph textures carry a pixel of padding).
@@ -37,6 +38,9 @@ static func check(root: Node) -> Array[String]:
 	var floor_key: Array = []  # The last full-screen shade or backdrop: what's drawn before it is hidden.
 	var covers: Array[Control] = []
 	for c in nodes:
+		if c.get_meta("opaque_face", false) and _alpha(c) >= 0.85:
+			covers.append(c)  # A card drawn in code: what it lies over is hidden.
+			continue
 		var fill := _fill_alpha(c)
 		if fill <= 0.0:
 			continue

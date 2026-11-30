@@ -1,8 +1,8 @@
 class_name TauntTile
 extends RefCounted
 ## A taunt to pick, as a button: its picture (the shop's little clip, ThumbView: it loads from the
-## website and shows the taunt's colours until then), its name and, but on phones, a line of what it
-## does (trimmed to fit; the whole line on hover). Taunt pickers (the match's Taunt menu) lay these out in a grid.
+## website and shows the taunt's colours until then), its name and, but on phones, what it does
+## (wrapped: the tile grows to show all of it). Taunt pickers (the match's Taunt menu) lay these out in a grid.
 ##
 ##     grid.add_child(TauntTile.make("cream_pie", _throw.bind("cream_pie")))
 
@@ -33,7 +33,7 @@ static func make(slug: String, action: Callable, picture := PICTURE) -> Button:
 	words.add_child(name_label)
 	if desc != "" and not UiScale.is_phone():  # Phones: no room for a readable line (the name says it).
 		var line := AppTheme.label(desc, "MutedLabel", 13)
-		line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # ProfileUi.on_face grows the tile to fit.
 		words.add_child(line)
 	row.add_child(words)
 	b.custom_minimum_size.x = picture * 2.0 + 120.0  # Room for a few words beside the picture.

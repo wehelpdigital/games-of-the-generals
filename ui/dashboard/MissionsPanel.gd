@@ -96,10 +96,10 @@ func _row(mission: Dictionary, rerolls: int) -> PanelContainer:
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var title := AppTheme.label(str(mission.get("title", "")), "", 16)
 	title.add_theme_font_override("font", AppTheme.heading_font())
-	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	AppTheme.fit_label(title, 13)  # A long title steps down before it ends in "...".
 	text.add_child(title)
 	var desc := AppTheme.label(str(mission.get("desc", "")), "MutedLabel", 13)
-	desc.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # The whole task, on two lines in a narrow column.
 	row.tooltip_text = str(mission.get("desc", ""))
 	text.add_child(desc)
 	var target := maxi(1, int(mission.get("target", 1)))

@@ -51,7 +51,7 @@ func _ready() -> void:
 	_mark_all = ProfileUi.small_button("Mark all read", "Ghost", _mark_all_read, 42)
 	if not narrow:
 		head.add_child(_mark_all)
-	head.add_child(ProfileUi.small_button("Close", "Ghost", _close, 42))
+	head.add_child(ProfileUi.close_x(_close, 42))
 	box.add_child(head)
 	if narrow:  # Phones: the title keeps its room; Mark all read gets a row of its own.
 		_mark_all.size_flags_horizontal = Control.SIZE_SHRINK_END

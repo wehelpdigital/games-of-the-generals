@@ -128,11 +128,15 @@ func _pick_friend() -> void:
 	var card := AppTheme.card()
 	var box := AppTheme.vbox(12)
 	card.add_child(box)
-	box.add_child(ProfileUi.heading("Invite a friend", 28))
+	var head := AppTheme.hbox(8)
+	var title := ProfileUi.heading("Invite a friend", 28)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	head.add_child(ProfileUi.close_x(ui.close_dialog, 40))
+	box.add_child(head)
 	var list := AppTheme.vbox(8)
 	list.add_child(ProfileUi.note("Loading your friends…", 16))
-	box.add_child(AppTheme.dialog_body(list, 120.0, 300.0))  # Scrolls within the screen; Close stays below.
-	box.add_child(PlayerCardSheet._wide("Close", "Ghost", ui.close_dialog, 48))
+	box.add_child(AppTheme.dialog_body(list, 120.0, 300.0))  # Scrolls within the screen.
 	ProfileUi.overlay(ui, card, 480)
 	await Social.load_friends()
 	if not list.is_inside_tree():

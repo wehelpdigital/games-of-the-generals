@@ -12,6 +12,10 @@ const LEFT_WIDTH := 372.0
 const WIDE_MIN := 1100.0  ## Below this width the dashboard is one scrolling column.
 const HEADER_BUTTON := 46.0  ## Header buttons' height, lip included (desktops).
 const HEADER_BUTTON_COMPACT := 40.0  ## On phones and in the one-column layout.
+const HEADER_BUTTON_PHONE := 48.0  ## Landscape phones: the top bar's icons, the home's shortcuts among them.
+const HEADER_ICON_PHONE := 26.0
+## Shortcuts that live in the profile on a landscape phone, not in the top bar.
+const IN_PROFILE := ["ranks", "achievements"]
 const HEADER_ICON := 24.0  ## The icon on a header icon button (desktops); the rest of the face is padding.
 const HEADER_ICON_COMPACT := 20.0
 const GUILD_ICON_GAP := 5.0  ## Between the guild button's shield and its words.
@@ -23,9 +27,8 @@ const FILM_WORDS_MIN := 200.0  ## Beside the film, the offer's name and button k
 ## The cards from other modules the top bar's icons open in a dialog on landscape phones: [name,
 ## icon, colour (Cartoon Candy), colour (other themes), dialog width].
 const CARD_ICONS := {
-	"res://ui/dashboard/MissionsPanel.gd": ["Missions", "check", "mint", "success", 540.0],
 	"res://ui/dashboard/SharePanel.gd": ["Invite", "share", "pink", "accent", 520.0],
-}
+}  # Missions: in the profile (the photo's badge counts rewards waiting).
 ## Registry panels the home keeps as icons instead: the daily reward is the gift in the top bar,
 ## the powerup hand is the Powerups tile.
 const HIDDEN_PANELS := ["res://ui/dashboard/DailyRewardBanner.gd", "res://ui/dashboard/PowerupLoadoutCard.gd"]
@@ -76,7 +79,7 @@ var _side_box: VBoxContainer
 var _panels: Array[Control] = []
 var _boot_camp: Control  # The Boot Camp strip: under the tiles, not with the other banners.
 var _menu: HBoxContainer  # Landscape phones: the shortcuts and cards as icons in the top bar.
-var _missions_badge: UnreadBadge  # On the top bar's Missions icon: rewards waiting to be claimed.
+var _missions_badge: UnreadBadge  # On the photo: missions' rewards waiting to be claimed (in the profile).
 var _filling := false  # _fill_column() at work (its own changes don't call it again).
 var _phone_landscape := false  # Phones play in landscape: two columns, everything a swipe away.
 var _fit_header_queued := false
@@ -200,6 +203,8 @@ func _build_header() -> void:
 	_avatar = AvatarView.new(60)
 	_avatar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_avatar_button.add_child(_avatar)
+	_missions_badge = UnreadBadge.new()
+	_avatar_button.add_child(_missions_badge)
 
 	_names = AppTheme.vbox(0)
 	_names.custom_minimum_size.x = 190
@@ -396,8 +401,9 @@ func _fill_menu() -> void:
 		return
 	ProfileUi.clear(_menu)
 	_friends_badge = null
-	_missions_badge = null
 	for spec: Array in _tile_specs():
+		if spec[4] in IN_PROFILE:
+			continue
 		var icon := _menu_icon(spec[0], spec[1], spec[2], spec[3])
 		if spec[4] == "friends":
 			_friends_badge = UnreadBadge.new()
@@ -408,10 +414,7 @@ func _fill_menu() -> void:
 		var spec: Array = CARD_ICONS.get((panel.get_script() as Script).resource_path, [])
 		if spec.is_empty() or not panel.visible:  # Missions: hidden until you log in.
 			continue
-		var icon := _menu_icon(spec[0], spec[1], colours[spec[2] if candy else spec[3]], _open_card.bind(panel.get_script(), spec[4]))
-		if spec[0] == "Missions":
-			_missions_badge = UnreadBadge.new()
-			icon.add_child(_missions_badge)
+		_menu_icon(spec[0], spec[1], colours[spec[2] if candy else spec[3]], _open_card.bind(panel.get_script(), spec[4]))
 	if _boot_camp and _boot_camp.visible:
 		_menu_icon("Boot Camp", "topper", AppTheme.MINT if candy else AppTheme.SUCCESS, _open_card.bind(_boot_camp.get_script(), 480.0))
 	_paint_friends()
@@ -448,10 +451,10 @@ func _fill_column() -> void:
 ## A shortcut in the top bar: a square in the tile's colour with its icon, shaped like the bar's
 ## other icon buttons (_shape_header_buttons).
 func _menu_icon(title: String, glyph: String, colour: Color, action: Callable) -> Button:
-	var b := ProfileUi.colored_button("", colour, Color.WHITE, action, HEADER_BUTTON_COMPACT)
+	var b := ProfileUi.colored_button("", colour, Color.WHITE, action, HEADER_BUTTON_PHONE)
 	b.tooltip_text = title
-	b.add_child(TileIcon.new(glyph, Vector2(HEADER_ICON_COMPACT, HEADER_ICON_COMPACT)))
-	_shape_icon_button(b, HEADER_BUTTON_COMPACT, HEADER_ICON_COMPACT)
+	b.add_child(TileIcon.new(glyph, Vector2(HEADER_ICON_PHONE, HEADER_ICON_PHONE)))
+	_shape_icon_button(b, HEADER_BUTTON_PHONE, HEADER_ICON_PHONE)
 	_menu.add_child(b)
 	return b
 
@@ -459,26 +462,7 @@ func _menu_icon(title: String, glyph: String, colour: Color, action: Callable) -
 ## A home card in a dialog (landscape phones show the cards as icons in the top bar): a fresh copy
 ## of it, as the dialog frees what it shows when it closes.
 func _open_card(script: Script, width: float) -> void:
-	var card: Control = script.new()
-	if card.has_method("setup"):
-		card.call("setup", self)
-	if card.has_method("set_colors"):
-		card.call("set_colors", _theme)
-	var sheet := AppTheme.vbox(10)
-	sheet.add_child(card)
-	var close := ProfileUi.colored_button("Close", AppTheme.PAPER, AppTheme.INK, ui.close_dialog, 46)
-	close.add_theme_font_size_override("font_size", 18)
-	close.custom_minimum_size.x = 160
-	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	sheet.add_child(close)
-	ProfileUi.overlay(ui, sheet, width)  # The cards fill themselves in setup(), from what the home has.
-	# Boot Camp's x hides it for good: the dialog goes, and so does its icon.
-	card.visibility_changed.connect(func() -> void:
-		if not card.visible and card.is_inside_tree():
-			ui.close_dialog()
-			if _boot_camp and _boot_camp.has_method("refresh"):
-				_boot_camp.call("refresh")
-			_fill_menu())
+	ProfileUi.card_dialog(ui, script, self, width, _theme)  # The cards fill themselves in setup(), from what the home has.
 
 
 ## Seven or more tiles go four wide on wide screens so the column stays short.
@@ -862,8 +846,8 @@ func _queue_fit_header() -> void:
 ## the buttons' faces rather than with their lips.
 func _shape_header_buttons() -> void:
 	var compact := _portrait or _phone_landscape
-	var height := HEADER_BUTTON_COMPACT if compact else HEADER_BUTTON
-	var icon := HEADER_ICON_COMPACT if compact else HEADER_ICON
+	var height := HEADER_BUTTON_PHONE if _phone_landscape else (HEADER_BUTTON_COMPACT if compact else HEADER_BUTTON)
+	var icon := HEADER_ICON_PHONE if _phone_landscape else (HEADER_ICON_COMPACT if compact else HEADER_ICON)
 	var lip := 0.0
 	for b: Button in [_share_button, _bell_button, _settings_button, _logout_button, _reward_button]:
 		lip = _shape_icon_button(b, height, icon)

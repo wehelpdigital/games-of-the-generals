@@ -10,7 +10,7 @@ extends Control
 ## a jeepney in the Filipino themes...); every other name falls back to the base glyph.
 ##
 ## Names: cart, bolt, trophy, shield, person, ranks, share, logout, swords, users, robot, globe,
-## pin, camera, lock, check, crown, star, gear, board, center, gift, chat, expand, contract, and one per cosmetic
+## pin, camera, lock, check, crown, star, gear, board, center, gift, chat, expand, contract, close, and one per cosmetic
 ## category (category_icon()).
 
 const GRID := 16  ## Cells across in the pixel style.
@@ -22,7 +22,7 @@ const PLATE_INNER := {"circle": [0.72, Vector2(0.5, 0.5)], "ring": [0.68, Vector
 ## Every glyph this draws: the base set, the shop categories' and the icon families' versions.
 const GLYPHS := ["cart", "bolt", "trophy", "shield", "person", "ranks", "share", "gear", "logout", "swords", "users",
 	"robot", "globe", "pin", "camera", "lock", "check", "crown", "star", "center", "board", "gift", "chat", "alert", "megaphone",
-	"expand", "contract",
+	"expand", "contract", "close",
 	"arena", "territory", "chip", "shape", "icons", "aura", "glow", "trail", "kill", "clip", "ambience", "topper", "taunt",
 	"move", "entrance", "finale", "ui_theme", "decor", "crate", "rocket", "planet", "satellite", "sack", "stocking", "candy_gear", "bell", "cauldron", "bats", "pumpkin",
 	"witch_hat", "jeepney", "sari_sari", "banderitas", "hearts", "heart_bag", "cute_trophy", "cute_star", "basket", "pie",
@@ -190,6 +190,9 @@ func _glyph(glyph: String) -> void:
 					[Vector2(0.02, 0.5), Vector2(0.2, 0.5)], [Vector2(0.8, 0.5), Vector2(0.98, 0.5)]]:
 				_line(tick, 1.4)
 			_disc(Vector2(0.5, 0.5), 0.11, "blue")
+		"close":  # Close a window: an X.
+			_line([Vector2(0.2, 0.2), Vector2(0.8, 0.8)], 2.4)
+			_line([Vector2(0.8, 0.2), Vector2(0.2, 0.8)], 2.4)
 		"expand", "contract":  # Make a window bigger (arrows out to the corners) or smaller (arrows in).
 			var out := glyph == "expand"
 			for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:

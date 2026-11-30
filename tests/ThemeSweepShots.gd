@@ -3,7 +3,7 @@ extends "res://tests/ModalShots.gd"
 ## for checking that each theme's fonts fit (landscape phones above all): the title, login with
 ## Continue with Google, home (with a season on) and its cards in their dialogs (missions, invite
 ## friends, Boot Camp: a landscape phone's top bar icons open them), the daily reward, Play vs AI and its options, the shop's grid and an
-## item sheet, My Board (and its locker filling the screen), Settings, the match HUD in setup (online with its clock: arranging, the last
+## item sheet, My Board (and its locker filling the screen), Settings, Powerups and the profile (pages: dialogs over the home), the match HUD in setup (online with its clock: arranging, the last
 ## seconds, ready and waiting) and in play (powerup hand), the taunt menu, a confirm dialog and game
 ## over. Needs a real renderer:
 ##   godot --path . --rendering-driver opengl3 --resolution 844x390 res://tests/ThemeSweepShots.tscn -- --out=<dir> --device=phone_landscape
@@ -140,6 +140,15 @@ func _sweep(ui: UIRoot) -> void:
 	if _wanted("10_settings"):
 		ui.show_screen("settings", {"back": "dashboard"})
 		await _snap("10_settings", 0.9)
+	# Pages open as dialogs over the home (ProfileUi.page): Powerups, and the profile with the
+	# levels, missions and achievements a landscape phone's top bar leaves to it.
+	for page: Array in [["10b_powerups", "powerups"], ["10c_profile", "profile"]]:
+		if _wanted(page[0]) and ui.has_screen(page[1]):
+			ui.show_screen("dashboard")
+			await frames(3)
+			ui.close_dialog()
+			ui.show_screen(page[1])
+			await _snap(page[0], 1.0)
 	if _only == "" or _only.begins_with("1"):
 		await _match(ui)
 

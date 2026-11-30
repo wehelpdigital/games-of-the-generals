@@ -74,7 +74,6 @@ func _init() -> void:
 func _load() -> void:
 	_render_head()
 	_box.add_child(ProfileUi.note("Loading…", 16))
-	_foot.add_child(_close_button())
 	if not ApiManager.is_logged_in():
 		_relation = "guest"
 	elif int(user.get("id", 0)) == int(ApiManager.user.get("id", -1)):
@@ -107,8 +106,13 @@ func _render_head(compact := false) -> void:
 		if user.get("rank_tier") != null:
 			words.add_child(AppTheme.label(PlayerRanks.name_of(user["rank_tier"]), "MutedLabel", 15))
 		line.add_child(words)
+		line.add_child(ProfileUi.close_x(ui.close_dialog, 40))
 		_top.add_child(line)
 		return
+	var corner := AppTheme.hbox(0)  # The X in the top-right corner, over the photo's row.
+	corner.add_child(AppTheme.spacer())
+	corner.add_child(ProfileUi.close_x(ui.close_dialog, 40))
+	_top.add_child(corner)
 	var head := AppTheme.vbox(6)
 	head.alignment = BoxContainer.ALIGNMENT_CENTER
 	var avatar := AvatarView.new(88)
@@ -200,7 +204,6 @@ func _render_main() -> void:
 			safety.add_child(_wide("Block", "Ghost", _render_block, 44, 16))
 		safety.add_child(_wide("Report", "Ghost", _render_report, 44, 16))
 		_box.add_child(safety)
-	_foot.add_child(_close_button())
 
 
 func _confirm_remove() -> void:
@@ -270,7 +273,6 @@ func _send_report(note: String) -> void:
 	_box.add_child(ProfileUi.wrap("Our team will review your report. If they're bothering you, you can block them too.", 16, AppTheme.MUTED))
 	if _relation != "blocked":
 		_box.add_child(_wide("Block %s" % str(user.get("username", "them")), "Danger", _render_block, 50))
-	_foot.add_child(_close_button())
 
 
 ## Runs a Social call, toasts `done` on success and re-reads the relation.
@@ -294,10 +296,6 @@ func _status_pill(text: String, color: Color) -> Control:
 	var pill := AppTheme.pill(text, color, Color.WHITE, 15)
 	pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	return pill
-
-
-func _close_button() -> Button:
-	return _wide("Close", "Ghost", func() -> void: ui.close_dialog(), 48)
 
 
 static func _wide(text: String, kind: String, action: Callable, height := 50.0, font := 19) -> Button:

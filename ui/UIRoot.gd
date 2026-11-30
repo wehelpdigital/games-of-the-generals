@@ -32,6 +32,9 @@ static var current: UIRoot  ## The running UI root, for widgets built by static 
 
 var game: Game3D
 var current_name := ""
+## The full screen a page dialog (ProfileUi.page: Powerups, Friends, Settings...) was opened over:
+## it stays in view under the page's shade, and closing the page goes back to it as it was.
+var under_name := ""
 
 var tap_loader: TapLoader  ## Shows a tapped button is being worked on, before its action runs.
 var _root: Control
@@ -142,15 +145,34 @@ func _offer_web_update() -> void:
 func show_screen(screen_name: String, args := {}) -> void:
 	close_dialog()
 	_drop_still()  # Now, not deferred: the screens below decide whether the board shows.
-	if current_name != "" and _screens.has(current_name):
+	if _stale.has(screen_name) and not (screen_name == "hud" and GameSession.has_match()) and screen_name != under_name:
+		_rebuild_screen(screen_name)
+	var page := (_screens[screen_name] as Screen).has_meta("modal_page")
+	var back_under := screen_name == under_name and current_name != screen_name
+	if current_name != "" and _screens.has(current_name) and current_name != screen_name:
 		var old: Screen = _screens[current_name]
-		old.close()
-		old.visible = false
+		if page and not old.has_meta("modal_page"):
+			under_name = current_name  # A page over a full screen: that one stays as it is, in view.
+		else:
+			old.close()
+			old.visible = false
+			if not page and under_name != "" and under_name != screen_name:  # Off to another full screen.
+				var base: Screen = _screens[under_name]
+				base.close()
+				base.visible = false
+	if not page:
+		under_name = ""
 	current_name = screen_name
 	_args[screen_name] = args
-	if _stale.has(screen_name) and not (screen_name == "hud" and GameSession.has_match()):
-		_rebuild_screen(screen_name)
+	if back_under:  # Closing a page: the screen under it never left.
+		screen_changed.emit(screen_name)
+		return
 	var screen: Screen = _screens[screen_name]
+	if page:  # Over every other screen.
+		var top := 0
+		for other: Screen in _screens.values():
+			top = maxi(top, other.get_index())
+		_root.move_child(screen, top)
 	screen.visible = true
 	screen.open(args)
 	screen_changed.emit(screen_name)

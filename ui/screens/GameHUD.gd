@@ -1123,7 +1123,7 @@ func _open_taunt_sheet() -> void:
 	var title := AppTheme.label("Taunts", "HeadingLabel", 26)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
-	head.add_child(AppTheme.button("Close", "Ghost", ui.close_dialog, 40))
+	head.add_child(ProfileUi.close_x(ui.close_dialog, 40))
 	box.add_child(head)
 	var wide := SafeArea.size(self).x >= 640.0
 	box.add_child(AppTheme.dialog_body(_taunt_grid(2 if wide else 1)))

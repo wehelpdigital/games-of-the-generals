@@ -1,14 +1,15 @@
 extends "res://tests/EconomyShots.gd"
 ## The home on a landscape phone: the top bar holds the name (off the photo's ring), the XP bar in
-## the room after it, and the shortcuts and the cards as small icons (missions with a badge for
-## rewards waiting, inviting friends, Boot Camp), each card opening a copy of itself in a dialog;
-## the season's offer with a square film of its collection beside its badge, above play on the left, filling the column to the bottom,
+## the room after it, and the shortcuts and the cards as icons (inviting friends, Boot Camp; levels,
+## awards and missions are in the profile, the photo's badge counting missions' rewards waiting),
+## each card opening a copy of itself in a dialog with an X; the season's offer with a square film
+## of its collection beside its badge, above play on the left, filling the column to the bottom;
 ## the global chat level with them on the right, its messages a line each; red badges whole past
 ## their icons' corners. Play buttons tuck their line under the title as far as their letters allow.
 ## No server needed:
 ##   godot --headless --path . --audio-driver Dummy res://tests/PhoneHomeTest.tscn -- --device=phone_landscape --size=844x390
 
-const CARDS := ["Missions", "Invite", "Boot Camp"]
+const CARDS := ["Invite", "Boot Camp"]
 
 
 func _ready() -> void:
@@ -67,12 +68,16 @@ func _ready() -> void:
 		icons[(icon as Control).tooltip_text] = icon
 	for name_text: String in ["My Board", "Shop", "Powerups", "Rankings", "Friends", "Guild"] + CARDS:
 		check(icons.has(name_text), "the top bar has %s" % name_text)
+	for name_text: String in ["Next Level", "Awards", "Missions"]:
+		check(not icons.has(name_text), "%s is in the profile, not the top bar" % name_text)
+	check((icons["Shop"] as Control).size.y >= 46.0, "the icons are big enough to hit (%d px)" % (icons["Shop"] as Control).size.y)
 	check(not icons.has("Season"), "the season's offer is on the home, not an icon")
 	check(header.get_global_rect().end.x <= view.end.x + 1.0, "the top bar fits the screen (ends at %d of %d)" % [header.get_global_rect().end.x, view.size.x])
 	for part: String in ["_guild_button", "_share_button"]:
 		check(not (home.get(part) as Control).is_visible_in_tree(), "%s makes way for its icon" % part.trim_prefix("_").replace("_", " "))
 	var badge := home.get("_missions_badge") as UnreadBadge
-	check(badge != null and badge.count == _claimable(), "Missions shows how many rewards wait (%d)" % _claimable())
+	check(badge != null and badge.count == _claimable() and (home.get("_avatar_button") as Control).is_ancestor_of(badge),
+		"the photo's badge counts missions' rewards waiting (%d)" % _claimable())
 
 	# Red badges stand out past their icons' corners: nothing around them cuts them off.
 	(home.get("_reward_badge") as UnreadBadge).set_count(1)
@@ -128,15 +133,15 @@ func _ready() -> void:
 			check(gap < 0.0, "Ranked Match's line tucks under its title (%d px)" % gap)
 
 	# Each card opens a copy of itself in a dialog, and Close closes it.
-	var scripts := {"Missions": "MissionsPanel", "Invite": "SharePanel", "Boot Camp": "BootCampCard"}
+	var scripts := {"Invite": "SharePanel", "Boot Camp": "BootCampCard"}
 	for card: String in CARDS:
 		(icons[card] as Button).pressed.emit()
 		await frames(3)
 		var overlay := ui.get("_overlay") as Control
 		var shown := _find(overlay, scripts[card])
 		check(shown != null and shown.is_visible_in_tree(), "%s opens in a dialog" % card)
-		var close := _button(overlay, "Close")
-		check(close != null, "with a Close button")
+		var close := _x_in(overlay)
+		check(close != null and shown.get_global_rect().has_point(close.get_global_rect().get_center()), "with an X in its own top row")
 		if close:
 			close.pressed.emit()
 		await frames(3)
@@ -172,6 +177,13 @@ func _find(root: Node, script_name: String) -> Control:
 	for node: Node in root.find_children("*", "", true, false):
 		var script := node.get_script() as Script
 		if script and script.resource_path.get_file().get_basename() == script_name:
+			return node
+	return null
+
+
+func _x_in(root: Node) -> Button:
+	for node: Node in root.find_children("*", "Button", true, false):
+		if node.get_meta("back_button", false) and (node as Button).is_visible_in_tree():
 			return node
 	return null
 

@@ -17,7 +17,7 @@ static func open(ui: UIRoot) -> void:
 	var title := ProfileUi.heading("Daily Reward", 28 if short else 34)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
-	head.add_child(ProfileUi.small_button("Close", "Ghost", ui.close_dialog, 40))
+	head.add_child(ProfileUi.close_x(ui.close_dialog, 40))
 	box.add_child(head)
 	var daily := Economy.daily
 	var streak := int(daily.get("streak", 0))

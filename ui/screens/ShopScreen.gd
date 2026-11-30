@@ -1148,7 +1148,7 @@ func _open_sheet(category: String, slug: String) -> void:
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(name_label)
-	var close := AppTheme.button("Close", "Ghost", _close_sheet, 40 if _short else 44)
+	var close := ProfileUi.close_x(_close_sheet, 40 if _short else 44)
 	close.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	top.add_child(close)
 	var badges := HFlowContainer.new()

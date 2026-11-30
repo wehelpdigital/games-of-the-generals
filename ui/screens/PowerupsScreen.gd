@@ -246,7 +246,7 @@ func _content_width() -> float:
 	var card: PanelContainer = _page["card"]
 	var style := card.get_theme_stylebox("panel")
 	var width := card.custom_minimum_size.x if card.custom_minimum_size.x > 0.0 else float(_page["max_width"])
-	return floorf(width - style.get_content_margin(SIDE_LEFT) - style.get_content_margin(SIDE_RIGHT) - 20.0)  # 20: the scroll bar.
+	return floorf(width - style.get_content_margin(SIDE_LEFT) - style.get_content_margin(SIDE_RIGHT) - 20.0 - 12.0)  # 20: the scroll bar; 12: the page body's margins (ProfileUi.page).
 
 
 func _refresh() -> void:
@@ -283,7 +283,12 @@ func _fill_footer(id: String, owned: bool) -> void:
 		return
 	var buy := AppTheme.button("Buy", "Primary", _ask_buy.bind(id), FOOTER)
 	buy.add_theme_font_size_override("font_size", 15)
-	EconomyUi.coin_button_text(buy, "Buy  %s %s" % [EconomyUi.COIN, ProfileUi.grouped(PowerupLibrary.price(id))])
+	buy.tooltip_text = "Buy"
+	# Phones: just the price (a phone's bigger text made "Buy" and the price wider than the card).
+	var price := "%s %s" % [EconomyUi.COIN, ProfileUi.grouped(PowerupLibrary.price(id))]
+	EconomyUi.coin_button_text(buy, price if UiScale.is_phone() else "Buy  " + price)
+	if UiScale.is_phone():
+		ProfileUi.slim_sides(buy, 8)
 	buy.disabled = _buying
 	footer.add_child(buy)
 
@@ -439,8 +444,12 @@ func _inspect(id: String) -> void:
 			_ask_buy(id), 48)
 		EconomyUi.coin_button_text(buy, "Buy  %s %s" % [EconomyUi.COIN, ProfileUi.grouped(PowerupLibrary.price(id))])
 		row.add_child(buy)
-	row.add_child(ProfileUi.small_button("Close", "Ghost", ui.close_dialog, 48))
 	side.add_child(row)
+	var corner := AppTheme.hbox(0)
+	corner.add_child(AppTheme.spacer())
+	corner.add_child(ProfileUi.close_x(ui.close_dialog, 44))
+	side.add_child(corner)
+	side.move_child(corner, 0)
 	var backdrop := Control.new()
 	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP

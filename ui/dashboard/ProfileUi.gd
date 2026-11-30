@@ -229,6 +229,73 @@ static func tile(title: String, icon: String, bg: Color, action: Callable) -> Bu
 	return b
 
 
+## A home card (MissionsPanel, SharePanel, BootCampCard...) in a dialog: a fresh copy, set up for
+## `owner` (its setup(dashboard: Screen)), in the home's `colors` when it takes them, with the X at
+## the end of its own title row. A card's own "hide this" x makes way for it.
+static func card_dialog(ui: UIRoot, script: Script, owner: Screen, width: float, colors := {}) -> Control:
+	var card: Control = script.new()
+	if card.has_method("setup"):
+		card.call("setup", owner)
+	if not colors.is_empty() and card.has_method("set_colors"):
+		card.call("set_colors", colors)
+	var dismiss: Variant = card.get("_close")
+	if dismiss is Button:
+		(dismiss as Button).visible = false
+	var row := _title_row(card)
+	var x := close_x(ui.close_dialog, 40)
+	if row:
+		row.add_child(x)
+		row.move_child(x, row.get_child_count() - 1)
+	else:
+		var sheet := AppTheme.vbox(6)
+		var top := AppTheme.hbox(0)
+		top.add_child(AppTheme.spacer())
+		top.add_child(x)
+		sheet.add_child(top)
+		sheet.add_child(card)
+		overlay(ui, sheet, width)
+		return card
+	overlay(ui, card, width)
+	return card
+
+
+## A card's title row: its first HBoxContainer, a few levels down at most.
+static func _title_row(node: Node, depth := 0) -> HBoxContainer:
+	for child: Node in node.get_children():
+		if child is HBoxContainer:
+			return child
+	if depth >= 2:
+		return null
+	for child: Node in node.get_children():
+		var found := _title_row(child, depth + 1)
+		if found:
+			return found
+	return null
+
+
+## The X that closes a dialog or a page, for the top-right corner of its title row: a square in
+## the paper colour with the theme's X. Android's back button presses it (meta "back_button").
+static func close_x(action: Callable, height := 44.0) -> Button:
+	var b := colored_button("", AppTheme.PAPER, AppTheme.INK, action, height)
+	b.tooltip_text = "Close"
+	b.set_meta("back_button", true)
+	b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var normal := b.get_theme_stylebox("normal") as StyleBoxFlat
+	var lip := maxf(0.0, float(normal.border_width_bottom - normal.border_width_top)) if normal else 0.0
+	var width := height - lip
+	for state: String in ["normal", "hover", "pressed", "disabled"]:  # A square face: no room kept for words.
+		var style := b.get_theme_stylebox(state).duplicate() as StyleBox
+		style.content_margin_left = 0.0
+		style.content_margin_right = 0.0
+		b.add_theme_stylebox_override(state, style)
+	b.custom_minimum_size = Vector2(width, height)
+	var icon_size := roundf(width * 0.46)
+	var icon := TileIcon.new("close", Vector2(icon_size, icon_size))
+	b.add_child(icon)
+	on_face(b, icon, (width - icon_size) / 2.0, (width - icon_size) / 2.0, 0.0)
+	return b
+
+
 ## Small inline button for rows and headers.
 static func small_button(text: String, kind: String, action: Callable, height := 40.0) -> Button:
 	var b := AppTheme.button(text, kind, action, height)
@@ -417,9 +484,17 @@ static func select_tab(buttons: Dictionary, key: String) -> void:
 		buttons[k].theme_type_variation = "AccentButton" if k == key else "GhostButton"
 
 
-## A full-height card page: a title row with a Back button over a scrolling body. Returns
-## {frame, card, head, title, body, scroll}; call fit_page() from the screen's layout.
+## A full-height card page, shown as a dialog over the screen it was opened from (UIRoot keeps
+## that one in view under a shade): a title row with the X (close_x) over a scrolling body.
+## Returns {frame, card, head, title, body, scroll}; call fit_page() from the screen's layout.
 static func page(owner: Control, title: String, back: Callable, max_width := 780.0) -> Dictionary:
+	owner.set_meta("modal_page", true)  # UIRoot.show_screen: over the screen below, not instead of it.
+	var shade := ColorRect.new()
+	shade.color = Color(AppTheme.INK, 0.45)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP  # The screen below waits.
+	owner.add_child(shade)
+	SafeArea.bleed(shade)
 	var frame := Control.new()
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	owner.add_child(frame)
@@ -442,7 +517,7 @@ static func page(owner: Control, title: String, back: Callable, max_width := 780
 	title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title_label)
-	head.add_child(small_button("Back", "Ghost", back, 44))
+	head.add_child(close_x(back, 44))
 	column.add_child(head)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

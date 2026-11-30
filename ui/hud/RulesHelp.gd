@@ -41,7 +41,7 @@ func _open() -> void:
 	var title := AppTheme.label("Rules", "HeadingLabel", 26 if short else 30)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
-	head.add_child(AppTheme.button("Close", "Ghost", _hud.ui.close_dialog, 40 if short else 44))
+	head.add_child(ProfileUi.close_x(_hud.ui.close_dialog, 40 if short else 44))
 	box.add_child(head)
 	var sheet := AppTheme.vbox(14)  # The ladder and the rules scroll under the title and Close.
 	var strongest := AppTheme.label("Strongest first", "", 14, AppTheme.PURPLE)

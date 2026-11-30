@@ -91,6 +91,7 @@ func _ready() -> void:
 		"it's saved, and Settings now offers to change it")
 
 	ApiManager.mock = Callable()
+	ApiManager.call("_clear_session")  # Its made-up session isn't saved for the tests after it (guests).
 	finish()
 
 

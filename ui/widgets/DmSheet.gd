@@ -58,7 +58,7 @@ func _ready() -> void:
 		level.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		names.add_child(level)
 	head.add_child(names)
-	head.add_child(ProfileUi.small_button("Close", "Ghost", _close, 42))
+	head.add_child(ProfileUi.close_x(_close, 42))
 	box.add_child(head)
 
 	var split := AppTheme.hbox(12)

@@ -85,6 +85,23 @@ func _ready() -> void:
 	await frames(3)
 	check(_prompt(picker) == "Where are you from?" and _labels(picker).size() == 3 + EXTRA_COUNTRIES and not change.visible,
 		"which goes back to every country")
+	ui.close_dialog()
+
+	# The rankings: a hometown abroad has no province, so no Province tab; a Philippine one keeps it.
+	Profile.data = {"country": {"code": "US", "name": "United States"}, "region": {"code": "US-CA", "name": "California"},
+		"city": {"code": "G5370164", "name": "Malibu"}}
+	ui.show_screen("leaderboard", {"tab": "province"})
+	await frames(3)
+	var board := ui.screen("leaderboard")
+	var tabs: Dictionary = board.get("_tabs")
+	check(not (tabs["province"] as Control).visible and board.get("_tab") != "province", "the rankings have no Province tab for a hometown abroad")
+	Profile.data = {"country": {"code": "PH", "name": "Philippines"}, "province": {"code": "P0155", "name": "Pangasinan"},
+		"city": {"code": "C015501", "name": "Alcala"}}
+	ui.show_screen("leaderboard", {"tab": "province"})
+	await frames(3)
+	check((tabs["province"] as Control).visible and board.get("_tab") == "province", "and keep it for a Philippine one")
+	ui.show_screen("title")
+	await frames(2)
 	Profile.data = {}
 
 	ui.close_dialog()

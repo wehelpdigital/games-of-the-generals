@@ -55,9 +55,14 @@ func _ready() -> void:
 func open(args: Dictionary) -> void:
 	_layout()
 	AppTheme.pop_in(_page["card"])
+	# A hometown abroad has no province (country, region or state, town): no Province tab.
+	var abroad := Profile.has_location() and str(Profile.place("country").get("code", "PH")) != "PH"
+	(_tabs["province"] as Control).visible = not abroad
 	var start := str(args.get("tab", ""))
-	if start == "":
+	if start == "" or (start == "province" and abroad):
 		start = "near" if ApiManager.is_logged_in() and Profile.has_location() else _tab
+	if start == "province" and abroad:
+		start = "near"
 	_switch(start)
 
 

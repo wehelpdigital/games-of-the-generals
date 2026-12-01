@@ -122,11 +122,13 @@ static func dialogs(ui: CanvasLayer, tag: String, margin := AppTheme.DIALOG_MARG
 			card = card.get_child(0).get_child(0) as Control  # Slot, scaler, card (AppTheme.centered).
 		var r := card.get_global_rect()
 		var what: String = card.get_script().get_global_name() if card.get_script() else card.get_class()
-		var scale_y := card.get_global_transform().get_scale().y
+		# The card's scale in the scroll's own units: its fit (AppTheme._fit_scale), not the frame the
+		# scroll sits in (ProfileUi.fit scales the whole frame up on portrait screens).
+		var scale_y := card.get_global_transform().get_scale().y / maxf(scroll.get_global_transform().get_scale().y, 0.01)
 		if card.get_combined_minimum_size().y * scale_y > scroll.size.y + 1.0:
 			found += 1
-			print("DIALOG SCROLLS [%s] %s is %d tall in a %d high screen: the whole card scrolls" % [tag, what,
-				card.get_combined_minimum_size().y, scroll.size.y])
+			print("DIALOG SCROLLS [%s] %s is %d tall (x%.2f) in a %d high screen: the whole card scrolls" % [tag, what,
+				card.get_combined_minimum_size().y, scale_y, scroll.size.y])
 		elif r.position.x < view.position.x + margin or r.position.y < view.position.y + margin \
 				or r.end.x > view.end.x - margin or r.end.y > view.end.y - margin:
 			found += 1

@@ -188,7 +188,10 @@ func _check_country_flags(shop: Screen) -> void:
 	var found_more := more != null
 	if found_more:
 		more.pressed.emit()  # The button frees itself.
-		await frames(2)
+		for i in 60:  # ChunkedBuild adds a few rows a frame: fewer columns (phones), more frames.
+			await frames(1)
+			if _texts(content).contains("Sweden Flag"):
+				break
 	check(found_more and _texts(content).contains("Sweden Flag"), "Show all adds the rest of a region")
 	var shop_search: LineEdit = shop.get("_shop_search")
 	for query: String in ["usa", "pilipinas", "scotland"]:

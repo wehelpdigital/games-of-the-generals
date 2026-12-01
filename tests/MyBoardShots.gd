@@ -21,6 +21,9 @@ func _ready() -> void:
 	var board: Screen = ui.screen("my_board")
 	ApiManager.token = "offline-test"
 	ApiManager.user = {"username": "tester", "credits": 1200}
+	# Every item to wear: the shop's test mode. Set on Loadout, not ServerConfig: the settings the
+	# game asked the live server for at start-up (test mode off there) can land later and replace it.
+	Loadout.set("_server_test_mode", true)
 	Loadout.reset()
 	ui.show_screen("my_board")
 	await _shot("board_arena", 1.4)
@@ -291,6 +294,7 @@ func _ready() -> void:
 	await frames(5)
 	check(ui.game.rig.screen_shift == Vector2.ZERO and ui.game.rig.attract, "leaving My Board puts the menu camera back")
 	Loadout.reset()
+	Loadout.set("_server_test_mode", null)
 	ApiManager.token = ""
 	finish()
 

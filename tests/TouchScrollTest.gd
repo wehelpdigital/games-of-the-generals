@@ -3,7 +3,7 @@ extends SmokeTestBase
 ## InputEventScreenDrag through Input, which also makes the emulated mouse events, as on a phone)
 ## from the middle of Play vs AI's card grid, Settings, the shop item sheet, the daily reward
 ## popup, the DM conversation and long pages, over cards, buttons, switches, labels and pictures;
-## a sideways drag on a row of filter chips scrolls the row. A drag never presses what it started on;
+## a sideways drag on a row of tabs scrolls the row. A drag never presses what it started on;
 ## a tap (even one that wobbles a few pixels) still does. Times a drag and checks it doesn't lay the
 ## list out again every frame. Runs headless (add --touchscreen to report a touch screen as phones
 ## do):
@@ -166,8 +166,10 @@ func _dm() -> void:
 	ui.close_dialog()
 
 
-## The powerup binder's filter chips on a portrait phone: a sideways drag scrolls the row, a
-## downward one the page around it.
+## On a narrow screen: the powerup binder's filter chips wrap, every one whole on the screen (in a
+## sideways row the last was cut in half at the edge). A row that still scrolls sideways (the
+## shop's or My Board's tabs): a sideways drag scrolls the row, not the page; a downward one the
+## page around it, where it sits in one.
 func _tab_row() -> void:
 	if not ui.has_screen("powerups"):
 		return
@@ -175,23 +177,36 @@ func _tab_row() -> void:
 	await frames(5)
 	ui.show_screen("powerups")
 	await frames(8)
+	var binder := ui.screen("powerups")
+	var chips: Array = (binder.get("_rarity_tabs") as Dictionary).values() + [binder.get("_rarity_button")]
+	var view := get_viewport().get_visible_rect()
+	var cut := chips.filter(func(b: Control) -> bool: return not view.grow(1.0).encloses(b.get_global_rect()))
+	check(cut.is_empty(), "the binder's filter chips all show whole on a narrow screen (%s cut)" % [cut.map(func(b: Button) -> String: return b.text)])
 	var row: ScrollContainer = null
-	for node: Node in ui.screen("powerups").find_children("*", "ScrollContainer", true, false):
-		var s := node as ScrollContainer
-		if s.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED and s.is_visible_in_tree() 				and s.get_h_scroll_bar().max_value - s.get_h_scroll_bar().page > 20.0:
-			row = s
+	var screen: Screen = null
+	for key: String in ["shop", "my_board"]:
+		ui.show_screen(key)
+		await frames(8)
+		for node: Node in ui.screen(key).find_children("*", "ScrollContainer", true, false):
+			var s := node as ScrollContainer
+			if s.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED and s.is_visible_in_tree() \
+					and s.get_h_scroll_bar().max_value - s.get_h_scroll_bar().page > 20.0:
+				row = s
+				screen = ui.screen(key)
+				break
+		if row:
 			break
-	check(row != null, "the binder has a row of chips wider than a portrait phone")
+	check(row != null, "a row of tabs wider than a narrow screen scrolls sideways")
 	if row:
-		var page := _largest_scroll(ui.screen("powerups"))
+		var page := _largest_scroll(screen)
 		var page_before := page.scroll_vertical if page else 0
 		await _drag(_middle(row), Vector2(-160, 0))
-		check(row.scroll_horizontal > 40, "a sideways drag on the chips scrolls them (%d)" % row.scroll_horizontal)
+		check(row.scroll_horizontal > 40, "a sideways drag on the tabs scrolls them (%d, %s)" % [row.scroll_horizontal, screen.name])
 		check(page == null or page.scroll_vertical == page_before, "and not the page")
 		await _settle()
-		if page:
+		if page and page.is_ancestor_of(row) and page.get_v_scroll_bar().max_value > page.size.y + 40.0:
 			await _drag(_middle(row), Vector2(0, -120))
-			check(page.scroll_vertical > page_before + 40, "a downward drag on the chips scrolls the page (%d)" % page.scroll_vertical)
+			check(page.scroll_vertical > page_before + 40, "a downward drag on the tabs scrolls the page (%d)" % page.scroll_vertical)
 			await _settle()
 	get_window().size = Vector2i(740, 330)
 	await frames(5)

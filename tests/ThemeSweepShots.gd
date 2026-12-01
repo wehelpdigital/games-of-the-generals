@@ -174,7 +174,7 @@ func _match(ui: UIRoot) -> void:
 	var hud: Screen = ui.screen("hud")
 	hud.call("_toggle_taunt_menu")
 	await _snap("13_taunts", 0.6)
-	ui.close_dialog()  # The sheet on landscape phones,
+	ui.close_dialog()  # The sheet on phones and upright screens,
 	(hud.get("_taunt_menu") as Control).visible = false  # the menu under the button elsewhere.
 	hud.call("_ask_leave")
 	await _snap("14_confirm", 0.6)

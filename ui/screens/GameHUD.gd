@@ -1087,7 +1087,7 @@ func _on_taunt(side: String, slug: String) -> void:
 
 
 func _toggle_taunt_menu() -> void:
-	if AppTheme.short_screen(self) or (_portrait and UiScale.is_phone()) or _taunt_menu_columns() == 0:
+	if AppTheme.short_screen(self) or _portrait or _taunt_menu_columns() == 0:
 		_open_taunt_sheet()
 		return
 	_taunt_menu.visible = not _taunt_menu.visible
@@ -1111,8 +1111,9 @@ func _build_taunt_menu() -> void:
 	_fit_taunt_menu.call_deferred(list, grid)
 
 
-## Phones: the corner column (landscape) or the space above the powerup cards (portrait) has no room
-## for the list, so the taunts open as a sheet over the board, scrolling under its title and Close.
+## Phones and upright screens: the corner column (landscape phones) has no room for the list, and
+## upright the row of powerup cards over the action buttons would cover it (a tablet held upright),
+## so the taunts open as a sheet over the board, scrolling under its title and Close.
 func _open_taunt_sheet() -> void:
 	_taunt_menu.visible = false
 	var card := AppTheme.card()
@@ -1132,12 +1133,10 @@ func _open_taunt_sheet() -> void:
 	ProfileUi.overlay(ui, card, 760.0 if wide else 460.0)
 
 
-## How many columns of taunts the menu under the Taunt! button takes: in landscape as many (2 or
-## 1) as leave the turn banner, the status line and the clock in the middle clear, else 0 (they open
+## How many columns of taunts the menu under the Taunt! button takes (landscape): as many (2 or 1)
+## as leave the turn banner, the status line and the clock in the middle clear, else 0 (they open
 ## as a sheet: 4:3 tablets). The action column widens to the menu.
 func _taunt_menu_columns() -> int:
-	if _portrait:
-		return 2
 	var screen := SafeArea.size(self)
 	var middle_right := (screen.x + _center.get_combined_minimum_size().x) / 2.0 + 12.0
 	var room := screen.x + _column.offset_right - middle_right
@@ -1180,25 +1179,21 @@ func _taunt_extras(box: VBoxContainer) -> void:
 	box.add_child(mute)
 
 
-## The taunt list as tall as it is, or as the screen allows: in landscape the menu opens down from
-## the Taunt! button (with Resign under it), in portrait up from the bottom rows, under the top bar.
+## The taunt list as tall as it is, or as the screen allows: the menu opens down from the Taunt!
+## button (with Resign under it) in the landscape column.
 func _fit_taunt_menu(list: ScrollContainer, grid: GridContainer) -> void:
 	if not is_instance_valid(list) or not list.is_inside_tree() or not _taunt_menu.visible:
 		return
 	var panel := list.get_parent().get_parent() as Control
 	var others := panel.get_combined_minimum_size().y - list.custom_minimum_size.y
 	var menu := _taunt_menu.get_global_rect()
-	var room := 0.0
-	if _portrait:
-		room = menu.end.y - top_reserved() - 12.0
-	else:
-		var below := 0.0  # The column's buttons under the menu.
-		var after := false
-		for node: Node in _taunt_menu.get_parent().get_children():
-			if after and node is Control and (node as Control).visible:
-				below += (node as Control).get_combined_minimum_size().y + float(_column.get_theme_constant("separation"))
-			after = after or node == _taunt_menu
-		room = _chat_buttons_top() - 10.0 - menu.position.y - below  # The column ends above the chat buttons.
+	var below := 0.0  # The column's buttons under the menu.
+	var after := false
+	for node: Node in _taunt_menu.get_parent().get_children():
+		if after and node is Control and (node as Control).visible:
+			below += (node as Control).get_combined_minimum_size().y + float(_column.get_theme_constant("separation"))
+		after = after or node == _taunt_menu
+	var room := _chat_buttons_top() - 10.0 - menu.position.y - below  # The column ends above the chat buttons.
 	var rows := grid.get_combined_minimum_size().y
 	list.custom_minimum_size.y = clampf(room - others, minf(rows, 86.0), rows)
 

@@ -251,7 +251,7 @@ func toast(text: String, color := AppTheme.INK) -> void:
 	# Long toasts wrap inside the screen (phones) instead of running off its edges.
 	var words := chip.get_child(0) as Label
 	var room := SafeArea.size(self).x - 56.0
-	var natural := EconomyUi.coin_text_width(text, 20, words.get_theme_font("font"))
+	var natural := EconomyUi.coin_text_width(text, 20 + AppTheme.text_boost_for(20), words.get_theme_font("font"))  # As drawn (phones boost text).
 	if natural > room:
 		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		words.custom_minimum_size.x = room

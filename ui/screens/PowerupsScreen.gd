@@ -371,19 +371,18 @@ func _empty_slot(width: float) -> Control:
 
 
 ## A row of filter chips that scrolls sideways when it doesn't fit (phones). Returns key -> button.
+## The filter chips, wrapping onto a second line where the page is too narrow for one (a tablet held
+## upright): a chip hidden past the edge of a sideways scroll was cut in half.
 func _chip_row(entries: Array, on_pick: Callable) -> Dictionary:
-	var scroll := ScrollContainer.new()
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	scroll.custom_minimum_size.y = 46
-	var row := AppTheme.hbox(6)
-	scroll.add_child(row)
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 6)
+	row.add_theme_constant_override("v_separation", 6)
 	var buttons := {}
 	for entry: Array in entries:
 		var b := ProfileUi.small_button(entry[1], "Ghost", on_pick.bind(entry[0]), 42)
 		buttons[entry[0]] = b
 		row.add_child(b)
-	_body.add_child(scroll)
+	_body.add_child(row)
 	return buttons
 
 

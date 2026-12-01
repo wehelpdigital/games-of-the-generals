@@ -51,6 +51,7 @@ func _ready() -> void:
 	await Loadout.refresh_shop()
 	await _no_battery_on_screens(ui)
 	await _ads(ui)
+	await _consent()
 	await _game_over_card(ui)
 	await _store_on_the_web(ui)
 	await _web_checkout(ui)
@@ -283,6 +284,59 @@ func _ads(_ui: UIRoot) -> void:
 	check(inter.loads[0][0] == "ca-app-pub-1111111111111111/2222222222", "the admin's ad unit once set")
 	check(not Ads.after_game(7) and Ads.last_skip == "not_loaded", "no fill: the game goes on without an ad")
 	check(inter.loads.size() == 2, "and it tries to load one for next time")
+
+
+## Google's consent question (UMP) before any ad, for players who must be asked; a way to change it.
+func _consent() -> void:
+	ServerConfig.values["ads"] = {"enabled": true, "android_interstitial": ""}
+	GameSession.match_view = {"status": "finished"}
+	var fakes := _fake_ads()
+	var inter: Fakes.FakeInterstitial = fakes[1]
+	var info := Fakes.FakeConsentInfo.new()
+	var ump := Fakes.FakeUmp.new()
+	ump.info = info
+	info.status = Ads.CONSENT_REQUIRED
+	info.form_available = true
+	Ads.test_singletons[Ads.CONSENT_INFO] = info
+	Ads.test_singletons[Ads.UMP] = ump
+	Ads.test_android = true
+	Ads.prepare()
+	check(inter.loads.is_empty(), "a player who must be asked: no ad loads before they answer")
+	await frames(8)
+	check(info.updates == 1 and ump.shown == 1, "Google's consent form shows once")
+	check(inter.loads.size() == 1, "once they answered, the ad loads")
+	Ads.prepare()
+	await frames(2)
+	check(info.updates == 1 and ump.shown == 1, "and they're not asked again")
+
+	fakes = _fake_ads()
+	inter = fakes[1]
+	info = Fakes.FakeConsentInfo.new()
+	ump = Fakes.FakeUmp.new()
+	ump.info = info
+	info.status = Ads.CONSENT_UNKNOWN
+	info.fail = true
+	Ads.test_singletons[Ads.CONSENT_INFO] = info
+	Ads.test_singletons[Ads.UMP] = ump
+	Ads.test_android = true
+	Ads.prepare()
+	await frames(8)
+	check(inter.loads.is_empty() and not Ads.after_game(9), "Google unreachable and consent unknown: no ads")
+	Ads.prepare()
+	await frames(4)
+	check(info.updates == 2, "it asks again later")
+	info.fail = false
+	info.status = Ads.CONSENT_NOT_REQUIRED
+	Ads.prepare()
+	await frames(8)
+	check(inter.loads.size() == 1, "where consent isn't needed, ads load")
+
+	check(not Ads.privacy_options_required(), "no privacy choices button where the rules don't ask for one")
+	info.privacy_required = Ads.PRIVACY_OPTIONS_REQUIRED
+	check(Ads.privacy_options_required(), "Settings offers Ad privacy choices where they do")
+	Ads.show_privacy_options()
+	check(ump.privacy_shown == 1, "which opens Google's form")
+	Ads.reset_for_tests()
 
 
 # --- The game-over card --------------------------------------------------------------------------

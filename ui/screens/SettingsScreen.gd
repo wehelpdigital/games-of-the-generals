@@ -3,7 +3,7 @@ extends Screen
 ## clips, opponent taunts, ambience, sound and volume (plus a Sound test page with every sound), the
 ## music theme, sound effect pack and voice pack (free: Surprise me until the player picks one),
 ## purchases (No Ads and Restore purchases, in the Android app; Restore purchases on
-## Steam), the Credits, the privacy policy, terms and Contact support and, while signed in, the password (change it, or set one on an account made
+## Steam), the Credits, the privacy policy, terms and Help & support and, while signed in, the password (change it, or set one on an account made
 ## with Google or Steam) and Delete account. Every choice is saved
 ## in user://settings.cfg and applies right away. Opened from the gear button on the title screen
 ## and the dashboard; Back returns to wherever it was opened from. Interface themes are sold, so they
@@ -29,7 +29,7 @@ var _music_rows := {}  # Music theme id -> {"panel", "check", "play", "glyph"} (
 var _purchases: VBoxContainer  # No Ads and Restore purchases (the Android app only).
 var _account: VBoxContainer  # Change or set a password and Delete account, while signed in.
 var _password_button: Button  # "Change password", or "Set a password" on accounts made with Google or Steam.
-var _support: Button  # Contact support: an email to the server's support address, once it has one.
+var _support: Button  # Help & support (SupportSheet): write to the team, read their answers.
 var _fullscreen: CheckButton  # Desktop builds, and the web game on a phone.
 var _groups := {}  # Section name (ORDER) -> its column of controls.
 var _tabbed := false  # Laid out in tabs (landscape phones).
@@ -118,8 +118,8 @@ func _ready() -> void:
 	body.add_child(AppTheme.button("Credits", "Ghost", func() -> void: ui.show_screen("credits", {"back": "settings"}), 48))
 	for page: Array in [["Privacy policy", "/privacy"], ["Terms of use", "/terms"]]:  # The website's (the stores link them too).
 		body.add_child(AppTheme.button(page[0], "Ghost", func() -> void: OS.shell_open(ApiManager.base_url + str(page[1])), 48))
-	_support = AppTheme.button("Contact support", "Ghost", func() -> void:
-		OS.shell_open("mailto:%s?subject=%s" % [str(ServerConfig.get_value("support_email", "")), "Salpakan Tactics! help".uri_encode()]), 48)
+	_support = AppTheme.button("Help & support", "Ghost", func() -> void: SupportSheet.open(ui), 48)
+	_support.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(_support)
 	if not (OS.has_feature("web") or OS.has_feature("mobile")):  # Desktop and Steam: a way out besides Esc.
 		body.add_child(AppTheme.button("Quit game", "Ghost", func() -> void:
@@ -161,7 +161,21 @@ func open(args: Dictionary) -> void:
 ## Steam has one of its own.
 func _fill_account() -> void:
 	_password_button.text = "Change password" if PasswordDialog.has_password() else "Set a password to sign in anywhere"
-	_support.visible = str(ServerConfig.get_value("support_email", "")) not in ["", "<null>"]
+	_paint_support()
+	if ApiManager.is_logged_in() and visible:
+		_refresh_support()
+
+
+## "Help & support", with how many answers from the team are new.
+func _paint_support() -> void:
+	_support.text = "Help & support" if Support.unread <= 0 else "Help & support · %d new answer%s" % [Support.unread, "" if Support.unread == 1 else "s"]
+
+
+## Coroutine: whether the team answered (the button says so).
+func _refresh_support() -> void:
+	await Support.list()
+	if is_inside_tree():
+		_paint_support()
 
 
 ## Purchases, in the Android app: No Ads ($1, once) or a thank-you once bought, and Restore purchases.
@@ -183,6 +197,8 @@ func _fill_purchases() -> void:
 			restore.disabled = false
 			_fill_purchases())
 	_purchases.add_child(restore)
+	if Ads.privacy_options_required() and not Ads.ad_free():  # EEA, UK...: change the ad consent choice.
+		_purchases.add_child(AppTheme.button("Ad privacy choices", "Ghost", Ads.show_privacy_options, 46))
 
 
 ## No Ads: the $1 button, or a thank-you once bought.

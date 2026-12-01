@@ -231,6 +231,9 @@ func _act(item: Dictionary) -> void:
 				ui.close_dialog()
 			else:
 				ui.toast(str(res.error) if str(res.error) != "" else "That invite is no longer open.", AppTheme.RED)
+		"support":
+			ui.close_dialog()
+			SupportSheet.open(ui, int(action.get("ticket_id", 0)))
 		"rematch":
 			var res: Dictionary = await Social.request_rematch(int(action.get("match_id", 0)))
 			if not res.ok:

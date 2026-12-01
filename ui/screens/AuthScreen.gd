@@ -21,6 +21,7 @@ var _confirm: LineEdit
 var _error: Label
 var _submit: Button
 var _forgot: Button  # Log in: "Forgot your password?", which opens the website's reset page.
+var _help: Button  # Help & support (SupportSheet), for players who can't log in: answered by email.
 var _back: Button
 var _compact := false
 var _invite: PanelContainer  # "<friend> invited you to a game!" over the form.
@@ -63,6 +64,9 @@ func _ready() -> void:
 	_forgot = AppTheme.button("Forgot your password?", "Ghost", func() -> void: OS.shell_open(ApiManager.base_url + "/forgot-password"), 44)
 	_forgot.add_theme_font_size_override("font_size", 16)
 	_box.add_child(_forgot)
+	_help = AppTheme.button("Help & support", "Ghost", func() -> void: SupportSheet.open(ui), 44)
+	_help.add_theme_font_size_override("font_size", 16)
+	_box.add_child(_help)
 	_back = AppTheme.button("Back", "Ghost", func() -> void: ui.home(), 48)
 	_box.add_child(_back)
 	add_child(AppTheme.centered(_card, 440))

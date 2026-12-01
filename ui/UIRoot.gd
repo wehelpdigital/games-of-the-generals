@@ -181,6 +181,8 @@ func show_screen(screen_name: String, args := {}) -> void:
 	if not _booted:
 		_booted = true
 		AppUpdater.booted()
+		if Ads.is_android():  # Google's consent question, if this player must be asked, before any ad.
+			get_tree().create_timer(2.0).timeout.connect(Ads.consent)
 
 
 func screen(screen_name: String) -> Screen:

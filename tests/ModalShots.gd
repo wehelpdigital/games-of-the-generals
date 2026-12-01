@@ -220,6 +220,25 @@ func _social(ui: UIRoot) -> void:
 		card.call("_render_report")
 		await _shot("10b_player_report", 0.6)
 		ui.close_dialog()
+	if _wanted("11_support"):
+		var sheet := SupportSheet.open(ui)
+		await get_tree().create_timer(0.3).timeout
+		var answer := {"id": 2, "author": "team", "team_name": "Ana", "created_at": "2026-12-01T09:30:00+00:00",
+			"body": "Sorry about that! The Lava Pit arena is unlocked on your account now. Restart the game if it still shows the lock."}
+		sheet.set("_tickets", [
+			{"id": 12, "category": "purchase", "subject": "My Lava Pit arena did not unlock after paying", "status": "answered", "unread": 1,
+				"last_message_at": "2026-12-01T09:30:00+00:00", "messages": [
+					{"id": 1, "author": "player", "team_name": null, "created_at": "2026-11-30T10:00:00+00:00",
+						"body": "I bought the Lava Pit arena in the shop and Google Play took the money, but it is still locked."}, answer]},
+			{"id": 9, "category": "bug", "subject": "Typo in the rules", "status": "closed", "unread": 0, "last_message_at": "2026-11-20T10:00:00+00:00", "messages": []},
+			{"id": 5, "category": "idea", "subject": "Please add a 2v2 mode", "status": "open", "unread": 0, "last_message_at": "2026-11-18T10:00:00+00:00", "messages": []}])
+		sheet.call("_show_list")
+		await _shot("11_support_list", 0.6)
+		sheet.call("_show_thread", 12)
+		await _shot("11b_support_thread", 0.6)
+		sheet.call("_show_new")
+		await _shot("11c_support_new", 0.6)
+		ui.close_dialog()
 
 
 ## Full pages that read like sheets.

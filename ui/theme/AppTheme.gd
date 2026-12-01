@@ -873,6 +873,15 @@ static func _build(spec: Dictionary) -> Theme:
 	theme.set_color("font_placeholder_color", "LineEdit", c["muted"])
 	theme.set_color("caret_color", "LineEdit", c["focus"])
 	theme.set_color("selection_color", "LineEdit", Color(c["focus"], 0.3))
+	# Text areas (several lines: Help & support's message) look like the one-line fields.
+	theme.set_stylebox("normal", "TextEdit", input)
+	theme.set_stylebox("focus", "TextEdit", focused)
+	theme.set_stylebox("read_only", "TextEdit", input)
+	theme.set_color("font_color", "TextEdit", c["ink"])
+	theme.set_color("font_placeholder_color", "TextEdit", c["muted"])
+	theme.set_color("caret_color", "TextEdit", c["focus"])
+	theme.set_color("selection_color", "TextEdit", Color(c["focus"], 0.3))
+	theme.set_color("background_color", "TextEdit", Color(0, 0, 0, 0))
 
 	# Tooltips: a dark card with light text (Label's ink colour would vanish on them).
 	var tip := shape_box(spec, c["ink"], shape["tip_radius"], 3, c["paper"])

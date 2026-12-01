@@ -572,7 +572,28 @@ func _on_notification(item: Dictionary, unread: Variant) -> void:
 		return
 	_upsert_notice(item)
 	notices_unread = int(unread) if unread != null else notices_unread + 1
+	if str(item.get("kind", "")) == "support":
+		_on_support_answer(item)
 	notifications_changed.emit()
+
+
+## The team answered a support request: the Settings button counts it, and a toast offers to read it
+## (the support sheet, when open, shows it by itself).
+func _on_support_answer(item: Dictionary) -> void:
+	Support.on_answer()
+	if Support.sheet_open:
+		return
+	var action: Dictionary = item.get("action") if item.get("action") is Dictionary else {}
+	var ticket_id := int(action.get("ticket_id", 0))
+	toasts.show_offer({
+		"key": "support:%d:%s" % [ticket_id, str(item.get("at", ""))], "icon": "chat", "seconds": 14,
+		"title": str(item.get("title", "Support answered")), "accept_text": "Read", "decline_text": "Later",
+		"accept": func() -> void:
+			mark_notices_read([item.get("id")])
+			var ui := _ui()
+			if ui:
+				SupportSheet.open(ui, ticket_id),
+	})
 
 
 func _on_notifications_read(data: Dictionary) -> void:

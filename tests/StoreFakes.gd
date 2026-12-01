@@ -54,6 +54,60 @@ class FakeInterstitial:
 		on_interstitial_ad_dismissed_full_screen_content.emit(shows.back())
 
 
+## Google's consent singletons (the User Messaging Platform, in Poing Studios' plugin):
+## "PoingGodotAdMobConsentInformation" and "PoingGodotAdMobUserMessagingPlatform".
+class FakeConsentInfo:
+	extends RefCounted
+	signal on_consent_info_updated_success
+	signal on_consent_info_updated_failure(error: Dictionary)
+	var status := 1  # NOT_REQUIRED (0 unknown, 2 required, 3 obtained)
+	var form_available := false
+	var privacy_required := 0  # 2: the player must be able to change their choice.
+	var fail := false  # Google can't be reached.
+	var updates := 0
+
+	func update(_params: Dictionary) -> void:
+		updates += 1
+		if fail:
+			on_consent_info_updated_failure.emit.call_deferred({"error_code": 2, "message": "Offline."})
+		else:
+			on_consent_info_updated_success.emit.call_deferred()
+
+	func get_consent_status() -> int:
+		return status
+
+	func get_is_consent_form_available() -> bool:
+		return form_available
+
+	func get_privacy_options_requirement_status() -> int:
+		return privacy_required
+
+	func reset() -> void:
+		status = 0
+
+
+class FakeUmp:
+	extends RefCounted
+	signal on_consent_form_load_success_listener(uid: int)
+	signal on_consent_form_load_failure_listener(error: Dictionary)
+	signal on_consent_form_dismissed(uid: int, error: Dictionary)
+	signal on_privacy_options_form_dismissed_listener(error: Dictionary)
+	var info: FakeConsentInfo
+	var shown := 0
+	var privacy_shown := 0
+
+	func load_consent_form() -> void:
+		on_consent_form_load_success_listener.emit.call_deferred(5)
+
+	func show(uid: int) -> void:
+		shown += 1
+		info.status = 3  # The player answered: OBTAINED.
+		on_consent_form_dismissed.emit.call_deferred(uid, {})
+
+	func show_privacy_options_form() -> void:
+		privacy_shown += 1
+
+
 ## Google Play Billing's engine singleton (GodotGooglePlayBilling): same methods and signals.
 class FakeBilling:
 	extends RefCounted

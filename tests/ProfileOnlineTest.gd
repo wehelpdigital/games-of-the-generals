@@ -53,10 +53,15 @@ func _ready() -> void:
 	var listed := await Profile.guilds()
 	check(listed.get("ok", false), "guild list loads")
 
-	# Shop (test mode: free).
+	# Shop: in test mode everything is free; otherwise a paid item is sold for real money only.
 	await Loadout.refresh_shop()
+	var selling := not Loadout.test_mode()
 	var bought := await Loadout.buy("arena", "lava_pit")
-	check(bought.get("ok", false), "buying an arena works in test mode")
+	if selling:
+		check(not bought.get("ok", true) and int(bought.get("status", 0)) == 402 and str(bought.get("data", {}).get("error", "")) == "store_only",
+			"a paid arena isn't given away: it's sold for real money (store_only)")
+	else:
+		check(bought.get("ok", false), "buying an arena works in test mode")
 	check(Loadout.owns("taunt", "cream_pie"), "starter taunt owned")
 
 	# Cosmetic loadout with a chip shape and a picture flag.
@@ -77,7 +82,17 @@ func _ready() -> void:
 	check(saved.ok, "loadout with chip shape and picture flag accepted")
 	var user := await ApiManager.fetch_user()
 	var stored: Dictionary = user.get("data", {}).get("user", user.get("data", {})).get("loadout", {})
-	check(str(stored.get("shape", "")) == "shape_wish_orb" and stored.get("toppers") is Dictionary, "the server kept the shape and toppers")
+	if selling:  # Paid looks the player doesn't own come off (App\Shop\Ownership).
+		var slots: Array = stored.get("toppers", {}).get("slots", []) if stored.get("toppers") is Dictionary else []
+		check(not stored.has("shape") and slots.is_empty(), "the server drops a paid shape and paid toppers the player doesn't own")
+		saved = await ApiManager.save_loadout({"toppers": {"slots": [{"kind": "flag", "slug": "topper_flag_philippines",
+			"flag": {"image_media_id": media.data.get("id")}}]}})
+		user = await ApiManager.fetch_user()
+		stored = user.get("data", {}).get("user", user.get("data", {})).get("loadout", {})
+		slots = stored.get("toppers", {}).get("slots", []) if stored.get("toppers") is Dictionary else []
+		check(saved.ok and slots.size() == 1 and str(slots[0].get("slug", "")) == "topper_flag_philippines", "and keeps the free Philippine Flag")
+	else:
+		check(str(stored.get("shape", "")) == "shape_wish_orb" and stored.get("toppers") is Dictionary, "the server kept the shape and toppers")
 
 	# Powerups.
 	var picked := await GameSession.powerups.save(["time_extension", "spy_card", "insight", "intel_leak", "time_squeeze"])

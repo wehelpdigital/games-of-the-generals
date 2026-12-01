@@ -28,7 +28,7 @@ extends RefCounted
 ##
 ##   1. POST /api/store/orders {category, slug, store: "web"} opens an order and answers its
 ##      checkout_url, a page on the studio website. Prices show in pesos (php_per_usd).
-##   2. The game leaves for that page, where the player pays (GCash for now). DS AXIS checks the
+##   2. The game leaves for that page, where the player pays (GCash or PayPal). DS AXIS checks the
 ##      receipt and has the server grant the item, then the website sends the player back to
 ##      /play/?paid=<order id>; the game reloads the inventory as it starts (returned_from_checkout).
 ##
@@ -139,7 +139,7 @@ static func sells_here() -> bool:
 	return native() or web_sells()
 
 
-## The web game sells through the studio website's checkout (GCash, in pesos).
+## The web game sells through the studio website's checkout (GCash in pesos, or PayPal).
 static func web_sells() -> bool:
 	return storefront() == "web" and store_live("web")
 
@@ -332,7 +332,7 @@ static func _web_checkout(ui: UIRoot, category: String, slug: String, name: Stri
 		if OS.has_feature("web"):
 			JavaScriptBridge.eval("window.location.assign(%s)" % JSON.stringify(url), true)
 	if ui:
-		ui.confirm("Get %s for %s? You'll pay with GCash on our website (a small fee covers checking your receipt), then come straight back: it unlocks as soon as your payment is confirmed." % [name, price], "Go to checkout", go, false)
+		ui.confirm("Get %s for %s? You'll pay on our website with GCash or PayPal (GCash adds a small fee for checking your receipt), then come straight back: it unlocks as soon as your payment is confirmed." % [name, price], "Go to checkout", go, false)
 	else:
 		go.call()
 	return {"ok": false, "status": 202, "data": res.data, "error": "web_checkout"}

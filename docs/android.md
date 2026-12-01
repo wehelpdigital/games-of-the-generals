@@ -14,9 +14,9 @@ money side (products, prices, server checks) is in the web repo's `docs/monetiza
 | Version | `version/code` 1, `version/name` 1.0.0. Raise the code by one for every upload to Play |
 | Min SDK | 24, Android 7.0: the lowest Godot 4.7 supports. About 99 % of active devices (Android Studio's distribution data, December 2025) |
 | Target SDK | 36, Android 16: what Google Play requires of new apps and updates from 31 August 2026 |
-| Architectures | arm64-v8a (nearly every phone), armeabi-v7a (older and Android Go phones), x86_64 (Chromebooks, emulators) |
+| Architectures | arm64-v8a (nearly every phone), armeabi-v7a (older and Android Go phones), x86_64 (Chromebooks, emulators), and in the Play bundle x86 (older Intel phones) |
 | Graphics | OpenGL ES 3.0, required (`uses-feature`), so Play hides the app from the few ES 2.0-only devices |
-| Permissions | `INTERNET` only. The billing and AdMob plugins add their own (see below) |
+| Permissions | `INTERNET` and `VIBRATE`, plus what the billing and AdMob libraries add (see below) |
 | Screen | Immersive full screen; landscape either way up (project setting `display/window/handheld/orientation` = sensor landscape, `userLandscape` in the manifest); resizable (split screen, foldables, ChromeOS windows); small to xlarge screens |
 | Native libraries | The "Android" bundle keeps them uncompressed and 16 KB page-aligned (Play's default and requirement); the "Android APK" preset compresses them (`gradle_build/compress_native_libraries`): a smaller file to send around, and some Android 7-10 phones won't install an APK with uncompressed libraries (Godot issue 108842) |
 | Icons | Adaptive (foreground, background, monochrome for themed icons) and a legacy icon, from `assets/brand/android/` (`godot --headless --path . --script res://tools/android/make_icons.gd` remakes them from `icon.svg`) |
@@ -258,8 +258,9 @@ integrity*) are what Google services such as Google Sign-In for Android need.
    the package name `com.salpakan.tactics`. Add yourself and testers by email, roll out, and
    install from the opt-in link.
 4. **App content** (*Policy and programs → App content*; every item must be done before review):
-   - **Privacy policy**: a public URL on the website. Required: the game has accounts, chat and
-     purchases. The website has no policy page yet.
+   - **Privacy policy**: a public URL. Required: the game has accounts, chat and purchases. The
+     game server serves `/privacy` (and `/terms`); once `WEBSITE_URL` is set they move to the studio
+     website.
    - **App access**: online play needs an account, so give reviewers a test login (username and
      password), or explain that Play vs AI works without one.
    - **Ads**: "Yes, my app contains ads" once AdMob is in (free players see an interstitial after
@@ -279,7 +280,8 @@ integrity*) are what Google services such as Google Sign-In for Android need.
      activity*); with AdMob, the advertising ID (*device or other IDs*, collected and shared for
      advertising) plus what AdMob's own Data safety guidance lists. Data is encrypted in transit
      (HTTPS and WSS). Play requires a way to **delete the account** from inside the app and from
-     a web link (asked in this form); the game has neither yet.
+     a web link (asked in this form): Settings → Account → Delete account in the game, and
+     `/delete-account` on the server.
    - Government apps, financial features, health, news: no.
 5. **Store listing** (*Grow users → Store presence → Main store listing*): app name (up to 30
    characters), short description (up to 80), full description (up to 4,000), the 512x512 icon
@@ -294,28 +296,56 @@ integrity*) are what Google services such as Google Sign-In for Android need.
 8. **Products** (after a build with the billing plugin is on a testing track): the six one-time
    products in the web repo's `docs/monetization.md`, plus license testers.
 
-## Adding Google Play Billing and AdMob
+## Google Play Billing and AdMob (in the app since 1 December 2026)
 
-Both are Godot 4 Android plugins (v2, `addons/` with an export plugin that adds their Android
-libraries), so they need the Gradle build, which both presets already use. `core/Store.gd` and
-`core/Ads.gd` look up the plugins' singletons and do nothing without them, so the game builds and
-runs before and after.
+Both are Godot 4 Android plugins (v2: an `addons/` folder whose export plugin adds Android
+libraries), enabled in `project.godot`, so they need the Gradle build, which both presets use.
+`core/Store.gd` and `core/Ads.gd` talk to their engine singletons and do nothing without them (web,
+desktop, the editor).
 
-1. **Google Play Billing**: `godot-sdk-integrations/godot-google-play-billing` (the Godot 4
-   release). Copy its `addons/GodotGooglePlayBilling` into `addons/`, enable it in *Project →
-   Project Settings → Plugins*, export. It brings the Play Billing Library, which adds the
-   `com.android.vending.BILLING` permission itself. `Store.gd` uses its `GodotGooglePlayBilling`
-   singleton; check the plugin version's method and signal names against `Store.gd` (the
-   `StoreFakes` test double copies them).
-2. **AdMob**: Poing Studios' `godot-admob-plugin` (Godot 4) with its Android part. Copy it to
-   `addons/admob`, enable it, and set the **AdMob App ID** (`ca-app-pub-...~...`) in its Android
-   settings: the app crashes at start without it. `Ads.gd` uses the `PoingGodotAdMob` and
-   `PoingGodotAdMobInterstitialAd` singletons. It adds `ACCESS_NETWORK_STATE` and
-   `com.google.android.gms.permission.AD_ID` to the manifest (no need to tick them in the preset),
-   and needs min SDK 23 or more (24 here). Show Google's UMP consent form (in the plugin) before
-   the first ad for players in the EEA, the UK and Switzerland, and add the `app-ads.txt` line to
-   the website.
-3. Export again and check with `aapt2 dump badging` that the permissions are INTERNET,
-   ACCESS_NETWORK_STATE, BILLING and AD_ID, then update the Data safety and Ads answers.
+- **Google Play Billing**: `addons/GodotGooglePlayBilling`, the official
+  [godot-google-play-billing](https://github.com/godot-sdk-integrations/godot-google-play-billing)
+  3.3.0 release (Billing Library 9.1, above Play's minimum of 8). It adds the
+  `com.android.vending.BILLING` permission. `Store.gd` uses its `GodotGooglePlayBilling` singleton
+  (the camelCase methods and signals its `BillingClient.gd` wraps; `tests/StoreFakes.gd` copies
+  them). Purchases only work in a build installed from a Play testing track, with the products
+  created (the web repo's `docs/monetization.md`) and the server's `GOOGLE_PLAY_*` set.
+- **AdMob**: `addons/admob_android`, our own small export plugin around Poing Studios' Android
+  libraries (`bin/`, from their godot-admob-plugin v5.1.0 release, `android-template-v4.7.2.zip`, MIT)
+  and Google's Next-Gen Mobile Ads SDK 1.4.0 from Maven. Poing's editor add-on (download manager,
+  samples, C#) is left out: only the runtime is needed. It adds `AD_ID`,
+  `com.google.android.gms.permission.AD_ID`, `ACCESS_NETWORK_STATE`, `READ_BASIC_PHONE_STATE`,
+  `WAKE_LOCK` and `FOREGROUND_SERVICE` (WorkManager, untyped) through the libraries' manifests.
+  - **AdMob app ID** (`ca-app-pub-...~...`, AdMob → Apps → App settings): the environment variable
+    `SALPAKAN_ADMOB_APP_ID` at export, else the project setting `salpakan/android/admob_app_id`,
+    else Google's sample app ID (test ads only; a release export warns). Set the real one before the
+    Production release; it's in the manifest, so it needs a new APK/bundle, not an update pack.
+  - **Ad unit**: the server's admin setting `admob_interstitial_android` (empty: Google's test unit).
+  - **Consent**: at start (`UIRoot`, two seconds after the first screen) `Ads.consent()` asks
+    Google's User Messaging Platform whether this player must be asked (EEA, UK, Switzerland) and
+    shows Google's form once; no ad loads until consent is settled. Where the rules give players a
+    way to change it, Settings → Purchases shows **Ad privacy choices**. Set up the form's messages
+    in AdMob → Privacy & messaging (GDPR, and US states).
+  - Requests ask for teen-rated ads at most (`max_ad_content_rating` T), not child-directed.
+  - Add the `app-ads.txt` line AdMob gives you to the website's root.
 
-Nothing else in the presets changes; the bundle grows by a few MB.
+Check an export with `aapt2 dump badging` (permissions) and `aapt2 dump xmltree --file
+AndroidManifest.xml` (the `org.godotengine.plugin.v2.*` entries and the
+`com.google.android.gms.ads.APPLICATION_ID` meta-data).
+
+## Compatibility checklist (1 December 2026)
+
+| | |
+|---|---|
+| Android versions | 7.0 (API 24) to 16 (API 36); target 36 as Play requires |
+| Graphics | OpenGL ES 3.0 (GL Compatibility renderer), on essentially every device since 2014; Vulkan isn't needed |
+| CPUs | The Play bundle has arm64-v8a, armeabi-v7a, x86_64 and x86 (older Intel phones); Play sends each phone only its own |
+| 16 KB memory pages | Native libraries uncompressed and 16 KB aligned in the bundle (`zipalign -c -P 16`); required by Play for target 35+ |
+| Screens | Small to extra-large, phones to tablets and Chromebooks; landscape either way up; cutouts and rounded corners (`SafeArea`); `appCategory` game, so Android 16's large-screen orientation override doesn't apply |
+| Input | Touch, mouse, keyboard, game controllers (`GamepadCursor`); Android's back button and gesture (`UIRoot.go_back`) |
+| Text entry | The on-screen keyboard slides the screen up (`UIRoot.follow_keyboard`), also for Help & support's text area |
+| Store services | Billing needs the Play Store and ads Google Play services, which every phone that installs from Google Play has. A copy sideloaded onto a phone without them (some Huawei phones) is untested |
+
+Play's **pre-launch report** (Release → Testing → Pre-launch report) installs every build uploaded to
+a testing track on a range of real phones and tablets and lists crashes, screenshots and
+accessibility notes: check it for each release.

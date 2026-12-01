@@ -190,9 +190,22 @@ func film_words_height() -> float:
 	var parts := 0
 	for part: Control in [_eyebrow, _title, _button]:
 		if part.visible:
-			height += part.get_combined_minimum_size().y
+			height += _title_line() if part == _title else part.get_combined_minimum_size().y
 			parts += 1
 	return height + 6.0 * maxf(parts - 1, 0)
+
+
+## True while the film shows (set_film).
+func has_film() -> bool:
+	return _reel.visible
+
+
+## The name's height beside a film: one line, as the film's layout shows it. Not its height now:
+## without the film it wraps to two lines, and a measure that followed that turned the film off,
+## then on again once the name was back on one line, every frame until the game crashed (a phone
+## browser's toolbar taking a 667x375 screen to 667x325).
+func _title_line() -> float:
+	return _title.get_line_height() + _title.get_theme_stylebox("normal").get_minimum_size().y
 
 
 func card_padding() -> Vector2:

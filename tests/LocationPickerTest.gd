@@ -1,9 +1,13 @@
 extends SmokeTestBase
-## The hometown picker (LocationPicker) with Profile.mock answering: the Philippines still goes region,
-## province, town; the United States goes state, then town (biggest first), a search past the listed
-## towns asks the server, "My town isn't listed" saves a typed town under the state; a country without
-## regions goes straight to its towns.
+## The hometown picker (LocationPicker) with Profile.mock answering: a player without a hometown
+## starts at the countries (every one, the Philippines first); the Philippines goes region, province,
+## town; the United States goes state, then town (biggest first), a search past the listed towns asks
+## the server, "My town isn't listed" saves a typed town under the state; a country without regions
+## goes straight to its towns; a player with a hometown starts inside its country, with a Change
+## country button.
 ##   godot --headless --path . --audio-driver Dummy res://tests/LocationPickerTest.tscn
+
+const EXTRA_COUNTRIES := 250  ## Made-up countries after the real ones: a list as long as the world's.
 
 var asked: Array = []  # The /api/locations queries.
 var saved: Array = []  # The bodies saved.
@@ -18,9 +22,15 @@ func _ready() -> void:
 	Profile.data = {}
 	Profile.mock = _mock
 
-	# The Philippines, unchanged.
+	# No hometown yet: every country, the Philippines first.
 	var picker := await _open(ui)
-	check(_prompt(picker) == "Pick your region", "the Philippines first: its regions")
+	var countries := _labels(picker)
+	check(_prompt(picker) == "Where are you from?" and countries.size() == 3 + EXTRA_COUNTRIES and countries[0] == "Philippines",
+		"a new player picks their country first: all %d, the Philippines on top (%s...)" % [countries.size(), ", ".join(countries.slice(0, 3))])
+	check(not picker.find_children("*", "Label", true, false).any(func(l: Node) -> bool: return (l as Label).text.begins_with("Keep typing")),
+		"every country shows, none only a search away")
+	await _tap(picker, "Philippines")
+	check(_prompt(picker) == "Pick your region", "the Philippines: its regions")
 	await _tap(picker, "Ilocos Region (Region I)")
 	check(_prompt(picker) == "Pick your province", "then its provinces")
 	await _tap(picker, "Pangasinan")
@@ -31,7 +41,6 @@ func _ready() -> void:
 
 	# The United States: state, then town.
 	picker = await _open(ui)
-	await _back_to(picker, "country")
 	await _tap(picker, "United States")
 	check(_prompt(picker) == "Pick your state or region" and _asked_for("level=region&parent=US"), "abroad: the country's states or regions")
 	check((picker.get("_not_listed") as Button).visible, "with a way to type a town that isn't listed")
@@ -48,7 +57,7 @@ func _ready() -> void:
 	check(saved.back() == {"country": "US", "region": "US-CA", "province": null, "city": "G5370164"}, "a listed town saves with its state (%s)" % [saved.back()])
 
 	picker = await _open(ui)
-	await _back_to(picker, "region")
+	await _tap(picker, "United States")
 	await _tap(picker, "California")
 	(picker.get("_not_listed") as Button).pressed.emit()
 	await frames(2)
@@ -61,9 +70,22 @@ func _ready() -> void:
 
 	# A country without regions in the data: straight to its towns.
 	picker = await _open(ui)
-	await _back_to(picker, "country")
 	await _tap(picker, "Monaco")
 	check(_prompt(picker) == "Pick your city or town" and _asked_for("level=city&parent=MC"), "a country without regions lists its towns")
+
+	# A player with a hometown: inside its country, which Change country (or its chip) changes.
+	Profile.data = {"country": {"code": "PH", "name": "Philippines"}, "region": {"code": "R01", "name": "Ilocos Region (Region I)"},
+		"province": {"code": "P0155", "name": "Pangasinan"}, "city": {"code": "C015501", "name": "Alcala"}}
+	picker = await _open(ui)
+	var chips := (picker.get("_crumbs") as Node).find_children("*", "Button", true, false).map(func(b: Node) -> String: return (b as Button).text)
+	check(_prompt(picker) == "Pick your region" and chips == ["Philippines"], "a player with a hometown starts in its country (%s, %s)" % [_prompt(picker), chips])
+	var change := picker.get("_change_country") as Button
+	check(change.visible, "with a Change country button")
+	change.pressed.emit()
+	await frames(3)
+	check(_prompt(picker) == "Where are you from?" and _labels(picker).size() == 3 + EXTRA_COUNTRIES and not change.visible,
+		"which goes back to every country")
+	Profile.data = {}
 
 	ui.close_dialog()
 	Profile.mock = Callable()
@@ -86,7 +108,10 @@ func _mock(method: int, path: String, body: Variant) -> Dictionary:
 func _places(query: String) -> Array:
 	match query:
 		"level=country":
-			return [{"code": "PH", "name": "Philippines"}, {"code": "MC", "name": "Monaco"}, {"code": "US", "name": "United States"}]
+			var countries := [{"code": "PH", "name": "Philippines"}, {"code": "MC", "name": "Monaco"}, {"code": "US", "name": "United States"}]
+			for i in EXTRA_COUNTRIES:
+				countries.append({"code": "X%03d" % i, "name": "Zland %d" % i})
+			return countries
 		"level=region&parent=PH":
 			return [{"code": "R01", "name": "Ilocos Region (Region I)"}]
 		"level=province&parent=R01":

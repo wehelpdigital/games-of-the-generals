@@ -25,6 +25,9 @@ const SIDE_WIDTH := 310.0
 const MENU_GAP := 4  ## Between the top bar's shortcut icons on landscape phones.
 const PEEK_MIN := 96.0  ## Landscape phones: the season's film (a square) is at least this big, or isn't shown.
 const FILM_WORDS_MIN := 200.0  ## Beside the film, the offer's name and button keep this much width.
+## A film that shows stays while it's at most this much under what it needs: the card's measures
+## move by a pixel or two with the film, and must not turn it off and on again (_fill_column).
+const FILM_KEEP := 4.0
 ## The cards from other modules the top bar's icons open in a dialog on landscape phones: [name,
 ## icon, colour (Cartoon Candy), colour (other themes), dialog width].
 const CARD_ICONS := {
@@ -445,7 +448,8 @@ func _fill_column() -> void:
 	var top_gap := float((_season_card.get_child(0).get_child(0) as BoxContainer).get_theme_constant("separation"))
 	var across := _season_card.size.x - padding.x - 68.0 - 2.0 * top_gap - FILM_WORDS_MIN
 	side = minf(side, floorf(across))
-	_season_card.set_film(side if side >= maxf(PEEK_MIN, _season_card.film_words_height()) else 0.0)
+	var need := maxf(PEEK_MIN, _season_card.film_words_height()) - (FILM_KEEP if _season_card.has_film() else 0.0)
+	_season_card.set_film(side if side >= need else 0.0)
 	_filling = false
 
 

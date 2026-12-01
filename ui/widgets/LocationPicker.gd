@@ -1,10 +1,11 @@
 class_name LocationPicker
 extends PanelContainer
-## Hometown wizard for the local leaderboards: country (Philippines first), then region, province
-## and city/municipality from /api/locations, each with a search box. Other countries go country,
-## region (state, province...) and city or town; a region with more towns than the list holds is
-## searched on the server, and "My town isn't listed" lets the player type it. Saving calls
-## Profile.set_location.
+## Hometown wizard for the local leaderboards: country (every country, the Philippines first), then
+## region, province and city/municipality from /api/locations, each with a search box. Other
+## countries go country, region (state, province...) and city or town; a region with more towns
+## than the list holds is searched on the server, and "My town isn't listed" lets the player type
+## it. A player without a hometown starts at the countries; one with a hometown starts inside its
+## country (Change country, or the country's chip, goes back). Saving calls Profile.set_location.
 ##
 ##     LocationPicker.open(ui, func() -> void: refresh())
 
@@ -26,6 +27,7 @@ const PROMPTS := {
 }
 const PROMPTS_ABROAD := {"region": "Pick your state or region", "city": "Pick your city or town"}
 const LIST_LIMIT := 150
+const COUNTRY_LIMIT := 300  ## The countries all show (about 250), so none is only a search away.
 const SERVER_LIST := 400  ## The most towns the server lists for a region abroad (the rest: search).
 
 var ui: UIRoot
@@ -43,6 +45,7 @@ var _error: Label
 var _save: Button
 var _request := 0
 var _not_listed: Button  # Abroad: type a town that isn't listed.
+var _change_country: Button  # Back to every country (the country's chip does it too).
 var _search_ticket := 0
 
 
@@ -90,6 +93,9 @@ func _ready() -> void:
 	_not_listed = AppTheme.button("My town isn't listed", "Ghost", func() -> void: _go("abroad"), 42)
 	_not_listed.add_theme_font_size_override("font_size", 16)
 	box.add_child(_not_listed)
+	_change_country = AppTheme.button("Change country", "Ghost", _back_to.bind("country"), 42)
+	_change_country.add_theme_font_size_override("font_size", 16)
+	box.add_child(_change_country)
 	_city_field = AppTheme.field("City or town")
 	_city_field.text_changed.connect(func(_text: String) -> void: _update_save())
 	box.add_child(_city_field)
@@ -113,9 +119,12 @@ func _ready() -> void:
 	footer.add_child(_save)
 	side.add_child(footer)
 
-	# Start from the current hometown when there is one.
+	# Start from the current hometown when there is one; a new player picks their country first.
 	var country := Profile.place("country")
-	_picked["country"] = country if not country.is_empty() else Profile.DEFAULT_COUNTRY
+	if not Profile.has_location() or country.is_empty():
+		_go("country")
+		return
+	_picked["country"] = country
 	if _abroad():
 		var region := Profile.place("region")
 		var city := Profile.place("city")
@@ -145,6 +154,7 @@ func _go(step: String) -> void:
 	_search.visible = step != "abroad"
 	_city_field.visible = step == "abroad"
 	_not_listed.visible = _abroad() and step in ["region", "city"]
+	_change_country.visible = step != "country"
 	_render_crumbs()
 	_options = []
 	_update_save()
@@ -233,7 +243,7 @@ func _render_list() -> void:
 			b.theme_type_variation = "AccentButton"
 		_list.add_child(b)
 		shown += 1
-		if shown >= LIST_LIMIT:
+		if shown >= (COUNTRY_LIMIT if _step == "country" else LIST_LIMIT):
 			_list.add_child(ProfileUi.note("Keep typing to narrow the list...", 15))
 			break
 	if shown == 0:

@@ -153,6 +153,23 @@ func _ready() -> void:
 			close.pressed.emit()
 		await frames(3)
 		check(overlay.get_child_count() == 0 or overlay.get_children().all(func(c: Node) -> bool: return c.is_queued_for_deletion()), "which closes it")
+
+	# A phone browser's toolbar coming in takes about 50 px off the screen: the home settles. (At
+	# 667x375 the offer's film turned off and on every frame until the game crashed.)
+	var offer := season as SeasonOfferCard
+	var window := get_window().size
+	get_window().size = window - Vector2i(0, 50)
+	await frames(6)
+	var flips := 0
+	var had := offer.has_film()
+	for i in 30:
+		await frames(1)
+		if offer.has_film() != had:
+			flips += 1
+			had = not had
+	check(flips == 0, "a browser toolbar takes 50 px (%dx%d): the home settles (the film changed %d times)" % [window.x, window.y - 50, flips])
+	get_window().size = window
+	await frames(6)
 	ApiManager.token = ""
 	ApiManager.user = {}
 	ServerConfig.values["season"] = null

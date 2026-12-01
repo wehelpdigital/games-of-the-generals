@@ -4,7 +4,7 @@ extends "res://tests/EconomyShots.gd"
 ## awards and missions are in the profile, the photo's badge counting missions' rewards waiting),
 ## each card opening a copy of itself in a dialog with an X; the season's offer with a square film
 ## of its collection beside its badge, above play on the left, filling the column to the bottom;
-## the global chat level with them on the right, its messages a line each; red badges whole past
+## the Shop Spotlight level with them on the right, its button whole; red badges whole past
 ## their icons' corners. Play buttons tuck their line under the title as far as their letters allow.
 ## No server needed:
 ##   godot --headless --path . --audio-driver Dummy res://tests/PhoneHomeTest.tscn -- --device=phone_landscape --size=844x390
@@ -113,17 +113,19 @@ func _ready() -> void:
 	var column := (home.get("_left_list") as Control).get_parent() as Control
 	check(absf(play.get_global_rect().end.y - column.get_global_rect().end.y) <= 8.0,
 		"play reaches the column's bottom: no gap (%d of %d)" % [play.get_global_rect().end.y, column.get_global_rect().end.y])
-	var chat := _find(home, "GlobalChatPanel")
-	check(chat != null and absf(chat.get_global_rect().position.y - season.get_global_rect().position.y) <= 1.0,
-		"the global chat starts level with it (%d, %d)" % [chat.get_global_rect().position.y if chat else -1, season.get_global_rect().position.y])
-	var chat_view := chat.get("_chat") as ChatView
-	check(chat_view.dense, "the global chat is dense on a phone")
-	chat_view.add_message({"id": 799, "kind": "text", "created_at": "", "body": "Rematch tonight?",
-		"user": {"id": 30, "username": "MayumiPH", "rank_tier": 3}}, false)
-	await frames(2)
-	var list := chat_view.get("_list") as VBoxContainer
-	var row := list.get_child(list.get_child_count() - 1) as Control
-	check(row.size.y <= 32.0, "a short message is one line (%d px)" % row.size.y)
+	# The Shop Spotlight (the global chat is off for now) level with them on the right.
+	var spotlight := _find(home, "ShopSpotlightPanel")
+	check(spotlight != null and absf(spotlight.get_global_rect().position.y - season.get_global_rect().position.y) <= 1.0,
+		"the Shop Spotlight starts level with it (%d, %d)" % [spotlight.get_global_rect().position.y if spotlight else -1, season.get_global_rect().position.y])
+	if spotlight:
+		var screen_rect := get_viewport().get_visible_rect()
+		var stage := spotlight.get("_stage") as Control
+		var go := spotlight.get("_go") as Control
+		check(absf(spotlight.get_global_rect().end.y - column.get_global_rect().end.y) <= 8.0,
+			"and reaches the column's bottom (%d of %d)" % [spotlight.get_global_rect().end.y, column.get_global_rect().end.y])
+		check(stage.size.y >= ShopSpotlightPanel.STAGE_MIN, "its picture has room (%dx%d)" % [stage.size.x, stage.size.y])
+		check(go.is_visible_in_tree() and screen_rect.encloses(go.get_global_rect()) and spotlight.get_global_rect().encloses(go.get_global_rect()),
+			"its button is whole on the screen")
 
 	# Play buttons: the line under the title tucks up where no tail is over it.
 	for button: Control in play.find_children("*", "Button", true, false):
@@ -132,7 +134,12 @@ func _ready() -> void:
 			var gap := (labels[1] as Label).get_global_rect().position.y - (labels[0] as Label).get_global_rect().end.y
 			check(gap < 0.0, "Ranked Match's line tucks under its title (%d px)" % gap)
 
-	# Each card opens a copy of itself in a dialog, and Close closes it.
+	# Each card opens a copy of itself in a dialog, and Close closes it. (The bar's icons are made
+	# again when the server's settings come in, ServerConfig.changed: look them up afresh.)
+	icons.clear()
+	for icon: Node in menu.get_children():
+		if not icon.is_queued_for_deletion():
+			icons[(icon as Control).tooltip_text] = icon
 	var scripts := {"Invite": "SharePanel", "Boot Camp": "BootCampCard"}
 	for card: String in CARDS:
 		(icons[card] as Button).pressed.emit()

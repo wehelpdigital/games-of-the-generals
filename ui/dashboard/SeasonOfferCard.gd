@@ -3,7 +3,7 @@ extends PanelContainer
 ## Home banner for the running season's shop offer (ServerConfig "season"): a badge in the
 ## season's colour, its name, how long it lasts, a strip of its items and a button into the shop's
 ## Seasonal shelf. On a landscape phone the collection plays as a little film instead (SeasonReel),
-## a square beside the badge as big as the home's column has room for, the button under the name. Sits above the global chat, as wide as it; on narrow cards the button drops
+## a square beside the badge as big as the home's column has room for, the button under the name. Sits above the side panel (the Shop Spotlight), as wide as it; on narrow cards the button drops
 ## under the pictures. Hidden when no season is live.
 
 const PEEK := 5  # Item pictures shown on the card.
@@ -149,7 +149,7 @@ func _paint() -> void:
 	_title.add_theme_color_override("font_color", title)
 
 
-## Short screens (a 720 px desktop): just the badge, name and button, so the chat under it keeps
+## Short screens (a 720 px desktop): just the badge, name and button, so the panel under it keeps
 ## its room. The blurb and the pictures come back when there's height for them.
 func set_compact(compact: bool) -> void:
 	_compact = compact

@@ -13,7 +13,12 @@ func _ready() -> void:
 	check(ui.has_screen("rooms") and ui.has_screen("ranked") and ui.has_screen("shoutout"), "rooms, ranked and shoutout screens registered")
 	var hud: Screen = ui.screen("hud")
 	check(hud.find_children("*", "", true, false).any(func(n: Node) -> bool: return n.get_script() == preload("res://ui/hud/MatchChat.gd")), "match chat widget in the HUD")
-	check(DashboardRegistry.in_slot("side").any(func(e: Dictionary) -> bool: return e["script"] == preload("res://ui/widgets/GlobalChatPanel.gd")), "global chat panel registered for the dashboard")
+	var side := DashboardRegistry.in_slot("side").map(func(e: Dictionary) -> Script: return e["script"])
+	if Social.GLOBAL_CHAT_ON_HOME:
+		check(preload("res://ui/widgets/GlobalChatPanel.gd") in side, "global chat panel registered for the dashboard")
+	else:
+		check(preload("res://ui/widgets/GlobalChatPanel.gd") not in side and preload("res://ui/dashboard/ShopSpotlightPanel.gd") in side,
+			"the home shows the Shop Spotlight, not the global chat (off for now)")
 
 	# Emoji markup.
 	var markup := EmojiPicker.bbcode("gg 😀 [b]x[/b] 🔥️", 20)

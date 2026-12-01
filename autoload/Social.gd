@@ -29,6 +29,9 @@ signal dms_changed  ## Unread direct-message counts changed (dm_unread).
 signal notifications_changed  ## The bell's list or unread count changed (notices, notices_unread).
 
 const GLOBAL_CHANNEL := "global"
+## The global chat on the home. Off for now (owner, 2026-12-01): a quiet room shows how few players
+## are on. The Shop Spotlight takes its place; true brings the chat back.
+const GLOBAL_CHAT_ON_HOME := false
 const GLOBAL_KEEP := 100
 const MAX_CHAT_LENGTH := 300
 const MAX_SHOUTOUT_LENGTH := 120
@@ -104,7 +107,10 @@ func _ready() -> void:
 	HudRegistry.register(preload("res://ui/hud/VoiceWidget.gd"), "top_left")
 	HudRegistry.register(preload("res://ui/hud/RoomShareWidget.gd"), "top_center")
 	HudRegistry.register(preload("res://ui/hud/MatchChat.gd"), "bottom_left")
-	DashboardRegistry.register(preload("res://ui/widgets/GlobalChatPanel.gd"), "side")
+	if GLOBAL_CHAT_ON_HOME:
+		DashboardRegistry.register(preload("res://ui/widgets/GlobalChatPanel.gd"), "side")
+	else:
+		DashboardRegistry.register(preload("res://ui/dashboard/ShopSpotlightPanel.gd"), "side")  # The shop's window instead.
 	DashboardRegistry.register(preload("res://ui/dashboard/SharePanel.gd"), "main", 30)  # Invite friends.
 
 	voice = VoiceChat.new()

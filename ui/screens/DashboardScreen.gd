@@ -1,11 +1,12 @@
 extends Screen
 ## Home after login, over the orbiting 3D board: who you are (photo, rank, XP, credits, guild,
 ## the daily-reward gift), the ways to play, icon shortcuts, the season's shop offer, and panels
-## from other modules (DashboardRegistry: global chat, missions...). Themed by the admin's
-## dashboard_theme setting. Wide screens: play and shortcuts left, global chat in the middle,
-## season offer and missions right. Portrait: one scrolling column. Landscape phones: the shortcuts
-## and the cards as small icons in the top bar (the cards open in a dialog), then the season's offer
-## and play on the left and the global chat on the right.
+## from other modules (DashboardRegistry: the Shop Spotlight, missions...). Themed by the admin's
+## dashboard_theme setting. Wide screens: play and shortcuts left, the season offer and the side
+## panel (the Shop Spotlight; the global chat when it's on) in the middle, missions right. Portrait:
+## one scrolling column. Landscape phones: the shortcuts and the cards as small icons in the top bar
+## (the cards open in a dialog), then the season's offer and play on the left and the side panel on
+## the right.
 
 const LOGO_PATH := "res://ui/widgets/GameLogo.gd"
 const LEFT_WIDTH := 372.0
@@ -549,7 +550,7 @@ func _add_registry_panels() -> void:
 
 
 func _build_layouts() -> void:
-	# Wide: header, banners, then [play + tiles | global chat | season offer + module cards].
+	# Wide: header, banners, then [play + tiles | season offer + side panel | module cards].
 	_wide = _margin(10)
 	_frame.add_child(_wide)
 	_wide_top = AppTheme.vbox(12)
@@ -629,7 +630,7 @@ func _layout() -> void:
 		_side_box.custom_minimum_size.y = 460.0 if _has_side else 0.0
 	elif _phone_landscape:
 		# Landscape phones: the top bar (the shortcuts and the cards as small icons in it), then two
-		# columns: the season's offer and play on the left, the global chat on the right, level
+		# columns: the season's offer and play on the left, the side panel on the right, level
 		# with them.
 		_logo_holder.visible = false
 		_put(_header, _wide_top, 0)
@@ -645,24 +646,24 @@ func _layout() -> void:
 		_season_card.set_compact(true)
 		_side_box.custom_minimum_size.y = 0.0
 		_put(_side_box, _center_col)
-		for panel: Control in _side_box.get_children():  # The chat column gives a little on small phones.
+		for panel: Control in _side_box.get_children():  # The side column gives a little on small phones.
 			panel.custom_minimum_size.x = 220.0
 	else:
 		_logo_holder.visible = true
 		_right_col.visible = true
 		(_left_list.get_parent() as Control).custom_minimum_size.x = LEFT_WIDTH
 		_put(_header, _wide_top, 0)
-		_put(_banners, _center_col, 0)  # Above the chat, so the play column keeps its height.
+		_put(_banners, _center_col, 0)  # Above the side panel, so the play column keeps its height.
 		_put(_play_card, _left_list)
 		_put(_tiles_card, _left_list)
 		if _boot_camp:
 			_put(_boot_camp, _left_list)  # "New to Salpakan?" under the tiles.
 			_boot_camp.size_flags_horizontal = Control.SIZE_FILL
 		_side_box.custom_minimum_size.y = 0.0
-		# The middle: the season offer as wide as the global chat under it. Module cards (missions)
+		# The middle: the season offer as wide as the side panel under it. Module cards (missions)
 		# on the right.
 		_put(_season_card, _center_col)
-		_season_card.set_compact(view.y < 860.0)  # 720 px desktops: the chat keeps its room.
+		_season_card.set_compact(view.y < 860.0)  # 720 px desktops: the side panel keeps its room.
 		_put(_side_box, _center_col)
 		_put(_main_box, _right_list)
 		_right_scroll.visible = true
@@ -996,7 +997,7 @@ func _fill_banners() -> void:
 	_show_banners()
 
 
-## The banner strip only takes room (and a gap) when it shows something: above the chat, an empty
+## The banner strip only takes room (and a gap) when it shows something: above the side panel, an empty
 ## one would push it below the play card's top.
 func _show_banners() -> void:
 	_banners.visible = _banners.get_children().any(func(c: Node) -> bool:

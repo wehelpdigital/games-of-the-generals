@@ -19,6 +19,10 @@ func _ready() -> void:
 			_out = arg.trim_prefix("--out=")
 	DirAccess.make_dir_recursive_absolute(_out)
 	Social.auto_connect = false
+	# The chat is off on the home for now (Social.GLOBAL_CHAT_ON_HOME): this run puts it back.
+	for entry: Dictionary in DashboardRegistry.panels:
+		if entry["script"] == preload("res://ui/dashboard/ShopSpotlightPanel.gd"):
+			entry["script"] = preload("res://ui/widgets/GlobalChatPanel.gd")
 	await boot()
 	var ui: UIRoot = main.get_node("UI")
 	ApiManager.base_url = "http://127.0.0.1:9"

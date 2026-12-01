@@ -152,6 +152,11 @@ func open(args: Dictionary) -> void:
 	var tag := str(args.get("theme", _theme if _category == THEMES else ""))
 	if args.has("theme"):
 		_category = THEMES
+	if args.has("board"):  # A Featured Board (the home's Shop Spotlight): Featured, on that board.
+		var at := _carousel_boards().find(str(args["board"]))
+		if at >= 0:
+			_category = FEATURED
+			_carousel = at
 	_layout()
 	_switch(_category, tag if Collections.exists(tag) else "")
 	_update_wallet()

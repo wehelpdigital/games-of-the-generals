@@ -1,8 +1,9 @@
 # Google Play kit
 
-Everything the Play Console asks for to list Salpakan Tactics! (`com.salpakan.tactics`). Build,
-signing and the release tracks are in `docs/android.md`; the money side in the web repo's
-`docs/monetization.md`. Specs checked on 2026-10-27 against
+Everything the Play Console asks for to list Salpakan Tactics! (`com.salpakan.tactics`).
+`python tools/store/play_upload.py` gathers it with the app bundle into one folder to upload from,
+`play_store_upload/` (git-ignored). Build, signing and the release tracks are in `docs/android.md`;
+the money side in the web repo's `docs/monetization.md`. Specs checked on 2026-10-27 against
 <https://support.google.com/googleplay/android-developer/answer/9866151> (graphics, screenshots,
 preview video), <https://support.google.com/googleplay/android-developer/answer/1153481> and
 <https://support.google.com/googleplay/android-developer/answer/16430488> (one-time products);
@@ -27,8 +28,8 @@ preview video), <https://support.google.com/googleplay/android-developer/answer/
 | App category | **Game → Board** (or Strategy) | |
 | Tags | Board, Strategy, Multiplayer, Offline, Casual (pick from Play's list) | |
 | Contact email | `[OWNER: support email]` (required, shown publicly) | |
-| Website | `[OWNER: the game's website]` | |
-| Privacy policy | `[OWNER: privacy policy URL]` (App content → Privacy policy) | required |
+| Website | <https://dragonscalegames.digital> | |
+| Privacy policy | <https://dragonscalegames.digital/privacy> (App content → Privacy policy) | required; covers the Android app, AdMob and account deletion |
 
 The phone set shows the phone layout (rendered as a 932 x 430 dp phone at 2.5x); the tablet sets
 show the layout a 1280 x 800 dp Android tablet gets. Captions: `../shared/screenshot_captions.json`.
@@ -61,13 +62,10 @@ Release notes: `listing/release_notes_1.0.0.txt` (500 characters max, in Play's 
 
 ## Blockers before Google reviews the app (owner)
 
-- **Privacy policy URL**: the website has no policy page yet.
-- **Account deletion**: Play requires deleting an account from inside the app and from a web
-  link; neither exists yet (client and server work).
 - **Support email**: a real address for the listing and the IARC form (none is invented here).
 - **Reviewer login** for App access (`questionnaires/content_rating_and_audience.md`).
-- The **Play Billing** and **AdMob** plugins (`docs/android.md`), then switch the Ads and Data
-  safety answers to the "with AdMob" versions.
+- The real **AdMob app ID**: the bundle carries Google's sample id until it is built with
+  `SALPAKAN_ADMOB_APP_ID` (`docs/android.md`).
 - The promo video's end card says "Free to play". Play's metadata policy bans words like "free" in
   the icon, title, feature graphic and screenshots; it doesn't list videos, but if a reviewer
   objects, cut the end card off the YouTube upload (`tools/store/make_trailer.py`, `cards=False`).

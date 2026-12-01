@@ -19,6 +19,7 @@ python tools/store/build.py --godot <godot console exe> [--wrap "bash <render_lo
 | `compose.py` | Draws every store image in the brand's look from the renders |
 | `build_pricing.py` | Product and price files from `docs/cosmetics_catalog.json` (web repo) |
 | `check_kits.py` | Checks every image's size, format and alpha, every text's limit, banned words and the videos |
+| `play_upload.py` | Gathers the Google Play kit and the signed app bundle into `play_store_upload/` (git-ignored), numbered in the Play Console's order, the answers and the in-app products as plain text |
 
 Renders go to `build/store_renders/` (git-ignored): `svg/`, `desktop/`, `phone/`, `tablet43/`,
 `tablet1610/`, `key/`, `video/`, `site/`.

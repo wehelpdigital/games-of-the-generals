@@ -14,7 +14,7 @@ Policy and programs → App content. Facts: `../../shared/data_and_content_facts
 | Language (crude humour, profanity) | No in the game's own text. Player chat is filtered (English and Filipino) | |
 | Controlled substances | **References to alcohol: mild** (a New Year chip set called "Champagne Toast"). No drugs, no tobacco | Answer "No" if Play's question is only about depictions of use |
 | Gambling | **No real-money gambling, no simulated gambling.** No item is sold at random | The Coin Flip and Lucky Wheel powerup cards and the random powerup deal are game rules, never bought with money; the day-7 login reward is free |
-| Users can interact or exchange content | **Yes** (global chat, private messages, GIFs, photos) | |
+| Users can interact or exchange content | **Yes** (private messages, match chat, shoutouts, GIFs, profile photos) | |
 | Shares the user's current location with other users | **No** (the hometown is typed or picked by the player, not read from the device) | |
 | Digital purchases | **Yes** (cosmetics and No Ads; none random) | |
 | Unrestricted internet access | No (GIFs come from a curated, PG-rated search) | |
@@ -32,9 +32,8 @@ Expected outcome: around PEGI 7 / ESRB Everyone 10+ / USK 6 with "In-Game Purcha
 
 ## Ads
 
-- **Before the AdMob plugin is in the build: "No, my app does not contain ads".**
-- **With AdMob: "Yes, my app contains ads"** (an interstitial after a finished game, for players
-  without No Ads). Also the *Advertising ID* declaration: **Yes, it uses the advertising ID**, for
+- **"Yes, my app contains ads"** (the AdMob plugin is in the build since 2026-12-01: an
+  interstitial after a finished game, for players without No Ads). Also the *Advertising ID* declaration: **Yes, it uses the advertising ID**, for
   **Advertising or marketing** (AdMob adds `com.google.android.gms.permission.AD_ID`).
 - Add the AdMob `app-ads.txt` line to the website listed as the developer website.
 - Show Google's UMP consent form before the first ad in the EEA, the UK and Switzerland.

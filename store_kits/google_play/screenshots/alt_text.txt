@@ -3,7 +3,7 @@
 01_battle: A Salpakan match on a 3D board: your pieces show their ranks, the enemy's stay hidden.
 02_clash: A clash: your Spy wins against a hidden enemy piece, shown as a VS card over the board.
 03_powerups: The powerup hand beside the board while a Freeze card picks an enemy piece to target.
-04_online: The home screen with Ranked Match, Quick Match, Rooms, Play vs AI, global chat and daily missions.
+04_online: The home screen with Ranked Match, Quick Match, Rooms and Play vs AI, beside the Shop Spotlight.
 05_play_a_friend: Your table waiting for a friend, with buttons to share the invite link.
 06_boot_camp: A Boot Camp drill: a coach card explains that the Captain outranks the Lieutenant in front of it.
 07_my_board: My Board: a lava arena and board, with the locker of chip sets to wear.

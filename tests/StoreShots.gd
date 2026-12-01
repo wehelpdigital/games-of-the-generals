@@ -185,10 +185,13 @@ func _store_set() -> void:
 		await frames(3)
 		_ui.close_dialog()
 		_go_live()
+		await frames(5)
+		_spotlight_theme()
 		await _snap("dashboard", 2.0)
 	if _wanted("leaderboard"):
 		_look_for("leaderboard")
 		_ui.show_screen("leaderboard", {"tab": "near"})
+		_spotlight_theme()  # The home shows behind the rankings.
 		await _snap("leaderboard", 1.2)
 	if _wanted("my_board"):
 		await _my_board()
@@ -533,6 +536,22 @@ func _clock(seconds: float) -> void:
 
 
 ## The global chat shows LIVE, as it does when connected.
+## The home's Shop Spotlight on a theme, held still: store screenshots show no prices (the other
+## spotlights show one) and no "Free". Always Buhay Pinoy, not the theme of the day: the same
+## picture whatever day the shots are taken.
+func _spotlight_theme() -> void:
+	for node: Node in _ui.find_children("*", "PanelContainer", true, false):
+		if node is ShopSpotlightPanel and (node as Control).is_visible_in_tree():
+			var panel := node as ShopSpotlightPanel
+			for i in panel.spots.size():
+				if str(panel.spots[i].get("key", "")).begins_with("theme/"):
+					panel.spots[i] = panel.call("_theme_spot", "pinoy_life")
+					panel.index = -1  # So the picture is made again.
+					panel.call("_show", i)
+					break
+			(panel.get("_timer") as Timer).stop()
+
+
 func _go_live() -> void:
 	var subscribed: Variant = ReverbManager.get("_subscribed")
 	if subscribed is Dictionary:

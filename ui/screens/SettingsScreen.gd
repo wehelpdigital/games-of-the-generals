@@ -30,6 +30,8 @@ var _purchases: VBoxContainer  # No Ads and Restore purchases (the Android app o
 var _account: VBoxContainer  # Change or set a password and Delete account, while signed in.
 var _password_button: Button  # "Change password", or "Set a password" on accounts made with Google or Steam.
 var _support: Button  # Help & support (SupportSheet): write to the team, read their answers.
+var _version_line: Label  # About: the version playing and the update check (Android).
+var _ads_line: Label  # About: what the ads did last (Android).
 var _fullscreen: CheckButton  # Desktop builds, and the web game on a phone.
 var _groups := {}  # Section name (ORDER) -> its column of controls.
 var _tabbed := false  # Laid out in tabs (landscape phones).
@@ -122,10 +124,12 @@ func _ready() -> void:
 	_support.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(_support)
 	if AppUpdater.version > 0:  # The version playing (the app's own, or the update it loaded), for support.
-		var update_check := (" · " + AppUpdater.check) if AppUpdater.check != "" else ""
-		body.add_child(ProfileUi.wrap("Version %d (%s)%s" % [AppUpdater.version, AppUpdater.status, update_check], 14, AppTheme.MUTED))
+		_version_line = ProfileUi.wrap("", 14, AppTheme.MUTED)
+		body.add_child(_version_line)
 	if Ads.is_android():  # What the ads are doing, for support ("no ad (code 3: ...)" and the like).
-		body.add_child(ProfileUi.wrap("Ads: %s" % Ads.status_text(), 14, AppTheme.MUTED))
+		_ads_line = ProfileUi.wrap("", 14, AppTheme.MUTED)
+		body.add_child(_ads_line)
+	_fill_status()
 	if not (OS.has_feature("web") or OS.has_feature("mobile")):  # Desktop and Steam: a way out besides Esc.
 		body.add_child(AppTheme.button("Quit game", "Ghost", func() -> void:
 			ui.confirm("Leave Salpakan Tactics?", "Quit", func() -> void: get_tree().quit()), 48))
@@ -153,6 +157,7 @@ func _ready() -> void:
 
 func open(args: Dictionary) -> void:
 	_back = str(args.get("back", _back))  # Coming back from Sound test or Credits keeps the way out.
+	_fill_status()  # Now, not when the screen was made at start (the checks finish later).
 	_fill_purchases()
 	_fill_account()
 	if _fullscreen:
@@ -671,3 +676,12 @@ class PlayGlyph extends Control:
 		if outline.a > 0.0:
 			shape.append(shape[0])
 			draw_polyline(shape, outline, 2.0, true)
+
+
+## The version and ads lines in About, as they are now.
+func _fill_status() -> void:
+	if _version_line:
+		var update_check := (" · " + AppUpdater.check) if AppUpdater.check != "" else ""
+		_version_line.text = "Version %d (%s)%s" % [AppUpdater.version, AppUpdater.status, update_check]
+	if _ads_line:
+		_ads_line.text = "Ads: %s" % Ads.status_text()

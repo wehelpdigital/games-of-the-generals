@@ -539,6 +539,11 @@ func _web_checkout(ui: UIRoot) -> void:
 	check(Store.item_price_text("arena", "lava_pit") == "₱290", "web prices are in pesos at the server's rate (%s)" % Store.item_price_text("arena", "lava_pit"))
 	check(Store.peso_text(12345 * 100) == "₱716,010", "pesos are grouped by thousands (%s)" % Store.peso_text(12345 * 100))
 	check(Store.buy_label("Buy", "₱290") == "Buy  ·  ₱290", "the Buy button is a purchase, not a pointer to the app")
+	# The browser has no system fonts: the peso sign needs a font of the game's own in every interface font.
+	var body := EmojiPicker.with_emoji(CosmeticLibrary.display_font(650))
+	var heading := EmojiPicker.with_emoji(load("res://assets/fonts/LilitaOne-Regular.ttf"))
+	check(body.has_char(EmojiPicker.PESO) and heading.has_char(EmojiPicker.PESO), "the interface fonts can draw the peso sign")
+	check(not body.fallbacks.is_empty() and body.fallbacks.back() == EmojiPicker.color_font(), "the emoji font stays the last fallback")
 	calls.clear()
 	var res: Dictionary = await Store.buy_item(ui, "arena", "lava_pit")
 	var orders := _calls_to("/api/store/orders")

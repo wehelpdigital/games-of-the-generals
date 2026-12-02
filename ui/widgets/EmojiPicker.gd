@@ -1,8 +1,9 @@
 class_name EmojiPicker
 extends PanelContainer
 ## Grid of chat emoji. Chat text keeps plain Unicode. Every interface font falls back to a colour
-## Twemoji font (color_font(), assets/fonts/emoji), so text fields and labels show real emoji even
-## where the platform has no emoji font (the web build). Chat lines still draw the known emoji as
+## Twemoji font (color_font(), assets/fonts/emoji), and before it to a symbol font for the peso sign
+## (symbol_font()), so text fields and labels show real emoji and prices even where the platform
+## has no such fonts (the web build). Chat lines still draw the known emoji as
 ## Twemoji pictures (CC BY 4.0, see assets/emoji/CREDITS.md): `bbcode()` turns a message into
 ## RichTextLabel markup with inline [img] tags.
 ##
@@ -36,11 +37,18 @@ const BUTTON_SIZE := 34
 const VARIATION_SELECTOR := 0xFE0F
 
 const COLOR_FONT := "res://assets/fonts/emoji/TwemojiMozilla.ttf"
+## Symbols the interface fonts lack: Fredoka and Lilita One have no peso sign (₱, the web game's
+## prices), and the browser build has no system fonts to borrow it from, so it showed a box. Manrope
+## ExtraBold draws it: a UI theme's font the game already carries, close to Fredoka's weight.
+const SYMBOL_FONT := "res://assets/fonts/themes/manrope/Manrope-Variable.ttf"
+const SYMBOL_WEIGHT := 800
+const PESO := 0x20B1
 
 static var _known: Dictionary = {}  # code point -> hex
 
 var _grid: GridContainer
 static var _color_font: Font
+static var _symbol_font: Font
 
 
 func _init() -> void:
@@ -107,12 +115,35 @@ static func color_font() -> Font:
 	return _color_font
 
 
-## Adds the colour emoji font as the last fallback of `font` (once), so it can draw emoji.
+## The symbol font for the peso sign (and its weight), loaded once: see SYMBOL_FONT.
+static func symbol_font() -> Font:
+	if _symbol_font == null:
+		var base: Font = load(SYMBOL_FONT)
+		if base != null:
+			var variation := FontVariation.new()
+			variation.base_font = base
+			variation.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): SYMBOL_WEIGHT}
+			_symbol_font = variation
+	return _symbol_font
+
+
+## Adds the symbol font (the peso sign, where `font` has none) and the colour emoji font as the last
+## fallbacks of `font` (once each), so it can draw prices in pesos and emoji.
 static func with_emoji(font: Font) -> Font:
+	if font == null:
+		return font
 	var emoji := color_font()
-	if font != null and emoji != null and font != emoji and not font.fallbacks.has(emoji):
-		var list: Array[Font] = font.fallbacks.duplicate()
+	var symbols := symbol_font()
+	var list: Array[Font] = font.fallbacks.duplicate()
+	var changed := false
+	if symbols != null and font != symbols and not list.has(symbols) and not font.has_char(PESO):
+		var at := list.find(emoji)
+		list.insert(at if at >= 0 else list.size(), symbols)
+		changed = true
+	if emoji != null and font != emoji and not list.has(emoji):
 		list.append(emoji)
+		changed = true
+	if changed:
 		font.fallbacks = list
 	return font
 

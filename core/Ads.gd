@@ -82,6 +82,8 @@ static var _init_gen := 0  # Tests: a fallback timer from an earlier reset does 
 static var _loading_since := 0
 ## What the ads did last, in words (Settings → About shows it, for support).
 static var status := "not started"
+## Why Google's consent check failed, if it did (the ads load anyway; shown in Settings).
+static var consent_problem := ""
 static var _loading := false
 static var _loaded := false
 static var _last_game := -1
@@ -230,6 +232,7 @@ static func reset_for_tests() -> void:
 	_init_gen += 1
 	_loading_since = 0
 	status = "not started"
+	consent_problem = ""
 	_loading = false
 	_loaded = false
 	_last_game = -1
@@ -281,7 +284,7 @@ static func consent() -> void:
 	var update_relay := _relay(info, ["on_consent_info_updated_success", "on_consent_info_updated_failure"])  # Held while waited on.
 	var updated := Store.wait_for(update_relay.fired, CONSENT_SECONDS)
 	info.call("update", {"tag_for_under_age_of_consent": false, "consent_debug_settings": null})
-	await updated.result()
+	var answer: Variant = await updated.result()
 	if int(info.call("get_consent_status")) == CONSENT_REQUIRED and bool(info.call("get_is_consent_form_available")):
 		var load_relay := _relay(ump, ["on_consent_form_load_success_listener", "on_consent_form_load_failure_listener"])
 		var loaded := Store.wait_for(load_relay.fired, CONSENT_SECONDS)
@@ -292,8 +295,18 @@ static func consent() -> void:
 			var answered := Store.wait_for(answer_relay.fired, 600.0)
 			ump.call("show", form)
 			await answered.result()
-	var status := int(info.call("get_consent_status"))
-	_consent = "done" if status in [CONSENT_NOT_REQUIRED, CONSENT_OBTAINED] else "failed"
+	var consent_status := int(info.call("get_consent_status"))
+	consent_problem = ""
+	if consent_status in [CONSENT_NOT_REQUIRED, CONSENT_OBTAINED]:
+		_consent = "done"
+	elif consent_status == CONSENT_UNKNOWN:
+		# Google's check failed (no answer, or an error such as no consent message set up in AdMob:
+		# "Publisher misconfiguration", seen on 2026-12-03). The ads still load, and Google decides
+		# what it may show without an answer; the next launch asks again.
+		_consent = "done"
+		consent_problem = _error_text(answer) if answer is Dictionary else "no answer"
+	else:
+		_consent = "failed"  # The player must be asked and hasn't agreed: no ads.
 	if _consent == "done":
 		prepare()
 
@@ -374,7 +387,8 @@ static func _error_text(error: Variant) -> String:
 	if not (error is Dictionary):
 		return "no details"
 	var e := error as Dictionary
-	return "code %s: %s" % [str(e.get("code", "?")), str(e.get("message", "")).trim_suffix(".")]
+	# Ad errors carry "code", consent errors "error_code" (the plugin's converters).
+	return "code %s: %s" % [str(e.get("code", e.get("error_code", "?"))), str(e.get("message", "")).trim_suffix(".")]
 
 
 ## For Settings → About: what the ads did last, or why they don't run.
@@ -389,6 +403,8 @@ static func status_text() -> String:
 		return "switched off"
 	if _consent != "done":
 		return "waiting for the consent check (%s)" % _consent
+	if consent_problem != "":
+		return "%s (consent check failed: %s)" % [status, consent_problem]
 	return status
 
 

@@ -325,16 +325,12 @@ func _consent() -> void:
 	Ads.test_singletons[Ads.UMP] = ump
 	Ads.test_android = true
 	Ads.prepare()
-	await frames(8)
-	check(inter.loads.is_empty() and not Ads.after_game(9), "Google unreachable and consent unknown: no ads")
+	await frames(12)
+	check(inter.loads.size() == 1, "Google's consent check failing doesn't stop the ads (Google decides what it may show)")
+	check(Ads.status_text().contains("consent check failed: code 2: Offline"), "and Settings says why: %s" % Ads.status_text())
 	Ads.prepare()
 	await frames(4)
-	check(info.updates == 2, "it asks again later")
-	info.fail = false
-	info.status = Ads.CONSENT_NOT_REQUIRED
-	Ads.prepare()
-	await frames(8)
-	check(inter.loads.size() == 1, "where consent isn't needed, ads load")
+	check(info.updates == 1, "it isn't asked again in the same session")
 
 	check(not Ads.privacy_options_required(), "no privacy choices button where the rules don't ask for one")
 	info.privacy_required = Ads.PRIVACY_OPTIONS_REQUIRED

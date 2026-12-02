@@ -540,7 +540,7 @@ static func wait_for(sig: Signal, seconds: float) -> Waiter:
 	sig.connect(relay, CONNECT_ONE_SHOT)
 	var tree := Engine.get_main_loop() as SceneTree
 	tree.create_timer(seconds).timeout.connect(func() -> void:
-		if sig.is_connected(relay):
+		if sig.get_object() != null and sig.is_connected(relay):  # Its object may be gone by now.
 			sig.disconnect(relay)
 		waiter.finish(null))
 	return waiter

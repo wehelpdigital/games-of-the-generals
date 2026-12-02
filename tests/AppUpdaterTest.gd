@@ -26,10 +26,7 @@ func _ready() -> void:
 	check(AppUpdater.decide(offer, {"bad": [300]}, 100) == "none", "a pack that didn't reach the menus isn't tried again")
 	check(AppUpdater.decide(offer, {"version": 200, "native": N, "bad": [300]}, 100) == "keep", "and the last good one is kept")
 
-	var parts := AppUpdater._split_url("https://example.com/app/android.pck?v=3")
-	check(parts["tls"] and parts["host"] == "example.com" and parts["port"] == 443 and parts["path"] == "/app/android.pck?v=3", "https address split")
-	parts = AppUpdater._split_url("http://127.0.0.1:8077/app/android.json")
-	check(not parts["tls"] and parts["host"] == "127.0.0.1" and parts["port"] == 8077 and parts["path"] == "/app/android.json", "local address split")
-	check(AppUpdater._split_url("ftp://x").is_empty(), "other schemes refused")
+	check(AppUpdater._result_text(HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR) == "secure connection failed", "a failed check says why (for Settings)")
+	check(AppUpdater.check == "", "desktop runs don't check in the background")
 	check(not AppUpdater.enabled() and AppUpdater.status == "off", "desktop runs don't update themselves (unless --ota)")
 	finish()

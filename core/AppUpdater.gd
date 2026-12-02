@@ -1,8 +1,13 @@
 extends Node
 ## Updates for the installed app without the store (Android): the game's code and assets travel in
-## one pack, and a newer pack on the server is downloaded and loaded at launch, before the rest of
-## the game, so the app plays the latest version like the web game does. The Android loader keeps
-## animating meanwhile (it's drawn on Android's own thread).
+## one pack. Once the game is running, the server is asked whether there's a newer pack; one that
+## is gets downloaded in the background and is loaded at the next launch, before the rest of the
+## game, so the app plays the latest version (one start later than the web game).
+##
+## Why not check at launch: on phones the engine's TLS isn't ready while autoloads are made, so an
+## HTTPS request from _init fails ("SSL module failed to initialize!", seen on a Galaxy S25 on
+## 2026-12-03: every check said "unreachable" and no update ever arrived). Loading a pack already on
+## the phone needs no network, so that part stays in _init.
 ##
 ## This is the first autoload, and its _init is where the pack loads: every autoload, scene and
 ## script after it then comes from the pack, new class_names included (Godot 4.7 reads the pack's
@@ -25,12 +30,16 @@ const SERVER := "https://games-of-the-generals-web-production-6zraos.laravel.clo
 const MANIFEST := "/app/android.json"
 const DIR := "user://updates"
 const STATE := "user://updates/state.cfg"
-const CHECK_TIMEOUT_MS := 4000  ## Asking whether there's an update takes no longer than this...
-const DOWNLOAD_TIMEOUT_MS := 180000  ## ...and a download that takes longer is given up (the game starts as it is).
+const CHECK_DELAY_SECONDS := 4.0  ## The check waits this long after the game starts (its first screen settles).
+const CHECK_TIMEOUT_SECONDS := 20.0
+const DOWNLOAD_TIMEOUT_SECONDS := 600.0  ## A pack is about 33 MB; on a slow line it may take a while.
 
 var built_in := 0  ## The APK's own version (res://build.txt), 0 when it has none (development runs).
 var version := 0  ## The version playing now: built_in, or the loaded pack's.
-var status := "off"  ## What happened at launch: off, built-in, unreachable, updated, cached, offline, kept, failed.
+var status := "off"  ## What this launch plays: off, built-in, cached (a downloaded pack), failed.
+## The background check, in words (Settings → About shows it): "checking", "up to date",
+## "update downloaded: restart the game", "check failed (...)".
+var check := ""
 
 var _state := {}
 
@@ -41,6 +50,11 @@ func _init() -> void:
 	if not enabled():
 		return
 	_launch()
+
+
+func _ready() -> void:
+	if enabled():
+		get_tree().create_timer(CHECK_DELAY_SECONDS).timeout.connect(check_now)
 
 
 static func enabled() -> bool:
@@ -61,10 +75,10 @@ static func read_built_in() -> int:
 	return int(FileAccess.get_file_as_string("res://build.txt").strip_edges().split(" ")[0])
 
 
-## What to do at launch, from the manifest (empty: offline), the downloaded pack's state and the
+## What to do with the server's manifest (empty: no answer), the downloaded pack's state and the
 ## APK's version: "download", "cached" (the downloaded pack is the newest), "keep" (no newer one to
 ## get: the downloaded pack, still newer than the APK), "drop" (the APK is as new: remove packs) or
-## "none". Pure, for AppUpdaterTest.
+## "none". At launch it's asked with no manifest (only what's on the phone). Pure, for AppUpdaterTest.
 static func decide(manifest: Dictionary, state: Dictionary, apk_version: int, native := NATIVE) -> String:
 	var bad: Array = state.get("bad", [])
 	var have := int(state.get("version", 0))
@@ -81,6 +95,7 @@ static func decide(manifest: Dictionary, state: Dictionary, apk_version: int, na
 	return "download"
 
 
+## At launch, before the rest of the game: the downloaded pack if it's newer than the APK. No network.
 func _launch() -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
 	_load_state()
@@ -91,27 +106,15 @@ func _launch() -> void:
 		_state["bad"] = bad
 		_state["trying"] = ""
 		_save_state()
-	var manifest := _fetch_manifest()
-	match decide(manifest, _state, built_in):
-		"download":
-			if _download(manifest):
-				_apply("updated")
-			elif decide({}, _state, built_in) == "keep":
-				_apply("kept")  # The download failed: the last pack, still newer than the APK.
-			else:
-				status = "failed"
-		"cached":
-			_apply("cached")
-		"keep":
-			_apply("offline" if manifest.is_empty() else "kept")
-		"drop":
-			_remove_pack()
-			status = "built-in"
-		_:
-			status = "unreachable" if manifest.is_empty() else "built-in"  # Unreachable: the check got no answer.
+	if decide({}, _state, built_in) == "keep":
+		_apply()
+	else:
+		if str(_state.get("file", "")) != "":
+			_remove_pack()  # As old as the APK (or bad): not needed.
+		status = "built-in"
 
 
-func _apply(kind: String) -> void:
+func _apply() -> void:
 	var file := str(_state.get("file", ""))
 	if not FileAccess.file_exists(file) or FileAccess.open(file, FileAccess.READ).get_length() != int(_state.get("size", -1)):
 		_remove_pack()
@@ -121,7 +124,7 @@ func _apply(kind: String) -> void:
 	_save_state()
 	if ProjectSettings.load_resource_pack(file, true):
 		version = int(_state["version"])
-		status = kind
+		status = "cached"
 	else:
 		_state["trying"] = ""
 		var bad: Array = _state.get("bad", [])
@@ -138,25 +141,57 @@ func _server() -> String:
 	return SERVER
 
 
-func _fetch_manifest() -> Dictionary:
-	var res := _request(_server() + MANIFEST, CHECK_TIMEOUT_MS)
-	if not res["ok"]:
-		return {}
-	var parsed: Variant = JSON.parse_string((res["body"] as PackedByteArray).get_string_from_utf8())
-	return parsed if parsed is Dictionary else {}
+## Coroutine, in the background once the game runs: asks the server for its manifest and downloads a
+## newer pack for the next launch. Never touches the pack this launch plays.
+func check_now() -> void:
+	if check in ["checking", "downloading"]:
+		return
+	check = "checking"
+	var got := await _fetch(_server() + MANIFEST, CHECK_TIMEOUT_SECONDS)
+	if not got["ok"]:
+		check = "check failed (%s)" % got["why"]
+		return
+	var parsed: Variant = JSON.parse_string((got["body"] as PackedByteArray).get_string_from_utf8())
+	var manifest: Dictionary = parsed if parsed is Dictionary else {}
+	if manifest.is_empty():
+		check = "check failed (no manifest)"
+		return
+	match decide(manifest, _state, built_in):
+		"download":
+			if int(manifest.get("version", 0)) <= version:
+				check = "up to date"  # The server went back to the version playing now.
+			else:
+				await _download(manifest)
+		"cached":
+			check = "up to date" if version == int(_state.get("version", 0)) else "update downloaded: restart the game"
+		"drop":
+			if str(_state.get("file", "")) != "":
+				_remove_pack()  # The APK is as new as the server: no pack next launch (this one keeps its open file).
+			check = "up to date"
+		_:
+			check = "up to date"
 
 
-## Downloads the manifest's pack to its own file, checking its size and SHA-256; true when it's in.
-func _download(manifest: Dictionary) -> bool:
+## Downloads the manifest's pack to its own file, checking its size and SHA-256.
+func _download(manifest: Dictionary) -> void:
+	check = "downloading"
 	var target := "%s/game-%d.pck" % [DIR, int(manifest["version"])]
 	var url := str(manifest.get("url", ""))
 	if url.begins_with("/"):
 		url = _server() + url
-	var res := _request(url, DOWNLOAD_TIMEOUT_MS, target + ".part")
-	if not res["ok"] or int(res["size"]) != int(manifest.get("size", -1)) or str(res["sha256"]) != str(manifest.get("sha256", "")):
+	var got := await _fetch(url, DOWNLOAD_TIMEOUT_SECONDS, target + ".part")
+	if not got["ok"]:
 		DirAccess.remove_absolute(target + ".part")
-		return false
-	_remove_pack()
+		check = "download failed (%s)" % got["why"]
+		return
+	var size := FileAccess.open(target + ".part", FileAccess.READ).get_length() if FileAccess.file_exists(target + ".part") else -1
+	if size != int(manifest.get("size", -1)) or FileAccess.get_sha256(target + ".part") != str(manifest.get("sha256", "")):
+		DirAccess.remove_absolute(target + ".part")
+		check = "download failed (size or checksum)"
+		return
+	var old := str(_state.get("file", ""))
+	if old != "" and old != target and version != int(_state.get("version", 0)):
+		DirAccess.remove_absolute(old)  # Not the pack playing now: no longer needed.
 	DirAccess.rename_absolute(target + ".part", target)
 	_state["version"] = int(manifest["version"])
 	_state["build"] = str(manifest.get("build", ""))
@@ -164,7 +199,7 @@ func _download(manifest: Dictionary) -> bool:
 	_state["size"] = int(manifest["size"])
 	_state["file"] = target
 	_save_state()
-	return true
+	check = "update downloaded: restart the game"
 
 
 func _remove_pack() -> void:
@@ -191,82 +226,42 @@ func _save_state() -> void:
 	cfg.save(STATE)
 
 
-## A blocking GET (this runs before the game, and the Android loader animates on its own thread).
-## Follows redirects. With `to_file` the body goes to that file, hashed on the way.
-## Returns {ok, status, body, size, sha256}.
-func _request(url: String, timeout_ms: int, to_file := "") -> Dictionary:
-	var failed := {"ok": false, "status": 0, "body": PackedByteArray(), "size": 0, "sha256": ""}
-	var deadline := Time.get_ticks_msec() + timeout_ms
-	for hop in 4:
-		var parts := _split_url(url)
-		if parts.is_empty():
-			return failed
-		var http := HTTPClient.new()
-		var tls: TLSOptions = TLSOptions.client() if parts["tls"] else null
-		if http.connect_to_host(parts["host"], parts["port"], tls) != OK:
-			return failed
-		while http.get_status() in [HTTPClient.STATUS_CONNECTING, HTTPClient.STATUS_RESOLVING]:
-			http.poll()
-			if Time.get_ticks_msec() > deadline:
-				return failed
-			OS.delay_msec(10)
-		if http.get_status() != HTTPClient.STATUS_CONNECTED:
-			return failed
-		if http.request(HTTPClient.METHOD_GET, parts["path"], ["Accept: application/json, */*", "Cache-Control: no-cache"]) != OK:
-			return failed
-		while http.get_status() == HTTPClient.STATUS_REQUESTING:
-			http.poll()
-			if Time.get_ticks_msec() > deadline:
-				return failed
-			OS.delay_msec(10)
-		if not http.has_response():
-			return failed
-		var code := http.get_response_code()
-		if code in [301, 302, 303, 307, 308]:
-			var location := str(http.get_response_headers_as_dictionary().get("Location", http.get_response_headers_as_dictionary().get("location", "")))
-			if location == "":
-				return failed
-			url = location if location.begins_with("http") else "%s://%s%s" % ["https" if parts["tls"] else "http", parts["host_port"], location]
-			continue
-		var file: FileAccess = FileAccess.open(to_file, FileAccess.WRITE) if to_file != "" else null
-		var hasher := HashingContext.new()
-		hasher.start(HashingContext.HASH_SHA256)
-		var body := PackedByteArray()
-		var size := 0
-		while http.get_status() == HTTPClient.STATUS_BODY:
-			http.poll()
-			var chunk := http.read_response_body_chunk()
-			if chunk.is_empty():
-				OS.delay_msec(5)
-			else:
-				size += chunk.size()
-				hasher.update(chunk)
-				if file:
-					file.store_buffer(chunk)
-				else:
-					body.append_array(chunk)
-			if Time.get_ticks_msec() > deadline:
-				if file:
-					file.close()
-				return failed
-		if file:
-			file.close()
-		var ok := code >= 200 and code < 300
-		return {"ok": ok, "status": code, "body": body, "size": size, "sha256": hasher.finish().hex_encode()}
-	return failed
+## Coroutine: a GET with an HTTPRequest (non-blocking; it follows redirects). With `to_file` the
+## body goes to that file. Returns {ok, body, why} (`why` says what went wrong, for Settings).
+func _fetch(url: String, timeout: float, to_file := "") -> Dictionary:
+	var http := HTTPRequest.new()
+	http.timeout = timeout
+	http.max_redirects = 4
+	if to_file != "":
+		http.download_file = to_file
+	add_child(http)
+	var err := http.request(url, ["Accept: application/json, */*", "Cache-Control: no-cache"])
+	if err != OK:
+		http.queue_free()
+		return {"ok": false, "body": PackedByteArray(), "why": "request error %d" % err}
+	var done: Array = await http.request_completed  # [result, code, headers, body]
+	http.queue_free()
+	var result := int(done[0])
+	var code := int(done[1])
+	if result != HTTPRequest.RESULT_SUCCESS:
+		return {"ok": false, "body": PackedByteArray(), "why": _result_text(result)}
+	if code < 200 or code >= 300:
+		return {"ok": false, "body": PackedByteArray(), "why": "HTTP %d" % code}
+	return {"ok": true, "body": done[3], "why": ""}
 
 
-static func _split_url(url: String) -> Dictionary:
-	var tls := url.begins_with("https://")
-	if not tls and not url.begins_with("http://"):
-		return {}
-	var rest := url.substr(8 if tls else 7)
-	var slash := rest.find("/")
-	var host_port := rest if slash < 0 else rest.substr(0, slash)
-	var path := "/" if slash < 0 else rest.substr(slash)
-	var host := host_port
-	var port := 443 if tls else 80
-	if host_port.contains(":"):
-		host = host_port.get_slice(":", 0)
-		port = int(host_port.get_slice(":", 1))
-	return {"tls": tls, "host": host, "port": port, "path": path, "host_port": host_port}
+static func _result_text(result: int) -> String:
+	match result:
+		HTTPRequest.RESULT_CANT_CONNECT:
+			return "can't connect"
+		HTTPRequest.RESULT_CANT_RESOLVE:
+			return "can't resolve the server"
+		HTTPRequest.RESULT_CONNECTION_ERROR:
+			return "connection error"
+		HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR:
+			return "secure connection failed"
+		HTTPRequest.RESULT_TIMEOUT:
+			return "timed out"
+		HTTPRequest.RESULT_DOWNLOAD_FILE_CANT_OPEN, HTTPRequest.RESULT_DOWNLOAD_FILE_WRITE_ERROR:
+			return "can't save the file"
+	return "error %d" % result

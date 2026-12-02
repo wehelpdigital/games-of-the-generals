@@ -122,7 +122,8 @@ func _ready() -> void:
 	_support.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(_support)
 	if AppUpdater.version > 0:  # The version playing (the app's own, or the update it loaded), for support.
-		body.add_child(ProfileUi.wrap("Version %d (%s)" % [AppUpdater.version, AppUpdater.status], 14, AppTheme.MUTED))
+		var update_check := (" · " + AppUpdater.check) if AppUpdater.check != "" else ""
+		body.add_child(ProfileUi.wrap("Version %d (%s)%s" % [AppUpdater.version, AppUpdater.status, update_check], 14, AppTheme.MUTED))
 	if Ads.is_android():  # What the ads are doing, for support ("no ad (code 3: ...)" and the like).
 		body.add_child(ProfileUi.wrap("Ads: %s" % Ads.status_text(), 14, AppTheme.MUTED))
 	if not (OS.has_feature("web") or OS.has_feature("mobile")):  # Desktop and Steam: a way out besides Esc.

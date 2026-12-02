@@ -24,7 +24,7 @@ import compose as C  # noqa: E402
 ROOT = C.ROOT
 W, H = 1200, 630
 SAFE = 600  # The middle square's width less a margin.
-CARD_VERSION = 6
+CARD_VERSION = 7
 INK = (29, 22, 64)
 MUTED = (70, 61, 107)
 PINK = (255, 79, 134)
@@ -159,7 +159,7 @@ def game_card() -> Image.Image:
     sd.rounded_rectangle(box, 30, fill=(255, 255, 255, 250), outline=LINE + (255,), width=3)
     card.alpha_composite(sticker)
     head = font(48)
-    centred(card, 356, [("The Filipino classic,", INK)], head)
+    centred(card, 356, [("The classic board game,", INK)], head)
     centred(card, 410, [("now in ", INK), ("3D!", PINK_D)], head)
     pills(card, 508, [("Free to play", MINT, MINT_D, (255, 255, 255)), ("Easy to learn", PINK, PINK_D, (255, 255, 255)),
                       ("In your browser", GOLD, GOLD_D, INK)], font(26))

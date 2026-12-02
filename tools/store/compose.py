@@ -456,7 +456,7 @@ def web(r, cap):
     save(ban.convert("RGB"), os.path.join(out, "itch_io", "banner_1920x400.jpg"))
     screenshot_set(r["dir"], "desktop", (1920, 1080), os.path.join(out, "screenshots"), cap["web"])
     # Every look in one picture (the 3D board in twelve Featured Boards), for the site and press.
-    looks = sorted(p for p in os.listdir(os.path.join(r["dir"], "key")) if p.startswith("look_"))
+    looks = sorted(p for p in os.listdir(os.path.join(r["dir"], "key")) if p.startswith("look_") and p.endswith(".png"))
     if looks:
         cols, rows = 4, 3
         w, h = 1920, 1080

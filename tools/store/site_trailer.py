@@ -260,7 +260,7 @@ def build(site, work):
 
     card_png(os.path.join(pngs, "intro.png"), "intro")
     card_segment(cut, "01_intro", os.path.join(pngs, "intro.png"), 3.0, fade_out=0.3)
-    tour_segment(cut, "02_tour", TOUR_ARENAS, captions=[(0.4, 2.4, "The Filipino classic, *in 3D*")])
+    tour_segment(cut, "02_tour", TOUR_ARENAS, captions=[(0.4, 2.4, "The classic board game, *in 3D*")])
     take_segment(cut, "03_flyover", "desktop", m["flyover"], m["flyover"] + 180,
                  captions=[(0.3, 2.3, "21 pieces each. *Every rank hidden.*")])
     take_segment(cut, "04_match", "desktop", m["match"], m["match_end"],

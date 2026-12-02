@@ -10,7 +10,7 @@ or "Downloadable" pointing to the site. Spec source: itch.io's upload form (Cove
 | Field | Value |
 |---|---|
 | Title | Salpakan Tactics! |
-| Short description or tagline | The classic Filipino strategy game of hidden ranks, in 3D. |
+| Short description or tagline | The classic board game of hidden ranks, in 3D. |
 | Classification | Games |
 | Release status | Released |
 | Pricing | No payments (free); cosmetics are bought in the game |

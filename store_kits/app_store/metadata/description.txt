@@ -1,4 +1,4 @@
-Salpakan Tactics! is Salpakan, the classic Filipino strategy game of hidden ranks, on a bright 3D board.
+Salpakan Tactics! is Salpakan, the classic board game of hidden ranks, on a bright 3D board.
 
 Two armies of 21 pieces face each other. You see your own ranks; your opponent's stay hidden. When two pieces meet, an arbiter settles the clash: the higher rank wins, equal ranks knock each other out, and the Spy takes down any officer but falls to a Private. Capture the enemy Flag, or march your own Flag to the far side, to win.
 

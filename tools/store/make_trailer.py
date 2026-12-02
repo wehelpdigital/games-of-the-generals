@@ -45,7 +45,7 @@ TAKES = {
 # Segments: (from marker, to marker, at most this many seconds, caption or None). A caption is
 # (seconds after the segment starts, seconds shown, text); *stars* are drawn in gold.
 TRAILER = [
-    ("flyover", "match", 5.8, (0.5, 2.6, "The Filipino classic, *in 3D*")),
+    ("flyover", "match", 5.8, (0.5, 2.6, "The classic board game, *in 3D*")),
     ("match", "match_end", 19.5, (0.2, 1.9, "Hidden ranks. *Real* strategy.")),
     ("looks", "online", 5.0, (0.2, 2.0, "Make the board *yours*")),
     ("online", "invite", 3.8, (0.2, 1.8, "Play online *at your level*")),
@@ -124,7 +124,7 @@ def title_card(path, w, h, end=False):
     if not end:
         C.logo_on(img, logo, (w * 0.2, h * 0.12, w * 0.6, h * 0.62))
         f = C.font(C.HEADING, round(58 * s))
-        C.draw_line(img, w / 2, h * 0.79, "The classic Filipino strategy game", f, C.CREAM, C.GOLD, round(5 * s))
+        C.draw_line(img, w / 2, h * 0.79, "The classic board game of hidden ranks", f, C.CREAM, C.GOLD, round(5 * s))
     else:
         # No "free" or price on it: Google Play's metadata rules frown on them in store videos.
         C.logo_on(img, logo, (w * 0.22, h * 0.1, w * 0.56, h * 0.56))

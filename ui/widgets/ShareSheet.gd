@@ -105,7 +105,7 @@ static func link_preview(picture_height: float) -> PanelContainer:
 	site.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	site.custom_minimum_size.x = 40
 	words.add_child(site)
-	var title := AppTheme.label("Salpakan Tactics! The classic Filipino strategy game, in 3D", "", 14)
+	var title := AppTheme.label("Salpakan Tactics! The classic board game, in 3D", "", 14)
 	title.add_theme_font_override("font", AppTheme.heading_font())
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title.custom_minimum_size.x = 40

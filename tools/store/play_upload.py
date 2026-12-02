@@ -223,7 +223,7 @@ def main():
         "PROMO VIDEO (Main store listing > Video): a YouTube link", "",
         "1. Upload SalpakanTactics_trailer_1920x1080.mp4 to YouTube (the studio's channel).",
         "   Title: Salpakan Tactics! | Official Trailer",
-        "   Description: The classic Filipino strategy game, in 3D. Hidden ranks, real strategy: play online",
+        "   Description: The classic board game, in 3D. Hidden ranks, real strategy: play online",
         f"   at your level, against the AI, or with a friend by link. {SITE}",
         "   Audience: No, it's not made for kids.",
         "   Visibility: Public (or Unlisted). Leave embedding on and no age restriction.",

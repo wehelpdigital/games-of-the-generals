@@ -359,9 +359,13 @@ def google_play(r, cap):
     screenshot_set(r["dir"], "phone", (1920, 1080), os.path.join(out, "screenshots", "phone"), entries)
     screenshot_set(r["dir"], "tablet1610", (1920, 1080), os.path.join(out, "screenshots", "tablet_7in"), entries)
     screenshot_set(r["dir"], "tablet1610", (2560, 1440), os.path.join(out, "screenshots", "tablet_10in"), entries)
+    # Foldables (inner screen, Google's sizes): one set at exactly 1:1 and one at 4:3. A game needs no
+    # outer-screen set: the folded phone takes the phone screenshots.
+    screenshot_set(r["dir"], "fold11", (2106, 2106), os.path.join(out, "screenshots", "foldable_1x1"), entries, band=0.14)
+    screenshot_set(r["dir"], "tablet43", (2688, 2016), os.path.join(out, "screenshots", "foldable_4x3"), entries, band=0.15)
     with open(os.path.join(out, "screenshots", "alt_text.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write("# Alt text for each screenshot (Play Console > Store listing > the image's alt text, 140 characters at most).\n")
-        f.write("# The same text fits the phone, 7-inch and 10-inch sets: they show the same screens.\n")
+        f.write("# The same text fits every set (phone, tablets, foldables): they show the same screens.\n")
         for i, c in enumerate(entries):
             f.write(f"{i + 1:02d}_{NAMES.get(c['shot'], c['shot'])}: {c['alt']}\n")
         f.write("icon_512: The Salpakan Tactics! shield with a gold star on a night-purple tile.\n")

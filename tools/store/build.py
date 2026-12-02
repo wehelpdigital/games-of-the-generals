@@ -34,6 +34,7 @@ SCREEN_SETS = [
     ("phone", "2330x1075", ["--set=phone", "--css=932x430", "--device=phone_store"]),  # iPhone-size phone, 2.5x pixels
     ("tablet43", "1856x1392", ["--set=tablet", "--css=1376x1032", "--device=tablet_store"]),  # iPad 13"
     ("tablet1610", "2240x1400", ["--set=tablet", "--css=1280x800", "--device=tablet_store"]),  # 10" Android tablet
+    ("fold11", "1392x1392", ["--set=tablet", "--css=1032x1032", "--device=tablet_store"]),  # A foldable's square inner screen
 ]
 # The 3D board alone, rendered off screen at any size.
 LOOK_SETS = [

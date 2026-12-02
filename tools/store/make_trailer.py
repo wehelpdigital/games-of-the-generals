@@ -126,17 +126,11 @@ def title_card(path, w, h, end=False):
         f = C.font(C.HEADING, round(58 * s))
         C.draw_line(img, w / 2, h * 0.79, "The classic Filipino strategy game", f, C.CREAM, C.GOLD, round(5 * s))
     else:
-        C.logo_on(img, logo, (w * 0.25, h * 0.08, w * 0.5, h * 0.5))
-        pill = C.font(C.HEADING, round(64 * s))
-        d = ImageDraw.Draw(img)
-        text = "Free to play"
-        tw = d.textlength(text, font=pill)
-        x0, y0 = (w - tw) / 2 - 40 * s, h * 0.64
-        d.rounded_rectangle((x0, y0, x0 + tw + 80 * s, y0 + 96 * s), 48 * s, fill=C.MINT, outline=C.INK, width=round(6 * s))
-        d.text((x0 + 40 * s, y0 + 12 * s), text, font=pill, fill=C.INK)
-        f = C.font(C.BODY, round(42 * s), "SemiBold")
-        C.draw_line(img, w / 2, h * 0.79, "Play online, against the AI, or with a friend by link", f, C.SOFT_GOLD, C.CREAM, 0)
-        C.draw_line(img, w / 2, h * 0.85, "One account on every device", f, C.SOFT_GOLD, C.CREAM, 0)
+        # No "free" or price on it: Google Play's metadata rules frown on them in store videos.
+        C.logo_on(img, logo, (w * 0.22, h * 0.1, w * 0.56, h * 0.56))
+        f = C.font(C.BODY, round(44 * s), "SemiBold")
+        C.draw_line(img, w / 2, h * 0.72, "Play online, against the AI, or with a friend by link", f, C.SOFT_GOLD, C.CREAM, 0)
+        C.draw_line(img, w / 2, h * 0.79, "One account on every device", f, C.SOFT_GOLD, C.CREAM, 0)
     C.sparkles(img, 5, [(0, 0, w * 0.2, h), (w * 0.8, 0, w, h)], s * 1.6)
     img.convert("RGB").save(path)
 

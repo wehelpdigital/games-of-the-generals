@@ -1,5 +1,5 @@
 # Alt text for each screenshot (Play Console > Store listing > the image's alt text, 140 characters at most).
-# The same text fits the phone, 7-inch and 10-inch sets: they show the same screens.
+# The same text fits every set (phone, tablets, foldables): they show the same screens.
 01_battle: A Salpakan match on a 3D board: your pieces show their ranks, the enemy's stay hidden.
 02_clash: A clash: your Spy wins against a hidden enemy piece, shown as a VS card over the board.
 03_powerups: The powerup hand beside the board while a Freeze card picks an enemy piece to target.

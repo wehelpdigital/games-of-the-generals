@@ -217,20 +217,18 @@ func _looks_reel() -> void:
 	await frames(3)
 
 
-## Home: Ranked, Quick Match, Rooms and the chat, with a message arriving.
+## Home: Ranked, Quick Match, Rooms and Play vs AI, beside the Shop Spotlight (on a UI theme: no
+## price in the picture, as the stores ask).
 func _online() -> void:
 	_look_for("dashboard")
 	_ui.show_screen("dashboard")
 	await frames(3)
 	_ui.close_dialog()
 	_go_live()
+	_spotlight_theme()
 	await _wait(0.6)
 	_mark("online")
-	await _wait(1.6)
-	var message := {"id": 700, "kind": "text", "created_at": "", "body": "Ranked match, anyone? ⚔️",
-		"user": {"id": 77, "username": "TalaNgUmaga", "rank_tier": 7}}
-	Social.call("_add_global", message)  # As if it came in over the realtime connection.
-	await _wait(2.4)
+	await _wait(4.0)
 
 
 ## Your table, waiting for a friend with the invite link up.

@@ -20,13 +20,15 @@ preview video), <https://support.google.com/googleplay/android-developer/answer/
 | Full description | `listing/full_description.txt` | 4,000 characters max |
 | App icon | `graphics/icon_512.png` | 512 x 512, 32-bit PNG with alpha, under 1 MB; square (Play masks the corners) |
 | Feature graphic | `graphics/feature_graphic_1024x500.png` | 1024 x 500, 24-bit PNG, no alpha; logo left of centre (a play button covers the middle when there is a video) |
-| Video (YouTube URL) | `../shared/video/trailer_1920x1080.mp4` uploaded to YouTube | Public or unlisted, not monetized, not age-restricted, embeddable; real gameplay in the first 10 seconds (it starts at 3 s) |
+| Video (YouTube URL) | `../shared/video/trailer_1920x1080.mp4` uploaded to YouTube | Public or unlisted, not monetized, not age-restricted, embeddable; real gameplay in the first 10 seconds (it starts at 3 s); no price or "free" (the end card carries none since 2026-12-02) |
 | Phone screenshots | `screenshots/phone/01..08_*_1920x1080.jpg` | 2–8; JPEG, no alpha; 16:9; sides 320–3,840 px; game screenshots 1920 x 1080 landscape (promotion-eligible); captions under 20 % of the image |
 | 7-inch tablet screenshots | `screenshots/tablet_7in/*.jpg` | up to 8; 16:9; 1920 x 1080 |
 | 10-inch tablet screenshots | `screenshots/tablet_10in/*.jpg` | up to 8; 16:9; 2560 x 1440 (sides 1,080–7,680 px) |
+| Foldable screenshots, inner 1:1 | `screenshots/foldable_1x1/*.jpg` | exactly 1:1, 2106 x 2106 (Google's suggested size); optional until April 2027, then at least one |
+| Foldable screenshots, inner 4:3 | `screenshots/foldable_4x3/*.jpg` | exactly 4:3 landscape, 2688 x 2016; optional until April 2027, then at least one. Games need no outer-screen set (the phone set covers it) |
 | Alt text for each image | `screenshots/alt_text.txt` | 140 characters max each |
-| App category | **Game → Board** (or Strategy) | |
-| Tags | Board, Strategy, Multiplayer, Offline, Casual (pick from Play's list) | |
+| App category | **Game → Board** | |
+| Tags | Abstract strategy, Board, Strategy, Tactics, and Multiplayer if offered (Play's list, 5 at most; no "Chess": tags must describe the game) | |
 | Contact email | `[OWNER: support email]` (required, shown publicly) | |
 | Website | <https://dragonscalegames.digital> | |
 | Privacy policy | <https://dragonscalegames.digital/privacy> (App content → Privacy policy) | required; covers the Android app, AdMob and account deletion |

@@ -126,7 +126,7 @@ def main():
 
     # 4. Screenshots.
     shots = os.path.join(out, "4_screenshots")
-    for kind in ["phone", "tablet_7in", "tablet_10in"]:
+    for kind in ["phone", "tablet_7in", "tablet_10in", "foldable_1x1", "foldable_4x3"]:
         shutil.copytree(os.path.join(KIT, "screenshots", kind), os.path.join(shots, kind))
     alt = read("screenshots", "alt_text.txt")
     write(os.path.join(shots, "alt_text.txt"), alt)
@@ -136,8 +136,12 @@ def main():
         "phone/        -> Phone screenshots (all 8, in order: 01 first)",
         "tablet_7in/   -> 7-inch tablet screenshots",
         "tablet_10in/  -> 10-inch tablet screenshots",
+        "foldable_1x1/ -> Foldable screenshots, inner screen 1:1 (2106x2106)",
+        "foldable_4x3/ -> Foldable screenshots, inner screen 4:3 (2688x2016)",
+        "  (Optional until April 2027, then at least one of each. Games need no outer-screen set:",
+        "  the folded phone uses the phone screenshots.)",
         "",
-        "Each picture can take an alt text: alt_text.txt has one per picture (the same for all three sets).",
+        "Each picture can take an alt text: alt_text.txt has one per picture (the same for every set).",
         "Landscape 16:9 JPEGs at 1080p or more, so Play can feature them in its game recommendations."]))
 
     # 6. Descriptions.
@@ -210,19 +214,40 @@ def main():
               "products for the Google Play Developer API, if you'd rather create them by script)."]
     write(os.path.join(products_dir, "products.txt"), "\n".join(lines))
 
+    # 11. The promo video: Play takes a YouTube link, not a file.
+    video_dir = os.path.join(out, "11_promo_video")
+    os.makedirs(video_dir)
+    shutil.copy2(os.path.join(ROOT, "store_kits", "shared", "video", "trailer_1920x1080.mp4"),
+                 os.path.join(video_dir, "SalpakanTactics_trailer_1920x1080.mp4"))
+    write(os.path.join(video_dir, "how_to_upload.txt"), "\n".join([
+        "PROMO VIDEO (Main store listing > Video): a YouTube link", "",
+        "1. Upload SalpakanTactics_trailer_1920x1080.mp4 to YouTube (the studio's channel).",
+        "   Title: Salpakan Tactics! | Official Trailer",
+        "   Description: The classic Filipino strategy game, in 3D. Hidden ranks, real strategy: play online",
+        f"   at your level, against the AI, or with a friend by link. {SITE}",
+        "   Audience: No, it's not made for kids.",
+        "   Visibility: Public (or Unlisted). Leave embedding on and no age restriction.",
+        "   Monetization: off (Play doesn't show videos with ads in front of them).",
+        "2. Copy the video's address, like https://www.youtube.com/watch?v=XXXXXXXXXXX",
+        "3. Paste it in Play Console > Main store listing > Video.", "",
+        "The video is 1920x1080, about 51 seconds, real gameplay with captions, the game's own CC0",
+        "music and sounds, no prices and no \"free\". Play shows it above the screenshots with the",
+        "feature graphic as its cover."]))
+
     write(os.path.join(out, "README.txt"), "\n".join([
         f"GOOGLE PLAY UPLOAD: Salpakan Tactics! ({PACKAGE})", "",
         "Everything for the Play Console:", "",
         "1_app_bundle/                    the .aab to upload (see about_this_bundle.txt)",
         "2_app_name.txt                   App name",
         "3_app_icon_512x512.png           App icon",
-        "4_screenshots/                   Phone, 7-inch and 10-inch tablet screenshots, with alt text",
+        "4_screenshots/                   Phone, tablet and foldable screenshots, with alt text",
         "5_feature_graphic_1024x500.png   Feature graphic",
         "6_app_description.txt            Short and full description (and the release notes)",
         "7_privacy_policy.txt             Privacy policy URL (and the delete-account, website and support URLs)",
         "8_content_rating.txt             Content rating questionnaire, target audience, ads, app access",
         "9_data_safety.txt                Data safety form",
-        "10_in_app_products/              The six in-app products (products.txt) and the server setup they need", "",
+        "10_in_app_products/              The six in-app products (products.txt) and the server setup they need",
+        "11_promo_video/                  The trailer to put on YouTube, and how (the listing takes a YouTube link)", "",
         "IN THE PLAY CONSOLE, STEP BY STEP",
         "",
         "Create app: name from 2_app_name.txt, default language English (United States), Game, Free",
@@ -230,9 +255,9 @@ def main():
         "",
         "Grow users > Store presence > Main store listing:",
         "  App name (2), short and full description (6), app icon (3), feature graphic (5),",
-        "  phone / 7-inch / 10-inch tablet screenshots (4).",
+        "  phone / 7-inch / 10-inch tablet / foldable screenshots (4), video: the YouTube link (11).",
         "Grow users > Store presence > Store settings:",
-        "  App category: Game > Board (or Strategy). Tags: Board, Strategy, Multiplayer, Offline, Casual.",
+        "  App category: Game > Board. Tags: Abstract strategy, Board, Strategy, Tactics (+ Multiplayer).",
         f"  Contact details: email (YOU: a real support address, shown publicly), website {SITE}.",
         "",
         "Policy and programs > App content (every item needs an answer):",

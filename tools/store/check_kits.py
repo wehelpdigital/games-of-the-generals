@@ -79,6 +79,9 @@ def images():
     image_set(os.path.join(gp, "screenshots", "phone"), "*.jpg", (2, 8), fmt="JPEG", alpha=False, ratio=(16, 9), sides=(320, 3840), max_kb=8 * 1024)
     image_set(os.path.join(gp, "screenshots", "tablet_7in"), "*.jpg", (1, 8), fmt="JPEG", alpha=False, ratio=(16, 9), sides=(320, 3840), max_kb=8 * 1024)
     image_set(os.path.join(gp, "screenshots", "tablet_10in"), "*.jpg", (1, 8), fmt="JPEG", alpha=False, ratio=(16, 9), sides=(1080, 7680), max_kb=8 * 1024)
+    # Foldables, inner screen (Google, 2026): exactly 1:1 with sides 320-3,840, and exactly 4:3 with sides 427-3,840.
+    image_set(os.path.join(gp, "screenshots", "foldable_1x1"), "*.jpg", (1, 8), fmt="JPEG", alpha=False, ratio=(1, 1), sides=(320, 3840), max_kb=8 * 1024)
+    image_set(os.path.join(gp, "screenshots", "foldable_4x3"), "*.jpg", (1, 8), fmt="JPEG", alpha=False, ratio=(4, 3), sides=(427, 3840), max_kb=8 * 1024)
     # Steam (partner.steamgames.com/doc/store/assets/standard, .../libraryassets, .../community)
     st = k("steam")
     for name, size in [("header_capsule_920x430.jpg", (920, 430)), ("small_capsule_462x174.jpg", (462, 174)),

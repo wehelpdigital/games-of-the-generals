@@ -482,8 +482,9 @@ static func _announce(ui: UIRoot, res: Dictionary, success: String) -> void:
 static func _hook(plugin: Object) -> void:
 	_bridge = Bridge.new()
 	var bridge := _bridge
-	if plugin.has_method("initPlugin"):
-		plugin.call("initPlugin")
+	# Always: an Android plugin's methods live in Java, so has_method() can't see them (it said no on
+	# phones, initPlugin never ran and every purchase ended in "Google Play isn't available").
+	plugin.call("initPlugin")
 	plugin.connect("connected", func() -> void:
 		_connected = true
 		bridge.connection.emit(true))

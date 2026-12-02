@@ -14,9 +14,13 @@ class FakeAdMob:
 	extends RefCounted
 	signal on_initialization_complete(status: Dictionary)
 	var initialized := 0
+	var request_configuration: Dictionary = {}
 
 	func initialize() -> void:
 		initialized += 1
+
+	func set_request_configuration(config: Dictionary, _test_device_ids: Array) -> void:
+		request_configuration = config
 
 
 class FakeInterstitial:
@@ -164,11 +168,17 @@ class FakeBilling:
 	var held: Array = []  # What queryPurchases finds.
 	var token_count := 0
 
+	var initialized := false
+
+	## Like the real plugin: without initPlugin() there is no billing client and nothing connects.
 	func initPlugin() -> void:
-		pass
+		initialized = true
 
 	func startConnection() -> void:
-		connected.emit.call_deferred()
+		if initialized:
+			connected.emit.call_deferred()
+		else:
+			connect_error.emit.call_deferred(3, "initPlugin() was never called")
 
 	func queryProductDetails(products: PackedStringArray, _type: String) -> void:
 		var details: Array = []

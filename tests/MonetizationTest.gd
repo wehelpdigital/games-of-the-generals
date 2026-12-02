@@ -249,6 +249,7 @@ func _ads(_ui: UIRoot) -> void:
 	Ads.prepare()
 	await frames(2)
 	check(admob.initialized == 1 and inter.loads.size() == 1, "a free Android player's ad loads ahead of time")
+	check(admob.request_configuration.get("max_ad_content_rating") == "T", "ads are teen-rated at most (the game is for 13+)")
 	check(inter.loads[0][0] == Ads.TEST_INTERSTITIAL_ANDROID, "Google's test ad unit by default")
 	check(Ads.after_game(1) and inter.shows.size() == 1 and Ads.showing, "one ad after a finished game")
 	check(AudioServer.is_bus_mute(0), "the game's sound is off while the ad plays")
@@ -491,6 +492,8 @@ func _store_on_the_web(ui: UIRoot) -> void:
 	Store.reset_for_tests()
 	Store.test_web = true
 	ServerConfig.values["shop_test_mode"] = false
+	# Its own switches: ServerConfig may have read the live server's at start, where the web store is open.
+	ServerConfig.values["store"] = {"google_play": false, "steam": false, "web": false}
 	await Loadout.refresh_shop()
 	check(Store.storefront() == "web" and not Store.native(), "the browser has no Google Play")
 	check(Store.item_price_text("arena", "lava_pit") == "$5.00", "prices show in US dollars on the web")

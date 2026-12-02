@@ -233,9 +233,9 @@ static func _hook() -> void:
 		_initialized = false
 	if not _initialized:
 		_initialized = true
-		if _admob.has_method("set_request_configuration"):
-			_admob.call("set_request_configuration", {"max_ad_content_rating": MAX_CONTENT_RATING,
-				"tag_for_child_directed_treatment": 0, "tag_for_under_age_of_consent": 0}, [])
+		# Always: the plugin's methods live in Java, where has_method() can't see them.
+		_admob.call("set_request_configuration", {"max_ad_content_rating": MAX_CONTENT_RATING,
+			"tag_for_child_directed_treatment": 0, "tag_for_under_age_of_consent": 0}, [])
 		_admob.call("initialize")
 
 

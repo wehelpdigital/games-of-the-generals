@@ -68,6 +68,9 @@ static var _bridge: Bridge = null
 static var _connected := false
 static var _details: Dictionary = {}  # Play product id -> its product details (localized price).
 static var _busy := false
+## Why Google Play last failed to connect ("" when it didn't): shown with the error, so a player (or
+## support) can tell a missing plugin from Google Play's own answer.
+static var last_problem := ""
 
 
 ## A purchase is under way (Google Play's sheet is up): Ads leaves the player alone meanwhile.
@@ -284,7 +287,7 @@ static func restore(ui: UIRoot, quiet := false) -> Dictionary:
 	if storefront() == "steam":
 		return await _steam_restore(ui, quiet)
 	if not await _connect():
-		return _quiet_fail(ui, quiet, "Google Play isn't available right now.")
+		return _quiet_fail(ui, quiet, "Google Play isn't available right now (%s)." % last_problem)
 	var wait := wait_for(_bridge.purchases_found, QUERY_SECONDS)
 	billing().call("queryPurchases", "inapp", false)
 	var found: Variant = await wait.result()
@@ -375,7 +378,7 @@ static func _checkout(body: Dictionary) -> Dictionary:
 
 static func _run_checkout(body: Dictionary) -> Dictionary:
 	if not await _connect():
-		return _fail(503, "Google Play isn't available right now. Please try again.")
+		return _fail(503, "Google Play isn't available right now (%s). Please try again." % last_problem)
 	var order_res: Dictionary = await ApiManager.store_order(body)
 	if not order_res.ok:
 		return order_res
@@ -488,7 +491,9 @@ static func _hook(plugin: Object) -> void:
 	plugin.connect("connected", func() -> void:
 		_connected = true
 		bridge.connection.emit(true))
-	plugin.connect("connect_error", func(_code: int, _message: String) -> void: bridge.connection.emit(false))
+	plugin.connect("connect_error", func(code: int, message: String) -> void:
+		last_problem = "code %d%s" % [code, (": " + message.trim_suffix(".")) if message != "" else ""]
+		bridge.connection.emit(false))
 	plugin.connect("disconnected", func() -> void: _connected = false)
 	plugin.connect("query_product_details_response", func(response: Dictionary) -> void: bridge.details.emit(response))
 	plugin.connect("on_purchase_updated", func(response: Dictionary) -> void: bridge.purchases_updated.emit(response))
@@ -499,12 +504,16 @@ static func _hook(plugin: Object) -> void:
 static func _connect() -> bool:
 	var plugin := billing()
 	if plugin == null:
+		last_problem = "no billing plugin"
 		return false
 	if not _connected:
+		last_problem = ""
 		var wait := wait_for(_bridge.connection, CONNECT_SECONDS)
 		plugin.call("startConnection")
 		var ok: Variant = await wait.result()
 		if not (ok is bool and ok):
+			if last_problem == "":
+				last_problem = "no answer"
 			return false
 		_connected = true
 	if _details.is_empty():

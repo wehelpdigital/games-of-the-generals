@@ -30,7 +30,7 @@ const DOWNLOAD_TIMEOUT_MS := 180000  ## ...and a download that takes longer is g
 
 var built_in := 0  ## The APK's own version (res://build.txt), 0 when it has none (development runs).
 var version := 0  ## The version playing now: built_in, or the loaded pack's.
-var status := "off"  ## What happened at launch: off, built-in, updated, cached, offline, kept, failed.
+var status := "off"  ## What happened at launch: off, built-in, unreachable, updated, cached, offline, kept, failed.
 
 var _state := {}
 
@@ -108,7 +108,7 @@ func _launch() -> void:
 			_remove_pack()
 			status = "built-in"
 		_:
-			status = "built-in"
+			status = "unreachable" if manifest.is_empty() else "built-in"  # Unreachable: the check got no answer.
 
 
 func _apply(kind: String) -> void:

@@ -11,7 +11,7 @@ money side (products, prices, server checks) is in the web repo's `docs/monetiza
 |---|---|
 | Package name | `com.dragonscalegames.salpakan` (fixed forever once uploaded to Play). The first choice, `com.salpakan.tactics`, was already taken on Google Play (2026-12-02) |
 | Export presets | **Android** (AAB, for Google Play) and **Android APK** (APK, to sideload and test). Both use the Gradle build |
-| Version | `version/code` 2, `version/name` 1.0.0 (2 since the AdMob app ID went in; nothing was uploaded as 1). Raise the code by one for every upload to Play |
+| Version | `version/code` 3, `version/name` 1.0.0 (2: the AdMob app ID; 3: Google Play Billing started on phones, built in). Raise the code by one for every upload to Play |
 | Min SDK | 24, Android 7.0: the lowest Godot 4.7 supports. About 99 % of active devices (Android Studio's distribution data, December 2025) |
 | Target SDK | 36, Android 16: what Google Play requires of new apps and updates from 31 August 2026 |
 | Architectures | arm64-v8a (nearly every phone), armeabi-v7a (older and Android Go phones), x86_64 (Chromebooks, emulators), and in the Play bundle x86 (older Intel phones) |

@@ -169,16 +169,19 @@ class FakeBilling:
 	var token_count := 0
 
 	var initialized := false
+	var refuse := false  # Google Play answers BILLING_UNAVAILABLE.
 
 	## Like the real plugin: without initPlugin() there is no billing client and nothing connects.
 	func initPlugin() -> void:
 		initialized = true
 
 	func startConnection() -> void:
-		if initialized:
-			connected.emit.call_deferred()
-		else:
+		if not initialized:
 			connect_error.emit.call_deferred(3, "initPlugin() was never called")
+		elif refuse:
+			connect_error.emit.call_deferred(3, "Billing service unavailable on device.")
+		else:
+			connected.emit.call_deferred()
 
 	func queryProductDetails(products: PackedStringArray, _type: String) -> void:
 		var details: Array = []

@@ -577,9 +577,16 @@ func _web_checkout(ui: UIRoot) -> void:
 
 func _store_on_android(ui: UIRoot) -> void:
 	Store.reset_for_tests()
+	var refused := Fakes.FakeBilling.new()
+	refused.refuse = true
+	Store.test_billing = refused
+	ServerConfig.values["store"] = {"google_play": true, "web": false}
+	var no: Dictionary = await Store.buy_item(ui, "arena", "lava_pit")
+	check(not no.ok and str(no.error).contains("(code 3: Billing service unavailable on device)"), "Google Play's refusal is in the message: %s" % no.error)
+	ui.close_dialog()
+	Store.reset_for_tests()
 	var billing := Fakes.FakeBilling.new()
 	Store.test_billing = billing
-	ServerConfig.values["store"] = {"google_play": true, "web": false}
 	check(Store.native() and Store.storefront() == "google_play", "the Android app sells through Google Play")
 	calls.clear()
 	var res: Dictionary = await Store.buy_item(ui, "arena", "lava_pit")

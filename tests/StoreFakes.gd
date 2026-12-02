@@ -1,7 +1,7 @@
 extends RefCounted
 ## Stand-ins for the Android plugins the port adds later, with the same methods and signals as their
 ## engine singletons: AdMob (Poing Studios' godot-admob-plugin: "PoingGodotAdMob" and
-## "PoingGodotAdMobInterstitialAd") and Google Play Billing ("GodotGooglePlayBilling"); and for
+## "PoingGodotAdMobInterstitialAd", "PoingGodotAdMobAppOpenAd") and Google Play Billing ("GodotGooglePlayBilling"); and for
 ## GodotSteam ("Steam") in the Steam build. Answers come a frame later, like the real ones. Used by
 ## MonetizationTest, MonetizationShots and SteamTest:
 ##     Ads.test_singletons = {Ads.ADMOB: Fakes.FakeAdMob.new(), Ads.INTERSTITIAL: Fakes.FakeInterstitial.new()}
@@ -52,6 +52,42 @@ class FakeInterstitial:
 
 	func close() -> void:
 		on_interstitial_ad_dismissed_full_screen_content.emit(shows.back())
+
+
+## The opening ad's singleton ("PoingGodotAdMobAppOpenAd"): like the interstitial, its own signals.
+class FakeAppOpen:
+	extends RefCounted
+	signal on_app_open_ad_loaded(uid: int)
+	signal on_app_open_ad_failed_to_load(uid: int, error: Dictionary)
+	signal on_app_open_ad_dismissed_full_screen_content(uid: int)
+	signal on_app_open_ad_failed_to_show_full_screen_content(uid: int, error: Dictionary)
+	signal on_app_open_ad_showed_full_screen_content(uid: int)
+	var next_uid := 0
+	var loads: Array = []  # [unit, uid]
+	var shows: Array = []
+	var destroyed: Array = []
+	var fill := true
+
+	func create() -> int:
+		next_uid += 1
+		return next_uid
+
+	func load(unit: String, _request: Dictionary, _keywords: Array, uid: int) -> void:
+		loads.append([unit, uid])
+		if fill:
+			on_app_open_ad_loaded.emit.call_deferred(uid)
+		else:
+			on_app_open_ad_failed_to_load.emit.call_deferred(uid, {"code": 3, "message": "No fill."})
+
+	func show(uid: int) -> void:
+		shows.append(uid)
+		on_app_open_ad_showed_full_screen_content.emit.call_deferred(uid)
+
+	func destroy(uid: int) -> void:
+		destroyed.append(uid)
+
+	func close() -> void:
+		on_app_open_ad_dismissed_full_screen_content.emit(shows.back())
 
 
 ## Google's consent singletons (the User Messaging Platform, in Poing Studios' plugin):

@@ -228,7 +228,7 @@
         {
           "languageCode": "en-US",
           "title": "No Ads",
-          "description": "Removes the ad shown after games, for good, on this account."
+          "description": "Removes the ads (after games and when the app opens), for good, on this account."
         }
       ],
       "purchaseOptions": [

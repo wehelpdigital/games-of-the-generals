@@ -64,8 +64,9 @@ Release notes: `listing/release_notes_1.0.0.txt` (500 characters max, in Play's 
 
 - **Support email**: a real address for the listing and the IARC form (none is invented here).
 - **Reviewer login** for App access (`questionnaires/content_rating_and_audience.md`).
-- The real **AdMob app ID**: the bundle carries Google's sample id until it is built with
-  `SALPAKAN_ADMOB_APP_ID` (`docs/android.md`).
+- **AdMob**: the studio's app ID is in the bundle and its two ad units are the server's defaults
+  (since 2026-12-02). Add your phones as test devices in AdMob, and make sure
+  <https://dragonscalegames.digital/app-ads.txt> is live.
 - The promo video's end card says "Free to play". Play's metadata policy bans words like "free" in
   the icon, title, feature graphic and screenshots; it doesn't list videos, but if a reviewer
   objects, cut the end card off the YouTube upload (`tools/store/make_trailer.py`, `cards=False`).

@@ -11,7 +11,7 @@ money side (products, prices, server checks) is in the web repo's `docs/monetiza
 |---|---|
 | Package name | `com.dragonscalegames.salpakan` (fixed forever once uploaded to Play). The first choice, `com.salpakan.tactics`, was already taken on Google Play (2026-12-02) |
 | Export presets | **Android** (AAB, for Google Play) and **Android APK** (APK, to sideload and test). Both use the Gradle build |
-| Version | `version/code` 1, `version/name` 1.0.0. Raise the code by one for every upload to Play |
+| Version | `version/code` 2, `version/name` 1.0.0 (2 since the AdMob app ID went in; nothing was uploaded as 1). Raise the code by one for every upload to Play |
 | Min SDK | 24, Android 7.0: the lowest Godot 4.7 supports. About 99 % of active devices (Android Studio's distribution data, December 2025) |
 | Target SDK | 36, Android 16: what Google Play requires of new apps and updates from 31 August 2026 |
 | Architectures | arm64-v8a (nearly every phone), armeabi-v7a (older and Android Go phones), x86_64 (Chromebooks, emulators), and in the Play bundle x86 (older Intel phones) |
@@ -266,8 +266,8 @@ integrity*) are what Google services such as Google Sign-In for Android need.
      website.
    - **App access**: online play needs an account, so give reviewers a test login (username and
      password), or explain that Play vs AI works without one.
-   - **Ads**: "Yes, my app contains ads" once AdMob is in (free players see an interstitial after
-     each game). Also the **Advertising ID** declaration: AdMob uses it (purpose: advertising).
+   - **Ads**: "Yes, my app contains ads" (free players see an interstitial after each game and,
+     at most every 4 hours, an app open ad when the app opens). Also the **Advertising ID** declaration: AdMob uses it (purpose: advertising).
    - **Content rating**: the IARC questionnaire, category *Game*. Answers for this game: no
      realistic violence (pieces capture each other on a board), no gambling or simulated
      gambling (the random powerup deal can't be bought with money), users can interact (global
@@ -320,17 +320,30 @@ desktop, the editor).
   `com.google.android.gms.permission.AD_ID`, `ACCESS_NETWORK_STATE`, `READ_BASIC_PHONE_STATE`,
   `WAKE_LOCK` and `FOREGROUND_SERVICE` (WorkManager, untyped) through the libraries' manifests.
   - **AdMob app ID** (`ca-app-pub-...~...`, AdMob → Apps → App settings): the environment variable
-    `SALPAKAN_ADMOB_APP_ID` at export, else the project setting `salpakan/android/admob_app_id`,
-    else Google's sample app ID (test ads only; a release export warns). Set the real one before the
-    Production release; it's in the manifest, so it needs a new APK/bundle, not an update pack.
-  - **Ad unit**: the server's admin setting `admob_interstitial_android` (empty: Google's test unit).
+    `SALPAKAN_ADMOB_APP_ID` at export, else the project setting `salpakan/android/admob_app_id`
+    (the studio's `ca-app-pub-7025975017983214~8017257558` since 2 December 2026), else Google's
+    sample app ID (test ads only; a release export warns). It's in the manifest, so changing it
+    needs a new APK/bundle, not an update pack.
+  - **Ad units**: the server's admin settings `admob_interstitial_android` (the ad after games) and
+    `admob_app_open_android` (the opening ad), by default the studio's units; empty: Google's test
+    units.
+  - **The opening ad** (an AdMob *app open* ad; a normal interstitial when an app opens breaks
+    AdMob's rules): `Ads.app_launched/app_paused/app_resumed`, called by `UIRoot`. It shows when a
+    free player opens the app or comes back after a minute away, on the home screen only; never on
+    the first launch, never within 10 minutes of another ad, never during a purchase or in Boot Camp,
+    at most once every `app_open_hours` (admin setting, 4). On a fresh start only if it's ready
+    within six seconds and nothing has been touched yet. The bundle already carries Poing's
+    `PoingGodotAdMobAppOpenAd`, so it came in an update pack.
+  - Add your own phones as **test devices** in AdMob (Settings → Test devices): real ads on a
+    developer's phone, and taps on them, count as invalid traffic.
   - **Consent**: at start (`UIRoot`, two seconds after the first screen) `Ads.consent()` asks
     Google's User Messaging Platform whether this player must be asked (EEA, UK, Switzerland) and
     shows Google's form once; no ad loads until consent is settled. Where the rules give players a
     way to change it, Settings → Purchases shows **Ad privacy choices**. Set up the form's messages
     in AdMob → Privacy & messaging (GDPR, and US states).
   - Requests ask for teen-rated ads at most (`max_ad_content_rating` T), not child-directed.
-  - Add the `app-ads.txt` line AdMob gives you to the website's root.
+  - The website serves `app-ads.txt` at its root (`google.com, pub-7025975017983214, DIRECT,
+    f08c47fec0942fa0`); the Play listing's website must be that site.
 
 Check an export with `aapt2 dump badging` (permissions) and `aapt2 dump xmltree --file
 AndroidManifest.xml` (the `org.godotengine.plugin.v2.*` entries and the

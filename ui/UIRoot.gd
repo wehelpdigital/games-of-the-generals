@@ -165,6 +165,7 @@ func show_screen(screen_name: String, args := {}) -> void:
 	if not page:
 		under_name = ""
 	current_name = screen_name
+	Ads.on_home = current_name in HOME_SCREENS  # The opening ad shows only there.
 	_args[screen_name] = args
 	if back_under:  # Closing a page: the screen under it never left.
 		screen_changed.emit(screen_name)
@@ -182,6 +183,7 @@ func show_screen(screen_name: String, args := {}) -> void:
 		_booted = true
 		AppUpdater.booted()
 		if Ads.is_android():  # Google's consent question, if this player must be asked, before any ad.
+			Ads.app_launched()  # The opening ad may show while nothing has been touched yet.
 			get_tree().create_timer(2.0).timeout.connect(Ads.consent)
 
 
@@ -487,6 +489,16 @@ func _on_safe_area_changed() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		go_back()
+	elif what == NOTIFICATION_APPLICATION_PAUSED:
+		Ads.app_paused()
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		Ads.app_resumed()  # The opening ad, for a player back on the home screen after a while.
+
+
+## The first touch, click or key ends the moment in which a fresh start may show the opening ad.
+func _input(event: InputEvent) -> void:
+	if event.is_pressed():
+		Ads.end_cold_start()
 
 
 ## Esc on a keyboard does what Android's back does (desktop, Steam and the browser): closes the top

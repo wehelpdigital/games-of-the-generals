@@ -4,4 +4,4 @@ item_tier_2,consumable (the app consumes it after the server grants the item),"S
 item_tier_3,consumable (the app consumes it after the server grants the item),"Shop item, tier 3",Unlocks the cosmetic you picked in the shop (a $3 item). Looks only: it never changes a match.,3.00,549 cosmetics
 item_tier_4,consumable (the app consumes it after the server grants the item),"Shop item, tier 4",Unlocks the cosmetic you picked in the shop (a $4 item). Looks only: it never changes a match.,4.00,62 cosmetics
 item_tier_5,consumable (the app consumes it after the server grants the item),"Shop item, tier 5",Unlocks the cosmetic or Featured Board you picked in the shop (a $5 item). Looks only: it never changes a match.,5.00,204 cosmetics
-remove_ads,non-consumable (the app acknowledges it; restorable),No Ads,"Removes the ad shown after games, for good, on this account.",1.00,No Ads (Android only)
+remove_ads,non-consumable (the app acknowledges it; restorable),No Ads,"Removes the ads (after games and when the app opens), for good, on this account.",1.00,No Ads (Android only)

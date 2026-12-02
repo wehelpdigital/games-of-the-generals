@@ -52,6 +52,7 @@ func _ready() -> void:
 	await _no_battery_on_screens(ui)
 	await _ads(ui)
 	await _consent()
+	await _app_open()
 	await _game_over_card(ui)
 	await _store_on_the_web(ui)
 	await _web_checkout(ui)
@@ -337,6 +338,111 @@ func _consent() -> void:
 	Ads.show_privacy_options()
 	check(ump.privacy_shown == 1, "which opens Google's form")
 	Ads.reset_for_tests()
+
+
+## The opening ad (AdMob app open): when the app opens or the player comes back to the home screen,
+## never on the first launch, at most once every few hours, never right after another ad.
+func _app_open() -> void:
+	const STATE := "user://test_ads.cfg"
+	ServerConfig.values["ads"] = {"enabled": true, "android_interstitial": "", "app_open_enabled": true, "android_app_open": "", "app_open_hours": 4}
+	GameSession.match_view = {"status": "finished"}
+	if FileAccess.file_exists(STATE):
+		DirAccess.remove_absolute(STATE)
+	var fakes := _fake_ads()
+	var inter: Fakes.FakeInterstitial = fakes[1]
+	var opener := Fakes.FakeAppOpen.new()
+	Ads.test_singletons[Ads.APP_OPEN] = opener
+	Ads.state_file = STATE
+	Ads.test_android = true
+	Ads.on_home = true
+	Ads.test_now = 1000000
+
+	Ads.app_launched()
+	Ads.prepare()
+	await frames(2)
+	check(opener.loads.is_empty() and not Ads.show_app_open() and Ads.app_open_skip == "first_launch", "never on the very first launch")
+
+	Ads.app_launched()
+	Ads.prepare()
+	await frames(2)
+	check(opener.loads.size() == 1 and opener.loads[0][0] == Ads.TEST_APP_OPEN_ANDROID, "the next launch loads one (Google's test unit by default)")
+	check(opener.shows.size() == 1 and Ads.app_open_showing and AudioServer.is_bus_mute(0), "and shows it on the fresh start, the game's sound off")
+	opener.close()
+	await frames(2)
+	check(not Ads.app_open_showing and not AudioServer.is_bus_mute(0) and opener.destroyed.size() == 1, "closed: sound back, the ad freed")
+
+	Ads.test_now += 3600
+	Ads.app_paused()
+	Ads.test_now += 120
+	check(not Ads.app_resumed() and Ads.app_open_skip == "too_soon" and opener.loads.size() == 1, "at most one every 4 hours")
+	Ads.test_now += 4 * 3600
+	Ads.app_paused()
+	Ads.test_now += 10
+	check(not Ads.app_resumed() and Ads.app_open_skip == "short_away", "a quick look away doesn't count")
+	Ads.app_paused()
+	Ads.test_now += 120
+	check(not Ads.app_resumed() and Ads.app_open_skip == "not_loaded", "back after a while with none ready: no wait, no ad")
+	await frames(2)
+	check(opener.loads.size() == 2 and opener.shows.size() == 1, "it loads one for next time and doesn't spring it later")
+
+	Ads.app_paused()
+	Ads.test_now += 120
+	Ads.on_home = false
+	check(not Ads.app_resumed() and Ads.app_open_skip == "not_home", "never over a match, a lobby or the shop")
+	Ads.on_home = true
+	Store._busy = true
+	Ads.app_paused()
+	Store._busy = false
+	Ads.test_now += 120
+	check(not Ads.app_resumed() and Ads.app_open_skip == "short_away", "Google Play's purchase sheet isn't leaving the app")
+	Ads.app_paused()
+	Ads.test_now += 120
+	Store._busy = true
+	check(not Ads.app_resumed() and Ads.app_open_skip == "buying", "nor does an ad cut into a purchase")
+	Store._busy = false
+
+	check(Ads.after_game(50), "an after-game ad shows")
+	inter.close()
+	await frames(2)
+	Ads.app_paused()
+	Ads.test_now += 120
+	check(not Ads.app_resumed() and Ads.app_open_skip == "after_ad", "no opening ad within 10 minutes of another ad")
+	Ads.test_now += 600
+	Ads.app_paused()
+	Ads.test_now += 120
+	check(Ads.app_resumed() and opener.shows.size() == 2, "back on the home screen later: the opening ad")
+	opener.close()
+	await frames(2)
+	Ads.prepare_app_open()
+	check(opener.loads.size() == 2, "none loads while the next one is 4 hours off (it would go stale)")
+
+	ServerConfig.values["ads"] = {"enabled": true, "android_interstitial": "", "app_open_enabled": true, "android_app_open": "ca-app-pub-1111111111111111/3333333333", "app_open_hours": 4}
+	Ads.test_now += 60
+	Ads.prepare_app_open()
+	check(opener.loads.size() == 3 and opener.loads[2][0] == "ca-app-pub-1111111111111111/3333333333", "the admin's ad unit once set")
+	ServerConfig.values["ads"] = {"enabled": true, "android_interstitial": "", "app_open_enabled": false, "android_app_open": "", "app_open_hours": 4}
+	check(not Ads.show_app_open() and Ads.app_open_skip == "disabled", "the admin can turn the opening ad off")
+	ServerConfig.values["ads"] = {"enabled": true, "android_interstitial": "", "app_open_enabled": true, "android_app_open": "", "app_open_hours": 4}
+	ApiManager.user["ad_free"] = true
+	check(not Ads.show_app_open() and Ads.app_open_skip == "ad_free", "never for No Ads players")
+	ApiManager.user["ad_free"] = false
+
+	# A fresh start the player touches before the ad is ready: it waits for their next return.
+	fakes = _fake_ads()
+	opener = Fakes.FakeAppOpen.new()
+	Ads.test_singletons[Ads.APP_OPEN] = opener
+	Ads.test_android = true
+	Ads.on_home = true
+	Ads.test_now = 1000000 + 30 * 3600
+	Ads.app_launched()
+	Ads.end_cold_start()
+	Ads.prepare()
+	await frames(2)
+	check(opener.loads.size() == 1 and opener.shows.is_empty(), "a touch first: no ad springs up afterwards")
+
+	Ads.reset_for_tests()
+	Ads.state_file = "user://ads.cfg"
+	DirAccess.remove_absolute(STATE)
 
 
 # --- The game-over card --------------------------------------------------------------------------

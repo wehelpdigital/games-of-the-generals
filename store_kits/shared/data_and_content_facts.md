@@ -59,8 +59,9 @@ WebRTC, after the player presses "Join voice"; the server only relays the connec
   `external_id = sha256("u" + account id)` or of the install id) when their secrets are set. Meta use
   is for advertising measurement.
 - Ads: Android only, one interstitial after a finished game (never in Boot Camp, never after a
-  cancelled match), for players without No Ads, through Google AdMob (Poing Studios' Godot plugin,
-  **not added yet**). AdMob uses the Advertising ID and collects what Google lists in AdMob's own
+  cancelled match) and an app open ad when the app opens or the player comes back to it (never on
+  the first launch, at most every 4 hours), for players without No Ads, through Google AdMob
+  (Poing Studios' Godot plugin, in the app since 2026-12-01). AdMob uses the Advertising ID and collects what Google lists in AdMob's own
   Data safety guidance. No ads on Steam, the web or (for now) iOS.
 - Crash reporting: none (no crash SDK).
 

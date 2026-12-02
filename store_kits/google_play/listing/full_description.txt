@@ -26,5 +26,5 @@ Friends, private messages and match chat with GIFs and emoji, shoutouts, taunts 
 
 GOOD TO KNOW
 • Optional purchases are cosmetics and No Ads. Powerups can't be bought with money.
-• The Android app shows an ad after a finished game (never in Boot Camp). No Ads removes it for good.
+• The Android app shows an ad after a finished game (never in Boot Camp) and now and then when you open it. No Ads removes them for good.
 • Online play needs an internet connection and a free account. Play vs AI and Boot Camp also work offline.

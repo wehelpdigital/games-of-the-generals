@@ -22,7 +22,7 @@ const DEFAULTS := {
 	"steam_login": false,  # Continue with Steam is set up on the server (SteamApp).
 	"analytics": {"enabled": false},  # The tracking codes DS AXIS set (Analytics).
 	"store": {"google_play": false, "steam": false, "web": false},  # Which stores can sell now (Store).
-	"ads": {"enabled": true, "android_interstitial": ""},  # Ads after games on Android (Ads).
+	"ads": {"enabled": true, "android_interstitial": "", "app_open_enabled": true, "android_app_open": "", "app_open_hours": 4},  # Ads on Android (Ads).
 }
 
 var values: Dictionary = DEFAULTS.duplicate()

@@ -217,7 +217,7 @@ func _add_no_ads() -> void:
 			buy.disabled = false
 			_fill_purchases())
 	_purchases.add_child(buy)
-	_purchases.add_child(ProfileUi.wrap("One payment, no more ads after games, on every device with this account.", 15, AppTheme.MUTED))
+	_purchases.add_child(ProfileUi.wrap("One payment, no more ads, on every device with this account.", 15, AppTheme.MUTED))
 
 
 func _layout() -> void:

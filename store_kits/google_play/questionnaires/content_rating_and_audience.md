@@ -33,7 +33,8 @@ Expected outcome: around PEGI 7 / ESRB Everyone 10+ / USK 6 with "In-Game Purcha
 ## Ads
 
 - **"Yes, my app contains ads"** (the AdMob plugin is in the build since 2026-12-01: an
-  interstitial after a finished game, for players without No Ads). Also the *Advertising ID* declaration: **Yes, it uses the advertising ID**, for
+  interstitial after a finished game and an app open ad when the app opens, at most every 4 hours,
+  for players without No Ads). Also the *Advertising ID* declaration: **Yes, it uses the advertising ID**, for
   **Advertising or marketing** (AdMob adds `com.google.android.gms.permission.AD_ID`).
 - Add the AdMob `app-ads.txt` line to the website listed as the developer website.
 - Show Google's UMP consent form before the first ad in the EEA, the UK and Switzerland.

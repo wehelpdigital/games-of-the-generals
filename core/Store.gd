@@ -70,6 +70,11 @@ static var _details: Dictionary = {}  # Play product id -> its product details (
 static var _busy := false
 
 
+## A purchase is under way (Google Play's sheet is up): Ads leaves the player alone meanwhile.
+static func busy() -> bool:
+	return _busy
+
+
 ## Relays the plugin's signals (statics can't have signals of their own).
 class Bridge:
 	extends RefCounted

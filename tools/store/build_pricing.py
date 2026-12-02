@@ -46,7 +46,7 @@ PRODUCT_TEXT = {
     "item_tier_3": ("Shop item, tier 3", "Unlocks the cosmetic you picked in the shop (a $3 item). Looks only: it never changes a match."),
     "item_tier_4": ("Shop item, tier 4", "Unlocks the cosmetic you picked in the shop (a $4 item). Looks only: it never changes a match."),
     "item_tier_5": ("Shop item, tier 5", "Unlocks the cosmetic or Featured Board you picked in the shop (a $5 item). Looks only: it never changes a match."),
-    "remove_ads": ("No Ads", "Removes the ad shown after games, for good, on this account."),
+    "remove_ads": ("No Ads", "Removes the ads (after games and when the app opens), for good, on this account."),
 }
 APPLE_TEXT = {
     "item_tier_1": ("Cosmetic, tier 1", "Unlocks the cosmetic you chose"),

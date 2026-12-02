@@ -16,7 +16,6 @@ var _name: LineEdit
 var _password: LineEdit
 var _create: Button
 var _list: VBoxContainer
-var _empty: Label
 var _poll: Timer
 var _loading := false
 var _busy := false
@@ -95,8 +94,7 @@ func _ready() -> void:
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_list)
 	_right.add_child(scroll)
-	_empty = AppTheme.label("No rooms open right now.\nHost one and share the name with your friends!", "MutedLabel")
-	_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_right.visible = false  # Shown only while something is open: an empty list reads as "nobody plays".
 
 	_back_button = AppTheme.button("Back", "Ghost", _go_back, 48)
 	box.add_child(_back_button)
@@ -186,11 +184,9 @@ func show_rooms(rooms: Array) -> void:
 	_rooms = rooms
 	for child in _list.get_children():
 		_list.remove_child(child)
-		if child != _empty:
-			child.queue_free()
-	if rooms.is_empty():
-		_list.add_child(_empty)
-		return
+		child.queue_free()
+	# No "nothing open" message (owner, 2026-12-03): with nothing open the list simply isn't there.
+	_right.visible = not rooms.is_empty()
 	for room: Variant in rooms:
 		if room is Dictionary:
 			_list.add_child(_room_row(room))

@@ -247,8 +247,10 @@ func _ads(_ui: UIRoot) -> void:
 	var admob: Fakes.FakeAdMob = fakes[0]
 	inter = fakes[1]
 	Ads.prepare()
-	await frames(2)
+	check(inter.loads.is_empty(), "nothing loads before the ads SDK says it's ready (it refuses loads before)")
+	await frames(5)
 	check(admob.initialized == 1 and inter.loads.size() == 1, "a free Android player's ad loads ahead of time")
+	check(Ads.status_text() == "an ad is ready", "Settings can say an ad is ready (%s)" % Ads.status_text())
 	check(admob.request_configuration.get("max_ad_content_rating") == "T", "ads are teen-rated at most (the game is for 13+)")
 	check(inter.loads[0][0] == Ads.TEST_INTERSTITIAL_ANDROID, "Google's test ad unit by default")
 	check(Ads.after_game(1) and inter.shows.size() == 1 and Ads.showing, "one ad after a finished game")
@@ -282,8 +284,9 @@ func _ads(_ui: UIRoot) -> void:
 	inter = fakes[1]
 	inter.fill = false
 	Ads.prepare()
-	await frames(2)
+	await frames(5)
 	check(inter.loads[0][0] == "ca-app-pub-1111111111111111/2222222222", "the admin's ad unit once set")
+	check(Ads.status_text().contains("code 3: No fill"), "Settings shows the SDK's reason (%s)" % Ads.status_text())
 	check(not Ads.after_game(7) and Ads.last_skip == "not_loaded", "no fill: the game goes on without an ad")
 	check(inter.loads.size() == 2, "and it tries to load one for next time")
 
@@ -308,7 +311,7 @@ func _consent() -> void:
 	check(info.updates == 1 and ump.shown == 1, "Google's consent form shows once")
 	check(inter.loads.size() == 1, "once they answered, the ad loads")
 	Ads.prepare()
-	await frames(2)
+	await frames(5)
 	check(info.updates == 1 and ump.shown == 1, "and they're not asked again")
 
 	fakes = _fake_ads()
@@ -360,12 +363,12 @@ func _app_open() -> void:
 
 	Ads.app_launched()
 	Ads.prepare()
-	await frames(2)
+	await frames(5)
 	check(opener.loads.is_empty() and not Ads.show_app_open() and Ads.app_open_skip == "first_launch", "never on the very first launch")
 
 	Ads.app_launched()
 	Ads.prepare()
-	await frames(2)
+	await frames(5)
 	check(opener.loads.size() == 1 and opener.loads[0][0] == Ads.TEST_APP_OPEN_ANDROID, "the next launch loads one (Google's test unit by default)")
 	check(opener.shows.size() == 1 and Ads.app_open_showing and AudioServer.is_bus_mute(0), "and shows it on the fresh start, the game's sound off")
 	opener.close()
@@ -438,7 +441,7 @@ func _app_open() -> void:
 	Ads.app_launched()
 	Ads.end_cold_start()
 	Ads.prepare()
-	await frames(2)
+	await frames(5)
 	check(opener.loads.size() == 1 and opener.shows.is_empty(), "a touch first: no ad springs up afterwards")
 
 	Ads.reset_for_tests()

@@ -12,7 +12,6 @@ var _card: PanelContainer
 var _live: PanelContainer
 var _resume_box: VBoxContainer
 var _list: VBoxContainer
-var _empty: Label
 var _buttons: Array[Button] = []
 var _poll: Timer
 var _loading := false
@@ -95,8 +94,7 @@ func _ready() -> void:
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_list)
 	_right.add_child(scroll)
-	_empty = AppTheme.label("No open matches right now.\nCreate one and get a friend to join!", "MutedLabel")
-	_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_right.visible = false  # Shown only while something is open: an empty list reads as "nobody plays".
 
 	_back = AppTheme.button("Back", "Ghost", func() -> void: ui.home(), 48)
 	box.add_child(_back)
@@ -148,15 +146,16 @@ func _layout() -> void:
 				b.add_theme_font_size_override("font_size", 17 if tight else 19)
 			else:
 				b.remove_theme_font_size_override("font_size")
+	var lone := side and not _right.visible  # Nothing open: the buttons alone, in a narrower card.
 	_left.custom_minimum_size.x = (220.0 if view.x < 800.0 else 260.0) if side else 0.0
-	_left.size_flags_horizontal = Control.SIZE_FILL if side else Control.SIZE_EXPAND_FILL
+	_left.size_flags_horizontal = Control.SIZE_FILL if side and not lone else Control.SIZE_EXPAND_FILL
 	var back_home: Control = _left if side else _box
 	if _back.get_parent() != back_home:
 		_back.reparent(back_home, false)
 	_back.custom_minimum_size.y = (36.0 if tight else 42.0) if side else 48.0
 	_left.add_theme_constant_override("separation", 6 if tight else 8 if side else 10)
 	_list_scroll.custom_minimum_size.y = maxf(140.0, view.y - 210.0) if side else 300.0
-	var max_width := minf(1000.0, view.x - 24.0) if side else 640.0
+	var max_width := minf(440.0 if lone else 1000.0, view.x - 24.0) if side else 640.0
 	for connection: Dictionary in _page.resized.get_connections():
 		_page.resized.disconnect(connection["callable"])
 	_page.resized.connect(AppTheme._fit_width.bind(_page, _card, max_width))
@@ -188,11 +187,12 @@ func _show_matches(matches: Array) -> void:
 	_matches = matches
 	for child in _list.get_children():
 		_list.remove_child(child)
-		if child != _empty:
-			child.queue_free()
-	if matches.is_empty():
-		_list.add_child(_empty)
-		return
+		child.queue_free()
+	# No "nothing open" message (owner, 2026-12-03): with nothing open the list simply isn't there.
+	var shown := not matches.is_empty()
+	if _right.visible != shown:
+		_right.visible = shown
+		_layout()  # Landscape phones: the card narrows to the buttons, or widens for the list.
 	for entry: Dictionary in matches:
 		_list.add_child(_match_row(entry))
 

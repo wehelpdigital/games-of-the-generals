@@ -714,7 +714,7 @@ func _check_widen() -> void:
 	_quick["offered"] = true
 	toasts.show_offer({
 		"key": "widen", "user": ApiManager.user, "seconds": 60,
-		"title": "No one in %s yet. Widen the search to any level?" % BracketPicker.title_of(str(_quick["bracket"])),
+		"title": "Find a match faster? Widen the search from %s to any level." % BracketPicker.title_of(str(_quick["bracket"])),
 		"accept_text": "Widen", "decline_text": "Keep waiting", "accept": _widen_from_toast,
 	})
 

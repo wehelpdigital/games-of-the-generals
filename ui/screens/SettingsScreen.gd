@@ -123,6 +123,8 @@ func _ready() -> void:
 	body.add_child(_support)
 	if AppUpdater.version > 0:  # The version playing (the app's own, or the update it loaded), for support.
 		body.add_child(ProfileUi.wrap("Version %d (%s)" % [AppUpdater.version, AppUpdater.status], 14, AppTheme.MUTED))
+	if Ads.is_android():  # What the ads are doing, for support ("no ad (code 3: ...)" and the like).
+		body.add_child(ProfileUi.wrap("Ads: %s" % Ads.status_text(), 14, AppTheme.MUTED))
 	if not (OS.has_feature("web") or OS.has_feature("mobile")):  # Desktop and Steam: a way out besides Esc.
 		body.add_child(AppTheme.button("Quit game", "Ghost", func() -> void:
 			ui.confirm("Leave Salpakan Tactics?", "Quit", func() -> void: get_tree().quit()), 48))

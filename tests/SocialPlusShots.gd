@@ -56,8 +56,12 @@ func _ready() -> void:
 	ui.show_screen("lobby")
 	var lobby: Screen = ui.screen("lobby")
 	lobby.set("_loading", true)  # Keep the offline refresh from wiping the fake list.
+	lobby.call("_show_matches", [])
+	await _shot("01a_lobby_none_open", 0.8)
+	check(not (lobby.get("_right") as Control).visible, "no open matches: the lobby doesn't show an empty list")
 	lobby.call("_show_matches", LOBBY)
 	await _shot("01_lobby_levels", 0.8)
+	check((lobby.get("_right") as Control).visible, "open matches show as a list")
 	ui.set_setting(BracketPicker.SETTING, "senior")
 	lobby.call("_quick_match")
 	await _shot("02_quick_match_bracket", 0.9)
@@ -72,12 +76,15 @@ func _ready() -> void:
 	var rooms: Screen = ui.screen("rooms")
 	rooms.set("_loading", true)
 	ui.show_screen("rooms")
+	rooms.call("show_rooms", [])
+	await _shot("03a_rooms_none_open", 0.8)
+	check(not (rooms.get("_right") as Control).visible, "no open rooms: no empty list either")
 	rooms.call("show_rooms", ROOMS)
 	await _shot("03_rooms_levels", 0.8)
 
 	# The widen-search offer while waiting in a bracketed quick match.
 	Social.toasts.show_offer({"key": "widen", "user": ApiManager.user, "seconds": 60,
-		"title": "No one in Generals yet. Widen the search to any level?",
+		"title": "Find a match faster? Widen the search from Generals to any level.",
 		"accept_text": "Widen", "decline_text": "Keep waiting"})
 	await _shot("04_widen_offer", 0.7)
 	Social.toasts.dismiss("widen")

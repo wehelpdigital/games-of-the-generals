@@ -56,6 +56,8 @@ const APP_OPEN_AWAY_SECONDS := 60  ## Coming back to the app counts after this l
 const APP_OPEN_AFTER_AD_SECONDS := 600  ## Never an opening ad this soon after another ad.
 const APP_OPEN_STALE_SECONDS := 4 * 3600  ## Google: a loaded opening ad goes stale after 4 hours.
 const REQUEST_AGENT := "Godot-PoingStudios-Salpakan"
+const INIT_FALLBACK_SECONDS := 8.0  ## Loads start this long after initialize() if the SDK never says it's ready.
+const LOAD_STUCK_MSEC := 90000  ## A load with no answer this long is given up, so the next one can start.
 
 ## Tests: pretend to be the Android app, with these objects as the plugin's singletons.
 static var test_android := false
@@ -75,6 +77,11 @@ static var _admob: Object = null
 static var _inter: Object = null
 static var _uid := -1
 static var _initialized := false
+static var _sdk_ready := false  # The SDK said it finished starting (on_initialization_complete).
+static var _init_gen := 0  # Tests: a fallback timer from an earlier reset does nothing.
+static var _loading_since := 0
+## What the ads did last, in words (Settings → About shows it, for support).
+static var status := "not started"
 static var _loading := false
 static var _loaded := false
 static var _last_game := -1
@@ -135,12 +142,19 @@ static func prepare() -> void:
 	if _consent != "done":
 		return
 	_hook()
+	if not _sdk_ready:
+		return  # Loads start once the SDK is ready (_on_initialized): the SDK refuses loads before.
 	prepare_app_open()
+	if _loading and Time.get_ticks_msec() - _loading_since > LOAD_STUCK_MSEC:
+		_loading = false  # That load never answered: try again.
 	if _loaded or _loading:
 		return
 	_loading = true
+	_loading_since = Time.get_ticks_msec()
 	_uid = int(_inter.call("create"))
-	_inter.call("load", unit_id(), {"mediation_extras": {}, "extras": {}, "google_request_agent": REQUEST_AGENT}, [], _uid)
+	# Keywords as PackedStringArray: the plugin's Java method takes a String[].
+	_inter.call("load", unit_id(), {"mediation_extras": {}, "extras": {}, "google_request_agent": REQUEST_AGENT}, PackedStringArray(), _uid)
+	status = "loading an ad"
 
 
 ## The game-over card is up: shows the ad, once per finished game (`game` is its number,
@@ -157,6 +171,7 @@ static func after_game(game: int) -> bool:
 	shown_count += 1
 	_mute(true)
 	_inter.call("show", _uid)
+	status = "showed an ad after a game"
 	return true
 
 
@@ -211,6 +226,10 @@ static func reset_for_tests() -> void:
 	_inter = null
 	_uid = -1
 	_initialized = false
+	_sdk_ready = false
+	_init_gen += 1
+	_loading_since = 0
+	status = "not started"
 	_loading = false
 	_loaded = false
 	_last_game = -1
@@ -231,12 +250,18 @@ static func _hook() -> void:
 	if admob != _admob:
 		_admob = admob
 		_initialized = false
+		_sdk_ready = false
+		admob.connect("on_initialization_complete", _on_initialized, CONNECT_DEFERRED)
 	if not _initialized:
 		_initialized = true
 		# Always: the plugin's methods live in Java, where has_method() can't see them.
 		_admob.call("set_request_configuration", {"max_ad_content_rating": MAX_CONTENT_RATING,
-			"tag_for_child_directed_treatment": 0, "tag_for_under_age_of_consent": 0}, [])
+			"tag_for_child_directed_treatment": 0, "tag_for_under_age_of_consent": 0}, PackedStringArray())
 		_admob.call("initialize")
+		status = "starting"
+		var tree := Engine.get_main_loop() as SceneTree
+		if tree:  # In case the SDK never says it's ready: go ahead after a while anyway.
+			tree.create_timer(INIT_FALLBACK_SECONDS).timeout.connect(_on_init_fallback.bind(_init_gen))
 
 
 # --- Consent (Google's User Messaging Platform) ------------------------------------------------
@@ -310,14 +335,30 @@ class ConsentRelay:
 		fired.emit(value)
 
 
+## The SDK finished starting: the ads load now.
+static func _on_initialized(_status: Variant = null) -> void:
+	if _sdk_ready:
+		return
+	_sdk_ready = true
+	status = "ready"
+	prepare()
+
+
+static func _on_init_fallback(gen: int) -> void:
+	if gen == _init_gen and not _sdk_ready:
+		_on_initialized()
+
+
 static func _on_loaded(uid: int) -> void:
 	if uid == _uid:
 		_loading = false
 		_loaded = true
+		status = "an ad is ready"
 
 
-static func _on_failed_to_load(uid: int, _error: Dictionary) -> void:
+static func _on_failed_to_load(uid: int, error: Dictionary) -> void:
 	if uid == _uid:
+		status = "no ad (%s)" % _error_text(error)
 		_loading = false
 		_loaded = false
 		_inter.call("destroy", uid)
@@ -326,6 +367,29 @@ static func _on_failed_to_load(uid: int, _error: Dictionary) -> void:
 
 static func _on_failed_to_show(uid: int, _error: Dictionary) -> void:
 	_on_closed(uid)
+
+
+## An ad error as "code N: message" (the SDK's error Dictionary).
+static func _error_text(error: Variant) -> String:
+	if not (error is Dictionary):
+		return "no details"
+	var e := error as Dictionary
+	return "code %s: %s" % [str(e.get("code", "?")), str(e.get("message", "")).trim_suffix(".")]
+
+
+## For Settings → About: what the ads did last, or why they don't run.
+static func status_text() -> String:
+	if not is_android():
+		return "off (not the Android app)"
+	if not available():
+		return "the ads plugin is missing"
+	if ad_free():
+		return "off (No Ads)"
+	if not enabled():
+		return "switched off"
+	if _consent != "done":
+		return "waiting for the consent check (%s)" % _consent
+	return status
 
 
 ## Closed (or couldn't show): sound back on, and the next one loads.
@@ -428,7 +492,7 @@ static func app_resumed() -> bool:
 
 ## Loads an opening ad ahead of time, when one could show before it goes stale.
 static func prepare_app_open() -> void:
-	if not active() or not app_open_enabled() or _consent != "done":
+	if not active() or not app_open_enabled() or _consent != "done" or not _sdk_ready:
 		return
 	var plugin := _singleton(APP_OPEN)
 	if plugin == null:
@@ -454,7 +518,7 @@ static func prepare_app_open() -> void:
 		return  # The first launch never shows one, and one loaded now would go stale before it could.
 	_open_loading = true
 	_open_uid = int(_open.call("create"))
-	_open.call("load", app_open_unit(), {"mediation_extras": {}, "extras": {}, "google_request_agent": REQUEST_AGENT}, [], _open_uid)
+	_open.call("load", app_open_unit(), {"mediation_extras": {}, "extras": {}, "google_request_agent": REQUEST_AGENT}, PackedStringArray(), _open_uid)
 
 
 ## Shows the opening ad if the rules allow it now. Returns whether one showed; `app_open_skip` says

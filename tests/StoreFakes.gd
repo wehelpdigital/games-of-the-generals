@@ -18,6 +18,7 @@ class FakeAdMob:
 
 	func initialize() -> void:
 		initialized += 1
+		on_initialization_complete.emit.call_deferred({})
 
 	func set_request_configuration(config: Dictionary, _test_device_ids: Array) -> void:
 		request_configuration = config

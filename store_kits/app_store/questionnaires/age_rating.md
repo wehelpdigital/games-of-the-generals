@@ -8,7 +8,7 @@ controls and capabilities) is answered per question. Facts: `../../shared/data_a
 | Cartoon or fantasy violence | **Infrequent / Mild** (pieces knocked off a board with cartoon effects, some toy-weapon styled) |
 | Realistic violence | None |
 | Prolonged graphic or sadistic violence | None |
-| Profanity or crude humour | None (player chat is filtered) |
+| Profanity or crude humour | Infrequent/Mild: cartoon toilet humour in three taunts (Whoopee Cushion, Stink Cloud, Cartoon Poo); no profanity, player chat is filtered |
 | Mature or suggestive themes | None |
 | Horror / fear themes | **Infrequent / Mild** (friendly ghosts, cartoon zombies in seasonal cosmetics) |
 | Medical or treatment information | None |

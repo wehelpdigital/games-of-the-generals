@@ -82,6 +82,8 @@ WebRTC, after the player presses "Join voice"; the server only relays the connec
 - Cartoon effects when a piece is taken, some styled as toy weapons and explosions (Bazooka Blast,
   Grenade Toss, Airstrike, Missile Lock), magic, animals and slapstick.
 - Seasonal and spooky cosmetics: friendly ghosts, cartoon zombies, graveyards, witches, pumpkins.
+- Cartoon toilet humour in three taunts: Whoopee Cushion (a rude deflating noise), Stink Cloud
+  ("PEE-YEW") and Cartoon Poo ("PLOP", googly eyes). Crude humour: yes, mild.
 - One New Year chip set called "Champagne Toast" (a reference to a drink); a "High Roller Chips"
   casino-chip look. No gambling: nothing of value is staked, and nothing random is sold.
 - Players can chat (filtered), send GIFs (GIPHY, rated PG) and see other players' usernames,

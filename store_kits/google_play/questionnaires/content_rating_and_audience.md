@@ -11,7 +11,8 @@ Policy and programs → App content. Facts: `../../shared/data_and_content_facts
 | Violence | **Yes: cartoon or fantasy violence, mild.** No blood, no gore, no realistic violence, no violence against humans or animals | Pieces on a board knock each other out; some cosmetic effects are toy-style weapons and explosions (Bazooka Blast, Grenade Toss, Airstrike) |
 | Fear / horror | **Mild** | Seasonal cosmetics: friendly ghosts, cartoon zombies, graveyards, witches |
 | Sexuality, nudity | No | |
-| Language (crude humour, profanity) | No in the game's own text. Player chat is filtered (English and Filipino) | |
+| Profanity | No in the game's own text. Player chat is filtered (English and Filipino) | |
+| Crude humour (bodily functions played for laughs) | **Yes** | Taunts sold in the shop: Whoopee Cushion (it deflates with a rude noise), Stink Cloud ("PEE-YEW") and Cartoon Poo ("PLOP", googly eyes) |
 | Controlled substances | **References to alcohol: mild** (a New Year chip set called "Champagne Toast"). No drugs, no tobacco | Answer "No" if Play's question is only about depictions of use |
 | Gambling | **No real-money gambling, no simulated gambling.** No item is sold at random | The Coin Flip and Lucky Wheel powerup cards and the random powerup deal are game rules, never bought with money; the day-7 login reward is free |
 | Users can interact or exchange content | **Yes** (private messages, match chat, shoutouts, GIFs, profile photos) | |

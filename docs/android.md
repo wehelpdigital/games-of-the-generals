@@ -9,7 +9,7 @@ money side (products, prices, server checks) is in the web repo's `docs/monetiza
 
 | | |
 |---|---|
-| Package name | `com.salpakan.tactics` (fixed forever once uploaded to Play) |
+| Package name | `com.dragonscalegames.salpakan` (fixed forever once uploaded to Play). The first choice, `com.salpakan.tactics`, was already taken on Google Play (2026-12-02) |
 | Export presets | **Android** (AAB, for Google Play) and **Android APK** (APK, to sideload and test). Both use the Gradle build |
 | Version | `version/code` 1, `version/name` 1.0.0. Raise the code by one for every upload to Play |
 | Min SDK | 24, Android 7.0: the lowest Godot 4.7 supports. About 99 % of active devices (Android Studio's distribution data, December 2025) |
@@ -64,6 +64,9 @@ money side (products, prices, server checks) is in the web repo's `docs/monetiza
   `addons/android_return_link` adds that link's intent filter to every Android export (check it with
   `aapt2 dump xmltree`: the `.GoogleSignInReturn` alias must come after `.GodotApp`, or Android refuses
   to install the app). It needs nothing from Google beyond the Web client, and no signing key.
+  The link's name is not the package name: it stayed `com.salpakan.tactics://google` when the package
+  changed, so the live server (`GoogleSignIn::APP_LINK` in the web repo) needed no change. Keep the
+  three in step: that constant, `core/GoogleSignIn.gd` and `addons/android_return_link`.
 - **Graphics.** "Auto" is Low on phones and tablets (`core/Graphics.gd`): no MSAA, no dynamic
   shadows, no glow, lighter ambience, and the 3D view rendered at 1.5x the density-independent size
   on dense screens (a 2.75 dpr phone renders the board at about 55 % of its pixels). The interface
@@ -255,7 +258,7 @@ integrity*) are what Google services such as Google Sign-In for Android need.
    (a free app can't become paid later), accept the declarations.
 3. **Upload a first build.** *Test and release → Testing → Internal testing → Create new release*,
    accept Play App Signing, upload `SalpakanTactics.aab` (signed with the upload key). This fixes
-   the package name `com.salpakan.tactics`. Add yourself and testers by email, roll out, and
+   the package name `com.dragonscalegames.salpakan`. Add yourself and testers by email, roll out, and
    install from the opt-in link.
 4. **App content** (*Policy and programs → App content*; every item must be done before review):
    - **Privacy policy**: a public URL. Required: the game has accounts, chat and purchases. The

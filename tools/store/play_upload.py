@@ -18,7 +18,7 @@ KIT = os.path.join(ROOT, "store_kits", "google_play")
 TOOLCHAIN = "F:/godot/android-toolchain"
 SITE = "https://dragonscalegames.digital"
 GAME_SERVER = "https://games-of-the-generals-web-production-6zraos.laravel.cloud"
-PACKAGE = "com.salpakan.tactics"
+PACKAGE = "com.dragonscalegames.salpakan"
 SAMPLE_ADMOB_APP = "ca-app-pub-3940256099942544~3347511713"  # Google's test app id.
 
 

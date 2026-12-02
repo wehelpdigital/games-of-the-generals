@@ -1,6 +1,6 @@
 # Google Play kit
 
-Everything the Play Console asks for to list Salpakan Tactics! (`com.salpakan.tactics`).
+Everything the Play Console asks for to list Salpakan Tactics! (`com.dragonscalegames.salpakan`).
 `python tools/store/play_upload.py` gathers it with the app bundle into one folder to upload from,
 `play_store_upload/` (git-ignored). Build, signing and the release tracks are in `docs/android.md`;
 the money side in the web repo's `docs/monetization.md`. Specs checked on 2026-10-27 against

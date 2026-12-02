@@ -33,6 +33,8 @@ static var last_navigation := ""
 static var test_app := false
 static var test_link := ""
 
+## Only a link name, not the package name (that became com.dragonscalegames.salpakan): the server's
+## GoogleSignIn::APP_LINK and addons/android_return_link use the same one.
 const APP_LINK := "com.salpakan.tactics://google"
 const PENDING_FILE := "user://google_sign_in.cfg"
 const PENDING_SECONDS := 1800  ## How long the app waits for its browser to come back.

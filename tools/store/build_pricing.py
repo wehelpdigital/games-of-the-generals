@@ -26,7 +26,7 @@ from collections import Counter
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KITS = os.path.join(ROOT, "store_kits")
 DEFAULT_CATALOG = os.path.join(os.path.dirname(ROOT), "games-of-the-generals-web", "docs", "cosmetics_catalog.json")
-PACKAGE = "com.salpakan.tactics"
+PACKAGE = "com.dragonscalegames.salpakan"
 
 # config/store.php -> products, and core/Store.gd (TIERS, REMOVE_ADS).
 TIERS = {

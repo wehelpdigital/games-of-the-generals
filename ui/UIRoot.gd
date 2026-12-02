@@ -128,7 +128,7 @@ func _offer_update() -> void:
 	var message := "A new version of Salpakan Tactics! is out. %s to keep playing online." % ("Restart Steam to update the game" if steam else "Update the app")
 	confirm(message, "OK" if steam else "Update", func() -> void:
 		if not steam:
-			OS.shell_open("https://play.google.com/store/apps/details?id=com.salpakan.tactics"), false)
+			OS.shell_open("https://play.google.com/store/apps/details?id=com.dragonscalegames.salpakan"), false)
 
 
 ## The web game, in a tab left open: the page (web/shell.src.html, checkForUpdate) found a newer

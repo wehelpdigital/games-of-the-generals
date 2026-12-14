@@ -838,6 +838,8 @@ func _on_game_over(info: Dictionary) -> void:
 	if visible and _last_info == info:
 		_show_result_card()
 		Ads.after_game(GameSession.games_finished)  # Free players in the Android app: one ad, once the card is up.
+		if bool(info.get("you_won", false)):
+			RateApp.note_win(ui)  # After a few wins, home asks for a Google Play rating (never here, over the result).
 
 
 ## The result: VICTORY or DEFEAT, why, the rating change and rewards, and the ways on. Landscape

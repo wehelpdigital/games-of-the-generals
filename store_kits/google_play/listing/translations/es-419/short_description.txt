@@ -1,0 +1,1 @@
+Clásico juego de mesa de estrategia con rangos ocultos, en 3D. Online o vs IA.

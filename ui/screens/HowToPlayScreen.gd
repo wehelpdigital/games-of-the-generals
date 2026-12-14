@@ -1,6 +1,7 @@
 extends Screen
 ## How to play: the goal, moving, the rank ladder with every insignia, the special rules, fog of
-## war, powerups and the clock, plus a short FAQ. Boot Camp is one tap away at the top.
+## war, powerups and the clock, plus a FAQ (the game and the account) ending in Help & support.
+## Boot Camp is one tap away at the top.
 
 const FAQ := [
 	["How long is a game?", "Usually 10 to 20 minutes. Each turn has a clock (45 seconds by default)."],
@@ -9,6 +10,11 @@ const FAQ := [
 	["What happens when two pieces of the same rank meet?", "Both leave the board. Two Spies do too."],
 	["My Flag reached the far row but the game didn't end?", "An enemy piece was right beside it. It has to survive one more turn, then you win."],
 	["Do powerups make the game unfair?", "Everyone gets 5 cards and each works once. Prefer it classic? Turn powerups off before a game."],
+	["Does it work offline?", "Yes: Boot Camp and games against the AI need no internet (the Officer and General AIs need a free account first). Ranked, Quick Match, Rooms and friends play online."],
+	["What can I buy?", "Only looks (boards, arenas, chips and more) and, in the Android app, No Ads. Powerups and credits are earned by playing and are never sold for money."],
+	["How do I report or block a player?", "Tap their name in chat, the lobby or a match to open their player card, then Report or Block."],
+	["I forgot my password.", "On the login screen, tap Forgot your password? to set a new one. Signed up with Google? Use Continue with Google."],
+	["How do I delete my account?", "Settings > Delete account. It erases your account and everything in it, for good."],
 ]
 
 var _page: Dictionary
@@ -68,6 +74,9 @@ func _render() -> void:
 	_body.add_child(ProfileUi.eyebrow("FAQ"))
 	for entry: Array in FAQ:
 		_body.add_child(_faq(entry[0], entry[1]))
+	var help := AppTheme.button("Still stuck? Help & support", "Secondary", func() -> void: SupportSheet.open(ui), 50)
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_body.add_child(help)  # The team answers in the game (and by email, for players not logged in).
 
 
 func _boot_camp_card() -> Control:

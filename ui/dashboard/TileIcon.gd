@@ -10,7 +10,7 @@ extends Control
 ## a jeepney in the Filipino themes...); every other name falls back to the base glyph.
 ##
 ## Names: cart, bolt, trophy, shield, person, ranks, share, logout, swords, users, robot, globe,
-## pin, camera, lock, check, crown, star, gear, board, center, gift, chat, expand, contract, close, and one per cosmetic
+## pin, camera, lock, check, crown, star, gear, board, center, gift, chat, expand, contract, close, eye, eye_off, and one per cosmetic
 ## category (category_icon()).
 
 const GRID := 16  ## Cells across in the pixel style.
@@ -22,7 +22,7 @@ const PLATE_INNER := {"circle": [0.72, Vector2(0.5, 0.5)], "ring": [0.68, Vector
 ## Every glyph this draws: the base set, the shop categories' and the icon families' versions.
 const GLYPHS := ["cart", "bolt", "trophy", "shield", "person", "ranks", "share", "gear", "logout", "swords", "users",
 	"robot", "globe", "pin", "camera", "lock", "check", "crown", "star", "center", "board", "gift", "chat", "alert", "megaphone",
-	"expand", "contract", "close",
+	"expand", "contract", "close", "eye", "eye_off",
 	"arena", "territory", "chip", "shape", "icons", "aura", "glow", "trail", "kill", "clip", "ambience", "topper", "taunt",
 	"move", "entrance", "finale", "ui_theme", "decor", "crate", "rocket", "planet", "satellite", "sack", "stocking", "candy_gear", "bell", "cauldron", "bats", "pumpkin",
 	"witch_hat", "jeepney", "sari_sari", "banderitas", "hearts", "heart_bag", "cute_trophy", "cute_star", "basket", "pie",
@@ -193,6 +193,12 @@ func _glyph(glyph: String) -> void:
 		"close":  # Close a window: an X.
 			_line([Vector2(0.2, 0.2), Vector2(0.8, 0.8)], 2.4)
 			_line([Vector2(0.8, 0.2), Vector2(0.2, 0.8)], 2.4)
+		"eye", "eye_off":  # Show a password (an open eye), or hide it again (the eye struck through).
+			_oval(Vector2(0.5, 0.5), Vector2(0.46, 0.28))
+			_disc(Vector2(0.5, 0.5), 0.17, "blue")
+			_disc(Vector2(0.5, 0.5), 0.07, "ink", 0.0)
+			if glyph == "eye_off":
+				_line([Vector2(0.12, 0.88), Vector2(0.88, 0.12)], 1.8)
 		"expand", "contract":  # Make a window bigger (arrows out to the corners) or smaller (arrows in).
 			var out := glyph == "expand"
 			for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:

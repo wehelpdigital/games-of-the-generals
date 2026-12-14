@@ -97,7 +97,7 @@ func _ready() -> void:
 		var b := ShareSheet.app_button(entry, _share.bind(str(entry["key"])), height)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(b)
-	if Share.can_web_share():
+	if Share.can_device_share():
 		var more := AppTheme.button("More apps...", "Ghost", _share.bind("other"), height)
 		more.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(more)

@@ -86,6 +86,8 @@ func open(args: Dictionary) -> void:
 	_show_invite(args.get("invite", {}))
 	_password.text = ""
 	_confirm.text = ""
+	AppTheme.hide_secret(_password)
+	AppTheme.hide_secret(_confirm)
 	AppTheme.pop_in(_card)
 
 

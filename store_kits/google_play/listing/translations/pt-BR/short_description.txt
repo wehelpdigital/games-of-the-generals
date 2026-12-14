@@ -1,0 +1,1 @@
+Jogo de tabuleiro de estratégia com patentes ocultas, em 3D. Online ou vs a IA.

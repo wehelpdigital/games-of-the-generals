@@ -42,7 +42,7 @@ func _init() -> void:
 		b.add_theme_font_size_override("font_size", 16)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		buttons.add_child(b)
-	if Share.can_web_share():
+	if Share.can_device_share():
 		var more := AppTheme.button("More apps...", "Ghost", _share.bind("other"), 42)
 		more.add_theme_font_size_override("font_size", 16)
 		more.size_flags_horizontal = Control.SIZE_EXPAND_FILL

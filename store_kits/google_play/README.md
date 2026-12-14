@@ -16,8 +16,9 @@ preview video), <https://support.google.com/googleplay/android-developer/answer/
 | Console field | File | Spec it meets |
 |---|---|---|
 | App name | `listing/title.txt` | 30 characters max; no "free", "best", "#1" and the like (metadata policy) |
-| Short description | `listing/short_description.txt` | 80 characters max |
-| Full description | `listing/full_description.txt` | 4,000 characters max |
+| Short description | `listing/short_description.txt` | 80 characters max; the same banned words |
+| Full description | `listing/full_description.txt` | 4,000 characters max (3,000+ recommended); sections with bullets |
+| Translations (Manage translations → Add your own translations) | `listing/translations/<code>/` (`fil`, `es-419`, `pt-BR`, `id`): title, short and full description | The same limits; each says the game is in English for now |
 | App icon | `graphics/icon_512.png` | 512 x 512, 32-bit PNG with alpha, under 1 MB; square (Play masks the corners) |
 | Feature graphic | `graphics/feature_graphic_1024x500.png` | 1024 x 500, 24-bit PNG, no alpha; logo left of centre (a play button covers the middle when there is a video) |
 | Video (YouTube URL) | `../shared/video/trailer_1920x1080.mp4` uploaded to YouTube | Public or unlisted, not monetized, not age-restricted, embeddable; real gameplay in the first 10 seconds (it starts at 3 s); no price or "free" (the end card carries none since 2026-12-02) |
@@ -32,6 +33,14 @@ preview video), <https://support.google.com/googleplay/android-developer/answer/
 | Contact email | `[OWNER: support email]` (required, shown publicly) | |
 | Website | <https://dragonscalegames.digital> | |
 | Privacy policy | <https://dragonscalegames.digital/privacy> (App content → Privacy policy) | required; covers the Android app, AdMob and account deletion |
+
+**Keywords (2026-12-15, from the owner's research in `docs/aso/`, not in git).** The title carries
+"Generals"; the short description "strategy board game", "hidden ranks" and "3D"; the full
+description says "strategy board game" 2–3 times. The board game's other, better-known name appears
+only in the full descriptions, descriptively ("known as …", a Q&A), at most 4 times, and never in
+the title, short description, icon, screenshots or captions; trademarked game names never appear
+(the list is in `tools/store/check_kits.py`, which enforces both). Refresh the listing every 6–8 weeks with the game's
+updates.
 
 The phone set shows the phone layout (rendered as a 932 x 430 dp phone at 2.5x); the tablet sets
 show the layout a 1280 x 800 dp Android tablet gets. Captions: `../shared/screenshot_captions.json`.
@@ -61,6 +70,7 @@ created once a build with the billing plugin is on a testing track.
 ### Test and release
 
 Release notes: `listing/release_notes_1.0.0.txt` (500 characters max, in Play's `<en-US>` format).
+Rewrite them for each new bundle (versionCode 7: the testers' feedback build).
 
 ## Blockers before Google reviews the app (owner)
 

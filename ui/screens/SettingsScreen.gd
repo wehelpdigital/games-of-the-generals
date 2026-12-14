@@ -3,7 +3,8 @@ extends Screen
 ## clips, opponent taunts, ambience, sound and volume (plus a Sound test page with every sound), the
 ## music theme, sound effect pack and voice pack (free: Surprise me until the player picks one),
 ## purchases (No Ads and Restore purchases, in the Android app; Restore purchases on
-## Steam), the Credits, the privacy policy, terms and Help & support and, while signed in, the password (change it, or set one on an account made
+## Steam), the Credits, the privacy policy and terms (read in the game: LegalScreen), Help & support,
+## Share the game, Rate the game (Android) and, while signed in, the password (change it, or set one on an account made
 ## with Google or Steam) and Delete account. Every choice is saved
 ## in user://settings.cfg and applies right away. Opened from the gear button on the title screen
 ## and the dashboard; Back returns to wherever it was opened from. Interface themes are sold, so they
@@ -117,12 +118,28 @@ func _ready() -> void:
 
 	body = _groups["about"]
 	body.add_child(ProfileUi.eyebrow("About"))
-	body.add_child(AppTheme.button("Credits", "Ghost", func() -> void: ui.show_screen("credits", {"back": "settings"}), 48))
-	for page: Array in [["Privacy policy", "/privacy"], ["Terms of use", "/terms"]]:  # The website's (the stores link them too).
-		body.add_child(AppTheme.button(page[0], "Ghost", func() -> void: OS.shell_open(ApiManager.base_url + str(page[1])), 48))
+	# Two to a row, so the landscape phone's More tab shows them all without scrolling.
+	var links := GridContainer.new()
+	links.columns = 2
+	links.add_theme_constant_override("h_separation", 10)
+	links.add_theme_constant_override("v_separation", 10)
+	body.add_child(links)
+	var about: Array[Button] = [AppTheme.button("Credits", "Ghost", func() -> void: ui.show_screen("credits", {"back": "settings"}), 48)]
+	for page: Array in [["Privacy policy", "privacy"], ["Terms of use", "terms"]]:  # In the game (LegalScreen), from the website.
+		about.append(AppTheme.button(page[0], "Ghost", func() -> void: ui.show_screen("legal", {"page": page[1], "back": "settings"}), 48))
 	_support = AppTheme.button("Help & support", "Ghost", func() -> void: SupportSheet.open(ui), 48)
-	_support.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.add_child(_support)
+	about.append(_support)
+	about.append(AppTheme.button("Share the game", "Ghost", func() -> void: ShareSheet.open(ui, true), 48))
+	if RateApp.available():  # The Android app: its Google Play page.
+		var rate := AppTheme.button("Rate the game", "Ghost", func() -> void:
+			ui.set_setting(RateApp.KEY_DONE, true)  # The card needn't ask any more.
+			RateApp.open_store(), 48)
+		rate.name = "RateButton"
+		about.append(rate)
+	for b: Button in about:
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		links.add_child(b)
 	if AppUpdater.version > 0:  # The version playing (the app's own, or the update it loaded), for support.
 		_version_line = ProfileUi.wrap("", 14, AppTheme.MUTED)
 		body.add_child(_version_line)

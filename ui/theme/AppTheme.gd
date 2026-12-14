@@ -355,13 +355,63 @@ static func spacer() -> Control:
 	return c
 
 
+## A text field. `secret` (passwords) hides what's typed, with an eye at the right end to show it.
 static func field(placeholder: String, secret := false) -> LineEdit:
 	var f := LineEdit.new()
 	f.placeholder_text = placeholder
 	f.secret = secret
 	f.custom_minimum_size.y = 52
 	f.resized.connect(_fit_placeholder.bind(f))
+	if secret:
+		_add_reveal(f)
 	return f
+
+
+const REVEAL_WIDTH := 46.0  ## A password field's eye button, at its right end.
+const REVEAL_ROOM := 30  ## The part of it the typed text keeps clear of (the field's own padding is the rest).
+static var _reveal_room: ImageTexture
+
+
+## A password field's eye (meta "reveal" on the field): tap it to show the password, tap again to
+## hide it. The field keeps clear of it with a blank right_icon, which LineEdit leaves room for;
+## WebTextInput keeps its HTML input off it (meta "reveal_inset").
+static func _add_reveal(f: LineEdit) -> void:
+	if _reveal_room == null:
+		_reveal_room = ImageTexture.create_from_image(Image.create_empty(REVEAL_ROOM, 1, false, Image.FORMAT_RGBA8))
+	f.right_icon = _reveal_room
+	f.set_meta("reveal_inset", REVEAL_WIDTH)
+	var eye := Button.new()
+	eye.name = "Reveal"
+	eye.flat = true
+	eye.toggle_mode = true
+	eye.focus_mode = Control.FOCUS_NONE  # The field keeps the keyboard.
+	eye.tooltip_text = "Show password"
+	eye.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
+		eye.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	eye.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	eye.offset_left = -REVEAL_WIDTH
+	var glyph := TileIcon.new("eye", Vector2(24, 24))
+	glyph.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	glyph.offset_left = -12.0
+	glyph.offset_top = -12.0
+	glyph.offset_right = 12.0
+	glyph.offset_bottom = 12.0
+	glyph.modulate.a = 0.8
+	eye.add_child(glyph)
+	eye.toggled.connect(func(shown: bool) -> void:
+		f.secret = not shown
+		glyph.set_icon("eye_off" if shown else "eye")
+		eye.tooltip_text = "Hide password" if shown else "Show password")
+	f.add_child(eye)
+	f.set_meta("reveal", eye)
+
+
+## Hides a password field's text again (its eye back to closed): a form that is sent or reopened.
+static func hide_secret(f: LineEdit) -> void:
+	var eye: Variant = f.get_meta("reveal", null)
+	if eye is Button and is_instance_valid(eye):
+		(eye as Button).button_pressed = false
 
 
 ## A placeholder too long for its field (a narrow phone row, a wide theme font) drops words from
@@ -375,6 +425,8 @@ static func _fit_placeholder(f: LineEdit) -> void:
 	var font := f.get_theme_font("font")
 	var font_size := f.get_theme_font_size("font_size")
 	var room := f.size.x - f.get_theme_stylebox("normal").get_minimum_size().x - 2.0
+	if f.right_icon:  # A password field's eye.
+		room -= f.right_icon.get_width()
 	var words := full.split(" ")
 	var text := full
 	while words.size() > 1 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > room:

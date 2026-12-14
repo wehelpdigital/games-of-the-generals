@@ -1,7 +1,7 @@
 class_name Share
 extends RefCounted
 ## Sharing the game to social apps: Facebook, X, Messenger, WhatsApp, copy link, and the
-## browser's own share sheet (Web Share API) when the device has one. Opening a share page counts
+## device's own share sheet: the browser's (Web Share API) where it has one, and Android's. Opening a share page counts
 ## toward rank tasks (Profile.record_share); the server trusts the player on that. The link shows
 ## the share card (CARD here; the website's og:image, see web/shell.src.html) wherever it's posted.
 ##
@@ -24,12 +24,30 @@ const PLATFORMS := [
 static var _js_done: JavaScriptObject  # Kept alive while the browser share sheet is open.
 
 
+## The game's page on the studio website (ServerConfig website_url): the trailer, Play in the browser
+## and the app's store link. Settings → Share the game sends this one.
+const GAME_PAGE_PATH := "/games/salpakan-tactics"
+const WEBSITE := "https://dragonscalegames.digital"
+
+
 ## The brag line for the player's current rank.
 static func message(profile: Dictionary) -> String:
 	var tier := PlayerRanks.clamp_tier(profile.get("rank_tier", 0))
 	if tier == 0:
-		return "I'm playing Salpakan Tactics! - 3D Salpakan online, free in your browser. Think you can beat me?"
+		return "I'm playing Salpakan Tactics! It's the classic board game of hidden ranks, in 3D. Think you can beat me?"
 	return "I just ranked up to %s in Salpakan Tactics! Think you can beat me?" % PlayerRanks.name_of(tier)
+
+
+## Settings → Share the game: the line that goes with the game's page.
+static func game_message() -> String:
+	return "Try Salpakan Tactics! It's the classic board game of hidden ranks, in 3D. Play friends online or the AI, on Android or in your browser:"
+
+
+## The game's page on the studio website.
+static func game_page() -> String:
+	var site: Variant = ServerConfig.get_value("website_url", null)
+	var base := str(site).rstrip("/") if site is String and str(site).begins_with("https://") else WEBSITE
+	return base + GAME_PAGE_PATH
 
 
 static func url_for(platform: String, text: String, link := URL) -> String:
@@ -66,6 +84,39 @@ static func can_web_share() -> bool:
 	return bool(JavaScriptBridge.eval("!!(navigator.share)", true))
 
 
+## The device has its own share sheet ("More apps..."): the browser's (Web Share API) or Android's.
+static func can_device_share() -> bool:
+	return can_web_share() or (OS.has_feature("android") and Engine.has_singleton("AndroidRuntime"))
+
+
+## Android's own share sheet (every app that takes text): an ACTION_SEND intent in a chooser, made
+## through JavaClassWrapper. The intent is written as an intent: URI (android_share_uri) and read by
+## Intent.parseUri, so no call has to pick between Java overloads (Intent.putExtra has a dozen).
+## Returns false if it couldn't be opened. Android doesn't say whether the player then shared it.
+static func android_share(text: String, link: String) -> bool:
+	if not (OS.has_feature("android") and Engine.has_singleton("AndroidRuntime")):
+		return false
+	var activity: Variant = Engine.get_singleton("AndroidRuntime").call("getActivity")
+	var intents: Variant = JavaClassWrapper.wrap("android.content.Intent")
+	if activity == null or intents == null:
+		return false
+	var intent: Variant = intents.call("parseUri", android_share_uri(text, link), 0)
+	if intent == null:
+		return false
+	var chooser: Variant = intents.call("createChooser", intent, "Share Salpakan Tactics!")
+	if chooser == null:
+		return false
+	activity.call("startActivity", chooser)
+	return true
+
+
+## ACTION_SEND of plain text, as Android's intent: URI ("S." extras are strings, %-encoded).
+static func android_share_uri(text: String, link: String) -> String:
+	var body := (text + " " + link).strip_edges()
+	return "intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.SUBJECT=%s;S.android.intent.extra.TEXT=%s;end" % [
+		"Salpakan Tactics!".uri_encode(), body.uri_encode()]
+
+
 ## The device's own share sheet (phones, some desktop browsers). `on_done(shared: bool)`.
 static func web_share(text: String, on_done: Callable, link := URL) -> void:
 	if not can_web_share():
@@ -91,12 +142,14 @@ static func share_to(ui: UIRoot, platform: String, sent := Callable(), link := U
 	if text == "":
 		text = message(Profile.data)
 	var shared := true
-	if platform == "other":
+	if platform == "other" and OS.has_feature("android"):
+		shared = android_share(text, link)
+	elif platform == "other":
 		shared = await _await_web_share(text, link)
 	else:
 		shared = send(platform, text, link)
 		if platform == "copy_link" and ui:
-			ui.toast("Link copied! Paste it anywhere." if link == URL else "Invite link copied! Paste it to a friend.", AppTheme.MINT)
+			ui.toast("Link copied! Paste it anywhere." if link in [URL, game_page()] else "Invite link copied! Paste it to a friend.", AppTheme.MINT)
 	if not shared:
 		return false
 	if sent.is_valid():

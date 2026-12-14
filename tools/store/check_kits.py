@@ -150,9 +150,21 @@ def text(path, limit, minimum=1, unit="chars", strip_tags=False):
     return t
 
 
-BANNED_EVERYWHERE = [r"game of the generals"]
+# Trademarks: never in any kit text. The board game's other name may appear only in Google Play's
+# full descriptions, said descriptively ("known as ..."), at most GOTG_MAX times (docs/aso: the
+# owner's 2026-12-15 decision; never in a title, short description, icon or caption).
+GOTG = r"game of the generals"
+GOTG_MAX = 4
+BANNED_EVERYWHERE = [GOTG, r"stratego"]
 # Google Play metadata policy: no ranking, price or call-to-action words in the title and images.
 BANNED_PLAY_GRAPHICS = [r"\bfree\b", r"\bbest\b", r"#1", r"\btop\b", r"\bdownload\b", r"\bplay now\b", r"\binstall\b", r"\bsale\b", r"\bnew\b"]
+# The same words in the translated listings' languages (store_kits/google_play/listing/translations).
+BANNED_PLAY_LOCAL = {
+    "fil": [r"\blibre(ng)?\b", r"\bpinakamahusay\b", r"\bpinakamagaling\b", r"\bi-download\b", r"\bi-install\b"],
+    "es-419": [r"\bgratis\b", r"\bgratuito\b", r"\bmejor\b", r"\bnuevo\b", r"\bdescarga", r"\boferta\b"],
+    "pt-BR": [r"\bgrátis\b", r"\bgratuito\b", r"\bmelhor\b", r"\bnovo\b", r"\bbaixe\b", r"\boferta\b"],
+    "id": [r"\bgratis\b", r"\bterbaik\b", r"\bbaru\b", r"\bunduh\b", r"\bdiskon\b"],
+}
 # App Store Review Guideline 2.3.10: no other platforms in the metadata; 2.3.7: no prices.
 BANNED_APPLE = [r"\bandroid\b", r"google", r"\bsteam\b", r"\bfree\b", r"\$\d"]
 
@@ -167,14 +179,36 @@ def words(path, patterns, what):
             bad(path, f"contains '{p}' ({what})")
 
 
+def play_listing(folder, banned):
+    """One Play store listing (the main one or a translation): the three fields' lengths, no ranking or
+    price words in the title and short description, and the board game's other name only in the full
+    description, at most GOTG_MAX times."""
+    text(os.path.join(folder, "title.txt"), 30)
+    text(os.path.join(folder, "short_description.txt"), 80)
+    full = text(os.path.join(folder, "full_description.txt"), 4000, minimum=2500) or ""
+    for name in ("title.txt", "short_description.txt"):
+        words(os.path.join(folder, name), banned, "Play metadata policy")
+    uses = len(re.findall(GOTG, full.lower()))
+    if uses > GOTG_MAX:
+        bad(os.path.join(folder, "full_description.txt"), f"says '{GOTG}' {uses} times, at most {GOTG_MAX}")
+
+
+def play_full_description(path):
+    rel = os.path.relpath(path, k("google_play", "listing")).replace(os.sep, "/")
+    return rel == "full_description.txt" or re.fullmatch(r"translations/[^/]+/full_description\.txt", rel) is not None
+
+
 def texts():
     gp = k("google_play", "listing")
-    text(os.path.join(gp, "title.txt"), 30)
-    text(os.path.join(gp, "short_description.txt"), 80)
-    text(os.path.join(gp, "full_description.txt"), 4000)
+    play_listing(gp, BANNED_PLAY_GRAPHICS)
     for f in glob.glob(os.path.join(gp, "release_notes_*.txt")):
         text(f, 500, strip_tags=True)
-    words(os.path.join(gp, "title.txt"), BANNED_PLAY_GRAPHICS, "Play metadata policy")
+    translations = sorted(glob.glob(os.path.join(gp, "translations", "*", "")))
+    for folder in translations:
+        lang = os.path.basename(os.path.dirname(folder))
+        if lang not in BANNED_PLAY_LOCAL:
+            bad(folder, f"unknown language '{lang}': add its promotional words to BANNED_PLAY_LOCAL")
+        play_listing(folder, BANNED_PLAY_GRAPHICS + BANNED_PLAY_LOCAL.get(lang, []))
     alt = k("google_play", "screenshots", "alt_text.txt")
     if os.path.exists(alt):
         with open(alt, encoding="utf-8") as f:
@@ -241,10 +275,11 @@ def texts():
             bad(k("app_store", "in_app_purchases"), f"{p['product_id']}: display name 2-30, description 45, reference name 64")
         if not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", p["product_id"]):
             bad(k("app_store", "in_app_purchases"), f"bad product id {p['product_id']}")
-    # No franchise names anywhere in the kits' text.
+    # No franchise names anywhere in the kits' text (Play's full descriptions: see play_listing).
     for path in glob.glob(os.path.join(KITS, "**", "*"), recursive=True):
         if os.path.isfile(path) and path.endswith((".txt", ".md", ".json", ".html", ".csv")):
-            words(path, BANNED_EVERYWHERE, "trademarked name")
+            banned = [p for p in BANNED_EVERYWHERE if p != GOTG] if play_full_description(path) else BANNED_EVERYWHERE
+            words(path, banned, "trademarked name")
 
 
 # --- Videos ------------------------------------------------------------------------------------------

@@ -32,6 +32,7 @@ func _ready() -> void:
 			_audit = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	Social.auto_connect = false
+	RateApp.test_android = true  # Settings as the Android app has it (Rate the game).
 	await boot()
 	var window := DisplayServer.window_get_size()
 	_prefix = "%dx%d_" % [window.x, window.y]
@@ -84,6 +85,23 @@ func _menus(ui: UIRoot) -> void:
 			scroll.scroll_vertical = 100000
 			await _shot("01b_settings_music", 0.5)
 			scroll.scroll_vertical = 0
+	if _wanted("01d_legal"):  # The privacy policy, read in the game (as the website's page parses).
+		var cache := "user://legal_privacy.json"
+		var kept := FileAccess.get_file_as_string(cache)
+		FileAccess.open(cache, FileAccess.WRITE).store_string(FileAccess.get_file_as_string("res://tests/fixtures/legal_privacy.json"))
+		ui.show_screen("legal", {"page": "privacy", "back": "settings"})
+		await _shot("01d_legal", 1.0)
+		var legal_page: Dictionary = ui.screen("legal").get("_page")
+		(legal_page["scroll"] as ScrollContainer).scroll_vertical = 700
+		await _shot("01e_legal_lists", 0.5)
+		if kept != "":
+			FileAccess.open(cache, FileAccess.WRITE).store_string(kept)
+		else:
+			DirAccess.remove_absolute(cache)
+	if _wanted("01f_rate"):
+		RatePrompt.open(ui)
+		await _shot("01f_rate", 0.8)
+		ui.close_dialog()
 
 	ui.show_screen("dashboard")
 	await frames(3)
@@ -101,6 +119,10 @@ func _menus(ui: UIRoot) -> void:
 	if _wanted("04_share"):
 		ShareSheet.open(ui)
 		await _shot("04_share", 0.8)
+		ui.close_dialog()
+	if _wanted("04b_share_game"):  # Settings → Share the game.
+		ShareSheet.open(ui, true)
+		await _shot("04b_share_game", 0.8)
 		ui.close_dialog()
 	if _wanted("04c_quick_invite"):
 		var until := Time.get_datetime_string_from_unix_time(int(Time.get_unix_time_from_system()) + 1800) + "Z"

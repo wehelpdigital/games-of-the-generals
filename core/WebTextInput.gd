@@ -61,6 +61,7 @@ const SCAN_SECONDS := 0.25  # How often new or removed fields are picked up.
 var _fields: Dictionary = {}  # instance id -> LineEdit
 var _placed: Dictionary = {}  # instance id -> last rect sent (Rect2), or null when hidden
 var _dom_text: Dictionary = {}  # instance id -> the text the HTML input holds
+var _secret: Dictionary = {}  # instance id -> whether its HTML input is a password input now
 var _api: JavaScriptObject
 var _callback: JavaScriptObject
 var _scan := 0.0
@@ -99,6 +100,7 @@ func _collect() -> void:
 			_dom_text[id] = ""
 			field.virtual_keyboard_enabled = false  # The HTML input brings up the keyboard instead.
 			_api.ensure(id, field.secret)
+			_secret[id] = field.secret
 	for id: int in _fields.keys():
 		if not seen.has(id):
 			_forget(id)
@@ -116,8 +118,13 @@ func _sync(id: int) -> void:
 			_api.hide(id)
 			_placed[id] = null
 		return
+	if field.secret != bool(_secret.get(id, false)):  # A password's eye showed or hid it.
+		_secret[id] = field.secret
+		_api.ensure(id, field.secret)
 	var xform := field.get_viewport().get_final_transform() * field.get_global_transform_with_canvas()
-	var rect := Rect2(xform.origin, field.size * xform.get_scale()).abs()
+	# A password field's eye (AppTheme.field) stays the game's to tap: the HTML input stops short of it.
+	var width := maxf(1.0, field.size.x - float(field.get_meta("reveal_inset", 0.0)))
+	var rect := Rect2(xform.origin, Vector2(width, field.size.y) * xform.get_scale()).abs()
 	if _placed[id] == null or not (_placed[id] as Rect2).is_equal_approx(rect):
 		_api.place(id, rect.position.x, rect.position.y, rect.size.x, rect.size.y)
 		_placed[id] = rect
@@ -139,6 +146,7 @@ func _forget(id: int) -> void:
 	_fields.erase(id)
 	_placed.erase(id)
 	_dom_text.erase(id)
+	_secret.erase(id)
 
 
 func _on_event(args: Array) -> void:

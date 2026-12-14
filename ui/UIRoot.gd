@@ -167,6 +167,8 @@ func show_screen(screen_name: String, args := {}) -> void:
 	current_name = screen_name
 	Ads.on_home = current_name in HOME_SCREENS  # The opening ad shows only there.
 	_args[screen_name] = args
+	if screen_name in HOME_SCREENS and RateApp.due(self):
+		RateApp.maybe_ask(self)  # Android: a Google Play rating after a few wins (RatePrompt), in a moment.
 	if back_under:  # Closing a page: the screen under it never left.
 		screen_changed.emit(screen_name)
 		return
@@ -393,6 +395,11 @@ func _shade_holder(shade: ColorRect) -> Control:
 func _confirmed(on_yes: Callable) -> void:
 	close_dialog()
 	on_yes.call()
+
+
+## A dialog (confirm, sheet, game-over card) is up.
+func dialog_open() -> bool:
+	return _overlay.get_children().any(func(c: Node) -> bool: return not c.is_queued_for_deletion())
 
 
 func close_dialog() -> void:

@@ -20,6 +20,8 @@ SITE = "https://dragonscalegames.digital"
 GAME_SERVER = "https://games-of-the-generals-web-production-6zraos.laravel.cloud"
 PACKAGE = "com.dragonscalegames.salpakan"
 SAMPLE_ADMOB_APP = "ca-app-pub-3940256099942544~3347511713"  # Google's test app id.
+# Play Console's names for the listing translations in store_kits/google_play/listing/translations.
+LANGUAGES = {"fil": "Filipino", "es-419": "Spanish (Latin America)", "pt-BR": "Portuguese (Brazil)", "id": "Indonesian"}
 
 
 def read(*parts):
@@ -153,6 +155,23 @@ def main():
         f"FULL DESCRIPTION ({len(full)} of 4,000 characters)", "", full, "", "",
         "RELEASE NOTES for version 1.0.0 (Create new release > Release notes, 500 characters at most)", "", notes]))
 
+    # 6b. The listing in other languages (Play shows each to phones set to that language).
+    langs = os.path.join(KIT, "listing", "translations")
+    blocks = ["LISTING TRANSLATIONS", "",
+              "Grow users > Store presence > Main store listing > Manage translations > Add your own translations:",
+              "tick the languages below, then for each one paste its app name, short description and full",
+              "description (the graphics are shared with English). The game itself is in English for now; each",
+              "description says so in its last line.", ""]
+    for code in sorted(os.listdir(langs)) if os.path.isdir(langs) else []:
+        t = read("listing", "translations", code, "title.txt")
+        sd = read("listing", "translations", code, "short_description.txt")
+        fd = read("listing", "translations", code, "full_description.txt")
+        blocks += ["=" * 72, f"{LANGUAGES.get(code, code)}  ({code})", "=" * 72, "",
+                   f"APP NAME ({len(t)} of 30)", "", t, "",
+                   f"SHORT DESCRIPTION ({len(sd)} of 80)", "", sd, "",
+                   f"FULL DESCRIPTION ({len(fd)} of 4,000)", "", fd, "", ""]
+    write(os.path.join(out, "6b_translations.txt"), "\n".join(blocks))
+
     # 7. Privacy policy.
     write(os.path.join(out, "7_privacy_policy.txt"), "\n".join([
         "PRIVACY POLICY URL (Policy and programs > App content > Privacy policy)", "",
@@ -243,6 +262,7 @@ def main():
         "4_screenshots/                   Phone, tablet and foldable screenshots, with alt text",
         "5_feature_graphic_1024x500.png   Feature graphic",
         "6_app_description.txt            Short and full description (and the release notes)",
+        "6b_translations.txt              The listing in Filipino, Spanish, Portuguese and Indonesian",
         "7_privacy_policy.txt             Privacy policy URL (and the delete-account, website and support URLs)",
         "8_content_rating.txt             Content rating questionnaire, target audience, ads, app access",
         "9_data_safety.txt                Data safety form",
@@ -256,6 +276,7 @@ def main():
         "Grow users > Store presence > Main store listing:",
         "  App name (2), short and full description (6), app icon (3), feature graphic (5),",
         "  phone / 7-inch / 10-inch tablet / foldable screenshots (4), video: the YouTube link (11).",
+        "  Then Manage translations > Add your own translations: the four languages in 6b.",
         "Grow users > Store presence > Store settings:",
         "  App category: Game > Board. Tags: Abstract strategy, Board, Strategy, Tactics (+ Multiplayer).",
         f"  Contact details: email (YOU: a real support address, shown publicly), website {SITE}.",

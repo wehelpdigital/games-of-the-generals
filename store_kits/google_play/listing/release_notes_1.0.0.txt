@@ -1,3 +1,9 @@
 <en-US>
-First release: Salpakan with hidden ranks on a 3D board. Ranked, Quick Match, Rooms and Play a friend by link; Play vs AI offline; Boot Camp; powerup cards; cosmetics; daily rewards, missions and leaderboards.
+Salpakan Tactics!: the classic strategy board game of hidden ranks, in 3D.
+In this build:
+• Show or hide your password as you type it
+• Read the privacy policy and the terms in the app
+• Share the game from Settings, with a message ready to send
+• Rate the game from Settings
+• More answers in How to Play, and a Help & support button
 </en-US>

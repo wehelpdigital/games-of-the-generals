@@ -1,0 +1,51 @@
+Ang Salpakan Tactics! ay ang Salpakan, ang classic na strategy board game ng nakatagong ranggo, sa makulay na 3D board. Kilala rin ito ng marami bilang Game of the Generals. Mag-bluff, mag-isip at talunin ang totoong mga kalaro online, o labanan ang AI kahit walang internet.
+
+PAANO LARUIN
+Dalawang hukbo na tig-21 piyesa ang maghaharap. Kita mo ang sarili mong mga ranggo; nakatago ang sa kalaban. Kapag nagsalpukan ang dalawang piyesa, ang arbiter ang hahatol nang hindi ipinapakita ang ranggo:
+• Panalo ang mas mataas na ranggo, at parehong tanggal kapag magkapantay
+• Kayang talunin ng Spy ang kahit sinong officer, pero talo siya sa Private
+• Kunin ang Flag ng kalaban, o dalhin ang sarili mong Flag sa kabilang dulo, para manalo
+
+Bawat galaw ay mind game. Paabantehin ang Private na parang General, itago ang Spy, at basahin ang bluff ng kalaban. Parang chess, pang-dalawahang turn-based na strategy board game ito, pero dito, diskarte, memorya at tapang ang nagpapanalo. Salpakan na!
+
+PUMILI NG LARO
+• Ranked: makakalaban mo ang mga player na kapantay mo
+• Quick Match: kahit sinong online, sa loob ng ilang segundo
+• Rooms: gumawa ng table o sumali sa isa
+• Kalaro ang barkada: magpadala ng isang link; bubuksan nila ito at uupo na sa table mo
+• Laro vs AI kahit walang internet o wi-fi, sa tatlong level: Rookie (walang account na kailangan), Officer at General
+• Isang account sa Android at sa web, sa touch, mouse o controller
+
+MATUTO SA 5 MINUTO
+Bago sa Game of the Generals? Sa Boot Camp, matututunan mo ang mga ranggo at patakaran sa walong mabilis na drill sa totoong board, tapos isang maikling laro laban sa Rookie AI. Walang account na kailangan.
+
+POWERUP CARDS (OPSIYONAL)
+• Baguhin ang patakaran nang isang turn gamit ang mga card tulad ng Spy Card, Freeze, Fortify at Smoke Screen
+• Higit 200 card, na nabubuksan gamit ang credits na kinikita mo sa paglalaro
+• Hindi kailanman ibinebenta ang powerups at credits, kaya patas ang bawat laban
+• Mas gusto ang classic na laro? I-off ang mga card kapag nag-set up ng laro laban sa AI o sa kaibigan
+
+GAWING IYO ANG BOARD
+Higit 1,500 cosmetic: arena, board, chip set, kill effect, battle clip, victory finale, taunt at interface theme, kasama ang mga disenyong Pinoy tulad ng Jeepney, Bahay Kubo, Fiesta at Sampaguita, at mga disenyo mula sa buong mundo. Itsura lang ang binabago nila, hindi kung sino ang mananalo.
+
+UMAKYAT SA RANGGO
+• Mula Private hanggang General of the Army habang kumikita ng XP
+• Daily rewards, daily at weekly missions, achievements at mga titulong maisusuot
+• Leaderboards para sa buong mundo, sa buwan, at sa hometown mo, saan mang bansa
+
+MAGLARO NANG SAMA-SAMA
+• Friends, private messages at match chat na may GIF at emoji
+• Shoutouts, taunts at guilds
+• May filter ang chat, at puwede mong i-report o i-block ang kahit sinong player
+
+MGA TANONG
+Ito rin ba ang Game of the Generals?
+Oo. Sinusunod nito ang patakaran ng larong Pinoy na kilala bilang Game of the Generals, Salpakan o GG, na inimbento ni Sofronio H. Pasola Jr. noong 1970: ang hukbong may 21 piyesa, mga nakatagong ranggo at isang arbiter sa bawat salpukan. Ang Salpakan Tactics! ay isang independent na adaptation.
+
+Gumagana ba nang offline?
+Oo. Gumagana nang offline ang Play vs AI at Boot Camp. Kailangan ng internet at libreng account para sa online na laro.
+
+Ano ang puwedeng bilhin?
+Cosmetics at No Ads lang ang opsiyonal na mabibili. Hindi nabibili ng pera ang powerups. May ad ang Android app pagkatapos ng natapos na laro (hindi kailanman sa Boot Camp) at paminsan-minsan pagbukas mo nito. Tinatanggal ng No Ads ang mga ito nang tuluyan.
+
+Nasa English ang laro sa ngayon.

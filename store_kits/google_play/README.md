@@ -11,7 +11,7 @@ preview video), <https://support.google.com/googleplay/android-developer/answer/
 
 ## Upload checklist
 
-### Grow users → Store presence → Main store listing
+### Grow users → Store presence → Store listings → Default store listing
 
 | Console field | File | Spec it meets |
 |---|---|---|

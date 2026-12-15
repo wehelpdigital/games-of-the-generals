@@ -120,7 +120,7 @@ def main():
 
     # 2. App name.
     title = read("listing", "title.txt")
-    write(os.path.join(out, "2_app_name.txt"), f"{title}\n\n(Main store listing > App name. {len(title)} of 30 characters.)")
+    write(os.path.join(out, "2_app_name.txt"), f"{title}\n\n(Default store listing > App name. {len(title)} of 30 characters.)")
 
     # 3. App icon and 5. feature graphic.
     shutil.copy2(os.path.join(KIT, "graphics", "icon_512.png"), os.path.join(out, "3_app_icon_512x512.png"))
@@ -133,7 +133,7 @@ def main():
     alt = read("screenshots", "alt_text.txt")
     write(os.path.join(shots, "alt_text.txt"), alt)
     write(os.path.join(shots, "where_they_go.txt"), "\n".join([
-        "SCREENSHOTS (Main store listing > Graphics)",
+        "SCREENSHOTS (Default store listing > Graphics)",
         "",
         "phone/        -> Phone screenshots (all 8, in order: 01 first)",
         "tablet_7in/   -> 7-inch tablet screenshots",
@@ -158,7 +158,7 @@ def main():
     # 6b. The listing in other languages (Play shows each to phones set to that language).
     langs = os.path.join(KIT, "listing", "translations")
     blocks = ["LISTING TRANSLATIONS", "",
-              "Grow users > Store presence > Main store listing > Manage translations > Add your own translations:",
+              "Grow users > Store presence > Store listings > Default store listing > Manage translations > Add your own translations:",
               "tick the languages below, then for each one paste its app name, short description and full",
               "description (the graphics are shared with English). The game itself plays in all five languages",
               "(Settings > Language); each description lists them in its last question.", ""]
@@ -239,7 +239,7 @@ def main():
     shutil.copy2(os.path.join(ROOT, "store_kits", "shared", "video", "trailer_1920x1080.mp4"),
                  os.path.join(video_dir, "SalpakGenerals_trailer_1920x1080.mp4"))
     write(os.path.join(video_dir, "how_to_upload.txt"), "\n".join([
-        "PROMO VIDEO (Main store listing > Video): a YouTube link", "",
+        "PROMO VIDEO (Default store listing > Video): a YouTube link", "",
         "1. Upload SalpakGenerals_trailer_1920x1080.mp4 to YouTube (the studio's channel).",
         "   Title: Salpak Generals! | Official Trailer",
         "   Description: The classic board game, in 3D. Hidden ranks, real strategy: play online",
@@ -248,7 +248,7 @@ def main():
         "   Visibility: Public (or Unlisted). Leave embedding on and no age restriction.",
         "   Monetization: off (Play doesn't show videos with ads in front of them).",
         "2. Copy the video's address, like https://www.youtube.com/watch?v=XXXXXXXXXXX",
-        "3. Paste it in Play Console > Main store listing > Video.", "",
+        "3. Paste it in Play Console > Default store listing > Video.", "",
         "The video is 1920x1080, about 51 seconds, real gameplay with captions, the game's own CC0",
         "music and sounds, no prices and no \"free\". Play shows it above the screenshots with the",
         "feature graphic as its cover."]))
@@ -273,7 +273,7 @@ def main():
         "Create app: name from 2_app_name.txt, default language English (United States), Game, Free",
         "(the app is free to download; in-app purchases don't change that).",
         "",
-        "Grow users > Store presence > Main store listing:",
+        "Grow users > Store presence > Store listings > Default store listing:",
         "  App name (2), short and full description (6), app icon (3), feature graphic (5),",
         "  phone / 7-inch / 10-inch tablet / foldable screenshots (4), video: the YouTube link (11).",
         "  Then Manage translations > Add your own translations: the four languages in 6b.",

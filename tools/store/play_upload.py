@@ -160,8 +160,8 @@ def main():
     blocks = ["LISTING TRANSLATIONS", "",
               "Grow users > Store presence > Main store listing > Manage translations > Add your own translations:",
               "tick the languages below, then for each one paste its app name, short description and full",
-              "description (the graphics are shared with English). The game itself is in English for now; each",
-              "description says so in its last line.", ""]
+              "description (the graphics are shared with English). The game itself plays in all five languages",
+              "(Settings > Language); each description lists them in its last question.", ""]
     for code in sorted(os.listdir(langs)) if os.path.isdir(langs) else []:
         t = read("listing", "translations", code, "title.txt")
         sd = read("listing", "translations", code, "short_description.txt")

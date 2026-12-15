@@ -18,7 +18,7 @@ preview video), <https://support.google.com/googleplay/android-developer/answer/
 | App name | `listing/title.txt` | 30 characters max; no "free", "best", "#1" and the like (metadata policy) |
 | Short description | `listing/short_description.txt` | 80 characters max; the same banned words |
 | Full description | `listing/full_description.txt` | 4,000 characters max (3,000+ recommended); sections with bullets |
-| Translations (Manage translations → Add your own translations) | `listing/translations/<code>/` (`fil`, `es-419`, `pt-BR`, `id`): title, short and full description | The same limits; each says the game is in English for now |
+| Translations (Manage translations → Add your own translations) | `listing/translations/<code>/` (`fil`, `es-419`, `pt-BR`, `id`): title, short and full description | The same limits; each lists the five languages the game plays in |
 | App icon | `graphics/icon_512.png` | 512 x 512, 32-bit PNG with alpha, under 1 MB; square (Play masks the corners) |
 | Feature graphic | `graphics/feature_graphic_1024x500.png` | 1024 x 500, 24-bit PNG, no alpha; logo left of centre (a play button covers the middle when there is a video) |
 | Video (YouTube URL) | `../shared/video/trailer_1920x1080.mp4` uploaded to YouTube | Public or unlisted, not monetized, not age-restricted, embeddable; real gameplay in the first 10 seconds (it starts at 3 s); no price or "free" (the end card carries none since 2026-12-02) |

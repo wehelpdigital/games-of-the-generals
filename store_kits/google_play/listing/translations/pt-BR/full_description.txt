@@ -1,4 +1,4 @@
-Salpakan Tactics! é o Salpakan, o clássico jogo de tabuleiro de estratégia com patentes ocultas, num tabuleiro 3D colorido. Muitos o conhecem como Game of the Generals. Blefe, deduza e vença jogadores reais online, ou enfrente a IA offline.
+Salpak Generals! é o Salpakan, o clássico jogo de tabuleiro de estratégia com patentes ocultas, num tabuleiro 3D colorido. Muitos o conhecem como Game of the Generals. Blefe, deduza e vença jogadores reais online, ou enfrente a IA offline.
 
 COMO SE JOGA
 Dois exércitos de 21 peças frente a frente. Você vê as suas patentes; as do adversário ficam ocultas. Quando duas peças se encontram, o árbitro decide o confronto sem revelar nenhuma patente:
@@ -9,9 +9,9 @@ Dois exércitos de 21 peças frente a frente. Você vê as suas patentes; as do 
 Cada jogada é um jogo mental. Avance um soldado como se fosse um General, esconda o seu espião e descubra os blefes do adversário. Como o xadrez, é um jogo de tabuleiro de estratégia por turnos para 2 jogadores, mas aqui quem decide é a memória e o sangue-frio.
 
 JOGUE DO SEU JEITO
-• Ranked: partidas contra jogadores do seu nível
-• Quick Match: qualquer adversário online, em segundos
-• Rooms: crie uma mesa ou entre em uma
+• Ranqueada: partidas contra jogadores do seu nível
+• Partida rápida: qualquer adversário online, em segundos
+• Salas: crie uma mesa ou entre em uma
 • Jogue com amigos: envie um link; eles abrem e se sentam à sua mesa
 • Jogue contra a IA offline em três níveis: Rookie (sem conta), Officer e General
 • Uma só conta no Android e na web, com toque, mouse ou controle
@@ -40,12 +40,13 @@ JOGUE COM OUTROS
 
 PERGUNTAS
 É o mesmo jogo que Game of the Generals?
-Sim. Segue as regras do jogo de tabuleiro de estratégia conhecido como Game of the Generals, Salpakan ou GG, inventado nas Filipinas por Sofronio H. Pasola Jr. em 1970: o exército de 21 peças, as patentes ocultas e um árbitro para cada confronto. Salpakan Tactics! é uma adaptação independente.
+Sim. Segue as regras do jogo de tabuleiro de estratégia conhecido como Game of the Generals, Salpakan ou GG, inventado nas Filipinas por Sofronio H. Pasola Jr. em 1970: o exército de 21 peças, as patentes ocultas e um árbitro para cada confronto. Salpak Generals! é uma adaptação independente.
 
 Funciona offline?
-Sim. Play vs AI e Boot Camp funcionam offline. O jogo online precisa de internet e de uma conta gratuita.
+Sim. Jogar contra a IA e o Boot Camp funcionam offline. O jogo online precisa de internet e de uma conta gratuita.
 
 O que posso comprar?
 As compras opcionais são cosméticos e No Ads. Os poderes não podem ser comprados com dinheiro. O app para Android mostra um anúncio depois de uma partida terminada (nunca no Boot Camp) e de vez em quando ao ser aberto. O No Ads remove os anúncios para sempre.
 
-Por enquanto, o jogo está em inglês.
+Em quais idiomas posso jogar?
+Português, inglês, filipino, espanhol e indonésio. O jogo usa o idioma do seu celular, ou escolha outro em Configurações.

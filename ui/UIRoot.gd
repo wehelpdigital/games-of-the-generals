@@ -57,6 +57,7 @@ var _booted := false  # A first screen opened: the app's update pack (AppUpdater
 
 func _ready() -> void:
 	current = self
+	Lang.setup()  # Before any screen is built: their text shows in the player's language.
 	tap_loader = TapLoader.new(self)
 	get_tree().node_added.connect(_on_node_added)  # Before the screens: their tooltips get fitted too.
 	UiScale.apply(get_tree())  # Before building screens, so they lay out at the final UI size.
@@ -125,7 +126,7 @@ func _offer_update() -> void:
 		return
 	_offered_update = true
 	var steam := SteamApp.running()
-	var message := "A new version of Salpakan Tactics! is out. %s to keep playing online." % ("Restart Steam to update the game" if steam else "Update the app")
+	var message := Lang.t("A new version of Salpak Generals! is out. %s to keep playing online.") % (Lang.t("Restart Steam to update the game") if steam else Lang.t("Update the app"))
 	confirm(message, "OK" if steam else "Update", func() -> void:
 		if not steam:
 			OS.shell_open("https://play.google.com/store/apps/details?id=com.dragonscalegames.salpakan"), false)
@@ -140,7 +141,7 @@ func _offer_web_update() -> void:
 	if url == "" or url == "null":
 		return
 	_offered_web_update = true
-	confirm("A new version of Salpakan Tactics! is ready. It loads in a few seconds.", "Update", func() -> void:
+	confirm("A new version of Salpak Generals! is ready. It loads in a few seconds.", "Update", func() -> void:
 		JavaScriptBridge.eval("location.replace(window.salpakanUpdate)", true), false, false)  # Required: no Cancel.
 
 
@@ -255,7 +256,7 @@ func toast(text: String, color := AppTheme.INK) -> void:
 	# Long toasts wrap inside the screen (phones) instead of running off its edges.
 	var words := chip.get_child(0) as Label
 	var room := SafeArea.size(self).x - 56.0
-	var natural := EconomyUi.coin_text_width(text, 20 + AppTheme.text_boost_for(20), words.get_theme_font("font"))  # As drawn (phones boost text).
+	var natural := EconomyUi.coin_text_width(Lang.t(text), 20 + AppTheme.text_boost_for(20), words.get_theme_font("font"))  # As drawn (translated; phones boost text).
 	if natural > room:
 		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		words.custom_minimum_size.x = room
@@ -540,7 +541,7 @@ func go_back() -> String:
 	if current_name in HOME_SCREENS or open == null:
 		if OS.has_feature("web"):
 			return "home"  # A browser tab isn't quit from inside: stopping the engine would freeze it.
-		confirm("Leave Salpakan Tactics?", "Quit", func() -> void: get_tree().quit())
+		confirm("Leave Salpak Generals?", "Quit", func() -> void: get_tree().quit())
 		return "ask_quit"
 	home()
 	return "home"
@@ -606,6 +607,13 @@ func apply_ui_theme(theme_id: String, save := true, reopen: Variant = null) -> v
 	if _trial_bar != null:
 		_root.move_child(_trial_bar, _overlay.get_index())  # Still above the rebuilt screen.
 	ui_theme_changed.emit(AppTheme.theme_id)
+
+
+## Settings → Language: switches the language ("" = Automatic, the device's) and rebuilds the screens
+## the way a new interface theme does, so lines the code put together change too.
+func apply_language(code: String) -> void:
+	Lang.choose(code)
+	apply_ui_theme(AppTheme.theme_id, false)
 
 
 ## The shop's Try it: puts a theme on without keeping it. A bar (ThemeTrialBar) offers to keep it,

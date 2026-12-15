@@ -69,11 +69,14 @@ func _ready() -> void:
 	rank_line.add_child(_insignia)
 	var rank_info := AppTheme.vbox(2)
 	rank_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rank_info.add_child(AppTheme.label("YOUR LEVEL", "MutedLabel", 14))
+	var level_caption := AppTheme.label("YOUR LEVEL", "MutedLabel", 14)
+	rank_info.add_child(level_caption)
+	AppTheme.fit_label(level_caption, 11)
 	_rank_name = AppTheme.label("Private", "", 28)
 	_rank_name.add_theme_font_override("font", AppTheme.heading_font())
 	rank_info.add_child(_rank_name)
 	_xp = AppTheme.label("", "MutedLabel", 16)
+	_xp.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rank_info.add_child(_xp)
 	rank_line.add_child(rank_info)
 	var stakes := AppTheme.vbox(4)
@@ -178,8 +181,9 @@ func _show_rank() -> void:
 	var tier: Variant = ApiManager.user.get("rank_tier", 0)
 	_insignia.set_tier(tier)
 	_rank_name.text = PlayerRanks.name_of(tier)
+	AppTheme.fit_label(_rank_name, 16)  # "Lieutenant Colonel" beside the stakes on a phone: steps down, never widens the card.
 	var xp: Variant = ApiManager.user.get("xp")
-	_xp.text = ("%s XP" % AppTheme.num(xp)) if xp != null else "Ranked games earn XP"
+	_xp.text = (Lang.t("%s XP") % AppTheme.num(xp)) if xp != null else Lang.t("Ranked games earn XP")
 
 
 func _start_search() -> void:
@@ -248,14 +252,14 @@ func _update_search_text() -> void:
 	var seconds := int(_waited)
 	_clock.text = "%d:%02d" % [floori(seconds / 60.0), seconds % 60]
 	if _waited < WIDEN_ONE:
-		_headline.text = "Looking for %s opponents..." % PlayerRanks.name_of(tier)
-		AppTheme.set_pill(_window, "MATCHING %s ONLY" % PlayerRanks.short_of(tier), AppTheme.BLUE)
+		_headline.text = Lang.t("Looking for %s opponents...") % PlayerRanks.name_of(tier)
+		AppTheme.set_pill(_window, Lang.t("MATCHING %s ONLY") % PlayerRanks.short_of(tier), AppTheme.BLUE)
 	elif _waited < WIDEN_TWO:
 		_headline.text = "Widening the search..."
-		AppTheme.set_pill(_window, "NOW MATCHING %s TO %s" % [PlayerRanks.short_of(tier - 1), PlayerRanks.short_of(tier + 1)], AppTheme.PURPLE)
+		AppTheme.set_pill(_window, Lang.t("NOW MATCHING %s TO %s") % [PlayerRanks.short_of(tier - 1), PlayerRanks.short_of(tier + 1)], AppTheme.PURPLE)
 	else:
 		_headline.text = "Widening the search further..."
-		AppTheme.set_pill(_window, "NOW MATCHING %s TO %s" % [PlayerRanks.short_of(tier - 2), PlayerRanks.short_of(tier + 2)], AppTheme.PINK)
+		AppTheme.set_pill(_window, Lang.t("NOW MATCHING %s TO %s") % [PlayerRanks.short_of(tier - 2), PlayerRanks.short_of(tier + 2)], AppTheme.PINK)
 	_headline.text += "\n" + {"off": "No powerups", "random": "Random powerups"}.get(_mode, "Pick-5 powerups")
 
 

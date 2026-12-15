@@ -430,12 +430,12 @@ func _layout() -> void:
 			_finish_layout(r)
 			return
 		var line: Rect2 = r["type"]
-		var turn_note := "  ·  USES TURN" if bool(info.get("consumes_turn", false)) else ""
-		_fit_line(_type, "%s  ·  %s%s" % [PowerupLibrary.KIND_LABELS[PowerupLibrary.kind(id)].to_upper(),
-			PowerupLibrary.RARITY_LABELS[PowerupLibrary.rarity(id)].to_upper(), turn_note], int(clampf(cs.x * 0.05, 8.0, 15.0)),
+		var turn_note := Lang.t("  ·  USES TURN") if bool(info.get("consumes_turn", false)) else ""
+		_fit_line(_type, "%s  ·  %s%s" % [Lang.t(PowerupLibrary.KIND_LABELS[PowerupLibrary.kind(id)]).to_upper(),
+			Lang.t(PowerupLibrary.RARITY_LABELS[PowerupLibrary.rarity(id)]).to_upper(), turn_note], int(clampf(cs.x * 0.05, 8.0, 15.0)),
 			Rect2(line.position + Vector2(line.size.y * 0.4, 0), Vector2(line.size.x - line.size.y * 0.8, line.size.y)))
 		var box: Rect2 = r["rules"]
-		_rules.text = str(info.get("desc", ""))
+		_rules.text = Lang.t(str(info.get("desc", "")))
 		_fit_block(_rules, rules_size(cs.x), Rect2(box.position + box.size * Vector2(0.05, 0.05), box.size * Vector2(0.9, 0.9)), MIN_FONT_SIZE)
 	_finish_layout(r)
 
@@ -460,7 +460,7 @@ func _fit_line(label: Label, text: String, max_size: int, rect: Rect2) -> int:
 	var font_size := max_size
 	while font_size > MIN_FONT_SIZE:
 		label.add_theme_font_size_override("font_size", font_size)
-		if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= rect.size.x and label.get_combined_minimum_size().y <= rect.size.y:
+		if font.get_string_size(Lang.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= rect.size.x and label.get_combined_minimum_size().y <= rect.size.y:
 			break
 		font_size -= 1
 	label.add_theme_font_size_override("font_size", font_size)
@@ -477,7 +477,7 @@ func _fit_block(label: Label, max_size: int, box: Rect2, min_size := 8) -> int:
 	# Clipping keeps a wrapping label from growing to its old (bigger) text before the refit.
 	label.clip_text = true
 	while font_size > min_size:
-		var block := font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, box.size.x, font_size)
+		var block := font.get_multiline_string_size(Lang.t(label.text), HORIZONTAL_ALIGNMENT_LEFT, box.size.x, font_size)
 		var lines := roundf(block.y / font.get_height(font_size))
 		if block.y + (lines - 1.0) * spacing <= box.size.y * 0.96 and block.x <= box.size.x:
 			# The estimate fits; the label itself must show every line too (some faces' lines run taller).

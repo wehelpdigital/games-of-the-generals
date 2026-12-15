@@ -1,4 +1,4 @@
-Salpakan Tactics! adalah Salpakan, permainan papan strategi klasik dengan pangkat tersembunyi, di papan 3D yang cerah. Banyak pemain mengenalnya sebagai Game of the Generals. Gertak, tebak, dan kalahkan pemain sungguhan secara online, atau lawan AI secara offline.
+Salpak Generals! adalah Salpakan, permainan papan strategi klasik dengan pangkat tersembunyi, di papan 3D yang cerah. Banyak pemain mengenalnya sebagai Game of the Generals. Gertak, tebak, dan kalahkan pemain sungguhan secara online, atau lawan AI secara offline.
 
 CARA BERMAIN
 Dua pasukan berisi 21 bidak saling berhadapan. Kamu melihat pangkatmu sendiri; pangkat lawan tetap tersembunyi. Saat dua bidak bertemu, wasit menentukan hasilnya tanpa membuka pangkat siapa pun:
@@ -10,8 +10,8 @@ Setiap langkah adalah adu pikiran. Majukan prajurit seolah-olah ia General, semb
 
 MAIN SESUAI GAYAMU
 • Ranked: lawan pemain yang setingkat denganmu
-• Quick Match: siapa saja yang sedang online, dalam hitungan detik
-• Rooms: buat meja atau gabung ke meja lain
+• Main Cepat: siapa saja yang sedang online, dalam hitungan detik
+• Room: buat meja atau gabung ke meja lain
 • Main bersama teman: kirim satu tautan; mereka membukanya dan langsung duduk di mejamu
 • Lawan AI secara offline di tiga level: Rookie (tanpa akun), Officer, dan General
 • Satu akun di Android dan web, dengan layar sentuh, mouse, atau controller
@@ -40,12 +40,13 @@ MAIN BERSAMA
 
 PERTANYAAN
 Apakah ini sama dengan Game of the Generals?
-Ya. Game ini mengikuti aturan permainan papan strategi yang dikenal sebagai Game of the Generals, Salpakan, atau GG, yang diciptakan di Filipina oleh Sofronio H. Pasola Jr. pada tahun 1970: pasukan 21 bidak, pangkat tersembunyi, dan wasit untuk setiap pertarungan. Salpakan Tactics! adalah adaptasi independen.
+Ya. Game ini mengikuti aturan permainan papan strategi yang dikenal sebagai Game of the Generals, Salpakan, atau GG, yang diciptakan di Filipina oleh Sofronio H. Pasola Jr. pada tahun 1970: pasukan 21 bidak, pangkat tersembunyi, dan wasit untuk setiap pertarungan. Salpak Generals! adalah adaptasi independen.
 
 Apakah bisa dimainkan offline?
-Ya. Play vs AI dan Boot Camp bisa dimainkan offline. Bermain online membutuhkan internet dan akun gratis.
+Ya. Lawan AI dan Boot Camp bisa dimainkan offline. Bermain online membutuhkan internet dan akun gratis.
 
 Apa yang bisa dibeli?
 Pembelian opsional hanya kosmetik dan No Ads. Powerup tidak bisa dibeli dengan uang. Aplikasi Android menampilkan iklan setelah permainan selesai (tidak pernah di Boot Camp) dan sesekali saat aplikasi dibuka. No Ads menghapus iklan untuk selamanya.
 
-Untuk saat ini, game ini berbahasa Inggris.
+Bahasa apa saja yang tersedia?
+Bahasa Indonesia, Inggris, Filipino, Spanyol, dan Portugis. Game mengikuti bahasa ponselmu, atau pilih di Pengaturan.

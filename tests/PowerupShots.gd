@@ -393,11 +393,14 @@ func _bar(ui: UIRoot) -> Node:
 
 func _own_piece(arbiter: LocalArbiter, skip := 0) -> String:
 	var mine: Array = arbiter.pieces.values().filter(func(p: Dictionary) -> bool: return p["side"] == W and p["y"] == 2)
+	# The front row first; a deal with fewer pieces there lends some from the rows behind it.
+	mine += arbiter.pieces.values().filter(func(p: Dictionary) -> bool: return p["side"] == W and p["y"] != 2)
 	return mine[skip]["id"]
 
 
 func _enemy_piece(arbiter: LocalArbiter, skip := 0) -> String:
 	var theirs: Array = arbiter.pieces.values().filter(func(p: Dictionary) -> bool: return p["side"] == B and p["y"] == 5)
+	theirs += arbiter.pieces.values().filter(func(p: Dictionary) -> bool: return p["side"] == B and p["y"] != 5)
 	return theirs[skip]["id"]
 
 

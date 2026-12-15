@@ -72,6 +72,7 @@ func _ready() -> void:
 			if narrow:
 				b.add_theme_font_size_override("font_size", 19)  # Phones: two buttons fit a row.
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			AppTheme.fit_button(b)  # Long languages step down instead of widening the row.
 			_buttons.append(b)
 			actions.add_child(b)
 		_left.add_child(actions)
@@ -80,8 +81,10 @@ func _ready() -> void:
 	_left.add_child(_resume_box)
 
 	var list_header := AppTheme.hbox()
-	list_header.add_child(AppTheme.label("Open matches", "", 22))
-	list_header.add_child(AppTheme.spacer())
+	var open_title := AppTheme.label("Open matches", "", 22)
+	open_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list_header.add_child(open_title)
+	AppTheme.fit_label(open_title, 15)  # Long languages step down beside Refresh.
 	list_header.add_child(AppTheme.button("Refresh", "Ghost", refresh, 40))
 	_right.add_child(list_header)
 
@@ -219,12 +222,21 @@ func _match_row(entry: Dictionary) -> PanelContainer:
 		who.add_child(LevelPill.make(host["rank_tier"], narrow))
 	var bracket := str(entry.get("bracket", BracketPicker.ANY))
 	if bracket != BracketPicker.ANY:
-		var takes := AppTheme.pill("%s ONLY" % BracketPicker.title_of(bracket).to_upper(), AppTheme.BLUE.darkened(0.2), Color.WHITE, 12)
+		var takes := AppTheme.pill(Lang.t("%s ONLY") % Lang.t(BracketPicker.title_of(bracket)).to_upper(), AppTheme.BLUE.darkened(0.2), Color.WHITE, 12)
 		takes.tooltip_text = "This quick match only takes players in this bracket."
+		var takes_words := takes.get_child(0) as Label
+		if narrow and takes_words.text.length() > 16:  # ("NEAR MY LEVEL ONLY", longer in some languages.)
+			takes_words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Phones: two lines rather than a wider row.
+			takes_words.custom_minimum_size.x = 120.0
 		who.add_child(takes)
-	var sub := ("by " + username) if is_room else "ELO %s" % AppTheme.num(host.get("elo", "?"))
-	who.add_child(AppTheme.label("%s  ·  %s" % [sub, _ago(str(entry.get("created_at", "")))], "MutedLabel", 16))
+	var sub := (Lang.t("by %s") % username) if is_room else Lang.t("ELO %s") % AppTheme.num(host.get("elo", "?"))
+	var when := AppTheme.label("%s  ·  %s" % [sub, _ago(str(entry.get("created_at", "")))], "MutedLabel", 16)
 	info.add_child(who)
+	if narrow:  # Phones: its own line, ending in "..." rather than widening the row.
+		when.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		info.add_child(when)
+	else:
+		who.add_child(when)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(info)
 	if entry.get("has_password", false):
@@ -247,6 +259,8 @@ func _match_row(entry: Dictionary) -> PanelContainer:
 	var join := AppTheme.button("Join", "Success", _join_entry.bind(entry) if is_room else _join.bind(id, str(entry.get("powerup_mode", PowerupLibrary.MODE_SELECT))), 42 if narrow else 46)
 	if narrow:
 		join.add_theme_font_size_override("font_size", 19)
+		ProfileUi.slim_sides(join, 12)  # Phones: room for the name and pills beside it.
+		line.add_theme_constant_override("separation", 8)
 	join.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_buttons.append(join)
 	line.add_child(join)
@@ -310,6 +324,7 @@ func _who_to_face() -> void:
 	for b: Button in [cancel, next]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(b)
+		AppTheme.fit_button(b)
 	box.add_child(row)
 	ProfileUi.overlay(ui, card, 720)
 
@@ -374,4 +389,4 @@ func _ago(iso: String) -> String:
 	var minutes := int((Time.get_unix_time_from_system() - created) / 60.0)
 	if minutes < 1:
 		return "just now"
-	return "%d min ago" % minutes
+	return Lang.t("%d min ago") % minutes

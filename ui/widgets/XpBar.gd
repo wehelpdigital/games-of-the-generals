@@ -60,14 +60,15 @@ func _draw() -> void:
 		shine.draw(get_canvas_item(), Rect2(inner.position + Vector2(inner.size.y * 0.3, inner.size.y * 0.14),
 			Vector2(maxf(0.0, width - inner.size.y * 0.6), inner.size.y * 0.26)))
 	if caption != "":
+		var shown := Lang.t(caption)  # Drawn here, so translated here.
 		var font := AppTheme.heading_font()
 		var font_size := int(clampf(h * 0.62, 11.0, 20.0))
-		var text_size := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+		var text_size := font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
 		var room := size.x - maxf(10.0, h * 0.9) - 4.0  # Clear of the round (or cut) ends, outline included.
 		while text_size.x > room and font_size > 9:  # A narrow bar (phones), a wide theme font: smaller text.
 			font_size -= 1
-			text_size = font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+			text_size = font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
 		var baseline := (h + font.get_ascent(font_size) - font.get_descent(font_size)) / 2.0
 		var pos := Vector2((size.x - text_size.x) / 2.0, baseline)
-		draw_string_outline(font, pos, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 4, AppTheme.INK)
-		draw_string(font, pos, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color.WHITE)
+		draw_string_outline(font, pos, shown, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 4, AppTheme.INK)
+		draw_string(font, pos, shown, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color.WHITE)

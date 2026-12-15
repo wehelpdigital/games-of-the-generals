@@ -143,7 +143,7 @@ func _show_invite(invite: Variant) -> void:
 	var host: Variant = (invite as Dictionary).get("host") if invite is Dictionary else null
 	_invite.visible = host is Dictionary
 	if host is Dictionary:
-		_invite_line.text = "%s invited you to a game!" % str((host as Dictionary).get("username", "A friend"))
+		_invite_line.text = Lang.t("%s invited you to a game!") % str((host as Dictionary).get("username", Lang.t("A friend")))
 
 
 func _refresh_google() -> void:
@@ -213,7 +213,7 @@ func _submit_form() -> void:
 	if not res.ok:
 		_show_error(res.error)
 		return
-	ui.toast("Welcome, %s!" % ApiManager.user.get("username", "General"), AppTheme.MINT)
+	ui.toast(Lang.t("Welcome, %s!") % ApiManager.user.get("username", "General"), AppTheme.MINT)
 	if _next in ["home", "title"]:
 		ui.home()  # Logged in now: the dashboard.
 	else:

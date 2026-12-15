@@ -56,6 +56,7 @@ func _render() -> void:
 	var is_master := is_member and (str(mine.get("role", "")) == "master" or int(master.get("id", -2)) == my_id)
 
 	var top := ProfileUi.flex(18)
+	ProfileUi.stack_when_tight(top, _page)  # The totals beside the logo, or under it when a long language needs the room.
 	var logo_column := AppTheme.vbox(8)
 	var logo := ProfileUi.guild_logo(_guild, 120)
 	logo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -74,7 +75,7 @@ func _render() -> void:
 	tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	title_row.add_child(tag)
 	words.add_child(title_row)
-	words.add_child(AppTheme.label("Led by %s" % str(master.get("username", "?")), "MutedLabel", 17))
+	words.add_child(AppTheme.label(Lang.t("Led by %s") % str(master.get("username", "?")), "MutedLabel", 17))
 	var stats := AppTheme.hbox(10)
 	for spec: Array in [[AppTheme.num(_guild.get("members_count", _members.size())), "Members"],
 			[ProfileUi.grouped(_guild.get("xp_total", 0)), "Total XP"], [ProfileUi.grouped(_guild.get("wins_total", 0)), "Wins"]]:
@@ -119,9 +120,9 @@ func _render() -> void:
 			tools.add_child(ProfileUi.small_button("Kick", "Danger", _confirm_kick.bind(member), 36))
 			extra = tools
 		else:
-			extra = AppTheme.pill(role.to_upper(), AppTheme.GOLD if role == "master" else Color(AppTheme.INK, 0.12),
+			extra = AppTheme.pill(Lang.t("MASTER") if role == "master" else Lang.t("MEMBER") if role == "member" else role.to_upper(), AppTheme.GOLD if role == "master" else Color(AppTheme.INK, 0.12),
 				AppTheme.INK, 13)
-		var sub := "%s - %s XP" % [str(member.get("rank_name", PlayerRanks.name_of(member.get("rank_tier", 0)))),
+		var sub := Lang.t("%s - %s XP") % [str(member.get("rank_name", PlayerRanks.name_of(member.get("rank_tier", 0)))),
 			ProfileUi.grouped(member.get("xp", 0))]
 		_body.add_child(ProfileUi.player_row(member, -1, sub, [], member_id == my_id, extra))
 
@@ -134,9 +135,9 @@ func _join() -> void:
 
 
 func _confirm_leave(is_master: bool) -> void:
-	var message := "Leave %s?" % str(_guild.get("name", "this guild"))
+	var message := Lang.t("Leave %s?") % str(_guild.get("name", Lang.t("this guild")))
 	if is_master and _members.size() > 1:
-		message += " As master, hand the guild to another member first."
+		message += Lang.t(" As master, hand the guild to another member first.")
 	ui.confirm(message, "Leave", func() -> void:
 		var res := await Profile.leave_guild()
 		ui.toast("You left the guild." if res.ok else res.error, AppTheme.INK if res.ok else AppTheme.RED)
@@ -145,21 +146,21 @@ func _confirm_leave(is_master: bool) -> void:
 
 
 func _confirm_kick(member: Dictionary) -> void:
-	ui.confirm("Kick %s from the guild?" % str(member.get("username", "?")), "Kick", func() -> void:
+	ui.confirm(Lang.t("Kick %s from the guild?") % str(member.get("username", "?")), Lang.t("Kick"), func() -> void:
 		var res := await Profile.kick_member(_guild_id, int(member.get("id", member.get("user_id", 0))))
-		ui.toast("%s was kicked." % str(member.get("username", "?")) if res.ok else res.error, AppTheme.INK if res.ok else AppTheme.RED)
+		ui.toast(Lang.t("%s was kicked.") % str(member.get("username", "?")) if res.ok else res.error, AppTheme.INK if res.ok else AppTheme.RED)
 		if res.ok and visible:
 			_load())
 
 
 func _confirm_transfer(member: Dictionary) -> void:
-	ui.confirm("Make %s the guild master? You'll become a regular member." % str(member.get("username", "?")),
+	ui.confirm(Lang.t("Make %s the guild master? You'll become a regular member.") % str(member.get("username", "?")),
 		"Hand over", _transfer.bind(member), false)
 
 
 func _transfer(member: Dictionary) -> void:
 	var res := await Profile.transfer_guild(_guild_id, int(member.get("id", member.get("user_id", 0))))
-	ui.toast("%s now leads the guild." % str(member.get("username", "?")) if res.ok else res.error, AppTheme.INK if res.ok else AppTheme.RED)
+	ui.toast(Lang.t("%s now leads the guild.") % str(member.get("username", "?")) if res.ok else res.error, AppTheme.INK if res.ok else AppTheme.RED)
 	if res.ok and visible:
 		_load()
 

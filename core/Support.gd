@@ -109,5 +109,5 @@ static func problem(fields: Dictionary, guest: bool) -> String:
 	if str(fields.get("subject", "")).strip_edges().length() < 3:
 		return "Give it a short subject."
 	if str(fields.get("message", "")).strip_edges().length() < MESSAGE_MIN:
-		return "Tell us a little more (at least %d characters)." % MESSAGE_MIN
+		return Lang.t("Tell us a little more (at least %d characters).") % MESSAGE_MIN
 	return ""

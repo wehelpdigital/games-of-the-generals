@@ -296,7 +296,7 @@ func _apply_marks(piece: Piece3D, list: Array) -> void:
 	if gauge != null and rank == "" and group == "":
 		holder.add_child(_tag("> CPT" if gauge else "<= CPT", AppTheme.GOLD if gauge else AppTheme.MUTED, MARK_Y + (0.28 if flag_hint != null else 0.0)))
 	if exposed != "":
-		holder.add_child(_tag("THEY KNOW" if exposed == "?" else "THEY SEE %s" % exposed, AppTheme.RED, MARK_Y + 0.1))
+		holder.add_child(_tag("THEY KNOW" if exposed == "?" else Lang.t("THEY SEE %s") % exposed, AppTheme.RED, MARK_Y + 0.1))
 
 
 func _refresh_mines(list: Array) -> void:
@@ -965,6 +965,8 @@ func _tag(text: String, color: Color, height: float) -> Label3D:
 func _label(text: String, color: Color, size: int) -> Label3D:
 	var label := Label3D.new()
 	label.text = text
+	if PowerupLibrary.GROUP_NAMES.values().any(func(group: String) -> bool: return group.to_upper() == text):
+		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # A rank group stays English, as in the cards' words.
 	label.font = AppTheme.heading_font()
 	label.font_size = size
 	label.outline_size = 12

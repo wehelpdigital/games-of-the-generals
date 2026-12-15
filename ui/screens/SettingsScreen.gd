@@ -1,5 +1,5 @@
 extends Screen
-## Settings: graphics quality (and Full screen in desktop builds), text size, battle
+## Settings: graphics quality (and Full screen in desktop builds), text size, the language (Lang), battle
 ## clips, opponent taunts, ambience, sound and volume (plus a Sound test page with every sound), the
 ## music theme, sound effect pack and voice pack (free: Surprise me until the player picks one),
 ## purchases (No Ads and Restore purchases, in the Android app; Restore purchases on
@@ -15,9 +15,9 @@ extends Screen
 const GRAPHICS := [["auto", "Auto"], ["low", "Low"], ["high", "High"]]
 const TEXT_SIZES := [["small", "Small"], ["normal", "Normal"], ["large", "Large"]]
 ## The sections, in the one-column order, and how the landscape phone tabs share them out: [left, right].
-const ORDER := ["graphics", "text", "battles", "sound", "pickers", "test", "purchases", "about", "account"]
+const ORDER := ["graphics", "text", "language", "battles", "sound", "pickers", "voices", "test", "purchases", "about", "account"]
 const TABS := [["game", "Game"], ["sound", "Sound"], ["more", "More"]]
-const TAB_COLUMNS := {"game": [["graphics", "text"], ["battles"]], "sound": [["sound", "test"], ["pickers"]],
+const TAB_COLUMNS := {"game": [["graphics", "text", "language"], ["battles"]], "sound": [["sound", "test", "voices"], ["pickers"]],
 	"more": [["about"], ["purchases", "account"]]}
 const TABBED_WIDTH := 1120.0  ## The page's widest on landscape phones (two columns).
 
@@ -89,6 +89,14 @@ func _ready() -> void:
 	body.add_child(_choice_row(TEXT_SIZES, UiScale.text_size(), _set_text_size))
 	body.add_child(ProfileUi.wrap("Bigger or smaller menus and text on this device.", 15, AppTheme.MUTED))
 
+	body = _groups["language"]
+	body.add_child(ProfileUi.eyebrow("Language"))
+	var language := AppTheme.button(Lang.label(Lang.chosen), "Ghost", func() -> void: LanguageSheet.open(ui), 48)
+	language.name = "LanguageButton"
+	language.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # The language's own name.
+	language.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(language)
+
 	body = _groups["battles"]
 	body.add_child(ProfileUi.eyebrow("Battles"))
 	body.add_child(_toggle("Battle clips when pieces clash", "clash_clips", true))
@@ -107,7 +115,7 @@ func _ready() -> void:
 	for bus: Array in [["Music", "Music"], ["SFX", "Effects"], ["Ambience", "Ambience"]]:
 		body.add_child(_volume_row(bus[0], bus[1]))
 
-	_build_sound_choices(_groups["pickers"])
+	_build_sound_choices(_groups["pickers"], _groups["voices"])
 	body = _groups["test"]
 	var test := AppTheme.button("Sound test: hear every sound", "Ghost", func() -> void: ui.show_screen("sound_test", {"back": "settings"}), 48)
 	test.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Wide theme fonts wrap instead of widening the page.
@@ -149,7 +157,7 @@ func _ready() -> void:
 	_fill_status()
 	if not (OS.has_feature("web") or OS.has_feature("mobile")):  # Desktop and Steam: a way out besides Esc.
 		body.add_child(AppTheme.button("Quit game", "Ghost", func() -> void:
-			ui.confirm("Leave Salpakan Tactics?", "Quit", func() -> void: get_tree().quit()), 48))
+			ui.confirm("Leave Salpak Generals?", "Quit", func() -> void: get_tree().quit()), 48))
 
 	_account = _groups["account"]
 	_account.add_theme_constant_override("separation", 10)
@@ -195,7 +203,7 @@ func _fill_account() -> void:
 
 ## "Help & support", with how many answers from the team are new.
 func _paint_support() -> void:
-	_support.text = "Help & support" if Support.unread <= 0 else "Help & support · %d new answer%s" % [Support.unread, "" if Support.unread == 1 else "s"]
+	_support.text = "Help & support" if Support.unread <= 0 else (Lang.t("Help & support · %d new answer") if Support.unread == 1 else Lang.t("Help & support · %d new answers")) % Support.unread
 
 
 ## Coroutine: whether the team answered (the button says so).
@@ -236,7 +244,7 @@ func _add_no_ads() -> void:
 		_purchases.add_child(thanks)
 		_purchases.add_child(ProfileUi.wrap("Ads are off on every device you play on with this account.", 15, AppTheme.MUTED))
 		return
-	var buy := AppTheme.button("Remove ads  ·  %s" % Store.remove_ads_text(), "Primary", Callable(), 48)
+	var buy := AppTheme.button(Lang.t("Remove ads  ·  %s") % Store.remove_ads_text(), "Primary", Callable(), 48)
 	buy.pressed.connect(func() -> void:
 		buy.disabled = true
 		await Store.buy_remove_ads(ui)
@@ -334,7 +342,7 @@ func _fit_choices() -> void:
 		var room := b.size.x - box.get_content_margin(SIDE_LEFT) - box.get_content_margin(SIDE_RIGHT) - 4.0
 		var font := b.get_theme_font("font")
 		var size := 18
-		while size > 12 and font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > room:
+		while size > 12 and font.get_string_size(Lang.t(b.text), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > room:
 			size -= 1
 		b.set_meta("exact_size", true)  # Fitted to the room (AppTheme's phone boost would undo it).
 		b.add_theme_font_size_override("font_size", size)
@@ -389,8 +397,8 @@ func _update_graphics_note() -> void:
 		"medium": "Balanced for browsers: everything on, with fewer new looks loading mid-game.",
 		"low": "Smoothest on phones: no shadows or glow, lighter effects, sharper frame rate.",
 	}
-	var prefix := "Auto picked %s on this device. " % now.capitalize() if Graphics.get_choice() == "auto" else ""
-	_graphics_note.text = prefix + str(notes.get(now, ""))
+	var prefix := Lang.t("Auto picked %s on this device. ") % Lang.t(now.capitalize()) if Graphics.get_choice() == "auto" else ""
+	_graphics_note.text = prefix + Lang.t(str(notes.get(now, "")))
 
 
 func _set_text_size(size: String) -> void:
@@ -436,10 +444,10 @@ func _on_sound(off: bool) -> void:
 ## tiles: Surprise me first (the default until a player picks), then every option with a preview
 ## button. Tapping a tile puts it on at once and saves it (a pack plays its preview too); a preview
 ## plays until it ends, it's stopped, or Settings closes.
-func _build_sound_choices(body: VBoxContainer) -> void:
+func _build_sound_choices(body: VBoxContainer, voice_body: VBoxContainer) -> void:
 	var music: Array = [_option(MusicThemes.SURPRISE_INFO, MusicThemes.SURPRISE)]
 	for theme: Dictionary in MusicThemes.THEMES:
-		music.append({"id": theme["id"], "name": theme["name"], "icon": theme["icon"], "blurb": theme["mood"]})
+		music.append({"id": theme["id"], "name": theme["name"], "icon": theme["icon"], "blurb": Lang.t(str(theme["mood"]))})
 	_picker(body, "music", "Music", music, "Themes stream from the game's website the first time they play "
 		+ "(about 1 MB a track). Until then, and offline, Classic plays.")
 	var packs: Array = [_option(SoundPacks.SURPRISE_INFO, SoundPacks.SURPRISE)]
@@ -454,7 +462,7 @@ func _build_sound_choices(body: VBoxContainer) -> void:
 		func(on: bool) -> void:
 			if on:
 				Audio.voice("good"))
-	_picker(body, "voice", "Voices", voices, "Your general's reactions when a clash is won or lost, and at the end of a match.", toggle)
+	_picker(voice_body, "voice", "Voices", voices, "Your general's reactions when a clash is won or lost, and at the end of a match.", toggle)
 	_music_rows = _pickers["music"]["tiles"]
 	Audio.music_theme_changed.connect(_on_sound_choice)
 	Audio.theme_preview_changed.connect(_on_sound_choice)
@@ -465,7 +473,8 @@ func _build_sound_choices(body: VBoxContainer) -> void:
 
 
 func _option(info: Dictionary, id: String) -> Dictionary:
-	return {"id": id, "name": info["name"], "icon": info["icon"], "blurb": info.get("blurb", info.get("mood", ""))}
+	# Names stay as they are (only "Surprise me" has a translation); the moods are translated.
+	return {"id": id, "name": Lang.t(str(info["name"])), "icon": info["icon"], "blurb": Lang.t(str(info.get("blurb", info.get("mood", ""))))}
 
 
 ## A picker: its heading, `extra` (the voices' on/off switch), the summary row (the choice in use,
@@ -476,7 +485,7 @@ func _picker(body: VBoxContainer, key: String, title: String, options: Array, no
 		body.add_child(extra)
 	var summary := AppTheme.card("Row")
 	summary.mouse_filter = Control.MOUSE_FILTER_PASS
-	var open := _ghost_button("Show all %d" % options.size(), _open_picker.bind(key))
+	var open := _ghost_button(Lang.t("Show all %d") % options.size(), _open_picker.bind(key))
 	summary.add_child(open)
 	var row := AppTheme.hbox(12)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -659,7 +668,7 @@ func _show_choices() -> void:
 				var outlined := play.get_theme_constant("outline_size") > 0
 				glyph.outline = play.get_theme_color("font_outline_color") if outlined else Color(0, 0, 0, 0)
 			glyph.set_mode(mode)
-			play.tooltip_text = "Stop" if mode == "stop" else "Hear %s" % (picker["options"][id] as Dictionary)["name"]
+			play.tooltip_text = "Stop" if mode == "stop" else Lang.t("Hear %s") % (picker["options"][id] as Dictionary)["name"]
 
 
 ## The preview button's face: a play triangle, a stop square, or three dots while the track downloads.
@@ -699,6 +708,6 @@ class PlayGlyph extends Control:
 func _fill_status() -> void:
 	if _version_line:
 		var update_check := (" · " + AppUpdater.check) if AppUpdater.check != "" else ""
-		_version_line.text = "Version %d (%s)%s" % [AppUpdater.version, AppUpdater.status, update_check]
+		_version_line.text = Lang.t("Version %d (%s)%s") % [AppUpdater.version, AppUpdater.status, update_check]
 	if _ads_line:
-		_ads_line.text = "Ads: %s" % Ads.status_text()
+		_ads_line.text = Lang.t("Ads: %s") % Ads.status_text()

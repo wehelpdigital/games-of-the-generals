@@ -107,7 +107,7 @@ func _start(level: int) -> void:
 		return
 	var title: String = LEVELS.filter(func(e: Dictionary) -> bool: return e["level"] == level)[0]["title"]
 	GameOptions.ask(ui, {
-		"title": "Play vs %s" % title,
+		"title": Lang.t("Play vs %s") % title,
 		"subtitle": "With powerups on, the AI gets 5 random ones too.",
 		"confirm": "Start",
 	}, func(mode: String) -> void: AiIntroCard.start(ui, level, mode))  # The AI's look first, then the match.

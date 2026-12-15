@@ -69,7 +69,7 @@ func _hero(done: int, total: int, graduate: bool) -> Control:
 	top.add_child(medal)
 	var words := AppTheme.vbox(2)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var heading := ProfileUi.heading("Graduate!" if graduate else "Learn Salpakan in 5 minutes", 22 if ProfileUi.narrow else 26)
+	var heading := ProfileUi.heading("Graduate!" if graduate else "Learn the game in 5 minutes", 22 if ProfileUi.narrow else 26)
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	heading.custom_minimum_size.x = 80
 	words.add_child(heading)
@@ -90,7 +90,7 @@ func _hero(done: int, total: int, graduate: bool) -> Control:
 	bar.add_theme_stylebox_override("fill", fill)
 	bar.add_theme_stylebox_override("background", back)
 	box.add_child(bar)
-	box.add_child(AppTheme.label("%d of %d drills done%s" % [done, total, "  ·  Graduated" if graduate else ""], "", 15, AppTheme.MUTED))
+	box.add_child(AppTheme.label(Lang.t("%d of %d drills done%s") % [done, total, Lang.t("  ·  Graduated") if graduate else ""], "", 15, AppTheme.MUTED))
 	var next := TutorialProgress.next_lesson()
 	var label := "Start Boot Camp"
 	if graduate:
@@ -99,7 +99,7 @@ func _hero(done: int, total: int, graduate: bool) -> Control:
 	elif next == TutorialLessons.GRADUATION_ID:
 		label = "Take the final exam"
 	elif done > 0:
-		label = "Continue: %s" % TutorialLessons.get_lesson(next)["title"]
+		label = Lang.t("Continue: %s") % TutorialLessons.get_lesson(next)["title"]
 	var start := ProfileUi.colored_button(label, AppTheme.PINK, Color.WHITE, _start.bind(next), 60)
 	box.add_child(start)
 	return card

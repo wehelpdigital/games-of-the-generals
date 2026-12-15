@@ -308,12 +308,12 @@ func _build_logo() -> void:
 	var words := AppTheme.vbox(-10)
 	words.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
-	var top := AppTheme.label("SALPAKAN", "TitleLabel", 34)
+	var top := AppTheme.label("SALPAK", "TitleLabel", 34)
 	top.add_theme_color_override("font_color", AppTheme.YELLOW)
 	top.add_theme_constant_override("outline_size", 9)
 	top.add_theme_constant_override("shadow_offset_y", 3)
 	top.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var bottom := AppTheme.label("TACTICS!", "TitleLabel", 24)
+	var bottom := AppTheme.label("GENERALS!", "TitleLabel", 24)
 	bottom.add_theme_color_override("font_color", AppTheme.PINK)
 	bottom.add_theme_constant_override("outline_size", 8)
 	bottom.add_theme_constant_override("shadow_offset_y", 3)
@@ -492,8 +492,8 @@ func _fill_play() -> void:
 	var greeting := AppTheme.label(_greeting(), "MutedLabel", 15)
 	greeting.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	greeting.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	greeting.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS  # Long names mustn't widen the card past a phone screen.
 	head.add_child(greeting)
+	AppTheme.fit_label(greeting, 12)  # Long names and languages step down, then end in "...", never widening the card.
 	_play_box.add_child(head)
 	if ui.has_screen("ranked"):
 		var ranked := ProfileUi.play_button("Ranked Match", "Your level only - win +60 XP",
@@ -661,7 +661,7 @@ func _layout() -> void:
 		_put(_play_card, _left_list)
 		_put(_tiles_card, _left_list)
 		if _boot_camp:
-			_put(_boot_camp, _left_list)  # "New to Salpakan?" under the tiles.
+			_put(_boot_camp, _left_list)  # "New to the game?" under the tiles.
 			_boot_camp.size_flags_horizontal = Control.SIZE_FILL
 		_side_box.custom_minimum_size.y = 0.0
 		# The middle: the season offer as wide as the side panel under it. Module cards (missions)
@@ -773,9 +773,9 @@ func _fit_names() -> void:
 	if not _phone_landscape:
 		return
 	var name_font := _name_label.get_theme_font("font")
-	var name_w := name_font.get_string_size(_name_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _name_label.get_theme_font_size("font_size")).x
+	var name_w := name_font.get_string_size(Lang.t(_name_label.text), HORIZONTAL_ALIGNMENT_LEFT, -1, _name_label.get_theme_font_size("font_size")).x
 	var rank_font := _rank_label.get_theme_font("font")
-	var rank_w := rank_font.get_string_size(_rank_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _rank_label.get_theme_font_size("font_size")).x \
+	var rank_w := rank_font.get_string_size(Lang.t(_rank_label.text), HORIZONTAL_ALIGNMENT_LEFT, -1, _rank_label.get_theme_font_size("font_size")).x \
 		+ _insignia.custom_minimum_size.x + 6.0
 	_names.custom_minimum_size.x = clampf(ceilf(maxf(name_w, rank_w)) + 4.0, 90.0, 240.0)
 
@@ -1038,37 +1038,37 @@ func _refresh_profile() -> void:
 func _show_xp() -> void:
 	var progress := Profile.xp_progress()
 	var next := Profile.next_rank()
-	var next_name := str(next.get("name", "the next level"))
+	var next_name := str(next.get("name", Lang.t("the next level")))
 	var left: Array[String] = []
 	for task: Variant in next.get("tasks", []):
 		if task is Dictionary and not bool(task.get("done", false)):
 			left.append("- %s (%s/%s)" % [str(task.get("label", "")), AppTheme.num(task.get("progress", 0)), AppTheme.num(task.get("target", 1))])
 	_xp_bar.set_color(_theme["accent"])
 	if progress["maxed"]:
-		_xp_bar.set_progress(1, 1, "%s XP - MAX LEVEL" % ProfileUi.grouped(progress["xp"]))
-		_xp_bar.tooltip_text = "Top level reached. %s XP in all." % ProfileUi.grouped(progress["xp"])
+		_xp_bar.set_progress(1, 1, Lang.t("%s XP - MAX LEVEL") % ProfileUi.grouped(progress["xp"]))
+		_xp_bar.tooltip_text = Lang.t("Top level reached. %s XP in all.") % ProfileUi.grouped(progress["xp"])
 	elif int(progress["xp"]) >= int(progress["to"]) and not left.is_empty():
 		_xp_bar.set_color(AppTheme.MINT)
-		_xp_bar.set_progress(1, 1, "%d task%s to level up!" % [left.size(), "" if left.size() == 1 else "s"])
-		_xp_bar.tooltip_text = "You have the XP for %s. Finish %s to level up:\n%s\nTap for details." % [
-			next_name, "this task" if left.size() == 1 else "these tasks", "\n".join(left)]
+		_xp_bar.set_progress(1, 1, (Lang.t("%d task to level up!") if left.size() == 1 else Lang.t("%d tasks to level up!")) % left.size())
+		_xp_bar.tooltip_text = Lang.t("You have the XP for %s. Finish %s to level up:\n%s\nTap for details.") % [
+			next_name, Lang.t("this task") if left.size() == 1 else Lang.t("these tasks"), "\n".join(left)]
 	else:
 		_xp_bar.set_progress(float(progress["xp"]) - float(progress["from"]), float(progress["to"]) - float(progress["from"]),
-			"%s / %s XP" % [ProfileUi.grouped(progress["xp"]), ProfileUi.grouped(progress["to"])])
-		var tip := "%s XP to %s." % [ProfileUi.grouped(maxi(0, int(progress["to"]) - int(progress["xp"]))), next_name]
+			Lang.t("%s / %s XP") % [ProfileUi.grouped(progress["xp"]), ProfileUi.grouped(progress["to"])])
+		var tip := Lang.t("%s XP to %s.") % [ProfileUi.grouped(maxi(0, int(progress["to"]) - int(progress["xp"]))), next_name]
 		if not left.is_empty():
-			tip += " Tasks too:\n" + "\n".join(left)
-		_xp_bar.tooltip_text = tip + "\nTap for details."
+			tip += Lang.t(" Tasks too:\n") + "\n".join(left)
+		_xp_bar.tooltip_text = tip + Lang.t("\nTap for details.")
 
 
 func _greeting() -> String:
 	var hour: int = Time.get_datetime_dict_from_system()["hour"]
 	var name_text := str(Profile.data.get("username", "General"))
 	if hour < 12:
-		return "Good morning, %s!" % name_text
+		return Lang.t("Good morning, %s!") % name_text
 	if hour < 18:
-		return "Ready for battle, %s?" % name_text
-	return "Evening ops, %s!" % name_text
+		return Lang.t("Ready for battle, %s?") % name_text
+	return Lang.t("Evening ops, %s!") % name_text
 
 
 func _time_left(iso: String) -> String:
@@ -1081,8 +1081,8 @@ func _time_left(iso: String) -> String:
 	var days := left / 86400
 	var hours := (left % 86400) / 3600
 	if days > 0:
-		return "%dd %dh left" % [days, hours]
-	return "%dh %dm left" % [hours, (left % 3600) / 60]
+		return Lang.t("%dd %dh left") % [days, hours]
+	return Lang.t("%dh %dm left") % [hours, (left % 3600) / 60]
 
 
 # --- Actions ------------------------------------------------------------------------------------
@@ -1103,14 +1103,14 @@ func _paint_reward() -> void:
 	_reward_badge.set_count(1 if waiting else 0)
 	var left := EconomyUi.time_left(str(daily.get("next_reset_at", "")))
 	_reward_button.tooltip_text = "Daily reward - ready to claim!" if waiting else (
-		"Daily reward - next one in %s" % left if left != "" else "Daily reward")
+		Lang.t("Daily reward - next one in %s") % left if left != "" else Lang.t("Daily reward"))
 
 
 func _paint_bell() -> void:
 	if _bell_button and is_instance_valid(_bell_button):
 		_bell_button.visible = ApiManager.is_logged_in()
 		_bell_badge.set_count(Social.notices_unread)
-		_bell_button.tooltip_text = "Notifications" + (" (%d new)" % Social.notices_unread if Social.notices_unread > 0 else "")
+		_bell_button.tooltip_text = Lang.t("Notifications") + (Lang.t(" (%d new)") % Social.notices_unread if Social.notices_unread > 0 else "")
 
 
 ## The menu row's Missions icon: how many finished missions wait to be claimed.
@@ -1147,7 +1147,7 @@ func _open_guild() -> void:
 
 
 func _confirm_logout() -> void:
-	ui.confirm("Log out of %s?" % str(Profile.data.get("username", "your account")), "Log out", func() -> void:
+	ui.confirm(Lang.t("Log out of %s?") % str(Profile.data.get("username", Lang.t("your account"))), Lang.t("Log out"), func() -> void:
 		await ApiManager.logout()
 		ui.home()
 		ui.toast("Logged out. See you soon!"))
@@ -1180,7 +1180,7 @@ func _celebrate(tier: int) -> void:
 		columns.add_child(title)
 		columns.add_child(insignia)
 	columns.add_child(box)
-	var line := AppTheme.label("You're now a %s!" % PlayerRanks.name_of(tier), "HeadingLabel", 24 if short else 30)
+	var line := AppTheme.label(Lang.t("You're now a %s!") % PlayerRanks.name_of(tier), "HeadingLabel", 24 if short else 30)
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(line)
@@ -1192,6 +1192,8 @@ func _celebrate(tier: int) -> void:
 	ok.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(share)
 	row.add_child(ok)
+	for b: Button in [share, ok]:
+		AppTheme.fit_button(b)  # Long languages step down instead of widening the card.
 	box.add_child(row)
 	var confetti := DashboardAmbient.new()
 	confetti.set_style("confetti", AppTheme.PINK, AppTheme.BLUE)

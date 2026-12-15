@@ -181,7 +181,7 @@ func _on_match_loaded(_view: Dictionary) -> void:
 	_set_unread(0)
 	_refresh_gif_button()
 	if GameSession.kind == GameSession.Kind.PRACTICE:
-		_chat.add_system("Chat with %s. Be nice... or don't. 😎" % _ai_user()["username"])
+		_chat.add_system(Lang.t("Chat with %s. Be nice... or don't. 😎") % _ai_user()["username"])
 		return
 	_chat.add_system("Chat with your opponent. Keep it friendly! 🫡")
 	var id := GameSession.match_id()
@@ -369,7 +369,7 @@ func _opponent_user(side: String) -> Dictionary:
 
 func _ai_user() -> Dictionary:
 	var level := int(GameSession.practice_level)
-	return {"username": "%s AI" % SalpakanAI.LABELS.get(level, "Officer"), "rank_tier": AI_TIERS[clampi(level, 0, 2)]}
+	return {"username": Lang.t("%s AI") % SalpakanAI.LABELS.get(level, "Officer"), "rank_tier": AI_TIERS[clampi(level, 0, 2)]}
 
 
 # --- Controls ---------------------------------------------------------------------------------
@@ -435,7 +435,7 @@ func _update_jam() -> void:
 				(c as BaseButton).disabled = jammed
 		_field.placeholder_text = _jam_text() if jammed else "Message..."
 		if jammed:
-			AppTheme.set_pill(_jam_pill, "JAMMED %d:%02d" % [floori(left / 60.0), left % 60], AppTheme.RED)
+			AppTheme.set_pill(_jam_pill, Lang.t("JAMMED %d:%02d") % [floori(left / 60.0), left % 60], AppTheme.RED)
 
 
 ## Whole seconds left on the opponent's Jammer against me (0 when free).
@@ -445,4 +445,4 @@ func _jam_seconds_left() -> int:
 
 func _jam_text() -> String:
 	var left := _jam_seconds_left()
-	return "Jammed! %d:%02d" % [floori(left / 60.0), left % 60]
+	return Lang.t("Jammed! %d:%02d") % [floori(left / 60.0), left % 60]

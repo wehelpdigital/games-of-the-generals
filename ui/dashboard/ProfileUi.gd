@@ -314,7 +314,7 @@ static func eyebrow(text: String, color := AppTheme.MUTED) -> Label:
 		if UiThemes.contrast(color, AppTheme.PAPER) >= 4.5:
 			break
 		color = color.darkened(0.12)
-	var l := AppTheme.label(text.to_upper(), "", 14, color)
+	var l := AppTheme.label(Lang.t(text).to_upper(), "", 14, color)
 	l.add_theme_font_override("font", AppTheme.heading_font())
 	return l
 
@@ -431,6 +431,48 @@ static func flex(separation := 12) -> BoxContainer:
 	if narrow:
 		box.alignment = BoxContainer.ALIGNMENT_CENTER
 	return box
+
+
+## A flex() row on a page() that also stacks when its parts don't fit side by side in the page's
+## width (a long language on a tablet held upright: the page's scroll box doesn't widen or scroll
+## sideways, so the row's end was cut off), and is a row again when they fit.
+static func stack_when_tight(box: BoxContainer, p: Dictionary) -> void:
+	var scroll: ScrollContainer = p["scroll"]
+	var body: Control = p["body"]
+	var queued := [false]
+	var check := func() -> void:
+		if queued[0]:
+			return
+		queued[0] = true
+		(func() -> void:
+			queued[0] = false
+			if is_instance_valid(box) and is_instance_valid(body):
+				_stack_if_tight(box, scroll, body)).call_deferred()
+	scroll.resized.connect(check)
+	box.minimum_size_changed.connect(check)
+	box.tree_exited.connect(func() -> void:
+		if is_instance_valid(scroll) and scroll.resized.is_connected(check):
+			scroll.resized.disconnect(check), CONNECT_ONE_SHOT)
+	check.call()
+
+
+static func _stack_if_tight(box: BoxContainer, scroll: ScrollContainer, body: Control) -> void:
+	if not box.is_inside_tree() or narrow:
+		return  # (Phones: flex() stacks it already.)
+	var need := 0.0
+	var shown := 0
+	for child in box.get_children():
+		if child is Control and (child as Control).visible:
+			need += (child as Control).get_combined_minimum_size().x
+			shown += 1
+	need += box.get_theme_constant("separation") * maxi(shown - 1, 0)
+	# The body's width: the scroll box less its bar and the 6 px margins page() keeps inside it; then
+	# less what the box's own holders (a card's padding) take around it.
+	var room := scroll.size.x - scroll.get_v_scroll_bar().size.x - 12.0 - maxf(body.size.x - box.size.x, 0.0)
+	var stack := need > room
+	if box.vertical != stack:
+		box.vertical = stack
+		box.alignment = BoxContainer.ALIGNMENT_CENTER if stack else BoxContainer.ALIGNMENT_BEGIN
 
 
 ## How many stat columns rows show: phones keep the first two.

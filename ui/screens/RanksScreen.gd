@@ -67,7 +67,7 @@ func _tier_row(t: int, mine: int, xp: int) -> PanelContainer:
 	name_label.add_theme_font_override("font", AppTheme.heading_font())
 	words.add_child(name_label)
 	var needed := Profile.tier_xp(t)
-	words.add_child(AppTheme.label("Starting level" if t == 0 else "%s XP" % ProfileUi.grouped(needed), "", 16, PlayerRanks.color_of(t).darkened(0.35)))
+	words.add_child(AppTheme.label("Starting level" if t == 0 else Lang.t("%s XP") % ProfileUi.grouped(needed), "", 16, PlayerRanks.color_of(t).darkened(0.35)))
 	var tasks := Profile.tier_tasks(t)
 	if not tasks.is_empty():
 		var lines: Array[String] = []

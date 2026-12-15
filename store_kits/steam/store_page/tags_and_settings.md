@@ -6,7 +6,7 @@ Steamworks → your app → Edit Store Page. Facts behind the answers: `../../sh
 
 | Field | Value |
 |---|---|
-| Name | Salpakan Tactics! |
+| Name | Salpak Generals! |
 | Developer / Publisher | `[OWNER: developer and publisher names, as on the Steamworks account]` |
 | Release type | Free to Play (Steam Direct "Free" app; in-game purchases through Steam MicroTxn) |
 | Genre | Strategy, Casual, Free to Play, Board Game is a tag (Steam's genres: Strategy, Casual, Free to Play) |

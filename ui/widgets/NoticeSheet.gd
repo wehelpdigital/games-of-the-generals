@@ -295,7 +295,7 @@ func _on_tap(control: Control, action: Callable) -> void:
 func _title(item: Dictionary) -> String:
 	var title := str(item.get("title", ""))
 	if str(item.get("kind", "")) == "dm" and int(item.get("count", 1)) > 1 and not bool(item.get("read", false)):
-		title += "  (%d new)" % int(item["count"])
+		title += Lang.t("  (%d new)") % int(item["count"])
 	return title
 
 

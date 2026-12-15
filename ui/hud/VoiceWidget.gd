@@ -133,7 +133,7 @@ func _status_text() -> String:
 		"connecting":
 			return "Connecting..."
 		"live":
-			return "Live! Talk away." + ("  (Their mic is muted.)" if _voice.peer_muted else "")
+			return Lang.t("Live! Talk away.") + ("  (Their mic is muted.)" if _voice.peer_muted else "")
 	if not VoiceChat.supported():
 		return "Voice chat is available in the browser version."
 	if _voice.peer_joined:

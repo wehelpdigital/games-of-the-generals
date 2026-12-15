@@ -1,6 +1,6 @@
-# Salpakan Tactics! — Godot client
+# Salpak Generals! — Godot client
 
-Real-time 3D Salpakan with a cel-shaded, toy-like look. Runs in the browser (HTML5 / WebGL 2) and
+Salpak Generals!: the classic board game of hidden ranks (Salpakan) in real-time 3D, with a cel-shaded, toy-like look. Runs in the browser (HTML5 / WebGL 2) and
 as an Android app (`docs/android.md`), with iOS later: Godot 4.7, Compatibility renderer,
 touch-first controls. The Laravel API in `wehelpdigital/games-of-the-generals-web` is the online arbiter; its
 `docs/API.md` is the contract.

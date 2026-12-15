@@ -123,6 +123,7 @@ func _on_bell() -> void:
 
 func _set_view(title: String, back: bool) -> void:
 	_title.text = title
+	_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_INHERIT
 	_back.visible = back
 	_open_id = 0
 	ProfileUi.clear(_content)
@@ -150,6 +151,7 @@ func _ticket_row(ticket: Dictionary) -> Control:
 	var top := AppTheme.hbox(8)
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var subject := AppTheme.label(str(ticket.get("subject", "")), "", 18)
+	subject.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # The player's own words.
 	subject.add_theme_font_override("font", AppTheme.heading_font())
 	subject.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	subject.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -232,6 +234,7 @@ func _show_thread(id: int) -> void:
 		_show_list()
 		return
 	_set_view(str(ticket.get("subject", "Your request")), true)
+	_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # The player's own subject.
 	_open_id = id
 	var status := str(ticket.get("status", "open"))
 	var line := AppTheme.hbox(8)
@@ -285,9 +288,11 @@ func _bubble(message: Dictionary) -> Control:
 	var who := "You"
 	if team:
 		var name := str(message.get("team_name", ""))
-		who = "Salpakan Tactics! team" + ("" if name in ["", "<null>"] else " · " + name)
+		who = Lang.t("Salpak Generals! team") + ("" if name in ["", "<null>"] else " · " + name)
 	box.add_child(AppTheme.label("%s · %s" % [who, _when(str(message.get("created_at", "")))], "", 13, AppTheme.PURPLE if team else AppTheme.MUTED))
-	box.add_child(ProfileUi.wrap(str(message.get("body", "")), 16))
+	var body := ProfileUi.wrap(str(message.get("body", "")), 16)
+	body.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # What the player or the team wrote.
+	box.add_child(body)
 	holder.add_child(card)
 	if team:
 		holder.add_child(AppTheme.spacer())
@@ -306,7 +311,7 @@ func _scroll_to_end(scroll: ScrollContainer) -> void:
 func _add_email_line() -> void:
 	var address := str(ServerConfig.get_value("support_email", ""))
 	if address not in ["", "<null>"]:
-		_content.add_child(ProfileUi.note("Or email us: %s" % address, 14))
+		_content.add_child(ProfileUi.note(Lang.t("Or email us: %s") % address, 14))
 
 
 # --- Sending ------------------------------------------------------------------------------------------
@@ -338,7 +343,7 @@ func _submit_new() -> void:
 	if _guest:
 		_set_view("Help & support", false)
 		_content.add_child(ProfileUi.heading("Thanks, we got it!", 24))
-		_content.add_child(ProfileUi.wrap("We'll answer at %s, usually within a day or two." % fields["email"], 16))
+		_content.add_child(ProfileUi.wrap(Lang.t("We'll answer at %s, usually within a day or two.") % fields["email"], 16))
 		_content.add_child(AppTheme.button("OK", "Primary", ui.close_dialog, 50))
 		return
 	_category = ""
@@ -435,5 +440,5 @@ static func _when(iso: String) -> String:
 	var local := Time.get_datetime_dict_from_unix_time(int(unix) + bias)
 	var today := Time.get_datetime_dict_from_system()
 	if local["year"] == today["year"] and local["month"] == today["month"] and local["day"] == today["day"]:
-		return "Today %02d:%02d" % [local["hour"], local["minute"]]
+		return Lang.t("Today %02d:%02d") % [local["hour"], local["minute"]]
 	return "%s %d" % [Seasons.MONTHS[clampi(int(local["month"]) - 1, 0, 11)], int(local["day"])]

@@ -106,7 +106,7 @@ func _show() -> void:
 			_note.visible = false
 			_main.text = "Rematch"
 		"waiting":
-			_note.text = "Waiting for opponent… %s" % _clock()
+			_note.text = Lang.t("Waiting for opponent… %s") % _clock()
 			_main.visible = false
 			_second.visible = true
 			_second.text = "Cancel rematch"
@@ -150,7 +150,7 @@ func _process(delta: float) -> void:
 		_set_state("expired")
 		return
 	if _state == "waiting":
-		_note.text = "Waiting for opponent… %s" % _clock()
+		_note.text = Lang.t("Waiting for opponent… %s") % _clock()
 	_poll -= delta
 	if _poll <= 0.0:
 		_poll = POLL_SECONDS

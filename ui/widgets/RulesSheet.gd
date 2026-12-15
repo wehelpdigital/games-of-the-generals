@@ -48,7 +48,9 @@ static func _rank_row(rank: String, icon_size: float) -> Control:
 	name_label.add_theme_font_override("font", AppTheme.heading_font())
 	words.add_child(name_label)
 	if LADDER_NOTES.has(rank):
-		words.add_child(AppTheme.label(LADDER_NOTES[rank], "", 14, AppTheme.MUTED))
+		var note := AppTheme.label(LADDER_NOTES[rank], "", 14, AppTheme.MUTED)
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Long languages wrap on a narrow screen.
+		words.add_child(note)
 	row.add_child(words)
 	return row
 

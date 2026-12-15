@@ -7,6 +7,7 @@ var _account: HBoxContainer
 var _logo: GameLogo
 var _column: VBoxContainer
 var _second: Button  # "Shop" for players, "Sign up free" for guests.
+var _ranks: Button
 var _frame: Control  # Everything but the backdrop; scaled up on phones (ProfileUi.fit).
 var _top_gap: Control
 var _body: HBoxContainer  # [_brand, _column]; the brand column is only used on landscape phones.
@@ -35,6 +36,7 @@ func _ready() -> void:
 	column.add_child(AppTheme.button("Play Online", "Secondary", func() -> void: ui.require_login("lobby"), 64))
 	var row := AppTheme.hbox(12)
 	var ranks := AppTheme.button("Rankings", "Accent", func() -> void: ui.show_screen("leaderboard"))
+	_ranks = ranks
 	_second = AppTheme.button("Shop", "Success", _on_second)
 	ranks.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_second.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -144,13 +146,15 @@ func _refresh_account() -> void:
 	var guest := not ApiManager.is_logged_in()
 	_second.text = "Sign up free" if guest else "Shop"
 	_layout()
+	for b: Button in [_ranks, _second]:
+		AppTheme.fit_button(b)  # Long languages step down instead of widening the row.
 	_account.add_child(ui.gear_button("title") if ui else Control.new())
 	if not guest:
 		var user := ApiManager.user
 		_account.add_child(AppTheme.pill(str(user.get("username", "General")), AppTheme.PURPLE.darkened(0.15)))  # 4.5:1 with white.
 		var view := SafeArea.size(self) if is_inside_tree() else Vector2(1280, 720)
 		if view.x >= 700.0 and view.y >= 560.0:  # Phones keep just the name, gear and log-out.
-			_account.add_child(AppTheme.pill("ELO %s" % AppTheme.num(user.get("elo", 1200)), AppTheme.BLUE.darkened(0.2)))  # 4.5:1 with white.
+			_account.add_child(AppTheme.pill(Lang.t("ELO %s") % AppTheme.num(user.get("elo", 1200)), AppTheme.BLUE.darkened(0.2)))  # 4.5:1 with white.
 			_account.add_child(EconomyUi.coin_pill(int(user.get("credits", 0))))
 		_account.add_child(AppTheme.button("Log out", "Ghost", _logout, 44))
 	else:

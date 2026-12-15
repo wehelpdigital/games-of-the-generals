@@ -199,7 +199,7 @@ static func finish(ui: UIRoot, result: Dictionary) -> void:
 		_fail(ui, str(res.error) if str(res.error) != "" else error_message("token"))
 		return
 	ui.home()
-	ui.toast("Welcome, %s!" % ApiManager.user.get("username", "General"), AppTheme.MINT)
+	ui.toast(Lang.t("Welcome, %s!") % ApiManager.user.get("username", "General"), AppTheme.MINT)
 	if bool(res.data.get("new_account", false)):
 		CommanderNameDialog.open(ui, str(ApiManager.user.get("username", "")))
 

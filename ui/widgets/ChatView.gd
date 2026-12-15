@@ -162,7 +162,7 @@ func _dense_row(message: Dictionary, kind: String, body: String, mine: bool, use
 	var line := "[b][color=#%s]%s[/color][/b]  " % [colour.to_html(false), who.replace("[", "[lb]")]
 	if kind == "taunt":
 		var info := CosmeticCatalog.info("taunt", body)
-		line += "[color=#%s]threw %s![/color]" % [AppTheme.MUTED.to_html(false), str(info.get("name", body.capitalize())).replace("[", "[lb]")]
+		line += Lang.t("[color=#%s]threw %s![/color]") % [AppTheme.MUTED.to_html(false), str(info.get("name", body.capitalize())).replace("[", "[lb]")]
 	elif kind != "gif":
 		line += EmojiPicker.bbcode(body, 26 if kind == "emoji" or EmojiPicker.is_only_emoji(body) else 20)
 	var rich := RichTextLabel.new()
@@ -248,6 +248,7 @@ func _rich(body: String, emoji_size: int, font_size: int, mine: bool, wrap: bool
 		font_size += AppTheme.text_boost_for(font_size)
 		rich.add_theme_font_size_override("normal_font_size", font_size)
 	rich.add_theme_color_override("default_color", AppTheme.INK)
+	rich.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # What a player wrote.
 	rich.text = EmojiPicker.bbcode(body, emoji_size)
 	var natural := EmojiPicker.measure(body, CosmeticLibrary.display_font(), font_size if font_size > 0 else 20, emoji_size) + 6.0
 	rich.set_meta("natural_width", natural)
@@ -284,7 +285,7 @@ static func gif_button(on_press: Callable) -> Button:
 
 func _taunt_chip(slug: String) -> PanelContainer:
 	var info := CosmeticCatalog.info("taunt", slug)
-	var text := "threw %s!" % str(info.get("name", slug.capitalize()))
+	var text := Lang.t("threw %s!") % str(info.get("name", slug.capitalize()))
 	var chip := AppTheme.pill(text, AppTheme.YELLOW, AppTheme.INK, 14 if compact else 16)
 	chip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	return chip

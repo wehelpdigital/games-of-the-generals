@@ -248,7 +248,7 @@ func _fit_footer() -> void:
 			b.add_theme_stylebox_override(state, style)
 		b.custom_minimum_size.x = 56.0
 		var font_size := b.get_theme_font_size("font_size")
-		b.size_flags_stretch_ratio = b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 34.0
+		b.size_flags_stretch_ratio = b.get_theme_font("font").get_string_size(Lang.t(b.text), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 34.0
 
 
 ## Back, the MY BOARD pill and the centre-view button. `compact` (phones) slims them so they share a
@@ -408,7 +408,7 @@ func _fold_try_bar(width: float) -> void:
 		(b as Control).size_flags_horizontal = Control.SIZE_FILL
 	_try_more.visible = false
 	var font := _try_label.get_theme_font("font")
-	var text := font.get_string_size(_try_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _try_label.get_theme_font_size("font_size")).x + 2.0
+	var text := font.get_string_size(Lang.t(_try_label.text), HORIZONTAL_ALIGNMENT_LEFT, -1, _try_label.get_theme_font_size("font_size")).x + 2.0
 	_try_label.custom_minimum_size.x = minf(text, 150.0 if _portrait else 200.0)  # Enough of the name to read.
 	if _try_bar.get_combined_minimum_size().x <= width:
 		return
@@ -563,11 +563,11 @@ func _set_hint() -> void:
 				else "Up to six on the table beside your half. Drag them where you like, or tap one and use the arrows."
 		_:
 			if Loadout.POOLS.has(_category):
-				var each := "each knockout" if _category == "kill" else "each battle you win"
-				_hint.text = "Wear several: %s plays one of them at random. Tap one to add it or take it off." % each
+				var each := Lang.t("each knockout") if _category == "kill" else Lang.t("each battle you win")
+				_hint.text = Lang.t("Wear several: %s plays one of them at random. Tap one to add it or take it off.") % each
 			else:
-				var who := " Opponents still on the default see it too." if _category in ["arena", "board"] else " Your opponent sees it too."
-				_hint.text = "Tap to wear it." + who
+				var who := Lang.t(" Opponents still on the default see it too.") if _category in ["arena", "board"] else Lang.t(" Your opponent sees it too.")
+				_hint.text = Lang.t("Tap to wear it.") + who
 
 
 func _refresh_items() -> void:
@@ -605,7 +605,7 @@ func _refresh_items() -> void:
 ## region open at a time, so the locker never becomes a 250-tile scroll.
 func _country_flags(flags: Array) -> Control:
 	var box := AppTheme.vbox(8)
-	box.add_child(AppTheme.label("Country flags  ·  %d" % flags.size(), "", 16, AppTheme.MUTED))
+	box.add_child(AppTheme.label(Lang.t("Country flags  ·  %d") % flags.size(), "", 16, AppTheme.MUTED))
 	flags.sort_custom(func(a: String, b: String) -> bool:
 		var pa := ToppersLibrary.country_of(a) == "ph"
 		var pb := ToppersLibrary.country_of(b) == "ph"
@@ -661,7 +661,7 @@ func _fill_flag_list(flags: Array) -> void:
 		if not by_region.has(region):
 			continue
 		var list: Array = by_region[region]
-		var header := AppTheme.button("%s  ·  %d   %s" % [region, list.size(), "▾" if region == open else "▸"],
+		var header := AppTheme.button("%s  ·  %d   %s" % [Lang.t(region), list.size(), "▾" if region == open else "▸"],
 			"Accent" if region == open else "Ghost", Callable(), 40)
 		header.add_theme_font_size_override("font_size", 16)
 		header.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -843,12 +843,14 @@ func _arrange_panel() -> Control:
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(words)
 	if _selected < 0:
-		words.text = "%d of %d placed. Tap one to move or remove it; tap a %s below to add it." % [list.size(), limit, "topper" if kind == "topper" else "decor"]
+		var placed := Lang.t("%d of %d placed. Tap one to move or remove it; tap a topper below to add it.") if kind == "topper" \
+			else Lang.t("%d of %d placed. Tap one to move or remove it; tap a decor below to add it.")
+		words.text = placed % [list.size(), limit]
 		words.add_theme_color_override("font_color", AppTheme.MUTED)
 	else:
 		var entry: Dictionary = list[_selected]
 		var slug: String = entry["slug"]
-		words.text = "%s  ·  tap another below to swap it" % str(CosmeticCatalog.info(kind, slug).get("name", slug))
+		words.text = Lang.t("%s  ·  tap another below to swap it") % str(CosmeticCatalog.info(kind, slug).get("name", slug))
 		var row := HFlowContainer.new()  # Wraps in a narrow locker.
 		row.add_theme_constant_override("h_separation", 6)
 		row.add_theme_constant_override("v_separation", 6)
@@ -1220,7 +1222,7 @@ func _try_on(category: String, slug: String) -> void:
 	if category in ORDER and category != _category:
 		_switch(category)
 	ui.game.preview_item(category, slug)
-	_try_label.text = "Trying on: %s" % str(CosmeticCatalog.info(category, slug).get("name", slug))
+	_try_label.text = Lang.t("Trying on: %s") % str(CosmeticCatalog.info(category, slug).get("name", slug))
 	_try_bar.visible = true
 	_show_try_actions()  # First: the board's room ends at the try bar.
 	_zoom_for(Game3D.PREVIEW_SHOTS.get(category, "half"))
@@ -1267,7 +1269,7 @@ func _try_look(slug: String) -> void:
 	_trying = ["look", slug]
 	_set_maximized(false)
 	ui.game.preview_look(FeaturedBoards.look(slug))
-	_try_label.text = "Trying on: %s (the whole set)" % FeaturedBoards.name_of(slug)
+	_try_label.text = Lang.t("Trying on: %s (the whole set)") % FeaturedBoards.name_of(slug)
 	_try_bar.visible = true
 	_show_try_actions()  # First: the board's room ends at the try bar.
 	ui.game.rig.zoom_by(0.8 if _portrait else 1.15)
@@ -1303,7 +1305,7 @@ func _show_item_actions(category: String, slug: String) -> void:
 	elif Loadout.owns(category, slug):
 		action = AppTheme.button("Place it" if category in ["topper", "decor"] else "Wear it", "Success", _wear_tried, 42)
 	elif not Loadout.available(category, slug):
-		action = AppTheme.button("Back %s" % Loadout.returns_text(category, slug), "Ghost", Callable(), 42)
+		action = AppTheme.button(Lang.t("Back %s") % Loadout.returns_text(category, slug), "Ghost", Callable(), 42)
 		action.disabled = true
 	else:
 		action = AppTheme.button(Store.buy_label("Buy", Store.item_price_text(category, slug)), "Primary" if Store.sells_here() else "Secondary", _buy_tried, 42)
@@ -1343,7 +1345,7 @@ func _wear_tried() -> void:
 	_end_try()
 	if pair[0] == "look":
 		var worn := FeaturedBoards.wear_owned(pair[1])
-		ui.toast("Wearing %d pieces of %s." % [worn, FeaturedBoards.name_of(pair[1])], AppTheme.MINT)
+		ui.toast(Lang.t("Wearing %d pieces of %s.") % [worn, FeaturedBoards.name_of(pair[1])], AppTheme.MINT)
 		_frame_shot("wide")
 		return
 	_pick(pair[0], pair[1])
@@ -1360,7 +1362,7 @@ func _buy_tried() -> void:
 	_buying = false
 	if res.ok:
 		var title: String = FeaturedBoards.name_of(pair[1]) + " set" if look else str(CosmeticCatalog.info(pair[0], pair[1]).get("name", pair[1]))
-		ui.toast("Unlocked %s!" % title, AppTheme.MINT)
+		ui.toast(Lang.t("Unlocked %s!") % title, AppTheme.MINT)
 		if not _trying.is_empty() and _trying[1] == pair[1]:
 			_wear_tried()
 	elif not _trying.is_empty():

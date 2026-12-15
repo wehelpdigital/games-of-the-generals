@@ -217,7 +217,7 @@ func _render() -> void:
 		return
 	var s := _run.state()
 	var graduation: bool = s["graduation"]
-	_eyebrow.text = "BOOT CAMP · FINAL EXAM" if graduation else "BOOT CAMP · DRILL %d OF %d" % [int(s["index"]) + 1, int(s["count"])]
+	_eyebrow.text = "BOOT CAMP · FINAL EXAM" if graduation else Lang.t("BOOT CAMP · DRILL %d OF %d") % [int(s["index"]) + 1, int(s["count"])]
 	_feedback.text = str(s["feedback"])
 	_feedback.visible = _feedback.text != ""
 	_feedback.add_theme_color_override("font_color", AppTheme.MINT.darkened(0.25) if s["feedback_good"] else AppTheme.RED.darkened(0.1))

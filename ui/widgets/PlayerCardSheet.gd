@@ -35,14 +35,14 @@ static func open(root: UIRoot, player: Dictionary, from_match := 0) -> PlayerCar
 ## Invite a friend to play: straight into the room you're hosting, else pick the powerup rules
 ## for a new private game first. Also used by the friends screen.
 static func invite(root: UIRoot, player: Dictionary) -> void:
-	var who := str(player.get("username", "your friend"))
+	var who := str(player.get("username", Lang.t("your friend")))
 	if GameSession.kind == GameSession.Kind.ONLINE and GameSession.status() == "waiting":
 		root.close_dialog()
 		_send_invite(root, player, GameSession.powerup_mode())
 		return
 	GameOptions.ask(root, {
-		"title": "Play with %s" % who,
-		"subtitle": "Choose the rules. %s gets 2 minutes to say yes." % who,
+		"title": Lang.t("Play with %s") % who,
+		"subtitle": Lang.t("Choose the rules. %s gets 2 minutes to say yes.") % who,
 		"confirm": "Send invite",
 	}, func(mode: String) -> void: _send_invite(root, player, mode))
 
@@ -50,7 +50,7 @@ static func invite(root: UIRoot, player: Dictionary) -> void:
 static func _send_invite(root: UIRoot, player: Dictionary, mode: String) -> void:
 	var res: Dictionary = await Social.invite_friend(player, mode)
 	if res.ok:
-		root.toast("Invite sent to %s!" % str(player.get("username", "your friend")), AppTheme.MINT)
+		root.toast(Lang.t("Invite sent to %s!") % str(player.get("username", Lang.t("your friend"))), AppTheme.MINT)
 		return
 	var busy := int(res.data.get("match_id", 0))
 	if int(res.status) == 409 and busy > 0 and busy != GameSession.match_id():
@@ -144,10 +144,15 @@ func _short() -> bool:
 	return view.x > view.y and view.y < 560.0
 
 
+## A phone held upright.
+func _narrow() -> bool:
+	return is_inside_tree() and SafeArea.size(self).x < 520.0
+
+
 func _render_main() -> void:
 	_render_head(_short())
 	var id := int(user.get("id", 0))
-	var who := str(user.get("username", "this player"))
+	var who := str(user.get("username", Lang.t("this player")))
 	match _relation:
 		"guest":
 			_box.add_child(ProfileUi.note("Log in to add friends and play together.", 16))
@@ -157,7 +162,7 @@ func _render_main() -> void:
 			_box.add_child(_status_pill("FRIENDS", AppTheme.MINT))
 			var invite := _wide("Invite to play", "Success", func() -> void: PlayerCardSheet.invite(ui, user), 54)
 			var message := _wide("Message", "Secondary", func() -> void: DmSheet.open(ui, user), 50)
-			if _short():  # Side by side, so Close stays on screen.
+			if _short() or _narrow():  # Side by side, so Close and the buttons under them stay on screen.
 				var pair := AppTheme.hbox(10)
 				invite.custom_minimum_size.y = 50
 				pair.add_child(invite)
@@ -177,9 +182,9 @@ func _render_main() -> void:
 			var row := AppTheme.hbox(10)
 			var request_id := int(request.get("request_id", 0))
 			var no := _wide("Decline", "Ghost", _call.bind(Social.answer_request.bind(request_id, false), "Request declined."), 50)
-			var yes := _wide("Accept", "Success", _call.bind(Social.answer_request.bind(request_id, true), "You're now friends with %s!" % who), 50)
+			var yes := _wide("Accept", "Success", _call.bind(Social.answer_request.bind(request_id, true), Lang.t("You're now friends with %s!") % who), 50)
 			if request_id <= 0:  # Couldn't find it; adding them accepts it too.
-				yes = _wide("Accept", "Success", _call.bind(Social.add_friend.bind(id), "You're now friends with %s!" % who), 50)
+				yes = _wide("Accept", "Success", _call.bind(Social.add_friend.bind(id), Lang.t("You're now friends with %s!") % who), 50)
 				no.disabled = true
 			row.add_child(no)
 			row.add_child(yes)
@@ -190,7 +195,7 @@ func _render_main() -> void:
 		"blocked_you":
 			_box.add_child(ProfileUi.note("You can't add this player.", 16))
 		"none":
-			_box.add_child(_wide("Add friend", "Primary", _call.bind(Social.add_friend.bind(id), "Friend request sent to %s!" % who), 54))
+			_box.add_child(_wide("Add friend", "Primary", _call.bind(Social.add_friend.bind(id), Lang.t("Friend request sent to %s!") % who), 54))
 		_:
 			_box.add_child(ProfileUi.note("Couldn't load this player. Check your connection.", 16))
 
@@ -199,7 +204,7 @@ func _render_main() -> void:
 		if _relation == "friend":
 			safety.add_child(_wide("Unfriend", "Ghost", _confirm_remove, 44, 16))
 		if _relation == "blocked":
-			safety.add_child(_wide("Unblock", "Ghost", _call.bind(Social.unblock_player.bind(id), "%s is unblocked." % who), 44, 16))
+			safety.add_child(_wide("Unblock", "Ghost", _call.bind(Social.unblock_player.bind(id), Lang.t("%s is unblocked.") % who), 44, 16))
 		else:
 			safety.add_child(_wide("Block", "Ghost", _render_block, 44, 16))
 		safety.add_child(_wide("Report", "Ghost", _render_report, 44, 16))
@@ -208,31 +213,31 @@ func _render_main() -> void:
 
 func _confirm_remove() -> void:
 	_render_head()
-	var who := str(user.get("username", "this player"))
-	_box.add_child(ProfileUi.note("Remove %s from your friends?" % who, 18))
+	var who := str(user.get("username", Lang.t("this player")))
+	_box.add_child(ProfileUi.note(Lang.t("Remove %s from your friends?") % who, 18))
 	var row := AppTheme.hbox(10)
 	row.add_child(_wide("Keep", "Ghost", _render_main, 50))
-	row.add_child(_wide("Remove", "Danger", _call.bind(Social.remove_friend.bind(int(user.get("id", 0))), "%s was removed from your friends." % who), 50))
+	row.add_child(_wide("Remove", "Danger", _call.bind(Social.remove_friend.bind(int(user.get("id", 0))), Lang.t("%s was removed from your friends.") % who), 50))
 	_foot.add_child(row)
 
 
 func _render_block() -> void:
 	_render_head(true)
-	var who := str(user.get("username", "this player"))
+	var who := str(user.get("username", Lang.t("this player")))
 	_box.add_child(ProfileUi.heading("Block them?", 24))
 	_box.add_child(ProfileUi.wrap("They can't send you friend requests, game invites or rematches, and you won't see their chat messages. They are also removed from your friends. You can unblock them any time.", 16, AppTheme.MUTED))
 	var row := AppTheme.hbox(10)
 	row.add_child(_wide("Cancel", "Ghost", _render_main, 50))
-	row.add_child(_wide("Block", "Danger", _call.bind(Social.block_player.bind(user), "%s is blocked." % who), 50))
+	row.add_child(_wide("Block", "Danger", _call.bind(Social.block_player.bind(user), Lang.t("%s is blocked.") % who), 50))
 	_foot.add_child(row)
 
 
 func _render_report() -> void:
 	_render_head(true)
 	_reason = ""
-	var who := str(user.get("username", "this player"))
+	var who := str(user.get("username", Lang.t("this player")))
 	_box.add_child(ProfileUi.heading("Report this player", 24))
-	_box.add_child(ProfileUi.wrap("What happened? Our moderators will take a look. %s won't know who reported them." % who, 16, AppTheme.MUTED))
+	_box.add_child(ProfileUi.wrap(Lang.t("What happened? Our moderators will take a look. %s won't know who reported them.") % who, 16, AppTheme.MUTED))
 	var reasons := GridContainer.new()
 	reasons.columns = 1 if ProfileUi.narrow else 2
 	reasons.add_theme_constant_override("h_separation", 6)
@@ -241,6 +246,7 @@ func _render_report() -> void:
 	for entry: Array in Social.REPORT_REASONS:
 		var b := ProfileUi.small_button(entry[1], "Ghost", Callable(), 42)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		AppTheme.fit_button(b)
 		b.pressed.connect(func() -> void:
 			_reason = entry[0]
 			ProfileUi.select_tab(buttons, entry[0]))
@@ -272,7 +278,7 @@ func _send_report(note: String) -> void:
 	_box.add_child(ProfileUi.heading("Thanks for telling us", 24))
 	_box.add_child(ProfileUi.wrap("Our team will review your report. If they're bothering you, you can block them too.", 16, AppTheme.MUTED))
 	if _relation != "blocked":
-		_box.add_child(_wide("Block %s" % str(user.get("username", "them")), "Danger", _render_block, 50))
+		_box.add_child(_wide(Lang.t("Block %s") % str(user.get("username", "them")), "Danger", _render_block, 50))
 
 
 ## Runs a Social call, toasts `done` on success and re-reads the relation.
@@ -302,4 +308,4 @@ static func _wide(text: String, kind: String, action: Callable, height := 50.0, 
 	var b := AppTheme.button(text, kind, action, height)
 	b.add_theme_font_size_override("font_size", font)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	return b
+	return AppTheme.fit_button(b)  # Long languages step down instead of widening the card.

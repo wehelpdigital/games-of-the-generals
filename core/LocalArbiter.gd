@@ -1761,7 +1761,7 @@ func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
 			return _window(id, side, side, now_turn + 1, 1, spin)
 		"sudden_death":
 			if not _endgame(PowerupLibrary.SUDDEN_DEATH_PIECES):
-				return {"error": "Only when both players have %d or fewer pieces." % PowerupLibrary.SUDDEN_DEATH_PIECES}
+				return {"error": Lang.t("Only when both players have %d or fewer pieces.") % PowerupLibrary.SUDDEN_DEATH_PIECES}
 			if not _effect("sudden_death", side).is_empty():
 				return {"error": "Sudden Death is already on."}
 			_add_effect("sudden_death", side, side, {"from_turn": now_turn + 1, "seconds": PowerupLibrary.SUDDEN_DEATH_SECONDS})
@@ -1847,7 +1847,7 @@ func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
 						return absi(lt["x"] - int(seen["x"])) + absi(lt["y"] - int(seen["y"])) <= PowerupLibrary.LANTERN_RANGE):
 					glow.append(_note_group(side, pieces[seen["id"]], "lantern"))
 			if glow.is_empty():
-				return {"error": "No enemy piece is within %d steps of your Lieutenants." % PowerupLibrary.LANTERN_RANGE}
+				return {"error": Lang.t("No enemy piece is within %d steps of your Lieutenants.") % PowerupLibrary.LANTERN_RANGE}
 			return {"private": {"pieces": glow}}
 		"call_the_bluff":
 			if _used_log[enemy].is_empty():
@@ -1922,7 +1922,7 @@ func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
 			return {"private": stakes, "public": stakes.duplicate(true)}
 		"showdown":
 			if not _endgame(PowerupLibrary.SHOWDOWN_PIECES):
-				return {"error": "Only when both players have %d or fewer pieces." % PowerupLibrary.SHOWDOWN_PIECES}
+				return {"error": Lang.t("Only when both players have %d or fewer pieces.") % PowerupLibrary.SHOWDOWN_PIECES}
 			var seen_by_me := _glimpse(side)
 			var given: Array = _glimpse(enemy).map(func(e: Dictionary) -> String: return e["piece_id"])
 			return {"private": {"pieces": seen_by_me, "given": given}, "public": {"count": seen_by_me.size(), "given": given.duplicate()}}
@@ -2072,7 +2072,7 @@ func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
 		"last_gasp":
 			var mine := _side_pieces(side)
 			if mine.size() > PowerupLibrary.LAST_GASP_PIECES:
-				return {"error": "Only when you have %d or fewer pieces." % PowerupLibrary.LAST_GASP_PIECES}
+				return {"error": Lang.t("Only when you have %d or fewer pieces.") % PowerupLibrary.LAST_GASP_PIECES}
 			var gasped: Array = []
 			for seen: Dictionary in _enemies_seen_by(side):
 				if pieces.has(seen["id"]) and mine.any(func(p: Dictionary) -> bool: return absi(p["x"] - int(seen["x"])) + absi(p["y"] - int(seen["y"])) == 1):
@@ -2084,7 +2084,7 @@ func _apply_powerup(id: String, side: String, target: Dictionary) -> Dictionary:
 			return {"private": gasp, "public": gasp.duplicate(true)}
 		"war_bonds":
 			if now_turn < PowerupLibrary.WAR_BONDS_TURN:
-				return {"error": "Only from your %dth turn on." % PowerupLibrary.WAR_BONDS_TURN}
+				return {"error": Lang.t("Only from your %dth turn on.") % PowerupLibrary.WAR_BONDS_TURN}
 			var bonds := _draw(side, PowerupLibrary.WAR_BONDS_CARDS, ["war_bonds"])
 			if bonds.is_empty():
 				return {"error": "There is nothing left to draw."}
@@ -3231,7 +3231,7 @@ func _behind(side: String) -> int:
 
 func _behind_error(margin: int) -> String:
 	return "Only when you have fewer pieces than your opponent." if margin == 1 \
-		else "Only when you have at least %d fewer pieces than your opponent." % margin
+		else Lang.t("Only when you have at least %d fewer pieces than your opponent.") % margin
 
 
 ## The first of `side`'s pieces of that rank on the board, or {}.

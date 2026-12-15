@@ -363,7 +363,7 @@ func request(method: int, path: String, body: Variant = null, authenticated := t
 	var err := http.request(base_url + path, headers, method, payload)
 	if err != OK:
 		http.queue_free()
-		return _result(false, 0, {}, "Could not send request (error %d)." % err)
+		return _result(false, 0, {}, Lang.t("Could not send request (error %d).") % err)
 
 	var watched := watch_requests
 	if watched:
@@ -416,11 +416,11 @@ func _error_message(status: int, data: Dictionary) -> String:
 		return "The game's server is busy or being updated. Please try again in a moment."
 	if message != "":
 		return message
-	return "Something went wrong (error %d). Please try again." % status
+	return Lang.t("Something went wrong (error %d). Please try again.") % status
 
 
 func _device_name() -> String:
-	return "Godot %s" % OS.get_name()
+	return Lang.t("Godot %s") % OS.get_name()
 
 
 # --- Session persistence ----------------------------------------------------------------------

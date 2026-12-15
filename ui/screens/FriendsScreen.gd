@@ -84,7 +84,7 @@ func _switch(tab: String) -> void:
 
 func _update_badge() -> void:
 	var waiting := (Social.friends.get("incoming", []) as Array).size()
-	_tabs["requests"].text = "Requests (%d)" % waiting if waiting > 0 else "Requests"
+	_tabs["requests"].text = Lang.t("Requests (%d)") % waiting if waiting > 0 else Lang.t("Requests")
 
 
 func _render() -> void:
@@ -113,7 +113,7 @@ func _render_friends() -> void:
 		_list.add_child(find)
 		return
 	var online := friends.filter(func(f: Variant) -> bool: return f is Dictionary and str(f.get("status", "")) != "offline").size()
-	_list.add_child(ProfileUi.eyebrow("%d friend%s · %d online" % [friends.size(), "" if friends.size() == 1 else "s", online]))
+	_list.add_child(ProfileUi.eyebrow((Lang.t("%d friend · %d online") if friends.size() == 1 else Lang.t("%d friends · %d online")) % [friends.size(), online]))
 	for entry: Variant in friends:
 		if entry is Dictionary:
 			var friend: Dictionary = entry
@@ -145,8 +145,8 @@ func _render_requests() -> void:
 				var user: Dictionary = request.get("user", {})
 				var no := FriendRow.action("Decline", "Ghost", _run.bind(Social.answer_request.bind(request_id, false), ""))
 				var yes := FriendRow.action("Accept", "Success", _run.bind(Social.answer_request.bind(request_id, true),
-					"You're now friends with %s!" % str(user.get("username", ""))))
-				_list.add_child(FriendRow.new(user, "Sent %s" % FriendRow.ago(str(request.get("sent_at", ""))), [no, yes], _card.bind(user)))
+					Lang.t("You're now friends with %s!") % str(user.get("username", ""))))
+				_list.add_child(FriendRow.new(user, Lang.t("Sent %s") % FriendRow.ago(str(request.get("sent_at", ""))), [no, yes], _card.bind(user)))
 	if not outgoing.is_empty():
 		_list.add_child(ProfileUi.eyebrow("Sent"))
 		for entry: Variant in outgoing:
@@ -173,7 +173,7 @@ func _render_results() -> void:
 		_list.add_child(ProfileUi.note("Type at least 2 letters of a username."))
 		return
 	if _results.is_empty():
-		_list.add_child(ProfileUi.note("No players named like \"%s\"." % _searched))
+		_list.add_child(ProfileUi.note(Lang.t("No players named like \"%s\".") % _searched))
 		return
 	for entry: Variant in _results:
 		if entry is Dictionary:
@@ -187,9 +187,9 @@ func _player_row(player: Dictionary) -> FriendRow:
 	var actions: Array = []
 	match str(player.get("relation", "none")):
 		"none":
-			actions.append(FriendRow.action("Add", "Primary", _run.bind(Social.add_friend.bind(id), "Friend request sent to %s!" % who)))
+			actions.append(FriendRow.action("Add", "Primary", _run.bind(Social.add_friend.bind(id), Lang.t("Friend request sent to %s!") % who)))
 		"incoming":
-			actions.append(FriendRow.action("Accept", "Success", _run.bind(Social.add_friend.bind(id), "You're now friends with %s!" % who)))
+			actions.append(FriendRow.action("Accept", "Success", _run.bind(Social.add_friend.bind(id), Lang.t("You're now friends with %s!") % who)))
 		"outgoing":
 			var sent := FriendRow.action("Sent", "Ghost", Callable())
 			sent.disabled = true

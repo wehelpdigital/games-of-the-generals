@@ -126,7 +126,7 @@ func _back_button(ui: UIRoot) -> void:
 
 	did = ui.go_back()
 	await frames(2)
-	check(did == "ask_quit" and _text_in(ui.top_dialog()).contains("Leave Salpakan Tactics?"), "back at home asks before quitting")
+	check(did == "ask_quit" and _text_in(ui.top_dialog()).contains("Leave Salpak Generals?"), "back at home asks before quitting")
 	did = ui.go_back()
 	await frames(2)
 	check(did == "dialog_button:Cancel" and ui.top_dialog() == null and ui.current_name == "title",

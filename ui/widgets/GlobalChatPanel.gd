@@ -157,7 +157,7 @@ func _refresh_online() -> void:
 	var res := await ApiManager.request(HTTPClient.METHOD_GET, "/api/online", null, false)
 	if res.ok and res.data.has("online"):
 		var count := int(res.data["online"])
-		_online.text = "%s online" % AppTheme.num(count)
+		_online.text = Lang.t("%s online") % AppTheme.num(count)
 		_online_box.visible = count > 0
 
 

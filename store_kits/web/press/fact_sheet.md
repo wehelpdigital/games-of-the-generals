@@ -1,8 +1,8 @@
-# Salpakan Tactics! fact sheet (press kit)
+# Salpak Generals! fact sheet (press kit)
 
 | | |
 |---|---|
-| Game | Salpakan Tactics! |
+| Game | Salpak Generals! |
 | Developer | `[OWNER: developer name]`, `[OWNER: country / city]` |
 | Release | `[OWNER: date]` |
 | Platforms | Web browser, Android (Google Play), Windows (Steam, Steam Deck through Proton); iOS later |
@@ -13,7 +13,7 @@
 | Press contact | `[OWNER: press email]` |
 
 **About.** Salpakan is a classic board game of hidden ranks: two armies of 21 pieces
-whose ranks the opponent can't see, with a neutral arbiter deciding every clash. Salpakan Tactics! brings it to a 3D board with online ranked play, a friend-by-link invite,
+whose ranks the opponent can't see, with a neutral arbiter deciding every clash. Salpak Generals! brings it to a 3D board with online ranked play, a friend-by-link invite,
 an AI opponent at three levels, a five-minute Boot Camp, optional powerup cards earned by playing,
 and over 1,500 cosmetics that never affect who wins.
 

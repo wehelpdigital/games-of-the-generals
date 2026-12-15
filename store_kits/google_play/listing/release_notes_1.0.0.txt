@@ -1,9 +1,40 @@
 <en-US>
-Salpakan Tactics!: the classic strategy board game of hidden ranks, in 3D.
-In this build:
+We have a new name: Salpak Generals!, with a new logo. Same game, same account.
+New in this build:
+• Play in Filipino, Spanish, Portuguese or Indonesian (Settings > Language), or let the game follow your phone's language
 • Show or hide your password as you type it
 • Read the privacy policy and the terms in the app
-• Share the game from Settings, with a message ready to send
-• Rate the game from Settings
-• More answers in How to Play, and a Help & support button
+• Share and Rate the game from Settings
 </en-US>
+<fil>
+May bago kaming pangalan: Salpak Generals!, may bagong logo. Parehong laro, parehong account.
+Bago sa build na ito:
+• Maglaro sa Filipino, Spanish, Portuguese o Indonesian (Settings > Wika), o sundan ang wika ng phone mo
+• Ipakita o itago ang password habang nagta-type
+• Basahin ang privacy policy at terms sa loob ng app
+• I-share at i-rate ang laro mula sa Settings
+</fil>
+<es-419>
+Tenemos nuevo nombre: Salpak Generals!, con un logo nuevo. El mismo juego y la misma cuenta.
+Novedades de esta versión:
+• Juega en español, filipino, portugués o indonesio (Configuración > Idioma), o deja que el juego siga el idioma de tu teléfono
+• Muestra u oculta tu contraseña mientras la escribes
+• Lee la política de privacidad y los términos dentro de la app
+• Comparte y califica el juego desde Configuración
+</es-419>
+<pt-BR>
+Temos um nome novo: Salpak Generals!, com um logo novo. O mesmo jogo e a mesma conta.
+Novidades desta versão:
+• Jogue em português, filipino, espanhol ou indonésio (Configurações > Idioma), ou deixe o jogo seguir o idioma do seu celular
+• Mostre ou oculte sua senha enquanto digita
+• Leia a política de privacidade e os termos no app
+• Compartilhe e avalie o jogo nas Configurações
+</pt-BR>
+<id>
+Kami punya nama baru: Salpak Generals!, dengan logo baru. Game dan akun yang sama.
+Baru di versi ini:
+• Main dalam bahasa Indonesia, Filipino, Spanyol, atau Portugis (Pengaturan > Bahasa), atau ikuti bahasa ponselmu
+• Tampilkan atau sembunyikan kata sandi saat mengetik
+• Baca kebijakan privasi dan ketentuan di dalam aplikasi
+• Bagikan dan beri rating game dari Pengaturan
+</id>

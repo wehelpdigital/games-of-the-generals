@@ -90,7 +90,8 @@ func _back() -> void:
 
 
 func _render() -> void:
-	_body.add_child(ProfileUi.wrap("Salpakan Tactics! is an original game. Thank you to the creators below "
+	_body.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # Attributions and licences stay as written.
+	_body.add_child(ProfileUi.wrap("Salpak Generals! is an original game. Thank you to the creators below "
 		+ "for sharing their work.", 17, AppTheme.MUTED))
 	for section: Array in SECTIONS:
 		_body.add_child(ProfileUi.eyebrow(section[0], AppTheme.PINK))

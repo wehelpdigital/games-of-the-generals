@@ -61,11 +61,18 @@ func _render() -> void:
 	ProfileUi.clear(_body)
 	_body.add_child(ProfileUi.wrap("The higher rank wins a clash and the loser leaves the board; equal ranks both leave. "
 		+ "Two pieces bend the rules: the Spy and the Flag.", 17, AppTheme.MUTED))
-	_body.add_child(ProfileUi.eyebrow("THE LADDER  ·  STRONGEST FIRST"))
+	_body.add_child(_heading("THE LADDER  ·  STRONGEST FIRST"))
 	for family: Array in FAMILIES:
 		_body.add_child(_family(family))
-	_body.add_child(ProfileUi.eyebrow("WHO BEATS WHO"))
+	_body.add_child(_heading("WHO BEATS WHO"))
 	_body.add_child(_chart())
+
+
+## A section's caps heading, wrapping in long languages on a narrow screen.
+func _heading(text: String) -> Label:
+	var l := ProfileUi.eyebrow(text)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
 
 
 ## A family of ranks: a coloured header strip, then a row per piece.
@@ -75,7 +82,10 @@ func _family(family: Array) -> Control:
 	var tag := AppTheme.pill(family[0], family[3], Color.WHITE, 14)
 	tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(tag)
-	head.add_child(AppTheme.label(family[1], "MutedLabel", 15))
+	var about := AppTheme.label(family[1], "MutedLabel", 15)
+	about.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Long languages wrap beside the tag.
+	head.add_child(about)
 	box.add_child(head)
 	for rank: String in family[2]:
 		box.add_child(_piece_row(rank, family[3]))
@@ -103,7 +113,7 @@ func _piece_row(rank: String, accent: Color) -> Control:
 	sub.add_theme_constant_override("h_separation", 8)
 	sub.add_theme_constant_override("v_separation", 4)
 	sub.add_child(AppTheme.pill(str(info["label"]), accent.lightened(0.15), Color.WHITE, 13))
-	sub.add_child(AppTheme.label("%d per army" % count if count > 1 else "1 per army", "MutedLabel", 15))
+	sub.add_child(AppTheme.label(Lang.t("%d per army") % count if count > 1 else Lang.t("1 per army"), "MutedLabel", 15))
 	words.add_child(sub)
 	words.add_child(ProfileUi.wrap(_summary(rank), 15, AppTheme.MUTED))
 	line.add_child(words)
@@ -140,17 +150,17 @@ func _summary(rank: String) -> String:
 	for r: String in beats:
 		if r != "SPY":
 			lowest = r  # INFO is strongest first, so the last one is the weakest.
-	var text := "Beats %d %s" % [beats.size(), "rank" if beats.size() == 1 else "ranks"]
+	var text := Lang.t("Beats 1 rank") if beats.size() == 1 else Lang.t("Beats %d ranks") % beats.size()
 	if beats.size() > 0 and lowest != "":
 		var top := ""
 		for r: String in beats:
 			if r != "SPY":
 				top = r
 				break
-		text += ": %s down to %s" % [Ranks.display_name(top), Ranks.display_name(lowest)] if top != lowest else ": the %s" % Ranks.display_name(top)
+		text += Lang.t(": %s down to %s") % [Ranks.display_name(top), Ranks.display_name(lowest)] if top != lowest else Lang.t(": the %s") % Ranks.display_name(top)
 	if "SPY" in beats:
-		text += ", and the Spy"
-	return text + ". Against its equal, both leave."
+		text += Lang.t(", and the Spy")
+	return text + Lang.t(". Against its equal, both leave.")
 
 
 ## Every rank (strongest first) that `rank`, attacking, meets with `outcome`.
@@ -206,7 +216,11 @@ func _chart() -> Control:
 	_verdict.custom_minimum_size.x = 120
 	verdict_line.add_child(_verdict)
 	box.add_child(verdict)
-	var width := (_page["frame"] as Control).size.x - 90.0
+	# The grid's room: the page's card (fit_page) less its padding, the scroll bar, the body's
+	# margins (page()) and this card's own padding. (The frame less a guess cut the grid's side off
+	# on an upright tablet: the page's scroll box doesn't widen or scroll sideways.)
+	var page_card := _page["card"] as Control
+	var width := page_card.custom_minimum_size.x - page_card.get_theme_stylebox("panel").get_minimum_size().x - 16.0 - 12.0 - 30.0
 	var cell := clampf(floorf(width / 16.0), 24.0, 40.0)
 	_matrix = RankMatrix.new(cell)
 	_matrix.picked.connect(_on_picked)
@@ -233,8 +247,8 @@ func _on_picked(attacker: String, defender: String) -> void:
 	var d := Ranks.display_name(defender)
 	match Ranks.resolve_clash(attacker, defender):
 		"attacker":
-			_verdict.text = ("%s captures the Flag. Game over!" % a) if defender == "FLG" else "%s attacks %s: %s wins." % [a, d, a]
+			_verdict.text = (Lang.t("%s captures the Flag. Game over!") % a) if defender == "FLG" else Lang.t("%s attacks %s: %s wins.") % [a, d, a]
 		"defender":
-			_verdict.text = "%s attacks %s: %s wins." % [a, d, d]
+			_verdict.text = Lang.t("%s attacks %s: %s wins.") % [a, d, d]
 		_:
-			_verdict.text = "%s attacks %s: both leave the board." % [a, d]
+			_verdict.text = Lang.t("%s attacks %s: both leave the board.") % [a, d]

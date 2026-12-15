@@ -59,6 +59,7 @@ func _load() -> void:
 	_doc = _read_cache(which)
 	if _doc.is_empty():
 		ProfileUi.clear(_body)
+		_body.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_INHERIT
 		_body.add_child(ProfileUi.note("Loading...", 17))
 	else:
 		_render()
@@ -75,7 +76,8 @@ func _load() -> void:
 
 func _show_error() -> void:
 	ProfileUi.clear(_body)
-	_body.add_child(ProfileUi.note("Couldn't load the %s. Check your internet connection and try again." % PAGES[_which].to_lower(), 17))
+	_body.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_INHERIT
+	_body.add_child(ProfileUi.note(Lang.t("Couldn't load the %s. Check your internet connection and try again.") % Lang.t(PAGES[_which]).to_lower(), 17))
 	var row := AppTheme.hbox(10)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(AppTheme.button("Try again", "Primary", _load, 48))
@@ -85,6 +87,7 @@ func _show_error() -> void:
 
 func _render() -> void:
 	ProfileUi.clear(_body)
+	_body.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # The website's English text, as it is.
 	if str(_doc.get("title", "")) != "":
 		(_page["title"] as Label).text = str(_doc["title"])
 	if str(_doc.get("updated", "")) != "":

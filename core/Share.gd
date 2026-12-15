@@ -26,7 +26,7 @@ static var _js_done: JavaScriptObject  # Kept alive while the browser share shee
 
 ## The game's page on the studio website (ServerConfig website_url): the trailer, Play in the browser
 ## and the app's store link. Settings → Share the game sends this one.
-const GAME_PAGE_PATH := "/games/salpakan-tactics"
+const GAME_PAGE_PATH := "/games/salpak-generals"
 const WEBSITE := "https://dragonscalegames.digital"
 
 
@@ -34,13 +34,13 @@ const WEBSITE := "https://dragonscalegames.digital"
 static func message(profile: Dictionary) -> String:
 	var tier := PlayerRanks.clamp_tier(profile.get("rank_tier", 0))
 	if tier == 0:
-		return "I'm playing Salpakan Tactics! It's the classic board game of hidden ranks, in 3D. Think you can beat me?"
-	return "I just ranked up to %s in Salpakan Tactics! Think you can beat me?" % PlayerRanks.name_of(tier)
+		return "I'm playing Salpak Generals! It's the classic board game of hidden ranks, in 3D. Think you can beat me?"
+	return Lang.t("I just ranked up to %s in Salpak Generals! Think you can beat me?") % PlayerRanks.name_of(tier)
 
 
 ## Settings → Share the game: the line that goes with the game's page.
 static func game_message() -> String:
-	return "Try Salpakan Tactics! It's the classic board game of hidden ranks, in 3D. Play friends online or the AI, on Android or in your browser:"
+	return "Try Salpak Generals! It's the classic board game of hidden ranks, in 3D. Play friends online or the AI, on Android or in your browser:"
 
 
 ## The game's page on the studio website.
@@ -67,7 +67,7 @@ static func url_for(platform: String, text: String, link := URL) -> String:
 
 ## The line that goes with a link to your table (QuickInviteSheet).
 static func invite_message() -> String:
-	return "Come play Salpakan Tactics! with me. Tap the link to sit down at my table:"
+	return "Come play Salpak Generals! with me. Tap the link to sit down at my table:"
 
 
 ## Opens the share page (or copies the link). Returns false if nothing could be opened.
@@ -103,7 +103,7 @@ static func android_share(text: String, link: String) -> bool:
 	var intent: Variant = intents.call("parseUri", android_share_uri(text, link), 0)
 	if intent == null:
 		return false
-	var chooser: Variant = intents.call("createChooser", intent, "Share Salpakan Tactics!")
+	var chooser: Variant = intents.call("createChooser", intent, "Share Salpak Generals!")
 	if chooser == null:
 		return false
 	activity.call("startActivity", chooser)
@@ -114,7 +114,7 @@ static func android_share(text: String, link: String) -> bool:
 static func android_share_uri(text: String, link: String) -> String:
 	var body := (text + " " + link).strip_edges()
 	return "intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.SUBJECT=%s;S.android.intent.extra.TEXT=%s;end" % [
-		"Salpakan Tactics!".uri_encode(), body.uri_encode()]
+		"Salpak Generals!".uri_encode(), body.uri_encode()]
 
 
 ## The device's own share sheet (phones, some desktop browsers). `on_done(shared: bool)`.
@@ -127,7 +127,7 @@ static func web_share(text: String, on_done: Callable, link := URL) -> void:
 	var window := JavaScriptBridge.get_interface("window")
 	window.__gotgShareDone = _js_done
 	JavaScriptBridge.eval("""
-		navigator.share({title: 'Salpakan Tactics!', text: %s, url: %s})
+		navigator.share({title: 'Salpak Generals!', text: %s, url: %s})
 			.then(function () { window.__gotgShareDone(true); })
 			.catch(function () { window.__gotgShareDone(false); });
 	""" % [JSON.stringify(text), JSON.stringify(link)], true)
@@ -163,10 +163,10 @@ static func share_to(ui: UIRoot, platform: String, sent := Callable(), link := U
 		var credits := int(res.data.get("credits_awarded", 0))
 		var paid: Array[String] = []
 		if xp > 0:
-			paid.append("+%d XP" % xp)
+			paid.append(Lang.t("+%d XP") % xp)
 		if credits > 0:
 			paid.append("%s +%s" % [EconomyUi.COIN, ProfileUi.grouped(credits)])
-		ui.toast(("%s for sharing!" % "  ".join(paid)) if not paid.is_empty() else "Thanks for sharing!", AppTheme.MINT if not paid.is_empty() else AppTheme.INK)
+		ui.toast((Lang.t("%s for sharing!") % "  ".join(paid)) if not paid.is_empty() else Lang.t("Thanks for sharing!"), AppTheme.MINT if not paid.is_empty() else AppTheme.INK)
 		if credits > 0:
 			Sfx.play(ui, "coins")
 	return true

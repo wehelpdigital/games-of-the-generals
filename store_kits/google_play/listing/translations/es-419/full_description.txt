@@ -1,4 +1,4 @@
-Salpakan Tactics! es Salpakan, el clásico juego de mesa de estrategia con rangos ocultos, en un colorido tablero 3D. Muchos lo conocen como Game of the Generals. Engaña, deduce y supera a jugadores reales en línea, o enfrenta a la IA sin conexión.
+Salpak Generals! es Salpakan, el clásico juego de mesa de estrategia con rangos ocultos, en un colorido tablero 3D. Muchos lo conocen como Game of the Generals. Engaña, deduce y supera a jugadores reales en línea, o enfrenta a la IA sin conexión.
 
 CÓMO SE JUEGA
 Dos ejércitos de 21 piezas frente a frente. Ves tus propios rangos; los del rival permanecen ocultos. Cuando dos piezas chocan, el árbitro resuelve el desafío sin mostrar ningún rango:
@@ -9,15 +9,15 @@ Dos ejércitos de 21 piezas frente a frente. Ves tus propios rangos; los del riv
 Cada movimiento es un duelo mental. Avanza un soldado como si fuera un General, esconde a tu espía y descubre los faroles de tu rival. Como el ajedrez, es un juego de mesa de estrategia por turnos para 2 jugadores, pero aquí deciden la memoria y los nervios.
 
 JUEGA A TU MANERA
-• Ranked: partidas contra jugadores de tu nivel
-• Quick Match: cualquier rival en línea, en segundos
-• Rooms: crea una mesa o únete a una
+• Clasificatoria: partidas contra jugadores de tu nivel
+• Partida rápida: cualquier rival en línea, en segundos
+• Salas: crea una mesa o únete a una
 • Juega con amigos: envía un enlace; lo abren y se sientan en tu mesa
 • Juega contra la IA sin conexión en tres niveles: Rookie (sin cuenta), Officer y General
 • Una sola cuenta en Android y en la web, con pantalla táctil, mouse o control
 
 APRENDE EN 5 MINUTOS
-¿Nunca has jugado Game of the Generals? Boot Camp te enseña los rangos y las reglas en ocho prácticas rápidas sobre el tablero real, y luego una partida corta contra la IA Rookie. Sin cuenta.
+¿Nunca has jugado Game of the Generals? Boot Camp te enseña los rangos y las reglas en ocho ejercicios rápidos sobre el tablero real, y luego una partida corta contra la IA Rookie. Sin cuenta.
 
 CARTAS DE PODER (OPCIONALES)
 • Cambia las reglas por un turno con cartas como Spy Card, Freeze, Fortify y Smoke Screen
@@ -40,12 +40,13 @@ JUEGA CON OTROS
 
 PREGUNTAS
 ¿Es el mismo juego que Game of the Generals?
-Sí. Sigue las reglas del juego de mesa de estrategia conocido como Game of the Generals, Salpakan o GG, inventado en Filipinas por Sofronio H. Pasola Jr. en 1970: el ejército de 21 piezas, los rangos ocultos y un árbitro para cada desafío. Salpakan Tactics! es una adaptación independiente.
+Sí. Sigue las reglas del juego de mesa de estrategia conocido como Game of the Generals, Salpakan o GG, inventado en Filipinas por Sofronio H. Pasola Jr. en 1970: el ejército de 21 piezas, los rangos ocultos y un árbitro para cada desafío. Salpak Generals! es una adaptación independiente.
 
 ¿Funciona sin conexión?
-Sí. Play vs AI y Boot Camp funcionan sin conexión. El juego en línea necesita internet y una cuenta gratuita.
+Sí. Jugar contra la IA y Boot Camp funcionan sin conexión. El juego en línea necesita internet y una cuenta gratuita.
 
 ¿Qué puedo comprar?
 Las compras opcionales son cosméticos y No Ads. Los poderes no se pueden comprar con dinero. La app de Android muestra un anuncio al terminar una partida (nunca en Boot Camp) y de vez en cuando al abrirla. No Ads los quita para siempre.
 
-Por ahora, el juego está en inglés.
+¿En qué idiomas puedo jugar?
+Español, inglés, filipino, portugués e indonesio. El juego usa el idioma de tu teléfono, o elige otro en Configuración.

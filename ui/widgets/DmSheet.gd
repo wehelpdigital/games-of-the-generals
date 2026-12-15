@@ -103,7 +103,7 @@ func _ready() -> void:
 		_fit())
 	_gif_button.visible = false
 	row.add_child(_gif_button)
-	_field = AppTheme.field("Message %s..." % str(user.get("username", "your friend")))
+	_field = AppTheme.field(Lang.t("Message %s...") % str(user.get("username", Lang.t("your friend"))))
 	_field.max_length = Social.MAX_CHAT_LENGTH
 	_field.custom_minimum_size.y = 46
 	_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -203,7 +203,7 @@ func _load() -> void:
 			messages.append(_chat_message(message))
 	_chat.set_messages(messages)
 	_note.visible = messages.is_empty()
-	_note.text = "Say hi to %s! Only the two of you can see this." % str(user.get("username", "your friend"))
+	_note.text = Lang.t("Say hi to %s! Only the two of you can see this.") % str(user.get("username", Lang.t("your friend")))
 
 
 ## A DM in ChatView's shape (the sender's card for the photo and name).

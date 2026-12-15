@@ -1,4 +1,4 @@
-Salpakan Tactics! is Salpakan, the classic strategy board game of hidden ranks, on a bright 3D board. Many players know it as Game of the Generals. Bluff, deduce and outplay real players online, or take on the AI offline.
+Salpak Generals! is Salpakan, the classic strategy board game of hidden ranks, on a bright 3D board. Many players know it as Game of the Generals. Bluff, deduce and outplay real players online, or take on the AI offline.
 
 HOW IT'S PLAYED
 Two armies of 21 pieces face each other. You see your own ranks; your opponent's stay hidden. When two pieces meet, the arbiter settles the challenge without showing either rank:
@@ -40,7 +40,10 @@ PLAY TOGETHER
 
 QUESTIONS
 Is it the same game as Game of the Generals?
-Yes. It plays by the rules of the strategy board game known as Game of the Generals, Salpakan or GG, invented in the Philippines by Sofronio H. Pasola Jr. in 1970: the 21-piece army, hidden ranks and an arbiter for every challenge. Salpakan Tactics! is an independent adaptation.
+Yes. It plays by the rules of the strategy board game known as Game of the Generals, Salpakan or GG, invented in the Philippines by Sofronio H. Pasola Jr. in 1970: the 21-piece army, hidden ranks and an arbiter for every challenge. Salpak Generals! is an independent adaptation.
+
+Which languages can I play in?
+English, Filipino, Spanish, Portuguese and Indonesian. The game follows your phone's language, or pick one in Settings.
 
 Does it work offline?
 Yes. Play vs AI and Boot Camp work offline. Online play needs an internet connection and a free account.

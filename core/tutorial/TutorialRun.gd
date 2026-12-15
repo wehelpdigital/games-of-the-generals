@@ -130,7 +130,7 @@ func check_move(piece_id: String, from: Vector2i, to: Vector2i) -> String:
 		"note":
 			return "Read the tip, then press Next."
 		"powerup":
-			return "Play the %s card first (it's in your hand)." % PowerupLibrary.display_name(str(s["id"]))
+			return Lang.t("Play the %s card first (it's in your hand).") % PowerupLibrary.display_name(str(s["id"]))
 		_:
 			return "Follow the coach's instructions first."
 	return ""

@@ -78,7 +78,7 @@ static func status_text(entry: Dictionary) -> String:
 			return "In a match"
 		"offline":
 			var seen := str(entry.get("last_seen_at", "")) if entry.get("last_seen_at") != null else ""
-			return "Last seen %s" % ago(seen) if seen != "" else "Offline"
+			return Lang.t("Last seen %s") % ago(seen) if seen != "" else Lang.t("Offline")
 	return PlayerRanks.name_of(entry["rank_tier"]) if entry.get("rank_tier") != null else ""
 
 
@@ -91,12 +91,12 @@ static func ago(iso: String) -> String:
 	if minutes < 1:
 		return "just now"
 	if minutes < 60:
-		return "%d min ago" % minutes
+		return Lang.t("%d min ago") % minutes
 	if minutes < 60 * 24:
-		return "%d h ago" % (minutes / 60)
+		return Lang.t("%d h ago") % (minutes / 60)
 	var days := minutes / (60 * 24)
 	if days < 30:
-		return "%d day%s ago" % [days, "" if days == 1 else "s"]
+		return (Lang.t("%d day ago") if days == 1 else Lang.t("%d days ago")) % days
 	return "a while ago"
 
 

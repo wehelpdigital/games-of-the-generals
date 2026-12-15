@@ -198,11 +198,28 @@ def play_full_description(path):
     return rel == "full_description.txt" or re.fullmatch(r"translations/[^/]+/full_description\.txt", rel) is not None
 
 
+def release_notes(path):
+    """Play's release notes: one <lang>...</lang> block per language, 500 characters each."""
+    if not os.path.exists(path):
+        bad(path, "missing")
+        return
+    checked["texts"] += 1
+    with open(path, encoding="utf-8") as f:
+        blocks = re.findall(r"<([a-zA-Z-]+)>\n?(.*?)\n?</\1>", f.read(), re.S)
+    if not blocks:
+        bad(path, "no <lang>...</lang> block")
+    for lang, body in blocks:
+        if len(body.strip()) > 500:
+            bad(path, f"{lang}: {len(body.strip())} chars, the limit is 500")
+        if not body.strip():
+            bad(path, f"{lang}: empty")
+
+
 def texts():
     gp = k("google_play", "listing")
     play_listing(gp, BANNED_PLAY_GRAPHICS)
     for f in glob.glob(os.path.join(gp, "release_notes_*.txt")):
-        text(f, 500, strip_tags=True)
+        release_notes(f)
     translations = sorted(glob.glob(os.path.join(gp, "translations", "*", "")))
     for folder in translations:
         lang = os.path.basename(os.path.dirname(folder))

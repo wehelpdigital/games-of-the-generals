@@ -1,4 +1,4 @@
-Ang Salpakan Tactics! ay ang Salpakan, ang classic na strategy board game ng nakatagong ranggo, sa makulay na 3D board. Kilala rin ito ng marami bilang Game of the Generals. Mag-bluff, mag-isip at talunin ang totoong mga kalaro online, o labanan ang AI kahit walang internet.
+Ang Salpak Generals! ay ang Salpakan, ang classic na strategy board game ng nakatagong ranggo, sa makulay na 3D board. Kilala rin ito ng marami bilang Game of the Generals. Mag-bluff, mag-isip at talunin ang totoong mga kalaro online, o labanan ang AI kahit walang internet.
 
 PAANO LARUIN
 Dalawang hukbo na tig-21 piyesa ang maghaharap. Kita mo ang sarili mong mga ranggo; nakatago ang sa kalaban. Kapag nagsalpukan ang dalawang piyesa, ang arbiter ang hahatol nang hindi ipinapakita ang ranggo:
@@ -40,12 +40,13 @@ MAGLARO NANG SAMA-SAMA
 
 MGA TANONG
 Ito rin ba ang Game of the Generals?
-Oo. Sinusunod nito ang patakaran ng larong Pinoy na kilala bilang Game of the Generals, Salpakan o GG, na inimbento ni Sofronio H. Pasola Jr. noong 1970: ang hukbong may 21 piyesa, mga nakatagong ranggo at isang arbiter sa bawat salpukan. Ang Salpakan Tactics! ay isang independent na adaptation.
+Oo. Sinusunod nito ang patakaran ng larong Pinoy na kilala bilang Game of the Generals, Salpakan o GG, na inimbento ni Sofronio H. Pasola Jr. noong 1970: ang hukbong may 21 piyesa, mga nakatagong ranggo at isang arbiter sa bawat salpukan. Ang Salpak Generals! ay isang independent na adaptation.
 
 Gumagana ba nang offline?
-Oo. Gumagana nang offline ang Play vs AI at Boot Camp. Kailangan ng internet at libreng account para sa online na laro.
+Oo. Gumagana nang offline ang Laro vs AI at Boot Camp. Kailangan ng internet at libreng account para sa online na laro.
 
 Ano ang puwedeng bilhin?
 Cosmetics at No Ads lang ang opsiyonal na mabibili. Hindi nabibili ng pera ang powerups. May ad ang Android app pagkatapos ng natapos na laro (hindi kailanman sa Boot Camp) at paminsan-minsan pagbukas mo nito. Tinatanggal ng No Ads ang mga ito nang tuluyan.
 
-Nasa English ang laro sa ngayon.
+Anong mga wika ang puwede?
+Filipino, English, Spanish, Portuguese at Indonesian. Sinusunod ng laro ang wika ng phone mo, o pumili sa Settings.

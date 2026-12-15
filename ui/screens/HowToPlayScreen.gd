@@ -6,7 +6,7 @@ extends Screen
 const FAQ := [
 	["How long is a game?", "Usually 10 to 20 minutes. Each turn has a clock (45 seconds by default)."],
 	["Can I play without an account?", "Yes: Boot Camp and games against the Rookie AI are free and offline. Log in to play online, take on the tougher AIs and earn rewards."],
-	["Why can't I see enemy ranks?", "That's fog of war, the heart of Salpakan. Clashes tell you who won; the rest is reading your opponent."],
+	["Why can't I see enemy ranks?", "That's fog of war, the heart of the game. Clashes tell you who won; the rest is reading your opponent."],
 	["What happens when two pieces of the same rank meet?", "Both leave the board. Two Spies do too."],
 	["My Flag reached the far row but the game didn't end?", "An enemy piece was right beside it. It has to survive one more turn, then you win."],
 	["Do powerups make the game unfair?", "Everyone gets 5 cards and each works once. Prefer it classic? Turn powerups off before a game."],
@@ -60,7 +60,9 @@ func _render() -> void:
 	_body.add_child(_boot_camp_card())
 	_section("Goal", "Capture the enemy Flag, or march your own Flag onto the enemy's back row. Each side has 21 pieces: Generals, officers, Sergeant, Privates, two Spies and a Flag.")
 	_section("Moving", "On your turn, move one piece one square forward, back or sideways. No diagonals and no jumping. Move onto an enemy piece to attack it.")
-	_body.add_child(ProfileUi.eyebrow("RANK LADDER  ·  STRONGEST FIRST"))
+	var ladder := ProfileUi.eyebrow("RANK LADDER  ·  STRONGEST FIRST")
+	ladder.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Long languages wrap on a narrow screen.
+	_body.add_child(ladder)
 	var ladder_card := AppTheme.card("Row")
 	ladder_card.add_child(RulesSheet.ladder(2 if wide else 1, 44.0))
 	_body.add_child(ladder_card)  # Who beats who: the title bar's Rank chart.
@@ -76,6 +78,7 @@ func _render() -> void:
 		_body.add_child(_faq(entry[0], entry[1]))
 	var help := AppTheme.button("Still stuck? Help & support", "Secondary", func() -> void: SupportSheet.open(ui), 50)
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help.set_meta("feed", true)  # The end of the article, read to the bottom (Settings has Help & support too).
 	_body.add_child(help)  # The team answers in the game (and by email, for players not logged in).
 
 
@@ -83,6 +86,7 @@ func _boot_camp_card() -> Control:
 	var card := AppTheme.card("Row")
 	card.add_theme_stylebox_override("panel", ProfileUi.highlight_style())
 	var line := ProfileUi.flex(14)
+	ProfileUi.stack_when_tight(line, _page)  # The button under the words when a long language needs the room.
 	card.add_child(line)
 	var words := AppTheme.vbox(2)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL

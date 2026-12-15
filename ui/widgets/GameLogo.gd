@@ -1,6 +1,6 @@
 class_name GameLogo
 extends Control
-## The animated "Salpakan Tactics!" logo. The shield pops in, the star spins into place, the
+## The animated "Salpak Generals!" logo. The shield pops in, the star spins into place, the
 ## wordmark squashes down and the ribbon swings in. After that a shine sweeps across the wordmark,
 ## the star twinkles, sparkles blink and the whole logo floats gently. The pieces are PNG layers
 ## rendered from the vector logo (tools/brand), drawn with mipmaps so they stay crisp at any size.
@@ -12,8 +12,8 @@ const VIEW := Vector2(1000, 740)  # Logo space; matches assets/brand/src/layout.
 const LAYERS := {
 	"shield": Rect2(312, 10, 376, 392),
 	"star": Rect2(385, 76, 230, 229),
-	"wordmark": Rect2(25, 340, 946, 211),
-	"ribbon": Rect2(116, 453, 768, 296),
+	"wordmark": Rect2(99, 328, 807, 229),
+	"ribbon": Rect2(102, 452, 797, 298),
 }
 const TEXTURES := {
 	"shield": preload("res://assets/brand/layers/shield.png"),
@@ -29,8 +29,8 @@ const SPARKLES := [  # [centre, radius, colour, delay]
 	[Vector2(718, 132), 30.0, Color("ffcf3f"), 0.9],
 	[Vector2(690, 42), 20.0, Color("fff8ec"), 1.5],
 	[Vector2(270, 238), 21.0, Color("ff4f8b"), 2.1],
-	[Vector2(918, 292), 25.0, Color("fff8ec"), 1.2],
-	[Vector2(74, 300), 23.0, Color("ffcf3f"), 0.6],
+	[Vector2(880, 300), 25.0, Color("fff8ec"), 1.2],
+	[Vector2(116, 306), 23.0, Color("ffcf3f"), 0.6],
 ]
 const SHINE_SHADER := """
 shader_type canvas_item;

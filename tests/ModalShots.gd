@@ -1,6 +1,6 @@
 extends "res://tests/EconomyShots.gd"
 ## Every dialog, sheet and popup one after another, with fake data, for checking that each fits the
-## screen (landscape phones above all): Settings (top and Music), the daily reward, share, Invite a
+## screen (landscape phones above all): Settings (top and Music), the language picker, the daily reward, share, Invite a
 ## friend's link, hometown, guild charter, a shop item, DMs with the
 ## GIF and emoji pickers, notifications, a player card and its report form, the level-up moment,
 ## log out, Quick Match, a powerup card, a locked room, the match's leave / resign / Simple view /
@@ -101,6 +101,10 @@ func _menus(ui: UIRoot) -> void:
 	if _wanted("01f_rate"):
 		RatePrompt.open(ui)
 		await _shot("01f_rate", 0.8)
+		ui.close_dialog()
+	if _wanted("01g_language"):  # Settings → Language.
+		LanguageSheet.open(ui)
+		await _shot("01g_language", 0.8)
 		ui.close_dialog()
 
 	ui.show_screen("dashboard")
@@ -389,7 +393,7 @@ func _shot(file: String, wait := 0.6) -> void:
 		LayoutAudit.report(get_tree().root, _prefix + file)
 		_problems += LayoutAudit.dialogs(ui, _prefix + file)
 		for line: String in TextAudit.check(get_tree().root):
-			if line.begins_with("FOLD "):  # Phones: a button only scrolling reaches.
+			if line.begins_with("FOLD ") or line.begins_with("ENGLISH "):  # Phones: a button only scrolling reaches; --lang=zz: untranslated.
 				print("%s [%s%s]" % [line, _prefix, file])
 				_problems += 1
 	if DisplayServer.get_name() == "headless":

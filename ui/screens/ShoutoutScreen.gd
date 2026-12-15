@@ -210,7 +210,7 @@ func _price(entry: Dictionary) -> int:
 
 func _price_text(entry: Dictionary) -> String:
 	var price := _price(entry)
-	return "FREE" if price <= 0 else "%s %s" % [EconomyUi.COIN, AppTheme.num(price)]
+	return Lang.t("FREE") if price <= 0 else "%s %s" % [EconomyUi.COIN, AppTheme.num(price)]
 
 
 func _current_entry() -> Dictionary:
@@ -225,7 +225,7 @@ func _update_preview() -> void:
 	_count.text = "%d/%d" % [_field.text.length(), Social.MAX_SHOUTOUT_LENGTH]
 	var me: Dictionary = ApiManager.user if ApiManager.is_logged_in() else {"username": "You"}
 	_preview.preview({"user": me, "message": text if text != "" else PLACEHOLDER, "theme": _theme})
-	EconomyUi.coin_button_text(_send, "Send Shoutout  ·  %s" % _price_text(_current_entry()))
+	EconomyUi.coin_button_text(_send, Lang.t("Send Shoutout  ·  %s") % _price_text(_current_entry()))
 
 
 func _update_credits() -> void:
@@ -240,7 +240,7 @@ func _confirm_send() -> void:
 		return
 	var price := _price(_current_entry())
 	if price > 0:
-		ui.confirm("Send this shoutout for %s %s?" % [EconomyUi.COIN, AppTheme.num(price)], "Send it!", _send_now, false)
+		ui.confirm(Lang.t("Send this shoutout for %s %s?") % [EconomyUi.COIN, AppTheme.num(price)], "Send it!", _send_now, false)
 	else:
 		_send_now()
 

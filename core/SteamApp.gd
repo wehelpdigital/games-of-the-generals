@@ -169,7 +169,7 @@ static func sign_in_quietly(ui: UIRoot) -> void:
 	var res: Dictionary = await ApiManager.steam_sign_in(ticket, persona(), false)
 	if res.ok and ui != null and ui.current_name in ["title", "auth"]:
 		ui.home()
-		ui.toast("Welcome back, %s!" % ApiManager.user.get("username", "General"), AppTheme.MINT)
+		ui.toast(Lang.t("Welcome back, %s!") % ApiManager.user.get("username", "General"), AppTheme.MINT)
 
 
 ## The login screen's "Continue with Steam": signs in this Steam account's player, making the account
@@ -185,7 +185,7 @@ static func continue_with_steam(ui: UIRoot) -> Dictionary:
 		ui.toast(str(res.error) if str(res.error) != "" else "Steam sign-in didn't work. Please try again.", AppTheme.RED)
 		return res
 	ui.home()
-	ui.toast("Welcome, %s!" % ApiManager.user.get("username", "General"), AppTheme.MINT)
+	ui.toast(Lang.t("Welcome, %s!") % ApiManager.user.get("username", "General"), AppTheme.MINT)
 	if bool(res.data.get("new_account", false)):
 		CommanderNameDialog.open(ui, str(ApiManager.user.get("username", "")), "Steam")
 	return res

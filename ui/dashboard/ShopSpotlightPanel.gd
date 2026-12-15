@@ -404,7 +404,7 @@ func _board_spot(slug: String) -> Dictionary:
 	return {
 		"key": "board/" + slug, "category": "featured", "slug": slug, "swatch": [Collections.color_of(tag)],
 		"kind": "FEATURED BOARD", "kind_color": AppTheme.PINK,
-		"name": FeaturedBoards.name_of(slug), "sub": "%s  ·  %d pieces" % [Collections.name_of(tag), count],
+		"name": FeaturedBoards.name_of(slug), "sub": Lang.t("%s  ·  %d pieces") % [Collections.name_of(tag), count],
 		"note": "The whole set, about 20% off", "note_color": AppTheme.MUTED,
 		"price": price, "action": "See the set",
 		"args": {"category": "featured", "board": slug},
@@ -425,7 +425,7 @@ func _theme_spot(tag: String) -> Dictionary:
 		"kind": "THEME OF THE DAY", "kind_color": Collections.color_of(tag),
 		"name": Collections.name_of(tag), "sub": Collections.blurb_of(tag),
 		"note": "A whole collection", "note_color": AppTheme.MUTED,
-		"price": "%d items" % _theme_items(tag).size(), "action": "Shop the theme",
+		"price": Lang.t("%d items") % _theme_items(tag).size(), "action": Lang.t("Shop the theme"),
 		"args": {"theme": tag},
 	}
 
@@ -484,6 +484,7 @@ func _paint() -> void:
 	AppTheme.fit_label(_name, 15)
 	_sub.text = str(spot["sub"])
 	_note.text = str(spot["note"])
+	AppTheme.fit_label(_note, 11)  # Long languages step down before they end in "...".
 	_note.add_theme_color_override("font_color", spot["note_color"])
 	_price.text = str(spot["price"])
 	_go.text = "View" if size.x > 0.0 and size.x < NARROW else str(spot["action"])

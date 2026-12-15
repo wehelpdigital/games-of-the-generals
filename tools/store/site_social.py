@@ -24,7 +24,8 @@ import compose as C  # noqa: E402
 ROOT = C.ROOT
 W, H = 1200, 630
 SAFE = 600  # The middle square's width less a margin.
-CARD_VERSION = 7
+CARD_VERSION = 8
+SITE = os.path.join(ROOT, "website")  # The website's folder (--site).
 INK = (29, 22, 64)
 MUTED = (70, 61, 107)
 PINK = (255, 79, 134)
@@ -116,7 +117,7 @@ def home_card() -> Image.Image:
     drop(card, framed(right, 380, 240), (930, 300), -8)
     drop(card, framed(Image.open(os.path.join(ARENAS, "arena_world_morocco.png")), 300, 190), (-60, 40), -6)
     drop(card, framed(Image.open(os.path.join(ARENAS, "arena_world_brazil.png")), 300, 190), (950, 50), 6)
-    mark = Image.open(os.path.join(ROOT, "website", "public", "images", "brand", "mark-512.png")).convert("RGBA")
+    mark = Image.open(os.path.join(SITE, "public", "images", "brand", "mark-512.png")).convert("RGBA")
     mark = C.fit(mark, 104, 104)
     # The wordmark: one word, each part in its own colour (as on the website).
     name_f = font(50)
@@ -132,14 +133,14 @@ def home_card() -> Image.Image:
     head = font(70)
     centred(card, 190, [("Games made to be", INK)], head)
     centred(card, 268, [("played together.", PINK_D)], head)
-    centred(card, 372, [("Play Salpakan Tactics! free in your browser.", MUTED)], font(29, "SemiBold"))
+    centred(card, 372, [("Play Salpak Generals! free in your browser.", MUTED)], font(29, "SemiBold"))
     pills(card, 438, [("Free to play", MINT, MINT_D, (255, 255, 255)), ("Easy to learn", PINK, PINK_D, (255, 255, 255)),
                       ("No download", GOLD, GOLD_D, INK)], font(26))
     return card.convert("RGB")
 
 
 def game_card() -> Image.Image:
-    """Salpakan Tactics!: the logo over the board, the line on a white sticker, the pills."""
+    """Salpak Generals!: the logo over the board, the line on a white sticker, the pills."""
     card = light_background()
     art = Image.open(os.path.join(C.KITS, "shared", "key_art", "key_wide_clean_3840x2160.jpg")).convert("RGB")
     card.alpha_composite(C.cover(art, W, H, (0.5, 0.62)).convert("RGBA"))
@@ -170,6 +171,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--site", default=os.path.join(ROOT, "website"))
     args = ap.parse_args()
+    global SITE
+    SITE = args.site
     out = os.path.join(args.site, "public", "images", "social")
     os.makedirs(out, exist_ok=True)
     for name, make in [("home", home_card), ("salpakan", game_card)]:

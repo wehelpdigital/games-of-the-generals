@@ -18,8 +18,10 @@ func _init() -> void:
 	add_child(_box)
 	var head := AppTheme.hbox(8)
 	head.add_child(ProfileUi.eyebrow("Missions", AppTheme.MINT.darkened(0.25)))
-	head.add_child(AppTheme.spacer())
 	_reset_label = AppTheme.label("", "MutedLabel", 14)
+	_reset_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_reset_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_reset_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Long languages wrap instead of widening the card.
 	head.add_child(_reset_label)
 	_box.add_child(head)
 	_tabs = ProfileUi.tabs(_box, [["daily", "Daily"], ["weekly", "Weekly"]], _pick)
@@ -119,7 +121,7 @@ func _row(mission: Dictionary, rerolls: int) -> PanelContainer:
 	amount.add_theme_font_override("font", AppTheme.heading_font())
 	reward.add_child(amount)
 	if int(mission.get("xp", 0)) > 0:
-		reward.add_child(AppTheme.label("+%d XP" % int(mission["xp"]), "MutedLabel", 12))
+		reward.add_child(AppTheme.label(Lang.t("+%d XP") % int(mission["xp"]), "MutedLabel", 12))
 	side.add_child(reward)
 	if claimed:
 		var done := AppTheme.label("Claimed", "MutedLabel", 14)
@@ -186,4 +188,4 @@ func _update_reset() -> void:
 		_reset_label.text = ""
 		return
 	var left := EconomyUi.time_left(str(period.get("resets_at", "")))
-	_reset_label.text = ("New missions in " + left) if left != "" else ""
+	_reset_label.text = (Lang.t("New missions in ") + left) if left != "" else ""

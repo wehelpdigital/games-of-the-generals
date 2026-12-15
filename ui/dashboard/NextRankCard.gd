@@ -50,13 +50,13 @@ func refresh() -> void:
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.add_child(ProfileUi.heading(str(next.get("name", PlayerRanks.name_of(next_tier))), 24))
 	var to_go := maxi(0, int(progress["to"]) - int(progress["xp"]))
-	words.add_child(AppTheme.label("%s XP to go" % ProfileUi.grouped(to_go) if to_go > 0 else "XP ready - finish the tasks!", "MutedLabel", 15))
+	words.add_child(AppTheme.label(Lang.t("%s XP to go") % ProfileUi.grouped(to_go) if to_go > 0 else Lang.t("XP ready - finish the tasks!"), "MutedLabel", 15))
 	row.add_child(words)
 	_box.add_child(row)
 	var bar := XpBar.new(24, _accent)
 	_box.add_child(bar)
 	bar.set_progress(float(progress["xp"]) - float(progress["from"]), float(progress["to"]) - float(progress["from"]),
-		"%s / %s XP" % [ProfileUi.grouped(progress["xp"]), ProfileUi.grouped(progress["to"])])
+		Lang.t("%s / %s XP") % [ProfileUi.grouped(progress["xp"]), ProfileUi.grouped(progress["to"])])
 
 	var tasks: Array = (next.get("tasks", []) as Array).duplicate()
 	if tasks.is_empty():

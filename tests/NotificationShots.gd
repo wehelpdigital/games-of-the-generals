@@ -51,7 +51,7 @@ func _ready() -> void:
 	var list: VBoxContainer = sheet.get("_list")
 	check(list.get_child(0) is PanelContainer, "the announcement is pinned at the top")
 	var labels := list.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
-	check(labels.has("TODAY") and labels.has("EARLIER"), "notifications are grouped Today / Earlier")
+	check(labels.has(Lang.t("Today").to_upper()) and labels.has(Lang.t("Earlier").to_upper()), "notifications are grouped Today / Earlier")
 
 	sheet.call("_act", Social.notices[0])  # The announcement: opens to its whole text.
 	await _shot("03_announcement_open", 0.6)

@@ -52,15 +52,15 @@ func show_summary(summary: Dictionary) -> void:
 	top.add_child(amount)
 	if int(summary.get("xp", 0)) != 0:
 		var xp := int(summary["xp"])
-		top.add_child(EconomyUi.chip("%+d XP" % xp, AppTheme.PINK if xp > 0 else AppTheme.MUTED, Color.WHITE, 16))
+		top.add_child(EconomyUi.chip(Lang.t("%+d XP") % xp, AppTheme.PINK if xp > 0 else AppTheme.MUTED, Color.WHITE, 16))
 	_box.add_child(top)
 	var parts: Array[String] = []
 	var breakdown: Variant = summary.get("breakdown", {})
 	if breakdown is Dictionary:
 		for key: String in breakdown:
-			parts.append("%s +%s" % [LABELS.get(key, key.capitalize()), ProfileUi.grouped(breakdown[key])])
+			parts.append("%s +%s" % [Lang.t(LABELS.get(key, key.capitalize())), ProfileUi.grouped(breakdown[key])])
 	if summary.get("capped", false):
-		parts.append("daily cap reached")
+		parts.append(Lang.t("daily cap reached"))
 	if not parts.is_empty():
 		var line := AppTheme.label("  -  ".join(parts), "MutedLabel", 14)
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -78,7 +78,7 @@ func show_summary(summary: Dictionary) -> void:
 		flow.alignment = FlowContainer.ALIGNMENT_CENTER
 		flow.add_theme_constant_override("h_separation", 6)
 		for achievement: Dictionary in unlocked:
-			flow.add_child(EconomyUi.chip("Unlocked: " + str(achievement.get("name", "")), AppTheme.PURPLE, Color.WHITE, 14))
+			flow.add_child(EconomyUi.chip(Lang.t("Unlocked: ") + str(achievement.get("name", "")), AppTheme.PURPLE, Color.WHITE, 14))
 		_box.add_child(flow)
 	AppTheme.pop_in(self)
 	if credits > 0 and get_parent():
@@ -92,7 +92,8 @@ func _mission_line(mission: Dictionary) -> HBoxContainer:
 	var title := AppTheme.label(str(mission.get("title", "")), "", 15)
 	title.add_theme_font_override("font", AppTheme.heading_font())
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	AppTheme.fit_label(title, 11)  # Beside its chip on a landscape phone: a little smaller, then "...".
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Beside its chip (longer in some languages): two lines,
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER  # not letters too small to read.
 	row.add_child(title)
 	var target := maxi(1, int(mission.get("target", 1)))
 	var status := "Complete! Claim it" if done else "%d / %d" % [mini(target, int(mission.get("progress", 0))), target]

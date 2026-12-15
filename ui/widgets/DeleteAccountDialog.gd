@@ -37,7 +37,7 @@ func _ready() -> void:
 	var username := str(ApiManager.user.get("username", ""))
 	box.add_child(ProfileUi.wrap("Everything goes, for good: your rank, credits, items and powerups (bought ones too), friends, guild, messages and matches. It can't be undone.", 15 if short else 17, AppTheme.MUTED))
 
-	box.add_child(ProfileUi.wrap("Type your username, %s, to confirm:" % username, 16 if short else 17))
+	box.add_child(ProfileUi.wrap(Lang.t("Type your username, %s, to confirm:") % username, 16 if short else 17))
 	name_field = AppTheme.field("Your username")
 	name_field.custom_minimum_size.y = 46 if short else 52
 	name_field.text_changed.connect(func(_text: String) -> void: _show_error(""))

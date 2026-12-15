@@ -18,15 +18,17 @@ static func make(label: String, glyph: Control, action: Callable, compact: bool)
 	row.offset_left = 8 if compact else 12
 	row.offset_right = -8
 	var face := AppTheme.get_theme().get_stylebox("normal", "GhostButton")  # Lit tabs share its margins.
-	row.offset_top = face.content_margin_top - ProfileUi.FACE_PAD
-	row.offset_bottom = -(face.content_margin_bottom - ProfileUi.FACE_PAD)
+	# 5 px more above and below than the face pads (the middle stays put): room for a long name on two lines.
+	row.offset_top = face.content_margin_top - ProfileUi.FACE_PAD - 5.0
+	row.offset_bottom = -(face.content_margin_bottom - ProfileUi.FACE_PAD) + 5.0
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(glyph)
 	var name_label := AppTheme.label(label, "", 15 if compact else 17)
 	name_label.add_theme_font_override("font", AppTheme.heading_font())
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	AppTheme.fit_label(name_label, 11)  # Long names shrink to the room beside the icon (in the theme's font).
+	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	AppTheme.fit_label(name_label, 11, true)  # Long names shrink to the room beside the icon (in the theme's font), or take two lines.
 	row.add_child(name_label)
 	b.add_child(row)
 	return b
@@ -37,7 +39,7 @@ static func fit_width(b: Button) -> void:
 	var row := b.get_node("Row") as HBoxContainer
 	var glyph := row.get_child(0) as Control
 	var label := row.get_child(1) as Label
-	var text := label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
+	var text := label.get_theme_font("font").get_string_size(Lang.t(label.text), HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	b.custom_minimum_size.x = ceilf(glyph.custom_minimum_size.x + row.get_theme_constant("separation") + text + row.offset_left - row.offset_right + 6.0)
 

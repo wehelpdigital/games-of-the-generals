@@ -110,7 +110,7 @@ func _lifetime() -> String:
 	var data: Variant = link.get("data")
 	var until := GameSession.parse_time((data as Dictionary).get("expires_at", "")) if data is Dictionary else 0.0
 	var minutes := ceili((until - Time.get_unix_time_from_system()) / 60.0) if until > 0.0 else 30
-	return "Works once, for the next %d minute%s." % [maxi(minutes, 1), "" if minutes == 1 else "s"]
+	return (Lang.t("Works once, for the next %d minute.") if minutes <= 1 else Lang.t("Works once, for the next %d minutes.")) % maxi(minutes, 1)
 
 
 func _share(platform: String) -> void:

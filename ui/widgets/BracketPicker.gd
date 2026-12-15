@@ -117,5 +117,5 @@ func _paint() -> void:
 	_range.visible = _range.get_child_count() > 0
 	for option: Array in OPTIONS:
 		if option[0] == _choice:
-			var wait := "" if _choice == ANY else " Can take longer; you can widen it while you wait."
-			_about.text = str(option[4]) + wait
+			var wait := "" if _choice == ANY else Lang.t(" Can take longer; you can widen it while you wait.")
+			_about.text = Lang.t(str(option[4])) + wait

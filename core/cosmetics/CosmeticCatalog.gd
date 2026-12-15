@@ -23,7 +23,7 @@ const CATEGORIES := [
 	{"key": "ambience", "label": "Ambience", "blurb": "Animated scenery over your half of the board: weather, sky shows, creatures and little people. Your opponent sees it too."},
 	{"key": "topper", "label": "Toppers", "blurb": "Up to nine toys, plants or flags along the rims of your half of the board. Your opponent sees them too."},
 	{"key": "decor", "label": "Table Decors", "blurb": "Things you set out on the table around your side: lamps, mugs, books, plants, toys and more. Place them in My Board. Your opponent sees them too."},
-	{"key": "taunt", "label": "Taunts", "blurb": "Throw these at your opponent's side during a match. Tap Throw! to try one."},
+	{"key": "taunt", "label": "Taunts", "blurb": "Throw these at your opponent's side during a match. Tap one to try it."},
 ]
 
 ## Category key -> [script path, constant name], or [script path, constant name, static method] when the

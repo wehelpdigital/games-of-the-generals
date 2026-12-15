@@ -43,7 +43,7 @@ func _init() -> void:
 	_button.custom_minimum_size.x = 260
 	_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(_button)
-	var hint := AppTheme.label("%s anywhere to start, with music and sound" % ("Tap" if DisplayServer.is_touchscreen_available() else "Click"),
+	var hint := AppTheme.label(Lang.t("%s anywhere to start, with music and sound") % (Lang.t("Tap") if DisplayServer.is_touchscreen_available() else Lang.t("Click")),
 		"", 18, Color.WHITE)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

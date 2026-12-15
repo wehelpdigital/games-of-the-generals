@@ -74,10 +74,10 @@ func _render() -> void:
 	var bar := XpBar.new(28)
 	who.add_child(bar)
 	if progress["maxed"]:
-		bar.set_progress(1, 1, "%s XP - MAX LEVEL" % ProfileUi.grouped(progress["xp"]))
+		bar.set_progress(1, 1, Lang.t("%s XP - MAX LEVEL") % ProfileUi.grouped(progress["xp"]))
 	else:
 		bar.set_progress(float(progress["xp"]) - float(progress["from"]), float(progress["to"]) - float(progress["from"]),
-			"%s / %s XP" % [ProfileUi.grouped(progress["xp"]), ProfileUi.grouped(progress["to"])])
+			Lang.t("%s / %s XP") % [ProfileUi.grouped(progress["xp"]), ProfileUi.grouped(progress["to"])])
 	var buttons := HFlowContainer.new()
 	buttons.add_theme_constant_override("h_separation", 8)
 	buttons.add_theme_constant_override("v_separation", 8)
@@ -85,7 +85,7 @@ func _render() -> void:
 	if ui.has_screen("achievements"):
 		buttons.add_child(ProfileUi.small_button("Achievements & titles", "Secondary", func() -> void: ui.show_screen("achievements"), 42))
 	var waiting := _missions_waiting()
-	buttons.add_child(ProfileUi.small_button("Missions" + ("  (%d!)" % waiting if waiting > 0 else ""), "Success", _open_missions, 42))
+	buttons.add_child(ProfileUi.small_button(Lang.t("Missions") + ("  (%d!)" % waiting if waiting > 0 else ""), "Success", _open_missions, 42))
 	buttons.add_child(ProfileUi.small_button("Share & earn", "Primary", func() -> void: ShareSheet.open(ui), 42))
 	who.add_child(buttons)
 	top.add_child(who)
@@ -190,7 +190,7 @@ func _guild_card() -> PanelContainer:
 	row.add_child(logo)
 	var words := AppTheme.vbox(0)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	words.add_child(ProfileUi.eyebrow("Guild" + (" master" if str(guild.get("role", "")) == "master" else "")))
+	words.add_child(ProfileUi.eyebrow(Lang.t("Guild") + (" master" if str(guild.get("role", "")) == "master" else "")))
 	var guild_name := AppTheme.label("%s [%s]" % [guild.get("name", "?"), guild.get("tag", "?")], "", 20)
 	guild_name.add_theme_font_override("font", AppTheme.heading_font())
 	guild_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Half the page on a landscape phone: a second line.

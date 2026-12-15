@@ -171,6 +171,8 @@ static func _scale_size(b: Button) -> void:
 	if not b.has_theme_font_size_override("font_size") or b.get_meta("exact_size", false):
 		return
 	var size := b.get_theme_font_size("font_size")
+	if size == int(b.get_meta("fit_set", -1)) and size != int(b.get_meta("scaled_size", -1)):
+		return  # A size fit_button() stepped down to: already scaled (boosting it again cut the words).
 	var base := size
 	if size == int(b.get_meta("scaled_size", -1)):
 		base = int(b.get_meta("base_size", size))  # The size set here: scale the screen's own again.
@@ -221,10 +223,13 @@ static func _boost_label(l: Label) -> void:
 ## text shrinks (to `min_size` at least) until it fits, and only then does an ellipsis shorten it.
 ## Unlike clip_text, letters are never cut through (tall faces' tops and tails, outlines). The label
 ## takes no width of its own, so give it some (expand, fill a column). Call again after new text.
-static func fit_label(l: Label, min_size := 11) -> Label:
+## `two_lines`: a name too long for one line at a readable size (a longer language) breaks onto two
+## lines instead, if the label is tall enough for them (a category tab's name).
+static func fit_label(l: Label, min_size := 11, two_lines := false) -> Label:
 	l.clip_text = false
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	l.set_meta("fit_min", min_size)
+	l.set_meta("fit_two_lines", two_lines)
 	if not l.resized.is_connected(_fit_label):
 		l.resized.connect(_fit_label.bind(l))
 	_fit_label(l)
@@ -232,22 +237,75 @@ static func fit_label(l: Label, min_size := 11) -> Label:
 
 
 static func _fit_label(l: Label) -> void:
-	if not is_instance_valid(l) or not l.is_inside_tree() or l.size.x <= 1.0:
-		return
+	if not is_instance_valid(l) or not l.is_inside_tree() or l.size.x <= 1.0 or l.get_meta("fitting", false):
+		return  # (Its own size change below can resize it again at once: no fitting inside a fitting.)
+	l.set_meta("fitting", true)
 	var current := l.get_theme_font_size("font_size")
 	if not l.has_meta("fit_size") or current != int(l.get_meta("fit_set", current)):
 		l.set_meta("fit_size", current)  # The size asked for (by the theme or the screen), before fitting.
 	var want: int = l.get_meta("fit_size")
 	var low: int = mini(l.get_meta("fit_min", 11), want)
 	var font := l.get_theme_font("font")
-	var text := l.text.to_upper() if l.uppercase else l.text
+	var text := Lang.t(l.text).to_upper() if l.uppercase else Lang.t(l.text)  # As it shows (translated).
 	var room := l.size.x - l.get_theme_stylebox("normal").get_minimum_size().x
 	var size := want
 	while size > low and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > room:
 		size -= 1
+	if l.get_meta("fit_two_lines", false):
+		var one_line := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= room and size >= want - 2
+		var wrapped := -1
+		if not one_line and text.contains(" "):
+			for s in range(want, low - 1, -1):  # The largest size whose two lines fit, each word whole.
+				var whole := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, room, s, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND)
+				if whole.x <= room and whole.y <= font.get_height(s) * 2.0 + 1.0 and font.get_height(s) * 2.0 <= l.size.y + 6.0:  # (May reach 3 px into the padding.)
+					wrapped = s
+					break
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrapped > 0 else TextServer.AUTOWRAP_OFF
+		l.max_lines_visible = 2 if wrapped > 0 else -1
+		if wrapped > 0:
+			size = wrapped
 	l.set_meta("fit_set", size)
 	if size != current:
 		l.add_theme_font_size_override("font_size", size)
+	l.set_meta("fitting", false)
+
+
+## A button whose words follow the width its container gives it (a card's column), in any language
+## and theme font: the words take no width of their own, step down (to `min_size` at least) until
+## they fit, and only then break onto a second line. Call after setting its font size.
+static func fit_button(b: Button, min_size := 12) -> Button:
+	b.clip_text = true
+	b.set_meta("fit_min", min_size)
+	if not b.resized.is_connected(_fit_button):
+		b.resized.connect(_fit_button.bind(b))
+	_fit_button(b)
+	return b
+
+
+static func _fit_button(b: Button) -> void:
+	if not is_instance_valid(b) or not b.is_inside_tree() or b.size.x <= 1.0 or b.get_meta("fitting", false):
+		return
+	b.set_meta("fitting", true)
+	var current := b.get_theme_font_size("font_size")
+	if not b.has_meta("fit_size") or current != int(b.get_meta("fit_set", current)):
+		b.set_meta("fit_size", current)
+	var want: int = b.get_meta("fit_size")
+	var low: int = mini(b.get_meta("fit_min", 12), want)
+	var font := b.get_theme_font("font")
+	var text := b.atr(b.text)
+	var room := b.size.x - b.get_theme_stylebox("normal").get_minimum_size().x - 2.0
+	if b.icon:
+		room -= b.icon.get_width() + b.get_theme_constant("h_separation")
+	var size := want
+	while size > low and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > room:
+		size -= 1
+	var fits := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= room
+	b.clip_text = fits
+	b.autowrap_mode = TextServer.AUTOWRAP_OFF if fits else TextServer.AUTOWRAP_WORD_SMART
+	b.set_meta("fit_set", size)
+	if size != current:
+		b.add_theme_font_size_override("font_size", size)
+	b.set_meta("fitting", false)
 
 
 static func card(kind := "Card") -> PanelContainer:
@@ -421,7 +479,7 @@ static func _fit_placeholder(f: LineEdit) -> void:
 		return
 	if f.placeholder_text != str(f.get_meta("placeholder_set", "")):
 		f.set_meta("placeholder_full", f.placeholder_text)  # New text from its screen.
-	var full := str(f.get_meta("placeholder_full", f.placeholder_text))
+	var full := Lang.t(str(f.get_meta("placeholder_full", f.placeholder_text)))  # As it shows (translated).
 	var font := f.get_theme_font("font")
 	var font_size := f.get_theme_font_size("font_size")
 	var room := f.size.x - f.get_theme_stylebox("normal").get_minimum_size().x - 2.0

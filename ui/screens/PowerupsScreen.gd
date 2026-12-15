@@ -28,6 +28,7 @@ var _footers: Dictionary = {}  # id -> the footer under the card, made with the 
 var _waiting: Array[String] = []  # Cards to make, those in view first (_build_some).
 var _scroll: ScrollContainer
 var _wallet: PanelContainer  # Your credits.
+var _intro: HBoxContainer  # The words on top (above the cards on phones held sideways: see _place_intro).
 var _buying := false
 var _selected: Array[String] = []
 var _rarity := "any"  # Which cards: "any", "owned", "locked" or "hand" (only the cards in your hand).
@@ -77,11 +78,13 @@ func open(_args: Dictionary) -> void:
 
 func _layout() -> void:
 	ProfileUi.fit_page(_page, SafeArea.size(self))
+	_place_intro()
 	_size_cards.call_deferred()
 
 
 func _build() -> void:
 	var intro := AppTheme.hbox(10)
+	_intro = intro
 	var words := ProfileUi.wrap("You own the starter cards. Buy more with credits you win by playing (never with money), then build the hand of 5 you bring to Select games. Random games deal you 5 of yours. Each card works once per match, on your turn (two per turn, tops).", 16, AppTheme.MUTED)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	intro.add_child(words)
@@ -128,6 +131,7 @@ func _build() -> void:
 	_rarity_button = ProfileUi.small_button("Any rarity", "Ghost", _cycle_rarity, 42)
 	(_rarity_tabs["any"] as Button).get_parent().add_child(_rarity_button)
 	_shown_label = AppTheme.label("", "MutedLabel", 15)
+	_shown_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Long languages wrap on a narrow screen.
 	_body.add_child(_shown_label)
 	_empty = ProfileUi.wrap("No card matches. Try another word or clear the filters.", 16, AppTheme.MUTED)
 	_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -144,6 +148,7 @@ func _build() -> void:
 		_grid.add_child(cell)
 	_body.add_child(_grid)
 	_body.add_child(ProfileUi.gap(8))
+	_place_intro()
 
 
 ## A card and its footer in the cell waiting for them.
@@ -264,7 +269,7 @@ func _refresh() -> void:
 				card.set_locked(not owned)
 				_fill_footer(id, owned)
 	var shown := _cells.values().filter(func(c: Control) -> bool: return c.visible).size()
-	_shown_label.text = "Showing %d of %d cards · you own %d" % [shown, _cells.size(), powerups.owned_count()]
+	_shown_label.text = Lang.t("Showing %d of %d cards · you own %d") % [shown, _cells.size(), powerups.owned_count()]
 	_paint_wallet()
 	_empty.visible = shown == 0
 	ProfileUi.select_tab(_rarity_tabs, _rarity)
@@ -286,7 +291,7 @@ func _fill_footer(id: String, owned: bool) -> void:
 	buy.tooltip_text = "Buy"
 	# Phones: just the price (a phone's bigger text made "Buy" and the price wider than the card).
 	var price := "%s %s" % [EconomyUi.COIN, ProfileUi.grouped(PowerupLibrary.price(id))]
-	EconomyUi.coin_button_text(buy, price if UiScale.is_phone() else "Buy  " + price)
+	EconomyUi.coin_button_text(buy, price if UiScale.is_phone() else Lang.t("Buy  ") + price)
 	if UiScale.is_phone():
 		ProfileUi.slim_sides(buy, 8)
 	buy.disabled = _buying
@@ -307,9 +312,9 @@ func _ask_buy(id: String) -> void:
 	var price := PowerupLibrary.price(id)
 	var credits := int(ApiManager.user.get("credits", 0))
 	if credits < price:
-		ui.toast("%s costs %s %s. Win games and missions for more credits." % [PowerupLibrary.display_name(id), EconomyUi.COIN, ProfileUi.grouped(price)], AppTheme.BLUE)
+		ui.toast(Lang.t("%s costs %s %s. Win games and missions for more credits.") % [PowerupLibrary.display_name(id), EconomyUi.COIN, ProfileUi.grouped(price)], AppTheme.BLUE)
 		return
-	ui.confirm("Buy %s for %s %s?" % [PowerupLibrary.display_name(id), EconomyUi.COIN, ProfileUi.grouped(price)], "Buy", _buy.bind(id), false)
+	ui.confirm(Lang.t("Buy %s for %s %s?") % [PowerupLibrary.display_name(id), EconomyUi.COIN, ProfileUi.grouped(price)], "Buy", _buy.bind(id), false)
 
 
 func _buy(id: String) -> void:
@@ -320,7 +325,7 @@ func _buy(id: String) -> void:
 	var res: Dictionary = await GameSession.powerups.buy(id)
 	_buying = false
 	if res.ok:
-		ui.toast("%s is yours! Add it to your hand." % PowerupLibrary.display_name(id), AppTheme.MINT)
+		ui.toast(Lang.t("%s is yours! Add it to your hand.") % PowerupLibrary.display_name(id), AppTheme.MINT)
 		if _cards.has(id):
 			AppTheme.pop_in(_cards[id])
 	elif res.status == 401:
@@ -352,7 +357,7 @@ func _fill_tray(width: float) -> void:
 			_tray.add_child(card)
 		else:
 			_tray.add_child(_empty_slot(slot_width))
-	_status.text = "%d / %d picked" % [_selected.size(), PowerupLibrary.MAX_SLOTS]
+	_status.text = Lang.t("%d / %d picked") % [_selected.size(), PowerupLibrary.MAX_SLOTS]
 
 
 func _empty_slot(width: float) -> Control:
@@ -441,7 +446,7 @@ func _inspect(id: String) -> void:
 		var buy := ProfileUi.small_button("Buy", "Primary", func() -> void:
 			ui.close_dialog()
 			_ask_buy(id), 48)
-		EconomyUi.coin_button_text(buy, "Buy  %s %s" % [EconomyUi.COIN, ProfileUi.grouped(PowerupLibrary.price(id))])
+		EconomyUi.coin_button_text(buy, Lang.t("Buy  %s %s") % [EconomyUi.COIN, ProfileUi.grouped(PowerupLibrary.price(id))])
 		row.add_child(buy)
 	side.add_child(row)
 	var corner := AppTheme.hbox(0)
@@ -458,6 +463,12 @@ func _inspect(id: String) -> void:
 
 func _view() -> Vector2:
 	return SafeArea.size(self) if is_inside_tree() else SafeArea.size()
+
+
+## The words on top of the page; on a phone held sideways, just above the cards instead, so the hand's
+## buttons, the search and the sort stay on the first screen in every language.
+func _place_intro() -> void:
+	_body.move_child(_intro, _shown_label.get_index() - 1 if AppTheme.short_screen(self) else 0)
 
 
 ## Phones in landscape and other short, wide windows.
@@ -483,7 +494,7 @@ func _toggle(id: String) -> void:
 	if _selected.has(id):
 		_selected.erase(id)
 	elif _selected.size() >= PowerupLibrary.MAX_SLOTS:
-		ui.toast("Your hand holds %d. Drop one first." % PowerupLibrary.MAX_SLOTS, AppTheme.BLUE)
+		ui.toast(Lang.t("Your hand holds %d. Drop one first.") % PowerupLibrary.MAX_SLOTS, AppTheme.BLUE)
 		return
 	else:
 		_selected.append(id)
@@ -495,7 +506,7 @@ func _toggle(id: String) -> void:
 ## Picks only count once saved: say so after a change.
 func _hint_unsaved() -> void:
 	if _selected != GameSession.powerups.active_slots():
-		_status.text = "%d / %d picked - not saved yet" % [_selected.size(), PowerupLibrary.MAX_SLOTS]
+		_status.text = Lang.t("%d / %d picked - not saved yet") % [_selected.size(), PowerupLibrary.MAX_SLOTS]
 
 
 func _defaults() -> void:

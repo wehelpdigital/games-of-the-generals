@@ -23,7 +23,7 @@ static func open(ui: UIRoot) -> void:
 	var streak := int(daily.get("streak", 0))
 	var subtitle := "Log in every day to keep your streak going!"
 	if streak > 0:
-		subtitle = "%d-day streak! Don't break it." % streak
+		subtitle = Lang.t("%d-day streak! Don't break it.") % streak
 	var streak_label := ProfileUi.wrap(subtitle, 16 if short else 17, AppTheme.MUTED)
 	box.add_child(streak_label)
 
@@ -72,7 +72,7 @@ static func _day_card(day: Dictionary, short := false, tight := false) -> PanelC
 	var column := AppTheme.vbox(2 if short else 4)
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	panel.add_child(column)
-	var label := AppTheme.label("Day %d" % int(day.get("day", 0)), "", 15)
+	var label := AppTheme.label(Lang.t("Day %d") % int(day.get("day", 0)), "", 15)
 	label.add_theme_font_override("font", AppTheme.heading_font())
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if short and claimed:  # Short cards: the tick beside the day, not under the amount.
@@ -132,7 +132,7 @@ static func _claim(ui: UIRoot, button: Button, result: VBoxContainer, today_card
 	AppTheme.pop_in(line)
 	if reward.get("item") is Dictionary:
 		var item: Dictionary = reward["item"]
-		var got := ProfileUi.wrap("Bonus: %s (%s) is in your locker!" % [str(item.get("name", "?")), str(item.get("rarity", ""))], 18, AppTheme.PURPLE)
+		var got := ProfileUi.wrap(Lang.t("Bonus: %s (%s) is in your locker!") % [str(item.get("name", "?")), str(item.get("rarity", ""))], 18, AppTheme.PURPLE)
 		got.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		result.add_child(got)
 	if today_card and is_instance_valid(today_card):
@@ -145,7 +145,7 @@ static func _claim(ui: UIRoot, button: Button, result: VBoxContainer, today_card
 		for day: Dictionary in Economy.daily.get("calendar", []):
 			grid.add_child(_day_card(day, short))
 	if is_instance_valid(streak_label):
-		streak_label.text = "%d-day streak! See you tomorrow." % maxi(1, int(Economy.daily.get("streak", 1)))
+		streak_label.text = Lang.t("%d-day streak! See you tomorrow.") % maxi(1, int(Economy.daily.get("streak", 1)))
 
 
 ## Coins burst from `from` (global position) and fly to the top-right corner (the credits counter).

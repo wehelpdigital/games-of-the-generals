@@ -254,7 +254,7 @@ func _layout() -> void:
 		label.add_theme_font_size_override("font_size", 15 if _portrait else 18)
 		AppTheme.fit_label(label, 15)  # A long name steps its text down before it ends in "...".
 		pill.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _portrait else Control.SIZE_SHRINK_BEGIN
-	(_turn.get_child(0) as Label).add_theme_font_size_override("font_size", 21 if short else 26)
+	_fit_turn()
 	_menu_button.add_theme_font_size_override("font_size", 20 if _portrait else 24)
 	for b: Control in [_taunt_button, _resign] + _setup_row.get_children():
 		b.custom_minimum_size.y = 44.0 if short else 0.0
@@ -335,6 +335,7 @@ func _place_center() -> void:
 		top = _chip_row.offset_bottom + 8.0
 	elif not _portrait and not _fit_top():
 		top = bar_bottom + 6.0
+		_share_bar_chips()  # The banner went under the bar: the chips share the bar's room (a long language's buttons).
 	_wrap_status()
 	_center.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, int(top))
 	_center.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -350,7 +351,7 @@ func _wrap_status() -> void:
 		var column_left := screen.x + _column.offset_right - _column.get_combined_minimum_size().x
 		room = floorf(2.0 * (column_left - 10.0 - screen.x / 2.0))
 	var font := _status.get_theme_font("font")
-	var natural := font.get_string_size(_status.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _status.get_theme_font_size("font_size")).x
+	var natural := font.get_string_size(Lang.t(_status.text), HORIZONTAL_ALIGNMENT_LEFT, -1, _status.get_theme_font_size("font_size")).x
 	var wrap := room > 120.0 and natural > room
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
 	_status.custom_minimum_size.x = room if wrap else 0.0
@@ -382,12 +383,13 @@ func _chip_padding(pill: PanelContainer) -> float:
 ## A chip's text at its full width.
 func _chip_text_width(pill: PanelContainer) -> float:
 	var label := pill.get_child(0) as Label
-	return label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x + 2.0
+	return label.get_theme_font("font").get_string_size(Lang.t(label.text), HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x + 2.0
 
 
-## Portrait, chips in the top bar: they share its leftover width by what they say, so a short "You"
-## keeps just its own width and a long name ("Rookie AI", a username with its rank) gets the rest,
-## instead of both getting half and the name ending in "...".
+## Chips in the top bar with the banner under it (portrait, or a crowded landscape bar): they share
+## its leftover width by what they say, so a short "You" keeps just its own width and a long name
+## ("Rookie AI", a username with its rank) gets the rest, instead of both getting half and the name
+## ending in "...".
 func _share_bar_chips() -> void:
 	var room := _chip_room() - _chip_padding(_you) - _chip_padding(_them)
 	var natural := {_you: _chip_text_width(_you), _them: _chip_text_width(_them)}
@@ -442,7 +444,7 @@ func _fit_top() -> bool:
 		var label := pill.get_child(0) as Label
 		var padding := pill.get_combined_minimum_size().x - label.get_combined_minimum_size().x
 		var font := label.get_theme_font("font")
-		var natural := font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x + 2.0
+		var natural := font.get_string_size(Lang.t(label.text), HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x + 2.0
 		var room := floorf(float(rooms[pill]) - padding)
 		if room < 48.0:
 			fits = false
@@ -712,8 +714,24 @@ func _on_connection(online: bool) -> void:
 		ui.toast("Back online.", AppTheme.MINT)
 
 
+## The turn banner at its size (21 on landscape phones, 26 elsewhere), stepped down while a long
+## language would run past the screen's edges.
+func _fit_turn() -> void:
+	if not is_inside_tree():
+		return
+	var label := _turn.get_child(0) as Label
+	var screen := SafeArea.size(self)
+	var font_size := 21 if screen.x >= screen.y and screen.y < 560.0 else 26
+	var room := screen.x - 24.0 - _turn.get_theme_stylebox("panel").get_minimum_size().x
+	label.add_theme_font_size_override("font_size", font_size)
+	while font_size > 15 and label.get_minimum_size().x > room:  # (The label's own measure: outline included.)
+		font_size -= 1
+		label.add_theme_font_size_override("font_size", font_size)
+
+
 func _set_turn(text: String, bg: Color, fg: Color, pulse: bool) -> void:
 	_set_pill(_turn, text, bg)
+	_fit_turn()
 	(_turn.get_child(0) as Label).add_theme_color_override("font_color", fg)
 	if _pulse:
 		_pulse.kill()
@@ -871,7 +889,7 @@ func _show_result_card() -> void:
 	if rating is Dictionary and rating.get(GameSession.my_side()) is Dictionary:
 		var mine: Dictionary = rating[GameSession.my_side()]
 		var delta := int(mine.get("after", 0)) - int(mine.get("before", 0))
-		var pill := AppTheme.pill("ELO %s  (%+d)" % [AppTheme.num(mine.get("after")), delta], AppTheme.MINT if delta >= 0 else AppTheme.RED)
+		var pill := AppTheme.pill(Lang.t("ELO %s  (%+d)") % [AppTheme.num(mine.get("after")), delta], AppTheme.MINT if delta >= 0 else AppTheme.RED)
 		pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		results.add_child(pill)
 	results.add_child(MatchRewardsView.new())  # Credits, XP, missions and achievements (Economy).
@@ -886,7 +904,7 @@ func _show_result_card() -> void:
 	actions.add_child(AppTheme.button("Play again" if practice else "Back to lobby", "Primary", _play_again.bind(practice), 54 if short else 60))
 	var clashes: Array = info.get("clashes", [])
 	if not clashes.is_empty():
-		actions.add_child(AppTheme.button("Battle recap (%d)" % clashes.size(), "Accent", _show_recap, 50 if short else 54))
+		actions.add_child(AppTheme.button(Lang.t("Battle recap (%d)") % clashes.size(), "Accent", _show_recap, 50 if short else 54))
 	actions.add_child(AppTheme.button("Main menu", "Ghost", func() -> void: ui.back_to_menu(), 48 if short else 50))
 	if Ads.offer_remove_ads():
 		actions.add_child(_remove_ads_line(short))
@@ -903,7 +921,7 @@ func _remove_ads_line(short: bool) -> Control:
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(words)
-	var buy := AppTheme.button("No Ads · %s" % Store.remove_ads_text(), "Ghost", Callable(), 38 if short else 42)
+	var buy := AppTheme.button(Lang.t("No Ads · %s") % Store.remove_ads_text(), "Ghost", Callable(), 38 if short else 42)
 	buy.add_theme_font_size_override("font_size", 15 if short else 16)
 	buy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	buy.pressed.connect(func() -> void:
@@ -961,7 +979,7 @@ func _recap_row(clash: Dictionary, viewer: String) -> PanelContainer:
 	var caption := AppTheme.label(ClashCutIn.caption_text(clash["attacker"], clash["defender"], str(clash.get("outcome")), viewer, true), "", 18)
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.add_child(caption)
-	text.add_child(AppTheme.label("Move %s" % AppTheme.num(clash.get("move_number", 0)), "MutedLabel", 15))
+	text.add_child(AppTheme.label(Lang.t("Move %s") % AppTheme.num(clash.get("move_number", 0)), "MutedLabel", 15))
 	line.add_child(text)
 	line.add_child(_mini_badge(str(clash["defender"].get("rank", ""))))
 	var watch := AppTheme.button("Watch", "Secondary", _watch.bind(clash), 44)
@@ -1016,7 +1034,7 @@ func _toggle_clips() -> void:
 	var on: bool = not ui.setting("clash_clips", true)
 	ui.set_setting("clash_clips", on)
 	_clips_button.text = "Clips: ON" if on else "Clips: OFF"
-	ui.toast("Battle clips %s" % ("on" if on else "off"))
+	ui.toast(Lang.t("Battle clips on") if on else Lang.t("Battle clips off"))
 
 
 ## A match called off before its battle (the opponent left during setup, or nobody joined in

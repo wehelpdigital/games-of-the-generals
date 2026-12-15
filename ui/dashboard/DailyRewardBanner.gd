@@ -71,7 +71,7 @@ func _render() -> void:
 	if daily.get("claimed_today", false):
 		_icon.texture = EmojiPicker.texture(EMOJI_FIRE)
 		var left := EconomyUi.time_left(str(daily.get("next_reset_at", "")))
-		EconomyUi.set_coin_text(_text, "%d-day streak  -  next reward in %s" % [maxi(1, streak), left] if left != "" else "%d-day streak!" % maxi(1, streak), 17)
+		EconomyUi.set_coin_text(_text, Lang.t("%d-day streak  -  next reward in %s") % [maxi(1, streak), left] if left != "" else Lang.t("%d-day streak!") % maxi(1, streak), 17)
 		_button.text = "Calendar"
 		_paint(AppTheme.PAPER, AppTheme.INK)
 		_timer.start()
@@ -81,7 +81,7 @@ func _render() -> void:
 		for day: Dictionary in daily.get("calendar", []):
 			if day.get("today", false):
 				credits = int(day.get("credits", 0))
-		EconomyUi.set_coin_text(_text, "Daily reward ready!  Day %d: %s %s" % [int(daily.get("day", 1)), EconomyUi.COIN, ProfileUi.grouped(credits)], 17)
+		EconomyUi.set_coin_text(_text, Lang.t("Daily reward ready!  Day %d: %s %s") % [int(daily.get("day", 1)), EconomyUi.COIN, ProfileUi.grouped(credits)], 17)
 		_button.text = "Claim"
 		_paint(AppTheme.PINK, Color.WHITE)
 		_timer.stop()

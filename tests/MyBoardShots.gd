@@ -243,7 +243,8 @@ func _ready() -> void:
 	# Country flags (all owned in test mode): their own list with a search and one region open.
 	var items := board.get("_items") as Control
 	var listed := _texts(items)
-	check(listed.contains("Country flags  ·  254") and listed.contains("Asia  ·  53"), "My Board lists the country flags by region")
+	check(listed.contains(Lang.t("Country flags  ·  %d") % 254) and listed.contains("%s  ·  53" % Lang.t("Asia")),
+		"My Board lists the country flags by region")  # (In the --lang the screens are in.)
 	var tiles := items.find_children("*", "ThumbView", true, false).size()
 	check(tiles < ToppersLibrary.STYLES.size() + 80, "only one region of flags is built (%d tiles)" % tiles)
 	await frames(2)  # A late refit can rebuild the list: find the heading after it.

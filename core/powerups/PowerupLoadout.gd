@@ -77,7 +77,7 @@ func active_slots() -> Array[String]:
 ## card is owned at once and `changed` fires.
 func buy(id: String) -> Dictionary:
 	if not ApiManager.is_logged_in():
-		return {"ok": false, "status": 401, "data": {}, "error": "Log in to buy powerups."}
+		return {"ok": false, "status": 401, "data": {}, "error": Lang.t("Log in to buy powerups.")}
 	var res: Dictionary = await ApiManager.buy_powerup(id)
 	if res.ok:
 		_take_owned(res.data.get("owned", []))
@@ -115,10 +115,10 @@ func fetch() -> void:
 func save(new_slots: Array) -> String:
 	var clean := PowerupLibrary.sanitize(new_slots)
 	if clean.size() != hand_size():
-		return "Pick exactly %d powerups." % hand_size()
+		return Lang.t("Pick exactly %d powerups.") % hand_size()
 	for id: String in clean:
 		if not owns(id):
-			return "You don't own %s yet. Buy it with credits first." % PowerupLibrary.display_name(id)
+			return Lang.t("You don't own %s yet. Buy it with credits first.") % PowerupLibrary.display_name(id)
 	slots = clean
 	_save_local()
 	changed.emit()

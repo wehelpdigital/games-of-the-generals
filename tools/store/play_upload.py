@@ -83,7 +83,7 @@ def bundle_facts(aab):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--aab", default=os.path.join(os.path.expanduser("~"), "Downloads", "SalpakanTactics-1.0.0-upload-to-play.aab"),
+    ap.add_argument("--aab", default=os.path.join(os.path.expanduser("~"), "Downloads", "SalpakGenerals-1.0.0-upload-to-play.aab"),
                     help="the signed bundle (tools/android/make_update.py --aab)")
     ap.add_argument("--out", default=os.path.join(ROOT, "play_store_upload"))
     args = ap.parse_args()
@@ -153,7 +153,7 @@ def main():
     write(os.path.join(out, "6_app_description.txt"), "\n".join([
         f"SHORT DESCRIPTION ({len(short)} of 80 characters)", "", short, "", "",
         f"FULL DESCRIPTION ({len(full)} of 4,000 characters)", "", full, "", "",
-        "RELEASE NOTES for version 1.0.0 (Create new release > Release notes, 500 characters at most)", "", notes]))
+        "RELEASE NOTES for version 1.0.0 (Create new release > Release notes: paste all of it; one block per language, 500 characters each)", "", notes]))
 
     # 6b. The listing in other languages (Play shows each to phones set to that language).
     langs = os.path.join(KIT, "listing", "translations")
@@ -176,7 +176,7 @@ def main():
     write(os.path.join(out, "7_privacy_policy.txt"), "\n".join([
         "PRIVACY POLICY URL (Policy and programs > App content > Privacy policy)", "",
         f"{SITE}/privacy", "",
-        "The studio website's policy. It covers Salpakan Tactics! on Android: the account, profile and",
+        "The studio website's policy. It covers Salpak Generals! on Android: the account, profile and",
         "hometown, chat, purchases through Google Play, AdMob ads (after a game, on opening; No Ads), analytics,",
         "and deleting the account. It is public and needs no sign-in, as Play requires.", "",
         "Also asked for:",
@@ -241,7 +241,7 @@ def main():
     write(os.path.join(video_dir, "how_to_upload.txt"), "\n".join([
         "PROMO VIDEO (Main store listing > Video): a YouTube link", "",
         "1. Upload SalpakanTactics_trailer_1920x1080.mp4 to YouTube (the studio's channel).",
-        "   Title: Salpakan Tactics! | Official Trailer",
+        "   Title: Salpak Generals! | Official Trailer",
         "   Description: The classic board game, in 3D. Hidden ranks, real strategy: play online",
         f"   at your level, against the AI, or with a friend by link. {SITE}",
         "   Audience: No, it's not made for kids.",
@@ -254,7 +254,7 @@ def main():
         "feature graphic as its cover."]))
 
     write(os.path.join(out, "README.txt"), "\n".join([
-        f"GOOGLE PLAY UPLOAD: Salpakan Tactics! ({PACKAGE})", "",
+        f"GOOGLE PLAY UPLOAD: Salpak Generals! ({PACKAGE})", "",
         "Everything for the Play Console:", "",
         "1_app_bundle/                    the .aab to upload (see about_this_bundle.txt)",
         "2_app_name.txt                   App name",

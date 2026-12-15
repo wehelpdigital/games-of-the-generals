@@ -15,7 +15,30 @@ static func report(root: Node, tag: String) -> int:
 	_wide(root, view.x - 4.0, causes)
 	for line in causes:
 		print("TOO WIDE [%s] %s" % [tag, line])
+	_scroll_cuts(root, tag)
 	return found.size()
+
+
+## Content of an AppTheme.scroll_fit() box (pages, sheets, dialogs) wider than the box: the box
+## doesn't widen or scroll sideways, so the content's right side is cut off inside the screen, where
+## the checks above don't look ("SCROLL CUT", with the widest row down from it).
+static func _scroll_cuts(root: Node, tag: String) -> int:
+	var found := 0
+	for node: Node in root.find_children("*", "Control", true, false):
+		if not node.has_meta("fit_slot") or not (node as Control).is_visible_in_tree():
+			continue
+		var slot := node as Control
+		if slot.get_child_count() == 0 or slot.get_child(0).get_child_count() == 0:
+			continue
+		var scaler := slot.get_child(0) as Control
+		var content := scaler.get_child(0) as Control
+		var need := content.get_combined_minimum_size().x
+		var room := slot.size.x / maxf(scaler.scale.x, 0.01)
+		if need > room + 2.0:
+			found += 1
+			print("SCROLL CUT [%s] %s needs %d px in a %d px scroll box%s" % [tag, _path(content), need, room,
+				_widest_chain(content).replace("\n", "")])
+	return found
 
 
 ## The deepest visible containers whose minimum width alone is wider than the screen: these are

@@ -116,7 +116,7 @@ func _ready() -> void:
 	await _shot("tryon_paid", 1.2)
 	check(ui.game.visible, "paid: trying on from the item's sheet shows the board in My Board")
 	var try_bar := ui.screen("my_board").get("_try_bar") as Control
-	check(_texts(try_bar).contains("$3.00 · Android app"), "paid: the try bar shows the price and that it's sold in the Android app")
+	check(_texts(try_bar).contains(Lang.t("%s · Android app") % "$3.00"), "paid: the try bar shows the price and that it's sold in the Android app")
 	check(Rect2(Vector2.ZERO, SafeArea.size(ui)).grow(0.5).encloses(try_bar.get_global_rect()),
 		"paid: the try bar fits on the screen, its buttons under the name if need be (%s)" % try_bar.get_global_rect())
 	ui.show_screen("shop")
@@ -169,7 +169,8 @@ func _check_country_flags(shop: Screen) -> void:
 	await frames(2)
 	var content := shop.get("_content") as Control
 	var text := _texts(content)
-	check(text.contains("Country Flags") and text.contains("Asia  ·  ") and text.contains("Show all"), "Toppers end with Country Flags by region")
+	check(text.contains("Country Flags") and text.contains(Lang.t("Asia") + "  ·  ") and text.contains(Lang.t("Show all %d %s flags").get_slice("%", 0)),
+		"Toppers end with Country Flags by region")  # (In the --lang the screens are in.)
 	var cards := content.find_children("*", "ThumbView", true, false).size()
 	var flags := CosmeticCatalog.items("topper").keys().filter(func(slug: String) -> bool: return slug.begins_with("topper_country_")).size()
 	check(cards < CosmeticCatalog.items("topper").size() - flags / 2, "the country flags aren't all built at once (%d cards)" % cards)
@@ -183,7 +184,7 @@ func _check_country_flags(shop: Screen) -> void:
 	await _shot("shop_country_flags", 1.4)
 	var more: Button = null
 	for b in content.find_children("*", "Button", true, false):
-		if (b as Button).text.begins_with("Show all") and (b as Button).text.contains("Europe"):
+		if (b as Button).text.begins_with(Lang.t("Show all %d %s flags").get_slice("%", 0)) and (b as Button).text.contains(Lang.t("Europe")):
 			more = b
 	var found_more := more != null
 	if found_more:

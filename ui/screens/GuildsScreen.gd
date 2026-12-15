@@ -59,7 +59,7 @@ func _render_top() -> void:
 	ProfileUi.clear(_top)
 	var guild := Profile.my_guild()
 	if not guild.is_empty():
-		var row := _guild_row(guild, -1, "Your guild" + (" - you're the master" if str(guild.get("role", "")) == "master" else ""))
+		var row := _guild_row(guild, -1, Lang.t("Your guild") + (" - you're the master" if str(guild.get("role", "")) == "master" else ""))
 		row.add_theme_stylebox_override("panel", ProfileUi.highlight_style())
 		_top.add_child(row)
 		return
@@ -78,7 +78,7 @@ func _render_top() -> void:
 	words.add_child(title)
 	var why := "Upload a logo your members fly on their table flags, and climb the guild rankings together."
 	if not unlocked:
-		why = "Reach %s to found a guild (you're %s). Until then, join one below!" % [
+		why = Lang.t("Reach %s to found a guild (you're %s). Until then, join one below!") % [
 			PlayerRanks.name_of(PlayerRanks.GUILD_MIN_TIER), PlayerRanks.name_of(Profile.tier())]
 	words.add_child(ProfileUi.wrap(why, 16, AppTheme.MUTED))
 	line.add_child(words)
@@ -138,9 +138,9 @@ func _guild_row(guild: Dictionary, position: int, note: String) -> PanelContaine
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	words.add_child(title)
 	var master: Variant = guild.get("master")
-	var sub := note if note != "" else "%s members" % AppTheme.num(guild.get("members_count", 0))
+	var sub := note if note != "" else Lang.t("%s members") % AppTheme.num(guild.get("members_count", 0))
 	if note == "" and master is Dictionary:
-		sub += " - led by " + str(master.get("username", "?"))
+		sub += Lang.t(" - led by ") + str(master.get("username", "?"))
 	var sub_label := AppTheme.label(sub, "MutedLabel", 15)
 	sub_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	words.add_child(sub_label)
@@ -207,7 +207,7 @@ func _open_create() -> void:
 		if cost <= 0:
 			EconomyUi.set_coin_text(price, "Guild Charter: FREE (test mode)", 18)
 		else:
-			EconomyUi.set_coin_text(price, "Guild Charter: {coin} %s  (you have {coin} %s)" % [ProfileUi.grouped(cost), ProfileUi.grouped(Profile.credits())], 18)
+			EconomyUi.set_coin_text(price, Lang.t("Guild Charter: {coin} %s  (you have {coin} %s)") % [ProfileUi.grouped(cost), ProfileUi.grouped(Profile.credits())], 18)
 			if Profile.credits() < cost:
 				price.add_theme_color_override("default_color", AppTheme.RED)
 

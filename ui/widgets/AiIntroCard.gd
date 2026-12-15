@@ -58,12 +58,12 @@ static func _card(level: int, look: Dictionary, bar: XpBar, short := false) -> P
 	var eyebrow := ProfileUi.eyebrow("YOUR OPPONENT")
 	eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(eyebrow)
-	var title := AppTheme.label("AI (%s)" % SalpakanAI.label(level as SalpakanAI.Difficulty), "HeadingLabel", 24 if short else 30)
+	var title := AppTheme.label(Lang.t("AI (%s)") % SalpakanAI.label(level as SalpakanAI.Difficulty), "HeadingLabel", 24 if short else 30)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	if picture and not short:
 		box.add_child(picture)
-	var wears := ProfileUi.wrap("Wearing %s" % AiLooks.set_name_of(look), 16 if short else 19)
+	var wears := ProfileUi.wrap(Lang.t("Wearing %s") % AiLooks.set_name_of(look), 16 if short else 19)
 	wears.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(wears)
 	var chips := HFlowContainer.new()

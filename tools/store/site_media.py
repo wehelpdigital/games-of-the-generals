@@ -94,7 +94,7 @@ def images(site):
         webp(img, os.path.join(out, f"{name}.webp"), 1920, 88)
         webp(img, os.path.join(out, f"{name}-960.webp"), 960, 84)
         report(os.path.join(out, f"{name}.webp"))
-    # The phones picture is drawn by hand (no render): only its small copy is made here.
+    # The phones picture is drawn by tools/store/site_phones.py: only its small copy is made here.
     phone = Image.open(os.path.join(out, "08-phone.webp"))
     webp(phone, os.path.join(out, "08-phone-960.webp"), 960, 84)
     report(os.path.join(out, "08-phone-960.webp"))

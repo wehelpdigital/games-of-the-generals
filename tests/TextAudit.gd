@@ -112,7 +112,33 @@ static func check(root: Node) -> Array[String]:
 				continue  # Only their outlines' boxes overlap: a "y" over a gap in the line below.
 			problems.append("OVERLAP %s with %s (%dx%d px) at %d,%d  [%s | %s]" % [_name(a), _name(b), both.size.x, both.size.y,
 				both.position.x, both.position.y, _path(ca), _path(cb)])
+	if Lang.current == "zz":
+		_english(nodes, floor_key, keys, problems)
 	return problems
+
+
+## ENGLISH (only with --lang=zz, the pseudo-language that doubles every third letter of the lines it
+## knows): three or more plain English words in a row on a control, so a sentence that missed
+## translation (built from parts, or never extracted). Controls that show players' own words
+## (auto-translate off: names, chat) are skipped; capitalised words (names) don't count.
+static func _english(nodes: Array[Control], floor_key: Array, keys: Dictionary, problems: Array[String]) -> void:
+	var word := RegEx.create_from_string("[A-Za-z']+")
+	for c in nodes:
+		if not floor_key.is_empty() and _before(keys[c], floor_key) or not c.can_auto_translate():
+			continue
+		var shown := ""
+		if c is Label or c is Button:
+			shown = c.atr(c.get("text"))
+		elif c is RichTextLabel:
+			shown = (c as RichTextLabel).get_parsed_text()
+		var run := 0
+		for m: RegExMatch in word.search_all(shown):
+			var w := m.get_string()
+			var plain := w.length() >= 3 and w == w.to_lower() and w[1] != w[2]
+			run = run + 1 if plain else 0
+			if run >= 3:
+				problems.append("ENGLISH %s \"%s\"  [%s]" % [c.get_class(), shown.replace("\n", " ").left(60), _path(c)])
+				break
 
 
 ## FOLD: an action button only scrolling reaches. Items of a list or grid (a tile in a grid or flow,
@@ -193,7 +219,7 @@ static func _text_item(c: Control, problems: Array[String]) -> Dictionary:
 	var icon_room := 0.0
 	if c is Label:
 		var l := c as Label
-		text = l.text.to_upper() if l.uppercase else l.text
+		text = l.atr(l.text).to_upper() if l.uppercase else l.atr(l.text)  # As it shows (translated).
 		font = l.get_theme_font("font")
 		font_size = l.get_theme_font_size("font_size")
 		outline = l.get_theme_constant("outline_size")
@@ -214,7 +240,7 @@ static func _text_item(c: Control, problems: Array[String]) -> Dictionary:
 				_describe(c, text), l.get_visible_line_count(), l.get_line_count()])
 	else:
 		var b := c as Button
-		text = b.text
+		text = b.atr(b.text)
 		font = b.get_theme_font("font")
 		font_size = b.get_theme_font_size("font_size")
 		outline = b.get_theme_constant("outline_size")

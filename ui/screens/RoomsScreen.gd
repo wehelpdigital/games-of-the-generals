@@ -119,7 +119,7 @@ func open(args: Dictionary) -> void:
 	AppTheme.pop_in(_card)
 	_set_live(ReverbManager.is_subscribed(LOBBY_CHANNEL))
 	if _name.text == "":
-		_name.text = "%s's room" % str(ApiManager.user.get("username", "General"))
+		_name.text = Lang.t("%s's room") % str(ApiManager.user.get("username", "General"))
 	_poll.start()
 	refresh()
 	if await GameSession.ensure_realtime():
@@ -216,7 +216,7 @@ func _room_row(room: Dictionary) -> PanelContainer:
 		var level := LevelPill.make(tier, _compact(), 13 if _compact() else 14)
 		level.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		who.add_child(level)
-	var sub := AppTheme.label("by %s  ·  %s" % [str(host.get("username", "?")), _ago(str(room.get("created_at", "")))], "MutedLabel", 15)
+	var sub := AppTheme.label(Lang.t("by %s  ·  %s") % [str(host.get("username", "?")), _ago(str(room.get("created_at", "")))], "MutedLabel", 15)
 	sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	sub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -244,8 +244,9 @@ func _room_row(room: Dictionary) -> PanelContainer:
 		link.tooltip_text = "A one-time link that lets a friend straight in (no password needed)"
 		link.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		if _compact():
-			link.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			link.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			info.add_child(link)  # Phones: under the room's name.
+			AppTheme.fit_button(link)  # Long languages step down instead of widening the row.
 		else:
 			line.add_child(link)
 	line.add_child(action)
@@ -316,7 +317,7 @@ func _create_room() -> void:
 		return
 	var password := _password.text
 	GameOptions.ask(ui, {
-		"title": "Host \"%s\"" % room_name,
+		"title": Lang.t("Host \"%s\"") % room_name,
 		"subtitle": "Everyone who joins plays by your rules.",
 		"confirm": "Host Room",
 	}, func(mode: String) -> void: _run(Social.create_room.bind(room_name, password, mode)))
@@ -392,5 +393,5 @@ static func _ago(iso: String) -> String:
 	if minutes < 1:
 		return "just now"
 	if minutes < 60:
-		return "%d min ago" % minutes
-	return "%d h ago" % floori(minutes / 60.0)
+		return Lang.t("%d min ago") % minutes
+	return Lang.t("%d h ago") % floori(minutes / 60.0)

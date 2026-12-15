@@ -44,7 +44,7 @@ money side (products, prices, server checks) is in the web repo's `docs/monetiza
   battle clip, else closes the top dialog (through its own Back, Close or Cancel button when it has
   one), else goes back a screen (the screen's Back button; in a match it closes the open powerup
   card, chat or taunt menu, else asks before leaving the match), else on the home screen asks
-  "Leave Salpakan Tactics?". See `UIRoot.go_back()` and `Screen.go_back()`.
+  "Leave Salpak Generals?". See `UIRoot.go_back()` and `Screen.go_back()`.
 - **On-screen keyboard.** Android lays the keyboard over the game (the window keeps its size), so
   while it's up the interface slides up just enough for the text field being typed in to show above
   it, and back down when it closes (`UIRoot.follow_keyboard`, from
@@ -254,7 +254,7 @@ integrity*) are what Google services such as Google Sign-In for Android need.
    New personal accounts must run a **closed test with at least 12 testers for 14 days in a row**
    before they can apply for production; organisation accounts can skip it. To sell in-app
    products, also set up a payments profile (*Settings → Payments profile*) with tax details.
-2. **Create the app.** *Create app*: name "Salpakan Tactics!", default language, **Game**, **Free**
+2. **Create the app.** *Create app*: name "Salpak Generals!", default language, **Game**, **Free**
    (a free app can't become paid later), accept the declarations.
 3. **Upload a first build.** *Test and release → Testing → Internal testing → Create new release*,
    accept Play App Signing, upload `SalpakanTactics.aab` (signed with the upload key). This fixes

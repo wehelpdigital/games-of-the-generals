@@ -1,6 +1,6 @@
 extends PanelContainer
 ## Home card (DashboardRegistry "banner", placed under the tiles) inviting players who haven't
-## been through Boot Camp: a Private's badge on a mint medal, "New to Salpakan?", a dot per drill
+## been through Boot Camp: a Private's badge on a mint medal, "New to the game?", a dot per drill
 ## showing progress, and one big button that starts (or continues) training. The rank chart is a
 ## tap away. Gone once they graduate or tap the x.
 
@@ -91,7 +91,7 @@ func refresh() -> void:
 	var done := TutorialProgress.done_count()
 	var total := TutorialLessons.LESSONS.size()
 	if done == 0:
-		_title.text = "New to Salpakan?"
+		_title.text = "New to the game?"
 		_sub.text = "Learn it in 5 minutes."
 		_set_go("Start training")
 	else:
@@ -101,9 +101,9 @@ func refresh() -> void:
 			_sub.text = "Every drill done. One game against the Rookie AI to graduate."
 			_set_go("Take the final exam")
 		else:
-			_sub.text = "Next drill: %s." % str(TutorialLessons.get_lesson(next).get("title", ""))
+			_sub.text = Lang.t("Next drill: %s.") % str(TutorialLessons.get_lesson(next).get("title", ""))
 			_set_go("Continue")
-	_count.text = "%d / %d drills" % [done, total]
+	_count.text = Lang.t("%d / %d drills") % [done, total]
 	_dots.queue_redraw()
 
 

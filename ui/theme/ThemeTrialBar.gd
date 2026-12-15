@@ -20,7 +20,7 @@ func _init(ui_root: UIRoot, theme_id: String) -> void:
 	add_theme_stylebox_override("panel", style)
 	var box := AppTheme.vbox(10)
 	add_child(box)
-	var title := AppTheme.label("Trying on: %s" % UiThemes.display_name(theme_id), "", 20)
+	var title := AppTheme.label(Lang.t("Trying on: %s") % UiThemes.display_name(theme_id), "", 20)
 	title.add_theme_font_override("font", AppTheme.heading_font())
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -30,6 +30,7 @@ func _init(ui_root: UIRoot, theme_id: String) -> void:
 	back.add_theme_font_size_override("font_size", 18)
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(back)
+	AppTheme.fit_button(back)
 	_main = AppTheme.button("", "Success", _on_main, 48)
 	_main.add_theme_font_size_override("font_size", 18)
 	_main.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -70,6 +71,7 @@ func _refresh() -> void:
 		_main.theme_type_variation = "PrimaryButton" if Store.sells_here() else "SecondaryButton"
 		EconomyUi.coin_button_text(_main, Store.buy_label("Buy", Store.item_price_text("ui_theme", _id)))
 	_main.disabled = _buying
+	AppTheme.fit_button(_main)  # Long prices and languages step down instead of widening the bar.
 
 
 func _on_main() -> void:
@@ -85,7 +87,7 @@ func _on_main() -> void:
 		if not is_inside_tree():
 			return
 		if res.ok:
-			_ui.toast("Unlocked %s!" % UiThemes.display_name(_id), AppTheme.MINT)
+			_ui.toast(Lang.t("Unlocked %s!") % UiThemes.display_name(_id), AppTheme.MINT)
 			_ui.end_ui_theme_trial(true)
 		else:
 			_refresh()

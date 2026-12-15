@@ -149,5 +149,7 @@ static func _kind(category: String) -> String:
 	for entry: Dictionary in CosmeticCatalog.CATEGORIES:
 		if str(entry["key"]) == category:
 			var label := str(entry["label"])
+			if Lang.current != "en":
+				return Lang.t(label)  # Translated, the plural stays: "Arenas" has no singular key.
 			return label.trim_suffix("s") if label.ends_with("s") and not label.ends_with("ss") else label
 	return category.capitalize()

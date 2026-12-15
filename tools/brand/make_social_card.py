@@ -9,7 +9,7 @@ words read:
 
     python tools/brand/make_social_card.py <key art.jpg> <web repo>
 
-It writes <web repo>/public/brand/social-card-3.jpg (a new name for each new picture: Facebook keeps
+It writes <web repo>/public/brand/social-card-4.jpg (a new name for each new picture: Facebook keeps
 the one it saved under a name), assets/brand/social_card.jpg (the game's copy)
 and store_kits/web/link_preview/og_image_1200x630.jpg.
 """
@@ -90,7 +90,7 @@ def pill(card: Image.Image, xy: tuple, text: str, font: ImageFont.FreeTypeFont, 
     return int(x + w + 40)
 
 
-CARD_FILE = "social-card-3.jpg"  ## web/shell.src.html names it in og:image and twitter:image.
+CARD_FILE = "social-card-4.jpg"  ## web/shell.src.html names it in og:image and twitter:image.
 SAFE = 600  ## The middle square's width (630 tall) less a margin: what every crop keeps.
 
 

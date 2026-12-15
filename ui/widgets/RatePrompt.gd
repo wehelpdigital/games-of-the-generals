@@ -28,7 +28,7 @@ func _ready() -> void:
 	var star := TileIcon.new("star", Vector2(34, 34) if short else Vector2(40, 40))
 	star.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(star)
-	var title := ProfileUi.heading("Rate Salpakan Tactics!", 24 if short else 28)
+	var title := ProfileUi.heading("Rate Salpak Generals!", 24 if short else 28)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	head.add_child(title)

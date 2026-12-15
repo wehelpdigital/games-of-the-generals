@@ -22,7 +22,7 @@ Character limits are checked by `tools/store/check_kits.py`. Sources:
 | What's New | not shown for the first version | 4,000 characters |
 | Price | Free | |
 | Bundle ID | `[OWNER: e.g. com.dragonscalegames.salpakan, set in Xcode / the Godot iOS export]` | |
-| SKU | `salpakan-tactics-ios` (any unique internal id) | |
+| SKU | `salpak-generals-ios` (any unique internal id) | |
 
 Do not name other platforms (Android, Google Play, Steam) anywhere in the App Store metadata,
 screenshots or previews (App Review Guideline 2.3.10). The copy here doesn't.

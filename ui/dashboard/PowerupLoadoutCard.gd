@@ -31,12 +31,12 @@ func refresh() -> void:
 	_fan.resized.connect(_spread)
 	for id in GameSession.powerups.active_slots():
 		var card := PowerupCard.new(id, 70)
-		card.tooltip_text = "%s\n%s" % [PowerupLibrary.display_name(id), PowerupLibrary.info(id).get("desc", "")]
+		card.tooltip_text = "%s\n%s" % [PowerupLibrary.display_name(id), Lang.t(str(PowerupLibrary.info(id).get("desc", "")))]
 		card.pressed.connect(func(_c: PowerupCard) -> void: _open_library())
 		_fan.add_child(card)
 	_box.add_child(_fan)
 	_spread()
-	var note := AppTheme.label("Your 5 for Select games. All %d cards are open to everyone." % PowerupLibrary.ids().size(), "MutedLabel", 14)
+	var note := AppTheme.label(Lang.t("Your 5 for Select games. All %d cards are open to everyone.") % PowerupLibrary.ids().size(), "MutedLabel", 14)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Wraps instead of widening the dashboard's middle column.
 	_box.add_child(note)
 

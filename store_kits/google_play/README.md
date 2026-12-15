@@ -1,6 +1,6 @@
 # Google Play kit
 
-Everything the Play Console asks for to list Salpakan Tactics! (`com.dragonscalegames.salpakan`).
+Everything the Play Console asks for to list Salpak Generals! (`com.dragonscalegames.salpakan`).
 `python tools/store/play_upload.py` gathers it with the app bundle into one folder to upload from,
 `play_store_upload/` (git-ignored). Build, signing and the release tracks are in `docs/android.md`;
 the money side in the web repo's `docs/monetization.md`. Specs checked on 2026-10-27 against
@@ -69,8 +69,8 @@ created once a build with the billing plugin is on a testing track.
 
 ### Test and release
 
-Release notes: `listing/release_notes_1.0.0.txt` (500 characters max, in Play's `<en-US>` format).
-Rewrite them for each new bundle (versionCode 7: the testers' feedback build).
+Release notes: `listing/release_notes_1.0.0.txt`, in Play's format: one `<en-US>`, `<fil>`, `<es-419>`, `<pt-BR>`, `<id>` block per language, 500 characters each. Paste the whole file into the release's notes box.
+Rewrite them for each new bundle (versionCode 8: the game in five languages).
 
 ## Blockers before Google reviews the app (owner)
 

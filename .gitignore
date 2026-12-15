@@ -26,3 +26,9 @@ steam_appid.txt
 
 # The owner's store keyword research (competitor listings and reviews): kept local, not published.
 /docs/aso/
+
+# Translation work files (tools/i18n/chunks.py): only i18n/<code>.json and source.json are kept.
+/i18n/work/
+
+# Python caches of the tools.
+__pycache__/

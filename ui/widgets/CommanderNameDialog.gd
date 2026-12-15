@@ -50,7 +50,7 @@ func _ready() -> void:
 	head.add_child(title)
 	box.add_child(head)
 
-	var note := ProfileUi.wrap("Other players see this name. We made it from your %s name: keep it, or pick your own now (3–20 letters, numbers, - or _)." % _source, 15 if short else 17, AppTheme.MUTED)
+	var note := ProfileUi.wrap(Lang.t("Other players see this name. We made it from your %s name: keep it, or pick your own now (3–20 letters, numbers, - or _).") % _source, 15 if short else 17, AppTheme.MUTED)
 	box.add_child(note)
 
 	field = AppTheme.field("Commander name")
@@ -100,7 +100,7 @@ func _save() -> void:
 		_show_error(str(res.error))
 		return
 	ui.close_dialog()
-	ui.toast("You're %s now. Good luck, Commander!" % ApiManager.user.get("username", wanted), AppTheme.MINT)
+	ui.toast(Lang.t("You're %s now. Good luck, Commander!") % ApiManager.user.get("username", wanted), AppTheme.MINT)
 
 
 func _show_error(text: String) -> void:

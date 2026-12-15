@@ -19,8 +19,11 @@ func _init() -> void:
 	glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(glyph)
 	head.add_child(ProfileUi.eyebrow("Invite friends", AppTheme.PINK.darkened(0.25)))
-	head.add_child(AppTheme.spacer())
-	head.add_child(AppTheme.label("+XP & credits daily", "MutedLabel", 14))
+	var perk := AppTheme.label("+XP & credits daily", "MutedLabel", 14)
+	perk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	perk.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	perk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Long languages wrap instead of widening the card.
+	head.add_child(perk)
 	box.add_child(head)
 	var play := ProfileUi.play_button("Play a friend", "Send a link to your table", AppTheme.PINK,
 		func() -> void: QuickInviteSheet.start(_ui), 58, "users")

@@ -202,7 +202,7 @@ func _after_credits_changed(data: Dictionary) -> void:
 		Profile.data["credits"] = int(data["credits"])
 		Profile.changed.emit()
 	for unlocked: Dictionary in data.get("achievements", []):
-		toast("Achievement unlocked: %s!" % str(unlocked.get("name", "")), AppTheme.PURPLE)
+		toast(Lang.t("Achievement unlocked: %s!") % str(unlocked.get("name", "")), AppTheme.PURPLE)
 	if not data.get("achievements", []).is_empty():
 		Profile.refresh()
 
@@ -210,10 +210,10 @@ func _after_credits_changed(data: Dictionary) -> void:
 func _announce(summary: Dictionary) -> void:
 	for m: Dictionary in summary.get("missions", []):
 		if m.get("completed", false) and not m.get("claimed", false):
-			toast("Mission complete: %s! Claim it on the dashboard." % str(m.get("title", "")), AppTheme.MINT)
+			toast(Lang.t("Mission complete: %s! Claim it on the dashboard.") % str(m.get("title", "")), AppTheme.MINT)
 	if summary.get("kind") == "online":
 		for unlocked: Dictionary in summary.get("achievements", []):
-			toast("Achievement unlocked: %s!" % str(unlocked.get("name", "")), AppTheme.PURPLE)
+			toast(Lang.t("Achievement unlocked: %s!") % str(unlocked.get("name", "")), AppTheme.PURPLE)
 
 
 func toast(text: String, color := AppTheme.INK) -> void:

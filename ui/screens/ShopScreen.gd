@@ -555,14 +555,14 @@ func _country_sections(pairs: Array) -> void:
 			if pa != pb:
 				return pa
 			return str(CosmeticCatalog.info(a[0], a[1]).get("name", "")) < str(CosmeticCatalog.info(b[0], b[1]).get("name", "")))
-		var head := AppTheme.label("%s  ·  %d" % [region, list.size()], "HeadingLabel", 22)
+		var head := AppTheme.label("%s  ·  %d" % [Lang.t(region), list.size()], "HeadingLabel", 22)
 		_content.add_child(head)
 		var limit := _columns * 2
 		var open: bool = _open_regions.has(region) or list.size() <= limit
 		var grid := _grid_of(list if open else list.slice(0, limit))
 		_content.add_child(grid)
 		if not open:
-			var more := AppTheme.button("Show all %d %s flags" % [list.size(), region], "Ghost", Callable(), 46)
+			var more := AppTheme.button(Lang.t("Show all %d %s flags") % [list.size(), Lang.t(region)], "Ghost", Callable(), 46)
 			more.add_theme_font_size_override("font_size", 16)
 			more.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			more.pressed.connect(func() -> void:
@@ -582,7 +582,7 @@ func _build_search_results() -> void:
 	var pairs: Array = []
 	for entry: Dictionary in CosmeticCatalog.CATEGORIES:
 		var category: String = entry["key"]
-		var label := str(entry["label"]).to_lower()
+		var label := (str(entry["label"]) + " " + Lang.t(str(entry["label"]))).to_lower()  # English or the player's language.
 		for slug: String in _shown_slugs(category):
 			var item := CosmeticCatalog.info(category, slug)
 			if str(item.get("name", slug)).to_lower().contains(query) or label.contains(query) or str(item.get("desc", "")).to_lower().contains(query) \
@@ -593,7 +593,7 @@ func _build_search_results() -> void:
 				break
 		if pairs.size() >= 40:
 			break
-	_content.add_child(_section_title("%d item%s match \"%s\"" % [pairs.size(), "" if pairs.size() == 1 else "s", _shop_search.text.strip_edges()]))
+	_content.add_child(_section_title((Lang.t("%d item matches \"%s\"") if pairs.size() == 1 else Lang.t("%d items match \"%s\"")) % [pairs.size(), _shop_search.text.strip_edges()]))
 	if not pairs.is_empty():
 		_content.add_child(_grid_of(pairs))
 
@@ -624,7 +624,7 @@ func _build_theme(tag: String) -> void:
 		_content.add_child(_board_showcase(board))
 	var pairs := _theme_items(tag)
 	var owned := pairs.filter(func(pair: Array) -> bool: return Loadout.owns(pair[0], pair[1])).size()
-	_content.add_child(_section_title("All %d items" % pairs.size(), "You own %d of them." % owned if not Loadout.test_mode() else ""))
+	_content.add_child(_section_title(Lang.t("All %d items") % pairs.size(), Lang.t("You own %d of them.") % owned if not Loadout.test_mode() else ""))
 	if pairs.any(_is_country_pair):  # Flags of the World: the country flags by region.
 		_content.add_child(_grid_of(pairs.filter(func(pair: Array) -> bool: return not _is_country_pair(pair))))
 		_country_sections(pairs.filter(_is_country_pair))
@@ -672,7 +672,7 @@ func _theme_tile(tag: String) -> PanelContainer:
 	var title := _outlined(Collections.name_of(tag), 20)
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	words.add_child(title)
-	words.add_child(_outlined("%d items" % _theme_items(tag).size(), 14))
+	words.add_child(_outlined(Lang.t("%d items") % _theme_items(tag).size(), 14))
 	return card
 
 
@@ -717,9 +717,9 @@ func _theme_banner(tag: String, linked: bool) -> PanelContainer:
 	var blurb := _outlined(Collections.blurb_of(tag), 16)
 	blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_child(blurb)
-	var line := "%d items" % _theme_items(tag).size()
+	var line := Lang.t("%d items") % _theme_items(tag).size()
 	if Collections.is_holiday(tag):
-		line += "  ·  On sale now"  # Off-season holidays are not in the shop.
+		line += Lang.t("  ·  On sale now")  # Off-season holidays are not in the shop.
 	words.add_child(_outlined(line, 15))
 	row.add_child(words)
 	var boards := FeaturedBoards.of_theme(tag).filter(_board_shown)
@@ -808,13 +808,13 @@ func _board_showcase(slug: String) -> PanelContainer:
 func _set_price_text(slug: String) -> String:
 	var count := FeaturedBoards.items(slug).size()
 	if Loadout.test_mode():
-		return "%d items. Test mode: the whole set is free." % count
+		return Lang.t("%d items. Test mode: the whole set is free.") % count
 	if FeaturedBoards.owns_all(slug):
-		return "%d items. You own the whole set." % count
-	var text := "Set price %s (%s one by one)" % [Store.item_price_text("bundle", slug), Store.price_text(FeaturedBoards.items_value_cents(slug, true), "-")]
+		return Lang.t("%d items. You own the whole set.") % count
+	var text := Lang.t("Set price %s (%s one by one)") % [Store.item_price_text("bundle", slug), Store.price_text(FeaturedBoards.items_value_cents(slug, true), "-")]
 	var owned := FeaturedBoards.owned_count(slug)
-	text += ".  You own %d of %d." % [owned, count] if owned > 0 else ".  %d items." % count
-	return text if Store.sells_here() else text + "  Sold in the Android app."
+	text += Lang.t(".  You own %d of %d.") % [owned, count] if owned > 0 else Lang.t(".  %d items.") % count
+	return text if Store.sells_here() else text + Lang.t("  Sold in the Android app.")
 
 
 ## The set's buttons: Buy the set, Wear the set or Wear what I own, then Try on My Board.
@@ -824,7 +824,7 @@ func _board_actions(slug: String, height: float) -> Array:
 	if FeaturedBoards.owns_all(slug):
 		main = AppTheme.button("Wear the set", "Success", _wear_set.bind(slug), height)
 	elif not FeaturedBoards.available(slug):
-		main = AppTheme.button("Returns %s" % Seasons.returns_text(FeaturedBoards.season_of(slug)), "Ghost", Callable(), height)
+		main = AppTheme.button(Lang.t("Returns %s") % Seasons.returns_text(FeaturedBoards.season_of(slug)), "Ghost", Callable(), height)
 		main.disabled = true
 	elif Store.sells_here() and not ApiManager.is_logged_in():
 		main = AppTheme.button("Log in to buy", "Secondary", func() -> void: ui.require_login("shop"), height)
@@ -849,14 +849,14 @@ func _buy_set(slug: String) -> void:
 	var res: Dictionary = await Store.buy_item(ui, "bundle", slug)  # Says itself what went wrong.
 	_buying = false
 	if res.ok:
-		ui.toast("Unlocked the %s set! Tap Wear the set to put it on." % FeaturedBoards.name_of(slug), AppTheme.MINT)
+		ui.toast(Lang.t("Unlocked the %s set! Tap Wear the set to put it on.") % FeaturedBoards.name_of(slug), AppTheme.MINT)
 	_refresh()
 
 
 ## Puts on every piece of the set you own, then shows it on My Board.
 func _wear_set(slug: String) -> void:
 	var worn := FeaturedBoards.wear_owned(slug)
-	ui.toast("Wearing %d pieces of %s." % [worn, FeaturedBoards.name_of(slug)] if worn > 0 else "You don't own any of this set yet.", AppTheme.MINT if worn > 0 else AppTheme.PURPLE)
+	ui.toast(Lang.t("Wearing %d pieces of %s.") % [worn, FeaturedBoards.name_of(slug)] if worn > 0 else "You don't own any of this set yet.", AppTheme.MINT if worn > 0 else AppTheme.PURPLE)
 	if worn > 0:
 		ui.show_screen("my_board")
 
@@ -901,7 +901,7 @@ func _season_banner(occasion: String, linked: bool) -> PanelContainer:
 	title.add_theme_constant_override("outline_size", 8)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_child(title)
-	var line := "%s  ·  %d items  ·  On sale now" % [Seasons.window_text(occasion), _season_items(occasion).size()]
+	var line := Lang.t("%s  ·  %d items  ·  On sale now") % [Seasons.window_text(occasion), _season_items(occasion).size()]
 	var sub := AppTheme.label(line, "", 16, Color.WHITE)
 	sub.add_theme_color_override("font_outline_color", AppTheme.INK)
 	sub.add_theme_constant_override("outline_size", 5)
@@ -926,7 +926,7 @@ func _build_extras() -> void:
 	grid.add_theme_constant_override("v_separation", 14)
 	grid.add_child(_extra_card("Shoutouts", "Put your message on everyone's screen as an animated marquee, in a theme of your choice.",
 		AppTheme.PINK, "Send a shoutout", "shoutout"))
-	grid.add_child(_extra_card("Guild Charter", "Found your own guild (Major level and up): upload a logo, recruit members, climb the guild rankings%s." % charter_price,
+	grid.add_child(_extra_card("Guild Charter", Lang.t("Found your own guild (Major level and up): upload a logo, recruit members, climb the guild rankings%s.") % charter_price,
 		AppTheme.PURPLE, "Guilds", "guilds"))
 	_content.add_child(grid)
 
@@ -1040,7 +1040,7 @@ func _price_label(category: String, slug: String) -> Control:
 		text = "Not sold"
 		color = AppTheme.MUTED
 	elif not Loadout.available(category, slug):
-		text = "Back %s" % Loadout.returns_text(category, slug)
+		text = Lang.t("Back %s") % Loadout.returns_text(category, slug)
 		color = AppTheme.MUTED
 	else:
 		var cents := Store.item_cents(category, slug)
@@ -1071,7 +1071,7 @@ func _action(category: String, slug: String, height: float) -> Button:
 		b = AppTheme.button("No longer sold", "Ghost", Callable(), height)
 		b.disabled = true
 	elif not Loadout.available(category, slug):
-		b = AppTheme.button("Returns %s" % Loadout.returns_text(category, slug), "Ghost", Callable(), height)
+		b = AppTheme.button(Lang.t("Returns %s") % Loadout.returns_text(category, slug), "Ghost", Callable(), height)
 		b.disabled = true
 	elif Store.item_cents(category, slug) <= 0:
 		b = AppTheme.button("Get it free", "Primary", _buy.bind(category, slug), height)  # An admin made it free.
@@ -1087,9 +1087,9 @@ func _action(category: String, slug: String, height: float) -> Button:
 		b = AppTheme.button(words, "Primary" if Store.sells_here() else "Secondary", _buy.bind(category, slug), height)
 		b.disabled = _buying
 		b.add_theme_font_size_override("font_size", 17)
-		return b
+		return AppTheme.fit_button(b) if height < 50.0 else b
 	b.add_theme_font_size_override("font_size", 17)
-	return b
+	return AppTheme.fit_button(b) if height < 50.0 else b  # A card's: its words follow the card's width.
 
 
 ## Calls `action` on a tap (press and release without dragging), so swiping through a scrolling
@@ -1107,8 +1107,8 @@ func _buy(category: String, slug: String) -> void:
 	_buying = false
 	var item := CosmeticCatalog.info(category, slug)
 	if res.ok:
-		var next := "Tap Use to switch to it." if category == "ui_theme" else "Wear it on My Board."
-		ui.toast("Unlocked %s! %s" % [str(item.get("name", slug)), next], AppTheme.MINT)
+		var next := Lang.t("Tap Use to switch to it.") if category == "ui_theme" else Lang.t("Wear it on My Board.")
+		ui.toast(Lang.t("Unlocked %s! %s") % [str(item.get("name", slug)), next], AppTheme.MINT)
 	_refresh()
 	_refresh_sheet()
 
@@ -1160,8 +1160,8 @@ func _open_sheet(category: String, slug: String) -> void:
 	badges.add_theme_constant_override("h_separation", 6)
 	badges.add_theme_constant_override("v_separation", 6)
 	var rarity := str(item.get("rarity", "common"))
-	badges.add_child(AppTheme.pill(CosmeticCatalog.label(category).to_upper(), AppTheme.INK, Color.WHITE, 14))
-	badges.add_child(AppTheme.pill(rarity.to_upper(), _rarity_color(rarity), Color.WHITE, 14))
+	badges.add_child(AppTheme.pill(Lang.t(CosmeticCatalog.label(category)).to_upper(), AppTheme.INK, Color.WHITE, 14))
+	badges.add_child(AppTheme.pill(Lang.t(rarity.capitalize()).to_upper(), _rarity_color(rarity), Color.WHITE, 14))
 	var occasion := Loadout.season_of(category, slug)
 	if occasion != "":
 		badges.add_child(AppTheme.pill(Seasons.name_of(occasion).to_upper(), Seasons.color_of(occasion), Color.WHITE, 14))
@@ -1185,7 +1185,7 @@ func _open_sheet(category: String, slug: String) -> void:
 			buttons.append(AppTheme.button("Try it", "Accent", _try_theme.bind(slug), 44 if _short else 50))
 	elif category != "taunt":  # Taunts aren't worn; their picture plays the throw.
 		buttons.append(AppTheme.button("Try on My Board", "Accent", _try_on_board.bind(category, slug), 44 if _short else 50))
-	var more := AppTheme.button("More from %s" % Collections.name_of(tag), "Ghost", func() -> void:
+	var more := AppTheme.button(Lang.t("More from %s") % Collections.name_of(tag), "Ghost", func() -> void:
 		_close_sheet()
 		_open_theme(tag), 40 if _short else 46)
 	buttons.append(more)

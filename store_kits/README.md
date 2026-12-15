@@ -1,6 +1,6 @@
 # Store kits
 
-Everything needed to list Salpakan Tactics! on each store, one folder per platform: the images at
+Everything needed to list Salpak Generals! on each store, one folder per platform: the images at
 the exact sizes, the trailer, the listing text within each field's limit, the product and price
 files, and the answers to each store's questionnaires, read from what the code actually does.
 Each folder's README is an upload checklist: every file, the console field it goes in, the spec

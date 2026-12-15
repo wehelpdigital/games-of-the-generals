@@ -10,11 +10,11 @@ static func time_left(iso: String) -> String:
 	var target := Time.get_unix_time_from_datetime_string(iso.trim_suffix("Z").left(19))
 	var seconds := int(target - Time.get_unix_time_from_system())
 	if seconds <= 0:
-		return "a moment"
+		return Lang.t("a moment")
 	if seconds >= 86400:
-		return "%dd %dh" % [seconds / 86400, (seconds % 86400) / 3600]
+		return Lang.t("%dd %dh") % [seconds / 86400, (seconds % 86400) / 3600]
 	if seconds >= 3600:
-		return "%dh %dm" % [seconds / 3600, (seconds % 3600) / 60]
+		return Lang.t("%dh %dm") % [seconds / 3600, (seconds % 3600) / 60]
 	return "%dm" % maxi(1, ceili(seconds / 60.0))
 
 

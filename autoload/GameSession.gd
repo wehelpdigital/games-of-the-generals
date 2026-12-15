@@ -668,13 +668,16 @@ func _present_result(result: Dictionary) -> bool:
 	if result.get("auto", false):
 		rule_event.emit({"kind": "auto", "side": side, "chaos": result.get("chaos", false), "timeout": result.get("timeout", false),
 			"last_second": result.get("last_second", false)})
-		var whose := "you" if side == my_side() else "your opponent"
+		var mine := side == my_side()  # Whole sentences, so each language can word them its own way.
 		if result.get("last_second", false):
-			status_message.emit("Last Second! Time ran out for %s and the turn just passed." % whose)
+			status_message.emit(Lang.t("Last Second! Time ran out for you and the turn just passed.") if mine
+				else Lang.t("Last Second! Time ran out for your opponent and the turn just passed."))
 		elif result.get("chaos", false):
-			status_message.emit("Chaos Order! A random move was forced on %s." % whose)
+			status_message.emit(Lang.t("Chaos Order! A random move was forced on you.") if mine
+				else Lang.t("Chaos Order! A random move was forced on your opponent."))
 		else:
-			status_message.emit("Time's up! A random move was played for %s." % whose)
+			status_message.emit(Lang.t("Time's up! A random move was played for you.") if mine
+				else Lang.t("Time's up! A random move was played for your opponent."))
 	if str(result.get("type", "")) in ["pass", "forfeit"] or str(result.get("reason", "")) == "no_legal_moves":
 		rule_event.emit({"kind": "pass", "side": side})
 		_accept_result(result, false)
@@ -998,11 +1001,14 @@ func _announce_status() -> void:
 		"active":
 			text = "Your move." if is_my_turn() else "Opponent is thinking..."
 			if has_fog():
-				text += " (Smoke over their army!)"
+				text += Lang.t(" (Smoke over their army!)")
 		"finished":
 			var winner: Variant = match_view.get("winner")
-			var reason := str(match_view.get("end_reason", "")).replace("_", " ")
-			text = ("Victory" if winner == my_side() else "Defeat") + " (%s)." % reason
+			var key := str(match_view.get("end_reason", ""))
+			var reasons := {"flag_captured": Lang.t("flag captured"), "flag_reached": Lang.t("flag reached"),
+				"resignation": Lang.t("resignation"), "no_moves": Lang.t("no moves"), "timeout": Lang.t("timeout")}
+			var reason: String = reasons.get(key, key.replace("_", " "))
+			text = (Lang.t("Victory (%s).") if winner == my_side() else Lang.t("Defeat (%s).")) % reason
 		"cancelled":
 			text = "Match cancelled."
 	if text != "":
@@ -1018,7 +1024,7 @@ func _setup_status() -> String:
 			return "Formation locked in. Waiting for your opponent."
 		if left <= 0.0:
 			return "Waiting for your opponent… starting now."
-		return "Waiting for your opponent… starts in %s" % clock_text(left)
+		return Lang.t("Waiting for your opponent… starts in %s") % clock_text(left)
 	if left <= 10.0:
 		return "Hurry! At 0:00 your army goes as it stands."
 	return "Arrange your formation, then press Ready."
@@ -1104,7 +1110,7 @@ func _practice_view(practice_status: String, new_version: int) -> Dictionary:
 		"turn": _arbiter.turn if practice_status == "active" else null,
 		"move_number": _arbiter.move_number, "version": new_version,
 		"powerup_mode": _arbiter.powerup_mode,
-		"players": {"white": {"username": "You"}, "black": {"username": tutorial.opponent_name() if tutorial else "AI (%s)" % SalpakanAI.label(_ai.difficulty), "loadout": ai_loadout}},
+		"players": {"white": {"username": "You"}, "black": {"username": tutorial.opponent_name() if tutorial else Lang.t("AI (%s)") % SalpakanAI.label(_ai.difficulty), "loadout": ai_loadout}},
 		"setup_ready": {"white": practice_status != "setup", "black": true},
 		"pieces": _arbiter.view_pieces(Ranks.WHITE),
 		"winner": _arbiter.winner if _arbiter.is_over() else null,
@@ -1473,10 +1479,10 @@ func send_taunt(slug: String) -> String:
 		return "Taunts work during a match."
 	var jam := jammed_left()
 	if jam > 0.0:
-		return "Jammed! %d s" % ceili(jam)
+		return Lang.t("Jammed! %d s") % ceili(jam)
 	var wait := TAUNT_COOLDOWN - (Time.get_ticks_msec() - _last_taunt_ms) / 1000.0
 	if wait > 0.0:
-		return "Wait %d s" % ceili(wait)
+		return Lang.t("Wait %d s") % ceili(wait)
 	_last_taunt_ms = Time.get_ticks_msec()
 	taunt_received.emit(my_side(), slug)  # Show our own throw at once.
 	if kind == Kind.ONLINE:

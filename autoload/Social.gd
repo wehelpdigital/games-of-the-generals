@@ -387,7 +387,7 @@ static func friendly(res: Dictionary) -> Dictionary:
 			res.error = "Whoa, slow down a little!"
 		403:
 			if res.data.get("banned", false):
-				res.error = "Your account is banned%s." % ((": " + str(res.data.get("reason"))) if res.data.get("reason") else "")
+				res.error = Lang.t("Your account is banned%s.") % ((": " + str(res.data.get("reason"))) if res.data.get("reason") else "")
 		401:
 			res.error = "Log in first."
 	return res
@@ -714,7 +714,7 @@ func _check_widen() -> void:
 	_quick["offered"] = true
 	toasts.show_offer({
 		"key": "widen", "user": ApiManager.user, "seconds": 60,
-		"title": "Find a match faster? Widen the search from %s to any level." % BracketPicker.title_of(str(_quick["bracket"])),
+		"title": Lang.t("Find a match faster? Widen the search from %s to any level.") % BracketPicker.title_of(str(_quick["bracket"])),
 		"accept_text": "Widen", "decline_text": "Keep waiting", "accept": _widen_from_toast,
 	})
 
@@ -840,7 +840,7 @@ func _friend_call(method: int, path: String, body: Variant = null) -> Dictionary
 
 func _on_friend_update(data: Dictionary) -> void:
 	var user: Dictionary = data.get("user") if data.get("user") is Dictionary else {}
-	var who := str(user.get("username", "Someone"))
+	var who := str(user.get("username", Lang.t("Someone")))
 	match str(data.get("type", "")):
 		"request":
 			var request_id := int(data.get("request_id", 0))
@@ -848,7 +848,7 @@ func _on_friend_update(data: Dictionary) -> void:
 				toasts.show_offer({
 					"key": "friend:%d" % request_id,
 					"user": user,
-					"title": "%s wants to be friends!" % who,
+					"title": Lang.t("%s wants to be friends!") % who,
 					"accept_text": "Accept",
 					"decline_text": "Later",
 					"accept": func() -> void: answer_request(request_id, true),
@@ -856,7 +856,7 @@ func _on_friend_update(data: Dictionary) -> void:
 		"accepted":
 			var ui := _ui()
 			if ui:
-				ui.toast("%s is now your friend!" % who, AppTheme.MINT)
+				ui.toast(Lang.t("%s is now your friend!") % who, AppTheme.MINT)
 	load_friends()
 
 
@@ -921,14 +921,14 @@ func _on_invite_update(data: Dictionary) -> void:
 	if int(sent_invite.get("id", -1)) == id:
 		sent_invite = {}
 	var user: Dictionary = data.get("user") if data.get("user") is Dictionary else {}
-	var who := str(user.get("username", "Your friend"))
+	var who := str(user.get("username", Lang.t("Your friend")))
 	var ui := _ui()
 	if ui:
 		match type:
 			"accepted":
-				ui.toast("%s is in! Set up your army." % who, AppTheme.MINT)
+				ui.toast(Lang.t("%s is in! Set up your army.") % who, AppTheme.MINT)
 			"declined":
-				ui.toast("%s can't play right now." % who, AppTheme.BLUE)
+				ui.toast(Lang.t("%s can't play right now.") % who, AppTheme.BLUE)
 	invite_update.emit(type, invite)
 
 
@@ -943,7 +943,7 @@ func _show_invite(invite: Dictionary) -> void:
 	toasts.show_offer({
 		"key": "invite:%d" % id,
 		"user": from,
-		"title": "%s invites you to play!" % str(from.get("username", "A friend")),
+		"title": Lang.t("%s invites you to play!") % str(from.get("username", Lang.t("A friend"))),
 		"mode": str(invite.get("powerup_mode", "")),
 		"expires_at": str(invite.get("expires_at", "")),
 		"accept_text": "Play",
@@ -1203,7 +1203,7 @@ func _on_rematch_update(data: Dictionary) -> void:
 				toasts.show_offer({
 					"key": "rematch:%d" % old_id,
 					"user": user,
-					"title": "%s wants a rematch!" % str(user.get("username", "Your opponent")),
+					"title": Lang.t("%s wants a rematch!") % str(user.get("username", Lang.t("Your opponent"))),
 					"expires_at": str(rematch.get("expires_at", "")),
 					"accept_text": "Rematch",
 					"decline_text": "No thanks",

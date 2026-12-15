@@ -104,10 +104,11 @@ func refresh() -> void:
 	_blurb.text = str(about) if about != null and str(about) != "" else str(Seasons.OCCASIONS.get(_slug, {}).get("blurb", ""))
 	_blurb.visible = _blurb.text != "" and not _compact
 	var left := EconomyUi.time_left(str(season.get("ends_at", "")) if season.get("ends_at") != null else "")
-	_eyebrow.text = ("SEASON OFFER  ·  %s LEFT" % left.to_upper()) if left != "" else "SEASON OFFER"
+	_eyebrow.text = (Lang.t("SEASON OFFER  ·  %s LEFT") % left.to_upper()) if left != "" else Lang.t("SEASON OFFER")
+	AppTheme.fit_label(_eyebrow, 10)  # Long languages step down instead of widening the card.
 	_badge_icon.texture = EmojiPicker.texture(BADGES.get(_slug, "1f389"))
 	var items := _season_items(_slug)
-	_count.text = "%d items in the collection" % items.size() if not items.is_empty() else ""
+	_count.text = Lang.t("%d items in the collection") % items.size() if not items.is_empty() else ""
 	ProfileUi.clear(_peek)
 	for item: Array in items.slice(0, PEEK):
 		# ThumbView: shop pictures come from the website, loading (with a shimmer) once on screen.

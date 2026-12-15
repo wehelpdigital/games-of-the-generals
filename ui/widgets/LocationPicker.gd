@@ -161,7 +161,7 @@ func _go(step: String) -> void:
 	if step == "abroad":
 		ProfileUi.clear(_list)
 		var where := str(_picked["region"]["name"]) if _picked.has("region") else str(_picked["country"]["name"])
-		_list.add_child(ProfileUi.note("Type your town in %s. Players who type the same town share its board." % where))
+		_list.add_child(ProfileUi.note(Lang.t("Type your town in %s. Players who type the same town share its board.") % where))
 		return
 	ProfileUi.clear(_list)
 	_list.add_child(ProfileUi.note("Loading..."))
@@ -247,7 +247,7 @@ func _render_list() -> void:
 			_list.add_child(ProfileUi.note("Keep typing to narrow the list...", 15))
 			break
 	if shown == 0:
-		_list.add_child(ProfileUi.note("No match for \"%s\"." % _search.text))
+		_list.add_child(ProfileUi.note(Lang.t("No match for \"%s\".") % _search.text))
 
 
 func _pick(option: Dictionary) -> void:

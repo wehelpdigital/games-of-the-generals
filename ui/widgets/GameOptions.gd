@@ -77,7 +77,7 @@ func picks() -> Array[String]:
 func problem() -> String:
 	var need := GameSession.powerups.hand_size()
 	if _mode == PowerupLibrary.MODE_SELECT and _picks.size() != need:
-		return "Pick %d powerups first (%d picked)." % [need, _picks.size()]
+		return Lang.t("Pick %d powerups first (%d picked).") % [need, _picks.size()]
 	return ""
 
 
@@ -171,12 +171,12 @@ func _build() -> void:
 	head.add_child(ProfileUi.eyebrow("Powerups", AppTheme.PURPLE))
 	head.add_child(AppTheme.spacer())
 	if _fixed != "":
-		head.add_child(mode_pill(_fixed))
+		head.add_child(mode_pill(_fixed, 13, ProfileUi.narrow))  # Phones: the short words ("RANDOM 5").
 	column.add_child(head)
 	if _fixed == "":
 		var on_off := AppTheme.hbox(8)
 		on_off.add_child(_toggle("on", "On", "Tricks and twists", _set_on.bind(true)))
-		on_off.add_child(_toggle("off", "Off", "Classic Salpakan", _set_on.bind(false)))
+		on_off.add_child(_toggle("off", "Off", "Classic rules", _set_on.bind(false)))
 		column.add_child(on_off)
 		if not _guest:  # Guests get 5 at random: nothing to choose.
 			_style_row = AppTheme.hbox(8)
@@ -295,18 +295,18 @@ func _refresh() -> void:
 	_tiles.clear()
 	_count = null
 	if _side:
-		_info.text = "Tap cards to build your hand of %d." % PowerupLibrary.MAX_SLOTS
+		_info.text = Lang.t("Tap cards to build your hand of %d.") % PowerupLibrary.MAX_SLOTS
 		_info.visible = _mode == PowerupLibrary.MODE_SELECT
 	else:
 		_info = null
 	match _mode:
 		PowerupLibrary.MODE_OFF:
-			_detail.add_child(ProfileUi.wrap("Classic Salpakan: no powerups for either side. Pure ranks and nerve.", 16, AppTheme.MUTED))
+			_detail.add_child(ProfileUi.wrap("Classic rules: no powerups for either side. Pure ranks and nerve.", 16, AppTheme.MUTED))
 		PowerupLibrary.MODE_RANDOM:
 			_detail.add_child(_random_row())
-			var dealt := "You'll be dealt %d cards at random from the %d powerups you own when the game starts. Your opponent gets their own." % [PowerupLibrary.MAX_SLOTS, GameSession.powerups.owned_count()]
+			var dealt := Lang.t("You'll be dealt %d cards at random from the %d powerups you own when the game starts. Your opponent gets their own.") % [PowerupLibrary.MAX_SLOTS, GameSession.powerups.owned_count()]
 			if _guest:
-				dealt = "You'll be dealt %d cards at random from all %d powerups, with a spin of the reels as the game starts. Log in to pick your own." % [PowerupLibrary.MAX_SLOTS, PowerupLibrary.ids().size()]
+				dealt = Lang.t("You'll be dealt %d cards at random from all %d powerups, with a spin of the reels as the game starts. Log in to pick your own.") % [PowerupLibrary.MAX_SLOTS, PowerupLibrary.ids().size()]
 			_detail.add_child(ProfileUi.wrap(dealt, 16, AppTheme.MUTED))
 		_:
 			_detail.add_child(_picker())
@@ -358,7 +358,7 @@ func _picker() -> VBoxContainer:
 	for id in PowerupLibrary.ids():
 		var card := PowerupCard.new(id, width)
 		card.lift_direction = Vector2.ZERO  # Picked cards glow in place (the scroll would clip a lift).
-		card.tooltip_text = "%s\n%s" % [PowerupLibrary.display_name(id), PowerupLibrary.info(id).get("desc", "")]
+		card.tooltip_text = "%s\n%s" % [PowerupLibrary.display_name(id), Lang.t(str(PowerupLibrary.info(id).get("desc", "")))]
 		card.pressed.connect(func(c: PowerupCard) -> void: _toggle_pick(c.id))
 		_tiles[id] = card
 		grid.add_child(card)
@@ -383,7 +383,7 @@ func _picker() -> VBoxContainer:
 		scroll = AppTheme.dialog_body(holder, row_height, row_height * 2.4)
 	box.add_child(scroll)
 	if not _side:
-		_info = AppTheme.label("Tap cards to build your hand of %d." % PowerupLibrary.MAX_SLOTS, "", 14)
+		_info = AppTheme.label(Lang.t("Tap cards to build your hand of %d.") % PowerupLibrary.MAX_SLOTS, "", 14)
 		_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_info.custom_minimum_size.y = 0 if _compact() else 40
 		box.add_child(_info)
@@ -480,7 +480,7 @@ func _view() -> Vector2:
 
 func _toggle_pick(id: String) -> void:
 	if _info:
-		_info.text = "%s: %s" % [PowerupLibrary.display_name(id), PowerupLibrary.info(id).get("desc", "")]
+		_info.text = "%s: %s" % [PowerupLibrary.display_name(id), Lang.t(str(PowerupLibrary.info(id).get("desc", "")))]
 	if not GameSession.powerups.owns(id):
 		_offer_buy(id)
 		return
@@ -488,7 +488,7 @@ func _toggle_pick(id: String) -> void:
 		_picks.erase(id)
 	elif _picks.size() >= GameSession.powerups.hand_size():
 		if ui:
-			ui.toast("Your hand holds %d. Tap a picked card to drop it first." % GameSession.powerups.hand_size(), AppTheme.BLUE)
+			ui.toast(Lang.t("Your hand holds %d. Tap a picked card to drop it first.") % GameSession.powerups.hand_size(), AppTheme.BLUE)
 		return
 	else:
 		_picks.append(id)
@@ -506,10 +506,10 @@ func _offer_buy(id: String) -> void:
 		return
 	var price := PowerupLibrary.price(id)
 	if int(ApiManager.user.get("credits", 0)) < price:
-		ui.toast("%s costs %s %s. Win games and missions for more credits." % [PowerupLibrary.display_name(id), EconomyUi.COIN, ProfileUi.grouped(price)], AppTheme.BLUE)
+		ui.toast(Lang.t("%s costs %s %s. Win games and missions for more credits.") % [PowerupLibrary.display_name(id), EconomyUi.COIN, ProfileUi.grouped(price)], AppTheme.BLUE)
 		return
 	if _info:
-		_info.text = "%s: %s credits. Tap Buy to unlock it." % [PowerupLibrary.display_name(id), ProfileUi.grouped(price)]
+		_info.text = Lang.t("%s: %s credits. Tap Buy to unlock it.") % [PowerupLibrary.display_name(id), ProfileUi.grouped(price)]
 	_show_buy(id, price)
 
 
@@ -523,7 +523,7 @@ func _show_buy(id: String, price: int) -> void:
 	buy.name = "BuyCard"
 	buy.add_theme_font_size_override("font_size", 16)
 	buy.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	EconomyUi.coin_button_text(buy, "Buy %s  %s %s" % [PowerupLibrary.display_name(id), EconomyUi.COIN, ProfileUi.grouped(price)])
+	EconomyUi.coin_button_text(buy, Lang.t("Buy %s  %s %s") % [PowerupLibrary.display_name(id), EconomyUi.COIN, ProfileUi.grouped(price)])
 	buy.pressed.connect(func() -> void:
 		buy.disabled = true
 		var res: Dictionary = await GameSession.powerups.buy(id)
@@ -532,7 +532,7 @@ func _show_buy(id: String, price: int) -> void:
 		buy.queue_free()
 		if res.ok:
 			if ui:
-				ui.toast("%s is yours!" % PowerupLibrary.display_name(id), AppTheme.MINT)
+				ui.toast(Lang.t("%s is yours!") % PowerupLibrary.display_name(id), AppTheme.MINT)
 			if _picks.size() < GameSession.powerups.hand_size() and not _picks.has(id):
 				_picks.append(id)
 			_paint_tiles()

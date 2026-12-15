@@ -132,7 +132,7 @@ func _load_near(ticket: int) -> void:
 	if ticket != _ticket:
 		return
 	ProfileUi.clear(_content)
-	_content.add_child(ProfileUi.wrap("Your hometown: %s. Climb from the top of your town to the top of the country!"
+	_content.add_child(ProfileUi.wrap(Lang.t("Your hometown: %s. Climb from the top of your town to the top of the country!")
 		% Profile.location_text(true), 16, AppTheme.MUTED))
 	var cards := []
 	for spec: Array in NEAR_ME:
@@ -157,13 +157,13 @@ func _near_card(level: String, place: Dictionary, top: int, mine: Variant) -> Pa
 	var box := AppTheme.vbox(8)
 	card.add_child(box)
 	var head := AppTheme.hbox(10)
-	var title := AppTheme.label("Top %d in %s" % [top, str(place.get("name", "?"))], "", 22)
+	var title := AppTheme.label(Lang.t("Top %d in %s") % [top, str(place.get("name", "?"))], "", 22)
 	title.add_theme_font_override("font", AppTheme.heading_font())
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	if mine is Dictionary and mine.get("rank") != null:
-		var me_text := "You: #%s of %s" % [AppTheme.num(mine["rank"]), AppTheme.num(mine.get("total", "?"))]
+		var me_text := Lang.t("You: #%s of %s") % [AppTheme.num(mine["rank"]), AppTheme.num(mine.get("total", "?"))]
 		head.add_child(AppTheme.pill(me_text, AppTheme.PINK, Color.WHITE, 15))
 	else:
 		head.add_child(AppTheme.pill("Unranked", Color(AppTheme.INK, 0.1), AppTheme.MUTED, 15))
@@ -209,7 +209,7 @@ func _fill_near_card(card: PanelContainer, res: Dictionary, top: int) -> void:
 			row.visible = false
 			hidden.append(row)
 	if not hidden.is_empty():
-		var more := ProfileUi.small_button("Show all %d" % (PREVIEW_ROWS + hidden.size()), "Ghost", Callable(), 38)
+		var more := ProfileUi.small_button(Lang.t("Show all %d") % (PREVIEW_ROWS + hidden.size()), "Ghost", Callable(), 38)
 		more.pressed.connect(func() -> void:
 			for row in hidden:
 				row.visible = true
@@ -225,12 +225,12 @@ func _load_level(level: String, page: int, ticket: int) -> void:
 	var place := Profile.place(level)
 	if place.is_empty() or str(place.get("code", "")) == "":
 		ProfileUi.clear(_content)
-		_content.add_child(ProfileUi.note("Your hometown has no %s rankings. Try another tab." % level))
+		_content.add_child(ProfileUi.note(Lang.t("Your hometown has no %s rankings. Try another tab.") % level))
 		return
 	var res := await Profile.location_leaderboard(level, str(place["code"]), _period, page, PER_PAGE)
 	if not _current(ticket, res):
 		return
-	var title := AppTheme.label("Top players in %s" % str(res.data.get("name", place.get("name", "?"))), "", 22)
+	var title := AppTheme.label(Lang.t("Top players in %s") % str(res.data.get("name", place.get("name", "?"))), "", 22)
 	title.add_theme_font_override("font", AppTheme.heading_font())
 	_content.add_child(title)
 	var entries: Array = res.data.get("data", [])
@@ -340,7 +340,7 @@ func _show_pager(meta: Variant, page: int) -> void:
 		return
 	_page_number = int(meta.get("current_page", page))
 	var last := maxi(1, int(meta.get("last_page", 1)))
-	_page_label.text = "Page %d of %d" % [_page_number, last]
+	_page_label.text = Lang.t("Page %d of %d") % [_page_number, last]
 	_prev.disabled = _page_number <= 1
 	_next.disabled = _page_number >= last
 	_pager.visible = last > 1

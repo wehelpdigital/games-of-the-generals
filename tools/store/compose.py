@@ -368,8 +368,8 @@ def google_play(r, cap):
         f.write("# The same text fits every set (phone, tablets, foldables): they show the same screens.\n")
         for i, c in enumerate(entries):
             f.write(f"{i + 1:02d}_{NAMES.get(c['shot'], c['shot'])}: {c['alt']}\n")
-        f.write("icon_512: The Salpakan Tactics! shield with a gold star on a night-purple tile.\n")
-        f.write("feature_graphic: The Salpakan Tactics! logo beside a 3D Salpakan board set for battle in a castle arena.\n")
+        f.write("icon_512: The Salpak Generals! shield with a gold star on a night-purple tile.\n")
+        f.write("feature_graphic: The Salpak Generals! logo beside a 3D board set for battle in a castle arena.\n")
 
 
 STEAM_SHOTS = ["battle", "clash_11", "clash_19", "powerups", "battle_tilt", "powerups_card", "bootcamp", "my_board",

@@ -295,9 +295,14 @@ static func of_theme(theme: String) -> Array:
 ## A one-line summary for cards: the arena, board and kill.
 static func blurb(slug: String) -> String:
 	var b := info(slug)
-	return "%s arena, %s board, %s kill and %d more." % [
-		CosmeticCatalog.info("arena", b["arena"]).get("name", ""), CosmeticCatalog.info("board", b["board"]).get("name", ""),
-		CosmeticCatalog.info("kill", b["kill"]).get("name", ""), items(slug).size() - 3]
+	var names := [CosmeticCatalog.info("arena", b["arena"]).get("name", ""), CosmeticCatalog.info("board", b["board"]).get("name", ""),
+		CosmeticCatalog.info("kill", b["kill"]).get("name", "")]  # (Item names stay English; the sentence is translated.)
+	var rest := items(slug).size() - 3
+	if rest <= 0:
+		return Lang.t("%s arena, %s board and %s kill.") % names
+	if rest == 1:
+		return Lang.t("%s arena, %s board, %s kill and 1 more.") % names
+	return Lang.t("%s arena, %s board, %s kill and %d more.") % (names + [rest])
 
 
 ## The complete loadout (as Loadout.items) the set wears.

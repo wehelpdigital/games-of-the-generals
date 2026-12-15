@@ -178,7 +178,7 @@ func _conversation(ui: UIRoot) -> void:
 	await frames(4)
 	var text := _text_in(sheet)
 	check(text.contains("I bought the Lava Pit arena") and text.contains("Sorry! It is unlocked now."), "a conversation shows both sides")
-	check(text.contains("Salpakan Tactics! team · Ana"), "with the team member's name")
+	check(text.contains("Salpak Generals! team · Ana"), "with the team member's name")
 	check(calls.any(func(c: Array) -> bool: return c[1] == "/api/support/12/read"), "opening a new answer marks it read")
 	_set_message(sheet, "Thank you, it works!")
 	sheet.call("_submit_reply", 12)

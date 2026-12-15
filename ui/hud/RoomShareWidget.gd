@@ -92,14 +92,14 @@ func _tick() -> void:
 		return
 	var left := _deadline - Time.get_ticks_msec() / 1000.0
 	var to: Variant = Social.sent_invite.get("to")
-	var who := str((to as Dictionary).get("username", "your friend")) if to is Dictionary else "your friend"
+	var who := str((to as Dictionary).get("username", Lang.t("your friend"))) if to is Dictionary else Lang.t("your friend")
 	if left <= 0.0:
 		_deadline = 0.0
 		Social.sent_invite = {}
 		_cancel.visible = false
-		_status.text = "%s didn't answer. Try again?" % who
+		_status.text = Lang.t("%s didn't answer. Try again?") % who
 		return
-	_status.text = "Waiting for %s… %d:%02d" % [who, int(left) / 60, int(left) % 60]
+	_status.text = Lang.t("Waiting for %s… %d:%02d") % [who, int(left) / 60, int(left) % 60]
 
 
 func _share_link() -> void:

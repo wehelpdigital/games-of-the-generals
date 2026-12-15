@@ -287,7 +287,7 @@ static func restore(ui: UIRoot, quiet := false) -> Dictionary:
 	if storefront() == "steam":
 		return await _steam_restore(ui, quiet)
 	if not await _connect():
-		return _quiet_fail(ui, quiet, "Google Play isn't available right now (%s)." % last_problem)
+		return _quiet_fail(ui, quiet, Lang.t("Google Play isn't available right now (%s).") % last_problem)
 	var wait := wait_for(_bridge.purchases_found, QUERY_SECONDS)
 	billing().call("queryPurchases", "inapp", false)
 	var found: Variant = await wait.result()
@@ -316,7 +316,7 @@ static func restore(ui: UIRoot, quiet := false) -> Dictionary:
 		if i < held.size() and str(held[i]["product_id"]) in TIERS:
 			billing().call("consumePurchase", held[i]["purchase_token"])  # Granted: the tier can be bought again.
 	if ui and not quiet:
-		ui.toast("Restored %d purchase%s." % [restored, "" if restored == 1 else "s"] if restored > 0 else "Nothing to restore for this account.", AppTheme.MINT if restored > 0 else AppTheme.BLUE)
+		ui.toast((Lang.t("Restored %d purchase.") if restored == 1 else Lang.t("Restored %d purchases.")) % restored if restored > 0 else "Nothing to restore for this account.", AppTheme.MINT if restored > 0 else AppTheme.BLUE)
 	return res
 
 
@@ -340,7 +340,7 @@ static func _web_checkout(ui: UIRoot, category: String, slug: String, name: Stri
 		if OS.has_feature("web"):
 			JavaScriptBridge.eval("window.location.assign(%s)" % JSON.stringify(url), true)
 	if ui:
-		ui.confirm("Get %s for %s? You'll pay on our website with GCash or PayPal (GCash adds a small fee for checking your receipt), then come straight back: it unlocks as soon as your payment is confirmed." % [name, price], "Go to checkout", go, false)
+		ui.confirm(Lang.t("Get %s for %s? You'll pay on our website with GCash or PayPal (GCash adds a small fee for checking your receipt), then come straight back: it unlocks as soon as your payment is confirmed.") % [name, price], "Go to checkout", go, false)
 	else:
 		go.call()
 	return {"ok": false, "status": 202, "data": res.data, "error": "web_checkout"}
@@ -378,7 +378,7 @@ static func _checkout(body: Dictionary) -> Dictionary:
 
 static func _run_checkout(body: Dictionary) -> Dictionary:
 	if not await _connect():
-		return _fail(503, "Google Play isn't available right now (%s). Please try again." % last_problem)
+		return _fail(503, Lang.t("Google Play isn't available right now (%s). Please try again.") % last_problem)
 	var order_res: Dictionary = await ApiManager.store_order(body)
 	if not order_res.ok:
 		return order_res
@@ -403,7 +403,7 @@ static func _run_checkout(body: Dictionary) -> Dictionary:
 	if code == RESPONSE_USER_CANCELED:
 		return {"ok": false, "status": 0, "data": {"cancelled": true}, "error": ""}
 	if code != RESPONSE_OK:
-		return _fail(0, "Google Play couldn't finish the purchase (%d)." % code)
+		return _fail(0, Lang.t("Google Play couldn't finish the purchase (%d).") % code)
 	for purchase: Variant in (update as Dictionary).get("purchases", []):
 		if purchase is Dictionary and Array(purchase.get("product_ids", [])).has(product):
 			if int(purchase.get("purchase_state", 0)) == STATE_PENDING:
@@ -463,7 +463,7 @@ static func _steam_restore(ui: UIRoot, quiet: bool) -> Dictionary:
 		if result is Dictionary and str(result.get("status", "")) == "completed":
 			restored += 1
 	if ui and not quiet:
-		ui.toast("Restored %d purchase%s." % [restored, "" if restored == 1 else "s"] if restored > 0 else "Nothing to restore for this account.", AppTheme.MINT if restored > 0 else AppTheme.BLUE)
+		ui.toast((Lang.t("Restored %d purchase.") if restored == 1 else Lang.t("Restored %d purchases.")) % restored if restored > 0 else "Nothing to restore for this account.", AppTheme.MINT if restored > 0 else AppTheme.BLUE)
 	return res
 
 
@@ -473,7 +473,7 @@ static func _announce(ui: UIRoot, res: Dictionary, success: String) -> void:
 	if res.ok:
 		ui.toast(success, AppTheme.MINT)  # "" shows nothing.
 	elif res.status == 202:
-		ui.toast("Payment pending: it's yours as soon as %s confirms it." % ("Steam" if storefront() == "steam" else "Google Play"), AppTheme.BLUE)
+		ui.toast(Lang.t("Payment pending: it's yours as soon as %s confirms it.") % ("Steam" if storefront() == "steam" else "Google Play"), AppTheme.BLUE)
 	elif res.status == 401:
 		ui.require_login("shop")
 	elif str(res.get("error", "")) != "":
@@ -589,13 +589,13 @@ static func open_android_only(ui: UIRoot, item_name: String, price: String) -> v
 
 ## Why the browser can't sell (yet). Steam is named once it sells.
 static func android_only_text() -> String:
-	var where := "Android app and on Steam" if store_live("steam") else "Android app"
-	return "Shop items are sold in the Salpakan Tactics %s for now. Buy it there with this account and it's yours here too." % where
+	var where := Lang.t("Android app and on Steam") if store_live("steam") else Lang.t("Android app")
+	return Lang.t("Shop items are sold in the Salpak Generals %s for now. Buy it there with this account and it's yours here too.") % where
 
 
 ## The Buy button's words outside the Android app: the price and where it's sold.
 static func elsewhere_label(price: String) -> String:
-	return "%s · Android app" % price
+	return Lang.t("%s · Android app") % price
 
 
 ## A Buy button's words: "Buy  ·  $3.00" where it sells (the Android app, the Steam build, "Buy  ·

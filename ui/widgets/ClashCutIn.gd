@@ -135,6 +135,13 @@ func play(data: Dictionary) -> void:
 	_caption = AppTheme.pill(caption_text(attacker, defender, outcome, viewer, reveal), AppTheme.INK, Color.WHITE, 24)
 	_stage.add_child(_caption)
 	_caption.modulate.a = 0.0
+	# Long captions wrap on narrow (phone) screens instead of running off both edges.
+	var caption_label := _caption.get_child(0) as Label
+	var max_width := view.x - 40.0
+	if caption_label.get_combined_minimum_size().x + 28.0 > max_width:
+		caption_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		caption_label.custom_minimum_size.x = max_width - 28.0
+		_caption.reset_size()
 
 	var t := _tween()
 	t.tween_property(_shade, "modulate:a", 1.0, 0.12)
@@ -305,13 +312,6 @@ func _resolve(outcome: String, attacker: Dictionary, defender: Dictionary, viewe
 		wins.position = Vector2(BADGE * 0.5 - 62.0 * k, BADGE - 46.0 * k)
 		wins.rotation = deg_to_rad(-8.0)
 		AppTheme.pop_in(wins)
-	# Long captions wrap on narrow (phone) screens instead of running off both edges.
-	var caption_label := _caption.get_child(0) as Label
-	var max_width := view.x - 40.0
-	if caption_label.get_combined_minimum_size().x + 28.0 > max_width:
-		caption_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		caption_label.custom_minimum_size.x = max_width - 28.0
-		_caption.reset_size()
 	_caption.position = Vector2(center.x - _caption.size.x * 0.5, minf(view.y - 80.0 - (_caption.size.y - 40.0), center.y + BADGE * 1.02))
 	var c := _tween()
 	c.tween_property(_caption, "modulate:a", 1.0, 0.18)
@@ -335,27 +335,35 @@ func _apply_flip(fighter: Control, rank: String) -> void:
 
 ## One-line description of a clash from `viewer`'s point of view (reveal = both ranks known).
 static func caption_text(attacker: Dictionary, defender: Dictionary, outcome: String, viewer: String, reveal: bool) -> String:
-	var att := Ranks.display_name(str(attacker.get("rank", ""))) if str(attacker.get("rank", "")) != "" else "piece"
-	var def := Ranks.display_name(str(defender.get("rank", ""))) if str(defender.get("rank", "")) != "" else "piece"
-	var att_owner := "Your" if attacker.get("side") == viewer else "Their"
-	var def_owner := "your" if defender.get("side") == viewer else "their"
-	if reveal:
+	var att := Ranks.display_name(str(attacker.get("rank", ""))) if str(attacker.get("rank", "")) != "" else Lang.t("piece")
+	var def := Ranks.display_name(str(defender.get("rank", ""))) if str(defender.get("rank", "")) != "" else Lang.t("piece")
+	var att_mine: bool = attacker.get("side") == viewer
+	var def_mine: bool = defender.get("side") == viewer
+	if reveal:  # Whole sentences, so each language can word them its own way.
 		match outcome:
 			"attacker":
-				return "%s %s eliminated %s %s!" % [att_owner, att, def_owner, def]
+				if att_mine:
+					return Lang.t("Your %s eliminated their %s!") % [att, def]
+				if def_mine:
+					return Lang.t("Their %s eliminated your %s!") % [att, def]
+				return Lang.t("%s eliminated %s!") % [att, def]
 			"defender":
-				return "%s %s stopped %s %s!" % [def_owner.capitalize(), def, att_owner.to_lower(), att]
-		return "%s and %s took each other out!" % [att, def]
+				if def_mine:
+					return Lang.t("Your %s stopped their %s!") % [def, att]
+				if att_mine:
+					return Lang.t("Their %s stopped your %s!") % [def, att]
+				return Lang.t("%s stopped %s!") % [def, att]
+		return Lang.t("%s and %s took each other out!") % [att, def]
 	var mine := attacker if attacker.get("side") == viewer else defender
 	var rank_name := Ranks.display_name(str(mine.get("rank", "")))
 	var i_attacked: bool = attacker.get("side") == viewer
 	match outcome:
 		"both":
-			return "Both %ss fell!" % rank_name
+			return Lang.t("Both %ss fell!") % rank_name
 		"attacker":
-			return ("Your %s took out an enemy piece!" if i_attacked else "Your %s was taken out!") % rank_name
+			return (Lang.t("Your %s took out an enemy piece!") if i_attacked else Lang.t("Your %s was taken out!")) % rank_name
 		_:
-			return ("Your %s was defeated!" if i_attacked else "Your %s held the line!") % rank_name
+			return (Lang.t("Your %s was defeated!") if i_attacked else Lang.t("Your %s held the line!")) % rank_name
 
 
 func _short(rank: String) -> String:

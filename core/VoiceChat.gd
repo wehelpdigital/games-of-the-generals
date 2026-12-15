@@ -201,7 +201,7 @@ func _on_state_from_js(args: Array) -> void:
 			elif detail == "unsupported":
 				_set_state("error", "This browser can't do voice chat.")
 			else:
-				_set_state("error", "Voice chat hit a snag (%s)." % detail)
+				_set_state("error", Lang.t("Voice chat hit a snag (%s).") % detail)
 			JavaScriptBridge.eval("window.__gotgVoice.stop()", true)
 		"pc":
 			match detail:

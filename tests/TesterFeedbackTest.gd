@@ -144,7 +144,7 @@ func _settings(ui: UIRoot) -> void:
 		var sheet_texts := _texts(sheets[0])
 		check(sheet_texts.has("Share the game") and sheet_texts.has(Share.game_message()), "with a line about the game ready to send")
 		check(sheet_texts.has("DRAGONSCALEGAMES.DIGITAL"), "and a link to the game's page on the studio website")
-	check(Share.game_page().ends_with("/games/salpakan-tactics") and Share.game_page().begins_with("https://"), "the game's page: %s" % Share.game_page())
+	check(Share.game_page().ends_with("/games/salpak-generals") and Share.game_page().begins_with("https://"), "the game's page: %s" % Share.game_page())
 	check(not Share.can_device_share() and not Share.android_share("hi", Share.game_page()), "Android's share sheet only in the Android app")
 	var uri := Share.android_share_uri("Try it; 100% fun #1?", "https://x.test/a?b=c&d=e")
 	var text_extra := uri.get_slice("S.android.intent.extra.TEXT=", 1).get_slice(";end", 0)

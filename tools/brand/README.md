@@ -1,7 +1,7 @@
 # Brand: logo, icon, web loader
 
-The Salpakan Tactics! logo is generated from code. It is an original design: a shield with a
-faceted star, the arched SALPAKAN wordmark and the TACTICS! ribbon. The wordmark uses
+The Salpak Generals! logo is generated from code. It is an original design: a shield with a
+faceted star, the arched SALPAK wordmark and the GENERALS! ribbon. The wordmark uses
 Lilita One (SIL OFL, `assets/fonts/LilitaOne-OFL.txt`), with the text converted to paths.
 
 ```sh

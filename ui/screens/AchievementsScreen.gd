@@ -54,7 +54,7 @@ func _render() -> void:
 	var unlocked := int(board.get("unlocked", 0))
 	var total := maxi(1, int(board.get("total", 1)))
 	var summary := AppTheme.hbox(12)
-	var count := AppTheme.label("%d / %d unlocked" % [unlocked, total], "", 22)
+	var count := AppTheme.label(Lang.t("%d / %d unlocked") % [unlocked, total], "", 22)
 	count.add_theme_font_override("font", AppTheme.heading_font())
 	summary.add_child(count)
 	var bar := XpBar.new(22, AppTheme.PURPLE)
@@ -157,10 +157,10 @@ func _badge(item: Dictionary) -> PanelContainer:
 		reward.add_child(CoinIcon.new(18))
 		reward.add_child(AppTheme.label(ProfileUi.grouped(item["credits"]), "", 14))
 	if int(item.get("xp", 0)) > 0:
-		reward.add_child(AppTheme.label("+%d XP" % int(item["xp"]), "MutedLabel", 13))
+		reward.add_child(AppTheme.label(Lang.t("+%d XP") % int(item["xp"]), "MutedLabel", 13))
 	reward.add_child(AppTheme.spacer())
 	if item.get("title") != null:
-		reward.add_child(EconomyUi.chip("Title: " + str(item["title"]), AppTheme.PURPLE if unlocked else AppTheme.MUTED, Color.WHITE, 12))
+		reward.add_child(EconomyUi.chip(Lang.t("Title: ") + str(item["title"]), AppTheme.PURPLE if unlocked else AppTheme.MUTED, Color.WHITE, 12))
 	column.add_child(reward)
 	return card
 
@@ -190,7 +190,7 @@ func _medal(code: String, unlocked: bool) -> Control:
 func _wear(title: String) -> void:
 	var res: Dictionary = await Economy.set_title(title)
 	if res.ok:
-		ui.toast("Title removed" if title == "" else "You are now \"%s\"" % title, AppTheme.PURPLE)
+		ui.toast("Title removed" if title == "" else Lang.t("You are now \"%s\"") % title, AppTheme.PURPLE)
 	else:
 		ui.toast(res.error, AppTheme.RED)
 		_render()

@@ -237,10 +237,10 @@ def main():
     video_dir = os.path.join(out, "11_promo_video")
     os.makedirs(video_dir)
     shutil.copy2(os.path.join(ROOT, "store_kits", "shared", "video", "trailer_1920x1080.mp4"),
-                 os.path.join(video_dir, "SalpakanTactics_trailer_1920x1080.mp4"))
+                 os.path.join(video_dir, "SalpakGenerals_trailer_1920x1080.mp4"))
     write(os.path.join(video_dir, "how_to_upload.txt"), "\n".join([
         "PROMO VIDEO (Main store listing > Video): a YouTube link", "",
-        "1. Upload SalpakanTactics_trailer_1920x1080.mp4 to YouTube (the studio's channel).",
+        "1. Upload SalpakGenerals_trailer_1920x1080.mp4 to YouTube (the studio's channel).",
         "   Title: Salpak Generals! | Official Trailer",
         "   Description: The classic board game, in 3D. Hidden ranks, real strategy: play online",
         f"   at your level, against the AI, or with a friend by link. {SITE}",

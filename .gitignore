@@ -13,6 +13,7 @@ assets/shop_thumbs/*/
 # The Google Play upload folder (tools/store/play_upload.py): copies of store_kits/google_play and the
 # app bundle.
 /play_store_upload/
+/google_ads_upload/
 
 # Steam (docs/steam.md): GodotSteam carries Valve's SDK libraries, and steam_appid.txt is for local runs.
 /addons/godotsteam/

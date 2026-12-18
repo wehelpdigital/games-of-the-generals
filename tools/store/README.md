@@ -17,6 +17,7 @@ python tools/store/build.py --godot <godot console exe> [--wrap "bash <render_lo
 | `../../tests/SiteMediaShots.gd` (`.tscn`) | The 3D board alone for the studio website: a still per arena (`--set=arenas`) and frames of a slow tour over a few arenas (`--set=tour`, with `--fixed-fps 30`) |
 | `site_media.py` | The website's pictures and videos (`website/public/`): screenshots at 1920 and 960, the arena strip, the hero's tour loop, short clips from the trailer's take, the trailer for the web |
 | `compose.py` | Draws every store image in the brand's look from the renders |
+| `google_ads.py` | Google Ads App campaign images (1200x628, 1200x1200, 1200x1500), the trailer framed square and portrait, and the ad texts, into `google_ads_upload/` |
 | `build_pricing.py` | Product and price files from `docs/cosmetics_catalog.json` (web repo) |
 | `check_kits.py` | Checks every image's size, format and alpha, every text's limit, banned words and the videos |
 | `play_upload.py` | Gathers the Google Play kit and the signed app bundle into `play_store_upload/` (git-ignored), numbered in the Play Console's order, the answers and the in-app products as plain text |
